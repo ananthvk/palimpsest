@@ -46,7 +46,7 @@ function tick() {
   if (game) { for (const n of advance(game, w)) { send({ t: 'fate', p: n.p, ok: n.ok }); } if (game.phase !== 'live' && speed) { speed = 0; frame(); } else if (game.phase === 'live' && w.year % 10 === 0) live(); }
   if (w.pan && w.pan.phase !== 'live' && !ended) { ended = true; speed = 0; frame(); }
 }
-function doAct(x: Act): string { const before = w.alive; index(w); const e = w.pan ? (w.pan.phase === 'choose' ? 'Choose your people first.' : miracle(w, 1, x.k, x.c, x.a, x.b)) : act(w, x); for (const id of before) if (w.pol[id].died) dead.push(id); drain(); return e; }
+function doAct(x: Act): string { const before = w.alive; index(w); const e = w.pan && x.k !== 'luck' ? (w.pan.phase === 'choose' ? 'Choose your people first.' : miracle(w, 1, x.k, x.c, x.a, x.b)) : act(w, x); for (const id of before) if (w.pol[id].died) dead.push(id); drain(); return e; }
 const redo = (y: number) => { for (const x of save.acts) if (x.y === y) doAct(x); };
 
 /** Run quietly to a year, letting the screen follow along. */
@@ -85,7 +85,7 @@ self.onmessage = (e: MessageEvent<ToWorker>) => {
       const x: Act = { y: w.year, k: d.k, c: d.c, a: d.a, b: d.b }, err = doAct(x); if (!err) { save.acts.push(x); if (game) { game.inf -= cost; live(); } } send({ t: 'acted', err, k: d.k }); frame(); break;
     }
     case 'branch': {
-      if (warming || game || w.pan) break; let k = keys.length - 1; while (k > 0 && keys[k].f.year > d.year) k--; keys.length = k + 1; w = thaw(keys[k].f, m); recs = []; evs = []; dead = []; save.acts = save.acts.filter(a => a.y <= d.year); const from = w.year; send({ t: 'cut', year: from }); culSent = 0; redo(from); if (from > 0) { keys[k] = keys[k]; } fast(d.year, 'Turning back', () => {}); break;
+      if (warming || game || w.pan) break; let k = keys.length - 1; while (k > 0 && keys[k].f.year > d.year) k--; keys.length = k + 1; w = thaw(keys[k].f, m); recs = []; evs = []; dead = []; save.acts = save.acts.filter(a => a.y <= d.year); const from = w.year; send({ t: 'cut', year: from }); culSent = 0; redo(from); if (from > 0) { keys[k] = keys[k]; } fast(d.year, 'Turning back', () => { if (d.luck) { const x: Act = { y: w.year, k: 'luck', c: d.luck }; doAct(x); save.acts.push(x); } }); break;
     }
     case 'speak': if (game && game.phase === 'choose') { speak(game, d.ids, w); speed = 4; frame(); live(); } break;
     case 'choose': if (w.pan?.phase === 'choose') { index(w); choosePeople(w, d.cul, d.name); save.pick = [d.cul, d.name]; drain(); speed = 2; frame(); } break;

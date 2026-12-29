@@ -1,5 +1,5 @@
 import type { MapConfig, StaticMap } from './sim/terrain';
-import type { Act } from './sim/powers';
+import type { Act, PowerKey } from './sim/powers';
 import type { Ev, Gov, Reign } from './sim/types';
 import type { Game, Prophecy } from './game/prophecy';
 import type { Pan } from './sim/pantheon';
@@ -18,7 +18,7 @@ export interface Stats { pop: number; techs: number; wars: number; dead: number;
 export interface Rec { year: number; l: Layers; cities: Uint8Array; pols: Float32Array }
 export interface Frame { t: 'frame'; year: number; live: Live; pols: PolV[]; culs: CulV[]; rels: RelV[]; cities: CityV[]; wars: WarV[]; routes: { path: number[]; sea: boolean; v: number }[]; battles: number[]; ev: Ev[]; recs: Rec[]; stats: Stats; era: string; game: Game | null; pan: Pan | null; cards: PeopleCard[]; running: number }
 export type ToWorker =
-  | { t: 'new'; save: Save; port?: MessagePort } | { t: 'run'; speed: number } | { t: 'act'; k: Act['k']; c: number; a?: number; b?: number } | { t: 'branch'; year: number }
+  | { t: 'new'; save: Save; port?: MessagePort } | { t: 'run'; speed: number } | { t: 'act'; k: PowerKey; c: number; a?: number; b?: number } | { t: 'branch'; year: number; luck?: number }
   | { t: 'ask'; id: number; kind: 'polity' | 'culture' | 'religion' | 'city' | 'cell' | 'words' | 'records'; ref: number } | { t: 'speak'; ids: number[] } | { t: 'boon'; key: string } | { t: 'endless' } | { t: 'choose'; cul: number; name: string } | { t: 'redeal' } | { t: 'save' };
 export type FromWorker =
   | { t: 'map'; m: StaticMap } | Frame | { t: 'reply'; id: number; data: unknown } | { t: 'progress'; year: number; to: number; what: string } | { t: 'acted'; err: string; k: string } | { t: 'fate'; p: Prophecy; ok: boolean } | { t: 'cut'; year: number } | { t: 'save'; save: Save };

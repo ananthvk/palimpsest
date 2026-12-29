@@ -173,9 +173,14 @@ export function census(w: World) {
   }
   w.stats.pop = tot; w.stats.techs = tech;
   for (const c of w.cultures) if (c && !c.died) { if (c.pop > c.peak) c.peak = c.pop; if (c.cells === 0 && w.year > c.born + 5) { c.died = w.year; ev(w, 'culture', c.peak > 1500 ? 2 : 1, `The last speakers of ${C(c)} fall silent`, c.home); } }
-  for (const r of w.religions) if (r && !r.died) { if (r.pop > r.peak) r.peak = r.pop; if (r.cells === 0 && w.year > r.born + 5 && r.pop < 1) { r.died = w.year; if (!r.folk) ev(w, 'faith', 1, `No one is left to pray in ${F(r)}`, r.holy); } }
+  // Fervour cools with age, and faiths reduced to a few valleys struggle to keep their children.
+  for (const r of w.religions) if (r && !r.died) { if (!r.folk) r.zeal = Math.max(0.12, r.zeal * (r.cells < 45 && w.year - r.born > 100 ? 0.982 : 0.9991)); if (r.pop > r.peak) r.peak = r.pop; if (r.cells === 0 && w.year > r.born + 5 && r.pop < Math.max(1, r.peak * 0.03)) { r.died = w.year; if (!r.folk) ev(w, 'faith', 1, `No one is left to pray in ${F(r)}`, r.holy); } }
 }
 
+/** The last villages of an old faith give in to their neighbours one by one. */
+export function fading(w: World) {
+  if (w.year % 10) return; const m = w.m; for (const i of m.landCells) { const r = w.religions[w.rel[i]]; if (r.folk || r.cells > 16 || w.year - r.born < 140) continue; const j = m.nb[i * 8 + rint(w, 8)]; if (j < 0 || !m.land[j] || w.rel[j] === r.id || !chance(w, 0.3)) continue; w.rel2[i] = r.id; w.rel[i] = w.rel[j]; w.rmix[i] = 0.3; }
+}
 /** Isolation makes daughters; long mixing makes hybrids. */
 export function ethnogenesis(w: World) {
   const m = w.m, live = w.cultures.filter(c => c && !c.died && c.cells > 26);

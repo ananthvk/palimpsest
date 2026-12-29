@@ -6,7 +6,7 @@ import type { Pan } from './sim/pantheon';
 import type { Frozen } from './sim/snapshot';
 
 export type Mode = 'sandbox' | 'oracle' | 'pantheon';
-export interface Save { v: 1; cfg: MapConfig; acts: Act[]; year: number; mode: Mode; name?: string; when?: number; hard?: number; pick?: [number, string] }
+export interface Save { v: 1; cfg: MapConfig; acts: Act[]; year: number; mode: Mode; name?: string; when?: number; hard?: number; pick?: [number, string]; game?: Game }
 export interface Layers { own: Uint16Array; cul: Uint16Array; rel: Uint16Array; pop: Uint8Array; tech: Uint8Array }
 export interface Live extends Layers { occ: Uint16Array; cul2: Uint16Array; mix: Uint8Array; rel2: Uint16Array; rmix: Uint8Array; unrest: Uint8Array; dev: Uint8Array; plag: Uint8Array; traffic: Uint8Array }
 export interface PolV { id: number; name: string; adj: string; stem: string; color: number; cul: number; rel: number; cap: number; born: number; died: number; gov: Gov; over: number; bond: string; cells: number; pop: number; mil: number; peak: number; parent: number; wars: number; ruler: string; unrest: number; asab: number; gold: number; legit: number; end: string }

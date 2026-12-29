@@ -206,7 +206,7 @@ export function secede(w: World, p: Polity, g: number[], s: number, how: string)
   if (!w.city[best]) addCity(w, best, p.id); const ct = w.cities[w.city[best]]; let stem = dead ? dead.stem : cul !== p.cul && chance(w, 0.6) ? landName(w.langs, cu.lang, cu.name) : ct.name; if (w.alive.some(q => w.pol[q].stem === stem)) stem = ct.name;
   const mod = has(w.k0[best], w.k1[best], TK.enlighten); const gov: Gov = mod ? 'nation' : cu.tr[2] > 0.6 && know(w, best, TK.law) && chance(w, 0.4) ? 'republic' : g.length < 7 ? 'city-state' : know(w, best, TK.writing) ? 'kingdom' : 'chiefdom';
   const n = blank(w, cul, w.rel[best], best, gov, stem, dead ? dead.id : p.id, dead ? `Restored after ${w.year - dead.died} years` : how); if (dead) n.color = dead.color; n.legit = dead ? 0.7 : 0.55;
-  for (const i of g) { take(w, n, i, best); w.asab[i] = clamp(w.asab[i] + 0.25, 0, 0.9); w.unrest[i] *= 0.3; w.ctl[i] = 0.6; } w.dist[best] = 0; n.cells = g.length; n.gold = 6; p.legit = clamp(p.legit - 0.06, 0.02, 1); return n;
+  for (const i of g) { take(w, n, i, best); w.asab[i] = clamp(w.asab[i] + 0.25, 0, 0.9); w.unrest[i] *= 0.3; w.ctl[i] = 0.6; } w.dist[best] = 0; n.cells = g.length; n.pop = g.reduce((q, i) => q + w.pop[i], 0); n.gold = 6; p.legit = clamp(p.legit - 0.06, 0.02, 1); return n;
 }
 export function revolt(w: World, p: Polity, cs: Int32Array, force = -1) {
   let s = force; if (s < 0) { for (let k = 0; k < 2 + cs.length / 40; k++) { const i = cs[rint(w, cs.length)]; if (w.unrest[i] > 0.5 && i !== p.cap && w.own[i] === p.id && w.pop[i] > 0.8 && !w.occ[i]) { s = i; break; } } if (s < 0 || !chance(w, (0.045 + (w.unrest[s] - 0.5) * 0.5) * Math.min(1.5, 0.06 + p.rot * p.rot * 1.8 + p.exhaust * 0.6 + (p.legit < 0.3 ? 0.4 : 0)))) return; }

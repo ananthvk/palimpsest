@@ -3,7 +3,7 @@ import { createWorld } from './sim/create';
 import { step } from './sim/step';
 import { act, POWERS, PW, type Act } from './sim/powers';
 import { freeze, freezeLight, thaw, type Frozen } from './sim/snapshot';
-import { cellsOf, index, know } from './sim/core';
+import { F, P, cellsOf, index, know, upper } from './sim/core';
 import { PAN_FIRST, choosePeople, miracle, openPantheon } from './sim/pantheon';
 import { nearCity } from './sim/land';
 import { title } from './sim/realm';
@@ -77,7 +77,7 @@ self.onmessage = (e: MessageEvent<ToWorker>) => {
       if (d.port) { port = d.port; port.onmessage = x => onOracle(x.data); }
       epoch++; save = d.save; save.acts = [...save.acts]; speed = 0; keys = []; recs = []; evs = []; dead = []; culSent = 0; game = null; ended = false; send({ t: 'progress', year: 0, to: 1, what: 'Raising mountains' });
       m = buildMap(save.cfg); send({ t: 'map', m }); w = createWorld(save.cfg, m); port?.postMessage({ t: 'cfg', cfg: save.cfg }); record(); keys.push({ f: freeze(w), g: null });
-      if (save.mode === 'oracle') fast(FIRST, 'Letting the first kingdoms rise', () => { game = newGame(save.cfg.seed, w.year); draw(); }); else if (save.mode === 'pantheon') fast(PAN_FIRST, 'Letting the first peoples settle', () => { openPantheon(w, save.hard ?? 1.1); const p = save.pick; if (!p) { frame(); return; } index(w); choosePeople(w, p[0], p[1]); drain(); redo(w.year); if (save.year > w.year) fast(save.year, 'Replaying history', () => {}); else frame(); }); else if (save.year > 0) fast(save.year, 'Replaying history', () => {}); else frame(); break;
+      if (save.mode === 'oracle' && save.game && save.year >= FIRST) { const g = save.game; fast(save.year, 'Finding your place', () => { game = structuredClone(g); if (game.phase === 'choose') draw(); else { frame(); live(); } }); } else if (save.mode === 'oracle') fast(FIRST, 'Letting the first kingdoms rise', () => { game = newGame(save.cfg.seed, w.year); draw(); }); else if (save.mode === 'pantheon') fast(PAN_FIRST, 'Letting the first peoples settle', () => { openPantheon(w, save.hard ?? 1.1); const p = save.pick; if (!p) { frame(); return; } index(w); choosePeople(w, p[0], p[1]); drain(); redo(w.year); if (save.year > w.year) fast(save.year, 'Replaying history', () => {}); else frame(); }); else if (save.year > 0) fast(save.year, 'Replaying history', () => {}); else frame(); break;
     }
     case 'run': speed = (game && game.phase !== 'live') || w.pan?.phase === 'choose' ? 0 : d.speed; credit = 1; if (!warming) frame(); break;
     case 'act': {
@@ -92,12 +92,12 @@ self.onmessage = (e: MessageEvent<ToWorker>) => {
     case 'boon': if (game && game.phase === 'boon') { nextChapter(game, w, d.key); draw(); } break;
     case 'endless': if (game && game.phase === 'won') { game.endless = true; offer(game); frame(); } break;
     case 'redeal': if (game && game.phase === 'choose' && game.inf >= 3 && game.hand.length) { game.inf -= 3; draw(); } break;
-    case 'save': save.year = w.year; send({ t: 'save', save }); break;
+    case 'save': save.year = w.year; save.game = game ? structuredClone(game) : undefined; send({ t: 'save', save }); break;
     case 'ask': index(w); send({ t: 'reply', id: d.id, data: answer(d.kind, d.ref) }); break;
   }
 };
 function records(): { t: string; s: string }[] {
-  const R: { t: string; s: string }[] = [], top = <T,>(a: T[], f: (x: T) => number): T | undefined => { let b: T | undefined, v = 0; for (const x of a) if (x) { const q = f(x); if (q > v) { v = q; b = x; } } return b; }; const y = w.year, land = m.landCells.length, p = (x: World['pol'][0]) => `[[p${x.id}|${x.name}]]`;
+  const R: { t: string; s: string }[] = [], top = <T,>(a: T[], f: (x: T) => number): T | undefined => { let b: T | undefined, v = 0; for (const x of a) if (x) { const q = f(x); if (q > v) { v = q; b = x; } } return b; }; const y = w.year, land = m.landCells.length, p = P;
   const big = top(w.pol, x => x.peak); if (big) R.push({ t: 'Largest realm', s: `${p(big)} ruled ${big.peak} provinces in year ${big.peakY}, ${Math.round((100 * big.peak) / land)}% of all land` });
   const old = top(w.pol, x => (x.died || y) - x.born); if (old) R.push({ t: 'Longest lived realm', s: `${p(old)}, ${(old.died || y) - old.born} years${old.died ? '' : ' and counting'}` });
   let rg: { n: string; e: string; l: number; p: World['pol'][0] } | null = null; const dy = new Map<number, { l: number; p: World['pol'][0] }>(); for (const x of w.pol) if (x) for (const r of x.reigns) { const l = r.to - r.from; if (!rg || l > rg.l) rg = { n: r.name, e: r.ep, l, p: x }; const d = dy.get(r.dyn); if (d) d.l += l; else dy.set(r.dyn, { l, p: x }); }
@@ -105,8 +105,8 @@ function records(): { t: string; s: string }[] {
   const wr = top(w.wars, x => x.dead); if (wr) R.push({ t: 'Deadliest war', s: `The ${wr.name}, year ${wr.from} to ${wr.to || 'today'}, killed ${wr.dead > 1000 ? `${(wr.dead / 1000).toFixed(1)} million` : `${Math.max(1, Math.round(wr.dead))},000`}. ${wr.result}` }); const lw = top(w.wars, x => (x.to || y) - x.from); if (lw) R.push({ t: 'Longest war', s: `The ${lw.name} lasted ${(lw.to || y) - lw.from} years. ${lw.result}` });
   const vw = top(w.pol, x => x.warsWon); if (vw) R.push({ t: 'Most victorious realm', s: `${p(vw)} won ${vw.warsWon} wars` }); const ct = top(w.cities, x => x.peak); if (ct) R.push({ t: 'Greatest city', s: `[[t${ct.id}|${ct.name}]] once held ${ct.peak > 1000 ? `${(ct.peak / 1000).toFixed(1)} million` : `${Math.round(ct.peak)},000`} people` });
   const oc = top(w.cities, x => (x.dead ? 0 : y - x.founded)); if (oc) R.push({ t: 'Oldest living city', s: `[[t${oc.id}|${oc.name}]], founded in year ${oc.founded}` }); const rn = top(w.cities, x => x.past.length); if (rn) R.push({ t: 'Most renamed city', s: `[[t${rn.id}|${rn.name}]] was also ${rn.past.map(q => q.name).join(', ')}` });
-  const f = top(w.religions, x => (x.folk ? 0 : x.peak)); if (f) R.push({ t: 'Greatest faith', s: `[[r${f.id}|${f.name}]] had ${(f.peak / 1000).toFixed(1)} million faithful at its height` }); const c = top(w.cultures, x => x.peak); if (c) R.push({ t: 'Most numerous people', s: `The [[c${c.id}|${c.name}]], ${(c.peak / 1000).toFixed(1)} million at their height` }); const kids = top(w.cultures, x => w.cultures.filter(q => q?.parents.includes(x.id)).length); if (kids) R.push({ t: 'Mother of peoples', s: `The [[c${kids.id}|${kids.name}]] gave rise to ${w.cultures.filter(q => q?.parents.includes(kids.id)).length} other peoples` });
-  R.push({ t: 'In all', s: `${w.pol.length - 1} realms, ${w.wars.length - 1} wars, ${w.cultures.length - 1} peoples and ${w.religions.filter(q => q && !q.folk).length} organised faiths so far` }); return R;
+  const f = top(w.religions, x => (x.folk ? 0 : x.peak)); if (f) R.push({ t: 'Greatest faith', s: `${F(f)} had ${(f.peak / 1000).toFixed(1)} million faithful at its height` }); const c = top(w.cultures, x => x.peak); if (c) R.push({ t: 'Most numerous people', s: `The [[c${c.id}|${c.name}]], ${(c.peak / 1000).toFixed(1)} million at their height` }); const kids = top(w.cultures, x => w.cultures.filter(q => q?.parents.includes(x.id)).length); if (kids) R.push({ t: 'Mother of peoples', s: `The [[c${kids.id}|${kids.name}]] gave rise to ${w.cultures.filter(q => q?.parents.includes(kids.id)).length} other peoples` });
+  R.push({ t: 'In all', s: `${w.pol.length - 1} realms, ${w.wars.length - 1} wars, ${w.cultures.length - 1} peoples and ${w.religions.filter(q => q && !q.folk).length} organised faiths so far` }); return R.map(x => ({ t: x.t, s: upper(x.s) }));
 }
 const shares = (t: Map<number, number>, tot: number, nm: (i: number) => string) => [...t].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([id, v]) => ({ id, name: nm(id), share: v / (tot || 1) }));
 function answer(kind: string, ref: number): unknown {

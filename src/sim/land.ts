@@ -108,7 +108,7 @@ export function knowledge(w: World) {
   const s = lc[rint(w, lc.length)]; if (w.pop[s] > 1.5) invent(w, s, 0.03);
 }
 /** Millions of people alive before an era's ideas become likely. More minds, faster progress. */
-const NEED = [1, 18, 42, 85, 170, 290, 400, 490, 570];
+const NEED = [1, 18, 48, 110, 225, 370, 490, 590, 680];
 export function invent(w: World, i: number, p: number): boolean {
   const m = w.m, k0 = w.k0[i], k1 = w.k1[i], cu = w.cultures[w.cul[i]];
   const crowd = (e: number) => { const q = (w.stats.pop * 7.3) / m.landCells.length / NEED[e], r = q * q; return Math.min(1.2, r * r);  };

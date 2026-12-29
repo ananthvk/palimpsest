@@ -33,8 +33,10 @@ export const title = (g: Gov, fem: boolean) => ({ tribe: 'high chief', 'city-sta
 export function newRuler(w: World, cul: number, dyn: number, age = 22 + rint(w, 22), like?: Ruler): Ruler {
   const c = w.cultures[cul], fem = c.descent === 0 ? chance(w, 0.07) : c.descent === 1 ? chance(w, 0.93) : chance(w, 0.5);
   const tr = (b: number, l?: number) => clamp((l === undefined ? b : b * 0.6 + l * 0.4) * 0.45 + 0.27 + gauss(w) * 0.17, 0.02, 1);
-  return { name: personName(w, w.langs, c.lang, fem), fem, born: w.year - age, from: w.year, dyn, cul, mart: tr(c.tr[0], like?.mart), stew: tr(c.tr[3], like?.stew), dipl: tr(c.tr[2], like?.dipl), piety: tr(c.tr[1], like?.piety), amb: tr(0.5, like?.amb), kids: 0, won: 0, lost: 0, mad: false, blessed: false, deeds: [] };
+  return { name: personName(w, w.langs, c.lang, fem), fem, born: w.year - age, from: w.year, dyn, cul, mart: tr(c.tr[0], like?.mart), stew: tr(c.tr[3], like?.stew), dipl: tr(c.tr[2], like?.dipl), piety: tr(c.tr[1], like?.piety), amb: tr(0.5, like?.amb), kids: 0, won: 0, lost: 0, mad: false, blessed: false, great: false, at: 0, deeds: [] };
 }
+/** Once in a few generations someone is born who cannot stop. */
+function greatness(w: World, p: Polity) { const r = p.ruler; r.at = p.cells; if (p.cells > 9 && !p.over && chance(w, 0.008 + (p.gov === 'horde' ? 0.03 : 0)) && w.year - r.born < 34) { r.great = true; r.mart = 1; r.amb = 1; r.stew = Math.max(r.stew, 0.7); p.legit = clamp(p.legit + 0.25); p.rot *= 0.6; for (const i of cellsOf(p.id)) w.asab[i] = clamp(w.asab[i] + 0.2, 0, 0.9); ev(w, 'ruler', p.cells > 40 ? 2 : 1, `${r.name}, ${w.year - r.born} years old, takes the throne of ${P(p)} and swears to see the edge of the world`, p.cap); } }
 export function newDyn(w: World, cul: number, pol: number, name: string): number { const id = w.dyn.length; w.dyn.push({ id, name: `House of ${name}`, cul, from: w.year, to: 0, pol }); return id; }
 
 const hints = (w: World, i: number): Concept[] => { const m = w.m, h: Concept[] = []; if (m.flux[i] > 14) h.push('river', 'bridge', 'water'); if (m.coast[i]) h.push('sea'); const b = m.biome[i]; if (b === B.Forest || b === B.Taiga || b === B.Jungle) h.push('forest', 'oak'); if (m.elev[i] > 0.35) h.push('hill', 'stone'); if (b === B.Marsh) h.push('water'); if (m.res[i] === R.Salt) h.push('salt'); if (m.res[i] === R.Gold) h.push('gold'); if (!h.length) h.push('valley', 'grain', 'market', 'fort'); return h; };
@@ -99,7 +101,7 @@ export function realms(w: World) {
     if (w.own[p.cap] !== id) moveCapital(w, p, cs);
     p.k0 = w.k0[p.cap]; p.k1 = w.k1[p.cap];
     if ((w.year + id) % 6 === 0) survey(w, p);
-    let reach = 5.4, trade = 1; for (const t of TECHS) if (has(p.k0, p.k1, t.id)) { reach += t.reach ?? 0; trade += t.trade ?? 0; }
+    let reach = 6.2, trade = 1; for (const t of TECHS) if (has(p.k0, p.k1, t.id)) { reach += (t.reach ?? 0) * 1.2; trade += t.trade ?? 0; }
     p.reach = reach * GOV[p.gov].reach * (0.75 + 0.3 * w.cultures[p.cul].tr[3] + 0.25 * p.ruler.stew) * (0.8 + 0.3 * p.legit) * (1 - 0.22 * p.rot);
     const nat = has(p.k0, p.k1, TK.enlighten) ? 2.1 : 1, C0 = w.cultures[p.cul], R0 = w.religions[p.rel];
     let pop = 0, man = 0, inc = 0, as = 0, un = 0, goods = 0; const share = new Map<number, number>();
@@ -124,17 +126,27 @@ export function realms(w: World) {
     p.gold = Math.min(p.income * 40 + 10, p.gold + (p.income - upkeep)); if (p.gold < -p.income * 6) { p.gold = 0; p.legit -= 0.12; }
     let mt = 1; for (const t of TECHS) if (t.mil && has(p.k0, p.k1, t.id)) mt += t.mil * (t.needs && !((p.goods >> t.needs) & 1) ? 0.45 : 1);
     if (p.gov === 'horde') mt *= has(p.k0, p.k1, TK.gunpowder) ? 0.8 : 1.5;
-    p.man = man; p.mil = dpow(man + 1, 0.86) * mt * (0.35 + 1.35 * p.asab) * (0.65 + 0.7 * p.ruler.mart) * GOV[p.gov].levy * (p.gold < 0 ? 0.7 : 1) * (1 - 0.45 * p.exhaust);
-    rot(w, p); p.exhaust = Math.max(0, p.exhaust - (p.wars ? 0.004 : 0.03)); p.legit = clamp(p.legit + 0.0035 + (p.ruler.stew - 0.5) * 0.006 - p.unrest * 0.008 - (p.ruler.mad ? 0.015 : 0), 0.02, 1);
+    p.man = man; p.mil = dpow(man + 1, 0.96) * mt * (0.35 + 1.35 * p.asab) * (0.65 + 0.7 * p.ruler.mart) * (p.ruler.great ? 1.55 : 1) * GOV[p.gov].levy * (p.gold < 0 ? 0.7 : 1) * (1 - 0.45 * p.exhaust);
+    rot(w, p); p.exhaust = Math.max(0, p.exhaust - (p.ruler.great ? 0.05 : p.wars ? 0.004 : 0.03)); p.legit = clamp(p.legit + 0.0035 + (p.ruler.stew - 0.5) * 0.006 - p.unrest * 0.008 - (p.ruler.mad ? 0.015 : 0), 0.02, 1);
     life(w, p); if (p.died) continue;
     faithOfRuler(w, p, share); government(w, p); expand(w, p, cs); revolt(w, p, cs); splendour(w, p);
   }
 }
 
+/** When a rotten empire goes, it goes all at once: every governor with a city becomes a king. */
+export function collapse(w: World, p: Polity, why: string): number {
+  const cs = [...cellsOf(p.id)].filter(i => w.own[i] === p.id); if (cs.length < 40) return 0; const m = w.m; const seats: number[] = [p.cap];
+  const cit = cs.filter(i => w.city[i] && i !== p.cap).sort((a, b) => w.cities[w.city[b]].pop * (0.5 + w.unrest[b]) - w.cities[w.city[a]].pop * (0.5 + w.unrest[a])), gap = 0.5 * cs.length / (3 + rnd(w) * 4);
+  for (const i of cit) if (seats.length < 9 && seats.every(s => (m.sx[s] - m.sx[i]) ** 2 + (m.sy[s] - m.sy[i]) ** 2 > gap)) seats.push(i); if (seats.length < 3) return 0;
+  const g: number[][] = seats.map(() => []); for (const i of cs) { let b = 0, bd = 1e9; for (let k = 0; k < seats.length; k++) { const d = ((m.sx[seats[k]] - m.sx[i]) ** 2 + (m.sy[seats[k]] - m.sy[i]) ** 2) * (w.cul[i] === w.cul[seats[k]] ? 0.55 : 1) * (k ? 1 : 0.8); if (d < bd) { bd = d; b = k; } } g[b].push(i); }
+  const old = p.name, born: string[] = []; for (let k = 1; k < seats.length; k++) if (g[k].length >= 5) { const n = secede(w, p, g[k], seats[k], `One of the realms that ${old} broke into`); n.asab = 0.55; born.push(P(n)); }
+  p.rot = 0.15; p.legit = 0.3; p.exhaust = 0.4; for (const x of p.relto.values()) x.truce = Math.max(x.truce, w.year + 4); ev(w, 'state', cs.length > 160 ? 3 : 2, `${P(p)} falls apart. ${why} ${born.length} new realms divide it: ${born.slice(0, 4).join(', ')}${born.length > 4 ? ' and others' : ''}`, p.cap); return born.length;
+}
 /** Success feeds its own ruin: courts swell, offices are sold, elites multiply faster than posts. */
 function rot(w: World, p: Polity) {
   p.rot = clamp(p.rot + 0.0042 * (p.cells / (p.cells + 90)) * (1.25 - p.asab) * (1.3 - 0.6 * p.ruler.stew) - (p.cells < 25 ? 0.004 : 0));
-  if (p.rot > 0.45 && p.ruler.stew > 0.72 && w.year - p.ruler.from > 6 && chance(w, 0.03)) { p.rot *= 0.4; p.legit = clamp(p.legit + 0.1); p.ruler.deeds.push('reformed the state'); if (p.cells > 40) ev(w, 'ruler', p.cells > 150 ? 2 : 1, `${p.ruler.name} sweeps the old families from office and remakes ${P(p)}`, p.cap); }
+  if (p.rot > 0.45 && p.ruler.stew > 0.7 && w.year - p.ruler.from > 6 && chance(w, 0.03)) { p.rot *= 0.4; p.legit = clamp(p.legit + 0.1); p.ruler.deeds.push('reformed the state'); if (p.cells > 40) ev(w, 'ruler', p.cells > 150 ? 2 : 1, `${p.ruler.name} sweeps the old families from office and remakes ${P(p)}`, p.cap); }
+  if (p.cells > 70 && p.rot > 0.6 && chance(w, 0.02 * (p.rot - 0.5) * (0.4 + 3 * p.unrest) * (1.5 - p.legit) * (1 + p.exhaust * 2) * Math.min(2.2, p.cells / 200))) collapse(w, p, pick(w, ['The treasury is empty and the governors stop answering letters.', 'Unpaid legions choose their own emperors.', 'The court fights over titles while the provinces stop sending grain.', 'Too many princes, too few thrones.']));
 }
 function moveCapital(w: World, p: Polity, cs: Int32Array) {
   let b = cs[0], bs = -1; for (const i of cs) { const c = w.city[i] ? w.cities[w.city[i]].pop * 3 + 5 : 0, s = (c + w.pop[i]) * (w.cul[i] === p.cul ? 2 : 1); if (s > bs && !w.occ[i]) { bs = s; b = i; } }
@@ -148,13 +160,13 @@ export function end(w: World, p: Polity, why: string) {
 }
 function epithet(w: World, p: Polity): string {
   const r = p.ruler, y = w.year - r.from; const o: string[] = [];
-  if (r.mad) o.push('the Mad'); if (r.won >= 3) o.push('the Conqueror', 'the Great'); else if (r.won >= 1 && r.mart > 0.6) o.push('the Bold', 'the Victorious'); if (r.lost >= 2) o.push('the Unlucky', 'the Lost'); if (y > 38) o.push('the Old', 'the Enduring'); if (y < 2) o.push('the Brief');
+  if (r.great && r.won) return 'the Great'; if (r.mad) o.push('the Mad'); if (r.won >= 3) o.push('the Conqueror', 'the Great'); else if (r.won >= 1 && r.mart > 0.6) o.push('the Bold', 'the Victorious'); if (r.lost >= 2) o.push('the Unlucky', 'the Lost'); if (y > 38) o.push('the Old', 'the Enduring'); if (y < 2) o.push('the Brief');
   if (r.piety > 0.75) o.push('the Pious', 'the Saint'); if (r.stew > 0.78) o.push('the Wise', 'the Builder', 'the Just'); if (r.stew < 0.22) o.push('the Spendthrift', 'the Idle'); if (r.dipl > 0.78) o.push('the Peacemaker', 'the Gracious'); if (r.amb > 0.8 && r.mart > 0.5) o.push('the Terrible', 'the Cruel'); if (r.blessed) o.push('the God-touched');
   return o.length && chance(w, 0.75) ? pick(w, o) : '';
 }
 export function closeReign(w: World, p: Polity, how: string) { const r = p.ruler; p.reigns.push({ name: r.name, ep: epithet(w, p), from: r.from, to: w.year, dyn: r.dyn, how }); }
 const ordinal = (p: Polity, n: string) => { const k = p.reigns.filter(r => r.name.split(' ')[0] === n).length; return k ? `${n} ${['II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII'][Math.min(16, k - 1)]}` : n; };
-export function crown(w: World, p: Polity, r: Ruler) { r.name = ordinal(p, r.name); p.ruler = r; p.dyn = r.dyn; }
+export function crown(w: World, p: Polity, r: Ruler) { r.name = ordinal(p, r.name); p.ruler = r; p.dyn = r.dyn; greatness(w, p); }
 
 export function life(w: World, p: Polity, forced = false) {
   const r = p.ruler, age = w.year - r.born; if (age > 18 && age < 48 && r.kids < 5 && chance(w, 0.12)) r.kids++;
@@ -164,6 +176,7 @@ export function life(w: World, p: Polity, forced = false) {
   const haz = age < 40 ? 0.007 : age < 60 ? 0.022 : age < 72 ? 0.065 : 0.17; const plagued = w.plag[p.cap] > 0 ? 0.05 : 0;
   if (!forced && !chance(w, haz + plagued)) return;
   const old = r, how = forced ? 'struck down by heaven' : plagued && chance(w, 0.5) ? 'plague' : p.wars && chance(w, r.mart * 0.35) ? 'fell in battle' : age < 45 && chance(w, 0.4) ? pick(w, ['murdered', 'poisoned', 'thrown from a horse', 'fever']) : 'died in bed';
+  if (old.great && p.cells > 60 && p.cells > old.at * 1.7) { closeReign(w, p, how); const n = newRuler(w, p.cul, p.dyn, 20, old); crown(w, p, n); ev(w, 'ruler', 3, `${old.name} the Great is dead (${how}). In ${w.year - old.from} years ${P(p)} grew from ${old.at} provinces to ${p.cells}`, p.cap); if (chance(w, 0.7)) collapse(w, p, `The generals of ${old.name} cannot agree on an heir.`); return; }
   closeReign(w, p, how); const last = p.reigns[p.reigns.length - 1]; if (last.ep && p.cells > 60) ev(w, 'ruler', 1, `${old.name} ${last.ep}, ruler of ${P(p)}, is dead (${how})`, p.cap);
   if (p.gov === 'theocracy') { const n = newRuler(w, p.cul, p.dyn, 50 + rint(w, 18)); n.piety = Math.max(0.6, n.piety); crown(w, p, n); return; }
   if (old.kids > 0 || chance(w, 0.35)) {
@@ -197,7 +210,7 @@ export function secede(w: World, p: Polity, g: number[], s: number, how: string)
 }
 export function revolt(w: World, p: Polity, cs: Int32Array, force = -1) {
   let s = force; if (s < 0) { for (let k = 0; k < 2 + cs.length / 40; k++) { const i = cs[rint(w, cs.length)]; if (w.unrest[i] > 0.5 && i !== p.cap && w.own[i] === p.id && w.pop[i] > 0.8 && !w.occ[i]) { s = i; break; } } if (s < 0 || !chance(w, 0.045 + (w.unrest[s] - 0.5) * 0.5)) return; }
-  const cu = w.cul[s], g = region(w, s, j => w.own[j] === p.id && j !== p.cap && w.unrest[j] > (force >= 0 ? 0.2 : 0.38) && (w.cul[j] === cu || w.core[j] === w.core[s]), Math.max(8, cs.length * 0.5)); if (g.length < Math.max(4, cs.length * 0.035)) { w.unrest[s] *= 0.6; return; }
+  const cu = w.cul[s], g = region(w, s, j => w.own[j] === p.id && j !== p.cap && w.unrest[j] > (force >= 0 ? 0.2 : 0.38) && (w.cul[j] === cu || w.core[j] === w.core[s]), Math.max(8, cs.length * 0.5)); if (g.length < Math.max(6, cs.length * 0.05)) { w.unrest[s] *= 0.6; return; }
   const n = secede(w, p, g, s, `Rose against ${p.name}`), back = n.how.startsWith('Restored');
   ev(w, 'war', p.cells > 130 || (back && g.length > 12) ? 2 : 1, back ? `${P(n)} rises again: its people throw off ${P(p)}` : `The ${C(w.cultures[n.cul])} of ${nearCity(w, s)} revolt against ${P(p)} and proclaim ${P(n)}`, s); hooks.war(w, n, p, 'independence');
 }
@@ -217,12 +230,12 @@ function government(w: World, p: Polity) {
   else if (p.cells > 20 && to === 'kingdom') ev(w, 'state', 1, `${old} becomes ${P(p)} under ${p.ruler.name}`, p.cap);
 }
 function expand(w: World, p: Polity, cs: Int32Array) {
-  const m = w.m, sr = sailRange(p.k0, p.k1), n = 1 + Math.floor(Math.sqrt(cs.length) * 0.8);
+  const m = w.m, sr = sailRange(p.k0, p.k1), n = 1 + Math.floor(Math.sqrt(cs.length) * 1.15);
   for (let k = 0; k < n; k++) {
     const i = cs[rint(w, cs.length)]; if (w.occ[i] || w.own[i] !== p.id) continue; let j = m.nb[i * 8 + rint(w, 8)], sea = 0; if (j < 0) continue;
     if (!m.land[j]) { const q = i * NL + rint(w, NL); j = m.link[q]; if (j < 0 || m.linkd[q] > sr) continue; sea = m.linkd[q]; }
     if (w.own[j]) continue; const near = 1.25 - w.dist[i] / p.reach; if (near < 0.2) continue;
-    const want = clamp(w.cap[j] / 9, 0.02, 1) + (m.res[j] ? 0.25 : 0) + (sea && sr > 20 ? 0.3 : 0); if (!chance(w, want * near * (0.35 + 0.5 * p.ruler.amb) * (sea ? 0.25 + w.cultures[p.cul].tr[5] * 0.5 : 0.8))) continue;
+    const want = clamp(w.cap[j] / 5, 0.03, 1) + (m.res[j] ? 0.25 : 0) + (sea && sr > 20 ? 0.3 : 0); if (!chance(w, want * near * (0.35 + 0.5 * p.ruler.amb) * (sea ? 0.25 + w.cultures[p.cul].tr[5] * 0.5 : 0.8))) continue;
     take(w, p, j, i); if (sea) { w.dist[j] = w.dist[i] + 1 + (sea * 5) / (sr + 4); const mv = w.pop[i] * 0.05; w.pop[i] -= mv; w.pop[j] += mv; if (sea > 9 && m.mass[j] !== m.mass[p.cap] && !w.firsts[`mass${m.mass[j]}-${p.id}`] && m.massSize[m.mass[j]] > 80) { w.firsts[`mass${m.mass[j]}-${p.id}`] = w.year; ev(w, 'trade', 2, `Ships from ${P(p)} make landfall on a far shore and plant a colony`, j); } }
   }
 }
@@ -236,7 +249,7 @@ export function towns(w: World) {
   const m = w.m;
   for (let k = 1; k < w.cities.length; k++) { const c = w.cities[k]; if (c.dead) continue; const i = c.cell, o = w.own[i], p = o ? w.pol[o] : null; const goal = w.pop[i] * (0.12 + 0.35 * w.dev[i]) + c.trade * 2.2 * (0.4 + w.dev[i]) + (p && p.cap === i ? dpow(p.pop + 1, 0.62) * 0.55 : 0); c.pop += (goal - c.pop) * 0.035; if (w.plag[i]) c.pop *= 0.94; if (c.pop > c.peak) c.peak = c.pop; c.trade *= 0.985;
     if (w.pop[i] < 0.5 && c.pop < 0.7 && w.year - c.founded > 60) { c.dead = w.year; w.city[i] = 0; w.ruin[i] = 1; if (c.peak > 8) ev(w, 'city', 1, `Sand and weeds take ${V(c)}. No one lives there now`, i); } }
-  let live = 0; for (const c of w.cities) if (c && !c.dead) live++; const crowd = 9 * (1 + (live * live) / 16000);
+  let live = 0; for (const c of w.cities) if (c && !c.dead) live++; const crowd = 9 * (1 + (live * live) / 7000);
   for (let k = 0; k < 30; k++) { const i = m.landCells[rint(w, m.landCells.length)]; if (w.city[i] || !w.own[i] || w.pop[i] < crowd || !chance(w, 0.12 * Math.min(2.5, w.pop[i] / 14) * (m.coast[i] || m.flux[i] > 14 ? 1.8 : 0.8))) continue; let ok = true; disk(w, i, 4.3, j => { if (w.city[j]) ok = false; }); if (ok && w.cities.length < 60000) addCity(w, i, w.own[i]); }
 }
 export function commerce(w: World) {

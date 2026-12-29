@@ -1,2 +1,8 @@
 import { createRoot } from 'react-dom/client';
-createRoot(document.getElementById('root')!).render(<p>Elsewhen: the world is still being made. Come back soon.</p>);
+import '@fontsource-variable/alegreya';
+import '@fontsource/alegreya-sans/400.css';
+import '@fontsource/alegreya-sans/500.css';
+import '@fontsource/alegreya-sans/700.css';
+import './ui/style.css';
+import { App } from './ui/App';
+createRoot(document.getElementById('root')!).render(<App />);

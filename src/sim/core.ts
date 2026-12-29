@@ -13,8 +13,8 @@ export const F = (r: Religion) => `[[r${r.id}|${r.name}]]`;
 export const V = (c: City) => `[[t${c.id}|${c.name}]]`;
 
 /** Bright-ish print inks. Hue steps by the golden angle so neighbours in time differ. */
-export function ink(w: HasRng, i: number, s0 = 0.42, l0 = 0.5): number {
-  const h = (i * 0.61803 + 0.07 + rnd(w) * 0.06) % 1, s = s0 + rnd(w) * 0.26, l = l0 + rnd(w) * 0.16;
+export function ink(w: HasRng, i: number, s0 = 0.34, l0 = 0.56): number {
+  const h = (i * 0.61803 + 0.07 + rnd(w) * 0.06) % 1, s = s0 + rnd(w) * 0.24, l = l0 + rnd(w) * 0.17;
   const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
   const f = (t: number) => { t = (t + 1) % 1; return Math.round(255 * (t < 1 / 6 ? p + (q - p) * 6 * t : t < 0.5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p)); };
   return (f(h + 1 / 3) << 16) | (f(h) << 8) | f(h - 1 / 3);

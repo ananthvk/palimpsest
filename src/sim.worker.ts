@@ -1,0 +1,114 @@
+import { buildMap, BIOMES, RESOURCES, type StaticMap } from './sim/terrain';
+import { createWorld } from './sim/create';
+import { step } from './sim/step';
+import { act, POWERS, PW, type Act } from './sim/powers';
+import { freeze, freezeLight, thaw, type Frozen } from './sim/snapshot';
+import { cellsOf, index, know } from './sim/core';
+import { nearCity } from './sim/land';
+import { title } from './sim/realm';
+import { CONCEPTS, langDist, personName, word, wordFor } from './sim/language';
+import { ERAS, TECHS, bitcount, eraOf, has } from './sim/tech';
+import { TRAITS, type Ev, type World } from './sim/types';
+import { FIRST, advance, candidates, deal, handSize, newGame, nextChapter, offer, payFor, priceOf, speak, type Game } from './game/prophecy';
+import type { CellD, CityD, CityV, CulV, CultureD, Frame, FromOracle, FromWorker, Live, PolV, PolityD, Rec, RelV, ReligionD, Save, ToWorker } from './protocol';
+
+let w: World, m: StaticMap, save: Save, speed = 0, port: MessagePort | null = null, game: Game | null = null, epoch = 0;
+let keys: { f: Frozen; g: Game | null }[] = [], recs: Rec[] = [], evs: Ev[] = [], target = 0, credit = 0, last = 0, lastSent = 0, warming = false; let culSent = 0;
+const REC = 5, KEY = 100; const send = (x: FromWorker, tr: Transferable[] = []) => (self as unknown as Worker).postMessage(x, tr);
+const u8 = (f: Float32Array, k: number) => { const o = new Uint8Array(f.length); for (let i = 0; i < f.length; i++) o[i] = Math.min(255, Math.max(0, f[i] * k)); return o; };
+const popByte = () => { const o = new Uint8Array(m.n); for (const i of m.landCells) o[i] = Math.min(255, Math.round(Math.log2(1 + w.pop[i] * 4) * 20)); return o; };
+const techByte = () => { const o = new Uint8Array(m.n); for (const i of m.landCells) o[i] = bitcount(w.k0[i]) + bitcount(w.k1[i]); return o; };
+
+const polV = (id: number): PolV => { const p = w.pol[id]; return { id, name: p.name, adj: p.adj, stem: p.stem, color: p.color, cul: p.cul, rel: p.rel, cap: p.cap, born: p.born, died: p.died, gov: p.gov, over: p.over, bond: p.bond, cells: p.cells, pop: p.pop, mil: p.mil, peak: p.peak, parent: p.parent, wars: p.wars, ruler: p.ruler.name, unrest: p.unrest, asab: p.asab, gold: p.gold, legit: p.legit, end: p.end }; };
+const root = (l: number) => { while (w.langs[l].parent >= 0) l = w.langs[l].parent; return l; };
+const culV = (id: number): CulV => { const c = w.cultures[id]; return { id, name: c.name, adj: c.adj, color: c.color, parents: c.parents, born: c.born, died: c.died, pop: c.pop, cells: c.cells, lang: c.lang, root: root(c.lang), how: c.how, home: c.home }; };
+const relV = (id: number): RelV => { const r = w.religions[id]; return { id, name: r.name, color: r.color, parents: r.parents, born: r.born, died: r.died, pop: r.pop, cells: r.cells, folk: r.folk, founder: r.founder, holy: r.holy, how: r.how, god: r.god }; };
+const cityV = (id: number): CityV => { const c = w.cities[id]; return { id, name: c.name, cell: c.cell, pop: c.pop, founded: c.founded, dead: c.dead, cap: !!w.own[c.cell] && w.pol[w.own[c.cell]].cap === c.cell, wonders: c.wonders.length, past: c.past, gloss: c.gloss }; };
+
+function record() {
+  const cs = new Uint8Array(w.cities.length); for (let i = 1; i < w.cities.length; i++) if (!w.cities[i].dead) cs[i] = Math.min(255, 1 + Math.log2(1 + w.cities[i].pop) * 18);
+  const ps = new Float32Array(w.alive.length * 3); w.alive.forEach((id, k) => { ps[k * 3] = id; ps[k * 3 + 1] = w.pol[id].cells; ps[k * 3 + 2] = w.pol[id].pop; });
+  recs.push({ year: w.year, l: { own: w.own.slice(), cul: w.cul.slice(), rel: w.rel.slice(), pop: popByte(), tech: techByte() }, cities: cs, pols: ps });
+}
+let dead: number[] = [];
+function frame() {
+  const live: Live = { own: w.own.slice(), occ: w.occ.slice(), cul: w.cul.slice(), cul2: w.cul2.slice(), mix: u8(w.mix, 255), rel: w.rel.slice(), rel2: w.rel2.slice(), rmix: u8(w.rmix, 255), pop: popByte(), tech: techByte(), unrest: u8(w.unrest, 255), dev: u8(w.dev, 255), plag: u8(w.plag, 255), traffic: u8(w.traffic, 60) };
+  const f: Frame = { t: 'frame', year: w.year, live, pols: [...w.alive, ...dead].map(polV), culs: w.cultures.filter(c => c && (!c.died || c.died >= culSent - 1)).map(c => culV(c.id)), rels: w.religions.filter(c => c && (!c.died || c.died >= culSent - 1)).map(c => relV(c.id)), cities: w.cities.filter(c => c && (!c.dead || c.dead >= culSent - 1)).map(c => cityV(c.id)), wars: w.active.map(x => { const W = w.wars[x]; return { id: W.id, name: W.name, a: W.a, d: W.d, from: W.from }; }), routes: w.routes.map(r => ({ path: r.path, sea: r.sea, v: r.v })), battles: w.battles.slice(0, 200), ev: evs, recs, stats: { pop: w.stats.pop, techs: w.stats.techs, wars: w.active.length, dead: w.stats.dead, states: w.alive.length, warm: w.warm }, era: w.era.name, game, running: speed };
+  const tr: Transferable[] = Object.values(live).map(a => (a as Uint8Array).buffer as ArrayBuffer); for (const r of recs) { tr.push(...Object.values(r.l).map(a => (a as Uint8Array).buffer as ArrayBuffer), r.cities.buffer as ArrayBuffer, r.pols.buffer as ArrayBuffer); }
+  send(f, tr); recs = []; evs = []; dead = []; culSent = w.year; lastSent = performance.now();
+}
+function drain() { for (const e of w.out) evs.push(e); w.out.length = 0; }
+function tick() {
+  const before = w.alive; step(w); for (const id of before) if (w.pol[id].died) dead.push(id); drain();
+  if (w.year % REC === 0) record(); if (w.year % KEY === 0) keys.push({ f: freeze(w), g: game ? structuredClone(game) : null });
+  if (game) { for (const n of advance(game, w)) { send({ t: 'fate', p: n.p, ok: n.ok }); } if (game.phase !== 'live' && speed) { speed = 0; frame(); } else if (game.phase === 'live' && w.year % 10 === 0) live(); }
+}
+function doAct(x: Act): string { const before = w.alive; const e = act(w, x); for (const id of before) if (w.pol[id].died) dead.push(id); drain(); return e; }
+const redo = (y: number) => { for (const x of save.acts) if (x.y === y) doAct(x); };
+
+/** Run quietly to a year, letting the screen follow along. */
+function fast(to: number, what: string, then: () => void) {
+  const my = ++epoch; warming = true;
+  const go = () => { if (my !== epoch) return; const t = performance.now(); while (w.year < to && performance.now() - t < 120) { tick(); redo(w.year); } send({ t: 'progress', year: w.year, to, what }); if (w.year < to) { if (performance.now() - lastSent > 240) frame(); setTimeout(go, 0); } else { warming = false; frame(); then(); } }; go();
+}
+function loop() {
+  const now = performance.now(), dt = Math.min(250, now - last); last = now;
+  if (w && speed && !warming) { credit = Math.min(credit + (dt / 1000) * speed, Math.max(2, speed / 4)); const t = performance.now(); let did = 0; while (credit >= 1 && speed && performance.now() - t < 60) { credit--; tick(); did++; } if (did && now - lastSent > 70) frame(); }
+  setTimeout(loop, speed >= 60 ? 0 : 16);
+}
+last = performance.now(); loop();
+
+function live() { if (!game || game.phase !== 'live' || !port) return; const ps = game.said.filter(p => p.state === 'open'); if (!ps.length) return; port.postMessage({ t: 'cast', key: 'live', f: freezeLight(w), ps, runs: 8, salt: w.year }); liveIds = ps.map(p => p.id); }
+let liveIds: number[] = [], pool: ReturnType<typeof candidates> = [];
+function draw() { if (!game || !port) return; game.hand = []; pool = candidates(w, game, game.end, 34); port.postMessage({ t: 'cast', key: 'deal', f: freezeLight(w), ps: pool, runs: 14, salt: w.year * 3 }); frame(); }
+function onOracle(d: FromOracle) {
+  if (!game) return;
+  if (d.key === 'deal' && game.phase === 'choose' && d.odds.length === pool.length) { pool.forEach((p, i) => (p.odds = d.odds[i])); game.hand = deal(game, pool, handSize(game)); frame(); }
+  if (d.key === 'live') { for (const p of game.said) { const i = liveIds.indexOf(p.id); if (i >= 0 && i < d.odds.length && p.state === 'open') p.live = d.odds[i]; } frame(); }
+}
+
+self.onmessage = (e: MessageEvent<ToWorker>) => {
+  const d = e.data;
+  switch (d.t) {
+    case 'new': {
+      if (d.port) { port = d.port; port.onmessage = x => onOracle(x.data); }
+      epoch++; save = d.save; save.acts = [...save.acts]; speed = 0; keys = []; recs = []; evs = []; dead = []; culSent = 0; game = null; send({ t: 'progress', year: 0, to: 1, what: 'Raising mountains' });
+      m = buildMap(save.cfg); send({ t: 'map', m }); w = createWorld(save.cfg, m); port?.postMessage({ t: 'cfg', cfg: save.cfg }); record(); keys.push({ f: freeze(w), g: null });
+      if (save.mode === 'oracle') fast(FIRST, 'Letting the first kingdoms rise', () => { game = newGame(save.cfg.seed, w.year); draw(); }); else if (save.year > 0) fast(save.year, 'Replaying history', () => {}); else frame(); break;
+    }
+    case 'run': speed = game && game.phase !== 'live' ? 0 : d.speed; credit = 1; if (!warming) frame(); break;
+    case 'act': {
+      if (warming) break; const pw = PW[d.k], cost = priceOf(game, pw); if (game && (game.phase !== 'live' || game.inf < cost)) { send({ t: 'acted', err: game.phase !== 'live' ? 'Speak your prophecies first.' : `That costs ${cost} influence. You have ${game.inf}.`, k: d.k }); break; }
+      const x: Act = { y: w.year, k: d.k, c: d.c, a: d.a, b: d.b }, err = doAct(x); if (!err) { save.acts.push(x); if (game) { game.inf -= cost; live(); } } send({ t: 'acted', err, k: d.k }); frame(); break;
+    }
+    case 'branch': {
+      if (warming || game) break; let k = keys.length - 1; while (k > 0 && keys[k].f.year > d.year) k--; keys.length = k + 1; w = thaw(keys[k].f, m); recs = []; evs = []; dead = []; save.acts = save.acts.filter(a => a.y <= d.year); const from = w.year; send({ t: 'cut', year: from }); culSent = 0; redo(from); if (from > 0) { keys[k] = keys[k]; } fast(d.year, 'Turning back', () => {}); break;
+    }
+    case 'speak': if (game && game.phase === 'choose') { speak(game, d.ids, w); speed = 4; frame(); live(); } break;
+    case 'boon': if (game && game.phase === 'boon') { nextChapter(game, w, d.key); draw(); } break;
+    case 'endless': if (game && game.phase === 'won') { game.endless = true; offer(game); frame(); } break;
+    case 'redeal': if (game && game.phase === 'choose' && game.inf >= 3 && game.hand.length) { game.inf -= 3; draw(); } break;
+    case 'save': save.year = w.year; send({ t: 'save', save }); break;
+    case 'ask': index(w); send({ t: 'reply', id: d.id, data: answer(d.kind, d.ref) }); break;
+  }
+};
+const shares = (t: Map<number, number>, tot: number, nm: (i: number) => string) => [...t].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([id, v]) => ({ id, name: nm(id), share: v / (tot || 1) }));
+function answer(kind: string, ref: number): unknown {
+  if (kind === 'polity') {
+    const p = w.pol[ref]; if (!p) return null; const r = p.ruler, c = new Map<number, number>(), f = new Map<number, number>(); let tot = 0; for (const i of p.died ? [] : cellsOf(ref)) { const q = w.pop[i]; tot += q; c.set(w.cul[i], (c.get(w.cul[i]) ?? 0) + q * (1 - w.mix[i])); if (w.cul2[i]) c.set(w.cul2[i], (c.get(w.cul2[i]) ?? 0) + q * w.mix[i]); f.set(w.rel[i], (f.get(w.rel[i]) ?? 0) + q * (1 - w.rmix[i])); if (w.rel2[i]) f.set(w.rel2[i], (f.get(w.rel2[i]) ?? 0) + q * w.rmix[i]); }
+    const dyns: Record<number, string> = {}; for (const x of p.reigns) dyns[x.dyn] = w.dyn[x.dyn]?.name ?? ''; const kn = TECHS.filter(t => has(p.k0, p.k1, t.id));
+    return { v: polV(ref), how: p.how, reigns: p.reigns, dyns, ruler: { name: r.name, title: title(p.gov, r.fem), age: w.year - r.born, from: r.from, traits: [['War', r.mart], ['Rule', r.stew], ['Charm', r.dipl], ['Faith', r.piety], ['Ambition', r.amb]], mad: r.mad, blessed: r.blessed, dyn: w.dyn[p.dyn]?.name ?? '', deeds: r.deeds }, rels: [...p.relto].filter(([q]) => !w.pol[q].died).sort((a, b) => Math.abs(b[1].op) - Math.abs(a[1].op)).slice(0, 10).map(([q, x]) => ({ id: q, name: w.pol[q].name, op: x.op, ally: x.ally, tie: x.tie, gr: x.gr, color: w.pol[q].color })), vassals: w.alive.filter(q => w.pol[q].over === ref).map(q => ({ id: q, name: w.pol[q].name })), wars: w.active.filter(x => w.wars[x].a.includes(ref) || w.wars[x].d.includes(ref)).map(x => w.wars[x].name), goods: RESOURCES.filter((_, i) => i && (p.goods >> i) & 1), techs: kn.slice(-8).map(t => t.name).reverse(), lacks: kn.filter(t => t.needs && t.mil && !((p.goods >> t.needs) & 1)).map(t => `${RESOURCES[t.needs!].toLowerCase()} for ${t.name.toLowerCase()}`), rot: p.rot, ncul: shares(c, tot, i => w.cultures[i].name), nrel: shares(f, tot, i => w.religions[i].name), income: p.income, asab: p.asab, exhaust: p.exhaust } satisfies PolityD;
+  }
+  if (kind === 'culture') {
+    const c = w.cultures[ref]; if (!c) return null; const W = CONCEPTS.slice(0, 14), kin = w.cultures.filter(k => k && k.id !== ref && langDist(w.langs, k.lang, c.lang) < 1).sort((a, b) => langDist(w.langs, a.lang, c.lang) - langDist(w.langs, b.lang, c.lang)).slice(0, 4), g = { rng: ref * 77 };
+    return { v: culV(ref), traits: TRAITS.map((t, i) => [t, c.tr[i]]), descent: ['Sons inherit', 'Daughters inherit', 'The eldest inherits'][c.descent], words: W.map(q => [q, wordFor(w.langs, c.lang, q)]), kin: kin.map(k => ({ id: k.id, name: k.name, color: k.color, words: W.map(q => wordFor(w.langs, k.lang, q)) })), realms: w.alive.filter(q => w.pol[q].cul === ref).sort((a, b) => w.pol[b].cells - w.pol[a].cells).slice(0, 12).map(q => ({ id: q, name: w.pol[q].name })), kids: w.cultures.filter(k => k?.parents.includes(ref)).map(k => ({ id: k.id, name: k.name })), names: [0, 1, 0, 1, 0, 1].map(x => personName(g, w.langs, c.lang, !!x)) } satisfies CultureD;
+  }
+  if (kind === 'religion') { const r = w.religions[ref]; if (!r) return null; return { v: relV(ref), kind: r.kind, tenets: r.tenets, bars: [['Zeal', r.zeal], ['Tolerance', r.toler], ['Militancy', r.milit], ['Hierarchy', r.hier]], realms: w.alive.filter(q => w.pol[q].rel === ref).sort((a, b) => w.pol[b].cells - w.pol[a].cells).slice(0, 12).map(q => ({ id: q, name: w.pol[q].name })), kids: w.religions.filter(k => k?.parents.includes(ref)).map(k => ({ id: k.id, name: k.name })), city: w.city[r.holy] ? w.cities[w.city[r.holy]].name : '' } satisfies ReligionD; }
+  if (kind === 'city') { const c = w.cities[ref]; if (!c) return null; const o = w.own[c.cell]; return { v: cityV(ref), owner: o, ownerName: o ? w.pol[o].name : 'No one', wonders: c.wonders, trade: c.trade, partners: w.routes.filter(r => r.a === ref || r.b === ref).map(r => w.cities[r.a === ref ? r.b : r.a].name) } satisfies CityD; }
+  if (kind === 'words') { return w.cultures.filter(c => c && !c.died).map(c => word(w.langs, c.lang, ref)); }
+  const i = ref; if (i < 0 || !m.land[i]) return null; const o = w.own[i], p = o ? w.pol[o] : null, why: string[] = [];
+  if (p) { if (w.ctl[i] < 0.45) why.push('far from the capital'); if (w.cul[i] !== p.cul) why.push('ruled by foreigners'); if (w.rel[i] !== p.rel && !(w.religions[w.rel[i]].folk && w.religions[p.rel].folk)) why.push(`the realm keeps another faith`); if (p.rot > 0.4) why.push('a corrupt court'); if (p.exhaust > 0.4) why.push('tired of war'); if (p.legit < 0.35) why.push('a ruler few respect'); if (w.core[i] && w.core[i] !== o) why.push(`memories of ${w.pol[w.core[i]].name}`); } if (w.pop[i] > w.cap[i] * 1.15) why.push('too many mouths');
+  const cn = (x: number) => w.cultures[x].name, rn = (x: number) => w.religions[x].name;
+  return { i, biome: BIOMES[m.biome[i]], res: m.res[i] ? RESOURCES[m.res[i]] : '', pop: w.pop[i], cap: w.cap[i], own: o, ownName: p?.name ?? '', cul: [{ id: w.cul[i], name: cn(w.cul[i]), share: 1 - w.mix[i] }, ...(w.cul2[i] ? [{ id: w.cul2[i], name: cn(w.cul2[i]), share: w.mix[i] }] : [])], rel: [{ id: w.rel[i], name: rn(w.rel[i]), share: 1 - w.rmix[i] }, ...(w.rel2[i] ? [{ id: w.rel2[i], name: rn(w.rel2[i]), share: w.rmix[i] }] : [])], city: w.city[i], cityName: w.city[i] ? w.cities[w.city[i]].name : '', near: nearCity(w, i).replace(/\[\[\w+\|([^\]]+)\]\]/g, '$1'), unrest: w.unrest[i], why, techs: bitcount(w.k0[i]) + bitcount(w.k1[i]), era: ERAS[eraOf(w.k0[i], w.k1[i])], cohesion: w.asab[i], ctl: w.ctl[i], core: w.core[i] ? w.pol[w.core[i]].name : '', river: m.flux[i] > 14, plague: w.plag[i] > 0 } satisfies CellD;
+}
+void know; void payFor; void POWERS;

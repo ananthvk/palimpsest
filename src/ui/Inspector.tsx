@@ -1,0 +1,58 @@
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
+import { E, useEngine, type Sel } from './engine';
+import { css } from '../render/paint';
+import { GOV_LABEL, cap, millions } from './text';
+import type { CellD, CityD, CultureD, PolityD, ReligionD } from '../protocol';
+import type { EvKind } from '../sim/types';
+
+const KIND: Record<string, Sel['kind']> = { p: 'polity', c: 'culture', r: 'religion', t: 'city' };
+export function Rich({ s }: { s: string }) {
+  const parts = s.split(/(\[\[\w\d+\|[^\]]+\]\])/g); return <>{parts.map((p, i) => { const m = /^\[\[(\w)(\d+)\|([^\]]+)\]\]$/.exec(p); return m ? <button key={i} className="ref" onClick={ev => { ev.stopPropagation(); show({ kind: KIND[m[1]], id: +m[2] }); }}>{m[3]}</button> : <Fragment key={i}>{p}</Fragment>; })}</>;
+}
+export function show(s: Sel) {
+  E.select(s); if (s.kind === 'polity') { if (!['realms', 'unrest', 'people', 'knowledge', 'trade'].includes(E.mode)) E.setMode('realms'); const p = E.pols.get(s.id); if (p && !p.died) E.go(p.cap); } else if (s.kind === 'culture') { E.setMode('cultures'); const c = E.culs.get(s.id); if (c) E.go(c.home); } else if (s.kind === 'religion') { E.setMode('faiths'); const c = E.rels.get(s.id); if (c) E.go(c.holy); } else if (s.kind === 'city') { const c = E.cities.get(s.id); if (c) E.go(c.cell, 15); }
+}
+function useDetail<T>(s: Sel): T | null { const e = useEngine(); const [d, setD] = useState<{ k: string; v: T | null }>({ k: '', v: null }); const k = `${s.kind}${s.id}`, beat = e.speed > 20 ? Math.floor((e.f?.year ?? 0) / 10) : e.f?.year; useEffect(() => { let on = true; E.ask<T>(s.kind, s.id).then(v => { if (on) setD({ k, v }); }); return () => { on = false; }; }, [k, beat, e.ver >> 20]); return d.k === k ? d.v : null; }
+const Bar = ({ n, v, c = 'var(--teal)' }: { n: string; v: number; c?: string }) => <div className="bar"><span>{n}</span><i><b style={{ width: `${Math.round(Math.max(0, Math.min(1, v)) * 100)}%`, background: c }} /></i></div>;
+const Go = ({ k, id, children }: { k: Sel['kind']; id: number; children: ReactNode }) => <button className="ref" onClick={() => show({ kind: k, id })}>{children}</button>;
+const List = ({ k, a }: { k: Sel['kind']; a: { id: number; name: string }[] }) => <>{a.map((x, i) => <Fragment key={x.id}>{i ? ', ' : ''}<Go k={k} id={x.id}>{x.name}</Go></Fragment>)}</>;
+const Shares = ({ k, a }: { k: 'culture' | 'religion'; a: { id: number; name: string; share: number }[] }) => <div className="shares"><div className="strip">{a.map(x => { const c = (k === 'culture' ? E.culs : E.rels).get(x.id)?.color ?? 0x999999; return <i key={x.id} style={{ width: `${x.share * 100}%`, background: css(c) }} />; })}</div>{a.filter(x => x.share > 0.02).slice(0, 5).map(x => <div key={x.id} className="row"><Go k={k} id={x.id}>{x.name}</Go><span>{Math.round(x.share * 100)}%</span></div>)}</div>;
+const span = (b: number, d: number) => (d ? `Year ${b} to ${d}` : `Since year ${b}`);
+
+export function Inspector() {
+  const e = useEngine(); if (!e.sel) return null; const s = e.sel;
+  return <div className="insp" key={`${s.kind}${s.id}`}><div className="inspnav">{e.trail.length > 0 && <button onClick={() => E.back()}>Back</button>}<button onClick={() => E.select(null)}>Close</button></div>{s.kind === 'polity' ? <Realm s={s} /> : s.kind === 'culture' ? <Culture s={s} /> : s.kind === 'religion' ? <Faith s={s} /> : s.kind === 'city' ? <City s={s} /> : <Land s={s} />}</div>;
+}
+const Head = ({ c, t, sub }: { c?: number; t: string; sub: ReactNode }) => <header><h2>{c !== undefined && <i className="sw" style={{ background: css(c) }} />}{t}</h2><p>{sub}</p></header>;
+function Past({ tag }: { tag: string }) { const e = useEngine(); const a = e.evs.filter(x => x.s.includes(`[[${tag}|`)).slice(-40).reverse(); if (!a.length) return null; return <details open><summary>In the chronicle</summary><ol className="ev">{a.map((x, i) => <li key={i}><time>{x.y}</time><span><Rich s={x.s} /></span></li>)}</ol></details>; }
+function Realm({ s }: { s: Sel }) {
+  const d = useDetail<PolityD>(s), v = d?.v ?? E.pols.get(s.id); if (!v) return <p>Loading</p>; const c = E.culs.get(v.cul), r = E.rels.get(v.rel), o = v.over ? E.pols.get(v.over) : null, par = v.parent ? E.pols.get(v.parent) : null; const mood = (x: number) => (x > 0.35 ? 'friends' : x > 0.08 ? 'warm' : x > -0.12 ? 'wary' : x > -0.4 ? 'cold' : 'hatred');
+  return <><Head c={v.color} t={v.name} sub={<>{GOV_LABEL[v.gov]}. {span(v.born, v.died)}.{v.died ? ` ${v.end}.` : ''}</>} />
+    {o && <p className="callout">{v.bond === 'union' ? <>Shares a ruler with <Go k="polity" id={o.id}>{o.name}</Go></> : <>Vassal of <Go k="polity" id={o.id}>{o.name}</Go></>}</p>}
+    {!v.died && <dl className="facts"><div><dt>People</dt><dd>{millions(v.pop)}</dd></div><div><dt>Provinces</dt><dd>{v.cells}</dd></div><div><dt>Army strength</dt><dd>{Math.round(v.mil)}</dd></div><div><dt>Treasury</dt><dd>{Math.round(v.gold)}</dd></div></dl>}
+    {d && !v.died && <><section><h3>{cap(d.ruler.title)} {d.ruler.name}</h3><p>{d.ruler.dyn}. Age {d.ruler.age}, ruling since {d.ruler.from}.{d.ruler.mad ? ' Mad.' : ''}{d.ruler.blessed ? ' Touched by heaven.' : ''}{d.ruler.deeds.length ? ` Has ${d.ruler.deeds.join(' and ')}.` : ''}</p><div className="bars">{d.ruler.traits.map(([n, x]) => <Bar key={n} n={n} v={x} />)}</div></section>
+      <section><h3>State of the realm</h3><div className="bars"><Bar n="Respect for the crown" v={v.legit} /><Bar n="Solidarity" v={d.asab} /><Bar n="Unrest" v={v.unrest * 1.6} c="var(--madder)" /><Bar n="Corruption" v={d.rot} c="var(--madder)" /><Bar n="War weariness" v={d.exhaust} c="var(--madder)" /></div>{d.wars.length > 0 && <p className="callout">At war: {d.wars.join(', ')}</p>}{d.vassals.length > 0 && <p>Overlord of <List k="polity" a={d.vassals} /></p>}</section>
+      <section><h3>Peoples</h3><Shares k="culture" a={d.ncul} /></section><section><h3>Faiths</h3><Shares k="religion" a={d.nrel} /></section>
+      <section><h3>Neighbours</h3>{d.rels.length ? d.rels.map(x => <div className="row" key={x.id}><Go k="polity" id={x.id}>{x.name}</Go><span className={x.op < -0.12 ? 'bad' : x.op > 0.08 ? 'good' : ''}>{x.ally ? 'allies' : mood(x.op)}{x.tie ? ', kin' : ''}</span></div>) : <p>No one it cares about.</p>}</section>
+      <section><h3>Know-how and goods</h3><p>Newest skills: {d.techs.join(', ') || 'none'}.</p>{d.goods.length > 0 && <p>Holds {d.goods.join(', ').toLowerCase()}.</p>}{d.lacks.length > 0 && <p>Short of {d.lacks.join(', ')}.</p>}</section></>}
+    <section><p>{d?.how}.{par && !d?.how.includes(par.name) ? <> Came out of <Go k="polity" id={par.id}>{par.name}</Go>.</> : null} Its rulers speak {c ? <Go k="culture" id={c.id}>{c.name}</Go> : 'a lost tongue'} and keep the {r ? <Go k="religion" id={r.id}>{r.name}</Go> : 'old'} faith. Largest at {v.peak} provinces.</p></section>
+    {d && d.reigns.length > 0 && <details><summary>{d.reigns.length} past rulers</summary><ol className="kings">{[...d.reigns].reverse().map((q, i, a) => <Fragment key={i}>{(i === 0 || a[i - 1].dyn !== q.dyn) && <li className="dyn">{d.dyns[q.dyn]}</li>}<li><time>{q.from} to {q.to}</time><span>{q.name} {q.ep}<small>{q.how}</small></span></li></Fragment>)}</ol></details>}<Past tag={`p${s.id}`} /></>;
+}
+function Culture({ s }: { s: Sel }) {
+  const d = useDetail<CultureD>(s), v = d?.v ?? E.culs.get(s.id); if (!v) return <p>Loading</p>; const pr = v.parents.map(p => E.culs.get(p)).filter(x => !!x);
+  return <><Head c={v.color} t={`The ${v.name}`} sub={<>{v.died ? `Year ${v.born} to ${v.died}` : `${millions(v.pop)} people`}. {v.how}.</>} />{pr.length > 0 && <p>Descended from <List k="culture" a={pr} />.</p>}{d && <><section><h3>Character</h3><div className="bars">{d.traits.map(([n, x]) => <Bar key={n} n={n} v={x} />)}</div><p>{d.descent}. Common names: {[...new Set(d.names)].join(', ')}.</p></section>
+    <section><h3>Language</h3><table className="words"><thead><tr><th>English</th><th>{v.name}</th>{d.kin.map(k => <th key={k.id}><Go k="culture" id={k.id}>{k.name}</Go></th>)}</tr></thead><tbody>{d.words.map(([a, b], i) => <tr key={a}><td>{a}</td><td>{b}</td>{d.kin.map(k => <td key={k.id}>{k.words[i]}</td>)}</tr>)}</tbody></table>{d.kin.length > 0 && <p>Related tongues change by regular sound shifts, so the same root shows through.</p>}</section>
+    {d.realms.length > 0 && <section><h3>Realms they rule</h3><p><List k="polity" a={d.realms} /></p></section>}{d.kids.length > 0 && <section><h3>Peoples descended from them</h3><p><List k="culture" a={d.kids} /></p></section>}</>}<Past tag={`c${s.id}`} /></>;
+}
+function Faith({ s }: { s: Sel }) {
+  const d = useDetail<ReligionD>(s), v = d?.v ?? E.rels.get(s.id); if (!v) return <p>Loading</p>; const pr = v.parents.map(p => E.rels.get(p)).filter(x => !!x);
+  return <><Head c={v.color} t={v.name} sub={<>{v.died ? `Year ${v.born} to ${v.died}` : `${millions(v.pop)} faithful`}. {v.how}.</>} />{d && <><section><p>{v.folk ? `Customs of the hearth, honouring ${v.god}.` : `${cap(d.kind)}, centred on ${v.god}.${d.city ? ` Its holy city is ${d.city}.` : ''}`}</p><ul className="tenets">{d.tenets.map(t => <li key={t}>{t}</li>)}</ul><div className="bars">{d.bars.map(([n, x]) => <Bar key={n} n={n} v={x} />)}</div></section>{pr.length > 0 && <p>Grew out of <List k="religion" a={pr} />.</p>}{d.kids.length > 0 && <section><h3>Faiths that grew from it</h3><p><List k="religion" a={d.kids} /></p></section>}{d.realms.length > 0 && <section><h3>Realms that keep it</h3><p><List k="polity" a={d.realms} /></p></section>}</>}<Past tag={`r${s.id}`} /></>;
+}
+function City({ s }: { s: Sel }) {
+  const d = useDetail<CityD>(s), v = d?.v ?? E.cities.get(s.id); if (!v) return <p>Loading</p>;
+  return <><Head t={v.name} sub={<>{v.gloss ? `“${v.gloss}”. ` : ''}{v.dead ? `Founded ${v.founded}, abandoned ${v.dead}` : `Founded in year ${v.founded}`}.</>} />{!v.dead && <dl className="facts"><div><dt>People</dt><dd>{millions(v.pop)}</dd></div><div><dt>Ruled by</dt><dd>{d?.owner ? <Go k="polity" id={d.owner}>{d.ownerName}</Go> : 'No one'}</dd></div></dl>}{v.past.length > 0 && <section><h3>Earlier names</h3>{v.past.map(p => <div className="row" key={p.y}><span>{p.name}</span><span>until {p.y}</span></div>)}</section>}{d && d.wonders.length > 0 && <section><h3>Wonders</h3>{d.wonders.map(q => <div className="row" key={q.name}><span>{q.name}</span><span>{q.y}</span></div>)}</section>}{d && d.partners.length > 0 && <section><h3>Trades with</h3><p>{d.partners.join(', ')}</p></section>}<Past tag={`t${s.id}`} /></>;
+}
+function Land({ s }: { s: Sel }) {
+  const d = useDetail<CellD>(s); if (!d) return <p>Open water.</p>;
+  return <><Head t={d.cityName || `Near ${d.near.replace(/^the /, 'the ')}`} sub={<>{d.biome}{d.river ? ', on a river' : ''}{d.res ? `, with ${d.res.toLowerCase()}` : ''}. {d.own ? <>Ruled by <Go k="polity" id={d.own}>{d.ownName}</Go>.</> : 'No one rules here.'}</>} />{d.plague && <p className="callout">Plague is here</p>}<dl className="facts"><div><dt>People</dt><dd>{millions(d.pop)}</dd></div><div><dt>Land can feed</dt><dd>{millions(d.cap)}</dd></div><div><dt>Skills known</dt><dd>{d.techs} of 43</dd></div></dl><section><h3>Peoples</h3><Shares k="culture" a={d.cul} /></section><section><h3>Faiths</h3><Shares k="religion" a={d.rel} /></section><section><h3>Mood</h3><div className="bars"><Bar n="Unrest" v={d.unrest * 1.4} c="var(--madder)" /><Bar n="Solidarity" v={d.cohesion} /><Bar n="Reach of the state" v={d.ctl} /></div>{d.why.length > 0 && <p>What troubles them: {d.why.join(', ')}.</p>}{d.city > 0 && <p><Go k="city" id={d.city}>More about {d.cityName}</Go></p>}</section></>;
+}

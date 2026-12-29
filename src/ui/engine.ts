@@ -1,0 +1,75 @@
+import { useSyncExternalStore } from 'react';
+import { Archive } from './archive';
+import type { CityV, CulV, Frame, FromWorker, Layers, Live, Mode, PolV, RelV, Save, ToWorker } from '../protocol';
+import type { StaticMap, Shape } from '../sim/terrain';
+import type { Ev } from '../sim/types';
+import type { PowerKey } from '../sim/powers';
+import type { Prophecy } from '../game/prophecy';
+import type { MapMode } from '../render/paint';
+
+export type Sel = { kind: 'polity' | 'culture' | 'religion' | 'city' | 'cell'; id: number };
+export interface Note { id: number; s: string; c: number; y: number; tone: 'event' | 'good' | 'bad' | 'plain'; until: number }
+const SW = () => new Worker(new URL('../sim.worker.ts', import.meta.url), { type: 'module' }), OW = () => new Worker(new URL('../oracle.worker.ts', import.meta.url), { type: 'module' });
+
+export class Engine {
+  m: StaticMap | null = null; f: Frame | null = null; ar = new Archive(); pols = new Map<number, PolV>(); names = new Map<number, { y: number; n: string }[]>(); culs = new Map<number, CulV>(); rels = new Map<number, RelV>(); cities = new Map<number, CityV>(); evs: Ev[] = []; eras: { y: number; n: string }[] = [];
+  mode: MapMode = 'realms'; sel: Sel | null = null; trail: Sel[] = []; view: number | null = null; speed = 0; wish = 8; power: PowerKey | null = null; first: number | null = null; progress: { year: number; to: number; what: string } | null = null; screen: 'title' | 'play' = 'title'; save: Save | null = null; notes: Note[] = []; fly: { x: number; y: number; z?: number; t: number } | null = null; pings: { c: number; t: number; big: boolean }[] = []; ver = 0; mapVer = 0; hush = false; order: number[] = []; edges = false;
+  private w: Worker; private subs = new Set<() => void>(); private asks = new Map<number, (d: unknown) => void>(); private n = 1; private port: MessagePort | null; private queued = false;
+  constructor() { this.w = SW(); const o = OW(), ch = new MessageChannel(); o.postMessage({ port: ch.port2 }, [ch.port2]); this.port = ch.port1; this.w.onmessage = e => this.on(e.data); this.w.onerror = e => this.note(`The simulation stopped: ${e.message}. Reload the page to continue.`, 'bad'); }
+  sub = (f: () => void) => { this.subs.add(f); return () => { this.subs.delete(f); }; };
+  bump() { this.ver++; if (this.queued) return; this.queued = true; requestAnimationFrame(() => { this.queued = false; for (const f of this.subs) f(); }); }
+  private post(x: ToWorker, tr: Transferable[] = []) { this.w.postMessage(x, tr); }
+  start(save: Save, screen: 'title' | 'play') {
+    this.f = null; this.ar = new Archive(); for (const x of [this.pols, this.names, this.culs, this.rels, this.cities]) x.clear(); this.evs = []; this.eras = []; this.sel = null; this.trail = []; this.view = null; this.speed = 0; this.power = null; this.first = null; this.notes = []; this.order = []; this.m = null; if (screen === 'title') save = { ...save, year: 700 }; this.save = save; this.screen = screen; this.mode = 'realms'; this.progress = { year: 0, to: 1, what: 'Raising mountains' };
+    this.stale = true; const p = this.port; this.port = null; this.post({ t: 'new', save, port: p ?? undefined }, p ? [p] : []); this.bump();
+  }
+  private stale = false;
+  private on(d: FromWorker) {
+    // Frames of the previous world can still be in flight after a new one was asked for.
+    if (this.stale && d.t !== 'map' && d.t !== 'progress') return; if (d.t === 'map') this.stale = false;
+    switch (d.t) {
+      case 'map': this.m = d.m; this.mapVer++; break;
+      case 'progress': this.progress = d.year >= d.to ? null : d; break;
+      case 'frame': this.frame(d); break;
+      case 'reply': this.asks.get(d.id)?.(d.data); this.asks.delete(d.id); return;
+      case 'acted': if (d.err) this.note(d.err, 'bad'); break;
+      case 'fate': this.fate(d.p, d.ok); break;
+      case 'cut': { this.ar.cut(d.year); this.evs = this.evs.filter(e => e.y <= d.year); this.eras = this.eras.filter(e => e.y <= d.year); const own = new Set<number>(); for (const [id, p] of this.pols) if (p.born > d.year) own.add(id); else if (p.died > d.year) p.died = 0; for (const id of own) { this.pols.delete(id); this.names.delete(id); } this.order = this.order.filter(id => !own.has(id)); for (const M of [this.culs, this.rels] as Map<number, { born: number; died: number }>[]) for (const [id, c] of M) if (c.born > d.year) M.delete(id); else if (c.died > d.year) c.died = 0; for (const [id, c] of this.cities) if (c.founded > d.year) this.cities.delete(id); else if (c.dead > d.year) c.dead = 0; this.sel = null; this.view = null; this.mapVer++; break; }
+      case 'save': this.saved?.(d.save); this.saved = null; return;
+    }
+    this.bump();
+  }
+  private frame(d: Frame) {
+    this.f = d; if (this.progress && this.progress.to <= 1) this.progress = null; if (d.running === 0 && this.speed) this.speed = 0; for (const r of d.recs) this.ar.add(r);
+    for (const p of d.pols) { if (!this.pols.has(p.id)) { const at = p.parent ? this.order.indexOf(p.parent) : -1; if (at >= 0) this.order.splice(at + 1, 0, p.id); else this.order.push(p.id); } const n = this.names.get(p.id); if (!n) this.names.set(p.id, [{ y: p.born, n: p.name }]); else if (n[n.length - 1].n !== p.name) n.push({ y: d.year, n: p.name }); this.pols.set(p.id, p); }
+    for (const c of d.culs) this.culs.set(c.id, c); for (const c of d.rels) this.rels.set(c.id, c); for (const c of d.cities) this.cities.set(c.id, c);
+    const t = performance.now(); for (const e of d.ev) { if (e.k === 'era') { this.eras.push({ y: e.y, n: e.s }); } this.evs.push(e); if (this.screen === 'play' && !this.progress && this.view === null) { const slow = this.speed <= 10; if (e.c >= 0 && (e.i >= 2 || (slow && e.i >= 1))) this.pings.push({ c: e.c, t, big: e.i >= 2 }); if (!this.hush && (e.i >= 3 || e.k === 'god' || (e.k === 'era') || (this.speed > 0 && this.speed <= 3 && e.i >= 2))) this.note(e.s, 'event', e.c, e.y); } } if (this.evs.length > 40000) this.evs.splice(0, 8000);
+    if (this.pings.length > 60) this.pings.splice(0, this.pings.length - 60);
+  }
+  private fate(p: Prophecy, ok: boolean) { this.note(`${ok ? 'Prophecy kept' : 'Prophecy broken'}: ${p.s}`, ok ? 'good' : 'bad', p.c); }
+  note(s: string, tone: Note['tone'], c = -1, y = this.f?.year ?? 0) { this.notes.push({ id: this.n++, s, c, y, tone, until: performance.now() + (tone === 'event' ? 5200 : 7000) }); while (this.notes.length > 2) this.notes.shift(); this.bump(); setTimeout(() => { const t = performance.now(); const k = this.notes.length; this.notes = this.notes.filter(n => n.until > t); if (k !== this.notes.length) this.bump(); }, 7200); }
+  ask<T>(kind: 'polity' | 'culture' | 'religion' | 'city' | 'cell', ref: number): Promise<T | null> { const id = this.n++; return new Promise(r => { this.asks.set(id, d => r(d as T | null)); this.post({ t: 'ask', id, kind, ref }); }); }
+  run(s: number) { if (s) { this.wish = s; if (this.view !== null) this.view = null; } this.speed = s; this.post({ t: 'run', speed: s }); this.bump(); }
+  toggle() { this.run(this.speed ? 0 : this.wish); }
+  setMode(m: MapMode) { this.mode = m; this.bump(); }
+  select(s: Sel | null, push = true) { if (this.sel && s && push && (this.sel.kind !== s.kind || this.sel.id !== s.id)) this.trail.push(this.sel); if (!s) this.trail = []; this.sel = s; this.bump(); }
+  back() { const s = this.trail.pop(); if (s) this.select(s, false); }
+  scrub(y: number | null) { if (y !== null && this.f && y >= this.f.year - 2) y = null; if (y !== null && this.speed) this.run(0); this.view = y; this.bump(); }
+  branch(y: number) { this.post({ t: 'branch', year: y }); }
+  arm(k: PowerKey | null) { this.power = this.power === k ? null : k; this.first = null; this.bump(); }
+  cast(k: PowerKey, c: number, a?: number, b?: number) { this.post({ t: 'act', k, c, a, b }); }
+  speak(ids: number[]) { this.speed = 4; this.wish = 4; this.post({ t: 'speak', ids }); } boon(key: string) { this.post({ t: 'boon', key }); } endless() { this.post({ t: 'endless' }); } redeal() { this.post({ t: 'redeal' }); }
+  private saved: ((s: Save) => void) | null = null; getSave(): Promise<Save> { return new Promise(r => { this.saved = r; this.post({ t: 'save' }); }); }
+  go(c: number, z?: number) { if (!this.m || c < 0) return; this.fly = { x: this.m.sx[c], y: this.m.sy[c], z, t: performance.now() }; }
+  get year() { return this.view ?? this.f?.year ?? 0; }
+  layers(): (Layers & Partial<Live>) | null { if (!this.f) return null; return this.view === null ? this.f.live : this.ar.at(this.ar.index(this.view)); }
+  polName(id: number, y = this.year): string { const n = this.names.get(id); if (!n) return ''; let r = n[0].n; for (const x of n) if (x.y <= y) r = x.n; return r; }
+  cityName(c: CityV, y = this.year): string { for (const p of c.past) if (y < p.y) return p.name; return c.name; }
+}
+export const E = new Engine();
+export function useEngine(): Engine { useSyncExternalStore(E.sub, () => E.ver); return E; }
+
+export { SHAPES, SIZES, encode, decode } from './link';
+import { SIZES } from './link';
+export function makeSave(seed: number, shape: Shape, size: number, mode: Mode, land = 0.38, year = 0): Save { return { v: 1, cfg: { seed, shape, w: SIZES[size].w, h: SIZES[size].h, land }, acts: [], year, mode }; }
+export const store = { all(): Save[] { try { return JSON.parse(localStorage.getItem('elsewhen') ?? '[]'); } catch { return []; } }, put(s: Save) { try { localStorage.setItem('elsewhen', JSON.stringify([s, ...this.all().filter(x => x.name !== s.name)].slice(0, 12))); return true; } catch { return false; } }, drop(n: string) { localStorage.setItem('elsewhen', JSON.stringify(this.all().filter(x => x.name !== n))); }, best(): number { return +(localStorage.getItem('elsewhen-best') ?? 0); }, setBest(n: number) { try { if (n > this.best()) localStorage.setItem('elsewhen-best', String(n)); } catch { /* private window */ } } };

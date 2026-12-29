@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest';
+import { createWorld } from '../src/sim/create';
+import { buildMap } from '../src/sim/terrain';
+import { step } from '../src/sim/step';
+import { act, POWERS } from '../src/sim/powers';
+import { freeze, thaw } from '../src/sim/snapshot';
+import { dexp, dlog, dpow, dsin } from '../src/sim/dmath';
+import { PRE, TECHS } from '../src/sim/tech';
+import type { World } from '../src/sim/types';
+import { readFileSync, readdirSync } from 'node:fs';
+import { decode, encode } from '../src/ui/link';
+
+const cfg = { seed: 11, w: 100, h: 64, shape: 'continents' as const, land: 0.38 }, map = buildMap(cfg);
+const run = (w: World, n: number) => { for (let i = 0; i < n; i++) { step(w); w.out.length = 0; } return w; };
+const sig = (w: World) => { let h = 0; for (const i of w.m.landCells) h = (Math.imul(h, 31) + w.own[i] * 7 + w.cul[i] * 13 + w.rel[i] * 3 + Math.round(w.pop[i] * 1000)) | 0; return `${h}/${w.rng}/${w.pol.length}/${w.wars.length}`; };
+
+describe('the world', () => {
+  it('replays the same history from the same seed', () => { expect(sig(run(createWorld(cfg), 600))).toBe(sig(run(createWorld(cfg, map), 600))); });
+  it('continues identically from a saved moment, which rewinding depends on', () => { const a = run(createWorld(cfg, map), 400), f = freeze(a); expect(sig(run(thaw(f, map), 300))).toBe(sig(run(a, 300))); });
+  it('stays sane for two thousand years', () => {
+    const w = run(createWorld(cfg, map), 2000); expect(w.alive.length).toBeGreaterThan(5);
+    for (const i of map.landCells) { expect(Number.isFinite(w.pop[i]) && w.pop[i] >= 0).toBe(true); expect(w.mix[i] >= 0 && w.mix[i] <= 0.5001).toBe(true); expect(w.cul[i]).toBeGreaterThan(0); if (w.own[i]) expect(w.pol[w.own[i]].died).toBe(0); }
+    for (const id of w.alive) { const p = w.pol[id]; expect(Number.isFinite(p.mil) && Number.isFinite(p.gold)).toBe(true); if (p.over) expect(w.pol[p.over].died).toBe(0); }
+  });
+  it('survives every power at every kind of target', () => {
+    const w = run(createWorld(cfg, map), 700); let ok = 0;
+    for (let k = 0; k < 6; k++) for (const p of POWERS) { const a = w.alive[(k * 7) % w.alive.length], b = w.alive[(k * 5 + 1) % w.alive.length]; if (!act(w, { y: w.year, k: p.key, c: p.target === 'cell' ? map.landCells[(k * 997 + 31) % map.landCells.length] : w.pol[a].cap, a: p.target === 'cell' ? undefined : a, b })) ok++; run(w, 3); }
+    expect(ok).toBeGreaterThan(90);
+  });
+});
+describe('foundations', () => {
+  it('has maths that matches the built-in functions closely', () => { for (const x of [-20, -1.3, 0, 0.4, 3, 15]) { expect(dexp(x) / Math.exp(x)).toBeCloseTo(1, 9); expect(dsin(x)).toBeCloseTo(Math.sin(x), 8); } expect(dlog(37)).toBeCloseTo(Math.log(37), 9); expect(dpow(8, 0.62)).toBeCloseTo(8 ** 0.62, 8); });
+  it('keeps browser-dependent maths out of the simulation', () => { for (const f of readdirSync('src/sim')) expect(readFileSync(`src/sim/${f}`, 'utf8').match(/Math\.(sin|cos|tan|exp|pow|log\w*|atan2?|hypot|random)\(/g) ?? [], f).toEqual([]); });
+  it('has a technology tree with no loops or gaps', () => { for (const t of TECHS) for (const p of PRE[t.id]) { expect(p).toBeDefined(); expect(TECHS[p].era).toBeLessThanOrEqual(t.era); } });
+  it('round-trips a world link and rejects junk', () => { const s = { v: 1 as const, cfg, acts: [{ y: 40, k: 'bless' as const, c: 900 }], year: 300, mode: 'sandbox' as const }; const d = decode(encode(s))!; expect(d.cfg).toEqual(cfg); expect(d.acts[0]).toMatchObject({ y: 40, k: 'bless', c: 900 }); expect(decode('garbage')).toBeNull(); expect(decode('')).toBeNull(); });
+});

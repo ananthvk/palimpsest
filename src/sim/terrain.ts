@@ -62,6 +62,7 @@ export function buildMap(cfg: MapConfig): StaticMap {
     base[y * cw + x] = c;
     ridge[y * cw + x] = clamp(conv, -0.6, 1.5) * dexp(-(edge * edge) / 14);
   }
+  for (const f of [base, ridge]) for (let p = 0; p < 2; p++) { const s = f.slice(); for (let y = 1; y < ch - 1; y++) for (let x = 1; x < cw - 1; x++) { const k = y * cw + x; f[k] = (s[k] * 4 + (s[k - 1] + s[k + 1] + s[k - cw] + s[k + cw]) * 2 + s[k - cw - 1] + s[k - cw + 1] + s[k + cw - 1] + s[k + cw + 1]) / 16; } }
   for (let y = 0; y < hh; y++) {
     const fy = y / S, y0 = Math.floor(fy), ty = fy - y0;
     for (let x = 0; x < hw; x++) {

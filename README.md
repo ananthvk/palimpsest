@@ -1,0 +1,44 @@
+# Elsewhen
+
+A god game about emergent history, running entirely in the browser. Play it at **https://history.328080.xyz**.
+
+Nothing in the world is scripted. Terrain, climate, peoples, languages, faiths, rulers, wars and names all come out of a seed and a set of small laws that act province by province, year by year. Empires are not placed. They happen, and then they stop happening.
+
+## Ways to play
+
+- **Sandbox.** Watch, or use any of 25 powers at no cost. Drag the timeline to look at the past, or rewind history to any year and let it go differently.
+- **The Oracle.** You speak prophecies about a world that does not know you exist, then spend limited influence making them come true. The odds are real: before each chapter the game plays the future forward many times and counts what happens. Unlikely prophecies pay more.
+
+A world is its seed plus what you did to it, so a whole history fits in a link.
+
+## The laws
+
+| Law | What it does |
+| --- | --- |
+| Food | Soil, climate and know-how set how many people a province can feed. People move toward room. |
+| Knowledge | Lives on the land, spreads by contact, starts where many minds meet, and is forgotten when a place empties. |
+| Speech | Drifts everywhere, evened out by talk. Isolation makes daughter languages with regular sound changes. Long mixing makes hybrids. |
+| Belief | Passes between neighbours. Prophets need crowds, letters and trouble. Faiths split along political borders. |
+| Solidarity | Grows on hostile frontiers and decays in comfortable heartlands, after Ibn Khaldun and Peter Turchin. |
+| Reach | A state's orders fade with travel time from its capital. Roads, writing and rail stretch it. |
+| Decay | Success swells the court. Corruption grows with size and age until someone reforms it or it breaks. |
+| Grudges | Every war leaves a memory that makes the next one likelier. Conquered lands remember who they were. |
+
+## Running it
+
+```sh
+npm install
+npm run dev        # play locally
+npm test           # laws hold, history replays exactly
+npm run history 42 2000   # print a chronicle in the terminal: seed, years
+npm run playtest smart 1,2,3   # let a bot play the Oracle (passive, random, greedy or smart)
+```
+
+## How it is built
+
+TypeScript, React for the panels, and hand-written WebGL 2 for the map. There is no server.
+
+- `src/sim` is the simulation. It runs in a web worker, about 3 to 8 ms per year. It avoids browser-dependent maths so the same link gives the same history everywhere.
+- `src/game` is the Oracle game. A second worker plays futures forward to measure odds.
+- `src/render` draws the map. Each pixel finds its own province, so borders stay sharp at any zoom.
+- `src/ui` is everything else.

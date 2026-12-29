@@ -14,7 +14,7 @@ export function traitsFor(w: World, cell: number, base?: number[]): number[] {
   return t;
 }
 export function addCulture(w: World, o: Partial<Culture> & { lang: number; home: number; parents: number[]; how: string; tr: number[] }): Culture {
-  let name = peopleName(w, w.langs, o.lang); for (let i = 0; i < 8 && w.cultures.some(c => c.name === name); i++) name = peopleName(w, w.langs, o.lang);
+  let name = peopleName(w, w.langs, o.lang); for (let i = 0; i < 8 && w.cultures.some(c => c?.name === name); i++) name = peopleName(w, w.langs, o.lang);
   const id = w.cultures.length;
   const c: Culture = { id, name, adj: adjective(name), color: ink(w, id), born: w.year, died: 0, descent: rnd(w) < 0.6 ? 0 : rnd(w) < 0.55 ? 1 : 2, pop: 0, cells: 0, peak: 0, ...o };
   w.cultures.push(c); w.langs[c.lang].name ||= name; return c;
@@ -53,7 +53,7 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
   for (const i of m.landCells) { if (!w.cul[i]) { w.cul[i] = 1; w.rel[i] = 1; } setFood(w, i); w.pop[i] = w.food[i] * (0.4 + rnd(w) * 0.5); w.dx[i] = gauss(w) * 0.1; w.dy[i] = gauss(w) * 0.1; }
   // Farming begins on its own in a few river valleys, never in just one.
   const hearth = [...m.landCells].filter(i => m.fert[i] > 0.75).sort((a, b) => m.fert[b] + Math.min(1, m.flux[b] / 60) - m.fert[a] - Math.min(1, m.flux[a] / 60)), hs: number[] = [];
-  for (const i of hearth) { if (hs.length >= 4) break; if (hs.every(s => (m.sx[s] - m.sx[i]) ** 2 + (m.sy[s] - m.sy[i]) ** 2 > 900)) { hs.push(i); learn(w, i, TK.farming); learn(w, i, TK.pottery); for (let d = 0; d < 8; d++) { const j = m.nb[i * 8 + d]; if (j >= 0 && m.land[j]) learn(w, j, TK.farming); } } }
+  for (const i of hearth) { if (hs.length >= 6) break; if (hs.every(s => (m.sx[s] - m.sx[i]) ** 2 + (m.sy[s] - m.sy[i]) ** 2 > 600)) { hs.push(i); learn(w, i, TK.farming); learn(w, i, TK.pottery); for (let d = 0; d < 8; d++) { const j = m.nb[i * 8 + d]; if (j >= 0 && m.land[j]) learn(w, j, TK.farming); } } }
   for (const i of m.landCells) if (m.biome[i] === B.Steppe && chance(w, 0.02)) learn(w, i, TK.herding);
-  void NT; return w;
+  w.firsts.farming = w.firsts.pottery = w.firsts.herding = 1; void NT; return w;
 }

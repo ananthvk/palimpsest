@@ -4,7 +4,7 @@ import { TECHS, has, TK } from './tech';
 import type { Ev, EvKind, Polity, World, City, Culture, Religion } from './types';
 
 export const LAW = {
-  growth: 0.022, migrate: 0.05, assimilate: 0.0035, diffuse: 0.035, invent: 0.00042, asabUp: 0.028, asabDown: 0.0045, claim: 1,
+  growth: 0.022, migrate: 0.05, assimilate: 0.005, diffuse: 0.16, invent: 0.00026, asabUp: 0.028, asabDown: 0.0045, claim: 1,
 };
 export function ev(w: World, k: EvKind, i: number, s: string, c = -1) { w.out.push({ y: w.year, k, i, s, c } satisfies Ev); }
 export const P = (p: Polity) => `[[p${p.id}|${p.name}]]`;

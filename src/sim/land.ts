@@ -100,21 +100,25 @@ export function knowledge(w: World) {
     const a0 = w.k0[j] & ~w.k0[i], a1 = w.k1[j] & ~w.k1[i];
     if (!a0 && !a1) continue;
     const open = w.cultures[w.cul[i]].tr[2], own = holder(w, i) && holder(w, i) === holder(w, j) ? 3.2 : 1;
-    const p = LAW.diffuse * own * (0.4 + open) * (w.cul[i] === w.cul[j] ? 1.4 : 1) * (know(w, j, TK.printing) ? 2.2 : 1) * (know(w, j, TK.telegraph) ? 3 : 1) * (0.5 + Math.min(1.5, w.traffic[i])) * Math.min(1, w.pop[i] / 2 + 0.15);
-    if (rnd(w) < p) for (let t = 0; t < NT; t++) if (has(a0, a1, t) && canLearn(w.k0[i], w.k1[i], t)) { if (TECHS[t].where === 'coast' && !m.coast[i] && rnd(w) < 0.7) continue; learn(w, i, t); break; }
+    const p = LAW.diffuse * own * (0.4 + open) * (w.cul[i] === w.cul[j] ? 1.4 : 1) * (know(w, j, TK.printing) ? 2.2 : 1) * (know(w, j, TK.telegraph) ? 3 : 1) * (0.5 + Math.min(1.5, w.traffic[i])) * Math.min(1, w.pop[i] / 2 + 0.3);
+    if (rnd(w) < p) for (let t = 0; t < NT; t++) if (has(a0, a1, t) && canLearn(w.k0[i], w.k1[i], t)) { if (TECHS[t].era > 3 && rnd(w) < 0.12 * (TECHS[t].era - 3)) break; if (TECHS[t].where === 'coast' && !m.coast[i] && rnd(w) < 0.7) continue; learn(w, i, t); break; }
   }
   // Ideas start where many minds meet.
   for (let k = 1; k < w.cities.length; k++) { const c = w.cities[k]; if (c.dead) continue; const i = c.cell; invent(w, i, LAW.invent * Math.sqrt(c.pop + 1) * (0.5 + c.trade * 0.14)); }
   const s = lc[rint(w, lc.length)]; if (w.pop[s] > 1.5) invent(w, s, 0.03);
 }
+/** Millions of people alive before an era's ideas become likely. More minds, faster progress. */
+const NEED = [1, 18, 42, 85, 170, 290, 400, 490, 570];
 export function invent(w: World, i: number, p: number): boolean {
   const m = w.m, k0 = w.k0[i], k1 = w.k1[i], cu = w.cultures[w.cul[i]];
+  const crowd = (e: number) => { const q = (w.stats.pop * 7.3) / m.landCells.length / NEED[e], r = q * q; return Math.min(1.2, r * r);  };
   p *= (0.4 + 1.2 * cu.tr[4]) * (has(k0, k1, TK.writing) ? 1.4 : 1) * (has(k0, k1, TK.philosophy) ? 1.25 : 1) * (has(k0, k1, TK.universities) ? 1.5 : 1) * (has(k0, k1, TK.printing) ? 1.5 : 1) * (has(k0, k1, TK.science) ? 1.7 : 1) * (1 - 0.6 * w.unrest[i]);
   if (rnd(w) >= p) return false;
   const opts: number[] = []; for (let t = 0; t < NT; t++) if (!has(k0, k1, t) && canLearn(k0, k1, t)) opts.push(t);
   const goods = w.own[i] ? w.pol[w.own[i]].goods : 0;
-  const t = wpick(w, opts, t => { const q = TECHS[t]; let f = q.w; if (q.where === 'coast') f *= m.coast[i] ? 1 + cu.tr[5] : 0.02; if (q.where === 'river') f *= m.flux[i] > 12 ? 2.5 : 0.15; if (q.where === 'horse') f *= m.biome[i] === B.Steppe || m.biome[i] === B.Grass ? 2 : 0.25; if (q.needs) f *= (goods >> q.needs) & 1 || m.res[i] === q.needs ? 1.7 : 0.15; if (q.mil) f *= 0.6 + cu.tr[0]; return f; });
+  const t = wpick(w, opts, t => { const q = TECHS[t]; let f = q.w * crowd(q.era); if (q.where === 'coast') f *= m.coast[i] ? 1 + cu.tr[5] : 0.02; if (q.where === 'river') f *= m.flux[i] > 12 ? 2.5 : 0.15; if (q.where === 'horse') f *= m.biome[i] === B.Steppe || m.biome[i] === B.Grass ? 2 : 0.25; if (q.needs) f *= (goods >> q.needs) & 1 || m.res[i] === q.needs ? 1.7 : 0.15; if (q.mil) f *= 0.6 + cu.tr[0]; return f; });
   if (t === undefined) return false;
+  if (rnd(w) > crowd(TECHS[t].era)) return false;
   learn(w, i, t); const q = TECHS[t];
   if (!w.firsts[q.key]) { w.firsts[q.key] = w.year; ev(w, 'tech', q.era > 5 || ['writing', 'iron', 'gunpowder', 'printing', 'ocean', 'philosophy'].includes(q.key) ? 3 : 1, `${q.name} is first known, among the ${C(cu)} of ${nearCity(w, i)}. ${q.note}`, i); }
   return true;
@@ -135,7 +139,7 @@ export function custom(w: World) {
     const o = holder(w, i), pl = o ? w.pol[o] : null;
     // Speech wanders. Realms pull it one way, valleys another, and talk evens it out.
     const ang = o ? hash01(o, 5) * 6.283 + yr * 0.004 : (m.mass[i] * 1.7 + ((i % m.w) >> 4) * 2.1 + (Math.floor(i / m.w) >> 4) * 3.3) + yr * 0.003;
-    w.dx[i] += 0.0016 * dsin(ang) + (rnd(w) - 0.5) * 0.012; w.dy[i] += 0.0016 * dsin(ang + 1.57) + (rnd(w) - 0.5) * 0.012;
+    w.dx[i] += 0.0016 * dsin(ang) + (rnd(w) - 0.5) * 0.012; w.dx[i] *= 0.999; w.dy[i] *= 0.999; w.dy[i] += 0.0016 * dsin(ang + 1.57) + (rnd(w) - 0.5) * 0.012;
     const j = m.nb[i * 8 + rint(w, 8)];
     if (j < 0 || !m.land[j]) continue;
     const together = (holder(w, j) === o ? 0.16 : 0.03) / m.rough[j] * (w.cul[i] === w.cul[j] ? 1 : 0.12);
@@ -144,7 +148,7 @@ export function custom(w: World) {
     const cj = w.cul[j], press = w.pop[j] / (w.pop[i] + w.pop[j] + 0.01);
     if (cj !== w.cul[i] && w.pop[i] > 0.1) addCul(w, i, cj, 0.0055 * press * (0.4 + w.cultures[w.cul[i]].tr[2]) / m.rough[i]);
     else if (w.mix[i] > 0) { w.mix[i] *= 1 - LAW.assimilate; if (w.mix[i] < 0.01) { w.mix[i] = 0; w.cul2[i] = 0; } }
-    if (pl && w.cul[i] !== pl.cul) addCul(w, i, pl.cul, 0.0042 * w.ctl[i] * (0.4 + pl.legit) * (know(w, i, TK.printing) ? 1.4 : 1) * (know(w, i, TK.enlighten) ? 0.35 : 1));
+    if (pl && w.cul[i] !== pl.cul) addCul(w, i, pl.cul, 0.0095 * w.ctl[i] * (0.4 + pl.legit) * (know(w, i, TK.printing) ? 1.4 : 1) * (know(w, i, TK.enlighten) ? 0.35 : 1));
     // Belief passes between neighbours; a zealous faith passes faster.
     const rj = w.rel[j], R1 = w.religions[rj], ri = w.rel[i], R0 = w.religions[ri];
     if (rj !== ri && !(R1.folk && !R0.folk)) { const z = R1.zeal * (R0.folk ? 1.7 : 0.45 * (1.3 - R0.zeal * 0.7)) * (0.35 + press) * (pl ? (pl.rel === rj ? 2.6 : pl.rel === ri ? 0.55 : 1) : 0.8) * (w.unrest[i] + 0.5); addRel(w, i, rj, 0.11 * z); }
@@ -179,7 +183,7 @@ export function ethnogenesis(w: World) {
   if (c) {
     let sx = 0, sy = 0, sp = 0; const cs: number[] = [];
     for (const i of m.landCells) if (w.cul[i] === c.id) { const p = w.pop[i] + 0.1; sx += w.dx[i] * p; sy += w.dy[i] * p; sp += p; cs.push(i); }
-    sx /= sp; sy /= sp; const thr = 0.3 + 28 / (cs.length + 60) + Math.min(0.5, live.length * 0.006), far = (i: number) => w.cul[i] === c.id && (w.dx[i] - sx) ** 2 + (w.dy[i] - sy) ** 2 > thr * thr;
+    sx /= sp; sy /= sp; const thr = 0.27 + 30 / (cs.length + 60) + 0.0003 * live.length * live.length, far = (i: number) => w.cul[i] === c.id && (w.dx[i] - sx) ** 2 + (w.dy[i] - sy) ** 2 > thr * thr;
     const seeds = cs.filter(far);
     if (seeds.length > 14) { const g = region(w, pick(w, seeds), far); if (g.length > 14 && g.length < cs.length * 0.7) {
       const home = g.reduce((a, b) => (w.pop[b] > w.pop[a] ? b : a)); w.langs.push(daughter(w, w.langs[c.lang], w.langs.length, w.year));
@@ -190,7 +194,7 @@ export function ethnogenesis(w: World) {
   for (let k = 0; k < 14; k++) {
     const i = m.landCells[rint(w, m.landCells.length)]; if (w.mix[i] < 0.3 || w.pop[i] < 2) continue;
     const a = w.cul[i], b = w.cul2[i], g = region(w, i, j => w.mix[j] > 0.22 && ((w.cul[j] === a && w.cul2[j] === b) || (w.cul[j] === b && w.cul2[j] === a)));
-    if (g.length < 6 || !chance(w, 0.2)) continue;
+    if (g.length < 6 || !chance(w, 0.2 / (1 + live.length * 0.03))) continue;
     const A = w.cultures[a], Bc = w.cultures[b]; if (A.parents.includes(b) && w.year - A.born < 300) continue; if (Bc.parents.includes(a) && w.year - Bc.born < 300) continue;
     const home = g.reduce((x, y) => (w.pop[y] > w.pop[x] ? y : x)); w.langs.push(creole(w, w.langs[A.lang], w.langs[Bc.lang], w.langs.length, w.year));
     const n = addCulture(w, { lang: w.langs.length - 1, home, parents: [a, b], how: `Born where the ${A.name} and the ${Bc.name} met`, tr: traitsFor(w, home, A.tr.map((t, q) => (t + Bc.tr[q]) / 2)), descent: chance(w, 0.5) ? A.descent : Bc.descent, color: blend(A.color, Bc.color) });
@@ -221,20 +225,20 @@ export function belief(w: World) {
   // A prophet needs crowds, letters and trouble.
   const n = w.religions.filter(r => r && !r.died && !r.folk && r.pop > 100).length;
   for (let k = 1; k < w.cities.length; k++) { const c = w.cities[k]; if (c.dead || c.pop < 6) continue; const i = c.cell; if (!know(w, i, TK.writing)) continue;
-    if (chance(w, 0.0011 * (0.25 + w.unrest[i] * 2.5) * (0.4 + w.cultures[w.cul[i]].tr[1]) * (w.religions[w.rel[i]].folk ? 2.4 : 0.5) * (know(w, i, TK.science) ? 0.15 : 1) / (1 + n * 0.28))) prophet(w, i, false); }
+    if (chance(w, 0.0009 * (0.25 + w.unrest[i] * 2.5) * (0.4 + w.cultures[w.cul[i]].tr[1]) * (w.religions[w.rel[i]].folk ? 2.4 : 0.5) * (know(w, i, TK.science) ? 0.15 : 1) / (1 + n * n * 0.05))) prophet(w, i, false); }
   const r = w.religions[1 + (w.year % (w.religions.length - 1))];
   if (r && !r.died && !r.folk && r.cells > 60 && w.year - r.born > 90) {
     // A faith spread over rival realms splits along their borders.
     const by = new Map<number, number>(); for (const p of w.alive) { const q = w.pol[p]; if (q.rel === r.id && q.cells > 12) by.set(p, q.pop); }
     const holyIn = holder(w, r.holy), cand = [...by.keys()].filter(p => p !== holyIn && w.pol[p].cul !== r.cul);
-    if (cand.length && chance(w, 0.05 + 0.012 * by.size + (know(w, r.holy, TK.printing) ? 0.12 : 0))) {
+    if (cand.length && chance(w, (0.05 + 0.012 * by.size + (know(w, r.holy, TK.printing) ? 0.12 : 0)) / (1 + n * n * 0.02))) {
       const p = w.pol[pick(w, cand)], x = foundFaith(w, p.cap, [r], 'schism'); let c = 0;
       for (const i of m.landCells) if (w.rel[i] === r.id && (holder(w, i) === p.id ? chance(w, 0.8) : w.cul[i] === p.cul && chance(w, 0.35))) { w.rel[i] = x.id; w.rel2[i] = r.id; w.rmix[i] = 0.25; c++; }
       p.rel = x.id; x.how = `Broke from ${r.name} under ${x.founder}`; ev(w, 'faith', 2, `${x.founder} of ${P0(p.id, p.name)} breaks with ${F(r)} and founds ${F(x)}`, p.cap); void c;
     }
   }
   for (let k = 0; k < 6; k++) { const i = m.landCells[rint(w, m.landCells.length)]; if (w.rmix[i] < 0.34 || w.pop[i] < 4 || !w.rel2[i]) continue; const a = w.religions[w.rel[i]], b = w.religions[w.rel2[i]]; if ((a.folk && b.folk) || a.parents.includes(b.id) || b.parents.includes(a.id)) continue;
-    if (!chance(w, 0.07 * (a.toler + b.toler) / (1 + n * 0.15))) continue; const g = region(w, i, j => w.rmix[j] > 0.2 && (w.rel[j] === a.id || w.rel[j] === b.id) && (w.rel2[j] === a.id || w.rel2[j] === b.id), 60); if (g.length < 7) continue;
+    if (!chance(w, 0.07 * (a.toler + b.toler) / (1 + n * n * 0.03))) continue; const g = region(w, i, j => w.rmix[j] > 0.2 && (w.rel[j] === a.id || w.rel[j] === b.id) && (w.rel2[j] === a.id || w.rel2[j] === b.id), 60); if (g.length < 7) continue;
     const x = foundFaith(w, i, [a, b], 'syncretic'); x.how = `Grew where ${a.name} and ${b.name} shared shrines`; for (const j of g) { w.rel[j] = x.id; w.rel2[j] = 0; w.rmix[j] = 0; } ev(w, 'faith', 2, `Shrines shared by ${F(a)} and ${F(b)} give rise to a joined faith, ${F(x)}`, i); break; }
 }
 const P0 = (id: number, n: string) => `[[p${id}|${n}]]`;

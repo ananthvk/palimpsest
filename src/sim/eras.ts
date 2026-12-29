@@ -1,0 +1,14 @@
+import { ev } from './core';
+import { hash, rnd } from './rng';
+import type { World } from './types';
+/** Historians name ages after the fact. Every 20 years, look at the shape of the world. */
+export function eras(w: World) {
+  let big = 0; for (const id of w.alive) if (!big || w.pol[id].pop > w.pol[big].pop) big = id; w.stats.big = big; w.stats.states = w.alive.length;
+  if (w.year % 20 || w.year < 60) return; const p = w.pol[big], share = p ? p.pop / (w.stats.pop + 1) : 0; let sick = 0, war = 0, land = 0;
+  for (const i of w.m.landCells) { if (w.own[i]) land++; if (w.immu[i] > 0.55) sick++; } for (const x of w.active) war += w.wars[x].a.length + w.wars[x].d.length;
+  const L = w.m.landCells.length, f = (k: string) => w.firsts[k] && w.year - w.firsts[k] < 40; let kind = 'many', name = '';
+  const pk = <T,>(a: T[]) => a[hash(w.cfg.seed, w.year) % a.length];
+  if (w.alive.length < 4) { kind = 'dawn'; name = 'The Age of First Fields'; } else if (sick > L * 0.34) { kind = 'plague'; name = pk(['The Great Dying', 'The Empty Years', 'The Grey Century']); } else if (share > 0.27 && p) { kind = `heg${p.id}`; name = pk([`The ${p.adj} Hegemony`, `The ${p.adj} Peace`, `The ${p.adj} Age`]); } else if (f('space')) { kind = 'space'; name = 'The Age of Leaving'; } else if (f('atom')) { kind = 'atom'; name = 'The Age of the Second Sun'; } else if (f('steam')) { kind = 'steam'; name = 'The Age of Smoke'; } else if (f('ocean')) { kind = 'ocean'; name = 'The Age of Sails'; } else if (f('enlighten')) { kind = 'rev'; name = 'The Age of Revolutions'; }
+  else if (war > w.alive.length * 0.62 && w.alive.length > 8) { kind = 'war'; name = pk(['The Warring Realms', 'The Age of Iron and Ash', 'The Broken Peace', 'The Long Wars']); } else if (land > L * 0.12) { kind = 'many'; name = pk(['The Age of Many Crowns', 'The Petty Kingdoms', 'The Hundred Courts', 'The Age of Markets', 'The Patchwork Years']); }
+  if (!name || kind === w.era.kind || (w.year - w.era.from < 60 && kind !== 'plague' && !kind.startsWith('heg'))) return; w.era = { name, from: w.year, kind }; ev(w, 'era', 2, name, -1); void rnd;
+}

@@ -6,7 +6,7 @@ h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; } ul, ol { list-s
 h2 { font: 700 23px/1.15 var(--serif); } h3 { font: 700 16.5px/1.2 var(--serif); margin-bottom: 6px; }
 button, input, select { font: inherit; color: inherit; } button { cursor: pointer; background: var(--paper); border: 1px solid var(--line); border-radius: 5px; padding: 6px 11px; }
 button:hover:not(:disabled) { background: #fff; border-color: var(--sea); } button:disabled { opacity: .45; cursor: default; } :focus-visible { outline: 3px solid var(--saffron); outline-offset: 1px; }
-button[aria-pressed=true], .tabbtn.on { background: var(--ink); color: #fff; border-color: var(--ink); } button[aria-pressed=true]:hover:not(:disabled), .tabbtn.on:hover { background: #21424e; }
+button[aria-pressed=true], .tabbtn.on { background: var(--ink) !important; color: #fff; border-color: var(--ink); } button[aria-pressed=true]:hover:not(:disabled), .tabbtn.on:hover { background: #21424e !important; }
 button.strong { background: var(--madder); border-color: var(--madder); color: #fff; font-weight: 700; } button.strong:hover:not(:disabled) { background: #bd3d57; }
 input, select { background: #fff; border: 1px solid var(--line); border-radius: 5px; padding: 6px 9px; min-width: 0; }
 .ref { all: unset; cursor: pointer; font-weight: 700; color: #1c5a66; text-decoration: underline; text-decoration-color: #8fb4b6; text-underline-offset: 2px; } .ref:hover { color: var(--madder); } .ref:focus-visible { outline: 2px solid var(--saffron); }
@@ -52,3 +52,4 @@ fieldset { border: 0; padding: 0; margin: 0; display: grid; grid-template-column
 .hints { position: absolute; left: 50%; top: 138px; transform: translateX(-50%); width: min(430px, calc(100% - 24px)); background: var(--paper); border: 2px solid var(--saffron); border-radius: 8px; padding: 13px 16px; display: grid; gap: 10px; justify-items: start; } .hints ul { display: grid; gap: 5px; padding: 0; list-style: none; } .right ~ .hints { left: calc((100% - 380px) / 2 + 90px); }
 @media (max-width: 860px) { .hints, .right ~ .hints { left: 50%; top: 148px; } .casting .hints { display: none; } }
 .life { width: 100%; height: 74px; background: #dbe5e1; border-radius: 4px; display: block; cursor: ew-resize; touch-action: none; margin: 6px 0 4px; } .life + .row { font-size: 14.5px; color: var(--soft); margin-bottom: 8px; }
+.tip .cost { color: #f3cf6a; } .tip .dear { color: #ffb3b9; }

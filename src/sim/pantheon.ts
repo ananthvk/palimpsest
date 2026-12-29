@@ -76,6 +76,6 @@ void rnd; void chance; void P; void nearCity; void F; void shade;
 /** Who a new faith belongs to: the god who called it, the god of its parent, or no one. */
 export function claim(w: World, id: number, parents: number[], how: string) {
   const pan = w.pan!; let g = pan.by || (parents.length ? pan.of[parents[0]] ?? 0 : 0); if (!pan.by && how === 'syncretic' && !g) g = pan.of[parents[1]] ?? 0; if (!pan.by && how === 'schism' && g && rnd(w) < 0.3) g = 0;
-  pan.of[id] = g; if (g) w.religions[id].color = shade(HUE[g - 1], [1, 0.8, 1.16, 0.9, 1.28, 0.7][id % 6]);
+  const k = pan.of.filter(x => x === g).length; pan.of[id] = g; if (g) w.religions[id].color = shade(HUE[g - 1], [1, 0.88, 1.12, 0.8, 1.2, 0.94][k % 6]);
 }
 hook.claim = claim;

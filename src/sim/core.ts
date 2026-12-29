@@ -1,0 +1,61 @@
+import { clamp } from './dmath';
+import { rnd, type HasRng } from './rng';
+import { TECHS, has, TK } from './tech';
+import type { Ev, EvKind, Polity, World, City, Culture, Religion } from './types';
+
+export const LAW = {
+  growth: 0.022, migrate: 0.05, assimilate: 0.0035, diffuse: 0.035, invent: 0.00042, asabUp: 0.028, asabDown: 0.0045, claim: 1,
+};
+export function ev(w: World, k: EvKind, i: number, s: string, c = -1) { w.out.push({ y: w.year, k, i, s, c } satisfies Ev); }
+export const P = (p: Polity) => `[[p${p.id}|${p.name}]]`;
+export const C = (c: Culture) => `[[c${c.id}|${c.name}]]`;
+export const F = (r: Religion) => `[[r${r.id}|${r.name}]]`;
+export const V = (c: City) => `[[t${c.id}|${c.name}]]`;
+
+/** Bright-ish print inks. Hue steps by the golden angle so neighbours in time differ. */
+export function ink(w: HasRng, i: number, s0 = 0.42, l0 = 0.5): number {
+  const h = (i * 0.61803 + 0.07 + rnd(w) * 0.06) % 1, s = s0 + rnd(w) * 0.26, l = l0 + rnd(w) * 0.16;
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+  const f = (t: number) => { t = (t + 1) % 1; return Math.round(255 * (t < 1 / 6 ? p + (q - p) * 6 * t : t < 0.5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p)); };
+  return (f(h + 1 / 3) << 16) | (f(h) << 8) | f(h - 1 / 3);
+}
+function mixSlot(a: Uint16Array, b: Uint16Array, m: Float32Array, i: number, c: number, f: number) {
+  if (f <= 0 || !c) return;
+  if (a[i] === c) { m[i] *= 1 - f; return; }
+  if (!a[i]) { a[i] = c; m[i] = 0; return; }
+  if (b[i] === c) m[i] = m[i] * (1 - f) + f;
+  else if (!b[i] || m[i] * (1 - f) < f) { b[i] = c; m[i] = f; }
+  else return;
+  if (m[i] > 0.5) { const t = a[i]; a[i] = b[i]; b[i] = t; m[i] = 1 - m[i]; }
+}
+export const addCul = (w: World, i: number, c: number, f: number) => mixSlot(w.cul, w.cul2, w.mix, i, c, f);
+export const addRel = (w: World, i: number, r: number, f: number) => mixSlot(w.rel, w.rel2, w.rmix, i, r, f);
+
+/** How much food one unit of good land gives, from what its people know. */
+export function setFood(w: World, i: number) {
+  const m = w.m; let f = 0.12; const k0 = w.k0[i], k1 = w.k1[i];
+  for (const t of TECHS) if (t.food && has(k0, k1, t.id)) f += t.key === 'irrigation' ? t.food * clamp(m.flux[i] / 25, 0.08, 1) : t.key === 'herding' ? 0 : t.food;
+  // Pasture depends on grass, not on soil.
+  const herd = has(k0, k1, TK.herding) ? [0, 0, 0, 0.012, 0.01, 0.01, 0.08, 0.1, 0.012, 0.06, 0, 0.012, 0, 0.03][m.biome[i]] : 0;
+  const fish = m.coast[i] && has(k0, k1, TK.boats) ? 0.07 : 0;
+  w.food[i] = 26 * (m.fert[i] * f + herd + fish + 0.006);
+}
+export const know = (w: World, i: number, t: number) => has(w.k0[i], w.k1[i], t);
+export function learn(w: World, i: number, t: number) { if (t < 32) w.k0[i] |= 1 << t; else w.k1[i] |= 1 << (t - 32); setFood(w, i); }
+export function forget(w: World, i: number, t: number) { if (t < 32) w.k0[i] &= ~(1 << t); else w.k1[i] &= ~(1 << (t - 32)); setFood(w, i); }
+
+// Scratch indexes, rebuilt at the start of every tick and never saved.
+export const idx = { start: new Int32Array(1), list: new Int32Array(1) };
+export function index(w: World) {
+  const np = w.pol.length, lc = w.m.landCells;
+  if (idx.start.length < np + 2) idx.start = new Int32Array(np * 2 + 64);
+  if (idx.list.length < lc.length) idx.list = new Int32Array(lc.length);
+  const st = idx.start; st.fill(0);
+  for (const i of lc) st[w.own[i] + 1]++;
+  for (let k = 0; k <= np; k++) st[k + 1] += st[k];
+  const at = st.slice(0, np + 1);
+  for (const i of lc) idx.list[at[w.own[i]]++] = i;
+}
+export const cellsOf = (p: number) => idx.list.subarray(idx.start[p], idx.start[p + 1]);
+export const holder = (w: World, i: number) => w.occ[i] || w.own[i];
+export const rankOf = (w: World, a: number): number => { let n = 0; while (w.pol[a]?.over && n++ < 5) a = w.pol[a].over; return a; };

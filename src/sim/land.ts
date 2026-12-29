@@ -4,7 +4,7 @@ import { clamp, dsin, dlog } from './dmath';
 import { rnd, rint, gauss, chance, pick, hash01, wpick } from './rng';
 import { B, R, NL } from './terrain';
 import { TECHS, NT, TK, canLearn, has, bitcount } from './tech';
-import { C, F, V, LAW, addCul, addRel, ev, forget, holder, know, learn, setFood } from './core';
+import { P, C, F, V, LAW, addCul, addRel, ev, forget, holder, know, learn, setFood } from './core';
 import { addCulture, traitsFor } from './create';
 import { creole, daughter, faithName, godName, langDist, personName, landName } from './language';
 import type { Culture, Religion, World } from './types';
@@ -120,7 +120,7 @@ export function invent(w: World, i: number, p: number): boolean {
   if (t === undefined) return false;
   if (rnd(w) > crowd(TECHS[t].era)) return false;
   learn(w, i, t); const q = TECHS[t];
-  if (!w.firsts[q.key]) { w.firsts[q.key] = w.year; ev(w, 'tech', q.era > 5 || ['writing', 'iron', 'gunpowder', 'printing', 'ocean', 'philosophy'].includes(q.key) ? 3 : 1, `${q.name} is first known, among the ${C(cu)} of ${nearCity(w, i)}. ${q.note}`, i); }
+  if (!w.firsts[q.key]) { w.firsts[q.key] = w.year; ev(w, 'tech', q.era > 5 || ['writing', 'iron', 'gunpowder', 'printing', 'ocean', 'philosophy'].includes(q.key) ? 3 : 1, `The ${C(cu)} of ${nearCity(w, i)} are the first to know ${q.name.toLowerCase()}. ${q.note}`, i); }
   return true;
 }
 export function decayKnowledge(w: World) {
@@ -173,7 +173,7 @@ export function census(w: World) {
   }
   w.stats.pop = tot; w.stats.techs = tech;
   for (const c of w.cultures) if (c && !c.died) { if (c.pop > c.peak) c.peak = c.pop; if (c.cells === 0 && w.year > c.born + 5) { c.died = w.year; ev(w, 'culture', c.peak > 1500 ? 2 : 1, `The last speakers of ${C(c)} fall silent`, c.home); } }
-  for (const r of w.religions) if (r && !r.died) { if (r.pop > r.peak) r.peak = r.pop; if (r.cells === 0 && w.year > r.born + 5 && r.pop < 1) { r.died = w.year; if (!r.folk) ev(w, 'faith', 1, `No one is left to pray in the ${F(r)}`, r.holy); } }
+  for (const r of w.religions) if (r && !r.died) { if (r.pop > r.peak) r.peak = r.pop; if (r.cells === 0 && w.year > r.born + 5 && r.pop < 1) { r.died = w.year; if (!r.folk) ev(w, 'faith', 1, `No one is left to pray in ${F(r)}`, r.holy); } }
 }
 
 /** Isolation makes daughters; long mixing makes hybrids. */
@@ -236,14 +236,13 @@ export function belief(w: World) {
     if (cand.length && chance(w, (0.05 + 0.012 * by.size + (know(w, r.holy, TK.printing) ? 0.12 : 0)) / (1 + n * n * 0.02))) {
       const p = w.pol[pick(w, cand)], x = foundFaith(w, p.cap, [r], 'schism'); let c = 0;
       for (const i of m.landCells) if (w.rel[i] === r.id && (holder(w, i) === p.id ? chance(w, 0.8) : w.cul[i] === p.cul && chance(w, 0.35))) { w.rel[i] = x.id; w.rel2[i] = r.id; w.rmix[i] = 0.25; c++; }
-      p.rel = x.id; x.how = `Broke from ${r.name} under ${x.founder}`; ev(w, 'faith', 2, `${x.founder} of ${P0(p.id, p.name)} breaks with ${F(r)} and founds ${F(x)}`, p.cap); void c;
+      p.rel = x.id; x.how = `Broke from ${r.name} under ${x.founder}`; ev(w, 'faith', 2, `${x.founder} of ${P(p)} breaks with ${F(r)} and founds ${F(x)}`, p.cap); void c;
     }
   }
   for (let k = 0; k < 6; k++) { const i = m.landCells[rint(w, m.landCells.length)]; if (w.rmix[i] < 0.34 || w.pop[i] < 4 || !w.rel2[i]) continue; const a = w.religions[w.rel[i]], b = w.religions[w.rel2[i]]; if ((a.folk && b.folk) || a.parents.includes(b.id) || b.parents.includes(a.id)) continue;
     if (!chance(w, 0.07 * (a.toler + b.toler) / (1 + n * n * 0.03))) continue; const g = region(w, i, j => w.rmix[j] > 0.2 && (w.rel[j] === a.id || w.rel[j] === b.id) && (w.rel2[j] === a.id || w.rel2[j] === b.id), 60); if (g.length < 7) continue;
     const x = foundFaith(w, i, [a, b], 'syncretic'); x.how = `Grew where ${a.name} and ${b.name} shared shrines`; for (const j of g) { w.rel[j] = x.id; w.rel2[j] = 0; w.rmix[j] = 0; } ev(w, 'faith', 2, `Shrines shared by ${F(a)} and ${F(b)} give rise to a joined faith, ${F(x)}`, i); break; }
 }
-const P0 = (id: number, n: string) => `[[p${id}|${n}]]`;
 export function prophet(w: World, i: number, force: boolean): Religion {
   const x = foundFaith(w, i, [w.religions[w.rel[i]]], 'prophet', force); x.how = `Preached by ${x.founder} in year ${w.year}`;
   disk(w, i, force ? 5 : 3, (j, f) => { if (w.pop[j] > 0.3) addRel(w, j, x.id, (force ? 0.95 : 0.8) * (0.4 + f * 0.6)); }); w.rel2[i] = w.rel[i]; w.rel[i] = x.id; w.rmix[i] = 0.2;

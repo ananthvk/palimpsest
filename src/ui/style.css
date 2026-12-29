@@ -49,3 +49,5 @@ fieldset { border: 0; padding: 0; margin: 0; display: grid; grid-template-column
 @media (max-width: 860px) { .right ~ .notes { display: none; } }
 .fold { display: none; }
 @media (max-width: 860px) { .casting .right, .casting .notes, .app:has(.armedbar) .right { display: none; } .fold { display: block; position: absolute; right: 14px; top: 10px; z-index: 2; padding: 4px 12px; } .oracle > header { padding-right: 74px; } .right.folded { height: 52px; overflow: hidden; } .right.folded ~ .notes { display: grid; bottom: 232px; } .powers { width: min(300px, 100%); max-height: calc(100% - 50px); } }
+.hints { position: absolute; left: 50%; top: 138px; transform: translateX(-50%); width: min(430px, calc(100% - 24px)); background: var(--paper); border: 2px solid var(--saffron); border-radius: 8px; padding: 13px 16px; display: grid; gap: 10px; justify-items: start; } .hints ul { display: grid; gap: 5px; padding: 0; list-style: none; } .right ~ .hints { left: calc((100% - 380px) / 2 + 90px); }
+@media (max-width: 860px) { .hints, .right ~ .hints { left: 50%; top: 148px; } .casting .hints { display: none; } }

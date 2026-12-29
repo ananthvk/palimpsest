@@ -6,10 +6,14 @@ import type { Ev, EvKind, Polity, World, City, Culture, Religion } from './types
 export const LAW = {
   growth: 0.022, migrate: 0.05, assimilate: 0.005, diffuse: 0.16, invent: 0.00026, asabUp: 0.028, asabDown: 0.0045, claim: 1,
 };
-export function ev(w: World, k: EvKind, i: number, s: string, c = -1) { w.out.push({ y: w.year, k, i, s, c } satisfies Ev); }
-export const P = (p: Polity) => `[[p${p.id}|${p.name}]]`;
+export function ev(w: World, k: EvKind, i: number, s: string, c = -1) { w.out.push({ y: w.year, k, i, s: upper(s), c } satisfies Ev); }
+/** Names built from ordinary words take an article: the Kingdom of Vel, but plain Vel. */
+export const the = (n: string) => (/^(New |Upper |Greater |Old |High )?(Kingdom|Chiefdom|City|Republic|Holy State|United States|Clans|Church|Way|Path) of |^Reformed | (Principality|Kingdom|Empire|League|Horde|Commonwealth|Tribes|Ways|Spirits|Rites|Ancestors|Fires|Totems)$/.test(n) ? `the ${n}` : n);
+const art = (n: string) => (the(n) === n ? '' : 'the ');
+export const upper = (s: string) => s.replace(/(^|[.?!] )the (?=\[\[|[A-Z])/g, '$1The ');
+export const P = (p: Polity) => `${art(p.name)}[[p${p.id}|${p.name}]]`;
 export const C = (c: Culture) => `[[c${c.id}|${c.name}]]`;
-export const F = (r: Religion) => `[[r${r.id}|${r.name}]]`;
+export const F = (r: Religion) => `${art(r.name)}[[r${r.id}|${r.name}]]`;
 export const V = (c: City) => `[[t${c.id}|${c.name}]]`;
 
 /** Bright-ish print inks. Hue steps by the golden angle so neighbours in time differ. */

@@ -14,14 +14,14 @@ export const TEMPER: Record<Temper, { name: string; note: string }> = {
   craft: { name: 'god of the lamp', note: 'Whispers inventions and buys kings.' }, shadow: { name: 'god of shadows', note: 'Sends plague, madness and doubt to whoever leads.' },
 };
 export interface God { id: number; name: string; temper: Temper; color: number; power: number; income: number; souls: number; share: number; cells: number; realms: number; best: number; fell: number; cul: number; rel: number; deeds: number; last: string; lastY: number; next: number }
-export interface Pan { gods: God[]; of: number[]; by: number; phase: 'choose' | 'live' | 'won' | 'lost'; why: string; cands: number[]; end: number; goal: number; hist: number[][]; hard: number }
+export interface Pan { gods: God[]; of: number[]; by: number; phase: 'choose' | 'live' | 'won' | 'lost'; why: string; when: number; cands: number[]; end: number; goal: number; hist: number[][]; hard: number }
 export const PAN_FIRST = 240, PAN_SPAN = 1100, PAN_GOAL = 0.6, PAN_CAP = 40;
 const HUE = [0xe0a92e, 0xb23f5c, 0x2f8f93, 0x7d5fb0];
 const shade = (c: number, k: number) => { const q = (s: number) => Math.min(255, Math.max(0, Math.round(((c >> s) & 255) * k + (k > 1 ? 14 * (k - 1) * 4 : 0)))); return (q(16) << 16) | (q(8) << 8) | q(0); };
 
 /** Offer the player the strongest peoples of the first age. */
 export function openPantheon(w: World, hard = 1) {
-  w.pan = { gods: [], of: [], by: 0, phase: 'choose', why: '', cands: w.cultures.filter(c => c && !c.died && c.cells > 25).sort((a, b) => b.pop - a.pop).slice(0, 6).map(c => c.id), end: w.year + PAN_SPAN, goal: PAN_GOAL, hist: [], hard };
+  w.pan = { gods: [], of: [], by: 0, phase: 'choose', why: '', when: 0, cands: w.cultures.filter(c => c && !c.died && c.cells > 25).sort((a, b) => b.pop - a.pop).slice(0, 6).map(c => c.id), end: w.year + PAN_SPAN, goal: PAN_GOAL, hist: [], hard };
 }
 export function choosePeople(w: World, cul: number, name: string) {
   const pan = w.pan!; if (pan.phase !== 'choose' || !pan.cands.includes(cul)) return; const m = w.m, tm: Temper[] = ['war', 'harvest', 'craft', 'shadow'];
@@ -42,7 +42,7 @@ export function choosePeople(w: World, cul: number, name: string) {
 function count(w: World) {
   const pan = w.pan!, m = w.m, G = pan.gods, s = G.map(() => 0), c = G.map(() => 0), by = new Map<number, number>(); let tot = 0;
   for (const i of m.landCells) { const p = w.pop[i]; tot += p; const a = pan.of[w.rel[i]], b = w.rel2[i] ? pan.of[w.rel2[i]] : 0, x = w.rmix[i]; if (a) { s[a - 1] += p * (1 - x); c[a - 1]++; by.set(w.rel[i], (by.get(w.rel[i]) ?? 0) + p); } if (b) s[b - 1] += p * x; }
-  for (const g of G) { g.souls = s[g.id - 1]; g.share = g.souls / (tot + 1); g.cells = c[g.id - 1]; g.best = Math.max(g.best, g.share); let bp = -1; for (const [r, p] of by) if (pan.of[r] === g.id && p > bp) { bp = p; g.rel = r; } g.realms = 0; } for (const id of w.alive) { const o = pan.of[w.pol[id].rel]; if (o) G[o - 1].realms++; }
+  for (const g of G) { g.souls = s[g.id - 1]; g.share = g.souls / (tot + 1); g.cells = c[g.id - 1]; if (pan.phase === 'live') g.best = Math.max(g.best, g.share); let bp = -1; for (const [r, p] of by) if (pan.of[r] === g.id && p > bp) { bp = p; g.rel = r; } g.realms = 0; } for (const id of w.alive) { const o = pan.of[w.pol[id].rel]; if (o) G[o - 1].realms++; }
 }
 export const reaches = (w: World, g: number, c: number) => { const pan = w.pan!; return c >= 0 && (pan.of[w.rel[c]] === g || (w.rel2[c] > 0 && w.rmix[c] > 0.08 && pan.of[w.rel2[c]] === g)); };
 /** What a miracle costs this god here. Far from every shrine it costs double. */
@@ -69,7 +69,7 @@ export function pantheon(w: World) {
     if (w.year > pan.end - PAN_SPAN + 30 && g.share < 0.004) { g.fell = w.year; ev(w, 'god', 3, `The last shrine of ${g.name} goes cold. A god no one remembers is not a god`, -1); }
     if (g.id > 1 && pan.phase === 'live' && w.year >= g.next && !g.fell) { index(w); const p = plan(w, g); g.next = w.year + 4 + rint(w, Math.round(15 / pan.hard)); if (p) miracle(w, g.id, p[1], p[2], p[3], p[4]); } }
   if (w.year % 10 === 0) pan.hist.push(G.map(g => g.share)); if (pan.phase !== 'live') return; const me = G[0], best = [...G].sort((a, b) => b.share - a.share)[0];
-  const done = (won: boolean, why: string) => { pan.phase = won ? 'won' : 'lost'; pan.why = why; ev(w, 'god', 3, why, -1); };
+  const done = (won: boolean, why: string) => { pan.phase = won ? 'won' : 'lost'; pan.why = why; pan.when = w.year; ev(w, 'god', 3, why, -1); };
   if (me.fell) done(false, `No one alive remembers the name ${me.name}`); else if (best.share >= pan.goal) done(best === me, `Three in five of all people now pray to ${best.name}`); else if (w.year >= pan.end) done(best === me, `The age of gods closes, and ${best.name} is the name most often spoken`);
 }
 void rnd; void chance; void P; void nearCity; void F; void shade;

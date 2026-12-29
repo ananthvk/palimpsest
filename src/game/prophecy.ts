@@ -1,7 +1,7 @@
 // The Oracle game. You speak prophecies about a world that does not know you are there, then you
 // have to make them come true. Odds are measured by actually running the future many times.
 import { rnd, rint, pick, hash, type HasRng } from '../sim/rng';
-import { cellsOf, index, P, V, F, C } from '../sim/core';
+import { upper, cellsOf, index, P, V, F, C } from '../sim/core';
 import { TECHS, canLearn, has } from '../sim/tech';
 import { step } from '../sim/step';
 import { thaw, type Frozen } from '../sim/snapshot';
@@ -58,7 +58,7 @@ export function judge(w: World, p: Prophecy): number {
 }
 export function candidates(w: World, g: HasRng, by: number, n: number): Prophecy[] {
   index(w); const out: Prophecy[] = [], seen = new Set<string>(); const all = w.alive.map(i => w.pol[i]).filter(p => p.cells >= 8).sort((a, b) => b.pop - a.pop), top = all.slice(0, 26); if (top.length < 3) return out;
-  const add = (kind: Kind, s: string, a: number, b = 0, x = 0, c = -1) => { const k = `${kind}${a}`; if (seen.has(k)) return; seen.add(k); out.push({ id: 0, kind, s, by, a, b, n: x, odds: 0, live: 0, pay: 0, state: 'hand', at: w.year, c }); };
+  const add = (kind: Kind, s: string, a: number, b = 0, x = 0, c = -1) => { const k = `${kind}${a}`; if (seen.has(k)) return; seen.add(k); out.push({ id: 0, kind, s: upper(s), by, a, b, n: x, odds: 0, live: 0, pay: 0, state: 'hand', at: w.year, c }); };
   const kinds: Kind[] = ['fall', 'fall', 'fall', 'stand', 'grow', 'grow', 'shrink', 'capture', 'capture', 'lose', 'faith', 'crown', 'kneel', 'learn', 'outgrow', 'outgrow', 'split', 'split'];
   for (let t = 0; t < n * 12 && out.length < n; t++) {
     const p = top[Math.floor(rnd(g) * rnd(g) * top.length)], k = pick(g, kinds); const near = [...p.relto.keys()].map(q => w.pol[q]).filter(q => !q.died && q.cells >= 5);

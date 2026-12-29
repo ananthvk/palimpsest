@@ -4,7 +4,7 @@ import { clamp, dexp, dpow } from './dmath';
 import { rnd, rint, gauss, chance, pick, wpick } from './rng';
 import { B, NL, R, RES_VALUE, RESOURCES } from './terrain';
 import { TECHS, TK, has } from './tech';
-import { C, F, P, V, cellsOf, ev, holder, ink, know } from './core';
+import { C, F, P, V, the, cellsOf, ev, holder, ink, know } from './core';
 import { borrow, landName, personName, placeName, type Concept, adjective, langDist } from './language';
 import { disk, nearCity, region } from './land';
 import type { City, Gov, Polity, Rel, Ruler, World } from './types';
@@ -139,7 +139,7 @@ export function collapse(w: World, p: Polity, why: string): number {
   const cit = cs.filter(i => w.city[i] && i !== p.cap).sort((a, b) => w.cities[w.city[b]].pop * (0.5 + w.unrest[b]) - w.cities[w.city[a]].pop * (0.5 + w.unrest[a])), gap = 0.5 * cs.length / (3 + rnd(w) * 4);
   for (const i of cit) if (seats.length < 9 && seats.every(s => (m.sx[s] - m.sx[i]) ** 2 + (m.sy[s] - m.sy[i]) ** 2 > gap)) seats.push(i); if (seats.length < 3) return 0;
   const g: number[][] = seats.map(() => []); for (const i of cs) { let b = 0, bd = 1e9; for (let k = 0; k < seats.length; k++) { const d = ((m.sx[seats[k]] - m.sx[i]) ** 2 + (m.sy[seats[k]] - m.sy[i]) ** 2) * (w.cul[i] === w.cul[seats[k]] ? 0.55 : 1) * (k ? 1 : 0.8); if (d < bd) { bd = d; b = k; } } g[b].push(i); }
-  const old = p.name, born: string[] = []; for (let k = 1; k < seats.length; k++) if (g[k].length >= 5) { const n = secede(w, p, g[k], seats[k], `One of the realms that ${old} broke into`); n.asab = 0.55; born.push(P(n)); }
+  const old = p.name, born: string[] = []; for (let k = 1; k < seats.length; k++) if (g[k].length >= 5) { const n = secede(w, p, g[k], seats[k], `One of the realms that ${the(old)} broke into`); n.asab = 0.55; born.push(P(n)); }
   p.rot = 0.15; p.legit = 0.3; p.exhaust = 0.4; for (const x of p.relto.values()) x.truce = Math.max(x.truce, w.year + 4); ev(w, 'state', cs.length > 160 ? 3 : 2, `${P(p)} falls apart. ${why} ${born.length} new realms divide it: ${born.slice(0, 4).join(', ')}${born.length > 4 ? ' and others' : ''}`, p.cap); return born.length;
 }
 /** Success feeds its own ruin: courts swell, offices are sold, elites multiply faster than posts. */
@@ -156,7 +156,7 @@ export function end(w: World, p: Polity, why: string) {
   if (p.died) return; p.died = w.year; p.end = why; closeReign(w, p, 'lost the throne'); w.dyn[p.dyn].to = w.year; w.alive = w.alive.filter(x => x !== p.id);
   for (const q of w.alive) { const o = w.pol[q]; o.relto.delete(p.id); if (o.over === p.id) { o.over = 0; o.bond = ''; } }
   for (const x of w.active) { const W = w.wars[x]; if (W.a[0] !== p.id) W.a = W.a.filter(y => y !== p.id); if (W.d[0] !== p.id) W.d = W.d.filter(y => y !== p.id); }
-  if (p.peak > 8) ev(w, 'state', p.peak > 120 ? 3 : p.peak > 40 ? 2 : 1, `${P(p)} is no more, ${w.year - p.born} years after its founding. ${why}`, p.cap);
+  if (p.peak > 8 && !/^(Conquered|Absorbed)/.test(why)) ev(w, 'state', p.peak > 120 ? 3 : p.peak > 40 ? 2 : 1, `${P(p)} is no more, ${w.year - p.born} years after its founding. ${why}`, p.cap);
 }
 function epithet(w: World, p: Polity): string {
   const r = p.ruler, y = w.year - r.from; const o: string[] = [];
@@ -216,7 +216,7 @@ export function revolt(w: World, p: Polity, cs: Int32Array, force = -1) {
 }
 function faithOfRuler(w: World, p: Polity, _s: Map<number, number>) {
   if ((w.year + p.id * 3) % 9) return; const t = new Map<number, number>(); let tot = 0; for (const i of cellsOf(p.id)) { t.set(w.rel[i], (t.get(w.rel[i]) ?? 0) + w.pop[i]); tot += w.pop[i]; } const top = [...t].sort((a, b) => b[1] - a[1])[0]; if (!top || top[0] === p.rel) return; const r = w.religions[top[0]], cur = w.religions[p.rel]; const cs = (t.get(p.rel) ?? 0) / tot;
-  if (top[1] / tot > 0.42 && chance(w, 0.14 + (cur.folk ? 0.2 : 0) + (cs < 0.1 ? 0.3 : 0) - (cur.folk ? 0 : p.ruler.piety * 0.1))) { p.rel = r.id; if (!r.folk) { p.legit = clamp(p.legit + 0.08); ev(w, 'faith', p.cells > 60 ? 2 : 1, `${p.ruler.name} of ${P(p)} takes the ${F(r)} faith`, p.cap); } }
+  if (top[1] / tot > 0.42 && chance(w, 0.14 + (cur.folk ? 0.2 : 0) + (cs < 0.1 ? 0.3 : 0) - (cur.folk ? 0 : p.ruler.piety * 0.1))) { p.rel = r.id; if (!r.folk) { p.legit = clamp(p.legit + 0.08); ev(w, 'faith', p.cells > 60 ? 2 : 1, `${p.ruler.name} of ${P(p)} embraces ${F(r)}`, p.cap); } }
 }
 export function rename(w: World, p: Polity) { p.name = fullName(p.gov, p.stem, p.adj, p.id); if (w.alive.some(q => q !== p.id && w.pol[q].name === p.name)) p.name = `${['Upper', 'Greater', 'Old', 'High'][p.id % 4]} ${p.name}`; }
 function government(w: World, p: Polity) {
@@ -225,9 +225,9 @@ function government(w: World, p: Polity) {
   else if (was === 'horde' && w.dev[p.cap] > 0.5 && w.year - p.born > 80) to = 'kingdom'; else if (was === 'kingdom' && (p.cells > land * 0.035 && p.ncul >= 3 || p.cells > land * 0.07) && p.legit > 0.5) to = 'empire'; else if (was === 'empire' && p.cells < land * 0.014) to = 'kingdom';
   else if (monarchic(was) && k('enlighten') && chance(w, 0.02 + p.unrest * 0.16)) to = p.ncul > 3 ? 'union' : 'nation'; else if (was === 'republic' && k('enlighten') && chance(w, 0.05)) to = 'nation'; else if (monarchic(was) && k('law') && p.legit < 0.3 && chance(w, 0.1)) { if (w.religions[p.rel].hier > 0.55 && !w.religions[p.rel].folk && chance(w, 0.5)) to = 'theocracy'; else if (w.cultures[p.cul].tr[2] > 0.55) to = 'republic'; }
   if (to === was) return; const old = p.name; p.gov = to; rename(w, p);
-  if (to === 'empire') { p.legit = clamp(p.legit + 0.1); ev(w, 'state', 3, `${p.ruler.name} claims the title of ${title(to, p.ruler.fem)}: ${old} becomes ${P(p)}`, p.cap); }
-  else if (['republic', 'nation', 'union', 'theocracy'].includes(to)) { p.legit = 0.6; p.unrest *= 0.6; closeReign(w, p, 'overthrown'); const n = newRuler(w, p.cul, p.dyn, 45); crown(w, p, n); p.elect = w.year + 6; if (p.bond === 'union') { p.over = 0; p.bond = ''; } ev(w, 'state', 2, `Revolution in ${old}. It is now ${P(p)}`, p.cap); }
-  else if (p.cells > 20 && to === 'kingdom') ev(w, 'state', 1, `${old} becomes ${P(p)} under ${p.ruler.name}`, p.cap);
+  if (to === 'empire') { p.legit = clamp(p.legit + 0.1); ev(w, 'state', 3, `${p.ruler.name} claims the title of ${title(to, p.ruler.fem)}: ${the(old)} becomes ${P(p)}`, p.cap); }
+  else if (['republic', 'nation', 'union', 'theocracy'].includes(to)) { p.legit = 0.6; p.unrest *= 0.6; closeReign(w, p, 'overthrown'); const n = newRuler(w, p.cul, p.dyn, 45); crown(w, p, n); p.elect = w.year + 6; if (p.bond === 'union') { p.over = 0; p.bond = ''; } ev(w, 'state', 2, `Revolution in ${the(old)}. It is now ${P(p)}`, p.cap); }
+  else if (p.cells > 20 && to === 'kingdom') ev(w, 'state', 1, `${the(old)} becomes ${P(p)} under ${p.ruler.name}`, p.cap);
 }
 function expand(w: World, p: Polity, cs: Int32Array) {
   const m = w.m, sr = sailRange(p.k0, p.k1), n = 1 + Math.floor(Math.sqrt(cs.length) * 1.15);

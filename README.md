@@ -6,6 +6,7 @@ Nothing in the world is scripted. Terrain, climate, peoples, languages, faiths, 
 
 ## Ways to play
 
+- **Pantheon.** Four gods, one world. Choose a people, live on their worship, and win three in five souls before three rival gods do. The rivals spend the same power on the same miracles.
 - **Sandbox.** Watch, or use any of 25 powers at no cost. Drag the timeline to look at the past, or rewind history to any year and let it go differently.
 - **The Oracle.** You speak prophecies about a world that does not know you exist, then spend limited influence making them come true. The odds are real: before each chapter the game plays the future forward many times and counts what happens. Unlikely prophecies pay more.
 
@@ -30,6 +31,7 @@ A world is its seed plus what you did to it, so a whole history fits in a link.
 npm install
 npm run dev        # play locally
 npm test           # laws hold, history replays exactly
+npx tsx scripts/pantheon.ts smart 1,2,3   # and the Pantheon
 npm run history 42 2000   # print a chronicle in the terminal: seed, years
 npm run playtest smart 1,2,3   # let a bot play the Oracle (passive, random, greedy or smart)
 ```

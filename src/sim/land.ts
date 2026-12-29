@@ -218,8 +218,10 @@ export function foundFaith(w: World, cell: number, parents: Religion[], how: 'pr
   let name = how === 'schism' && p && !p.folk ? pick(w, [`Reformed ${p.name}`, `${cu.adj} ${p.name}`, `Old ${p.name}`, `${faithName(w, w.langs, cu.lang, who)}`, `${p.name} of ${landName(w.langs, cu.lang, cu.name)}`]) : how === 'syncretic' ? faithName(w, w.langs, cu.lang, god.split('-').map((x, i) => (i ? x.slice(-3) : x.slice(0, 4))).join('')) : pick(w, [faithName(w, w.langs, cu.lang, who), faithName(w, w.langs, cu.lang, god), `Church of ${god}`, `Way of ${who}`, `Path of ${god}`]);
   if (name.length > 26 || w.religions.some(r => r?.name === name)) name = faithName(w, w.langs, cu.lang, personName(w, w.langs, cu.lang, fem));
   const r: Religion = { id, name, parents: parents.map(x => x.id), born: w.year, died: 0, founder: who, holy: cell, color: ink(w, id * 1.7, 0.5, 0.48), folk: false, god, kind, zeal: z, toler, milit: mil, hier, tenets: [pick(w, z > 0.55 ? TENETS.zeal : TENETS.quiet), pick(w, mil > 0.5 ? TENETS.milit : TENETS.peace), pick(w, hier > 0.5 ? TENETS.hier : TENETS.flat), pick(w, TENETS.misc)], pop: 0, cells: 0, peak: 0, how: '', cul: cu.id };
-  w.religions.push(r); return r;
+  w.religions.push(r); if (w.pan) hook.claim(w, id, r.parents, how); return r;
 }
+/** Filled in by the Pantheon, which decides whose faith this is. */
+export const hook = { claim: (_w: World, _id: number, _p: number[], _how: string) => {} };
 export function belief(w: World) {
   const m = w.m;
   // A prophet needs crowds, letters and trouble.

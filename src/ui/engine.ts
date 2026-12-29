@@ -20,7 +20,7 @@ export class Engine {
   bump() { this.ver++; if (this.queued) return; this.queued = true; requestAnimationFrame(() => { this.queued = false; for (const f of this.subs) f(); }); }
   private post(x: ToWorker, tr: Transferable[] = []) { this.w.postMessage(x, tr); }
   start(save: Save, screen: 'title' | 'play') {
-    this.f = null; this.ar = new Archive(); for (const x of [this.pols, this.names, this.culs, this.rels, this.cities]) x.clear(); this.evs = []; this.eras = []; this.sel = null; this.trail = []; this.view = null; this.speed = 0; this.power = null; this.first = null; this.notes = []; this.order = []; this.m = null; if (screen === 'title') save = { ...save, year: 700 }; this.save = save; this.screen = screen; this.mode = 'realms'; this.progress = { year: 0, to: 1, what: 'Raising mountains' };
+    this.f = null; this.ar = new Archive(); for (const x of [this.pols, this.names, this.culs, this.rels, this.cities]) x.clear(); this.evs = []; this.eras = []; this.sel = null; this.trail = []; this.view = null; this.speed = 0; this.power = null; this.first = null; this.notes = []; this.order = []; this.m = null; if (screen === 'title') save = { ...save, year: 700 }; this.save = save; this.screen = screen; this.mode = save.mode === 'pantheon' && screen === 'play' ? 'faiths' : 'realms'; this.progress = { year: 0, to: 1, what: 'Raising mountains' };
     this.stale = true; const p = this.port; this.port = null; this.post({ t: 'new', save, port: p ?? undefined }, p ? [p] : []); this.bump();
   }
   private stale = false;
@@ -58,6 +58,7 @@ export class Engine {
   branch(y: number) { this.post({ t: 'branch', year: y }); }
   arm(k: PowerKey | null) { this.power = this.power === k ? null : k; this.first = null; this.bump(); }
   cast(k: PowerKey, c: number, a?: number, b?: number) { this.post({ t: 'act', k, c, a, b }); }
+  choose(cul: number, name: string) { this.speed = 2; this.wish = 2; this.post({ t: 'choose', cul, name }); }
   speak(ids: number[]) { this.speed = 4; this.wish = 4; this.post({ t: 'speak', ids }); } boon(key: string) { this.post({ t: 'boon', key }); } endless() { this.post({ t: 'endless' }); } redeal() { this.post({ t: 'redeal' }); }
   private saved: ((s: Save) => void) | null = null; getSave(): Promise<Save> { return new Promise(r => { this.saved = r; this.post({ t: 'save' }); }); }
   /** Glide to a place, leaving room for the side panel. */

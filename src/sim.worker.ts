@@ -4,9 +4,10 @@ import { step } from './sim/step';
 import { act, POWERS, PW, type Act } from './sim/powers';
 import { freeze, freezeLight, thaw, type Frozen } from './sim/snapshot';
 import { cellsOf, index, know } from './sim/core';
+import { PAN_FIRST, choosePeople, miracle, openPantheon } from './sim/pantheon';
 import { nearCity } from './sim/land';
 import { title } from './sim/realm';
-import { CONCEPTS, langDist, personName, word, wordFor } from './sim/language';
+import { CONCEPTS, godName, langDist, personName, word, wordFor } from './sim/language';
 import { ERAS, TECHS, bitcount, eraOf, has } from './sim/tech';
 import { TRAITS, type Ev, type World } from './sim/types';
 import { FIRST, advance, candidates, deal, handSize, newGame, nextChapter, offer, payFor, priceOf, speak, type Game } from './game/prophecy';
@@ -30,18 +31,20 @@ function record() {
   const ps = new Float32Array(w.alive.length * 3); w.alive.forEach((id, k) => { ps[k * 3] = id; ps[k * 3 + 1] = w.pol[id].cells; ps[k * 3 + 2] = w.pol[id].pop; });
   recs.push({ year: w.year, l: { own: w.own.slice(), cul: w.cul.slice(), rel: w.rel.slice(), pop: popByte(), tech: techByte() }, cities: cs, pols: ps });
 }
-let dead: number[] = [];
+let dead: number[] = [], ended = false;
 function frame() {
   const live: Live = { own: w.own.slice(), occ: w.occ.slice(), cul: w.cul.slice(), cul2: w.cul2.slice(), mix: u8(w.mix, 255), rel: w.rel.slice(), rel2: w.rel2.slice(), rmix: u8(w.rmix, 255), pop: popByte(), tech: techByte(), unrest: u8(w.unrest, 255), dev: u8(w.dev, 255), plag: u8(w.plag, 255), traffic: u8(w.traffic, 60) };
-  const f: Frame = { t: 'frame', year: w.year, live, pols: [...w.alive, ...dead].map(polV), culs: w.cultures.filter(c => c && (!c.died || c.died >= culSent - 1)).map(c => culV(c.id)), rels: w.religions.filter(c => c && (!c.died || c.died >= culSent - 1)).map(c => relV(c.id)), cities: w.cities.filter(c => c && (!c.dead || c.dead >= culSent - 1)).map(c => cityV(c.id)), wars: w.active.map(x => { const W = w.wars[x]; return { id: W.id, name: W.name, a: W.a, d: W.d, from: W.from }; }), routes: w.routes.map(r => ({ path: r.path, sea: r.sea, v: r.v })), battles: w.battles.slice(0, 200), ev: evs, recs, stats: { pop: w.stats.pop, techs: w.stats.techs, wars: w.active.length, dead: w.stats.dead, states: w.alive.length, warm: w.warm }, era: w.era.name, game, running: speed };
+  const f: Frame = { t: 'frame', year: w.year, live, pols: [...w.alive, ...dead].map(polV), culs: w.cultures.filter(c => c && (!c.died || c.died >= culSent - 1)).map(c => culV(c.id)), rels: w.religions.filter(c => c && (!c.died || c.died >= culSent - 1)).map(c => relV(c.id)), cities: w.cities.filter(c => c && (!c.dead || c.dead >= culSent - 1)).map(c => cityV(c.id)), wars: w.active.map(x => { const W = w.wars[x]; return { id: W.id, name: W.name, a: W.a, d: W.d, from: W.from }; }), routes: w.routes.map(r => ({ path: r.path, sea: r.sea, v: r.v })), battles: w.battles.slice(0, 200), ev: evs, recs, stats: { pop: w.stats.pop, techs: w.stats.techs, wars: w.active.length, dead: w.stats.dead, states: w.alive.length, warm: w.warm }, era: w.era.name, game, pan: w.pan ?? null, cards: cards(), running: speed };
   const tr: Transferable[] = Object.values(live).map(a => (a as Uint8Array).buffer as ArrayBuffer); for (const r of recs) { tr.push(...Object.values(r.l).map(a => (a as Uint8Array).buffer as ArrayBuffer), r.cities.buffer as ArrayBuffer, r.pols.buffer as ArrayBuffer); }
   send(f, tr); recs = []; evs = []; dead = []; culSent = w.year; lastSent = performance.now();
 }
+const cards = () => (w.pan?.phase !== 'choose' ? [] : w.pan.cands.map(id => { const c = w.cultures[id], T = ['Warlike', 'Devout', 'Open to strangers', 'Orderly', 'Inventive', 'Seafaring'], U = ['Peaceful', 'Doubting', 'Wary of strangers', 'Unruly', 'Set in their ways', 'Afraid of the sea']; const t = c.tr.map((v, i) => [Math.abs(v - 0.5), v > 0.5 ? T[i] : U[i]] as [number, string]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]); const g = { rng: id * 31 + save.cfg.seed }; return { id, name: c.name, pop: c.pop, home: c.home, traits: t, realms: w.alive.filter(q => w.pol[q].cul === id).length, color: c.color, god: godName(g, w.langs, c.lang) }; }));
 function drain() { for (const e of w.out) evs.push(e); w.out.length = 0; }
 function tick() {
   const before = w.alive; step(w); for (const id of before) if (w.pol[id].died) dead.push(id); drain();
   if (w.year % REC === 0) record(); if (w.year % KEY === 0) keys.push({ f: freeze(w), g: game ? structuredClone(game) : null });
   if (game) { for (const n of advance(game, w)) { send({ t: 'fate', p: n.p, ok: n.ok }); } if (game.phase !== 'live' && speed) { speed = 0; frame(); } else if (game.phase === 'live' && w.year % 10 === 0) live(); }
+  if (w.pan && w.pan.phase !== 'live' && !ended) { ended = true; speed = 0; frame(); }
 }
 function doAct(x: Act): string { const before = w.alive; const e = act(w, x); for (const id of before) if (w.pol[id].died) dead.push(id); drain(); return e; }
 const redo = (y: number) => { for (const x of save.acts) if (x.y === y) doAct(x); };
@@ -72,19 +75,21 @@ self.onmessage = (e: MessageEvent<ToWorker>) => {
   switch (d.t) {
     case 'new': {
       if (d.port) { port = d.port; port.onmessage = x => onOracle(x.data); }
-      epoch++; save = d.save; save.acts = [...save.acts]; speed = 0; keys = []; recs = []; evs = []; dead = []; culSent = 0; game = null; send({ t: 'progress', year: 0, to: 1, what: 'Raising mountains' });
+      epoch++; save = d.save; save.acts = [...save.acts]; speed = 0; keys = []; recs = []; evs = []; dead = []; culSent = 0; game = null; ended = false; send({ t: 'progress', year: 0, to: 1, what: 'Raising mountains' });
       m = buildMap(save.cfg); send({ t: 'map', m }); w = createWorld(save.cfg, m); port?.postMessage({ t: 'cfg', cfg: save.cfg }); record(); keys.push({ f: freeze(w), g: null });
-      if (save.mode === 'oracle') fast(FIRST, 'Letting the first kingdoms rise', () => { game = newGame(save.cfg.seed, w.year); draw(); }); else if (save.year > 0) fast(save.year, 'Replaying history', () => {}); else frame(); break;
+      if (save.mode === 'oracle') fast(FIRST, 'Letting the first kingdoms rise', () => { game = newGame(save.cfg.seed, w.year); draw(); }); else if (save.mode === 'pantheon') fast(PAN_FIRST, 'Letting the first peoples settle', () => { openPantheon(w, save.hard ?? 1.1); frame(); }); else if (save.year > 0) fast(save.year, 'Replaying history', () => {}); else frame(); break;
     }
-    case 'run': speed = game && game.phase !== 'live' ? 0 : d.speed; credit = 1; if (!warming) frame(); break;
+    case 'run': speed = (game && game.phase !== 'live') || w.pan?.phase === 'choose' ? 0 : d.speed; credit = 1; if (!warming) frame(); break;
     case 'act': {
-      if (warming) break; const pw = PW[d.k], cost = priceOf(game, pw); if (game && (game.phase !== 'live' || game.inf < cost)) { send({ t: 'acted', err: game.phase !== 'live' ? 'Speak your prophecies first.' : `That costs ${cost} influence. You have ${game.inf}.`, k: d.k }); break; }
+      if (warming) break; if (w.pan) { const before = w.alive; index(w); const err = w.pan.phase === 'choose' ? 'Choose your people first.' : miracle(w, 1, d.k, d.c, d.a, d.b); for (const id of before) if (w.pol[id].died) dead.push(id); drain(); send({ t: 'acted', err, k: d.k }); frame(); break; }
+      const pw = PW[d.k], cost = priceOf(game, pw); if (game && (game.phase !== 'live' || game.inf < cost)) { send({ t: 'acted', err: game.phase !== 'live' ? 'Speak your prophecies first.' : `That costs ${cost} influence. You have ${game.inf}.`, k: d.k }); break; }
       const x: Act = { y: w.year, k: d.k, c: d.c, a: d.a, b: d.b }, err = doAct(x); if (!err) { save.acts.push(x); if (game) { game.inf -= cost; live(); } } send({ t: 'acted', err, k: d.k }); frame(); break;
     }
     case 'branch': {
-      if (warming || game) break; let k = keys.length - 1; while (k > 0 && keys[k].f.year > d.year) k--; keys.length = k + 1; w = thaw(keys[k].f, m); recs = []; evs = []; dead = []; save.acts = save.acts.filter(a => a.y <= d.year); const from = w.year; send({ t: 'cut', year: from }); culSent = 0; redo(from); if (from > 0) { keys[k] = keys[k]; } fast(d.year, 'Turning back', () => {}); break;
+      if (warming || game || w.pan) break; let k = keys.length - 1; while (k > 0 && keys[k].f.year > d.year) k--; keys.length = k + 1; w = thaw(keys[k].f, m); recs = []; evs = []; dead = []; save.acts = save.acts.filter(a => a.y <= d.year); const from = w.year; send({ t: 'cut', year: from }); culSent = 0; redo(from); if (from > 0) { keys[k] = keys[k]; } fast(d.year, 'Turning back', () => {}); break;
     }
     case 'speak': if (game && game.phase === 'choose') { speak(game, d.ids, w); speed = 4; frame(); live(); } break;
+    case 'choose': if (w.pan?.phase === 'choose') { index(w); choosePeople(w, d.cul, d.name); drain(); speed = 2; frame(); } break;
     case 'boon': if (game && game.phase === 'boon') { nextChapter(game, w, d.key); draw(); } break;
     case 'endless': if (game && game.phase === 'won') { game.endless = true; offer(game); frame(); } break;
     case 'redeal': if (game && game.phase === 'choose' && game.inf >= 3 && game.hand.length) { game.inf -= 3; draw(); } break;

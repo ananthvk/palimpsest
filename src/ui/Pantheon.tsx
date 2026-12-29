@@ -1,0 +1,31 @@
+import { useEffect, useState } from 'react';
+import { E, useEngine } from './engine';
+import { css } from '../render/paint';
+import { TEMPER, type God, type Pan } from '../sim/pantheon';
+import { PW } from '../sim/powers';
+import { millions } from './text';
+const pc = (x: number) => (x > 0 && x < 0.01 ? 'under 1%' : `${Math.round(x * 100)}%`);
+export function PantheonPanel() { const e = useEngine(), pan = e.f!.pan!; return pan.phase === 'choose' ? <Choose /> : <Live pan={pan} />; }
+function Choose() {
+  const e = useEngine(), cs = e.f!.cards, [id, setId] = useState(0), [name, setName] = useState(''); const c = cs.find(x => x.id === id);
+  return <div className="oracle"><header><h2>Choose your people</h2></header><p>They will be the first to hear you. A god lives on worship: the more people pray to you, the more miracles you can afford. Three other gods are choosing too.</p>
+    <ul className="cards">{cs.map(x => <li key={x.id}><button className="prop" aria-pressed={x.id === id} onClick={() => { setId(x.id); setName(x.god); E.setMode('cultures'); E.select(null); E.go(x.home); }}><span className="say"><i className="sw" style={{ background: css(x.color) }} />{x.name}</span><span className="meta"><span>{x.traits.join(', ')}</span></span><span className="meta"><span>{millions(x.pop)} people, {x.realms === 0 ? 'no realms yet' : x.realms === 1 ? 'one realm' : `${x.realms} realms`}</span></span></button></li>)}</ul>
+    {c && <label className="godname">The {c.name} will call you<input value={name} maxLength={18} onChange={x => setName(x.target.value)} /></label>}
+    <button className="strong" disabled={!c} onClick={() => { E.setMode('faiths'); E.choose(id, name); }}>{c ? `Speak to the ${c.name}` : 'Pick a people'}</button></div>;
+}
+function Live({ pan }: { pan: Pan }) {
+  const e = useEngine(), me = pan.gods[0], y = e.f!.year, over = pan.phase !== 'live', rank = [...pan.gods].sort((a, b) => b.share - a.share), free = Math.max(0, 1 - pan.gods.reduce((s, g) => s + g.share, 0)); const [seen, setSeen] = useState(false); useEffect(() => { if (!over) setSeen(false); }, [over]);
+  const was = (g: God) => pan.hist[Math.max(0, pan.hist.length - 6)]?.[g.id - 1] ?? g.share; const lead = rank[0] === me ? rank[1] : rank[0];
+  return <div className="oracle"><header><h2>{me.name}</h2><span className="powernow"><b>{Math.floor(me.power)}</b> power</span></header>
+    {over && !seen ? <div className="callout"><h3>{pan.phase === 'won' ? 'Your name fills the sky' : 'Your name is forgotten'}</h3><p>{pan.why}, in year {y}. {pan.phase === 'won' ? `You worked ${me.deeds} miracles.` : `At your height, ${pc(me.best)} of all people prayed to you.`}</p><div className="rowbtn"><button className="strong" onClick={() => E.start({ ...E.save!, acts: [], cfg: { ...E.save!.cfg, seed: Math.floor(Math.random() * 1e6) } }, 'play')}>New world</button><button onClick={() => E.start({ ...E.save!, acts: [] }, 'play')}>Try this one again</button><button onClick={() => setSeen(true)}>Keep watching</button></div></div>
+      : <p>{pc(me.share)} of all people pray to you. That gives {me.income.toFixed(2)} power a year. Win {Math.round(pan.goal * 100)}% of all souls, or lead when the age of gods closes in year {pan.end}.</p>}
+    <ul className="gods">{rank.map(g => { const d = g.share - was(g); return <li key={g.id} className={g.fell ? 'fell' : ''}><button onClick={() => { E.setMode('faiths'); E.select({ kind: 'religion', id: g.rel }); }}><span className="gn"><i className="sw" style={{ background: css(g.color) }} /><b>{g.name}</b><span>{g.id === 1 ? 'you' : TEMPER[g.temper].name}</span><em>{g.fell ? 'forgotten' : pc(g.share)}</em></span>
+      <span className="gbar"><i style={{ width: `${(100 * g.share) / pan.goal}%`, background: css(g.color) }} /></span>
+      {!g.fell && <span className="gs">{g.realms} {g.realms === 1 ? 'realm' : 'realms'}{Math.abs(d) > 0.012 ? (d > 0 ? ', growing' : ', shrinking') : ''}{g.id > 1 && g.last ? `. ${g.last}, year ${g.lastY}` : ''}</span>}</button></li>; })}</ul>
+    <Shares pan={pan} /><p className="gifts">{pc(free)} of people still follow older spirits, or no god at all. They are the easiest to win.</p>
+    {!over && <details><summary>How to win souls</summary><ul className="tips"><li>{PW.convert.name} where your faith is already a minority. It turns stripes into solid colour.</li><li>{PW.prophet.name} into lands that follow no god.</li><li>Faith follows the sword. {PW.anoint.name} in a realm that worships you, and what it conquers may convert.</li><li>{lead && !lead.fell ? `${lead.name} is your nearest rival. ` : ''}{PW.schism.name} or {PW.madden.name.toLowerCase()} breaks the realms that carry a rival's faith.</li></ul></details>}</div>;
+}
+function Shares({ pan }: { pan: Pan }) {
+  const h = pan.hist, n = h.length; if (n < 3) return null; const W = 340, H = 96, X = (i: number) => (i / (n - 1)) * W; const base = h.map(() => 0);
+  return <figure className="shares"><svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label="Share of all souls over time"><rect width={W} height={H} fill="#cfdcd8" />{pan.gods.map(g => { const lo = [...base]; h.forEach((r, i) => { base[i] += r[g.id - 1]; }); return <path key={g.id} fill={css(g.color)} d={`M${base.map((v, i) => `${X(i).toFixed(1)} ${(H - v * H).toFixed(1)}`).join('L')}L${lo.map((v, i) => `${X(i).toFixed(1)} ${(H - v * H).toFixed(1)}`).reverse().join('L')}Z`} />; })}</svg><figcaption>Every soul since year {pan.end - 1100}, by the god it prays to</figcaption></figure>;
+}

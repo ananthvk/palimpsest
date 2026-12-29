@@ -4,6 +4,8 @@ import { buildMap } from '../src/sim/terrain';
 import { step } from '../src/sim/step';
 import { act, POWERS } from '../src/sim/powers';
 import { freeze, thaw } from '../src/sim/snapshot';
+import { index } from '../src/sim/core';
+import { PAN_FIRST, choosePeople, openPantheon } from '../src/sim/pantheon';
 import { dexp, dlog, dpow, dsin } from '../src/sim/dmath';
 import { PRE, TECHS } from '../src/sim/tech';
 import type { World } from '../src/sim/types';
@@ -26,6 +28,10 @@ describe('the world', () => {
     const w = run(createWorld(cfg, map), 700); let ok = 0;
     for (let k = 0; k < 6; k++) for (const p of POWERS) { const a = w.alive[(k * 7) % w.alive.length], b = w.alive[(k * 5 + 1) % w.alive.length]; if (!act(w, { y: w.year, k: p.key, c: p.target === 'cell' ? map.landCells[(k * 997 + 31) % map.landCells.length] : w.pol[a].cap, a: p.target === 'cell' ? undefined : a, b })) ok++; run(w, 3); }
     expect(ok).toBeGreaterThan(90);
+  });
+  it('lets rival gods fight over souls, the same way every time', () => {
+    const go = () => { const w = run(createWorld(cfg, map), PAN_FIRST); openPantheon(w, 1.1); index(w); choosePeople(w, w.pan!.cands[0], 'Ob'); run(w, 400); return w; }; const w = go(); expect(sig(go())).toBe(sig(w));
+    expect(w.pan!.gods).toHaveLength(4); expect(w.pan!.gods[0].name).toBe('Ob'); expect(w.pan!.gods.slice(1).some(g => g.deeds > 5)).toBe(true); expect(w.pan!.gods.reduce((s, g) => s + g.share, 0)).toBeLessThan(1.0001);
   });
 });
 describe('foundations', () => {

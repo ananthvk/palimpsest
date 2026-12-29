@@ -44,7 +44,7 @@ export interface Act { y: number; k: PowerKey; c: number; a?: number; b?: number
 export function act(w: World, x: Act): string {
   index(w); const m = w.m, i = x.c, r = PW[x.k].r ?? 0; if (i >= 0 && !m.land[i] && !x.a) return 'That is open sea. Pick a place on land.';
   const p = x.a ? w.pol[x.a] : i >= 0 && w.own[i] ? w.pol[w.own[i]] : null; if (PW[x.k].target !== 'cell' && (!p || p.died)) return 'No realm rules there. Pick land inside a border.';
-  const say = (s: string, c = i, lv = 2) => ev(w, 'god', lv, s, c); const at = i >= 0 ? nearCity(w, i) : '';
+  const say = (s: string, c = i, lv = 2) => ev(w, 'god', w.pan && w.pan.by > 1 ? Math.min(2, lv) : lv, w.pan?.by ? `${w.pan.gods[w.pan.by - 1]?.name ?? 'A god'}: ${s}` : s, c); const at = i >= 0 ? nearCity(w, i) : '';
   switch (x.k) {
     case 'bless': disk(w, i, r, (j, f) => { w.boon[j] = Math.max(w.boon[j], 1 + 1.1 * f); w.unrest[j] *= 1 - 0.5 * f; }); say(`Heaven smiles on ${at}. The granaries overflow`); break;
     case 'drought': disk(w, i, r, (j, f) => { w.boon[j] *= 1 - 0.8 * f; }); say(`The rain stops falling around ${at}`); break;
@@ -56,7 +56,7 @@ export function act(w: World, x: Act): string {
     case 'inspire': { const before = [w.k0[i], w.k1[i]]; for (let k = 0; k < 40 && w.k0[i] === before[0] && w.k1[i] === before[1]; k++) invent(w, i, 9); if (w.k0[i] === before[0] && w.k1[i] === before[1]) { const o: number[] = []; for (let t = 0; t < NT; t++) if (!has(w.k0[i], w.k1[i], t) && canLearn(w.k0[i], w.k1[i], t)) o.push(t); if (!o.length) return 'These people already know everything there is to know.'; learn(w, i, o[0]); }
       for (let t = 0; t < NT; t++) if (know(w, i, t) && !has(before[0], before[1], t)) { disk(w, i, 3, j => { if (canLearn(w.k0[j], w.k1[j], t)) learn(w, j, t); }); say(`A genius is born near ${at}, and gives the ${C(w.cultures[w.cul[i]])} ${TECHS[t].name.toLowerCase()}`); } break; }
     case 'prophet': prophet(w, i, true); break;
-    case 'convert': { const f = p && !w.religions[p.rel].folk ? p.rel : w.rel2[i] || (p ? p.rel : 0); if (!f) return 'There is no other faith here to turn to.'; disk(w, i, r, (j, q) => addRel(w, j, f, 0.75 * q + 0.1)); say(`The people of ${at} dream the same dream, and wake believing in ${F(w.religions[f])}`); break; }
+    case 'convert': { const f = w.pan?.by ? w.pan.gods[w.pan.by - 1].rel : p && !w.religions[p.rel].folk ? p.rel : w.rel2[i] || (p ? p.rel : 0); if (!f) return 'There is no other faith here to turn to.'; disk(w, i, r, (j, q) => addRel(w, j, f, 0.75 * q + 0.1)); say(`The people of ${at} dream the same dream, and wake believing in ${F(w.religions[f])}`); break; }
     case 'settle': disk(w, i, r, (j, f) => { if (w.cul[j] === w.cul[i]) w.pop[j] *= 1 + 1.2 * f; else addCul(w, j, w.cul[i], 0.4 * f); }); say(`The ${C(w.cultures[w.cul[i]])} multiply and set out from ${at}`); break;
     case 'calm': disk(w, i, r, (j, f) => { w.unrest[j] *= 1 - 0.95 * f; }); say(`A strange calm settles over ${at}`); break;
     case 'discord': disk(w, i, r, (j, f) => { w.unrest[j] = clamp(w.unrest[j] + 0.5 * f); w.asab[j] = clamp(w.asab[j] - 0.1 * f, 0.05, 1); }); say(`Whispers spread through ${at}: why should we obey?`); break;

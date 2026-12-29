@@ -2,6 +2,7 @@ import { index } from './core';
 import { belief, census, climate, custom, decayKnowledge, disease, ethnogenesis, knowledge, people } from './land';
 import { commerce, realms, stateBirth, towns } from './realm';
 import { campaigns, diplomacy } from './war';
+import { pantheon } from './pantheon';
 import { eras } from './eras';
 import type { World } from './types';
 /** One year. The order matters: weather, then hunger, then talk, then power. */
@@ -9,5 +10,5 @@ export function step(w: World) {
   w.year++;
   for (const id of w.alive) w.pol[id].trade *= 0.75;
   climate(w); people(w); disease(w); knowledge(w); decayKnowledge(w); custom(w); census(w); ethnogenesis(w); belief(w);
-  index(w); realms(w); stateBirth(w); index(w); diplomacy(w); index(w); campaigns(w); index(w); towns(w); commerce(w); eras(w);
+  index(w); realms(w); stateBirth(w); index(w); diplomacy(w); index(w); campaigns(w); index(w); towns(w); commerce(w); eras(w); pantheon(w);
 }

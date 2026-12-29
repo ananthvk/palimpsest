@@ -48,19 +48,24 @@ export class Engine {
   }
   private fate(p: Prophecy, ok: boolean) { this.note(`${ok ? 'Prophecy kept' : 'Prophecy broken'}: ${p.s}`, ok ? 'good' : 'bad', p.c); }
   note(s: string, tone: Note['tone'], c = -1, y = this.f?.year ?? 0) { this.notes.push({ id: this.n++, s, c, y, tone, until: performance.now() + (tone === 'event' ? 5200 : 7000) }); while (this.notes.length > 2) this.notes.shift(); this.bump(); setTimeout(() => { const t = performance.now(); const k = this.notes.length; this.notes = this.notes.filter(n => n.until > t); if (k !== this.notes.length) this.bump(); }, 7200); }
-  ask<T>(kind: 'polity' | 'culture' | 'religion' | 'city' | 'cell', ref: number): Promise<T | null> { const id = this.n++; return new Promise(r => { this.asks.set(id, d => r(d as T | null)); this.post({ t: 'ask', id, kind, ref }); }); }
-  run(s: number) { if (s) { this.wish = s; if (this.view !== null) this.view = null; } this.speed = s; this.post({ t: 'run', speed: s }); this.bump(); }
+  ask<T>(kind: 'polity' | 'culture' | 'religion' | 'city' | 'cell' | 'records', ref: number): Promise<T | null> { const id = this.n++; return new Promise(r => { this.asks.set(id, d => r(d as T | null)); this.post({ t: 'ask', id, kind, ref }); }); }
+  run(s: number) { this.playing = 0; if (s) { this.wish = s; if (this.view !== null) this.view = null; } this.speed = s; this.post({ t: 'run', speed: s }); this.bump(); }
   toggle() { this.run(this.speed ? 0 : this.wish); }
   setMode(m: MapMode) { this.mode = m; this.bump(); }
   select(s: Sel | null, push = true) { if (this.sel && s && push && (this.sel.kind !== s.kind || this.sel.id !== s.id)) this.trail.push(this.sel); if (!s) this.trail = []; this.sel = s; this.bump(); }
   back() { const s = this.trail.pop(); if (s) this.select(s, false); }
-  scrub(y: number | null) { if (y !== null && this.f && y >= this.f.year - 2) y = null; if (y !== null && this.speed) this.run(0); this.view = y; this.bump(); }
+  scrub(y: number | null) { this.playing = 0; if (y !== null && this.f && y >= this.f.year - 2) y = null; if (y !== null && this.speed) this.run(0); this.view = y; this.bump(); }
   branch(y: number) { this.post({ t: 'branch', year: y }); }
   arm(k: PowerKey | null) { this.power = this.power === k ? null : k; this.first = null; this.bump(); }
   cast(k: PowerKey, c: number, a?: number, b?: number) { this.post({ t: 'act', k, c, a, b }); }
   speak(ids: number[]) { this.speed = 4; this.wish = 4; this.post({ t: 'speak', ids }); } boon(key: string) { this.post({ t: 'boon', key }); } endless() { this.post({ t: 'endless' }); } redeal() { this.post({ t: 'redeal' }); }
   private saved: ((s: Save) => void) | null = null; getSave(): Promise<Save> { return new Promise(r => { this.saved = r; this.post({ t: 'save' }); }); }
+  /** Glide to a place, leaving room for the side panel. */
   go(c: number, z?: number) { if (!this.m || c < 0) return; this.fly = { x: this.m.sx[c], y: this.m.sy[c], z, t: performance.now() }; }
+  playing = 0; film: { cv: HTMLCanvasElement; rec: MediaRecorder } | null = null; shot: ((c: HTMLCanvasElement) => void) | null = null;
+  /** Play the recorded past back on the map, from the first realm to today. */
+  replay(rate = 45, done?: () => void) { this.run(0); if (!this.f || this.f.year < 20) return; const first = Math.max(0, Math.min(...[...this.pols.values()].map(p => p.born), this.f.year - 10) - 10), my = ++this.playing; let y = first, last = performance.now(); const go = (t: number) => { if (my !== this.playing || !this.f) { done?.(); return; } y += (Math.min(100, t - last) / 1000) * rate; last = t; if (y >= this.f.year) { this.playing = 0; this.view = null; this.bump(); done?.(); return; } this.view = Math.floor(y); this.bump(); requestAnimationFrame(go); }; requestAnimationFrame(go); }
+  stopReplay() { this.playing = 0; this.bump(); }
   get year() { return this.view ?? this.f?.year ?? 0; }
   layers(): (Layers & Partial<Live>) | null { if (!this.f) return null; return this.view === null ? this.f.live : this.ar.at(this.ar.index(this.view)); }
   polName(id: number, y = this.year): string { const n = this.names.get(id); if (!n) return ''; let r = n[0].n; for (const x of n) if (x.y <= y) r = x.n; return r; }

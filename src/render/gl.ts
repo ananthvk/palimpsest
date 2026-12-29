@@ -48,7 +48,7 @@ void main(){
       float a=f.a*uFill; float edge=smoothstep(1.15,.0,bd)*uGlow; vec3 fc=f.rgb; if(f2.a>0.){ float st=fract((q.x+q.y)*1.35); float w=clamp(f2.a,.0,.5); float aa=clamp(uPx*1.9,.02,.3); float m=smoothstep(w+aa,w-aa,abs(st-.5)*2.); fc=mix(fc,f2.rgb,m*step(uPx,.4)+(1.-step(uPx,.4))*w); a=max(a,.55*uFill*step(.001,f2.a)); }
       col=mix(col,fc*mix(1.,.93,edge),clamp(a*(.62+.5*edge),0.,.97));
       if(f.a>0.||uGlow>.5){ float bw=1.15*uPx+.018; col=mix(col,fc*.36+vec3(.02,.03,.05),smoothstep(bw+uPx,bw-uPx*.4,bd)*.86*uGlow); }
-      if(uSel>0){ float bw=2.2*uPx+.03; col=mix(col,vec3(.995,.985,.90),smoothstep(bw+uPx,bw,bs)); if(int(id)!=uSel) col=mix(col,vec3(dot(col,vec3(.33))),.22); }
+      if(uSel>0){ float bw=1.5*uPx+.012; if(int(id)!=uSel) col=mix(col,vec3(dot(col,vec3(.33)))*1.06,.42); col=mix(col,vec3(.998,.985,.88),1.-smoothstep(bw,bw+uPx,bs)); }
       if(uHover){ int ci=c1.y*int(uSize.x)+c1.x; if(ci==uHov) col=mix(col,vec3(1.),.22); }
     }
     col*=sh; col=mix(col,vec3(.13,.20,.24),smoothstep(ab*.06+.006,0.,hs)*.8);

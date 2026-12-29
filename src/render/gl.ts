@@ -60,7 +60,7 @@ export interface Paint { id: Uint16Array; col: Uint8Array; col2: Uint8Array; fil
 export class MapGL {
   gl: WebGL2RenderingContext; prog: WebGLProgram; u: Record<string, WebGLUniformLocation | null> = {}; t: Record<string, WebGLTexture> = {}; w = 0; h = 0; paint: Paint | null = null;
   constructor(public cv: HTMLCanvasElement) {
-    const gl = cv.getContext('webgl2', { antialias: false, alpha: true, preserveDrawingBuffer: false }); if (!gl) throw new Error('This browser has WebGL 2 turned off, and the map needs it.'); this.gl = gl;
+    const gl = cv.getContext('webgl2', { antialias: false, alpha: true, preserveDrawingBuffer: true }); if (!gl) throw new Error('This browser has WebGL 2 turned off, and the map needs it.'); this.gl = gl;
     const sh = (t: number, s: string) => { const x = gl.createShader(t)!; gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x) ?? 'shader'); return x; };
     const p = (this.prog = gl.createProgram()!); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? 'link'); gl.useProgram(p);
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const l = gl.getAttribLocation(p, 'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);

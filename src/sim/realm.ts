@@ -218,7 +218,7 @@ function faithOfRuler(w: World, p: Polity, _s: Map<number, number>) {
   if ((w.year + p.id * 3) % 9) return; const t = new Map<number, number>(); let tot = 0; for (const i of cellsOf(p.id)) { t.set(w.rel[i], (t.get(w.rel[i]) ?? 0) + w.pop[i]); tot += w.pop[i]; } const top = [...t].sort((a, b) => b[1] - a[1])[0]; if (!top || top[0] === p.rel) return; const r = w.religions[top[0]], cur = w.religions[p.rel]; const cs = (t.get(p.rel) ?? 0) / tot;
   if (top[1] / tot > 0.42 && chance(w, 0.14 + (cur.folk ? 0.2 : 0) + (cs < 0.1 ? 0.3 : 0) - (cur.folk ? 0 : p.ruler.piety * 0.1))) { p.rel = r.id; if (!r.folk) { p.legit = clamp(p.legit + 0.08); ev(w, 'faith', p.cells > 60 ? 2 : 1, `${p.ruler.name} of ${P(p)} takes the ${F(r)} faith`, p.cap); } }
 }
-export function rename(w: World, p: Polity) { p.name = fullName(p.gov, p.stem, p.adj, p.id); void w; }
+export function rename(w: World, p: Polity) { p.name = fullName(p.gov, p.stem, p.adj, p.id); if (w.alive.some(q => q !== p.id && w.pol[q].name === p.name)) p.name = `${['Upper', 'Greater', 'Old', 'High'][p.id % 4]} ${p.name}`; }
 function government(w: World, p: Polity) {
   if ((w.year + p.id) % 5) return; const land = w.m.landCells.length, k = (t: string) => has(p.k0, p.k1, TK[t]), was = p.gov; let to: Gov = was;
   if ((was === 'tribe' || was === 'chiefdom') && k('writing') && p.cells > 12) to = 'kingdom'; else if (was === 'tribe' && p.cells > 16) to = 'chiefdom'; else if (was === 'city-state' && p.cells > 14) to = chance(w, 0.6) ? 'kingdom' : k('law') ? 'republic' : 'kingdom';

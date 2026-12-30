@@ -417,6 +417,7 @@ export interface World {
   /** What people are born with. See blood/. */ blood?: import('./blood').Blood;
   /** Machines that think. See machines/. */ machines?: import('./machines').Mind[];
   /** Kinds of magic and who can do them. See magic/. */ magic?: import('./magic').Magic;
+  /** Everybody who ever made a living outside the law, by number. See outlaws/. */ gangs?: import('./outlaws').Gang[];
   /** The families behind the crowns, by realm. See family/. */ families?: Record<number, import('./family').Family>;
   /** Places spoiled by magic, see accidents/marks.ts. */ marks?: import('./accidents/marks').Mark[];
   /** How careful each people is with each kind of danger, 0 to 1. */ care?: Record<number, Record<string, number>>;

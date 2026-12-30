@@ -9,6 +9,7 @@ import { BuildingPage, PeopleBuild, TownBuild } from './Building';
 import { ArtPage, CityArt, PeopleArt, PiecePage } from './Art';
 import { RealmRelics, RelicPage, RelicsPage, TownRelics } from './Relics';
 import { LearningPage, MasterPage, PeopleLearn, TownHands } from './Learning';
+import { GangPage, OutlawsPage, RealmShadows, TownStreets } from './Outlaws';
 import { PeopleMarry, RealmFamily } from './Family';
 import { RealmRegions } from './Regions';
 import { LinePage, RealmBlood } from './Bloodline';
@@ -61,6 +62,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
   polity: [
     RealmNames,
     RealmFamily,
+    RealmShadows,
     RealmBlood,
     RealmRelics,
     RealmRegions,
@@ -92,7 +94,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
     PeopleSky,
   ],
   religion: [Sacred, SacredPlant, SeePart],
-  city: [LiveHere, CityLife, TownBuild, TownHands, TownRelics, CityArt, Larder, CityMinds, Market, CityGuards, CityNames],
+  city: [LiveHere, CityLife, TownStreets, TownBuild, TownHands, TownRelics, CityArt, Larder, CityMinds, Market, CityGuards, CityNames],
   cell: [GrowsHere, LifeHere, ClimateHere, LawHere],
 };
 /** Pages of their own for kinds of thing that the inspector does not know by heart. */
@@ -105,6 +107,7 @@ export const PAGES: Partial<Record<Sel['kind'], ComponentType<{ s: Sel }>>> = {
   plant: PlantPage,
   piece: PiecePage,
   relic: RelicPage,
+  gang: GangPage,
   art: ArtOfMagicPage,
   master: MasterPage,
   line: LinePage,
@@ -142,6 +145,7 @@ export const TABS: {
   { key: 'metals', name: 'Smiths and alloys', page: MetalPage },
   { key: 'medicine', name: 'Medicine', page: MedicinePage },
   { key: 'energy', name: 'Energy', page: EnergyPage },
+  { key: 'outlaws', name: 'Outside the law', page: OutlawsPage },
   { key: 'woes', name: 'Calamities', page: Woes },
   {
     key: 'alliances',

@@ -45,6 +45,7 @@ export type Sel = {
     | 'plant'
     | 'piece'
     | 'relic'
+    | 'gang'
     | 'art'
     | 'master'
     | 'line'
@@ -77,6 +78,7 @@ const TAGS: Partial<Record<Sel['kind'], string>> = {
   beast: 'b',
   piece: 'a',
   relic: 'i',
+  gang: 'o',
   art: 'g',
   master: 'm',
   line: 'h',

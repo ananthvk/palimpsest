@@ -68,6 +68,7 @@ import { relics } from './relics';
 import { building } from './building';
 import { economy } from './economy';
 import { intrigue } from './intrigue';
+import { outlaws } from './outlaws';
 import { families } from './family';
 import { vices } from './vices';
 import { thought } from './thought';
@@ -118,6 +119,7 @@ const YEAR: Part[] = [
   ['statutes', statutes],
   index,
   ['intrigue', intrigue],
+  ['outlaws', outlaws],
   ['family', families],
   ['vices', vices],
   index,

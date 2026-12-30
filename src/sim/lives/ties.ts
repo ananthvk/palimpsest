@@ -2,6 +2,7 @@
 // followed, the history says what happens to them and when they die, and the life only tells it from nearby.
 // To make another kind of person followable, add an entry to TIES.
 import { P, V } from '../core';
+import { clamp } from '../dmath';
 import { masterOf } from '../learning';
 import { CRAFTS } from '../learning/crafts';
 import { styleOf } from '../realm';
@@ -238,6 +239,52 @@ export const TIES = {
         l.works++;
       }
       return m.died ? (m.how ?? 'old age') : '';
+    },
+  },
+  boss: {
+    find: (w: World, of: number) => {
+      const g = w.gangs?.[of - 1];
+      if (!g || g.died) return null;
+      return {
+        name: g.boss.name,
+        fem: g.boss.fem,
+        born: g.boss.born,
+        cell: g.cell,
+        cul: g.cul,
+        calling: 'boss',
+        title: `head of ${g.name}`,
+        nature: [g.boss.mart, 0.3, g.boss.wile, 0.5, g.boss.wile],
+        fame: 0.4,
+        money: clamp(0.4 + g.gold / 20),
+        skill: g.boss.wile,
+      };
+    },
+    year: (x: Scene, of: number) => {
+      const { w, l } = x;
+      const g = w.gangs![of - 1];
+      if (g.died || g.boss.name !== l.name) {
+        const last = g.past.find(q => q.name === l.name);
+        const p = w.alive.map(id => w.pol[id]).find(q => q.ruler.name === l.name && q.ruler.born === l.born);
+        if (p) {
+          l.tie = ['ruler', p.id];
+          l.calling = 'ruler';
+          l.title = `${styleOf(p).toLowerCase()} of ${p.stem}`;
+          return '';
+        }
+        return last?.how ?? 'something that nobody will talk about';
+      }
+      l.cell = g.cell;
+      l.money = clamp(0.3 + g.gold / 25);
+      const news = lately(x, 'see.log', g.log.length);
+      if (news > 0) tell(x, 2, `${g.log[g.log.length - 1][1]}. {n} hears of it before the watch does`, undefined, true);
+      if (g.heat > 0.6 && w.year - (l.last['see.heat'] ?? -9) > 6) {
+        l.last['see.heat'] = w.year;
+        tell(x, 3, [
+          '{n} sleeps in a different house every night, and has begun to forget which one has the good bed',
+          'There is a drawing of {n} on the gate of {t}. {He} thinks it is unfair about the nose',
+        ]);
+      }
+      return '';
     },
   },
   /** A child of a ruling house: the number of the realm times a hundred, and the number within the family. */

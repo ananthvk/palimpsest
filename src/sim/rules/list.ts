@@ -195,6 +195,16 @@ export const RULES = {
     name: 'Plots at court',
     says: 'Houses scheme, spies listen, and somebody is always owed something',
   },
+  outlaws: {
+    group: 'Power',
+    name: 'People outside the law',
+    says: 'Robbers, pirates, smugglers, dealers, assassins and those who collect rent on other people’s fear. They begin where there is something to take and nobody watching, follow the trade routes, buy judges, fight each other, and end on a rope, in an office or on a throne',
+    nums: {
+      often: [0, 8, 1, 'How many begin, where 1 is usual'],
+      law: [0, 5, 1, 'How hard the law looks for them, where 1 is usual'],
+      knives: [0, 8, 1, 'How often somebody pays for a murder, where 1 is usual'],
+    },
+  },
   family: {
     group: 'Power',
     name: 'Marriage and inheritance',

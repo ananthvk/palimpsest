@@ -174,6 +174,16 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## People outside the law
+
+**What.** `src/sim/outlaws/`. A band begins where three things meet: something to take, somebody who needs it, and nobody watching. `lines.ts` holds the lines of business, one entry each (roads, sea, smuggling, forbidden goods, protection, false money, murder for hire, stolen magic, theft through machines): what makes it tempting in a place, what it pays, how much attention it draws, what people say when somebody begins. `index.ts` runs them: income taken out of the real trade routes and towns, growth, new lines, new towns along the routes, bribes, wars over streets, contracts from houses and crowns that really hate the victim, hunts, hangings, letters of marque, and once in a while a boss whose taxes become a government.
+
+**Why.** Asked for as "not just the good things". A list of crimes in a town already existed, but nobody did them.
+
+**Shown.** Every gang has a page (link tag `o`) with its boss, who can be followed like anybody else, a flag on the map, a list in the encyclopedia, and a part on the pages of towns and realms.
+
+**Learned.** Bands are cheap and die with their founder, about six in ten. Forbidding a plant makes more gangs than hunger does, which was not planned. With no limit from the towns they live on, gangs grew to armies of 12,000: members are now bounded by the people of the streets they hold.
+
 ## Bloodlines
 
 What changed: a new law, `bloodlines` (`src/sim/bloodline/`). A family can carry something from one ancestor: they killed an old beast and drank, were its friend, were born where the ground hums, or come from somebody who became a god. `gifts.ts` lists what can be inherited and which body of beast it fits. It thins with each generation, grows when two such families marry, and now and then a child has all of it. Heirs without a throne marry into one, are carried to one, or go up against the next beast. Weak houses sometimes make an ancestor up, and their page says that there is nothing in it.

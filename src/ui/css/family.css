@@ -40,3 +40,21 @@
   display: grid;
   grid-template-columns: 46px 1fr;
 }
+.gangs {
+  display: grid;
+  gap: 18px;
+}
+.gangs ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.gangs li {
+  display: grid;
+  gap: 3px;
+  justify-items: start;
+}
+.turf {
+  margin: 6px 0;
+}

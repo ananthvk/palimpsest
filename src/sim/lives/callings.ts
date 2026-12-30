@@ -476,6 +476,23 @@ export const CALLINGS: Record<string, Calling> = {
       'A crowd stands outside the gate and does not shout. {n} would have preferred shouting',
     ],
   },
+  boss: {
+    name: 'head of a gang',
+    needs: [],
+    where: 'history',
+    many: 0,
+    pay: 0.8,
+    days: [
+      '{n} spends the morning on accounts. Nobody had warned {him} how much of it would be accounts',
+      'Two of the men want to be paid for the same night’s work. {n} remembers who was really there',
+      'A shopkeeper brings {n} a cake. {n} thanks him, and has it tasted',
+      '{n} stops a fight with one word. Afterwards {his} hands shake, under the table',
+      'Somebody new asks {n} what the rules are. There is a silence, and then everybody laughs',
+      '{n} gives a dowry to a girl in {t} whose father was unlucky. People remember that longer than the other things',
+    ],
+    best: ['{n} settles in one evening what the judges of {t} had not settled in nine years'],
+    bad: ['A boy who ran errands for {n} does not come back from one'],
+  },
   heir: {
     name: 'child of a ruling house',
     needs: [],

@@ -2,11 +2,13 @@
 // Each kind is one entry in SITES. It says what stands where, and what there is to tell about it.
 import { STAGES } from '../sim/bands';
 import { CHOKE_NAME, FORT_NAME } from '../sim/forts';
+import { gangs, sizeOf } from '../sim/outlaws';
+import { LINES } from '../sim/outlaws/lines';
 import { P } from '../sim/core';
 import { SPOILED, marksOf } from '../sim/accidents/marks';
 import type { World } from '../sim/types';
 
-export type SiteKind = 'spoiled' | 'camp' | 'fort' | 'mega' | 'door';
+export type SiteKind = 'den' | 'spoiled' | 'camp' | 'fort' | 'mega' | 'door';
 export interface Site {
   id: string;
   kind: SiteKind;
@@ -100,6 +102,21 @@ export const SITES: ((w: World) => Site[])[] = [
               : s.shut
                 ? `The door has been shut for ${w.year - s.shut} years. Nobody up here knows whether anyone is still alive in it`
                 : 'It is empty, swept and stocked with tins',
+        ],
+      })),
+  w =>
+    gangs(w)
+      .filter(g => g.men > 0.8)
+      .map(g => ({
+        id: `den${g.id}`,
+        kind: 'den' as const,
+        look: g.lines[0] === 'sea' ? 1 : 0,
+        name: g.name,
+        cell: g.cell,
+        color: 0x2b2f36,
+        lines: [
+          `[[o${g.id}|${g.name}]], a ${sizeOf(g)} of about ${Math.max(20, Math.round(g.men * 20) * 5)}, living off ${g.lines.map(k => LINES[k].name).join(', ')}`,
+          `${g.boss.name}, called ${g.alias}, runs it`,
         ],
       })),
   w =>

@@ -181,6 +181,18 @@
   .bench h1 {
     font-size: 27px;
   }
+  /* Six ways to play in two rows, so the settings above keep most of the screen. */
+  .bench > footer {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .bench > footer button {
+    min-height: 44px;
+    padding: 4px 6px;
+    font-size: 15px;
+    line-height: 1.15;
+  }
   .landfacts {
     left: 12px;
     bottom: 8px;

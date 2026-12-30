@@ -57,6 +57,9 @@ export function show(s: Sel) {
   } else if (s.kind === 'city') {
     const c = E.cities.get(s.id);
     if (c) E.go(c.cell, 15);
+  } else if (s.kind === 'beast') {
+    const q = E.f?.lairs?.find(x => x.id === s.id);
+    if (q) E.go(q.cell, 9);
   }
 }
 export function useDetail<T>(s: Sel): T | null {

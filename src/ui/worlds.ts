@@ -1,15 +1,7 @@
 // Keeping, opening, exporting and bringing back whole worlds, on the page's side.
 import { useSyncExternalStore } from 'react';
 import { read, unzip, write, zip } from '../game/bundle';
-import {
-  PAGE,
-  SIM,
-  markOf,
-  pastOf,
-  shelf,
-  type Asleep,
-  type Shelved,
-} from '../shelf';
+import { PAGE, SIM, markOf, pastOf, shelf, type Asleep, type Shelved } from '../shelf';
 import type { Save } from '../protocol';
 import type { Past, Piece } from './archive';
 import { E } from './engine';

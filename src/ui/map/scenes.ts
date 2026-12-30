@@ -30,6 +30,8 @@ import { METRES, top as topOf } from '../../game/summits';
 import type { Peak } from '../../game/movers';
 import type { Stream } from '../../render/rivers';
 import { aircraft, armies, errands, oldRoads, routeLines, satellites, settlers, traders } from './traffic';
+import { STANCE } from '../../game/bestiary';
+import { character } from '../../sim/beastmind';
 import type { CityV } from '../../protocol';
 
 const SERIF = '"Alegreya Variable", Georgia, serif';
@@ -351,14 +353,15 @@ function lairThing(s: Scene, l: LairMark): Thing {
     name: q.name,
     lines: () => [
       `A ${b.name.toLowerCase()}, here since year ${q.since}`,
-      ...(b.monster ? [`It ${b.monster.does}, and it ${b.monster.weak}`] : []),
+      `Just now it ${STANCE[q.stance]}. It is ${character(q)}`,
       q.raids
         ? `It has come down on people ${q.raids === 1 ? 'once' : `${q.raids} times`}${q.dead > 0.05 ? ` and killed ${thousands(q.dead)}` : ''}`
         : 'It has not troubled anyone yet',
+      ...(q.sunk ? [`It has taken ${q.sunk} ships`] : []),
       ...(q.tried ? [`${q.tried === 1 ? 'One hunt' : `${q.tried} hunts`} went up and failed`] : []),
       ...(q.hoard > 1 ? ['It sits on stolen gold'] : []),
     ],
-    page: { say: 'The land here', sel: { kind: 'cell', id: q.cell } },
+    page: { say: 'Its whole story', sel: { kind: 'beast', id: q.id } },
   };
 }
 /** Peaks, and heights along the lines. */

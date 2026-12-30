@@ -245,7 +245,11 @@ export const DEEDS: Deed[] = [
     note: 'A ruler kills a monster that raided for a century.',
     hint: 'Worlds with magic have them. Anoint the ruler next door.',
     test: e => {
-      const q = e.f!.lairs?.find(q => q.gone && q.by && q.gone - q.since >= 100);
+      const all = e.f!.lairs ?? [];
+      // One beast may also be killed by another, and that is nobody's deed.
+      const q = all.find(
+        q => q.by && q.raids && q.gone - q.since >= 100 && !all.some(other => other.name === q.by),
+      );
       return !!q && q.by;
     },
   },

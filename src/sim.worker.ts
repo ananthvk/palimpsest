@@ -259,7 +259,8 @@ function frame() {
     clash: w.clash.slice(0, 900),
     battles: w.battles.slice(0, 200),
     laws: w.laws.slice(),
-    lairs: w.lairs,
+    // Their long memories are asked for when somebody opens their page.
+    lairs: w.lairs?.map(q => ({ ...q, life: [], foes: [] })),
     homes: w.late.homes,
     roads: w.roads?.filter(q => w.year - q.used > 20),
     ev: evs,

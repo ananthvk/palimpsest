@@ -1225,7 +1225,10 @@ function expand(w: World, p: Polity, cs: Int32Array) {
     if (
       !chance(
         w,
-        want * near * (0.35 + 0.5 * p.ruler.amb) * (sea ? 0.25 + w.cultures[p.cul].tr[5] * 0.5 : 1.15 / (bank(m, i, j) * (0.4 + 0.6 * m.rough[j]))),
+        want *
+          near *
+          (0.35 + 0.5 * p.ruler.amb) *
+          (sea ? 0.25 + w.cultures[p.cul].tr[5] * 0.5 : 1.15 / (bank(m, i, j) * (0.4 + 0.6 * m.rough[j]))),
       )
     ) {
       continue;

@@ -28,6 +28,17 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 
 **Learned.** Still things are painted on their own sheets once for each view, and only people are drawn every frame.
 
+## Great beasts have minds
+
+- Each great beast is born with hunger, greed, pride, kindness, wits, sloth and anger (`src/sim/beastmind.ts`). Every few years it weighs five ways of living: alone, raiding, paid tribute, guarding a people, asleep. Nothing says which kind of beast is good or bad. The same kind guards one valley and empties the next.
+- Being hunted makes it angry and less kind. Peace and good talk do the opposite.
+- A ruler answers a demand by what sort of ruler they are, and each new ruler looks at the bargain again. A person sent up to be eaten may come back down as its friend.
+- Rulers march on it, unknown people go alone, and some go only to talk. Everyone who went is remembered with their name and how it ended.
+- Two proud beasts near each other may fight to the death. A beast leaves when the ploughs come too near.
+- Beasts of the sea settle on busy sea lanes, sink ships and make crews take another way.
+- A page for each beast (`src/ui/BeastPage.tsx`), opened from its mark on the map, from the chronicle and from the encyclopedia.
+- Learned: the first version told the same deed forty times. A deed that repeats is now one line with a count.
+
 ## The past can be opened
 - Every event opens on a page of its own (`ui/Event.tsx`): where it was, who was in it and how great they were then, what led to it and what followed. Nothing new is stored. It is read back from the chronicle and the recorded map by shared names and nearness.
 - Every ruler has a page, dead ones too (`ui/RulerPage.tsx`). A reign now remembers the person: traits, birth, wars won and lost, deeds.

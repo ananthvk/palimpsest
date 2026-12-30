@@ -1,6 +1,8 @@
 // The encyclopedia of a world. Every picture is drawn on the spot from the record the simulation uses.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { TABS } from './extra';
+import { Plate } from './Plate';
+import { show } from './Inspector';
 import { E, useEngine } from './engine';
 import { nature } from '../game/pages';
 import { beast, globe, matter, person, plant } from '../render/life';
@@ -26,61 +28,6 @@ type Tab =
   | 'time'
   | (string & {});
 type G = CanvasRenderingContext2D;
-/** A canvas that draws itself once, when it first comes into view. A page not yet met shows only a shape. */
-function Plate({
-  w,
-  h,
-  draw,
-  dim = false,
-  label,
-  id,
-}: {
-  w: number;
-  h: number;
-  draw: (g: G) => void;
-  dim?: boolean;
-  label: string;
-  id: string;
-}) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const c = ref.current!;
-    const go = () => {
-      const d = Math.min(2, devicePixelRatio || 1);
-      c.width = w * d;
-      c.height = h * d;
-      const g = c.getContext('2d')!;
-      g.scale(d, d);
-      draw(g);
-      if (dim) {
-        g.setTransform(1, 0, 0, 1, 0, 0);
-        g.globalCompositeOperation = 'source-in';
-        g.fillStyle = '#c3d1cd';
-        g.fillRect(0, 0, c.width, c.height);
-        g.globalCompositeOperation = 'source-over';
-      }
-    };
-    const o = new IntersectionObserver(
-      x => {
-        if (x.some(q => q.isIntersecting)) {
-          o.disconnect();
-          go();
-        }
-      },
-      { rootMargin: '200px' },
-    );
-    o.observe(c);
-    return () => o.disconnect();
-  }, [id, dim]);
-  return (
-    <canvas
-      ref={ref}
-      style={{ aspectRatio: `${w} / ${h}` }}
-      role="img"
-      aria-label={dim ? 'A shape in the distance' : label}
-    />
-  );
-}
 const places = (b: number[]) => {
   const a = b.map(q => PLACE[q]);
   const s = a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0];
@@ -259,8 +206,8 @@ function BeastPage({ x, n }: { x: Beast; n: Nature }) {
                 <li key={q.id}>
                   <button
                     onClick={() => {
-                      E.go(q.cell);
                       close();
+                      show({ kind: 'beast', id: q.id });
                     }}
                   >
                     {q.name}

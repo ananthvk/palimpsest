@@ -408,8 +408,57 @@ function plantWays(p: Plant, g: HasRng): string[] {
   if (!o.length) o.push(`Common in ${PLACE[p.biomes[0]]}, and missed when it is gone`);
   return o.slice(0, 2);
 }
+/** Great beasts of the water: how they are made and what they do. */
+const SWIMMERS = [
+  {
+    does: 'pulls down whatever casts a shadow',
+    weak: 'cannot follow into shallow water',
+    hoards: true,
+    power: 0.9,
+    size: 40,
+    b: {
+      legs: 0,
+      girth: 0.16,
+      neck: 0.5,
+      head: 0.2,
+      snout: 0.9,
+      ears: 0.5,
+      tail: 1.9,
+      fins: 1,
+      crest: 1,
+      foot: 'fin' as const,
+      hide: 'scales' as const,
+      mark: 'bands' as const,
+    },
+    at: [B.Ocean, B.Shallows],
+  },
+  {
+    does: 'lies still for so long that birds nest on it',
+    weak: 'hates the sound of bells',
+    hoards: false,
+    power: 0.7,
+    size: 60,
+    b: {
+      legs: 0,
+      girth: 0.62,
+      neck: 0,
+      head: 0.34,
+      snout: 0.5,
+      ears: 0,
+      tail: 0.8,
+      fins: 1,
+      crest: 0.3,
+      horns: 1,
+      horn: 'tusk' as const,
+      foot: 'fin' as const,
+      hide: 'plates' as const,
+      mark: 'spots' as const,
+    },
+    at: [B.Ocean],
+  },
+];
 /** Things that should not be there. They live where mana is thick and people are few. */
-function monsters(c: MapConfig, sky: Sky, n: number, from: number): Beast[] {
+function monsters(c: MapConfig, sky: Sky, n: number, first: number): Beast[] {
   const g = { rng: hash(c.seed, 7171) | 0 };
   const word = wordsmith(c.seed + 9);
   const out: Beast[] = [];
@@ -531,8 +580,12 @@ function monsters(c: MapConfig, sky: Sky, n: number, from: number): Beast[] {
       at: [B.Desert, B.Savanna, B.Mediterranean, B.Grass],
     },
   ];
-  for (let k = 0, want = Math.min(n, kinds.length); k < want; k++) {
-    const q = kinds.splice(rint(g, kinds.length), 1)[0];
+  // At least one of them swims. The rest are drawn from those that walk.
+  const swimmers = SWIMMERS.map(q => ({ ...q, b: { ...q.b } }));
+  const swim = 1 + rint(g, swimmers.length);
+  for (let k = 0, want = Math.min(n, kinds.length) + swim; k < want; k++) {
+    const from = k < swim ? swimmers : kinds;
+    const q = from.splice(rint(g, from.length), 1)[0];
     const h = rnd(g);
     const body = newBody({
       ...q.b,
@@ -541,14 +594,14 @@ function monsters(c: MapConfig, sky: Sky, n: number, from: number): Beast[] {
       c3: hue(h + 0.5, 0.6, 0.3),
     });
     out.push({
-      id: from + k,
+      id: first + k,
       name: word(g, 2),
       parent: -1,
       born: 0,
       died: 0,
       body,
       biomes: q.at,
-      sea: false,
+      sea: k < swim,
       size: q.size * (0.7 + rnd(g) * 0.6),
       diet: 'meat',
       herd: 0,

@@ -29,7 +29,8 @@ One set of rules, many natures. The laws of food, knowledge, reach and grudges n
 | `sim/life.ts` | Types and Earth's own tables: beasts, plants, matter, humans. The word maker |
 | `sim/deeptime.ts` | 60 epochs of 10 million years. Every world settles early on a limb count and is stuck with it. Wits pay only for the social, the omnivorous and the handed |
 | `sim/nature.ts` | `skyOf` (before the map), `natureOf` (after it), `dress` (puts this world's names and strengths on the shared tech tree) |
-| `sim/beasts.ts` | Monsters: lairs, raids, hunts, hoards. Only where there is mana. Also storms of wild mana |
+| `sim/beasts.ts` | Great beasts of land and sea: raids, tribute, guarding, hunts, hoards. Only where there is mana, unless asked for. Also storms of wild mana |
+| `sim/beastmind.ts` | What a beast is like and how it chooses to live |
 | `scripts/nature.ts` | Prints a world: `npx tsx scripts/nature.ts 3 wild 1500` |
 
 The nature hangs on the map as `m.nat`, so the page gets it with the map. On Earth `m.nat` is missing and nothing changes: `scripts/print.ts` prints a fingerprint to prove it.

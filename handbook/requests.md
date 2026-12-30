@@ -76,10 +76,10 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [ ] | **Sacred things** | Symbols, holy books and figurines made by people who have never seen the god, so they may look nothing like it |
 | [ ] | **Crime and unrest** | Thieves, swindlers, beggars, terrible crimes, protests and riots |
 | [x] | **Realm page** | Rulers by their proper title, major cities, all as links that move the map there |
-| [ ] | **Creatures with lives** | Clicking a legendary creature on the map does nothing. It should open its page: what it is, what it did, who went after it and what became of them |
-| [ ] | **Sea monsters** | The deep has its own |
-| [ ] | **Dragons with a character** | Great creatures want things, bargain, hoard, sulk and choose |
-| [ ] | **Beasts with a nature** | In worlds with magic or made from nothing, ancient beasts may guard a people, help it, burn its cities or ask for a sacrifice every month. Heroes are sent after the worst. All of it from what the beast is and what was done to it, none of it written down in advance |
+| [x] | **Creatures with lives** | Clicking a legendary creature on the map does nothing. It should open its page: what it is, what it did, who went after it and what became of them |
+| [x] | **Sea monsters** | The deep has its own |
+| [x] | **Dragons with a character** | Great creatures want things, bargain, hoard, sulk and choose |
+| [x] | **Beasts with a nature** | In worlds with magic or made from nothing, ancient beasts may guard a people, help it, burn its cities or ask for a sacrifice every month. Heroes are sent after the worst. All of it from what the beast is and what was done to it, none of it written down in advance |
 | [ ] | **Houses at war** | Great houses inside one realm feud, ally and marry. Strong rulers hold them, weak ones do not. Councils and overlords |
 | [x] | **Many worlds** | Follow several worlds, each with its own settings, listed on the title page and kept in the browser. Export one to a file and bring it back, with everything the player did to it. Old saves may break: the owner has said that is fine |
 | [x] | **World events** | Click one for the whole story. And a log of all of them, to scroll through |
@@ -98,6 +98,13 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [ ] | **Ways to travel change** | From feet and beasts to wheels, sails, rails, engines, wings and what comes after. In late ages the old ways are gone from the map |
 | [ ] | **Learning from the enemy** | A weapon or craft used against you can be copied: captured, taken apart, understood |
 | [ ] | **Storms at sea** | Ships can be lost, from the weather and the water they cross |
+| [ ] | **Follow a person** | Pick anybody, a wizard or a baker, in any way to play, and live beside them for their whole life, slowly, with their family, friends, rivals and secrets |
+| [ ] | **Story finder** | The game finds the best dramas in its own history and writes each up as an outline for a story |
+| [ ] | **Worship of machines** | People may pray to the minds they have made. What can happen depends on the world |
+| [ ] | **People gather by water** | The crowded places are where rivers, coasts and good soil are |
+| [ ] | **Earth as it is** | On the Earth map the biomes, rivers and mountain chains are Earth's own, not only the coasts |
+| [ ] | **Cities that grow together** | Neighbouring cities join into one great built up country of their own |
+| [ ] | **The end of a kind** | A whole kind can die out, humans too, from hunger, plague, war or beasts, and something else may take its place. The world goes on |
 
 ## Where the unfinished parts are
 

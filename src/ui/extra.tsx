@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { CityNames, PeopleNames, RealmNames } from './Names';
 import { E, useEngine, type Sel } from './engine';
 import { LawHere, Laws } from './Laws';
+import { BeastPage } from './BeastPage';
 import { EventPage } from './Event';
 import { RulerPage } from './RulerPage';
 import { Rule } from './Rule';
@@ -41,6 +42,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
 export const PAGES: Partial<Record<Sel['kind'], ComponentType<{ s: Sel }>>> = {
   event: EventPage,
   ruler: RulerPage,
+  beast: BeastPage,
 };
 export function More({ s }: { s: Sel }) {
   return (

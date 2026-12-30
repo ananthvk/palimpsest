@@ -226,7 +226,7 @@ export function foundFaith(w: World, cell: number, parents: Religion[], how: 'pr
   const kind = p && !p.folk && how === 'schism' ? p.kind : pick(w, ['one god', 'one god', 'two powers', 'many gods', 'philosophy', 'mother goddess', 'world spirit']);
   const god = how === 'schism' && p ? p.god : how === 'syncretic' && parents[1] ? `${parents[0].god}-${parents[1].god}` : godName(w, w.langs, cu.lang);
   let name = how === 'schism' && p && !p.folk ? pick(w, [`Reformed ${p.name}`, `${cu.adj} ${p.name}`, `Old ${p.name}`, `${faithName(w, w.langs, cu.lang, who)}`, `${p.name} of ${landName(w.langs, cu.lang, cu.name)}`]) : how === 'syncretic' ? faithName(w, w.langs, cu.lang, god.split('-').map((x, i) => (i ? x.slice(-3) : x.slice(0, 4))).join('')) : pick(w, [faithName(w, w.langs, cu.lang, who), faithName(w, w.langs, cu.lang, god), `Church of ${god}`, `Way of ${who}`, `Path of ${god}`]);
-  if (name.length > 26 || w.religions.some(r => r?.name === name)) name = faithName(w, w.langs, cu.lang, personName(w, w.langs, cu.lang, fem));
+  if (name === who) name = `Way of ${who}`; if (name.length > 26 || w.religions.some(r => r?.name === name)) name = faithName(w, w.langs, cu.lang, personName(w, w.langs, cu.lang, fem));
   const r: Religion = { id, name, parents: parents.map(x => x.id), born: w.year, died: 0, founder: who, holy: cell, color: ink(w, id * 1.7, 0.5, 0.48), folk: false, god, kind, zeal: z, toler, milit: mil, hier, tenets: [pick(w, z > 0.55 ? TENETS.zeal : TENETS.quiet), pick(w, mil > 0.5 ? TENETS.milit : TENETS.peace), pick(w, hier > 0.5 ? TENETS.hier : TENETS.flat), pick(w, TENETS.misc)], pop: 0, cells: 0, peak: 0, how: '', cul: cu.id };
   w.religions.push(r); if (w.pan) hook.claim(w, id, r.parents, how); return r;
 }

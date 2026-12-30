@@ -1,7 +1,7 @@
 import { judge, settled } from './Trial';
 import { useSyncExternalStore } from 'react';
 import { Archive } from './archive';
-import type { StarsD, CityV, CulV, Frame, FromWorker, Layers, Live, Mode, PolV, RelV, Save, ToWorker } from '../protocol';
+import type { CultureD, ReligionD, StarsD, CityV, CulV, Frame, FromWorker, Layers, Live, Mode, PolV, RelV, Save, ToWorker } from '../protocol';
 import type { StaticMap, Shape } from '../sim/terrain';
 import { fresh, watch } from './deeds';
 import type { Ev } from '../sim/types';
@@ -63,14 +63,24 @@ export class Engine {
     if (this.save?.trial && this.screen === 'play' && !this.progress) judge(this.save.trial, d);
     if (!this.arrived && !this.progress && this.screen === 'play' && (d.game || d.pan || (this.save?.mode === 'sandbox' && d.year >= this.save.year))) { this.arrived = true; const choosing = this.asked; if (innerWidth < 700) { const top = d.pols.filter(p => !p.died).sort((a, b) => b.cells - a.cells)[0]; this.go(choosing ? d.cards[0]?.home ?? -1 : top?.cap ?? -1); } else if (d.game || d.pan || this.save?.trial) this.fly = { x: this.m!.w / 2, y: this.m!.h / 2, z: Math.min((innerWidth - (innerHeight < 481 ? Math.min(340, innerWidth * 0.48) : 390)) / this.m!.w, (innerHeight - (innerHeight < 481 ? 84 : 160)) / this.m!.h) * 1.04, t: performance.now() }; }
     const mine = this.follow ? this.tag(this.follow) : ''; if (mine && this.view === null) this.mourn();
-    const t = performance.now(); for (const e of d.ev) { if (e.k === 'era') { this.eras.push({ y: e.y, n: e.s }); } this.evs.push(e); if (this.screen === 'play' && !this.progress && this.view === null) { const slow = this.speed <= 10; if (e.c >= 0 && (e.i >= 2 || (slow && e.i >= 1))) this.pings.push({ c: e.c, t, big: e.i >= 2 }); if (!this.hush && (e.i >= 3 || (mine && e.i >= 1 && this.speed <= 40 && e.s.includes(mine)) || (e.k === 'god' && (e.i >= 2 || / (prayer reaches|speaks to) /.test(e.s))) || (e.k === 'era') || (this.speed > 0 && this.speed <= 3 && e.i >= 2))) this.note(e.k === 'era' ? `People will call these years ${/^The /.test(e.s) ? e.s.replace(/^The /, 'the ') : `the age of ${e.s}`}` : e.s, 'event', e.c, e.y); } } // In quiet years, let the best of the lesser news through, so the world is never silent for long.
-    if (this.notes.length) this.heard = t; else if (this.speed && !this.hush && this.screen === 'play' && !this.progress && this.view === null && t - this.heard > 3500) { const q = d.ev.filter(e => e.i === 2 && e.k !== 'god').pop(); if (q) { this.note(q.s, 'event', q.c, q.y); this.heard = t; } }
+    const t = performance.now(); for (const e of d.ev) { if (e.k === 'era') { this.eras.push({ y: e.y, n: e.s }); } this.evs.push(e); if (this.screen === 'play' && !this.progress && this.view === null) { const slow = this.speed <= 10; if (e.c >= 0 && (e.i >= 2 || (slow && e.i >= 1))) this.pings.push({ c: e.c, t, big: e.i >= (slow ? 2 : 3) }); if (!this.hush && (e.i >= 3 || (mine && e.i >= 1 && this.speed <= 40 && e.s.includes(mine)) || (e.k === 'god' && (e.i >= 2 || / (prayer reaches|speaks to) /.test(e.s))) || (e.k === 'era') || (this.speed > 0 && this.speed <= 3 && e.i >= 2))) this.note(e.k === 'era' ? `People will call these years ${/^The /.test(e.s) ? e.s.replace(/^The /, 'the ') : `the age of ${e.s}`}` : e.s, 'event', e.c, e.y); } } // In quiet years, let the best of the lesser news through, so the world is never silent for long.
+    if (this.speed > 10 && this.pings.length > 9) this.pings = [...this.pings].sort((a, b) => +b.big - +a.big || b.t - a.t).slice(0, 9);
+    if (this.notes.length) this.heard = t; else if (this.speed && !this.hush && this.screen === 'play' && !this.progress && this.view === null && t - this.heard > 3000) { const q = d.ev.filter(e => e.i === 2 && e.k !== 'god').pop(); if (q) { this.note(q.s, 'event', q.c, q.y); this.heard = t; } }
+    if (this.speed && this.speed <= 40 && !this.hush && this.screen === 'play' && !this.progress && this.view === null && t - this.noted > 2400 && t - this.told > 26000) { this.told = t; void this.hearsay(); }
     if (this.evs.length > 40000) this.evs.splice(0, 8000);
     if (this.screen === 'play' && !this.progress && t - this.looked > 700) { this.looked = t; for (const x of watch(this, this.track)) this.note(`Deed done: ${x.d.name}. ${x.d.note.replace(/\.$/, '')}: ${x.who}`, 'good'); }
     if (this.pings.length > 60) this.pings.splice(0, this.pings.length - 60);
   }
   private fate(p: Prophecy, ok: boolean) { this.note(`${ok ? 'Prophecy kept' : 'Prophecy broken'}: ${p.s}`, ok ? 'good' : 'bad', p.c); }
-  note(s: string, tone: Note['tone'], c = -1, y = this.f?.year ?? 0) { this.notes.push({ id: this.n++, s, c, y, tone, until: performance.now() + (tone === 'event' ? 5200 : 7000) }); while (this.notes.length > 2) this.notes.shift(); this.bump(); setTimeout(() => { const t = performance.now(); const k = this.notes.length; this.notes = this.notes.filter(n => n.until > t); if (k !== this.notes.length) this.bump(); }, 7200); }
+  note(s: string, tone: Note['tone'], c = -1, y = this.f?.year ?? 0) { this.noted = performance.now(); this.notes.push({ id: this.n++, s, c, y, tone, until: performance.now() + (tone === 'event' ? 5200 : 7000) }); while (this.notes.length > 2) this.notes.shift(); this.bump(); setTimeout(() => { const t = performance.now(); const k = this.notes.length; this.notes = this.notes.filter(n => n.until > t); if (k !== this.notes.length) this.bump(); }, 7200); }
+  told = 0; noted = 0;
+  /** With nothing in the news, listen to what people say in the market. */
+  async hearsay() {
+    const y = this.f!.year, pick = <T extends { pop: number }>(a: T[]): T | undefined => { let r = Math.random() * a.reduce((s, x) => s + Math.sqrt(x.pop), 0); return a.find(x => (r -= Math.sqrt(x.pop)) < 0); }; let s = '';
+    if (Math.random() < 0.6) { const c = pick([...this.culs.values()].filter(x => !x.died)), d = c && (await this.ask<CultureD>('culture', c.id)), q = d?.lore.sayings[Math.floor(Math.random() * d.lore.sayings.length)]; if (q) s = `The [[c${c!.id}|${c!.name}]] have a saying: “${q.s}”. ${q.m}`; }
+    else { const r = pick([...this.rels.values()].filter(x => !x.died && !x.folk)), d = r && (await this.ask<ReligionD>('religion', r.id)), q = d?.creed?.days[Math.floor(Math.random() * d.creed.days.length)]; if (q) s = `${/ /.test(r!.name) ? 'The ' : ''}[[r${r!.id}|${r!.name}]] keeps ${q.n.replace(/^The /, 'the ')}. ${q.s}`; }
+    if (s && this.speed && !this.hush && this.screen === 'play') this.note(s, 'event', -1, y);
+  }
   ask<T>(kind: 'polity' | 'culture' | 'religion' | 'city' | 'cell' | 'records' | 'houses' | 'advice', ref: number): Promise<T | null> { const id = this.n++; return new Promise(r => { this.asks.set(id, d => r(d as T | null)); this.post({ t: 'ask', id, kind, ref }); }); }
   /** Looks at eight possible futures of a realm. */
   stars(pol: number): Promise<StarsD | null> { const id = this.n++; return new Promise(r => { this.asks.set(id, d => { const s = d as StarsD | null; if (s && !s.cells.length) this.track.doomed.set(pol, s.year); r(s); }); this.post({ t: 'stars', id, pol }); }); }

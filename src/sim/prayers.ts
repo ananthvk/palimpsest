@@ -1,6 +1,6 @@
 // What worshippers ask of the player's god. Every prayer starts from something that is really happening to them.
 import { pick, rint, wpick } from './rng';
-import { F, P, V, addRel, cellsOf, ev } from './core';
+import { F, P, V, addRel, cellsOf, ev, fresh } from './core';
 import { disk, nearCity } from './land';
 import { monarchic } from './realm';
 import { PW, act, type PowerKey } from './powers';
@@ -60,5 +60,5 @@ export function answered(w: World, pan: Pan, k: PowerKey, c: number, a?: number)
   const q = qs.find(x => x.want.includes(k) && (PW[k].target === 'realm' ? (a || w.own[c]) === x.pol : near2(w, x.c, c) <= r * r || (k === 'revolt' && w.own[c] !== x.pol && near2(w, x.c, c) < 60))); if (!q) return;
   qs.splice(qs.indexOf(q), 1); pan.answered = (pan.answered ?? 0) + 1; const me = pan.gods[0]; me.power = Math.min(40, me.power + PW[k].cost + q.gift); disk(w, q.c, 8, (j, f) => addRel(w, j, me.rel, 0.05 + 0.22 * f)); w.religions[me.rel].zeal = Math.min(1, w.religions[me.rel].zeal + 0.02);
   if (q.kind === 'plot') { foiled(w, pan, q); return; }
-  ev(w, 'god', 2, `${pick(w, ['The prayer is heard', 'They asked, and it was done', 'Someone was listening after all'])}. Word of ${me.name} spreads from ${nearCity(w, q.c)}`, q.c);
+  ev(w, 'god', 2, `${fresh(w, ['The prayer is heard', 'They asked, and it was done', 'Someone was listening after all'])}. Word of ${me.name} spreads from ${nearCity(w, q.c)}`, q.c);
 }

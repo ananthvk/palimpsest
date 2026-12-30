@@ -117,6 +117,12 @@ A list with gaps came back from a file with nulls in the gaps, and a world opene
 
 **Learned.** A long life makes a long list. Runs of the same thing (heirs, wars won) are folded into one line that counts.
 
+### No lorries for wizards
+
+The map chose carts, soldiers, houses and lamps by how many crafts a country knows. Magic adds seven crafts, so a people with charms, wards and walking stones was drawn with lorries and factories while nobody in the world had steam. `standing()` in `tech.ts` now says how far a country has come: magic does not count, and nobody passes a stage without the craft that makes it (steam for engines, electricity for lorries, computers for pods). Where magic does the pulling the roads show that: carts drawn by a walking stone, or loads that float behind somebody.
+
+**Learned.** A count is a poor stand-in for a fact, as soon as something else is counted too.
+
 ## Bloodlines
 
 What changed: a new law, `bloodlines` (`src/sim/bloodline/`). A family can carry something from one ancestor: they killed an old beast and drank, were its friend, were born where the ground hums, or come from somebody who became a god. `gifts.ts` lists what can be inherited and which body of beast it fits. It thins with each generation, grows when two such families marry, and now and then a child has all of it. Heirs without a throne marry into one, are carried to one, or go up against the next beast. Weak houses sometimes make an ancestor up, and their page says that there is nothing in it.

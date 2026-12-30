@@ -3,7 +3,7 @@
 import { E } from '../engine';
 import { things, type Scene, type Thing } from '../layers';
 import { isPicked } from './pick';
-import { CALLED, carrier, fig, handedDown, turned, vessel, type FigName } from '../../render/folk';
+import { CALLED, pulled, fig, handedDown, turned, vessel, type FigName } from '../../render/folk';
 import { drawHosts, musters, type Host } from '../../render/armies';
 import { css } from '../../render/paint';
 import { MOST_TRAVELLERS, routeRef } from '../../game/refs';
@@ -147,6 +147,7 @@ export function traders(s: Scene) {
     // It belongs to the realm of its home port, whichever way it is going.
     const owner = L.own[ends[0]];
     const tech = handedDown(Math.max(L.tech[ends[0]], L.tech[ends[1]]), best);
+    const hauls = cityAt(r.a)?.hauls ?? cityAt(r.b)?.hauls;
     for (let q = 0; q < n; q++) {
       const id = `r${r.a}.${r.b}.${q}`;
       const t = (now / (TRAFFIC.pace * (steps + 1)) + q / n + ends[0] * 0.37) % 2;
@@ -162,7 +163,7 @@ export function traders(s: Scene) {
       if (!alpha) continue;
       const cell = r.path[Math.round(f)];
       const biome = m.biome[cell];
-      const kind = m.land[cell] ? carrier(tech, biome === 8 || biome === 7) : vessel(tech);
+      const kind = m.land[cell] ? pulled(tech, biome === 8 || biome === 7, hauls) : vessel(tech);
       const size = Math.min(34, 14 + cam.z * 1.05);
       if (on) {
         s.g.globalAlpha = alpha;

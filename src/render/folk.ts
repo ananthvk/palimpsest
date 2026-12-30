@@ -231,7 +231,7 @@ const TOP = [
   [12, 9, 39, 39],
 ];
 export const ageOf = (tech: number) =>
-  tech < 9 ? 0 : tech < 17 ? 1 : tech < 27 ? 2 : tech < 34 ? 3 : tech < 41 ? 4 : 5;
+  tech < 9 ? 0 : tech < 17 ? 1 : tech < 28 ? 2 : tech < 34 ? 3 : tech < 41 ? 4 : 5;
 export const tierOf = (pop: number) => (pop < 12 ? 0 : pop < 60 ? 1 : pop < 260 ? 2 : 3);
 /** Half the width of the drawing, as a share of its size: names start here. */
 export const WIDTH = [0.24, 0.38, 0.4, 0.46];
@@ -324,6 +324,32 @@ const FIG: Record<string, Fig> = {
     wheel(g, -12, 5.4, f);
     disc(g, -5, -18, 2.8, '#c99a6b', 1.3);
     poly(g, [-8, -9, -7, -15, -3, -15, -2, -9], c, 1.3);
+  },
+  // Something made of clay walks between the shafts. It does not get tired, and is not fed.
+  golemcart: (g, f, c) => {
+    const k = f ? 2.5 : -2.5;
+    line(g, [8 - k, 0, 9, -8, 10 + k, 0], '#6f6d78', 4);
+    poly(g, [3, -7, 2, -20, 16, -20, 15, -7], '#8b8a94', 1.6);
+    disc(g, 9, -23, 4, '#8b8a94', 1.5);
+    disc(g, 11, -23, 1.4, '#b9a5ff', 0);
+    line(g, [3, -14, -4, -8], INK, 1.4);
+    poly(g, [-20, -7, -20, -13, -4, -13, -3, -7], '#a87a4c');
+    load(g, -12, -13, 6);
+    wheel(g, -12, 5.4, f);
+    line(g, [-20, -10, -4, -10], c, 2);
+  },
+  // Goods on a board that somebody keeps in the air, walking ahead of it.
+  drift: (g, f, c) => {
+    const y = -9 - f * 0.9;
+    g.fillStyle = 'rgba(170,150,255,.4)';
+    g.beginPath();
+    g.ellipse(-7, -1, 13 - f, 2.4, 0, 0, 7);
+    g.fill();
+    poly(g, [-20, y, -18, y + 3, 4, y + 3, 6, y], '#a87a4c', 1.5);
+    load(g, -12, y, 5);
+    load(g, -2, y, 5);
+    body(g, 14, c, f, 0.9);
+    line(g, [12, -13, 5, y + 1], '#b9a5ff', 1.4);
   },
   coach: (g, f, c) => {
     beast(g, 9, f, '#6d4a38', 0.76, 6);
@@ -533,6 +559,8 @@ export type FigName =
   | 'porter'
   | 'camel'
   | 'cart'
+  | 'golemcart'
+  | 'drift'
   | 'coach'
   | 'train'
   | 'lorry'
@@ -587,6 +615,8 @@ export const CALLED: Partial<Record<FigName, string>> = {
   porter: 'Porters',
   camel: 'Pack train',
   cart: 'Trade cart',
+  golemcart: 'Cart pulled by a walking stone',
+  drift: 'Floating load',
   coach: 'Coach',
   train: 'Goods train',
   lorry: 'Lorry',
@@ -623,6 +653,9 @@ const lastThatFits = (l: [number, FigName][], tech: number) => l.filter(q => q[0
 /** What carries goods over land. Dry country keeps its pack beasts until there are rails. */
 export const carrier = (tech: number, dry: boolean): FigName =>
   dry && tech >= 7 && tech < 28 ? 'camel' : lastThatFits(BY_LAND, tech);
+/** The same where magic pulls. Rails and engines, once there are any, carry more than either. */
+export const pulled = (tech: number, dry: boolean, by?: 'golem' | 'air'): FigName =>
+  !by || tech >= 28 ? carrier(tech, dry) : by === 'air' ? 'drift' : 'golemcart';
 export const vessel = (tech: number): FigName => lastThatFits(BY_SEA, tech);
 /** Old engines are sold on. Where anybody builds the newest ones, nobody is left with less than the ones before. */
 export const handedDown = (own: number, best: number) => Math.max(own, best >= 47 ? 41 : best >= 41 ? 35 : 0);

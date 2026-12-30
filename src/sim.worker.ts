@@ -3,6 +3,7 @@ import { R } from './sim/kinds';
 import { buried, reads } from './sim/ruins';
 import { poisonAt } from './sim/after/poison';
 import { DUST } from './sim/soil';
+import { gainOf } from './sim/magic';
 import { inOrder } from './gate';
 import { buildMap, BIOMES, RESOURCES, type StaticMap } from './sim/terrain';
 import { createWorld } from './sim/create';
@@ -18,7 +19,7 @@ import { nearCity } from './sim/land';
 import { formOf } from './sim/forms';
 import { monarchic, styleOf } from './sim/realm';
 import { CONCEPTS, godName, langDist, personName, word, wordFor } from './sim/language';
-import { ERAS, TECHS, bitcount, eraOf, has } from './sim/tech';
+import { ERAS, TECHS, TK, bitcount, eraOf, has, standing } from './sim/tech';
 import { TRAITS, type Ev, type World } from './sim/types';
 import { SIM, markOf, shelf, type Asleep, type Mark } from './shelf';
 import {
@@ -100,7 +101,7 @@ const popByte = () => {
 };
 const techByte = () => {
   const o = new Uint8Array(m.n);
-  for (const i of m.landCells) o[i] = bitcount(w.k0[i]) + bitcount(w.k1[i]);
+  for (const i of m.landCells) o[i] = standing(w.k0[i], w.k1[i]);
   return o;
 };
 
@@ -185,6 +186,9 @@ const relV = (id: number): RelV => {
     god: r.god,
   };
 };
+/** Where magic does the pulling. Whoever can lift things needs no wheels, and whoever can make a servant needs no horse. */
+const haulsOf = (i: number): CityV['hauls'] =>
+  gainOf(w, w.cul[i], 'fly') > 0.45 ? 'air' : has(w.k0[i], w.k1[i], TK.golem) ? 'golem' : undefined;
 const cityV = (id: number): CityV => {
   const c = w.cities[id];
   const h = highOf(c);
@@ -195,6 +199,7 @@ const cityV = (id: number): CityV => {
     pop: c.pop,
     founded: c.founded,
     dead: c.dead,
+    hauls: m.mana ? haulsOf(c.cell) : undefined,
     cap: !!w.own[c.cell] && w.pol[w.own[c.cell]].cap === c.cell,
     wonders: c.wonders,
     past: c.past,

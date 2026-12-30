@@ -133,6 +133,7 @@ export interface CityV {
   pop: number;
   founded: number;
   dead: number;
+  /** What pulls its carts where magic does: made creatures, or nothing at all. */ hauls?: 'golem' | 'air';
   cap: boolean;
   wonders: Wonder[];
   past: { name: string; y: number }[];

@@ -636,6 +636,27 @@ export const bitcount = (v: number) => {
   v = (v & 0x33333333) + ((v >>> 2) & 0x33333333);
   return (((v + (v >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24;
 };
+/** What has to be known before a country looks as if it had come so far, whatever else it knows. */
+const LOOKS: [number, string][] = [
+  [7, 'wheel'],
+  [10, 'iron'],
+  [19, 'roads'],
+  [24, 'gunpowder'],
+  [28, 'steam'],
+  [35, 'electric'],
+  [41, 'computers'],
+];
+const ARCANE = TECHS.filter(t => t.mana).map(t => t.id);
+/**
+ * How far a country has come, for drawings: the number of plain crafts it knows. Magic does not count, and nobody gets
+ * engines for being good at other things.
+ */
+export function standing(k0: number, k1: number): number {
+  let n = bitcount(k0) + bitcount(k1);
+  for (const t of ARCANE) if (has(k0, k1, t)) n--;
+  for (const [from, key] of LOOKS) if (n >= from && !has(k0, k1, TK[key])) return from - 1;
+  return n;
+}
 export const canLearn = (k0: number, k1: number, t: number) => {
   if (TECHS[t].off) return false;
   for (const p of PRE[t]) if (!has(k0, k1, p)) return false;

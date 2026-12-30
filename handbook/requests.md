@@ -165,6 +165,9 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [x] | **One realm over the whole world, again** | Seen by the owner in "Our own past" at year 2798. Fix the causes, not the size: regions far from the capital, different from it or with no enemy left should go their own way |
 | [x] | **A click never zooms out** | A click on a town goes near enough to see it. From nearer still it only puts it in the middle. The same for everything a click leads to |
 | [ ] | **Weather by magic** | In worlds with magic the climate need not follow the latitudes. Rulers buy rain, and it is missing somewhere else. Weather can be stolen or made |
+| [ ] | **Magic that makes sense** | Each kind of magic is one coherent idea: a source, rules, limits, a price and what follows from them, in plain words, tied to the land. A click opens its page with two sides: what its people worked out by trial and error, and what is true |
+| [ ] | **Shaping the ground** | In the sandbox a brush raises or sinks land, so that one can make islands or cut a city off. Coast, rivers, climate, roads and towns react |
+| [x] | **Trucks in a world of magic** | The map counted crafts to choose what drives on the roads, so good wizards got lorries. It now looks at what a people really knows |
 | [ ] | **Accidents** | In every world: mines, ships, dams, stores of powder, chemical works, reactors. With magic: a working that goes wrong can turn a town to ice, and worse |
 | [ ] | **What people say, less generic** | Talk of the locals, proverbs, songs, prayers and rumours read alike. Build each line from who speaks and what happened there, with a voice for each people and many more shapes of sentence |
 | [x] | **Follow anybody** | In Lives, press a relation to follow them in turn. Choose whom to follow: a ruler, a master, a hero, not only somebody born at random |
@@ -175,4 +178,3 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 ## Where the unfinished parts are
 
 Twelve helpers began on 30 December and were stopped halfway. The owner then asked for fewer helpers, so the rest is done one part at a time. Each part waits on its own branch, pushed to GitHub, and is merged when it works: `s/court`, `s/races`, `s/gods`. A branch that is merged is struck from this list.
-| [ ] | **Magic that makes sense** | Each kind of magic is one coherent idea: a source, rules, limits, a price and what follows from them, in plain words, tied to the land. A click opens its page with two sides: what its people worked out by trial and error, and what is true |

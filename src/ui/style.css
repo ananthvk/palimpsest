@@ -67,3 +67,4 @@ fieldset { border: 0; padding: 0; margin: 0; display: grid; grid-template-column
 .bargain { background: #fff; border: 2px solid; } .bargain b { font: 700 18px var(--serif); } .bargain .gifts { font-size: 14.5px; color: var(--soft); } .pactline { color: var(--teal); font-weight: 700; } .sore { color: var(--madder); font-weight: 700; }
 .more .tally { align-self: center; color: var(--soft); }
 .priests { display: grid; gap: 8px; justify-items: start; } .priests p { margin: 0; } .priests button em { margin-left: 7px; font-style: normal; font-weight: 700; opacity: .75; }
+.folded .powernow { margin-right: 74px; font-size: 0; }

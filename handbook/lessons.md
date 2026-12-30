@@ -26,3 +26,6 @@ Things that cost time. Symptom first.
 - Browser scripts drive the game through `window.elsewhen`. `elsewhen.run(speed)`, `elsewhen.fly = {x, y, z}`, `elsewhen.f` is the current frame.
 - Temporary TypeScript scripts must sit in `scripts/` for imports to resolve. Remove them after.
 - Pages can take a minute or two. A push during a build cancels nothing, both run in order.
+
+## A solid scrolling panel can hide the map
+Chrome at phone width stops putting the WebGL canvas on the screen when a solid, scrolling panel covers part of it, though the canvas holds the right picture. A background a hair short of solid (`#eef3effc`) avoids it. Found in the world builder.

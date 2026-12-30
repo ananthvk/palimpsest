@@ -69,3 +69,16 @@ export const smooth = (a: number, b: number, x: number) => {
 };
 /** Squares by multiplying: the power operator may round differently from one browser to the next. */
 export const sq = (x: number) => x * x;
+/** Angle whose tangent is x. Halved twice first, so that the series is short. */
+export function datan(x: number): number {
+  const half = (t: number) => t / (1 + Math.sqrt(1 + t * t));
+  const t = half(half(x));
+  const t2 = t * t;
+  let p = t;
+  let s = t;
+  for (let i = 3; i < 26; i += 2) {
+    p *= -t2;
+    s += p / i;
+  }
+  return 4 * s;
+}

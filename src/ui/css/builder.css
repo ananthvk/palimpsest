@@ -1,0 +1,189 @@
+/* The world builder: a bench of settings at the left, the land it makes at the right. On a phone the land is on top. */
+.builder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: min(430px, 44vw) 1fr;
+}
+.bench {
+  position: relative;
+  /* Not quite solid on purpose: Chrome stops showing the map above a solid scrolling panel at phone width. */
+  background: #eef3effc;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 0 24px;
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  z-index: 1;
+}
+.bench > header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 -24px;
+  padding: 18px 24px 10px;
+  background: var(--paper);
+}
+.bench h1 {
+  font: 800 34px/1 var(--serif);
+  letter-spacing: -0.015em;
+}
+.bench > footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 -24px;
+  padding: 12px 24px 16px;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+.bench > footer button {
+  flex: 1 1 auto;
+  padding: 10px 12px;
+  font-weight: 700;
+}
+.builder .view {
+  pointer-events: none;
+  position: relative;
+}
+.landfacts {
+  position: absolute;
+  left: 24px;
+  bottom: 18px;
+  width: fit-content;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: #eef3efe6;
+}
+.recipes {
+  display: grid;
+  gap: 10px;
+}
+.recipes label,
+.basics label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.recipes select,
+.basics select,
+.basics input {
+  width: 100%;
+  min-width: 0;
+}
+.basics {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.builder .seed {
+  display: flex;
+  gap: 6px;
+}
+.builder .seed input {
+  flex: 1;
+  min-width: 0;
+}
+.meanings {
+  margin: 0;
+  padding: 0 0 0 18px;
+  color: var(--madder);
+  font: 500 italic 17px/1.35 var(--serif);
+}
+.group {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.group summary {
+  cursor: pointer;
+  font: 700 20px/1.2 var(--serif);
+}
+.group summary em {
+  float: right;
+  font: 500 15px/1.6 var(--sans);
+  color: var(--madder);
+}
+.group > p {
+  margin: 4px 0 10px;
+  color: var(--soft);
+}
+.dial {
+  position: relative;
+  padding: 8px 0;
+}
+.dial label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+}
+.dial output {
+  font-variant-numeric: tabular-nums;
+}
+.dial input {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 4px 0;
+  accent-color: var(--teal);
+}
+.dial small {
+  color: var(--soft);
+  font-size: 15px;
+}
+.dial .undo {
+  float: right;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--madder);
+  font-size: 15px;
+  text-decoration: underline;
+}
+.draw {
+  display: grid;
+  gap: 8px;
+}
+.draw canvas {
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  border-radius: 6px;
+  image-rendering: pixelated;
+  touch-action: none;
+  cursor: crosshair;
+}
+@media (max-width: 700px) {
+  .builder {
+    grid-template-columns: 1fr;
+    grid-template-rows: 34dvh 1fr;
+  }
+  .builder .view {
+    order: -1;
+  }
+  .bench {
+    padding: 0 16px;
+    min-height: 0;
+  }
+  .bench > header,
+  .bench > footer {
+    margin: 0 -16px;
+    padding: 12px 16px;
+  }
+  .bench h1 {
+    font-size: 27px;
+  }
+  .landfacts {
+    left: 12px;
+    bottom: 8px;
+    font-size: 14px;
+  }
+}

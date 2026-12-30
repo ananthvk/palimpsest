@@ -185,7 +185,14 @@ const DISASTER: { s: string; hit: (x: Beast) => number }[] = [
   },
 ];
 const line = (x: Beast) => x.name;
-export function deepTime(seed: number, m: StaticMap, wild: number, thinkers: number): Past {
+export function deepTime(
+  seed: number,
+  m: StaticMap,
+  wild: number,
+  thinkers: number,
+  /** Room for how many kinds, against the usual. */ kinds = 1,
+  /** How fierce life is. */ fierce = 1,
+): Past {
   const g = { rng: hash(seed, 6161) | 0 };
   const word = wordsmith(seed);
   const all: Beast[] = [];
@@ -266,7 +273,7 @@ export function deepTime(seed: number, m: StaticMap, wild: number, thinkers: num
           s: `The ${line(x)} trades ${hides[0]} for ${hides[1] === 'fur' ? 'fur' : hides[1] === 'feathers' ? 'feathers' : 'bare skin'}, and stays warm at night`,
         });
       } else if (warm && !x.sea && chance(g, 0.03)) x.body.hide = pick(g, hides);
-      const room = 1 - live.length / 44;
+      const room = 1 - live.length / (44 * kinds);
       if (chance(g, 0.34 * room + (live.length < 6 ? 0.4 : 0))) {
         const to = wpick(
           g,
@@ -349,7 +356,7 @@ export function deepTime(seed: number, m: StaticMap, wild: number, thinkers: num
   for (const x of live) {
     x.life = Math.round(4 + Math.sqrt(x.size) * 14 + x.wits * 25);
     if (!x.sea && !x.body.wings) {
-      x.tame = clamp((x.diet === 'meat' ? 0.1 : 0.6) + x.herd * 0.5 - x.temper * 0.8);
+      x.tame = clamp((x.diet === 'meat' ? 0.1 : 0.6) + x.herd * 0.5 - x.temper * 0.8 * fierce);
       x.ride = x.tame > 0.35 && x.size > 1.6 && x.size < 7 && x.body.leg > 0.45;
     }
   }

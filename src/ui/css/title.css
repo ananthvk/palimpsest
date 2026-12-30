@@ -1,0 +1,42 @@
+.natures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.natures button {
+  padding: 8px 6px;
+}
+.natures p {
+  grid-column: 1 / -1;
+}
+.big.light {
+  background: var(--sheet);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.finer summary {
+  cursor: pointer;
+  font: 700 17px/1.2 var(--serif);
+}
+.finer[open] summary {
+  margin-bottom: 12px;
+}
+.finer .allow {
+  margin-top: 14px;
+}
+.hide {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (hover: hover) {
+  .big.light:hover {
+    background: #d3e0db;
+  }
+}
+@media (max-width: 640px) {
+  .natures {
+    grid-template-columns: 1fr 1fr;
+  }
+}

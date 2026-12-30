@@ -53,7 +53,7 @@ export function App() {
   // A new world begins with a clear table. An open book would hide the first question the game asks.
   useEffect(() => setTab('none'), [e.save, e.screen]);
   useEffect(() => {
-    if (e.screen === 'title' && e.f && !e.progress && !e.speed) E.run(6);
+    if (e.screen === 'title' && e.f && !e.progress && !e.speed && !e.pane) E.run(6);
   });
   useEffect(() => {
     const k = (ev: KeyboardEvent) => {

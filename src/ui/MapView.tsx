@@ -78,6 +78,8 @@ export function MapView() {
     let last = 0;
     let drew = false;
     let rest = 0;
+    // A canvas that is drawn once and then left alone is sometimes never put on the screen. So new land is drawn a few times.
+    let settle = 0;
     let sharp = 0; // sharp: 0 moving, 1 about to redraw finely, 2 fine
     const K = () => (sharp ? 1 : q);
     const size = () => {
@@ -128,6 +130,7 @@ export function MapView() {
         s.mapVer = E.mapVer;
         gl.setMap(m);
         s.rivers = buildRivers(m);
+        settle = now + 900;
         s.painted = '';
         if (fresh) {
           cam.x = m.w / 2;
@@ -190,7 +193,13 @@ export function MapView() {
         }
         s.dirty = true;
       }
-      if (E.screen === 'title' && !calm) {
+      if (now < settle) s.dirty = true;
+      if (E.screen === 'title' && E.pane) {
+        const f = E.pane;
+        cam.z = Math.min(f.w / m.w, f.h / m.h);
+        cam.x = m.w / 2 - (f.x + f.w / 2 - s.W / 2) / cam.z;
+        cam.y = m.h / 2 - (f.y + f.h / 2 - s.H / 2) / cam.z;
+      } else if (E.screen === 'title' && !calm) {
         cam.x = m.w / 2 + Math.sin(now / 21000) * m.w * 0.05;
         cam.y = m.h / 2 + Math.cos(now / 26000) * m.h * 0.04;
         s.dirty = true;
@@ -230,10 +239,12 @@ export function MapView() {
       }
       s.dirty = false;
       s.lit = now;
-      const mz = Math.min(s.W / m.w, s.H / m.h) * 0.8;
-      cam.z = Math.max(mz, Math.min(64, cam.z));
-      cam.x = Math.max(0, Math.min(m.w, cam.x));
-      cam.y = Math.max(0, Math.min(m.h, cam.y));
+      if (!E.pane) {
+        const mz = Math.min(s.W / m.w, s.H / m.h) * 0.8;
+        cam.z = Math.max(mz, Math.min(64, cam.z));
+        cam.x = Math.max(0, Math.min(m.w, cam.x));
+        cam.y = Math.max(0, Math.min(m.h, cam.y));
+      }
       const sel =
         E.sel &&
         ((E.sel.kind === 'polity' && !['cultures', 'tongues', 'faiths', 'land'].includes(E.mode)) ||

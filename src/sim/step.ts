@@ -28,6 +28,7 @@ import { soil } from './soil';
 import { ruins } from './ruins';
 import { names } from './names';
 import { heights } from './heights';
+import { skies } from './skies';
 import { dress } from './nature';
 import type { World } from './types';
 /** One year. The order matters: weather, then hunger, then talk, then power. */
@@ -36,6 +37,7 @@ export function step(w: World) {
   w.year++;
   for (const id of w.alive) w.pol[id].trade *= 0.75;
   climate(w);
+  skies(w);
   soil(w);
   people(w);
   disease(w);

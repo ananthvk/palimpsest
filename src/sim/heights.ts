@@ -4,6 +4,7 @@
 //
 // Such a city is an ordinary city with a note on it (`City.high`), so that war, trade and faith treat it as they treat any
 // other. It keeps standing on a province: the one under its shadow, or the one above its roof. Earth has none of this.
+import { dial } from './make';
 import { C, P, V, ev, fresh, index, know, scar } from './core';
 import { addCulture, traitsFor } from './create';
 import { clamp, sq } from './dmath';
@@ -69,10 +70,7 @@ export const HEIGHTS = {
   },
   /** Years a closed city waits at least before anyone tries the door. */ closed: 170,
 };
-const often = (w: World) => {
-  const make = (w.cfg as { make?: { heights?: number } }).make;
-  return make?.heights ?? HEIGHTS.often;
-};
+const often = (w: World) => HEIGHTS.often * dial(w.cfg, 'heights');
 const an = (word: string) => `${/^[aeiou]/i.test(word) ? 'an' : 'a'} ${word}`;
 /** What stands at a place, if it is one of these cities and still is. */
 export const highOf = (c: City | undefined): High | null => (c?.high && !c.high.to ? c.high : null);

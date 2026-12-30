@@ -2,6 +2,9 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## A world builder, and the real Earth
+Every setting of a world is one line in `src/sim/make.ts` (range and usual value) and one in `src/ui/builder/groups.ts` (words). `planet.ts` turns settings into causes: a heavy planet has low mountains and tired walkers, thin air empties the high valleys, no shield lets the sun burn the wires. An untouched world is bit for bit the old one. The builder shows the land again after each change, says what the settings will mean, has ready-made worlds, a random one, a sheet to draw the coast on, and keeps the player's own settings in the browser. Links carry the settings. The real Earth (`earth.ts`, data made by `scripts/earth.py`) has true coasts, mountains, rivers, climate and ores, and other people. It loads only when asked for. `scripts/extremes.ts` takes every setting to both ends.
+
 ## Forms of rule and books of law
 A government is five answers: who decides, how they get there, how the provinces hang together, who owns land and workshops, how much is planned (`src/sim/axes.ts`, names in `forms.ts`). Reforms (`rule.ts`) happen when causes read off the realm pile up (`causes.ts`), or because someone wrote a book that was read across the border (`ideas.ts`). Laws (`subjects.ts` for the usual 65, `oddlaws.ts` for generated ones, `statutes.ts` for how they are made) have a reason, a year, an author and a punishment. Conquered land keeps its old book for a while, so a crime in one province is none in the next. Read it with `scripts/law.ts <seed> <years> [magic|wild]`. Learned: without a rest after each change a rich republic swung between two forms every ten years, so a new form now gets 28 years.
 

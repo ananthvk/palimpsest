@@ -1,3 +1,4 @@
+import { inOrder } from './gate';
 import { buildMap, type StaticMap } from './sim/terrain';
 import { rollout } from './game/prophecy';
 import { WORLDS_RUN, shade, type Glimpse, type Ripple } from './game/ripple';
@@ -58,19 +59,20 @@ function pump() {
 }
 self.onmessage = (e: MessageEvent<{ port: MessagePort }>) => {
   port = e.data.port;
-  port.onmessage = (x: MessageEvent<ToOracle>) => {
-    const d = x.data;
-    if (d.t === 'cfg') {
-      m = buildMap(d.cfg);
-      queue.length = 0;
-      dim = [];
-      pump();
-    } else if (d.t === 'shade') {
-      dim.push({ f: d.f, r: d.r, got: [] });
-      if (dim.length === 1) setTimeout(shades, 0);
-    } else {
-      queue.push(d);
-      pump();
-    }
-  };
+  const orders = inOrder<ToOracle>(d => (d.t === 'cfg' ? d.cfg : undefined), obey);
+  port.onmessage = (x: MessageEvent<ToOracle>) => orders(x.data);
 };
+function obey(d: ToOracle) {
+  if (d.t === 'cfg') {
+    m = buildMap(d.cfg);
+    queue.length = 0;
+    dim = [];
+    pump();
+  } else if (d.t === 'shade') {
+    dim.push({ f: d.f, r: d.r, got: [] });
+    if (dim.length === 1) setTimeout(shades, 0);
+  } else {
+    queue.push(d);
+    pump();
+  }
+}

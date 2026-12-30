@@ -3,6 +3,7 @@ import type { StaticMap } from '../sim/terrain';
 import type { Beast } from '../sim/life';
 import type { Lair } from '../sim/beasts';
 import { nature } from '../game/pages';
+import { natureKey } from '../sim/nature';
 import type { Cam } from './overlay';
 
 let art: typeof import('./life') | null = null;
@@ -25,7 +26,7 @@ function sprite(m: StaticMap, x: Beast): HTMLCanvasElement | null {
     }
     return null;
   }
-  const k = `${m.cfg.seed}|${m.cfg.nature ?? ''}|${x.id}`;
+  const k = `${natureKey(m.cfg)}|${x.id}`;
   let c = cache.get(k);
   if (!c) {
     if (cache.size > 90) cache.clear();

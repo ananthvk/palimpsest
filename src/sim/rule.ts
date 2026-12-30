@@ -1,6 +1,7 @@
 // Forms of rule. A government is not a word but five answers: who decides, how they come to decide, how the parts hang
 // together, who owns the land and the workshops, and how much is planned. Each answer has its price, and each changes for
 // a reason. The old field `gov` stays as the rough class that the rest of the simulation reads.
+import { dial } from './make';
 import { because, ground, weigh, type Ground, type Lean } from './causes';
 import { clamp } from './dmath';
 import { P, cellsOf, ev, fresh } from './core';
@@ -42,9 +43,9 @@ export const RULING = {
 const NONE: Required<Fx> = { reach: 1, levy: 1, tax: 1, trade: 1, rot: 1, calm: 0 };
 /** Everything that rule and law do to a realm, in one set of numbers. */
 export function effects(w: World, p: Polity): Required<Fx> {
-  if (!p.rule || !RULING.bite) return NONE;
+  if (!p.rule) return NONE;
   const x = join(fxOf(p.rule), (p.law && w.codes?.[p.law]?.fx) || NONE) as Required<Fx>;
-  const b = RULING.bite;
+  const b = RULING.bite * dial(w.cfg, 'bite');
   if (b === 1) return x;
   const f = (v: number) => 1 + (v - 1) * b;
   return {
@@ -473,7 +474,9 @@ function ripe(g: Ground, a: Axes, r: Reform): string {
   if (!r.when(a, g)) return '';
   const q = weigh(g, r.lean);
   if (q.sum <= r.bar || !q.top) return '';
-  if (!chance(g.w, r.rate * RULING.reform * Math.min(3, 1 + (q.sum - r.bar) * 2))) return '';
+  if (!chance(g.w, r.rate * RULING.reform * dial(g.w.cfg, 'reform') * Math.min(3, 1 + (q.sum - r.bar) * 2))) {
+    return '';
+  }
   return because(g, q.top, r.lean[q.top]);
 }
 /** Rulers change the rules when the reasons pile up. At most one thing at a time. */

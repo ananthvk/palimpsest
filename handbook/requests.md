@@ -29,8 +29,8 @@ The big list of 30 December, item by item, so none is lost if the work changes h
 | [x] | **Laws of a realm** | Many kinds, shown to the player, differing by province: a crime in one is none in the next. Emergent. Usual ones on Earth, generated elsewhere |
 | [ ] | **Temple and throne** | Religious leaders, and the struggle between a faith and the state |
 | [ ] | **Races** | A fantasy world with elves, orcs, dwarfs, dragons, beast folk. Another where any creature at all can be a people |
-| [ ] | **World builder** | One click still makes a world. Behind it, every setting: planet mass, air, water, metals, moons, map generation, rules of one's own |
-| [ ] | **Real Earth** | A map with the true coastlines, to see how history might go there |
+| [x] | **World builder** | One click still makes a world. Behind it, every setting: planet mass, air, water, metals, moons, map generation, rules of one's own |
+| [x] | **Real Earth** | A map with the true coastlines, to see how history might go there |
 | [ ] | **Pantheon sandbox** | Full control as in Sandbox, but with other gods at war and meddling |
 | [ ] | **Crowded icons** | Small icons cover realm names. Gather them into one when zoomed out, and put names on top |
 | [x] | **Names of countries** | Made by each language's own habits. Others call a country something else, there is an agreed name, and an "also known as" line |
@@ -50,4 +50,4 @@ The big list of 30 December, item by item, so none is lost if the work changes h
 
 ## Where the unfinished parts are
 
-Twelve helpers began on 30 December and were stopped halfway. The owner then asked for fewer helpers, so the rest is done one part at a time. Each part waits on its own branch, pushed to GitHub, and is merged when it works: `s/city`, `s/map`, `s/sky`, `s/court`, `s/races`, `s/world`, `s/gods`, `s/script`, `s/money`. A branch that is merged is struck from this list.
+Twelve helpers began on 30 December and were stopped halfway. The owner then asked for fewer helpers, so the rest is done one part at a time. Each part waits on its own branch, pushed to GitHub, and is merged when it works: `s/city`, `s/map`, `s/sky`, `s/court`, `s/races`, `s/gods`, `s/script`, `s/money`. A branch that is merged is struck from this list.

@@ -5,6 +5,8 @@ import { L } from './laws';
 import { sq, clamp, dsin, dlog } from './dmath';
 import { rnd, rint, gauss, chance, pick, hash01, wpick } from './rng';
 import { B, OFF, R, NL } from './terrain';
+import { dial } from './make';
+import { planetOf } from './planet';
 import { heed, spark, wide, weary } from './still';
 import { TECHS, NT, TK, canLearn, has, bitcount } from './tech';
 import { P, C, F, V, LAW, addCul, addRel, ev, forget, holder, kin, know, learn, setFood } from './core';
@@ -18,7 +20,15 @@ export function climate(w: World) {
   const y = w.year;
   const s = w.cfg.seed % 1000;
   w.warm = 0.045 * dsin(y / 143 + s) + 0.03 * dsin(y / 61 + s * 2) + 0.012 * dsin(y / 11 + s * 3);
-  if (chance(w, 0.055 * w.laws[L.calamity])) {
+  const planet = w.cfg.make ? planetOf(w.cfg) : null;
+  if (planet) {
+    w.warm *= planet.swing;
+    const suns = dial(w.cfg, 'suns'); // two suns are not always at the same distance
+    if (suns > 1) w.warm += 0.03 * (suns - 1) * dsin(y / 37 + s);
+  }
+  const harm = dial(w.cfg, 'disasters');
+  const fire = dial(w.cfg, 'volcanoes');
+  if (chance(w, 0.055 * w.laws[L.calamity] * harm * (planet ? 0.5 + 0.5 * planet.seasons : 1))) {
     const c = w.m.landCells[rint(w, w.m.landCells.length)];
     const r = 5 + rint(w, 10);
     if (w.pop[c] > 1) {
@@ -29,9 +39,10 @@ export function climate(w: World) {
       if (!good && w.pop[c] > 15) ev(w, 'nature', 0, `Drought grips the lands around ${nearCity(w, c)}`, c);
     }
   }
-  if (chance(w, 0.007 * w.laws[L.calamity])) {
+  const shakes = 0.65 * harm + 0.35 * fire;
+  if (chance(w, 0.007 * w.laws[L.calamity] * shakes)) {
     const c = w.m.landCells[rint(w, w.m.landCells.length)];
-    if (w.m.fault[c] > 0.3) quake(w, c, chance(w, 0.35));
+    if (w.m.fault[c] > 0.3) quake(w, c, chance(w, (0.35 * fire) / shakes));
   }
 }
 export function quake(w: World, c: number, volcano: boolean) {
@@ -124,6 +135,7 @@ export function people(w: World) {
       (w.soil ? yields(w.soil[i]) : 1) *
       (1 + 0.7 * w.dev[i]) *
       (1 - 0.35 * w.unrest[i]) *
+      (m.ease ? m.ease[i] : 1) *
       (home ? home[w.cultures[w.cul[i]].kind ?? 0][m.biome[i]] : 1));
     const p = w.pop[i];
     const r = p / (cap + 0.01);
@@ -168,7 +180,7 @@ export function disease(w: World) {
   const m = w.m;
   const lc = m.landCells;
   // Crowded trading towns breed plague.
-  if (chance(w, (0.0035 + Math.min(0.012, w.stats.pop / 4e7)) * w.laws[L.calamity])) {
+  if (chance(w, (0.0035 + Math.min(0.012, w.stats.pop / 4e7)) * w.laws[L.calamity] * dial(w.cfg, 'plague'))) {
     const t = wpick(
       w,
       w.cities.slice(1).filter(c => !c.dead),

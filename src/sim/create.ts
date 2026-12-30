@@ -1,9 +1,11 @@
-import { buildMap, type MapConfig } from './terrain';
+import { buildMap, type MapConfig, type StaticMap } from './terrain';
 import { sq, clamp } from './dmath';
 import { dress } from './nature';
+import { dial } from './make';
+import { STRENGTH } from './laws';
 import { rnd, rint, gauss, hash, pick, chance, wpick } from './rng';
 import { newLang, peopleName, adjective, godName } from './language';
-import { TK, NT } from './tech';
+import { TK } from './tech';
 import { ink, learn, setFood } from './core';
 import { B } from './terrain';
 import type { Culture, Religion, World } from './types';
@@ -145,13 +147,14 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
     out: [],
     battles: [],
     clash: [],
-    laws: [1, 1, 1, 1, 1, 1, 1],
+    laws: cfg.make?.laws?.map(v => STRENGTH[v]) ?? [1, 1, 1, 1, 1, 1, 1],
     colonies: [],
     said: [],
     late: { council: null, quiet: 0, winter: 0, arks: 0, ark: 0, star: '' },
   };
   // First peoples settle well apart and claim whatever they can walk or paddle to first.
-  const want = Math.max(8, Math.round(m.landCells.length / 430));
+  const many = dial(cfg, 'peoples');
+  const want = Math.max(many < 1 ? 1 : 8, Math.round((m.landCells.length / 430) * many));
   const seeds: number[] = [];
   let gap = Math.sqrt(m.landCells.length / want) * 1.15;
   for (let t = 0; seeds.length < want && t < 6000; t++) {
@@ -161,6 +164,12 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
     if (t % 700 === 699) gap *= 0.8;
     if (seeds.every(s => sq(m.sx[s] - m.sx[i]) + sq(m.sy[s] - m.sy[i]) > gap * gap)) seeds.push(i);
   }
+  if (!seeds.length) {
+    seeds.push(m.landCells.reduce((a, i) => (m.fert[i] > m.fert[a] ? i : a), m.landCells[0]));
+  }
+  const spread = dial(cfg, 'spread');
+  if (spread < 1) gather(m, seeds, spread);
+  const nudge = [(dial(cfg, 'temper') - 1) * 0.35, 0, 0, 0, (dial(cfg, 'wits') - 1) * 0.35, 0];
   const best = f().fill(1e9);
   const buckets: number[][] = [];
   const put = (i: number, d: number) => {
@@ -187,7 +196,7 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
         ) ?? 0;
       c.how = `One of the first peoples of the ${nat.folk[c.kind].many}`;
     }
-    if (nat) c.tr = c.tr.map((t, q) => clamp(t + nat.folk[c.kind ?? 0].tr[q], 0.05, 0.95));
+    if (nat) c.tr = c.tr.map((t, q) => clamp(t + nat.folk[c.kind ?? 0].tr[q] + nudge[q], 0.05, 0.95));
     w.cul[s] = c.id;
     w.rel[s] = folkFaith(w, c).id;
     put(s, 0);
@@ -220,10 +229,65 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
     }
     setFood(w, i);
     w.pop[i] = w.food[i] * (0.4 + rnd(w) * 0.5);
+    // Far from the cradle nobody has arrived yet.
+    if (spread < 1) w.pop[i] *= clamp(1.2 - best[i] / (8 + 160 * spread), 0.004, 1);
     w.dx[i] = gauss(w) * 0.1;
     w.dy[i] = gauss(w) * 0.1;
   }
-  // Farming begins on its own in a few river valleys, never in just one.
+  beginnings(w, cfg);
+  return w;
+}
+/** Draws the first peoples together: at 0 they share one valley, at 1 they stay where they were. */
+function gather(m: StaticMap, seeds: number[], spread: number) {
+  const home = seeds.reduce((a, i) => (m.fert[i] > m.fert[a] ? i : a), seeds[0]);
+  const near = [...m.landCells]
+    .filter(i => m.mass[i] === m.mass[home] && m.fert[i] > 0.1)
+    .sort((a, b) => dist2(m, a, home) - dist2(m, b, home));
+  const used = new Set<number>();
+  for (let k = 0; k < seeds.length; k++) {
+    const far = dist2(m, seeds[k], home) * spread * spread;
+    const at =
+      seeds[k] === home
+        ? home
+        : near.find(i => !used.has(i) && i !== home && dist2(m, i, home) >= Math.max(far, 9 * k));
+    if (at !== undefined) seeds[k] = at;
+    used.add(seeds[k]);
+  }
+}
+const dist2 = (m: StaticMap, a: number, b: number) => sq(m.sx[a] - m.sx[b]) + sq(m.sy[a] - m.sy[b]);
+/** What the first smiths would have to know already, by the setting for how far along the world begins. */
+const HEADSTART = [
+  [],
+  [],
+  ['farming', 'pottery', 'herding', 'boats', 'irrigation', 'bronze', 'wheel', 'masonry'],
+  [
+    'farming',
+    'pottery',
+    'herding',
+    'boats',
+    'irrigation',
+    'bronze',
+    'wheel',
+    'masonry',
+    'writing',
+    'iron',
+    'sailing',
+    'plough',
+  ],
+];
+/** Who knows what in year one. Farming begins on its own in a few river valleys, never in just one. */
+function beginnings(w: World, cfg: MapConfig) {
+  const m = w.m;
+  const start = Math.round(dial(cfg, 'start'));
+  if (!start) return;
+  const lore = HEADSTART[start].map(k => TK[k]);
+  if (start > 1) {
+    for (const i of m.landCells) {
+      learn(w, i, TK.farming);
+      if (m.biome[i] === B.Steppe) learn(w, i, TK.herding);
+    }
+    for (const k of HEADSTART[start]) w.firsts[k] = 1;
+  }
   const hearth = [...m.landCells]
     .filter(i => m.fert[i] > 0.75)
     .sort((a, b) => m.fert[b] + Math.min(1, m.flux[b] / 60) - m.fert[a] - Math.min(1, m.flux[a] / 60));
@@ -234,6 +298,9 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
       hs.push(i);
       learn(w, i, TK.farming);
       learn(w, i, TK.pottery);
+      if (start > 1) {
+        for (const j of m.landCells) if (dist2(m, i, j) < 240) for (const t of lore) learn(w, j, t);
+      }
       for (let d = 0; d < 8; d++) {
         const j = m.nb[i * 8 + d];
         if (j >= 0 && m.land[j]) learn(w, j, TK.farming);
@@ -242,6 +309,4 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
   }
   for (const i of m.landCells) if (m.biome[i] === B.Steppe && chance(w, 0.02)) learn(w, i, TK.herding);
   w.firsts.farming = w.firsts.pottery = w.firsts.herding = 1;
-  void NT;
-  return w;
 }

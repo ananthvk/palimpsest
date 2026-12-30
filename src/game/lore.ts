@@ -15,9 +15,9 @@ function sayings(w: World, c: number, kin: Map<number, number>): Said[] {
   for (const p of w.pol) {
     if (!p || !kin.has(p.cul) || (kin.get(p.cul)! && p.born > born)) continue; const f = far(p.cul), age = (p.died || w.year) - p.born;
     if (p.died && age <= 6 && p.peak > 8) add('brief', p.id, 2 * f, one(p.id, [`${p.stem} was also founded forever`, `First plant, then crown, not like ${p.stem}`, `Loud as the first day of ${p.stem}`, `Do not carve it in stone, ${p.stem} did`, `Even ${p.stem} had a flag`]), `Do not celebrate early. ${P(p)} lasted ${age || 'less than one'} ${age === 1 || !age ? 'year' : 'years'}`);
-    if (p.died && p.peak > 200) add('back', p.id, 3.4 * f, one(p.id, [`When ${p.stem} comes back`, `I will pay you in ${p.stem} silver`, `Tell it to the gates of ${p.stem}`]), `Never. ${P(p)} fell in year ${p.died}`);
-    if (p.died && age > 380) add('long', p.id, 2.6 * f, `${p.stem} was young once too`, `Said to impatient children. ${P(p)} stood for ${age} years`);
-    if (p.capY && p.died && p.end.length && p.peak > 60 && age > 60) add('sat', p.id, 0.9 * f, `He eats like a tax collector of ${p.stem}`, `Quickly, and from other people's plates`);
+    if (p.died && p.peak > 200) add('back', p.id, 3.4 * f, one(p.id, [`When ${p.stem} comes back`, `I will pay you in ${p.stem} silver`, `Tell it to the gates of ${p.stem}`, `My uncle still has a job in ${p.stem}`, `Keep the receipt, ${p.stem} may refund you`, `The day the soldiers of ${p.stem} get paid`]), `Never. ${P(p)} fell in year ${p.died}`);
+    if (p.died && age > 380) add('long', p.id, 2.6 * f, one(p.id, [`${p.stem} was young once too`, `${p.stem} was not built before lunch`, `Even ${p.stem} began with one goat`]), `Said to the impatient. ${P(p)} stood for ${age} years`);
+    if (p.capY && p.died && p.end.length && p.peak > 60 && age > 60) add('sat', p.id, 0.9 * f, `He eats like a tax collector of ${p.stem}`, `Quickly, and from other people's plates. ${P(p)} is gone, but the memory is fresh`);
     for (const r of p.reigns) { const n = `${r.name}${r.ep ? ` ${r.ep}` : ''}`, L = r.to - r.from, k = p.id * 997 + r.from;
       if (r.how === 'choked at a feast') add('eat', k, 1.5 * f, one(k, [`Chew, and remember ${r.name}`, `Hungry as ${r.name}, wise as ${r.name}`, `${r.name} also said one more bite`]), `Slow down. ${n} of ${P(p)} choked at a feast in year ${r.to}`);
       if (r.how === 'poisoned by a mushroom, or a cousin') add('mush', k, 1.6 * f, one(k, [`Smile at your cousin and smell the mushrooms`, `${r.name}'s cousin was a very good cook`, `Let ${r.name} taste it first`]), `How ${n} of ${P(p)} died in year ${r.to}, no one ever agreed`);
@@ -31,7 +31,7 @@ function sayings(w: World, c: number, kin: Map<number, number>): Said[] {
   for (const t of w.cities) { if (!t || !kin.has(w.pol[t.by]?.cul ?? -1) && !(w.cul[t.cell] === c)) continue; const n = tag('t', t.id, t.name);
     if (t.dead && t.peak > 12) add('ruin', t.id, 3, one(t.id, [`The market in ${n} is quiet today`, `Meet me in ${n}`]), `Said to someone who is not wanted. No one has lived there since year ${t.dead}`);
     if (!t.dead && t.past.length > 1) add('names', t.id, 1.8, `Call it ${t.past[t.past.length - 1].name}, call it ${t.name}, the rent is the same`, `Rulers change. ${n} has had ${t.past.length + 1} names`);
-    for (const q of t.wonders) if (q.gone) add('fell', t.id * 7 + q.y, 3, `As solid as the ${q.name}`, `Not solid at all. It was ${q.fate} in year ${q.gone}`); }
+    for (const q of t.wonders) if (q.gone) add('fell', t.id * 7 + q.y, 3, one(t.id, [`As solid as the ${q.name}`, `Built to last, like the ${q.name}`, `I would bet the ${q.name} on it`]), `Not solid at all. It was ${q.fate} in year ${q.gone}`); }
   for (const x of w.wars) { if (!x || !x.to) continue; const L = x.to - x.from; if (L < 25 || ![...x.a, ...x.d].some(i => kin.has(w.pol[i]?.cul) && (kin.get(w.pol[i].cul) === 0 || x.from < born))) continue; add('war', x.id, 1.6 + L / 60, one(x.id, [`We will settle this by the end of the ${x.name}`, `Shorter than the ${x.name}, longer than I wanted`]), `Said of weddings and lawsuits. That war went on for ${L} years`); }
   return o;
 }

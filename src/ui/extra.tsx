@@ -20,6 +20,7 @@ import { DramaPage } from './Dramas';
 import { LifePage, LiveHere } from './Lives';
 import { Birth } from './Birth';
 import { ArtOfMagicPage, MagicPage, PeopleMagic, RealmMagic } from './Magic';
+import { FictionPage } from './Fiction';
 import { E, useEngine, type Sel } from './engine';
 import { ClimateHere } from './Climate';
 import { LawHere, Laws } from './Laws';
@@ -149,11 +150,17 @@ export const TABS: {
   when?: () => boolean;
   page: ComponentType<{ close: () => void }>;
 }[] = [
+  { key: 'fiction', name: 'About this world', when: () => !!E.save?.cfg.fiction, page: FictionPage },
   { key: 'scripts', name: 'Writing', when: madeUp, page: Scripts },
   { key: 'money', name: 'Money', page: Cabinet },
   { key: 'sky', name: 'The sky', when: madeUp, page: SkyTab },
   { key: 'gods', name: 'Gods', when: madeUp, page: Gods },
-  { key: 'dead', name: 'The dead and the spirits', when: () => madeUp() && !!E.save?.cfg.nature, page: DeadPage },
+  {
+    key: 'dead',
+    name: 'The dead and the spirits',
+    when: () => madeUp() && !!E.save?.cfg.nature,
+    page: DeadPage,
+  },
   { key: 'magic', name: 'Magic', when: () => !!E.m?.mana, page: MagicPage },
   { key: 'minds', name: 'Machines that think', when: () => !!E.f?.minds, page: MachinesPage },
   { key: 'questions', name: 'Great questions', page: Questions },

@@ -4,6 +4,7 @@ import { TECHS, has, TK } from './tech';
 import { STATE_WORDS } from './styles';
 import { raceOf } from './race';
 import { fit } from './voice';
+import { packOf } from './fiction';
 import { isReal } from './real';
 import { fair } from './real/belief';
 import type { Ev, EvKind, Polity, World, City, Culture, Religion } from './types';
@@ -70,7 +71,7 @@ export function fresh(w: World, a: string[]): string {
 const SEATS = new RegExp(`^(New |Upper |Greater |Old |High )?(${STATE_WORDS.join('|')}) of `);
 export const the = (n: string) =>
   SEATS.test(n) ||
-  /^(New |Upper |Greater |Old |High )?(Kingdom|Chiefdom|City|Republic|Holy State|United States|Clans|Church|Way|Path) of |^Reformed | (Principality|Kingdom|Empire|League|Horde|Commonwealth|Tribes|Ways|Spirits|Rites|Ancestors|Fires|Totems)$/.test(
+  /^(New |Upper |Greater |Old |High )?(Kingdom|Chiefdom|City|Republic|Holy State|United States|Clans|Church|Way|Path) of |^Reformed | (Principality|Kingdom|Empire|League|Horde|Host|Moot|Commonwealth|Tribes|Ways|Spirits|Rites|Ancestors|Fires|Totems)$/.test(
     n,
   )
     ? `the ${n}`
@@ -175,7 +176,8 @@ export function setFood(w: World, i: number) {
   const herd = has(k0, k1, TK.herding) ? 0.12 * m.graze[i] : 0;
   const herds = m.nat?.herd ?? 1;
   const fish = m.coast[i] && has(k0, k1, TK.boats) ? 0.07 * wild : 0;
-  w.food[i] = 26 * (m.fert[i] * f + herd * herds + fish + 0.006);
+  const plenty = packOf(w.cfg)?.plenty ?? 1;
+  w.food[i] = 26 * plenty * (m.fert[i] * f + herd * herds + fish + 0.006);
 }
 /** Peoples of another kind marry in slowly, understand each other badly, and do not share a cradle. */
 export const kin = (w: World, a: number, b: number) =>

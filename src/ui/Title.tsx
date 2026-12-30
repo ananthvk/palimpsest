@@ -1,6 +1,7 @@
 // The first page: what kind of world, and how to play it. One press starts. Everything finer is in the world builder.
 import { Suspense, lazy, useState } from 'react';
 import { ROADS, type Age, type RoadKey } from '../sim/ages';
+import { FICTIONS, PACKS, UNOFFICIAL, openingOf, sizeOf, type FictionKey } from '../sim/fiction';
 import { NATURES } from '../sim/nature';
 import { ERAS } from '../sim/tech';
 import { RECIPES } from './builder/recipes';
@@ -21,7 +22,16 @@ import './css/title.css';
 const Builder = lazy(() => import('./builder/Builder'));
 
 /** Kinds of world that are one press away: every nature, and the one real place. */
-const KINDS: { key: string; name: string; note: string; nature: string; shape?: Shape; real?: boolean; with?: Partial<MapConfig> }[] = [
+const KINDS: {
+  key: string;
+  name: string;
+  note: string;
+  nature: string;
+  shape?: Shape;
+  real?: boolean;
+  fiction?: FictionKey;
+  with?: Partial<MapConfig>;
+}[] = [
   ...NATURES.map(n => ({ ...n, nature: n.key as string })),
   {
     key: 'earth',
@@ -44,6 +54,15 @@ const KINDS: { key: string; name: string; note: string; nature: string; shape?: 
     note: r.note,
     nature: '',
     with: { make: r.make, age: r.age, rules: r.rules },
+  })),
+  ...FICTIONS.map(key => ({
+    key,
+    name: PACKS[key].about.name,
+    note: `${PACKS[key].about.note} From ${PACKS[key].about.from}.`,
+    nature: '',
+    shape: 'continents' as const,
+    fiction: key,
+    with: openingOf(key),
   })),
 ];
 /** Ways to play that need no made up gods, for the Earth with its own names. */
@@ -70,9 +89,13 @@ export function Title() {
     ...setupOf(seedOf(seed), shape, s, world.nature, off),
     ...(world.real && shape === 'earth' ? { real: true } : {}),
     ...world.with,
+    ...(world.fiction ? sizeOf(world.fiction, s) : {}),
     ...(age === undefined ? {} : { age: age ?? undefined }),
   });
-  const go = (s: Start) => begin(s, setup(s.mode === 'sandbox' ? size : Math.min(1, size)), play);
+  /** A world of fiction opens on its first day, because everybody is there already. */
+  const from = world.fiction ? 0 : play.from;
+  const go = (s: Start) =>
+    begin(s, setup(s.mode === 'sandbox' ? size : Math.min(1, size)), { ...play, from });
   const choose = (k: (typeof KINDS)[number]) => {
     const land = k.shape ?? (shape === 'earth' ? 'continents' : shape);
     setKind(k.key);
@@ -81,7 +104,12 @@ export function Title() {
     E.start(
       {
         v: 1,
-        cfg: { ...setupOf(seedOf(seed), land, 0, k.nature, 0), ...(k.real ? { real: true } : {}), ...k.with },
+        cfg: {
+          ...setupOf(seedOf(seed), land, 0, k.nature, 0),
+          ...(k.real ? { real: true } : {}),
+          ...k.with,
+          ...(k.fiction ? sizeOf(k.fiction, 0) : {}),
+        },
         acts: [],
         year: 0,
         mode: 'sandbox',
@@ -114,15 +142,25 @@ export function Title() {
         </p>
         <Worlds />
         <div className="natures" role="radiogroup" aria-label="What kind of world">
-          {KINDS.map(k => (
+          {KINDS.filter(k => !k.fiction).map(k => (
             <button key={k.key} role="radio" aria-checked={kind === k.key} onClick={() => choose(k)}>
               {k.name}
             </button>
           ))}
-          <p>{world.note}</p>
+          {!world.fiction && <p>{world.note}</p>}
+        </div>
+        <h2 className="shelfname">Fiction</h2>
+        <div className="natures" role="radiogroup" aria-label="Worlds out of books">
+          {KINDS.filter(k => k.fiction).map(k => (
+            <button key={k.key} role="radio" aria-checked={kind === k.key} onClick={() => choose(k)}>
+              {k.name}
+            </button>
+          ))}
+          {world.fiction && <p>{world.note}</p>}
+          <p className="unofficial">{UNOFFICIAL}</p>
         </div>
         <div className="starts">
-          {STARTS.filter(s => !world.real || PLAIN_STARTS.has(s.key)).map(s => (
+          {STARTS.filter(s => (!world.real && !world.fiction) || PLAIN_STARTS.has(s.key)).map(s => (
             <button key={s.key} className={`big ${s.look ?? ''}`} onClick={() => go(s)}>
               <b>{s.name}</b>
               <span>{s.note()}</span>
@@ -149,12 +187,14 @@ export function Title() {
                 <button onClick={() => setSeed(anySeed())}>Reroll</button>
               </span>
             </label>
-            <Choice
-              name="Shape"
-              value={shape}
-              list={SHAPES.filter(s => s.key !== 'drawn').map(s => [s.key, s.name])}
-              set={v => setShape(v as Shape)}
-            />
+            {!world.fiction && (
+              <Choice
+                name="Shape"
+                value={shape}
+                list={SHAPES.filter(s => s.key !== 'drawn').map(s => [s.key, s.name])}
+                set={v => setShape(v as Shape)}
+              />
+            )}
             <Choice name="Size" value={size} list={SIZES.map((s, i) => [i, s.name])} set={v => setSize(+v)} />
             <Choice
               name="Sandbox begins"
@@ -168,7 +208,10 @@ export function Title() {
               list={WORLDS.map(q => [q.key, q.name])}
               set={v => setPlay({ ...play, laws: v })}
             />
-            <AgePick age={age === undefined ? world.with?.age : (age ?? undefined)} set={a => setAge(a ?? null)} />
+            <AgePick
+              age={age === undefined ? world.with?.age : (age ?? undefined)}
+              set={a => setAge(a ?? null)}
+            />
             <Choice
               name="Rival gods"
               value={play.rivals}
@@ -222,7 +265,9 @@ export function AgePick({ age, set }: { age: Age | undefined; set: (a: Age | und
         list={[
           ['', 'Goes on for ever'],
           ...ERAS.slice(0, -1).map((e, i) => [i, `Stops at the ${e.toLowerCase()} age`] as [number, string]),
-          ...Object.entries(ROADS).map(([k, r]) => [k, `Another road: ${r.name.toLowerCase()}`] as [string, string]),
+          ...Object.entries(ROADS).map(
+            ([k, r]) => [k, `Another road: ${r.name.toLowerCase()}`] as [string, string],
+          ),
         ]}
         set={v => {
           if (v === '') set(undefined);

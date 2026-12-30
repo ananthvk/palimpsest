@@ -41,6 +41,7 @@ import {
   closeReign,
 } from './realm';
 import { nearCity } from './land';
+import { aid } from './fiction/aid';
 import type { Polity, War, World } from './types';
 
 const cells = new Map<number, number[]>(); // attacker * 65536 + defender -> flat pairs of cells
@@ -580,6 +581,7 @@ export function campaigns(w: World) {
         (edge(w, a.cul) / edge(w, d.cul)) *
         ((1 + (inHand(w, a)?.good ?? 0) * 0.5) / (1 + (inHand(w, d)?.good ?? 0) * 0.5)) *
         ((1 + champion(w, a)) / (1 + champion(w, d))) *
+        ((1 + aid(w, a)) / (1 + aid(w, d))) *
         madeFor(w, a, d) *
         (1 + 0.14 * (hands(w, a.cul) - hands(w, d.cul)));
       const pd =

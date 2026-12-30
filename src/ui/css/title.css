@@ -8,6 +8,14 @@
 .natures p {
   grid-column: 1 / -1;
 }
+.shelfname {
+  margin: 14px 0 6px;
+  font: 700 17px/1.2 var(--serif);
+}
+.natures .unofficial {
+  font-size: 13px;
+  opacity: 0.75;
+}
 .big.light {
   background: var(--sheet);
   color: var(--ink);

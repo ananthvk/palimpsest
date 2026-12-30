@@ -112,7 +112,7 @@ function firstAxes(w: World, p: Polity): Axes {
 }
 /** Elsewhere a people may have found its own answer long before anyone wrote about it. */
 function strange(w: World, p: Polity, a: Axes): Axes {
-  if (!w.cfg.nature) return a;
+  if (!w.cfg.nature || w.cfg.fiction) return a;
   const folk = w.cultures[p.cul].kind ?? 0;
   const roll = (n: number) => hash(w.cfg.seed, p.cul, n) / 4294967296;
   if (roll(1) > RULING.strange) return a;
@@ -484,7 +484,7 @@ function reform(w: World, p: Polity) {
   const a = p.rule!;
   if (w.year - a.y < RULING.settle || p.cells < 5) return;
   const g = ground(w, p);
-  const list = w.cfg.nature ? [...REFORMS, ...WONDERS] : REFORMS;
+  const list = w.cfg.nature && !w.cfg.fiction ? [...REFORMS, ...WONDERS] : REFORMS;
   const folk = w.cultures[p.cul].kind ?? 0;
   const start = rint(w, list.length);
   for (let k = 0; k < list.length; k++) {

@@ -228,7 +228,7 @@ export const meaning = (a: Axes) =>
 /** Name and meaning of a set of answers, as this realm would give them. */
 export function formOf(w: World, p: Polity, a: Axes & { gov?: Gov }): Form {
   const gov = a.gov ?? p.gov;
-  if (w.cfg.nature) return grown(w, p, a, gov);
+  if (w.cfg.nature && !w.cfg.fiction) return grown(w, p, a, gov);
   return { name: familiar(a, gov), mean: meaning(a), seat: stamp(a, gov), titles: [] };
 }
 /** The full name a realm takes from its form of rule, or nothing where the class of state will do. See rename in realm.ts. */
@@ -237,7 +237,7 @@ export function styled(w: World, p: Polity): string {
   if (!a || a.gov !== p.gov || p.gov === 'tribe' || p.gov === 'horde') return '';
   const s = formOf(w, p, a).seat;
   if (!s) return '';
-  if (w.cfg.nature && hash(w.cfg.seed, p.id, 61) % 5 < 2) return '';
+  if (w.cfg.nature && !w.cfg.fiction && hash(w.cfg.seed, p.id, 61) % 5 < 2) return '';
   return s === 'Councils' ? `Free Councils of ${p.stem}` : `${s} of ${p.stem}`;
 }
 /** What the person at the top is called, where it is not a crown. */

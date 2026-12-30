@@ -7,6 +7,7 @@ import { B } from './kinds';
 import { hue, type Beast, type Folk } from './life';
 import { habit } from './mindset';
 import { GROUND, RACES, type Look, type Race, type Words } from './race';
+import type { Pack } from './fiction/pack';
 import { MORE_KINDS } from './morekinds';
 import type { MapConfig, StaticMap } from './terrain';
 
@@ -1246,5 +1247,37 @@ export function fantasyFolk(c: MapConfig, m: StaticMap, beasts: Beast[]): Folk[]
     blood.push(undefined);
   }
   settleTastes(g, folk, warm, blood);
+  return folk;
+}
+
+/** The kinds of a world of fiction: known ones, with what the pack changes about them, and no twists. */
+export function packFolk(c: MapConfig, pack: Pack, beasts: Beast[]): Folk[] {
+  const g = { rng: hash(c.seed, 8383) | 0 };
+  const monsters = beasts.filter(x => x.monster);
+  const bases = pack.kinds!.map(k => {
+    const { like, way, ...own } = k;
+    return { ...kindBy.get(like)!, ...own, way: [way] };
+  });
+  const folk = bases.map((k, i) => {
+    const own = { way: pack.kinds![i].way, turn: () => {} };
+    const f = draft(g, k, k.homes[0], own, monsters).f;
+    f.fit = [...k.homes];
+    f.ways = [own.way];
+    return f;
+  });
+  const warm = folk.map(() => 0);
+  const blood = bases.map(k => k.blood);
+  for (const of of pack.halves ?? []) {
+    folk.push(halfway(g, folk[of[0]], folk[of[1]], of));
+    warm.push(0);
+    blood.push('human');
+  }
+  settleTastes(g, folk, warm, blood);
+  pack.tastes?.forEach((row, a) => row.forEach((v, b) => (folk[a].race!.like[b] = v)));
+  const pairs = new Set((pack.halves ?? []).flatMap(([a, b]) => [`${a} ${b}`, `${b} ${a}`]));
+  const n = bases.length;
+  folk.forEach(
+    (f, a) => (f.race!.mix = folk.map((_, b) => (a < n && b < n ? pairs.has(`${a} ${b}`) : f.race!.mix[b]))),
+  );
   return folk;
 }

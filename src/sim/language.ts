@@ -3,6 +3,7 @@
 // peoples end up with recognisably related names.
 import { hash, hash01, rnd, rint, pick, chance, type HasRng } from './rng';
 import { FIRST_NAMES } from './real/peoples';
+import { speechOf } from './fiction';
 import { TOWN_ENDINGS } from './real/cities';
 
 export interface Lang {
@@ -20,7 +21,8 @@ export interface Lang {
   syl: number;
   shifts: [string, string][];
   suf: Partial<Record<Suffix, string>>;
-  /** Which list of real first names its speakers use. Only where names are real. */ real?: string;
+  /** Which list of first names its speakers use. Only where names are not made up here. */ real?: string;
+  /** Those names come from a world of fiction, where gods may be named too. */ told?: boolean;
 }
 export type Suffix = 'land' | 'city' | 'people' | 'faith' | 'fem' | 'masc';
 
@@ -256,7 +258,8 @@ const nice = (gen: () => string, lo = 4, hi = 10): string => {
 
 /** A real first name, from the list of the people who speak this tongue. */
 function realName(w: HasRng, pool: string, fem: boolean): string {
-  const [men, women] = FIRST_NAMES[pool];
+  const own = speechOf(pool);
+  const [men, women] = own ? [own.men, own.women] : FIRST_NAMES[pool];
   return pick(w, (fem ? women : men).split(' '));
 }
 export function personName(w: HasRng, L: Lang[], id: number, fem: boolean): string {
@@ -282,7 +285,7 @@ export function placeName(
   const real = L[id].real;
   if (real) {
     const who = realName(w, real, false);
-    const end = TOWN_ENDINGS[real];
+    const end = speechOf(real)?.town ?? TOWN_ENDINGS[real];
     return { name: end ? join(who, end) : `${who} Town`, gloss: '' };
   }
   if (hints.length && chance(w, 0.6)) {
@@ -326,7 +329,11 @@ export function borrow(L: Lang[], id: number, name: string): string {
   return cap(s.length < 3 ? name.toLowerCase() : s);
 }
 export const godName = (w: HasRng, L: Lang[], id: number) =>
-  L[id].real ? 'the ancestors' : nice(() => word(L, id, 3000 + rint(w, 400), 2), 3, 8);
+  L[id].told
+    ? personName(w, L, id, chance(w, 0.5))
+    : L[id].real
+      ? 'the ancestors'
+      : nice(() => word(L, id, 3000 + rint(w, 400), 2), 3, 8);
 export const faithName = (w: HasRng, L: Lang[], id: number, stem: string) =>
   cap(join(stem.toLowerCase(), L[id].suf.faith ?? 'ism'));
 /** Distance between two tongues, 0 for the same and 1 for unrelated. */

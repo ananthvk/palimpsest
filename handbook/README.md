@@ -9,6 +9,7 @@ Everything a person or an agent needs to carry on with this game. Written for so
 | [simulation.md](simulation.md) | How history emerges: state, order of a year, each law, and how to tune |
 | [modes.md](modes.md) | Pantheon, Sandbox, Oracle, the daily challenge, and what makes each fun |
 | [worlds.md](worlds.md) | Design for worlds other than Earth: one set of rules, many natures |
+| [fiction.md](fiction.md) | Worlds from books: what may be in them, how a pack works, how to add one |
 | [interface.md](interface.md) | Look, layout, writing and motion |
 | [decisions.md](decisions.md) | Choices that were made, what else was considered, and why |
 | [lessons.md](lessons.md) | Bugs and dead ends that cost time. Read before debugging |

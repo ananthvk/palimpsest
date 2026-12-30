@@ -7,6 +7,11 @@ export const STATE_WORDS = [
   'Free State',
   'Free Lands',
   'Free Councils',
+  // What packs of fiction call their states. See fiction/pack.ts.
+  'Free Towns',
+  'Free Folk',
+  'High Kingdom',
+  'Kept Land',
   "People's Republic",
   // Seats of power in worlds that never had a crown. See forms.ts.
   'Lamp',

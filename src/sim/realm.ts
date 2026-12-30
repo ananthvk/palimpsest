@@ -27,6 +27,8 @@ import { ownName } from './naming';
 import { mourn } from './divine/cult';
 import { RACES, kindOf, paceOf, raceOf, regard, tables } from './race';
 import { borrow, personName, placeName, type Concept, adjective, langDist } from './language';
+import { packAdjective, packForm, packStem, packTown } from './fiction/settle';
+import { undying } from './fiction/shadow';
 import { disk, nearCity, region } from './land';
 import { effects, remade, steady, termOf } from './rule';
 import { styled, titled } from './forms';
@@ -163,7 +165,7 @@ const hints = (w: World, i: number): Concept[] => {
 export function addCity(w: World, i: number, by: number): City {
   const id = w.cities.length;
   const lang = w.cultures[w.cul[i]].lang;
-  const real = isReal(w) ? cityName(w, i, lang) : undefined;
+  const real = isReal(w) ? cityName(w, i, lang) : w.cfg.fiction ? packTown(w, i) : undefined;
   let q = real ? { name: real, gloss: '' } : placeName(w, w.langs, lang, hints(w, i));
   for (let k = 0; k < 8 && w.cities.some(c => c?.name === q.name); k++) {
     q = placeName(w, w.langs, lang, k > 3 ? [] : hints(w, i));
@@ -207,7 +209,7 @@ export function blank(
     id,
     stem,
     name: '',
-    adj: realAdjective(w, stem) ?? adjective(stem),
+    adj: realAdjective(w, stem) ?? (w.cfg.fiction ? packAdjective(w, stem) : adjective(stem)),
     color: ink(w, id),
     cul,
     rel,
@@ -250,7 +252,7 @@ export function blank(
     warsWon: 0,
     drift: rnd(w),
   };
-  p.name = fullName(gov, stem, p.adj, id);
+  p.name = packForm(w, gov, stem, p.adj, id) ?? fullName(gov, stem, p.adj, id);
   if (w.alive.some(q => w.pol[q].name === p.name)) {
     const taken = (name: string) => w.alive.some(q => w.pol[q].name === name);
     const words = ['New', 'Free', 'Other', 'Second', 'Lesser', 'Outer'];
@@ -270,7 +272,7 @@ function adopt(w: World, p: Polity, c: City) {
   const L = w.cultures[p.cul].lang;
   if (L === c.lang || c.dead) return;
   const real = isReal(w) ? renamedCity(w, c, L) : undefined;
-  if (isReal(w) && !real) return;
+  if ((isReal(w) && !real) || w.cfg.fiction) return;
   const d = langDist(w.langs, L, c.lang);
   if (!chance(w, 0.25 + d * 0.35)) return;
   let n = real
@@ -322,7 +324,7 @@ export function stateBirth(w: World) {
     if (!chance(w, (near ? 0.13 : 0.06) * Math.min(3, w.pop[i] / few / 9 + (herd ? 0.8 : 0)))) continue;
     const c = addCity(w, i, w.pol.length);
     const cu = w.cultures[w.cul[i]];
-    const real = isReal(w) ? newStem(w, i, cu.id, c.name) : '';
+    const real = isReal(w) ? newStem(w, i, cu.id, c.name) : w.cfg.fiction ? packStem(w, i, c.name) : '';
     const stem = real
       ? real
       : chance(w, 0.45)
@@ -888,6 +890,7 @@ export function crown(w: World, p: Polity, r: Ruler) {
 
 /** `forced` kills the ruler now. Words instead of true are entered as the cause of death. */
 export function life(w: World, p: Polity, forced: boolean | string = false) {
+  if (undying(w, p)) return;
   const r = p.ruler;
   /** The kind's own measure of years: at the same point in life an elf has seen six times as many as a human. */
   const pace = r.beast !== undefined ? w.m.nat!.beasts[r.beast].life / 75 : paceOf(w, r.cul);
@@ -1110,6 +1113,7 @@ export function secede(w: World, p: Polity, g: number[], s: number, how: string)
   const ct = w.cities[w.city[best]];
   let stem = dead ? dead.stem : cul !== p.cul && chance(w, 0.6) ? ownName(w, cu.lang, cu.name) : ct.name;
   if (isReal(w) && !dead) stem = newStem(w, best, cul, ct.name);
+  else if (w.cfg.fiction && !dead) stem = packStem(w, best, ct.name);
   if (w.alive.some(q => w.pol[q].stem === stem)) stem = ct.name;
   const mod = has(w.k0[best], w.k1[best], TK.enlighten);
   const gov: Gov = mod
@@ -1226,13 +1230,19 @@ function faithOfRuler(w: World, p: Polity, _s: Map<number, number>) {
   }
 }
 export function rename(w: World, p: Polity) {
-  p.name = styled(w, p) || fullName(p.gov, p.stem, p.adj, p.id);
+  p.name = styled(w, p) || (packForm(w, p.gov, p.stem, p.adj, p.id) ?? fullName(p.gov, p.stem, p.adj, p.id));
   if (w.alive.some(q => q !== p.id && w.pol[q].name === p.name)) {
-    p.name = `${['Upper', 'Greater', 'Old', 'High'][p.id % 4]} ${p.name}`;
+    const ways = ['Upper', 'Greater', 'Old', 'High'];
+    const usual = `${ways[p.id % 4]} ${p.name}`;
+    const taken = (name: string) => w.alive.some(q => q !== p.id && w.pol[q].name === name);
+    // Worlds of fiction use the names of their lands again and again, so there the first free one is taken.
+    const free = ways.map(way => `${way} ${p.name}`).find(name => !taken(name));
+    p.name =
+      w.cfg.fiction && taken(usual) ? (free ?? `${p.name} of ${w.cities[w.city[p.cap]]?.name}`) : usual;
   }
 }
 function government(w: World, p: Polity) {
-  if ((w.year + p.id) % 5) return;
+  if ((w.year + p.id) % 5 || undying(w, p)) return;
   const land = w.m.landCells.length;
   const k = (t: string) => has(p.k0, p.k1, TK[t]);
   const was = p.gov;

@@ -1,5 +1,5 @@
 // Everything drawn over the painted map: rivers, trade, towns, armies and names.
-import type { StaticMap } from '../sim/terrain';
+import { cellAt, type StaticMap } from '../sim/terrain';
 import type { CityV } from '../protocol';
 export interface Label { id: number; text: string; a: number; b: number; c: number; cx: number; cy: number; ang: number; len: number; h: number; n: number }
 export interface Cam { x: number; y: number; z: number }
@@ -17,13 +17,16 @@ export function fitLabels(m: StaticMap, layer: Uint16Array, name: (id: number) =
   const seen = new Uint8Array(m.n), best = new Map<number, number[]>();
   for (const s of m.landCells) { const id = layer[s]; if (!id || seen[s]) continue; const g = [s]; seen[s] = 1; for (let q = 0; q < g.length; q++) for (let d = 0; d < 8; d++) { const j = m.nb[g[q] * 8 + d]; if (j >= 0 && !seen[j] && layer[j] === id) { seen[j] = 1; g.push(j); } } const b = best.get(id); if (!b || g.length > b.length) best.set(id, g); }
   const out: Label[] = [];
-  for (const [id, g] of best) {
-    if (g.length < min) continue; const text = name(id); if (!text) continue; let mx = 0, my = 0; for (const i of g) { mx += m.sx[i]; my += m.sy[i]; } mx /= g.length; my /= g.length; let xx = 0, yy = 0, xy = 0; for (const i of g) { const a = m.sx[i] - mx, b = m.sy[i] - my; xx += a * a; yy += b * b; xy += a * b; }
+  for (const [id, whole] of best) { if (whole.length < min) continue; const text = name(id); if (!text) continue; let g = whole;
+    for (let pass = 0; pass < 3; pass++) { let mx = 0, my = 0; for (const i of g) { mx += m.sx[i]; my += m.sy[i]; } mx /= g.length; my /= g.length; let xx = 0, yy = 0, xy = 0; for (const i of g) { const a = m.sx[i] - mx, b = m.sy[i] - my; xx += a * a; yy += b * b; xy += a * b; }
     let ang = 0.5 * Math.atan2(2 * xy, xx - yy); const el = Math.sqrt((xx - yy) ** 2 + 4 * xy * xy) / (xx + yy + 1e-6); if (el < 0.22) ang = 0; ang = Math.max(-1.1, Math.min(1.1, ang)); const ca = Math.cos(ang), sa = Math.sin(ang);
     let lo = 1e9, hi = -1e9, s4 = 0, s3 = 0, s2 = 0, s1 = 0, t2 = 0, t1 = 0, t0 = 0; for (const i of g) { const a = m.sx[i] - mx, b = m.sy[i] - my, u = a * ca + b * sa, v = -a * sa + b * ca; if (u < lo) lo = u; if (u > hi) hi = u; s4 += u ** 4; s3 += u ** 3; s2 += u * u; s1 += u; t2 += v * u * u; t1 += v * u; t0 += v; }
-    const n = g.length, D = s4 * (s2 * n - s1 * s1) - s3 * (s3 * n - s1 * s2) + s2 * (s3 * s1 - s2 * s2); let a = 0, b = 0, c = 0; if (Math.abs(D) > 1e-6 && n > 25) { a = (t2 * (s2 * n - s1 * s1) - s3 * (t1 * n - s1 * t0) + s2 * (t1 * s1 - s2 * t0)) / D; b = (s4 * (t1 * n - t0 * s1) - t2 * (s3 * n - s1 * s2) + s2 * (s3 * t0 - t1 * s2)) / D; c = (s4 * (s2 * t0 - s1 * t1) - s3 * (s3 * t0 - t1 * s2) + t2 * (s3 * s1 - s2 * s2)) / D; const L = hi - lo; const lim = 0.9 / L; a = Math.max(-lim, Math.min(lim, a)); b = Math.max(-0.5, Math.min(0.5, b)); }
+    const n = g.length, D = s4 * (s2 * n - s1 * s1) - s3 * (s3 * n - s1 * s2) + s2 * (s3 * s1 - s2 * s2); let a = 0, b = 0, c = 0; if (Math.abs(D) > 1e-6 && n > 25) { a = (t2 * (s2 * n - s1 * s1) - s3 * (t1 * n - s1 * t0) + s2 * (t1 * s1 - s2 * t0)) / D; b = (s4 * (t1 * n - t0 * s1) - t2 * (s3 * n - s1 * s2) + s2 * (s3 * t0 - t1 * s2)) / D; c = (s4 * (s2 * t0 - s1 * t1) - s3 * (s3 * t0 - t1 * s2) + t2 * (s3 * s1 - s2 * s2)) / D; const lim = 0.9 / (hi - lo); a = Math.max(-lim, Math.min(lim, a)); b = Math.max(-0.5, Math.min(0.5, b)); }
     // Typical thickness along the spine limits the size of the letters.
-    const len = (hi - lo) * 0.86; out.push({ id, text, a, b, c, cx: mx, cy: my, ang, len, h: n / (hi - lo + 1), n });
+    // A name must not run across a neighbour. If it would, keep to the longest stretch that is truly this land and fit again.
+    const L = (hi - lo) * 0.86; if (pass < 2 && L > 9) { let run = 0, top = 0, end = 0, bad = 0, k = 0; for (let u = -L / 2; u <= L / 2; u += 1.2, k++) { const v = a * u * u + b * u + c, q = cellAt(m, mx + u * ca - v * sa, my + u * sa + v * ca); if (q >= 0 && m.land[q] && layer[q] && layer[q] !== id) { bad++; run = 0; } else if (++run > top) { top = run; end = u; } }
+      if (bad > k * 0.1 && top > 4) { const from = end - top * 1.2 - 2, to = end + 2, part = g.filter(i => { const u = (m.sx[i] - mx) * ca + (m.sy[i] - my) * sa; return u >= from && u <= to; }); if (part.length >= min && part.length < g.length) { g = part; continue; } } }
+    out.push({ id, text, a, b, c, cx: mx, cy: my, ang, len: L, h: n / (hi - lo + 1), n: whole.length }); break; }
   }
   return out.sort((a, b) => b.n - a.n);
 }

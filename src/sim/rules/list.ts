@@ -373,7 +373,12 @@ export const RULES = {
   magic: {
     group: 'Stranger things',
     name: 'Magic',
-    says: 'Arts drawn from the ground, from words or from blood, each with a method and a cost',
+    says: 'Power is drawn from somewhere, held somehow and paid for by somebody. What is used up comes back slowly. Those who understand it waste less and die less',
+    nums: {
+      force: [0, 4, 1, 'How much magic can do'],
+      price: [0, 4, 1, 'How much it costs and wastes'],
+      wild: [0, 8, 1, 'How often it gets away from its masters'],
+    },
     needs: 'mana',
   },
 } as const satisfies Record<string, Rule>;

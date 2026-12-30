@@ -14,18 +14,56 @@
 .art p {
   margin: 6px 0 0;
 }
-.art dl {
-  margin: 0;
+.art .seal {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
 }
-.art dl div {
+.artofmagic header {
   display: grid;
-  grid-template-columns: 90px 1fr;
+  grid-template-columns: 96px 1fr;
+  gap: 16px;
+  align-items: start;
 }
-.art dt {
-  opacity: 0.65;
+.artofmagic h3 {
+  margin: 22px 0 6px;
 }
-.art dd {
-  margin: 0;
+.sides {
+  margin: 12px 0 0;
+}
+.sides > div {
+  margin-bottom: 16px;
+}
+.sides dt {
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+.sides dd {
+  margin: 0 0 6px;
+  padding-left: 12px;
+  border-left: 3px solid #8fa5a5;
+}
+.sides dd b {
+  display: block;
+  font-size: 0.88em;
+  opacity: 0.75;
+}
+.sides .r0 {
+  border-color: #a8433f;
+}
+.sides .r1 {
+  border-color: #c4922c;
+}
+.sides .r2 {
+  border-color: #3b7f5c;
+}
+.rites {
+  margin: 4px 0;
+  padding-left: 1.1em;
+}
+.rites li {
+  margin-bottom: 6px;
 }
 .art.small {
   grid-template-columns: 52px 1fr;
@@ -46,4 +84,8 @@
   .art {
     grid-template-columns: 64px 1fr;
   }
+}
+.artofmagic .rowbtn button[aria-pressed='true'] {
+  background: #16313b;
+  color: #eef3ef;
 }

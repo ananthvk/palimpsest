@@ -19,7 +19,7 @@ import { kindred } from './kindred';
 import { waysOf } from './ways';
 import { mindsAt, mindsIn, mindsOf } from './wits';
 import { birthOf } from './birth';
-import { artsOf, knownArts } from './arts';
+import { artsOf, knownArts, magicPage } from './arts';
 import { armyOf, civicOf } from './civic';
 import { sacred } from './sacred';
 import { energyPage, hearthOf, larderOf, webAt } from './energy';
@@ -112,6 +112,7 @@ export const ANSWERS: Record<string, Answer> = {
   mindsAt,
   mindsIn,
   artsOf: knownArts,
+  magicPage,
   army: armyOf,
   believed,
   life: lifeOf,

@@ -463,7 +463,21 @@ function climate(m: StaticMap, N: Noise, sky: Sky, planet: Planet) {
   m.airs = blow(m, planet);
   if (m.cfg.shape === 'earth') earthClimate(m, N, sky.temp, sky.wet);
   else weather(m, N, sky, planet);
+  if (sky.mana && m.cfg.shape !== 'earth') unruly(m, sky.mana);
   if (m.cfg.make) remake(m, planet);
+}
+/** Where the ground hums, the weather does not ask how far it is to the pole. There are warm valleys in the snow. */
+function unruly(m: StaticMap, k: number) {
+  const [A, B] = [new Noise(m.cfg.seed + 505), new Noise(m.cfg.seed + 606)];
+  const of = (N: Noise) => closed(m, (x, y) => N.fbm(x * 0.045, y * 0.045, 2));
+  const [warm, wet] = [of(A), of(B)];
+  const part = Math.min(1, k) * 0.75;
+  for (let i = 0; i < m.n; i++) {
+    const x = i % m.w;
+    const y = Math.floor(i / m.w);
+    m.temp[i] = clamp(m.temp[i] + warm(x, y) * part);
+    if (m.land[i]) m.moist[i] = clamp(m.moist[i] + wet(x, y) * part * 0.7);
+  }
 }
 /** The planet settings, laid over the climate the map would have had. */
 function remake(m: StaticMap, p: Planet) {

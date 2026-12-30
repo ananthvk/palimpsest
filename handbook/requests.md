@@ -129,8 +129,8 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | | What | Meaning |
 | --- | --- | --- |
 | [x] | **Nothing from nothing** | Energy and matter are never made, only moved and changed. Sun, food, fuel, stored power in crystals and in the ground: every craft and every magic draws on something that runs down, and nothing grows without a bound |
-| [ ] | **Magic with a budget** | Turning one metal into another, or stepping through a door, takes power from somewhere, by rule. Each kind of magic has its own limits |
-| [ ] | **Physics that has to be found** | Each world has physical properties, also the made ones. Peoples find them one by one and build on them. Electricity, or whatever does its work in that world, comes out of such principles and not out of a list |
+| [x] | **Magic with a budget** | Turning one metal into another, or stepping through a door, takes power from somewhere, by rule. Each kind of magic has its own limits |
+| [x] | **Physics that has to be found** | Each world has physical properties, also the made ones. Peoples find them one by one and build on them. Electricity, or whatever does its work in that world, comes out of such principles and not out of a list |
 | [x] | **An energy budget for life** | Plants live on light and water, beasts on plants, hunters on beasts. A country carries only so many of each |
 | [x] | **Food that spoils** | Carried food decays. A city can only be as large as its fields, carts, ships, granaries and ways of keeping food allow |
 | [x] | **War on supply lines** | Armies need food brought to them, and raiding those lines is a way to win |
@@ -164,8 +164,8 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [ ] | **Marriage in many forms** | One spouse, several wives, several husbands, marriages for a term, companions with fewer rights, houses of pleasure in towns, by people, faith and country. So some children count less, in name and at the throne. They can be raised up, hidden, or raise an army. A house can go to war with itself over who comes next. Told as social history |
 | [x] | **One realm over the whole world, again** | Seen by the owner in "Our own past" at year 2798. Fix the causes, not the size: regions far from the capital, different from it or with no enemy left should go their own way |
 | [x] | **A click never zooms out** | A click on a town goes near enough to see it. From nearer still it only puts it in the middle. The same for everything a click leads to |
-| [ ] | **Weather by magic** | In worlds with magic the climate need not follow the latitudes. Rulers buy rain, and it is missing somewhere else. Weather can be stolen or made |
-| [ ] | **Magic that makes sense** | Each kind of magic is one coherent idea: a source, rules, limits, a price and what follows from them, in plain words, tied to the land. A click opens its page with two sides: what its people worked out by trial and error, and what is true |
+| [x] | **Weather by magic** | In worlds with magic the climate need not follow the latitudes. Rulers buy rain, and it is missing somewhere else. Weather can be stolen or made |
+| [x] | **Magic that makes sense** | Each kind of magic is one coherent idea: a source, rules, limits, a price and what follows from them, in plain words, tied to the land. A click opens its page with two sides: what its people worked out by trial and error, and what is true |
 | [ ] | **Shaping the ground** | In the sandbox a brush raises or sinks land, so that one can make islands or cut a city off. Coast, rivers, climate, roads and towns react |
 | [x] | **Trucks in a world of magic** | The map counted crafts to choose what drives on the roads, so good wizards got lorries. It now looks at what a people really knows |
 | [ ] | **Accidents** | In every world: mines, ships, dams, stores of powder, chemical works, reactors. With magic: a working that goes wrong can turn a town to ice, and worse |

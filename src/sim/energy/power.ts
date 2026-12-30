@@ -93,7 +93,7 @@ export function power(w: World) {
       n -= mill;
       got[1] += mill;
     }
-    const mana = m.mana?.[i] ?? 0;
+    const mana = (m.mana?.[i] ?? 0) * (1 - (w.magic?.spent?.[i] ?? 0));
     if (mana > 0.2 && w.magic) {
       const drawn = n * Math.min(0.5, mana * 0.4);
       n -= drawn;

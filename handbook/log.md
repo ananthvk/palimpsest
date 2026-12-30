@@ -123,6 +123,18 @@ The map chose carts, soldiers, houses and lamps by how many crafts a country kno
 
 **Learned.** A count is a poor stand-in for a fact, as soon as something else is counted too.
 
+### Magic that makes sense
+
+- **One idea, everything else follows.** A kind of magic used to be four lines drawn from four separate lists. Now it begins with a source (`magic/sources.ts`: heat, the ground, crystals, life, growth, sound, the tide, belief, dreams, starlight, beasts). The source says which ways of holding it can work and why, what it can do and how, where it stops, who pays, and how it goes wrong. A combination that would not follow cannot come up. A twelfth source is one entry that answers the same questions.
+- **What they believe, and what is true.** Every kind has a page. For each people that does it, it puts their answers to four questions (what it is, where it stops, who pays, why it goes wrong) beside the truth. `magic/lore.ts` moves the answers: a first guess, half of it, the truth. Accidents make rules (“nobody works in the rain”), forgetting a rule by mistake shows that it did nothing, schools and doubt help, a strict faith can settle a question the wrong way again. What is taught to strangers changes on the way.
+- **It counts.** Whoever understands more gets more out of it, wastes less, pays less and dies less.
+- **A budget** (`draw`): magic that draws on the ground empties it for miles around and it takes decades to fill again. Heat and growth take it out of the soil. An empty place makes weak and dangerous magic.
+- **Physics to be found** (`magic/force.ts`): each world has its own hour when magic is loud, a stuff that stops it, one that carries it, a part that is always lost and a time to recover. Peoples find these out one by one, and build rules on them that really matter.
+- **Weather by magic** (`magic/rain.ts`): rain that is called is taken from the land behind the wind. The realm there notices.
+- **Climate** in worlds that hum no longer follows the latitude alone. There are warm valleys in the snow.
+
+**Learned.** Jokes that are picked one by one do not add up to an idea. Reading about how writers build magic, three things came back every time: the limits matter more than the powers, the price must follow from the source, and the best stories are in the gap between what the characters think and what is so. The third one is easy for a simulation, because it knows both.
+
 ## Bloodlines
 
 What changed: a new law, `bloodlines` (`src/sim/bloodline/`). A family can carry something from one ancestor: they killed an old beast and drank, were its friend, were born where the ground hums, or come from somebody who became a god. `gifts.ts` lists what can be inherited and which body of beast it fits. It thins with each generation, grows when two such families marry, and now and then a child has all of it. Heirs without a throne marry into one, are carried to one, or go up against the next beast. Weak houses sometimes make an ancestor up, and their page says that there is nothing in it.

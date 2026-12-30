@@ -15,7 +15,7 @@ import { MetalPage, SmithyPart } from './Metals';
 import { DramaPage } from './Dramas';
 import { LifePage, LiveHere } from './Lives';
 import { Birth } from './Birth';
-import { MagicPage, PeopleMagic, RealmMagic } from './Magic';
+import { ArtOfMagicPage, MagicPage, PeopleMagic, RealmMagic } from './Magic';
 import { E, useEngine, type Sel } from './engine';
 import { ClimateHere } from './Climate';
 import { LawHere, Laws } from './Laws';
@@ -102,6 +102,7 @@ export const PAGES: Partial<Record<Sel['kind'], ComponentType<{ s: Sel }>>> = {
   plant: PlantPage,
   piece: PiecePage,
   relic: RelicPage,
+  art: ArtOfMagicPage,
   master: MasterPage,
   line: LinePage,
   stars: StarsPage,

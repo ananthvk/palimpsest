@@ -1,8 +1,12 @@
 // The kinds of magic a world has: a page in the encyclopedia, and a section for peoples and the realms they rule.
-import type { ArtD } from '../game/arts';
-import { ACTS, METHODS, SOURCES } from '../sim/magic/parts';
+import { useState } from 'react';
+import type { ArtD, Belief, MagicD } from '../game/arts';
+import { ACTS, METHODS } from '../sim/magic/parts';
+import { SOURCES } from '../sim/magic/sources';
 import { useAnswer } from './extra';
-import { E } from './engine';
+import { E, type Sel } from './engine';
+import { Lines } from './Event';
+import { cap } from './text';
 import { Bar, Rich } from './Inspector';
 import './css/magic.css';
 
@@ -53,20 +57,22 @@ export function Sigil({ a }: { a: ArtD }) {
     </svg>
   );
 }
+const open = (id: number) => E.select({ kind: 'art', id });
+const rank = (v: number) => (v > 0.85 ? 'masters' : v > 0.5 ? 'skilled' : 'learning');
 function One({ a }: { a: ArtD }) {
   return (
     <article className="art">
-      <Sigil a={a} />
+      <button className="seal" onClick={() => open(a.id)} aria-label={`Open the page of ${a.name}`}>
+        <Sigil a={a} />
+      </button>
       <div>
-        <h3>{a.name}</h3>
-        <dl>
-          {a.say.map(([k, v]) => (
-            <div key={k}>
-              <dt>{k}</dt>
-              <dd>{v}.</dd>
-            </div>
-          ))}
-        </dl>
+        <h3>
+          <Rich s={`[[g${a.id}|${a.name}]]`} />
+        </h3>
+        <p>{a.sums}.</p>
+        <p>
+          {a.how}. It costs {a.cost}.
+        </p>
         <p>
           <Rich s={a.found} />.{' '}
           {a.wild > 0 && `It has got away from its masters ${a.wild === 1 ? 'once' : `${a.wild} times`}.`}
@@ -81,16 +87,158 @@ function One({ a }: { a: ArtD }) {
             {a.who.slice(0, 8).map((q, i) => (
               <span key={q.id}>
                 {i > 0 && ', '}
-                <Rich s={`[[c${q.id}|${q.name}]]`} />{' '}
-                {q.v > 0.85 ? '(masters)' : q.v > 0.5 ? '(skilled)' : '(learning)'}
+                <Rich s={`[[c${q.id}|${q.name}]]`} /> ({rank(q.v)})
               </span>
             ))}
           </p>
         ) : (
           <p>Nobody can do it any more{a.lost ? `, since ${a.lost}` : ''}.</p>
         )}
+        <p>
+          <button onClick={() => open(a.id)}>What they believe, and what is true</button>
+        </p>
       </div>
     </article>
+  );
+}
+const RIGHT = ['Wrong. In truth', 'Half right. In truth', 'Right'];
+/** What a people says about it, answer by answer, each next to the truth. */
+function Sides({ d, b }: { d: MagicD; b: Belief }) {
+  return (
+    <dl className="sides">
+      {d.truth.map((t, i) => (
+        <div key={t.q}>
+          <dt>{t.q}</dt>
+          <dd className="told">
+            <b>The {b.people.name} say</b>
+            {b.asked[i].say}.
+          </dd>
+          <dd className={`true r${b.asked[i].right}`}>
+            <b>{RIGHT[b.asked[i].right]}</b>
+            {b.asked[i].right === 2 ? 'That is how it is.' : `${t.is}.`}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+function Beliefs({ d }: { d: MagicD }) {
+  const [at, setAt] = useState(0);
+  const b = d.beliefs[Math.min(at, d.beliefs.length - 1)];
+  return (
+    <>
+      <h3>What they believe, and what is true</h3>
+      {d.beliefs.length > 1 && (
+        <div className="rowbtn">
+          {d.beliefs.map((x, i) => (
+            <button key={x.people.id} aria-pressed={x === b} onClick={() => setAt(i)}>
+              {x.people.name}
+            </button>
+          ))}
+        </div>
+      )}
+      <Bar n="How well they do it" v={b.skill} />
+      <Bar n="How much of it they understand" v={b.grasp} />
+      <Sides d={d} b={b} />
+      {b.rites.length > 0 && (
+        <>
+          <h3>Rules they keep</h3>
+          <ul className="rites">
+            {b.rites.map(r => (
+              <li key={r.text}>
+                <b>{r.text}.</b> {r.why}, in {r.y}.{' '}
+                <i>{r.real ? 'This one matters.' : 'It makes no difference.'}</i>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {b.log.length > 0 && (
+        <>
+          <h3>How they came to think so</h3>
+          <ol className="road">
+            {[...b.log].reverse().map(([y, t], i) => (
+              <li key={i}>
+                <b>{y}</b>
+                <span>
+                  <Rich s={cap(t)} />.
+                </span>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+      <h3>How magic works in this world</h3>
+      <p>The same for every kind. Nobody is told. It has to be found out, one thing at a time.</p>
+      <ul className="rites">
+        {d.facts.map((f, i) => (
+          <li key={i}>
+            {f}.{' '}
+            <i>
+              {b.knows.includes(i)
+                ? `The ${b.people.name} know this.`
+                : `The ${b.people.name} do not know this.`}
+            </i>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+export function ArtOfMagicPage({ s }: { s: Sel }) {
+  const d = useAnswer<MagicD>('magicPage', s.id, 5);
+  if (!d) return <p>Nobody has found this yet.</p>;
+  const { a } = d;
+  const told = E.evs.filter(x => x.s.includes(`[[g${s.id}|`));
+  return (
+    <div className="artofmagic">
+      <header>
+        <Sigil a={a} />
+        <div>
+          <h2>{a.name}</h2>
+          <p>{a.sums}.</p>
+        </div>
+      </header>
+      <p>
+        What everybody sees: {d.seen[0].toLowerCase() + d.seen.slice(1)}. <Rich s={a.found} />.
+      </p>
+      {d.beliefs.length ? (
+        <Beliefs d={d} />
+      ) : (
+        <>
+          <h3>What it was</h3>
+          <p>
+            Nobody can do it any more{a.lost ? `, since ${a.lost}` : ''}. These are the answers nobody is left
+            to give.
+          </p>
+          <dl className="sides">
+            {d.truth.map(t => (
+              <div key={t.q}>
+                <dt>{t.q}</dt>
+                <dd>{t.is}.</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
+      <h3>Why it works at all</h3>
+      <p>
+        {d.holds}. {a.how}.
+      </p>
+      <p>
+        {d.draws}.
+        {a.wild > 0 && ` It has got away from its masters ${a.wild === 1 ? 'once' : `${a.wild} times`}.`}
+      </p>
+      {d.spent.map(q => (
+        <Bar key={q.people} n={`Used up among the ${q.people}`} v={q.v} />
+      ))}
+      {a.built && (
+        <p>
+          <Rich s={a.built} />.
+        </p>
+      )}
+      {told.length > 0 && <Lines list={told} />}
+    </div>
   );
 }
 export function MagicPage() {
@@ -100,7 +248,7 @@ export function MagicPage() {
     <div className="arts">
       <p>
         {all.length
-          ? `There are ${all.length} kinds of magic so far. Each people finds its own, out of what its country has and what it is short of. Every kind takes something.`
+          ? `There are ${all.length} kinds of magic so far. Each begins with something a people noticed in its own country. All of them take their power from somewhere, and somebody pays for it. Open one to see what its people believe about it, and what is true.`
           : 'Nobody has found out how to do magic here yet. It starts with somebody who can feel the lines in the ground.'}
       </p>
       {all.map(a => (
@@ -122,9 +270,8 @@ export function PeopleMagic({ id }: { id: number }) {
             <div className="bars">
               <Bar n={a.name} v={v} />
             </div>
-            <p>
-              It can {a.say[2][1]}. It takes {a.say[3][1]}.
-            </p>
+            <p>{a.sums}.</p>
+            <button onClick={() => open(a.id)}>What they believe, and what is true</button>
           </div>
         </div>
       ))}

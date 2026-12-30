@@ -196,8 +196,32 @@ export function word(langs: Lang[], id: number, key: number, syl?: number): stri
     return tidy(apply(word(langs, l.mix, key, syl), l.shifts.slice(-1)));
   }
   const n = syl ?? (hash01(l.seed, key, 9) < l.syl - 1 ? 2 : 1);
-  return tidy(apply(root(l, key, n), l.shifts));
+  return polite(tidy(apply(root(l, key, n), l.shifts)));
 }
+/** Sounds are put together by chance, and now and then chance is rude. Such a word is said a little differently. */
+const RUDE = new Set([
+  'shit',
+  'fuk',
+  'fuck',
+  'cunt',
+  'kunt',
+  'piss',
+  'cok',
+  'cock',
+  'dik',
+  'dick',
+  'tit',
+  'ass',
+  'arse',
+  'cum',
+  'fag',
+  'nig',
+  'wank',
+  'twat',
+  'poop',
+  'anus',
+]);
+const polite = (s: string) => (RUDE.has(s) ? `${s}a` : s);
 export const cap = (s: string) =>
   s
     .split(' ')

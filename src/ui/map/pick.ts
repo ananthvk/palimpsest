@@ -38,7 +38,10 @@ export function pick(t: Thing | null) {
   if (!t && !picked) return;
   picked = t && { id: idOf(t), thing: t, told: null, follow: false, seen: performance.now(), lost: false };
   bump();
-  if (t) refresh();
+  if (!t) return;
+  // What was pressed comes to the middle, without zooming, so that the eye does not lose it behind the card.
+  if (t.at) E.fly = { x: t.at[0], y: t.at[1], t: performance.now() };
+  refresh();
 }
 export function setFollow(on: boolean) {
   if (!picked || picked.follow === on) return;

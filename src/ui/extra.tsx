@@ -8,6 +8,7 @@ import { GrowsHere, HabitPart, MedicinePage, PlantPage, SacredPlant } from './He
 import { BuildingPage, PeopleBuild, TownBuild } from './Building';
 import { ArtPage, CityArt, PeopleArt, PiecePage } from './Art';
 import { LearningPage, MasterPage, PeopleLearn, TownHands } from './Learning';
+import { RealmRegions } from './Regions';
 import { LinePage, RealmBlood } from './Bloodline';
 import { MetalPage, SmithyPart } from './Metals';
 import { DramaPage } from './Dramas';
@@ -38,7 +39,8 @@ export function useAnswer<T>(kind: string, ref: number, every = 1): T | null {
   const e = useEngine();
   const [d, setD] = useState<{ k: string; v: T | null }>({ k: '', v: null });
   const k = `${kind}${ref}`;
-  const y = Math.floor((e.f?.year ?? 0) / every);
+  // While years rush by, a page asks less often. Every question costs the simulation time.
+  const y = Math.floor((e.f?.year ?? 0) / Math.max(every, e.speed > 20 ? 25 : e.speed > 6 ? 5 : 1));
   useEffect(() => {
     let live = true;
     void E.ask<T>(kind, ref).then(v => {
@@ -56,6 +58,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
   polity: [
     RealmNames,
     RealmBlood,
+    RealmRegions,
     RealmDress,
     Rule,
     Dues,

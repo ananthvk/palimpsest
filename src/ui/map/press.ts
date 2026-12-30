@@ -1,5 +1,5 @@
 // What a press on the land means: a power, a city, a realm, a people or the ground itself.
-import { E } from '../engine';
+import { E, CLOSE } from '../engine';
 import { PW } from '../../sim/powers';
 import { cam } from './camera';
 
@@ -53,8 +53,10 @@ export function pressLand(c: number) {
     return;
   }
   const town = townAt(c);
-  if (town) E.select({ kind: 'city', id: town });
-  else if (E.mode === 'cultures' || E.mode === 'tongues') E.select({ kind: 'culture', id: l.cul[c] });
+  if (town) {
+    E.select({ kind: 'city', id: town });
+    E.go(c, CLOSE.town);
+  } else if (E.mode === 'cultures' || E.mode === 'tongues') E.select({ kind: 'culture', id: l.cul[c] });
   else if (E.mode === 'faiths') E.select({ kind: 'religion', id: l.rel[c] });
   else if ((E.mode === 'realms' || E.mode === 'live') && own) E.select({ kind: 'polity', id: own });
   else E.select({ kind: 'cell', id: c });

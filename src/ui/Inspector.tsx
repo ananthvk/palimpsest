@@ -4,7 +4,7 @@ import { Myth } from './Myth';
 import { Heights } from './Heights';
 import { More, PAGES } from './extra';
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { E, useEngine, type Sel } from './engine';
+import { E, CLOSE, useEngine, type Sel } from './engine';
 import { css } from '../render/paint';
 import { GOV_LABEL, cap, millions, nature, when } from './text';
 import { Written } from './Written';
@@ -68,10 +68,10 @@ export function show(s: Sel) {
     if (c) E.go(c.holy);
   } else if (s.kind === 'city') {
     const c = E.cities.get(s.id);
-    if (c) E.go(c.cell, 15);
+    if (c) E.go(c.cell, CLOSE.town);
   } else if (s.kind === 'beast') {
     const q = E.f?.lairs?.find(x => x.id === s.id);
-    if (q) E.go(q.cell, 9);
+    if (q) E.go(q.cell, CLOSE.thing);
   }
 }
 export function useDetail<T>(s: Sel): T | null {
@@ -664,7 +664,7 @@ function Culture({ s }: { s: Sel }) {
             <button
               onClick={() => {
                 E.arm('inspire');
-                E.go(v.home, 12);
+                E.go(v.home, CLOSE.land);
               }}
             >
               Inspire a genius here
@@ -1103,7 +1103,7 @@ function Buried({ d }: { d: CityD }) {
         <button
           onClick={() => {
             E.arm('unearth');
-            E.go(d.v.cell, 14);
+            E.go(d.v.cell, CLOSE.town);
           }}
         >
           Open the ruin

@@ -1,7 +1,7 @@
 // Lives beside the history: a page to pick somebody, and a page that tells their life as it happens.
 import { useEffect, useRef, useState } from 'react';
 import type { LifeD, LifeLine } from '../game/lives';
-import { E, useEngine, type Sel } from './engine';
+import { E, CLOSE, useEngine, type Sel } from './engine';
 import { useAnswer } from './extra';
 import { Portrait } from './Heraldry';
 import { Bar, Rich } from './Inspector';
@@ -46,7 +46,7 @@ function Pick() {
   const known = useAnswer<LifeLine[]>('lives', 0) ?? [];
   const begin = () => {
     E.beginLife(cell, open.some(q => q[0] === wish) ? wish : '', grown);
-    E.go(cell, 14);
+    E.go(cell, CLOSE.town);
   };
   const newest = known[0]?.id ?? 0;
   const seen = useRef<number | null>(null);

@@ -251,7 +251,9 @@ export function blank(
   };
   p.name = fullName(gov, stem, p.adj, id);
   if (w.alive.some(q => w.pol[q].name === p.name)) {
-    p.name = `New ${p.name}`;
+    const taken = (name: string) => w.alive.some(q => w.pol[q].name === name);
+    const words = ['New', 'Free', 'Other', 'Second', 'Lesser', 'Outer'];
+    p.name = words.map(x => `${x} ${p.name}`).find(name => !taken(name)) ?? `Last ${p.name}`;
   }
   w.pol.push(p);
   w.alive.push(id);
@@ -616,7 +618,12 @@ export function realms(w: World) {
     rot(w, p, fx.rot);
     p.exhaust = Math.max(0, p.exhaust - (p.ruler.great ? 0.05 : p.wars ? 0.004 : 0.03));
     p.legit = clamp(
-      p.legit + 0.0035 + (p.ruler.stew - 0.5) * 0.006 - p.unrest * 0.008 - (p.ruler.mad ? 0.015 : 0),
+      p.legit +
+        0.0035 +
+        (p.ruler.stew - 0.5) * 0.006 -
+        p.unrest * 0.008 -
+        HOLD.doubt * Math.min(6, overstretch(p, p.cells)) -
+        (p.ruler.mad ? 0.015 : 0),
       0.02,
       1,
     );
@@ -631,7 +638,14 @@ export function realms(w: World) {
 }
 
 /** A court can only attend to so many provinces. Past that, those far from its mind feel it, however fast its messengers are. */
-const HOLD = { base: 110, perReach: 4, strain: 0.075, most: 0.45, rot: 0.3 };
+const HOLD = {
+  base: 110,
+  perReach: 4,
+  strain: 0.075,
+  most: 0.45,
+  rot: 0.3,
+  /** Trust lost each year where the court is only a rumour. */ doubt: 0.0016,
+};
 /** How many times over a realm has more provinces than its court can mind. */
 function overstretch(p: Polity, cells: number): number {
   const minds =
@@ -640,6 +654,11 @@ function overstretch(p: Polity, cells: number): number {
 }
 const spread = (w: World, p: Polity, cells: number) =>
   Math.min(HOLD.most, (HOLD.strain * overstretch(p, cells)) / w.laws[L.loyalty]);
+
+/** Cures part of the rot in a realm. An order from the court reaches only as many offices as the court can mind. */
+export function mend(p: Polity, part: number) {
+  p.rot = clamp(p.rot * (1 - part / (1 + overstretch(p, p.cells))));
+}
 
 /** When a rotten empire goes, it goes all at once: every governor with a city becomes a king. */
 export function collapse(w: World, p: Polity, why: string): number {
@@ -706,7 +725,7 @@ function rot(w: World, p: Polity, ease: number) {
       (p.cells < 25 ? 0.004 : 0),
   );
   if (p.rot > 0.45 && p.ruler.stew > 0.7 && w.year - p.ruler.from > 6 && chance(w, 0.03)) {
-    p.rot *= 0.4;
+    mend(p, 0.6);
     p.legit = clamp(p.legit + 0.1);
     p.ruler.deeds.push('reformed the state');
     if (p.cells > 40) {
@@ -1358,6 +1377,11 @@ function splendour(w: World, p: Polity) {
     ]),
     c.cell,
   );
+}
+
+/** How much more trade a town makes of a good market, a guild or a famous craft. Each trader finds fewer people left to sell to. */
+export function thrive(c: City, by: number) {
+  c.trade *= 1 + by / (1 + c.trade / 40);
 }
 
 export function towns(w: World) {

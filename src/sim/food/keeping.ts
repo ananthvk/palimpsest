@@ -82,6 +82,7 @@ export const KEEPING: Record<string, Keeping> = {
 };
 /** Looks for new ways to keep food, and carries the old ones along the roads. */
 export function keeping(w: World) {
+  for (const c of w.cultures) if (c && !c.died && c.keeps) c.spoils = spoiling(c.keeps);
   if (w.year % 2) return;
   for (const c of w.cultures) {
     if (!c || c.died || c.pop < 3 || (c.id + w.year / 2) % 4) continue;
@@ -115,20 +116,20 @@ export function keeping(w: World) {
 function lend(w: World, from: Record<string, number> | undefined, to: Record<string, number>) {
   for (const key in from) if (!to[key] && chance(w, 0.12)) to[key] = w.year;
 }
+/** What is left of the usual rot after everything a people knows. Each way helps with some foods, so the second helps less than the first. */
+function spoiling(own: Record<string, number>): number {
+  let left = 1;
+  Object.keys(own)
+    .map(k => KEEPING[k]?.rot ?? 1)
+    .sort((a, b) => a - b)
+    .forEach((k, n) => (left *= n ? 1 - (1 - k) / (n * 2 + 1) : k));
+  return left;
+}
 /** The part of a load of food that goes bad in a day, for the people and the weather of a province. */
 export function rotting(w: World, i: number): number {
   const damp = 0.5 + 0.9 * clamp(w.m.moist[i]);
   const heat = 0.25 + 1.3 * clamp(w.m.temp[i] + w.warm);
-  let rot = num(w, 'keeping.rot') / 100;
-  const own = w.cultures[w.cul[i]]?.keeps;
-  // Each way helps with some foods, so the second helps less than the first.
-  const best = own
-    ? Object.keys(own)
-        .map(k => KEEPING[k]?.rot ?? 1)
-        .sort((a, b) => a - b)
-    : [];
-  best.forEach((k, n) => (rot *= n ? 1 - (1 - k) / (n * 2 + 1) : k));
-  return rot * damp * heat;
+  return (num(w, 'keeping.rot') / 100) * (w.cultures[w.cul[i]]?.spoils ?? 1) * damp * heat;
 }
 /** Days that a load of food needs to cross a province. */
 export const daysPer = (w: World, i: number) =>

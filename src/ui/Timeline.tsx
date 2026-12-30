@@ -1,6 +1,6 @@
 // The timeline under the map. Drag to look at the past, scroll or pinch to stretch time, press a sign to go to what happened.
 import { useEffect, useReducer, useRef, useState } from 'react';
-import { E, useEngine } from './engine';
+import { E, CLOSE, useEngine } from './engine';
 import { on, useSettings } from './settings';
 import { bands } from './timeline/bands';
 import { MARK_R, marksIn, plain, type Mark } from './timeline/marks';
@@ -155,7 +155,7 @@ export function Timeline() {
   const goTo = (m: Mark) => {
     const [ev] = m.evs;
     E.scrub(ev.y);
-    E.go(ev.c);
+    E.go(ev.c, CLOSE.thing);
   };
   const giveBack = () => {
     const b = hold.current.before;

@@ -5,7 +5,7 @@ import type { Ev } from '../sim/types';
 import { css } from '../render/paint';
 import { SIGN, Sign } from './Events';
 import { Go, Rich, show } from './Inspector';
-import { E, useEngine, type Sel } from './engine';
+import { E, CLOSE, useEngine, type Sel } from './engine';
 import { millions } from './text';
 import './css/event.css';
 
@@ -31,7 +31,7 @@ export function eventId(e: Ev): number {
 }
 export const openEvent = (e: Ev) => {
   show({ kind: 'event', id: eventId(e) });
-  if (e.c >= 0) E.go(e.c, 11);
+  if (e.c >= 0) E.go(e.c, CLOSE.thing);
 };
 const links = (s: string) => [...s.matchAll(LINK)].map(m => ({ tag: m[1] + m[2], letter: m[1], id: +m[2] }));
 const far = (a: number, b: number) => Math.hypot(E.m!.sx[a] - E.m!.sx[b], E.m!.sy[a] - E.m!.sy[b]);
@@ -128,7 +128,7 @@ export function EventPage({ s }: { s: Sel }) {
       <button
         onClick={() => {
           E.scrub(v.y);
-          if (v.c >= 0) E.go(v.c, 11);
+          if (v.c >= 0) E.go(v.c, CLOSE.thing);
         }}
       >
         See the world as it was that year

@@ -7,6 +7,7 @@ import { personName } from '../language';
 import { chance, gauss, pick, rint } from '../rng';
 import { num } from '../rules';
 import { TK } from '../tech';
+import { thrive } from '../realm';
 import type { City, Culture, World } from '../types';
 import { CRAFTS, CRAFT_KEYS, type Craft, type CraftKey } from './crafts';
 import { answer, firstWay, rethink, worth, type Schooling, type Worth } from './ways';
@@ -317,7 +318,7 @@ function folk(w: World, c: Culture, towns: City[], live: Map<string, Master[]>) 
     for (const x of all) {
       const age = w.year - x.born;
       const town = w.cities[x.city];
-      town.trade *= 1 + craft.trade * x.skill;
+      thrive(town, craft.trade * x.skill);
       const full = all.length >= room;
       if (
         age > 38 &&

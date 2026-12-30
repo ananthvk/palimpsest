@@ -1,7 +1,7 @@
 // Daily life in a town on its own page, and how a realm fights and what it guards on the page of a realm.
 import type { ArmyD, CivicD } from '../game/civic';
 import { useAnswer } from './extra';
-import { E } from './engine';
+import { E, CLOSE } from './engine';
 import { Bar, Rich } from './Inspector';
 import { cap } from './text';
 
@@ -75,7 +75,7 @@ export function Army({ id }: { id: number }) {
           {d.forts.slice(0, 12).map((f, i) => (
             <span key={f.name + f.y}>
               {i > 0 && ', '}
-              <button className="ref" onClick={() => E.go(f.cell, 14)}>
+              <button className="ref" onClick={() => E.go(f.cell, CLOSE.town)}>
                 {f.name}
               </button>
             </span>

@@ -9,6 +9,7 @@ import { oddLaw } from './oddlaws';
 import { chance, hash01, pick, rint } from './rng';
 import { TK, has } from './tech';
 import { AT, SUBJECTS, type Subject } from './subjects';
+import { mend } from './realm';
 import type { Polity, World } from './types';
 
 /** Stance, punishment (0 none), year, reason, and who made it. Never changed in place, so books can share them. */
@@ -343,7 +344,7 @@ function greatBook(g: Ground, c: Code) {
   c.great = { name, y: w.year, by: p.ruler.name, n };
   c.fx = sumFx(c);
   p.legit = clamp(p.legit + 0.07);
-  p.rot *= 0.8;
+  mend(p, 0.2);
   p.ruler.deeds.push(`wrote ${name}`);
   const first = !w.firsts.greatcode;
   w.firsts.greatcode ||= w.year;

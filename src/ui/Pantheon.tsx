@@ -1,6 +1,6 @@
 import { upper } from '../sim/core';
 import { useEffect, useRef, useState } from 'react';
-import { E, useEngine } from './engine';
+import { E, CLOSE, useEngine } from './engine';
 import { css } from '../render/paint';
 import { Mask } from './Heraldry';
 import { TEMPER, type Advice, type God, type Pan } from '../sim/pantheon';
@@ -285,7 +285,7 @@ function Priests({ full }: { full: boolean }) {
           <div className="rowbtn">
             <button
               onClick={() => {
-                E.go(a.c, 11);
+                E.go(a.c, CLOSE.thing);
                 if (E.power !== a.k) E.arm(a.k);
                 E.aim = a.c;
                 setA(null);
@@ -390,7 +390,7 @@ function Prayers({ pan }: { pan: Pan }) {
                 <em>{PW[k].cost}</em>
               </button>
             ))}
-            <button onClick={() => E.go(q.c, 14)}>Look</button>
+            <button onClick={() => E.go(q.c, CLOSE.thing)}>Look</button>
           </div>
         </div>
       ))}

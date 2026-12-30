@@ -57,9 +57,15 @@ export function steer(m: StaticMap, W: number, H: number, now: number, dt: numbe
     const ty = E.fly.y + sy;
     cam.x += (tx - cam.x) * k;
     cam.y += (ty - cam.y) * k;
-    if (E.fly.z) cam.z += (E.fly.z - cam.z) * k;
-    const there = Math.abs(tx - cam.x) < 0.05 && Math.abs(ty - cam.y) < 0.05;
-    if (there || now - E.fly.t > FLIGHT) E.fly = null;
+    const z = E.fly.z && (E.fly.out || E.fly.z > cam.z) ? E.fly.z : cam.z;
+    cam.z += (z - cam.z) * k;
+    const there = Math.abs(z - cam.z) < 0.1 && Math.abs(tx - cam.x) < 0.05 && Math.abs(ty - cam.y) < 0.05;
+    if (there) E.fly = null;
+    else if (now - E.fly.t > FLIGHT) {
+      // A slow machine has drawn too few frames to glide all the way. It arrives all the same.
+      [cam.x, cam.y, cam.z] = [tx, ty, z];
+      E.fly = null;
+    }
     return true;
   }
   const p = current();

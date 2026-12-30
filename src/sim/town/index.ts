@@ -7,6 +7,7 @@ import { tonic } from '../herbs';
 import { gainOf } from '../magic';
 import { chance } from '../rng';
 import { eraOf, TK } from '../tech';
+import { thrive } from '../realm';
 import type { City, World } from '../types';
 import { BUILDINGS, type Life, type Works } from './buildings';
 import { crimes } from './crime';
@@ -195,9 +196,12 @@ export function civics(w: World) {
     w.unrest[c.cell] = clamp(
       w.unrest[c.cell] +
         0.02 * s.crime -
-        0.03 * (s.has.calm + gainOf(w, w.cul[c.cell], 'calm') + tonic(w, w.cul[c.cell], 'calm')),
+        0.06 *
+          w.unrest[c.cell] *
+          (s.has.calm + gainOf(w, w.cul[c.cell], 'calm') + tonic(w, w.cul[c.cell], 'calm')),
     );
-    c.trade *= 1 + 0.03 * (s.has.trade + gainOf(w, w.cul[c.cell], 'trade')) - 0.04 * s.crime;
+    thrive(c, 0.03 * (s.has.trade + gainOf(w, w.cul[c.cell], 'trade')));
+    c.trade *= 1 - 0.04 * clamp(s.crime);
     if (w.plag[c.cell] && s.has.health > 0.5 && chance(w, 0.3 * s.has.health)) w.plag[c.cell] = 0;
     build(w, c, s, l);
     crimes(w, c, s, l);

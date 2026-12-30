@@ -45,6 +45,7 @@ export interface Culture {
   /** The figures it sees in the stars and what it knows of them. See figures.ts. */ stars?: import('./figures').Lore;
   /** The calendar it keeps, in w.heavens.cals. */ cal?: number;
   /** Ways of keeping food, and since when. See food/keeping.ts. */ keeps?: Record<string, number>;
+  /** What part of the usual rot is left after all that. */ spoils?: number;
   /** Plants and mixtures it knows how to use, what it gains from them, and what it does against sickness. */
   herbs?: Record<string, number>;
   brew?: Partial<Record<import('./herbs/parts').Boon, number>>;
@@ -215,6 +216,7 @@ export interface Polity {
   newLaw?: number;
   /** The year its fields failed. */ feared?: number;
   /** Its banner, once it has needed one. See banners.ts. */ flag?: import('./banners').Banner;
+  /** The regions of a large realm, each with a mind of its own. See regions.ts. */ regions?: import('./regions').Region[];
   /** A decree that everyone be the same. See unity.ts. */ one?: import('./unity').Decree;
   /** How it knows to fight. See tactics.ts. */ ways?: import('./tactics').Known[];
   /** Cities it keeps in orbit. */ sky?: number;

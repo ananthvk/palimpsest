@@ -66,6 +66,7 @@ import { economy } from './economy';
 import { intrigue } from './intrigue';
 import { vices } from './vices';
 import { thought } from './thought';
+import { regions } from './regions';
 import { under } from './rules';
 import type { RuleKey } from './rules/list';
 import type { World } from './types';
@@ -113,6 +114,8 @@ const YEAR: Part[] = [
   ['vices', vices],
   index,
   ['unity', unity],
+  index,
+  ['regions', regions],
   index,
   ['scramble', scramble],
   campaigns,

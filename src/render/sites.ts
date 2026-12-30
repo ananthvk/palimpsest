@@ -168,20 +168,40 @@ function wall(g: G, x: number, y: number, ends: number[][], z: number) {
   g.strokeStyle = INK;
   g.lineWidth = 1.3;
 }
+/** Joins places with as little road as will do: each new one is tied to the nearest that already has a road. */
+function joined(at: number[][]): [number[], number[]][] {
+  const out: [number[], number[]][] = [];
+  const done = [at[0]];
+  const left = at.slice(1);
+  while (left.length) {
+    let best = [Infinity, 0, 0];
+    left.forEach((p, i) =>
+      done.forEach((q, j) => {
+        const d = Math.hypot(p[0] - q[0], p[1] - q[1]);
+        if (d < best[0]) best = [d, i, j];
+      }),
+    );
+    const [p] = left.splice(best[1], 1);
+    out.push([done[best[2]], p]);
+    done.push(p);
+  }
+  return out;
+}
 /** Streets between the towns, and one name over all of them. */
 function spread(g: G, x: number, y: number, ends: number[][], q: Site, z: number) {
   g.lineCap = 'round';
-  for (const [a, b] of ends) {
-    if (Math.hypot(a - x, b - y) > z * 14) continue;
-    g.strokeStyle = 'rgba(120,112,104,.45)';
-    g.lineWidth = z * 1.3;
+  const wide = Math.min(5, z * 0.14);
+  for (const [a, b] of joined([[x, y], ...ends.filter(([a, b]) => Math.hypot(a - x, b - y) < z * 14)])) {
     g.beginPath();
-    g.moveTo(x, y);
-    g.lineTo(a, b);
+    g.moveTo(a[0], a[1]);
+    g.lineTo(b[0], b[1]);
+    g.strokeStyle = 'rgba(82,76,72,.8)';
+    g.lineWidth = wide;
     g.stroke();
+    if (z < 12) continue;
     g.setLineDash([z * 0.2, z * 0.16]);
-    g.strokeStyle = 'rgba(244,220,147,.85)';
-    g.lineWidth = Math.max(1, z * 0.1);
+    g.strokeStyle = 'rgba(244,220,147,.9)';
+    g.lineWidth = Math.max(0.8, wide * 0.18);
     g.stroke();
     g.setLineDash([]);
   }

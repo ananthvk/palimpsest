@@ -6,7 +6,7 @@ import { BLOWS } from '../sim/blows';
 import type { Told } from '../sim/divine/cult';
 import type { God } from '../sim/pantheon';
 import { css } from '../render/paint';
-import { E, useEngine } from './engine';
+import { E, CLOSE, useEngine } from './engine';
 import { useAnswer } from './extra';
 import { myGod } from './god';
 import { Mask } from './Heraldry';
@@ -215,7 +215,7 @@ function Shrine({ c }: { c: CultD }) {
       </p>
       <Tale t={c.tale} />
       <div className="rowbtn">
-        <button onClick={() => E.go(c.cell, 12)}>Look</button>
+        <button onClick={() => E.go(c.cell, CLOSE.thing)}>Look</button>
         {can && (
           <button disabled={paid && me.power < OWN.lift} onClick={() => order(ORDER.lift, c.id)}>
             Send a sign{paid && <em>{OWN.lift}</em>}
@@ -366,7 +366,7 @@ function Birth({ close }: { close: () => void }) {
                 setCode(x.code);
                 setOwn([0]);
                 setName(x.name);
-                E.go(x.cell, 9);
+                E.go(x.cell, CLOSE.thing);
               }}
             >
               <span className="say">{x.name || cap(x.was)}</span>

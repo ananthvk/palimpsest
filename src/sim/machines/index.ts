@@ -8,7 +8,7 @@ import { clamp } from '../dmath';
 import { daughter, personName } from '../language';
 import { hasMana } from '../nature';
 import { chance, gauss, pick, rint, wpick } from '../rng';
-import { closeReign, crown, newRuler, secede } from '../realm';
+import { closeReign, crown, mend, newRuler, secede } from '../realm';
 import { stanceOf } from '../statutes';
 import { view } from '../thought/questions';
 import type { Polity, World } from '../types';
@@ -99,10 +99,11 @@ function work(w: World, q: Mind, p: Polity) {
   const x = q.given * (1 - 0.5 * q.sore);
   if (h.gold) p.gold += h.gold * x * 0.02 * p.income;
   if (h.war) p.mil *= 1 + h.war * x;
-  p.rot = Math.max(0, p.rot - 0.01 * x);
+  mend(p, 0.02 * x);
   for (const i of cellsOf(p.id)) {
     if (h.food) w.boon[i] = Math.min(1.35, w.boon[i] + h.food * 0.1 * x);
-    if (h.calm) w.unrest[i] = clamp(w.unrest[i] - h.calm * 0.012 * x);
+    // Comfort soothes a part of what is felt. It does not remove the reasons.
+    if (h.calm) w.unrest[i] *= 1 - h.calm * 0.02 * x;
     if (h.health) w.pop[i] *= 1 + h.health * 0.15 * x;
   }
 }

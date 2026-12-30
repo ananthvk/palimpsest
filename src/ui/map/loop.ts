@@ -24,6 +24,9 @@ export interface Sheets {
   /** The open card, moved along with what it tells about. */ card: () => HTMLElement | null;
 }
 /** Milliseconds between drawings when nothing but small things move. */
+/** Years a second from which the sheets over the land are drawn less often than the land, and the time between. */
+const HURRY = 6;
+const SHEETS = 240;
 const PACE = { mouse: 24, finger: 40, night: 90 };
 /** A canvas that is drawn once and then left alone is sometimes never put on the screen, so new land is drawn for a while. */
 const SETTLE = 900;
@@ -88,6 +91,9 @@ export class MapLoop {
   private slow = 16;
   private last = 0;
   private drew = false;
+  /** The land has new colours to show. `owed`: towns, roads and names are older than the land under them. */ private late = false;
+  private owed = false;
+  private sheetsAt = 0;
   private restAt = 0;
   /** 0 moving, 1 about to be drawn finely, 2 fine. */ private sharp: 0 | 1 | 2 = 0;
   private ro: ResizeObserver;
@@ -183,7 +189,10 @@ export class MapLoop {
     k.stamp = stamp;
     const l = E.layers()!;
     this.gl.setPaint(paintMap(E.m!, E.mode, l, E.pols, E.culs, E.rels, overlay()));
-    this.dirty = true;
+    // When years rush by, the colours of the land follow every one of them. Everything drawn on top comes a few times a
+    // second, which looks the same and costs a fraction.
+    if (E.speed > HURRY && now - this.sheetsAt < SHEETS) this.late = true;
+    else this.dirty = true;
     if (now - this.labelAt > (E.speed > 40 ? 500 : 220) || !E.speed) {
       this.labelAt = now;
       k.labels = this.names();
@@ -224,7 +233,7 @@ export class MapLoop {
     const extra = look() !== 'simple' && UNDER.length + OVER.length > 0;
     const war = on('figures') && (marching() || E.f!.battles.length > 0);
     if (!extra && !war && !lively(cam.z, this.calm)) return false;
-    const gap = E.mode === 'night' ? PACE.night : this.finger ? PACE.finger : PACE.mouse;
+    const gap = E.mode === 'night' || E.speed > HURRY ? PACE.night : this.finger ? PACE.finger : PACE.mouse;
     return now - this.litAt > gap - 4;
   }
   private rested(now: number) {
@@ -253,7 +262,7 @@ export class MapLoop {
     }
     this.newMap();
     this.repaint(now);
-    if (now < this.settled) this.dirty = true;
+    if (now < this.settled || (this.owed && now - this.sheetsAt >= SHEETS)) this.dirty = true;
     if (steer(m, this.W, this.H, now, dt, this.calm)) this.dirty = true;
     if (this.rested(now)) {
       this.sharp = 1;
@@ -261,10 +270,19 @@ export class MapLoop {
       else this.dirty = true;
     }
     const urgent = this.urgent();
+    if (this.late && !this.dirty) {
+      this.late = false;
+      this.owed = true;
+      this.drawLand();
+    }
     if (!this.dirty && !urgent && !this.ambient(now)) return;
     const t0 = performance.now();
     const all = this.dirty || !!E.shot;
     this.dirty = false;
+    if (all) {
+      this.late = this.owed = false;
+      this.sheetsAt = now;
+    }
     this.litAt = now;
     if (all) this.settle(now);
     hold(m, this.W, this.H);

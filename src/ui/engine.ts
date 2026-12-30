@@ -80,6 +80,8 @@ const TAGS: Partial<Record<Sel['kind'], string>> = {
 const SW = () => new Worker(new URL('../sim.worker.ts', import.meta.url), { type: 'module' });
 const OW = () => new Worker(new URL('../oracle.worker.ts', import.meta.url), { type: 'module' });
 
+/** How near the camera comes to things of each size, in points per province. */
+export const CLOSE = { town: 36, thing: 24, land: 14 };
 export class Engine {
   m: StaticMap | null = null;
   f: Frame | null = null;
@@ -108,7 +110,8 @@ export class Engine {
   screen: 'title' | 'play' = 'title';
   save: Save | null = null;
   notes: Note[] = [];
-  fly: { x: number; y: number; z?: number; t: number } | null = null;
+  /** Where the camera is going. It comes nearer if it must, and backs away only where `out` says so. */
+  fly: { x: number; y: number; z?: number; out?: boolean; t: number } | null = null;
   pings: { c: number; t: number; big: boolean }[] = [];
   ver = 0;
   mapVer = 0;
@@ -136,14 +139,25 @@ export class Engine {
       this.subs.delete(f);
     };
   };
-  bump() {
+  private toldAt = 0;
+  private waiting = 0;
+  /** Has the page draw itself again. `rushed` is for news that comes many times a second. */
+  bump(rushed = false) {
     this.ver++;
-    if (this.queued) return;
+    if (this.queued && (rushed || !this.waiting)) return;
+    clearTimeout(this.waiting);
+    this.waiting = 0;
     this.queued = true;
-    requestAnimationFrame(() => {
+    const tell = () => {
       this.queued = false;
+      this.waiting = 0;
+      this.toldAt = performance.now();
       for (const f of this.subs) f();
-    });
+    };
+    // At high speed nobody can read six new numbers a tenth of a second. The panels wait a little, unless a hand is at work.
+    const wait = rushed && this.speed > 6 ? 160 - (performance.now() - this.toldAt) : 0;
+    if (wait > 16) this.waiting = window.setTimeout(tell, wait);
+    else requestAnimationFrame(tell);
   }
   private post(x: ToWorker, tr: Transferable[] = []) {
     this.w.postMessage(x, tr);
@@ -318,7 +332,8 @@ export class Engine {
         break;
       case 'frame':
         this.frame(d);
-        break;
+        this.bump(true);
+        return;
       case 'reply':
         this.asks.get(d.id)?.(d.data);
         this.asks.delete(d.id);
@@ -432,6 +447,7 @@ export class Engine {
               (innerWidth - (innerHeight < 481 ? Math.min(340, innerWidth * 0.48) : 390)) / this.m!.w,
               (innerHeight - (innerHeight < 481 ? 84 : 160)) / this.m!.h,
             ) * 1.04,
+          out: true,
           t: performance.now(),
         };
       }
@@ -743,7 +759,7 @@ export class Engine {
       this.post({ t: 'save' });
     });
   }
-  /** Glide to a place, leaving room for the side panel. */
+  /** Glide to a place, leaving room for the side panel. It never zooms out: from nearer by, the place is only put in the middle. */
   go(c: number, z?: number) {
     if (!this.m || c < 0) return;
     this.fly = { x: this.m.sx[c], y: this.m.sy[c], z, t: performance.now() };

@@ -545,20 +545,23 @@ export function custom(w: World) {
         mingle(w, T, kindOf(w, a), kindOf(w, b)) *
         (T.races[kindOf(w, a)].mix[kindOf(w, b)] ? 1.5 : 0.8)
       : old;
-  for (const i of lc) {
+  // Slow things need not be looked at every year: each province has its turn every other year, and moves twice as far.
+  const turn = 2;
+  for (let q = yr % turn; q < lc.length; q += turn) {
+    const i = lc[q];
     const o = holder(w, i);
     const pl = o ? w.pol[o] : null;
     // Speech wanders. Realms pull it one way, valleys another, and talk evens it out.
     const ang = o
       ? hash01(o, 5) * 6.283 + yr * 0.004
       : m.mass[i] * 1.7 + ((i % m.w) >> 4) * 2.1 + (Math.floor(i / m.w) >> 4) * 3.3 + yr * 0.003;
-    w.dx[i] += tongue * (0.0016 * dsin(ang) + (rnd(w) - 0.5) * 0.012);
-    w.dx[i] *= 0.999;
-    w.dy[i] *= 0.999;
-    w.dy[i] += tongue * (0.0016 * dsin(ang + 1.57) + (rnd(w) - 0.5) * 0.012);
+    w.dx[i] += turn * tongue * (0.0016 * dsin(ang) + (rnd(w) - 0.5) * 0.012);
+    w.dx[i] *= 0.998;
+    w.dy[i] *= 0.998;
+    w.dy[i] += turn * tongue * (0.0016 * dsin(ang + 1.57) + (rnd(w) - 0.5) * 0.012);
     const j = m.nb[i * 8 + rint(w, 8)];
     if (j < 0 || !m.land[j]) continue;
-    const together = ((holder(w, j) === o ? 0.16 : 0.03) / m.rough[j]) * (w.cul[i] === w.cul[j] ? 1 : 0.12);
+    const together = ((holder(w, j) === o ? 0.32 : 0.06) / m.rough[j]) * (w.cul[i] === w.cul[j] ? 1 : 0.12);
     w.dx[i] += (w.dx[j] - w.dx[i]) * together;
     w.dy[i] += (w.dy[j] - w.dy[i]) * together;
     // Neighbours trade words, spouses and gods.
@@ -573,11 +576,11 @@ export function custom(w: World) {
         w,
         i,
         cj,
-        ((0.0055 * press * (0.4 + w.cultures[w.cul[i]].tr[2])) / m.rough[i]) *
+        ((turn * 0.0055 * press * (0.4 + w.cultures[w.cul[i]].tr[2])) / m.rough[i]) *
           (m.nat && !kin(w, cj, w.cul[i]) ? blend(w.cul[i], cj, 0.45) : 1),
       );
     } else if (w.mix[i] > 0) {
-      w.mix[i] *= 1 - LAW.assimilate;
+      w.mix[i] *= 1 - turn * LAW.assimilate;
       if (w.mix[i] < 0.01) {
         w.mix[i] = 0;
         w.cul2[i] = 0;
@@ -588,7 +591,8 @@ export function custom(w: World) {
         w,
         i,
         pl.cul,
-        0.0095 *
+        turn *
+          0.0095 *
           w.ctl[i] *
           (0.4 + pl.legit) *
           (know(w, i, TK.printing) ? 1.4 : 1) *
@@ -609,9 +613,9 @@ export function custom(w: World) {
         (0.35 + press) *
         (pl ? (pl.rel === rj ? 2.6 : pl.rel === ri ? 0.55 : 1) : 0.8) *
         (w.unrest[i] + 0.5);
-      addRel(w, i, rj, Math.min(0.9, 0.11 * z * zealous));
+      addRel(w, i, rj, Math.min(0.9, turn * 0.11 * z * zealous));
     } else if (w.rmix[i] > 0) {
-      w.rmix[i] *= 1 - 0.006;
+      w.rmix[i] *= 1 - turn * 0.006;
       if (w.rmix[i] < 0.01) {
         w.rmix[i] = 0;
         w.rel2[i] = 0;
@@ -620,7 +624,7 @@ export function custom(w: World) {
     if (pl && pl.rel && ri !== pl.rel) {
       const S = w.religions[pl.rel];
       if (!(S.folk && !R0.folk)) {
-        addRel(w, i, pl.rel, 0.02 * w.ctl[i] * S.zeal * (S.outreach ?? 1) * (1.25 - S.toler));
+        addRel(w, i, pl.rel, turn * 0.02 * w.ctl[i] * S.zeal * (S.outreach ?? 1) * (1.25 - S.toler));
       }
     }
   }

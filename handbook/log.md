@@ -70,6 +70,35 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 - Towns that have been hit may build something against the next time. Faiths tell of the great ones in their stories.
 - Encyclopedia page Calamities. `scripts/woes.ts` counts them.
 
+### Nobody holds the whole world for ever
+
+The owner saw one federation on the whole map of "Our own past" at year 2798, for the second time. A saved world and eighteen test worlds showed the same thing in every kind of world: one realm with 60 to 90 percent of the land from about year 1600, and then nothing for a thousand years.
+
+**Why.** Many small comforts had been added since the last fix, and each took a fixed amount off the anger or the rot of a realm every year: calm buildings, thinking machines, new law books, a diligent ruler. Together they took off more than size could add. In the saved world the giant had rot 0.00, unrest 0.09 and a trust of 1.00 with 85 percent of the land.
+
+**What changed.**
+- `src/sim/regions.ts` is new. A large realm has regions around its chief towns. Each has its own wish to leave, which follows from distance, from being one of too many, from other people and faiths, from having been a country, from paying or being forgotten, from a proud chief town, from trouble at the capital, and from having no enemy left to fear together. A capital can grant self rule, a region can vote itself out in an age of votes or break away with a war, and the others watch. The realm page shows the regions and their reasons. It is a law with four numbers on the Laws page.
+- Comfort now soothes a share of what is felt, not a fixed amount. Cures for rot reach only as many offices as the court can mind (`mend` in `realm.ts`), and a court that is only a rumour loses trust.
+- Town trade could multiply itself without end, and one town had more people than there are atoms in a cat. Each trader now finds fewer people left to sell to (`thrive`), and a town with no water at all no longer reaches 40 percent of its size.
+
+**Numbers.** Largest share of the land over about 3,000 years, before and after: Earth 50 and 90 percent, now 28 and 27. Continents 88, now 46 and 31. Magic 63 and 58, now 33 and 39. The giant of the saved world falls from 85 to 19 percent in 150 years. Check with `npx tsx scripts/giants.ts '{"seed":1}' 3000`.
+
+**Learned.** A yearly "minus a little" is never a little once ten systems do it. Take a share instead.
+
+### A click never zooms out
+
+A click on a town, a person, an event or a creature flies near enough to see it (`CLOSE` in `engine.ts`). From nearer still the place is only put in the middle. Things on the road come to the middle when pressed. The camera also arrives when a slow machine draws too few frames on the way. The wide grey beams between great cities are now ordinary roads that join each town to the nearest.
+
+### Lighter at high speed
+
+- When years rush by, the colours of the land follow every year, and everything drawn on top of it is redrawn four times a second. Panels follow six times a second.
+- Drawings of figures are kept in two halves, so that a full store no longer throws away what is in use.
+- Speech, custom and belief move every other year in each province, twice as far. What a people knows about keeping food is worked out once a year and not for every load.
+
+### Files opened again
+
+A list with gaps came back from a file with nulls in the gaps, and a world opened from a file could stop. Gaps are now written as gaps (`bundle.ts`).
+
 ## Bloodlines
 
 What changed: a new law, `bloodlines` (`src/sim/bloodline/`). A family can carry something from one ancestor: they killed an old beast and drank, were its friend, were born where the ground hums, or come from somebody who became a god. `gifts.ts` lists what can be inherited and which body of beast it fits. It thins with each generation, grows when two such families marry, and now and then a child has all of it. Heirs without a throne marry into one, are carried to one, or go up against the next beast. Weak houses sometimes make an ancestor up, and their page says that there is nothing in it.

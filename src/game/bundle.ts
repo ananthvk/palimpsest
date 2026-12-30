@@ -27,12 +27,30 @@ function out(_: string, v: unknown): unknown {
   if (ArrayBuffer.isView(v)) {
     return { [SIGN]: v.constructor.name, v: to64(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)) };
   }
+  // JSON would turn a gap into null, and a list with gaps is not a list of nulls.
+  if (Array.isArray(v) && gappy(v)) {
+    return {
+      [SIGN]: 'Gaps',
+      n: v.length,
+      v: Object.keys(v).flatMap(k => (v[+k] === undefined ? [] : [[+k, v[+k]]])),
+    };
+  }
   return v;
+}
+function gappy(v: unknown[]): boolean {
+  for (let i = 0; i < v.length; i++) if (v[i] === undefined) return true;
+  return false;
+}
+function filled(n: number, v: [number, unknown][]): unknown[] {
+  const list = new Array(n);
+  for (const [i, x] of v) list[i] = x;
+  return list;
 }
 function back(_: string, v: unknown): unknown {
   if (!v || typeof v !== 'object' || !(SIGN in v)) return v;
-  const x = v as unknown as { [SIGN]: string; v: never };
+  const x = v as unknown as { [SIGN]: string; n?: number; v: never };
   if (x[SIGN] === 'number') return Number(x.v);
+  if (x[SIGN] === 'Gaps') return filled(x.n ?? 0, x.v);
   if (x[SIGN] === 'Map') return new Map(x.v);
   if (x[SIGN] === 'Set') return new Set(x.v);
   if (!Object.hasOwn(LISTS, x[SIGN])) throw new Error('not a list this game knows');

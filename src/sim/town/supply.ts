@@ -79,9 +79,9 @@ export function lackOf(s: Civic): Lack {
   return worst[1] < 0.95 ? worst[0] : '';
 }
 /** How much of its natural size a town may reach. */
-export const curb = (s: Civic | undefined) =>
-  s
-    ? 0.4 +
-      0.6 * clamp(Math.min(s.food, s.water, s.fuel)) +
-      0.06 * clamp(Math.min(s.food, s.water, s.fuel) - 1)
-    : 1;
+export function curb(s: Civic | undefined): number {
+  if (!s) return 1;
+  const least = Math.min(s.food, s.water, s.fuel);
+  // People put up with a good deal of want. They do not put up with none at all.
+  return 0.4 * clamp(0.25 + least * 3) + 0.6 * clamp(least) + 0.06 * clamp(least - 1);
+}

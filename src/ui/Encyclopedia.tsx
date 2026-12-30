@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { TABS } from './extra';
 import { Plate } from './Plate';
 import { show } from './Inspector';
-import { E, useEngine } from './engine';
+import { E, CLOSE, useEngine } from './engine';
 import { nature } from '../game/pages';
 import { beast, globe, matter, person, plant } from '../render/life';
 import { drawWork } from '../render/works';
@@ -478,7 +478,7 @@ function WorkPage({ x }: { x: Made }) {
       />
       <button
         onClick={() => {
-          E.go(c.cell);
+          E.go(c.cell, CLOSE.town);
           close();
         }}
       >

@@ -10,7 +10,7 @@ import { TK, has } from './tech';
 import { B, R, RESOURCES } from './terrain';
 import { cap as upperFirst, wordFor, type Concept } from './language';
 import { INTRIGUE, kinName, loud, mortal, note, person, type Person } from './nobles';
-import { closeReign, crown, life, monarchic, newDyn, newRuler, relOf, revolt } from './realm';
+import { closeReign, crown, life, mend, monarchic, newDyn, newRuler, relOf, revolt } from './realm';
 import type { City, Polity, Ruler, World } from './types';
 import type { Temple } from './clergy';
 
@@ -487,7 +487,7 @@ export const WISHES: Record<WishKey, WishRule> = {
   law: {
     say: () => 'a law that binds the ruler too',
     give: x => {
-      x.p.rot *= 0.85;
+      mend(x.p, 0.15);
       x.p.legit = clamp(x.p.legit + 0.03);
       return true;
     },
@@ -1170,7 +1170,7 @@ hooks.lead = (w, p, n, g) => {
 
 export function courts(w: World) {
   w.courts ??= [];
-  for (const key of Object.keys(w.courts)) if (w.pol[+key].died) bury(w, +key);
+  for (const key of Object.keys(w.courts)) if (w.courts[+key] && w.pol[+key].died) bury(w, +key);
   let by: Map<number, City[]> | null = null;
   for (const id of [...w.alive]) {
     const p = w.pol[id];

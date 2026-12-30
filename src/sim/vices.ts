@@ -3,7 +3,7 @@
 import { clamp } from './dmath';
 import { chance, rnd, wpick } from './rng';
 import { P, V, cellsOf, ev, fresh } from './core';
-import { relOf } from './realm';
+import { mend, relOf } from './realm';
 import { kinName, note } from './nobles';
 import type { Polity, Ruler, World } from './types';
 
@@ -238,7 +238,7 @@ export const VIRTUES: Record<Virtue, Habit> = {
     name: 'Diligence',
     pull: r => 1.1 * r.stew,
     act(_w, p) {
-      p.rot = clamp(p.rot - 0.04);
+      mend(p, 0.15);
       return [
         `${p.ruler.name} of ${P(p)} reads every letter and finds the one about the missing bridge money`,
         `The lamp of ${p.ruler.name} is the last one lit in ${P(p)}. Clerks who had been stealing begin to feel watched`,

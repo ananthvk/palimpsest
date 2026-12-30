@@ -3,12 +3,23 @@ const N = 96;
 const INK = '#16313b';
 const PAPER = 'rgba(247,248,240,.92)';
 type G = CanvasRenderingContext2D;
-const cache = new Map<string, HTMLCanvasElement>();
+/** Drawings kept, in two halves. When the young half is full the old one goes, so that nothing in use is thrown away. */
+let cache = new Map<string, HTMLCanvasElement>();
+let older = new Map<string, HTMLCanvasElement>();
+const KEPT = 700;
 /** Draws `f` in a 48-unit box with the ground at y=0, then puts a pale rim round the whole shape so it reads on any colour of land. */
 function make(key: string, f: (g: G) => void, rim = 2.2): HTMLCanvasElement {
-  const had = cache.get(key);
+  let had = cache.get(key);
   if (had) return had;
-  if (cache.size > 900) cache.clear();
+  if (cache.size > KEPT) {
+    older = cache;
+    cache = new Map();
+  }
+  had = older.get(key);
+  if (had) {
+    cache.set(key, had);
+    return had;
+  }
   const c = document.createElement('canvas');
   c.width = c.height = N;
   const g = c.getContext('2d')!;
@@ -27,8 +38,8 @@ function make(key: string, f: (g: G) => void, rim = 2.2): HTMLCanvasElement {
     s.globalCompositeOperation = 'source-in';
     s.fillStyle = PAPER;
     s.fillRect(0, 0, N, N);
-    for (let k = 0; k < 16; k++) {
-      g.drawImage(sil, Math.cos(k * 0.3927) * rim * 2, Math.sin(k * 0.3927) * rim * 2);
+    for (let k = 0; k < 10; k++) {
+      g.drawImage(sil, Math.cos(k * 0.6283) * rim * 2, Math.sin(k * 0.6283) * rim * 2);
     }
   }
   g.drawImage(raw, 0, 0);

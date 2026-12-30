@@ -45,6 +45,7 @@ Change one constant, then measure. Do not tune by feel on one seed.
 
 | Tool | Tells you |
 | --- | --- |
+| `scripts/giants.ts '{"seed":1}' 3000` | Whether one realm ever swallows the world, century by century |
 | `scripts/shape.ts <seed> <years> <shape>` | Size of the largest empires, turnover of borders, lifetimes |
 | `scripts/history.ts <seed> <years>` | The chronicle. Read it. It finds problems numbers do not |
 | `scripts/ages.ts <seeds> <years>` | When each age arrives, for the leader and for the last |

@@ -130,3 +130,6 @@ button { transition: transform .14s var(--ease), background-color .15s ease, bor
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition-property: opacity, background-color, border-color !important; } button:active { transform: none !important; } }
 .twig:focus-visible text { fill: var(--madder); font-weight: 700; } .seat:focus-visible { stroke: var(--ink); stroke-width: 1.5; }
 .rest { display: grid; gap: 8px; justify-items: start; }
+
+.natures { display: flex; flex-wrap: wrap; gap: 6px; } .natures button { flex: 1 1 auto; padding: 8px 12px; } .natures button[aria-checked=true] { background: var(--ink); color: var(--paper); } .natures p { flex: 1 0 100%; margin: 2px 0 0; font-size: 16px; min-height: 2.7em; }
+.allow { display: flex; flex-wrap: wrap; gap: 4px 18px; }

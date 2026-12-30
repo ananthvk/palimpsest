@@ -6,7 +6,8 @@ import { sq, clamp, dexp, dpow } from './dmath';
 import { rnd, rint, gauss, chance, pick, wpick } from './rng';
 import { B, NL, R, RES_VALUE, RESOURCES } from './terrain';
 import { TECHS, TK, has } from './tech';
-import { C, F, P, V, the, cellsOf, ev, fresh, holder, ink, know } from './core';
+import { C, F, P, V, the, cellsOf, ev, fresh, holder, ink, kin, know } from './core';
+import { local } from './nature';
 import { borrow, landName, personName, placeName, type Concept, adjective, langDist } from './language';
 import { disk, nearCity, region } from './land';
 import type { City, Gov, Polity, Rel, Ruler, World } from './types';
@@ -44,7 +45,7 @@ export function newDyn(w: World, cul: number, pol: number, name: string): number
 const hints = (w: World, i: number): Concept[] => { const m = w.m, h: Concept[] = []; if (m.flux[i] > 14) h.push('river', 'bridge', 'water'); if (m.coast[i]) h.push('sea'); const b = m.biome[i]; if (b === B.Forest || b === B.Taiga || b === B.Jungle) h.push('forest', 'oak'); if (m.elev[i] > 0.35) h.push('hill', 'stone'); if (b === B.Marsh) h.push('water'); if (m.res[i] === R.Salt) h.push('salt'); if (m.res[i] === R.Gold) h.push('gold'); if (!h.length) h.push('valley', 'grain', 'market', 'fort'); return h; };
 export function addCity(w: World, i: number, by: number): City {
   const id = w.cities.length, lang = w.cultures[w.cul[i]].lang; let q = placeName(w, w.langs, lang, hints(w, i)); for (let k = 0; k < 8 && w.cities.some(c => c?.name === q.name); k++) q = placeName(w, w.langs, lang, k > 3 ? [] : hints(w, i));
-  const c: City = { id, name: q.name, gloss: q.gloss, past: [], cell: i, founded: w.year, by, pop: 0.6, peak: 1, trade: 0, wonders: [], known: [], dead: 0, lang };
+  const c: City = { id, name: q.name, gloss: local(w.m, q.gloss), past: [], cell: i, founded: w.year, by, pop: 0.6, peak: 1, trade: 0, wonders: [], known: [], dead: 0, lang };
   w.cities.push(c); w.city[i] = id; return c;
 }
 export function blank(w: World, cul: number, rel: number, cap: number, gov: Gov, stem: string, parent: number, how: string): Polity {
@@ -116,7 +117,7 @@ export function realms(w: World) {
       const a = w.asab[i]; w.asab[i] = clamp(fr ? a + 0.022 * fr * a * (1 - a) : a - 0.0075 * a * (0.4 + w.dev[i]), 0.06, 0.95);
       // Why would these people rather not be here?
       let t = 0.42 * (1 - k) - 0.18 * p.legit - 0.12 * p.asab + 0.24 * hier + (p.gold < 0 ? 0.12 : 0) + 0.34 * p.rot;
-      if (w.cul[i] !== p.cul) { const c = w.cultures[w.cul[i]]; t += (0.13 + 0.17 * langDist(w.langs, c.lang, C0.lang)) * nat * (w.core[i] && w.core[i] !== id ? 1.35 : 1) * (1.2 - 0.4 * C0.tr[2]); }
+      if (w.cul[i] !== p.cul) { const c = w.cultures[w.cul[i]]; t += (0.13 + 0.17 * langDist(w.langs, c.lang, C0.lang)) * nat * (w.core[i] && w.core[i] !== id ? 1.35 : 1) * (1.2 - 0.4 * C0.tr[2]); if (w.m.nat && !kin(w, w.cul[i], p.cul)) t += 0.05; }
       if (w.rel[i] !== p.rel && !(w.religions[w.rel[i]].folk && R0.folk)) t += 0.24 * (1.15 - R0.toler);
       if (w.core[i] === id) t -= 0.1; if (p.ruler.mad) t += 0.08; if (w.plag[i]) t += 0.1;
       w.unrest[i] = clamp(w.unrest[i] + (t - w.unrest[i]) * 0.055 + (rnd(w) - 0.5) * 0.02); un += w.unrest[i] * pp;
@@ -175,9 +176,9 @@ export function life(w: World, p: Polity, forced = false) {
   if (!monarchic(p.gov) && p.gov !== 'theocracy') {
     if (w.year >= p.elect || age > 82 || forced) { closeReign(w, p, forced ? 'struck down' : 'left office'); p.elect = w.year + (p.gov === 'republic' ? 6 : 5); const n = newRuler(w, p.cul, p.dyn, 42 + rint(w, 20)); n.dyn = p.dyn; crown(w, p, n); if (p.unrest > 0.42 && chance(w, 0.1)) { p.gov = 'kingdom'; const d = newDyn(w, p.cul, p.id, n.name.split(' ')[0]); n.dyn = d; p.dyn = d; rename(w, p); p.legit = 0.35; ev(w, 'ruler', 2, `${n.name} ends the assemblies and takes a crown. ${P(p)} is a republic no longer`, p.cap); } } return;
   }
-  const haz = age < 40 ? 0.007 : age < 60 ? 0.022 : age < 72 ? 0.07 : age < 80 ? 0.2 : 0.4; const plagued = w.plag[p.cap] > 0 ? 0.05 : 0;
+  const span = w.m.nat ? w.m.nat.folk[w.cultures[p.cul].kind ?? 0].life : 1, old1 = age / span, haz = old1 < 40 ? 0.007 : old1 < 60 ? 0.022 : old1 < 72 ? 0.07 : old1 < 80 ? 0.2 : 0.4; const plagued = w.plag[p.cap] > 0 ? 0.05 : 0;
   if (!forced && !chance(w, haz + plagued)) return;
-  const old = r, how = forced ? 'struck down by heaven' : plagued && chance(w, 0.5) ? 'plague' : p.wars && chance(w, r.mart * 0.35) ? 'fell in battle' : age < 45 && chance(w, 0.4) ? pick(w, ['murdered', 'poisoned', 'thrown from a horse', 'fever', 'drowned crossing a river', 'poisoned by a mushroom, or a cousin']) : pick(w, ['died in bed', 'died in bed', 'died in bed', 'a winter cough', 'choked at a feast', 'fell asleep at court', 'a long illness', 'old wounds']);
+  const old = r, how = forced ? 'struck down by heaven' : plagued && chance(w, 0.5) ? 'plague' : p.wars && chance(w, r.mart * 0.35) ? 'fell in battle' : age < 45 && chance(w, 0.4) ? pick(w, ['murdered', 'poisoned', w.m.nat ? 'thrown by a mount' : 'thrown from a horse', 'fever', 'drowned crossing a river', 'poisoned by a mushroom, or a cousin']) : pick(w, ['died in bed', 'died in bed', 'died in bed', 'a winter cough', 'choked at a feast', 'fell asleep at court', 'a long illness', 'old wounds']);
   if (old.great && p.cells > 60 && p.cells > old.at * 1.7) { closeReign(w, p, how); const n = newRuler(w, p.cul, p.dyn, 20, old); crown(w, p, n); ev(w, 'ruler', 3, `${old.name} the Great is dead (${how}). In ${w.year - old.from} years ${P(p)} grew from ${old.at} provinces to ${p.cells}`, p.cap); if (chance(w, 0.7)) collapse(w, p, `The generals of ${old.name} cannot agree on an heir.`); return; }
   closeReign(w, p, how); const last = p.reigns[p.reigns.length - 1]; if (last.ep && p.cells > 60) ev(w, 'ruler', 1, `${old.name} ${last.ep}, ruler of ${P(p)}, is dead (${how})`, p.cap);
   if (p.gov === 'theocracy') { const n = newRuler(w, p.cul, p.dyn, 50 + rint(w, 18)); n.piety = Math.max(0.6, n.piety); crown(w, p, n); return; }

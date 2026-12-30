@@ -1,3 +1,4 @@
+import type { Lair } from './beasts';
 import type { Late } from './late';
 import type { Wonder } from './wonders';
 import type { Lang } from './language';
@@ -7,7 +8,7 @@ import type { StaticMap, MapConfig } from './terrain';
 export const TRAITS = ['Martial', 'Pious', 'Open', 'Ordered', 'Inventive', 'Seafaring'] as const;
 export const enum T { Martial, Pious, Open, Order, Craft, Sea }
 
-export interface Culture { id: number; name: string; adj: string; lang: number; color: number; parents: number[]; born: number; died: number; home: number; tr: number[]; descent: 0 | 1 | 2; pop: number; cells: number; peak: number; how: string; /** Standing still since this year, and why. See still.ts. */ still?: number; why?: 'alone' | 'creed' | 'comfort' | 'metal'; kept?: number; woke?: number }
+export interface Culture { id: number; name: string; adj: string; lang: number; color: number; parents: number[]; born: number; died: number; home: number; tr: number[]; descent: 0 | 1 | 2; pop: number; cells: number; peak: number; how: string; /** Standing still since this year, and why. See still.ts. */ still?: number; why?: 'alone' | 'creed' | 'comfort' | 'metal'; kept?: number; woke?: number; /** Which kind of people they are, in nature.folk. Absent means the first. */ kind?: number; /** Half an idea, when luck is off. */ idea?: number }
 export interface Religion { id: number; name: string; parents: number[]; born: number; died: number; founder: string; holy: number; color: number; folk: boolean; god: string; kind: string; zeal: number; toler: number; milit: number; hier: number; tenets: string[]; pop: number; cells: number; peak: number; how: string; cul: number }
 export interface Ruler { name: string; fem: boolean; born: number; from: number; dyn: number; cul: number; mart: number; stew: number; dipl: number; piety: number; amb: number; kids: number; won: number; lost: number; mad: boolean; blessed: boolean; great: boolean; at: number; deeds: string[] }
 export interface Reign { name: string; ep: string; from: number; to: number; dyn: number; how: string; crown?: boolean }
@@ -36,5 +37,5 @@ export interface World {
   dx: Float32Array; dy: Float32Array; boon: Float32Array; plag: Float32Array; immu: Float32Array; city: Uint16Array; ruin: Uint8Array; traffic: Float32Array;
   langs: Lang[]; cultures: Culture[]; religions: Religion[]; pol: Polity[]; dyn: Dynasty[]; cities: City[]; wars: War[]; routes: Route[];
   alive: number[]; active: number[]; firsts: Record<string, number>; warm: number; seaLv: number; era: { name: string; from: number; kind: string; past?: string[] }; stats: { pop: number; techs: number; wars: number; dead: number; big: number; states: number };
-  out: Ev[]; battles: number[]; /** This year's fights: attacker, defender, place. */ clash: number[]; /** Player-set strength of each law, 1 is natural. See laws.ts. */ laws: number[]; colonies: Colony[]; /** War reasons used lately, so they are not repeated. */ said: string[]; late: Late; pan?: Pan;
+  out: Ev[]; battles: number[]; /** This year's fights: attacker, defender, place. */ clash: number[]; /** Player-set strength of each law, 1 is natural. See laws.ts. */ laws: number[]; colonies: Colony[]; /** War reasons used lately, so they are not repeated. */ said: string[]; late: Late; pan?: Pan; lairs?: Lair[];
 }

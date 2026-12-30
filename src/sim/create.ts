@@ -1,6 +1,7 @@
 import { buildMap, type MapConfig } from './terrain';
 import { sq, clamp } from './dmath';
-import { rnd, rint, gauss, hash, pick, chance } from './rng';
+import { dress } from './nature';
+import { rnd, rint, gauss, hash, pick, chance, wpick } from './rng';
 import { newLang, peopleName, adjective, godName } from './language';
 import { TK, NT } from './tech';
 import { ink, learn, setFood } from './core';
@@ -16,7 +17,7 @@ export function traitsFor(w: World, cell: number, base?: number[]): number[] {
 export function addCulture(w: World, o: Partial<Culture> & { lang: number; home: number; parents: number[]; how: string; tr: number[] }): Culture {
   let name = peopleName(w, w.langs, o.lang); for (let i = 0; i < 8 && w.cultures.some(c => c?.name === name); i++) name = peopleName(w, w.langs, o.lang);
   const id = w.cultures.length;
-  const c: Culture = { id, name, adj: adjective(name), color: ink(w, id), born: w.year, died: 0, descent: rnd(w) < 0.6 ? 0 : rnd(w) < 0.55 ? 1 : 2, pop: 0, cells: 0, peak: 0, ...o };
+  const kind = o.parents[0] ? w.cultures[o.parents[0]].kind : undefined, c: Culture = { id, name, adj: adjective(name), color: ink(w, id), born: w.year, died: 0, descent: rnd(w) < 0.6 ? 0 : rnd(w) < 0.55 ? 1 : 2, pop: 0, cells: 0, peak: 0, ...o }; if (kind) c.kind = kind;
   w.cultures.push(c); w.langs[c.lang].name ||= name; return c;
 }
 const FOLK = ['Ways', 'Spirits', 'Rites', 'Ancestors', 'Fires', 'Totems'];
@@ -26,7 +27,7 @@ export function folkFaith(w: World, c: Culture): Religion {
   w.religions.push(r); return r;
 }
 export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
-  const m = map, n = m.n, f = () => new Float32Array(n), u = () => new Uint16Array(n);
+  dress(cfg, map); const m = map, nat = m.nat, n = m.n, f = () => new Float32Array(n), u = () => new Uint16Array(n);
   const w: World = {
     cfg, rng: hash(cfg.seed, 777) | 0, year: 0, m, pop: f(), cap: f(), own: u(), occ: u(), core: u(), coreT: u(), cul: u(), cul2: u(), mix: f(), rel: u(), rel2: u(), rmix: f(),
     k0: new Uint32Array(n), k1: new Uint32Array(n), food: f(), asab: f().fill(0.25), unrest: f(), ctl: f(), dist: f(), dev: f(), dx: f(), dy: f(), boon: f().fill(1), plag: f(), immu: f(), city: u(), ruin: new Uint8Array(n), traffic: f(),
@@ -43,7 +44,7 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
   }
   const best = f().fill(1e9), buckets: number[][] = [];
   const put = (i: number, d: number) => { best[i] = d; (buckets[Math.floor(d)] ||= []).push(i); };
-  for (const s of seeds) { w.langs.push(newLang(w, w.langs.length, 0)); const c = addCulture(w, { lang: w.langs.length - 1, home: s, parents: [], how: 'One of the first peoples', tr: traitsFor(w, s) }); w.cul[s] = c.id; w.rel[s] = folkFaith(w, c).id; put(s, 0); }
+  for (const s of seeds) { w.langs.push(newLang(w, w.langs.length, 0)); const c = addCulture(w, { lang: w.langs.length - 1, home: s, parents: [], how: 'One of the first peoples', tr: traitsFor(w, s) }); if (nat && nat.folk.length > 1) { c.kind = wpick(w, nat.folk.map((_, k) => k), k => (nat.folk[k].fit.includes(m.biome[s]) ? 2.4 : 0.35) * (k ? 1 : 1.3) / (1 + 0.5 * w.cultures.filter(q => q && q !== c && (q.kind ?? 0) === k).length)) ?? 0; c.how = `One of the first peoples of the ${nat.folk[c.kind].many}`; } if (nat) c.tr = c.tr.map((t, q) => clamp(t + nat.folk[c.kind ?? 0].tr[q], 0.05, 0.95)); w.cul[s] = c.id; w.rel[s] = folkFaith(w, c).id; put(s, 0); }
   for (let b = 0; b < buckets.length; b++) for (let q = 0; buckets[b] && q < buckets[b].length; q++) {
     const i = buckets[b][q]; if (Math.floor(best[i]) !== b) continue;
     const go = (j: number, c: number) => { if (best[i] + c < best[j] - 1e-6) { w.cul[j] = w.cul[i]; w.rel[j] = w.rel[i]; put(j, best[i] + c); } };

@@ -1,3 +1,4 @@
+import { hue } from '../sim/life';
 import type { StaticMap } from '../sim/terrain';
 
 const VS = `#version 300 es
@@ -10,15 +11,17 @@ void main(){ gl_Position=vec4(p,0.,1.); vec2 s=(p*.5+.5); s.y=1.-s.y; c=uCam.xy+
 const HEAD = `precision highp float; precision highp int; precision highp usampler2D;
 in vec2 c;
 uniform vec2 uSize; uniform float uPx, uLine, uFill, uTerr, uGlow, uNight; uniform int uSel; uniform bool uHover; uniform int uHov;
-uniform sampler2D tH, tClim, tCol, tCol2, tSite, tBakeA, tBakeB; uniform usampler2D tId;
+uniform vec4 uLeaf, uDeep; uniform sampler2D tH, tClim, tCol, tCol2, tSite, tBakeA, tBakeB; uniform usampler2D tId;
 float h1(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y); }
 float fb(vec2 p){ return vn(p)*.5+vn(p*2.1+3.)*.27+vn(p*4.3+9.)*.15+vn(p*8.7+1.)*.08; }
 float H(vec2 q){ return texture(tH,q/uSize).r; }
+// Another sun, another green. Keeps how light a colour is and changes what it is.
+vec3 dye(vec3 k, vec3 c){ vec3 w=vec3(.30,.59,.11); return clamp(c*(dot(k,w)/dot(c,w)),0.,1.); }
 vec3 sea(float d, float n){
   float t=clamp(-d*1.9,0.,1.); vec3 a=vec3(.655,.808,.808), b=vec3(.372,.576,.639); vec3 k=mix(a,b,smoothstep(0.,1.,t));
   // Shore lines, the way engravers drew water.
-  float w=fract(-d*30.); float band=smoothstep(.26,.0,-d); float ln=smoothstep(.10,.0,abs(w-.5)-.03)*band; k=mix(k,vec3(.27,.47,.53),ln*.34);
+  float w=fract(-d*30.); float band=smoothstep(.26,.0,-d); float ln=smoothstep(.10,.0,abs(w-.5)-.03)*band; k=mix(k,vec3(.27,.47,.53),ln*.34); if(uDeep.a>0.) k=mix(k,dye(k,uDeep.rgb),uDeep.a);
   return k*(1.+.025*(n-.5));
 }
 vec3 ground(float h,vec4 cl,vec2 q){
@@ -27,7 +30,8 @@ vec3 ground(float h,vec4 cl,vec2 q){
   vec3 cold=mix(tun,tai,smoothstep(.22,.42,m)); vec3 tmp=mix(des,ste,smoothstep(.10,.22,m)); tmp=mix(tmp,gra,smoothstep(.24,.36,m)); tmp=mix(tmp,fo,smoothstep(.40,.56,m));
   vec3 hot=mix(des,ste,smoothstep(.14,.25,m)); hot=mix(hot,sav,smoothstep(.25,.42,m)); hot=mix(hot,jun,smoothstep(.54,.72,m));
   vec3 k=mix(cold,tmp,smoothstep(.30,.44,t)); k=mix(k,hot,smoothstep(.60,.76,t)); k=mix(ice,k,smoothstep(.06,.22,t));
-  float hh=h+(fb(q*1.1)-.5)*.10; k=mix(k,vec3(.610,.556,.490),smoothstep(.42,.72,hh)*.85); k=mix(k,vec3(.965,.968,.965),smoothstep(.86,1.02,hh+(.5-t)*.35)); return k;
+  if(uLeaf.a>0.){ float v=clamp((k.g-.5*(k.r+k.b)-.012)*9.,0.,1.); k=mix(k,dye(k,uLeaf.rgb),v*uLeaf.a); }
+  float hh=h+(fb(q*1.1)-.5)*.10; k=mix(k,vec3(.610,.556,.490),smoothstep(.42,.72,hh)*.85); k=mix(k,vec3(.965,.968,.965),smoothstep(.86,1.02,hh+(.5-t)*.35)); float mn=cl.b+(fb(q*2.6)-.5)*.3*step(.05,cl.b); k=mix(k,vec3(.56,.47,.80),smoothstep(.34,.95,mn)*.62); return k;
 }
 `;
 const TERRAIN = `  float fine=(fb(q*2.3)-.5)*.045+(fb(q*7.)-.5)*.016; float h=H(q); float hs=h+fine*(1.-smoothstep(.0,.35,abs(h)));
@@ -44,7 +48,7 @@ const body = (fast: boolean) => `#version 300 es
 ${fast ? '#define FAST' : ''}
 ${HEAD}out vec4 o;
 void main(){
-  vec2 q=c; if(q.x<0.||q.y<0.||q.x>=uSize.x||q.y>=uSize.y){ o=uNight>.5?vec4(.055,.095,.165,1.):vec4(.372,.576,.639,1.); return; }
+  vec2 q=c; if(q.x<0.||q.y<0.||q.x>=uSize.x||q.y>=uSize.y){ vec3 dp=vec3(.372,.576,.639); if(uDeep.a>0.) dp=mix(dp,dye(dp,uDeep.rgb),uDeep.a); o=uNight>.5?vec4(.055,.095,.165,1.):vec4(dp,1.); return; }
 #ifdef FAST
   vec4 A=texture(tBakeA,q/uSize), B=texture(tBakeB,q/uSize); float hs=B.r, sea01=B.a, sh=A.a*.8+.55; vec2 wq=q+B.gb;
 #else
@@ -101,7 +105,7 @@ export class MapGL {
   private program(fs: string): Prog {
     const gl = this.gl, sh = (t: number, s: string) => { const x = gl.createShader(t)!; gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x) ?? 'shader'); return x; };
     const p = gl.createProgram()!; gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? 'link'); gl.useProgram(p);
-    const u: Prog['u'] = {}; for (const n of ['uRes', 'uCam', 'uSize', 'uPx', 'uLine', 'uFill', 'uTerr', 'uGlow', 'uNight', 'uSel', 'uHover', 'uHov', ...TEX]) u[n] = gl.getUniformLocation(p, n); TEX.forEach((n, i) => gl.uniform1i(u[n], i)); return { p, u };
+    const u: Prog['u'] = {}; for (const n of ['uRes', 'uCam', 'uSize', 'uPx', 'uLine', 'uFill', 'uTerr', 'uGlow', 'uNight', 'uSel', 'uHover', 'uHov', 'uLeaf', 'uDeep', ...TEX]) u[n] = gl.getUniformLocation(p, n); TEX.forEach((n, i) => gl.uniform1i(u[n], i)); return { p, u };
   }
   /** Draws the land once, for quick reuse. Returns false where the device cannot. */
   private ready(): boolean {
@@ -109,13 +113,15 @@ export class MapGL {
     // Unbind first: a texture cannot be read and drawn into at once.
     this.tex('tBakeA', 6, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindTexture(gl.TEXTURE_2D, null); this.tex('tBakeB', 7, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, W, H, 0, gl.RGBA, gl.HALF_FLOAT, null); gl.bindTexture(gl.TEXTURE_2D, null);
     this.fbo ??= gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.t.tBakeA, 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, this.t.tBakeB, 0); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
-    const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; if (ok) { const { p, u } = this.bake; gl.useProgram(p); gl.viewport(0, 0, W, H); gl.uniform2f(u.uRes, W, -H); gl.uniform3f(u.uCam, this.w / 2, this.h / 2, D); gl.uniform2f(u.uSize, this.w, this.h); gl.uniform1f(u.uPx, 1 / D); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE; if (ok) { const { p, u } = this.bake; gl.useProgram(p); gl.viewport(0, 0, W, H); gl.uniform2f(u.uRes, W, -H); gl.uniform3f(u.uCam, this.w / 2, this.h / 2, D); gl.uniform2f(u.uSize, this.w, this.h); gl.uniform1f(u.uPx, 1 / D); this.skies(u); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); if (!ok) { this.quick = null; return false; } gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, this.t.tBakeA); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, this.t.tBakeB); return (this.baked = true);
   }
   private tex(n: string, unit: number, linear: boolean) { const gl = this.gl; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, this.t[n]); const f = linear ? gl.LINEAR : gl.NEAREST; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
+  private leaf = [0, 0, 0, 0]; private deep = [0, 0, 0, 0]; private skies(u: Prog['u']) { this.gl.uniform4fv(u.uLeaf, this.leaf); this.gl.uniform4fv(u.uDeep, this.deep); }
   setMap(m: StaticMap) {
+    const n = m.nat, rgb = (c: number) => [(c >> 16) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255]; this.leaf = n?.kind === 'wild' ? [...rgb(hue(n.leaf, 0.2, 0.5)), 0.95] : [0, 0, 0, 0]; this.deep = n?.kind === 'wild' ? [...rgb(hue(n.water, 0.2, 0.5)), 0.95] : [0, 0, 0, 0];
     const gl = this.gl; this.w = m.w; this.h = m.h; this.baked = false; this.land = new Uint8Array(m.land); this.tex('tH', 0, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, m.hw, m.hh, 0, gl.RED, gl.FLOAT, m.hm);
-    const c = new Uint8Array(m.n * 4), s = new Float32Array(m.n * 4); for (let i = 0; i < m.n; i++) { c[i * 4] = m.temp[i] * 255; c[i * 4 + 1] = Math.min(1, m.moist[i] + Math.min(0.25, Math.max(0, m.flux[i] - 8) / 90)) * 255; s[i * 4] = m.sx[i] - (i % m.w); s[i * 4 + 1] = m.sy[i] - Math.floor(i / m.w); s[i * 4 + 2] = m.land[i]; }
+    const c = new Uint8Array(m.n * 4), s = new Float32Array(m.n * 4); for (let i = 0; i < m.n; i++) { c[i * 4] = m.temp[i] * 255; c[i * 4 + 1] = Math.min(1, m.moist[i] + Math.min(0.25, Math.max(0, m.flux[i] - 8) / 90)) * 255; if (m.mana) c[i * 4 + 2] = m.mana[i] * 255; s[i * 4] = m.sx[i] - (i % m.w); s[i * 4 + 1] = m.sy[i] - Math.floor(i / m.w); s[i * 4 + 2] = m.land[i]; }
     // Sea cells borrow the climate of nearby land so that coasts do not fade to a wrong colour.
     for (let i = 0; i < m.n; i++) if (!m.land[i]) { let t = 0, u = 0, k = 0; for (let d = 0; d < 8; d++) { const j = m.nb[i * 8 + d]; if (j >= 0 && m.land[j]) { t += c[j * 4]; u += c[j * 4 + 1]; k++; } } if (k) { c[i * 4] = t / k; c[i * 4 + 1] = u / k; } }
     this.tex('tClim', 1, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, m.w, m.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, c); this.tex('tSite', 4, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, m.w, m.h, 0, gl.RGBA, gl.FLOAT, s);
@@ -126,6 +132,6 @@ export class MapGL {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16UI, w, h, 0, gl.RG_INTEGER, gl.UNSIGNED_SHORT, o); }
   /** `dpr` is the canvas's own scale and `line` the screen's, so lines keep their width when the canvas is coarser. */
   draw(cam: { x: number; y: number; z: number }, dpr: number, sel: number, hov: number, fast = false, line = dpr) {
-    const gl = this.gl, k = this.paint; if (!k || !this.w) return; const { p, u } = fast && this.ready() ? this.quick! : this.full, W = this.cv.width, H = this.cv.height; gl.useProgram(p); gl.viewport(0, 0, W, H); gl.uniform2f(u.uRes, W, H); gl.uniform3f(u.uCam, cam.x, cam.y, cam.z * dpr); gl.uniform2f(u.uSize, this.w, this.h); gl.uniform1f(u.uPx, 1 / (cam.z * dpr)); gl.uniform1f(u.uLine, 1 / (cam.z * line)); gl.uniform1f(u.uFill, k.fill); gl.uniform1f(u.uTerr, k.terr); gl.uniform1f(u.uGlow, k.glow); gl.uniform1f(u.uNight, k.night ? 1 : 0); gl.uniform1i(u.uSel, sel); gl.uniform1i(u.uHover, hov >= 0 ? 1 : 0); gl.uniform1i(u.uHov, hov); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const gl = this.gl, k = this.paint; if (!k || !this.w) return; const { p, u } = fast && this.ready() ? this.quick! : this.full, W = this.cv.width, H = this.cv.height; gl.useProgram(p); this.skies(u); gl.viewport(0, 0, W, H); gl.uniform2f(u.uRes, W, H); gl.uniform3f(u.uCam, cam.x, cam.y, cam.z * dpr); gl.uniform2f(u.uSize, this.w, this.h); gl.uniform1f(u.uPx, 1 / (cam.z * dpr)); gl.uniform1f(u.uLine, 1 / (cam.z * line)); gl.uniform1f(u.uFill, k.fill); gl.uniform1f(u.uTerr, k.terr); gl.uniform1f(u.uGlow, k.glow); gl.uniform1f(u.uNight, k.night ? 1 : 0); gl.uniform1i(u.uSel, sel); gl.uniform1i(u.uHover, hov >= 0 ? 1 : 0); gl.uniform1i(u.uHov, hov); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 }

@@ -1,8 +1,8 @@
-import { R } from './terrain';
+import { R } from './kinds';
 // What people know lives on the land, cell by cell. It spreads by contact and can be lost.
 export interface Tech {
   id: number; key: string; name: string; era: number; pre: string[]; w: number;
-  food?: number; mil?: number; reach?: number; sail?: number; trade?: number; def?: number; needs?: R; where?: 'coast' | 'river' | 'horse' | 'ore' | 'any'; note: string;
+  food?: number; mil?: number; reach?: number; sail?: number; trade?: number; def?: number; needs?: R; where?: 'coast' | 'river' | 'horse' | 'ore' | 'any'; note: string; /** Not in this world. */ off?: boolean; /** Comes easier where mana is thick. */ mana?: boolean;
 }
 export const ERAS = ['Stone', 'Bronze', 'Iron', 'Classical', 'Medieval', 'Renaissance', 'Industrial', 'Modern', 'Atomic', 'Orbital', 'Stellar'];
 const T: Omit<Tech, 'id'>[] = [
@@ -59,6 +59,14 @@ const T: Omit<Tech, 'id'>[] = [
   { key: 'lift', name: 'The sky ladder', era: 10, pre: ['orbit'], w: 0.2, trade: 0.8, reach: 12, note: 'A rope to heaven, with a timetable.' },
   { key: 'drives', name: 'Star drives', era: 10, pre: ['lift', 'minds'], w: 0.18, note: 'The nearest star is now a long marriage away.' },
   { key: 'gate', name: 'The open door', era: 10, pre: ['drives', 'weather'], w: 0.12, trade: 1, note: 'Step through, and the sun is the wrong colour.' },
+  // Only where there is mana. See nature.ts.
+  { key: 'sight', name: 'Second sight', era: 1, pre: ['pottery'], w: 1, food: 0.15, off: true, mana: true, note: 'Some children can see the lines in the ground.' },
+  { key: 'wards', name: 'Wards', era: 2, pre: ['sight', 'masonry'], w: 0.8, def: 0.35, off: true, mana: true, note: 'A wall that is not there, until you walk into it.' },
+  { key: 'charms', name: 'Healing charms', era: 2, pre: ['sight', 'writing'], w: 0.7, food: 0.4, off: true, mana: true, note: 'Mothers live, and so do most of the children.' },
+  { key: 'battle', name: 'Battle magic', era: 3, pre: ['wards', 'math'], w: 0.6, mil: 0.5, needs: R.Gems, off: true, mana: true, note: 'One tired mage is worth a hundred spears.' },
+  { key: 'golem', name: 'Walking stone', era: 4, pre: ['battle', 'steel'], w: 0.5, food: 0.8, mil: 0.2, off: true, mana: true, note: 'It ploughs, carries and guards, and never asks why.' },
+  { key: 'gates', name: 'Standing gates', era: 5, pre: ['golem', 'universities'], w: 0.35, reach: 12, trade: 0.4, needs: R.Gems, off: true, mana: true, note: 'Two arches, a thousand miles, one step.' },
+  { key: 'unquiet', name: 'The unquiet dead', era: 6, pre: ['gates', 'science'], w: 0.25, mil: 0.7, off: true, mana: true, note: 'The army no longer needs to recruit.' },
 ];
 export const TECHS: Tech[] = T.map((t, id) => ({ ...t, id }));
 export const TK: Record<string, number> = Object.fromEntries(TECHS.map(t => [t.key, t.id]));
@@ -67,6 +75,6 @@ export const NT = TECHS.length;
 // Knowledge is two 32-bit masks. The bounds check keeps the split in one place.
 export const has = (k0: number, k1: number, t: number) => (t < 32 ? (k0 >>> t) & 1 : (k1 >>> (t - 32)) & 1) === 1;
 export const bitcount = (v: number) => { v -= (v >>> 1) & 0x55555555; v = (v & 0x33333333) + ((v >>> 2) & 0x33333333); return (((v + (v >>> 4)) & 0x0f0f0f0f) * 0x01010101) >>> 24; };
-export const canLearn = (k0: number, k1: number, t: number) => { for (const p of PRE[t]) if (!has(k0, k1, p)) return false; return true; };
+export const canLearn = (k0: number, k1: number, t: number) => { if (TECHS[t].off) return false; for (const p of PRE[t]) if (!has(k0, k1, p)) return false; return true; };
 export const mask = (keys: string[]): [number, number] => { let a = 0, b = 0; for (const k of keys) { const t = TK[k]; if (t < 32) a |= 1 << t; else b |= 1 << (t - 32); } return [a >>> 0, b >>> 0]; };
 export const eraOf = (k0: number, k1: number) => { const c = new Array(ERAS.length).fill(0); for (const t of TECHS) if (has(k0, k1, t.id)) c[t.era]++; let e = 0; for (let i = 1; i < c.length; i++) if (c[i] >= 2) e = i; return e; };

@@ -3,10 +3,10 @@
 import { L } from './laws';
 import { sq, clamp, dsin, dlog } from './dmath';
 import { rnd, rint, gauss, chance, pick, hash01, wpick } from './rng';
-import { B, R, NL } from './terrain';
+import { B, OFF, R, NL } from './terrain';
 import { heed, wide } from './still';
 import { TECHS, NT, TK, canLearn, has, bitcount } from './tech';
-import { P, C, F, V, LAW, addCul, addRel, ev, forget, holder, know, learn, setFood } from './core';
+import { P, C, F, V, LAW, addCul, addRel, ev, forget, holder, kin, know, learn, setFood } from './core';
 import { addCulture, traitsFor } from './create';
 import { creole, daughter, faithName, godName, langDist, personName, landName } from './language';
 import type { Culture, Religion, World } from './types';
@@ -40,13 +40,13 @@ export function disk(w: World, c: number, r: number, f: (i: number, fall: number
 }
 
 export function people(w: World) {
-  const m = w.m, lc = m.landCells, rich = Math.sqrt(w.laws[L.bounty]);
+  const m = w.m, lc = m.landCells, rich = Math.sqrt(w.laws[L.bounty]), folk = m.nat?.folk, home = folk?.map(f => Array.from({ length: 14 }, (_, b) => (folk.length < 2 ? 1 : f.fit.includes(b) ? 1.12 : 0.9)));
   for (const i of lc) {
     const t = m.temp[i] + w.warm, cold = t < 0.3 ? clamp(t / 0.3, 0.05, 1) : t > 0.95 ? 0.85 : 1;
     w.boon[i] += (1 - w.boon[i]) * 0.1;
-    const cap = (w.cap[i] = rich * w.food[i] * cold * w.boon[i] * (1 + 0.7 * w.dev[i]) * (1 - 0.35 * w.unrest[i])), p = w.pop[i];
+    const cap = (w.cap[i] = rich * w.food[i] * cold * w.boon[i] * (1 + 0.7 * w.dev[i]) * (1 - 0.35 * w.unrest[i]) * (home ? home[w.cultures[w.cul[i]].kind ?? 0][m.biome[i]] : 1)), p = w.pop[i];
     const r = p / (cap + 0.01);
-    w.pop[i] = Math.max(0.02, p + p * (r < 1 ? LAW.growth * (1 - r) : -Math.min(0.12, 0.06 * (r - 1))));
+    w.pop[i] = Math.max(0.02, p + p * (r < 1 ? LAW.growth * (folk ? folk[w.cultures[w.cul[i]].kind ?? 0].breed : 1) * (1 - r) : -Math.min(0.12, 0.06 * (r - 1))));
     if (r > 1.25 && p > 3) w.unrest[i] = clamp(w.unrest[i] + 0.03);
     // Builders follow order and crowding.
     const goal = clamp((dlog(1 + p) / 7) * (0.25 + 0.75 * w.ctl[i]) + Math.min(0.35, w.traffic[i] * 0.06) - w.unrest[i] * 0.4);
@@ -102,7 +102,7 @@ export function knowledge(w: World) {
     const a0 = w.k0[j] & ~w.k0[i], a1 = w.k1[j] & ~w.k1[i];
     if (!a0 && !a1) continue;
     const open = w.cultures[w.cul[i]].tr[2], own = holder(w, i) && holder(w, i) === holder(w, j) ? 3.2 : 1;
-    const p = heed(w.cultures[w.cul[i]]) * keen * LAW.diffuse * own * (0.4 + open) * (w.cul[i] === w.cul[j] ? 1.4 : 1) * (know(w, j, TK.printing) ? 2.2 : 1) * (know(w, j, TK.telegraph) ? 3 : 1) * (0.5 + Math.min(1.5, w.traffic[i])) * Math.min(1, w.pop[i] / 2 + 0.3);
+    const p = heed(w.cultures[w.cul[i]]) * keen * LAW.diffuse * own * (0.4 + open) * (w.cul[i] === w.cul[j] ? 1.4 : m.nat && !kin(w, w.cul[i], w.cul[j]) ? 0.6 : 1) * (know(w, j, TK.printing) ? 2.2 : 1) * (know(w, j, TK.telegraph) ? 3 : 1) * (0.5 + Math.min(1.5, w.traffic[i])) * Math.min(1, w.pop[i] / 2 + 0.3);
     if (rnd(w) < p) for (let t = 0; t < NT; t++) if (has(a0, a1, t) && canLearn(w.k0[i], w.k1[i], t)) { if (TECHS[t].era > 3 && rnd(w) < 0.12 * (TECHS[t].era - 3)) break; if (TECHS[t].where === 'coast' && !m.coast[i] && rnd(w) < 0.7) continue; learn(w, i, t); break; }
   }
   // Ideas start where many minds meet.
@@ -115,18 +115,21 @@ export function invent(w: World, i: number, p: number): boolean {
   const m = w.m, k0 = w.k0[i], k1 = w.k1[i], cu = w.cultures[w.cul[i]];
   const crowd = (e: number) => { const q = (w.stats.pop * 7.3) / m.landCells.length / NEED[e], r = q * q; return Math.min(1.2, r * r);  };
   p *= (p < 1 ? wide(w, cu) : 1) * (0.4 + 1.2 * cu.tr[4]) * (has(k0, k1, TK.writing) ? 1.4 : 1) * (has(k0, k1, TK.philosophy) ? 1.25 : 1) * (has(k0, k1, TK.universities) ? 1.5 : 1) * (has(k0, k1, TK.printing) ? 1.5 : 1) * (has(k0, k1, TK.science) ? 1.7 : 1) * (has(k0, k1, TK.minds) ? 1.8 : 1) * (1 - 0.6 * w.unrest[i]);
-  if (rnd(w) >= p) return false;
+  // Without luck, thought adds up. Every clever year counts, and the next idea comes when enough of them have passed.
+  const sure = p < 1 && !!((w.cfg.off ?? 0) & OFF.luck); if (sure) { cu.idea = (cu.idea ?? 0) + p; if (cu.idea < 1) return false; } else if (rnd(w) >= p) return false;
   const opts: number[] = []; for (let t = 0; t < NT; t++) if (!has(k0, k1, t) && canLearn(k0, k1, t)) opts.push(t);
   const goods = w.own[i] ? w.pol[w.own[i]].goods : 0;
-  const t = wpick(w, opts, t => { const q = TECHS[t]; let f = q.w * crowd(q.era); if (q.where === 'coast') f *= m.coast[i] ? 1 + cu.tr[5] : 0.02; if (q.where === 'river') f *= m.flux[i] > 12 ? 2.5 : 0.15; if (q.where === 'horse') f *= m.biome[i] === B.Steppe || m.biome[i] === B.Grass ? 2 : 0.25; if (q.needs) f *= (goods >> q.needs) & 1 || m.res[i] === q.needs ? 1.7 : 0.15; if (q.mil) f *= 0.6 + cu.tr[0]; return f; });
+  const like = (t: number) => { const q = TECHS[t]; let f = q.w * crowd(q.era); if (q.where === 'coast') f *= m.coast[i] ? 1 + cu.tr[5] : 0.02; if (q.where === 'river') f *= m.flux[i] > 12 ? 2.5 : 0.15; if (q.where === 'horse') f *= m.biome[i] === B.Steppe || m.biome[i] === B.Grass ? 2 : 0.25; if (q.needs) f *= (goods >> q.needs) & 1 || m.res[i] === q.needs ? 1.7 : 0.15; if (q.mil) f *= 0.6 + cu.tr[0]; if (q.mana) f *= 0.35 + 2 * (m.mana?.[i] ?? 0); return f; };
+  const t = sure ? opts.reduce<number | undefined>((a, x) => (a === undefined || like(x) > like(a) ? x : a), undefined) : wpick(w, opts, like);
   if (t === undefined) return false;
-  if (rnd(w) > crowd(TECHS[t].era)) return false;
+  if (sure) { const need = 1 / Math.max(0.02, crowd(TECHS[t].era)); if (cu.idea! < need) return false; cu.idea! -= need; } else if (rnd(w) > crowd(TECHS[t].era)) return false;
   if (w.late.winter && TECHS[t].era > 2 && w.year - w.late.winter < 30 + TECHS[t].era * 18) return false; // no one reads by firelight while the books are what is burning
   learn(w, i, t); const q = TECHS[t];
   if (!w.firsts[q.key]) { w.firsts[q.key] = w.year; ev(w, 'tech', q.era > 5 || ['writing', 'iron', 'gunpowder', 'printing', 'ocean', 'philosophy'].includes(q.key) ? 3 : 1, `The ${C(cu)} of ${nearCity(w, i)} ${w.late.winter ? `find ${q.name.toLowerCase()} again, in old books and older ruins. ${q.note}` : `are the first to know ${q.name.toLowerCase()}. ${q.note}`}`, i); }
   return true;
 }
 export function decayKnowledge(w: World) {
+  if ((w.cfg.off ?? 0) & OFF.loss) return;
   // Skills with few practitioners are forgotten when a land empties or burns.
   for (let k = 0; k < 60; k++) {
     const i = w.m.landCells[rint(w, w.m.landCells.length)];
@@ -150,9 +153,9 @@ export function custom(w: World) {
     w.dx[i] += (w.dx[j] - w.dx[i]) * together; w.dy[i] += (w.dy[j] - w.dy[i]) * together;
     // Neighbours trade words, spouses and gods.
     const cj = w.cul[j], press = w.pop[j] / (w.pop[i] + w.pop[j] + 0.01);
-    if (cj !== w.cul[i] && w.pop[i] > 0.1) addCul(w, i, cj, 0.0055 * press * (0.4 + w.cultures[w.cul[i]].tr[2]) / m.rough[i]);
+    if (cj !== w.cul[i] && w.pop[i] > 0.1) addCul(w, i, cj, 0.0055 * press * (0.4 + w.cultures[w.cul[i]].tr[2]) / m.rough[i] * (m.nat && !kin(w, cj, w.cul[i]) ? 0.3 : 1));
     else if (w.mix[i] > 0) { w.mix[i] *= 1 - LAW.assimilate; if (w.mix[i] < 0.01) { w.mix[i] = 0; w.cul2[i] = 0; } }
-    if (pl && w.cul[i] !== pl.cul) addCul(w, i, pl.cul, 0.0095 * w.ctl[i] * (0.4 + pl.legit) * (know(w, i, TK.printing) ? 1.4 : 1) * (know(w, i, TK.enlighten) ? 0.35 : 1));
+    if (pl && w.cul[i] !== pl.cul) addCul(w, i, pl.cul, 0.0095 * w.ctl[i] * (0.4 + pl.legit) * (know(w, i, TK.printing) ? 1.4 : 1) * (know(w, i, TK.enlighten) ? 0.35 : 1) * (m.nat && !kin(w, pl.cul, w.cul[i]) ? 0.08 : 1));
     // Belief passes between neighbours; a zealous faith passes faster.
     const rj = w.rel[j], R1 = w.religions[rj], ri = w.rel[i], R0 = w.religions[ri];
     if (rj !== ri && !(R1.folk && !R0.folk)) { const z = R1.zeal * (R0.folk ? 1.7 : 0.45 * (1.3 - R0.zeal * 0.7)) * (0.35 + press) * (pl ? (pl.rel === rj ? 2.6 : pl.rel === ri ? 0.55 : 1) : 0.8) * (w.unrest[i] + 0.5); addRel(w, i, rj, Math.min(0.9, 0.11 * z * zealous)); }
@@ -203,7 +206,7 @@ export function ethnogenesis(w: World) {
     } }
   }
   for (let k = 0; k < 14; k++) {
-    const i = m.landCells[rint(w, m.landCells.length)]; if (w.mix[i] < 0.3 || w.pop[i] < 2) continue;
+    const i = m.landCells[rint(w, m.landCells.length)]; if (w.mix[i] < 0.3 || w.pop[i] < 2) continue; if (m.nat && !kin(w, w.cul[i], w.cul2[i])) continue;
     const a = w.cul[i], b = w.cul2[i], g = region(w, i, j => w.mix[j] > 0.22 && ((w.cul[j] === a && w.cul2[j] === b) || (w.cul[j] === b && w.cul2[j] === a)));
     if (g.length < 6 || !chance(w, 0.2 / (1 + live.length * 0.03))) continue;
     const A = w.cultures[a], Bc = w.cultures[b]; if (A.parents.includes(b) && w.year - A.born < 300) continue; if (Bc.parents.includes(a) && w.year - Bc.born < 300) continue;

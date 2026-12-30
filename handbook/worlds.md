@@ -1,6 +1,6 @@
 # Worlds other than Earth
 
-Status: designed, being built. See the roadmap for what is done.
+Status: live. Pictures of what lives there come with the encyclopedia, see the roadmap.
 
 ## Aim
 
@@ -21,3 +21,25 @@ One set of rules, many natures. The laws of food, knowledge, reach and grudges n
 - The simulation keeps thinking in **roles**: a soft ore for first blades, a common hard ore, a mount, a fuel, a second fuel. Earth fills them with copper, iron, horses, coal and oil. Another world fills them with something that has **properties**, such as hardness, abundance and heat, and the strength of each tech is computed from those. A world with no good mount has no steppe empires. A world where the common ore is harder than the rare one skips its bronze age.
 - Names of things come from a word maker that belongs to the world, not to a people.
 - Before year one of a generated world, a short **deep time** is simulated: lineages spread over the empty map, adapt, split and die out. What is alive at the end is the wildlife, and the cleverest social lineage becomes the people.
+
+## Where it is
+
+| File | Does |
+| --- | --- |
+| `sim/life.ts` | Types and Earth's own tables: beasts, plants, matter, humans. The word maker |
+| `sim/deeptime.ts` | 60 epochs of 10 million years. Every world settles early on a limb count and is stuck with it. Wits pay only for the social, the omnivorous and the handed |
+| `sim/nature.ts` | `skyOf` (before the map), `natureOf` (after it), `dress` (puts this world's names and strengths on the shared tech tree) |
+| `sim/beasts.ts` | Monsters: lairs, raids, hunts, hoards. Only where there is mana. Also storms of wild mana |
+| `scripts/nature.ts` | Prints a world: `npx tsx scripts/nature.ts 3 wild 1500` |
+
+The nature hangs on the map as `m.nat`, so the page gets it with the map. On Earth `m.nat` is missing and nothing changes: `scripts/print.ts` prints a fingerprint to prove it.
+
+`TECHS` is one global table, and `dress` changes it in place. It runs at `createWorld` and at every `step`, and does nothing when the right world is already dressed. If you ever run two worlds of different natures in turn in one thread, call `dress` before reading `TECHS`.
+
+## Kinds of people
+
+`Culture.kind` points into `nature.folk`. Kinds have a home country, a lifespan, a birth rate and leanings. They mix slowly, learn from each other less, never blend into one new people, and resent each other's rule a little more. These numbers are on differences of nature between invented species. They never describe real people.
+
+## Switches
+
+`MapConfig.off` is a sum of `OFF.still` (1), `OFF.loss` (2) and `OFF.luck` (4). With luck off, thought adds up in `Culture.idea` and the next idea comes when enough of it has gathered, more for a later age. The first version skipped the crowd check and went from guns to starships in forty years.

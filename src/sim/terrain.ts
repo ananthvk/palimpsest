@@ -1,17 +1,16 @@
 import { sq, clamp, dsin, lerp, smooth, dexp } from './dmath';
 import { Noise } from './noise';
+import { natureOf, skyOf, type Nature, type Sky } from './nature';
 import { hash01, rnd, rint, range } from './rng';
+import { B, R } from './kinds';
+export * from './kinds';
 
-export const enum B { Ocean, Shallows, Ice, Tundra, Taiga, Forest, Grass, Steppe, Desert, Savanna, Jungle, Mountain, Marsh, Mediterranean }
-export const BIOMES = ['Ocean', 'Coastal waters', 'Ice cap', 'Tundra', 'Boreal forest', 'Temperate forest', 'Grassland', 'Steppe', 'Desert', 'Savanna', 'Rainforest', 'Mountains', 'Marsh', 'Dry woodland'];
 
-export const enum R { None, Copper, Iron, Gold, Silver, Horses, Salt, Spice, Dyes, Gems, Marble, Furs, Wine, Coal, Oil, Fish }
-export const RESOURCES = ['None', 'Copper', 'Iron', 'Gold', 'Silver', 'Horses', 'Salt', 'Spices', 'Dyes', 'Gems', 'Marble', 'Furs', 'Wine', 'Coal', 'Oil', 'Fisheries'];
 /** Value of each resource to trade and to a treasury. */
 export const RES_VALUE = [0, 1, 1.2, 3, 2.2, 1, 1.2, 2.6, 2, 2.6, 1, 1.3, 1.4, 1, 1.5, 0.9];
 
 export type Shape = 'continents' | 'pangaea' | 'archipelago' | 'inland sea' | 'two worlds';
-export interface MapConfig { seed: number; w: number; h: number; shape: Shape; land: number }
+export interface MapConfig { seed: number; w: number; h: number; shape: Shape; land: number; /** Absent means Earth. See nature.ts. */ nature?: 'magic' | 'wild'; /** Switches, see STILL and the others below. Absent means none. */ off?: number }
 
 export const S = 6; // height samples per cell side
 export interface StaticMap {
@@ -22,7 +21,7 @@ export interface StaticMap {
   land: Uint8Array; biome: Uint8Array; flux: Float32Array; down: Int32Array;
   fert: Float32Array; rough: Float32Array; res: Uint8Array; coast: Uint8Array;
   nb: Int32Array; link: Int32Array; linkd: Uint8Array; mass: Uint16Array; massSize: number[];
-  landCells: Int32Array; fault: Float32Array;
+  landCells: Int32Array; fault: Float32Array; /** Strength of the magic in the ground, where there is any. */ mana?: Float32Array; /** What lives and lies here. Absent on Earth, where the tables in life.ts hold. */ nat?: Nature;
 }
 export const NL = 6; // sea links per coastal cell
 
@@ -97,15 +96,20 @@ export function buildMap(cfg: MapConfig): StaticMap {
     m.fault[i] = Math.abs(ridge[y * cw + x]);
     for (let d = 0; d < 8; d++) { const X = x + DX[d], Y = y + DY[d]; if (X >= 0 && Y >= 0 && X < w && Y < h) m.nb[i * 8 + d] = Y * w + X; }
   }
-  climate(m, N3); rivers(m); soils(m, N2, g); seaLinks(m);
+  const sky = skyOf(cfg); climate(m, N3, sky); rivers(m); soils(m, N2, g, sky.res); if (sky.mana) m.mana = leys(m, sky.mana); if (cfg.nature) { m.nat = natureOf(cfg, m); if (!m.nat.mount) for (const i of m.landCells) if (m.res[i] === R.Horses) m.res[i] = 0; } seaLinks(m);
   return m;
 }
 
-function climate(m: StaticMap, N: Noise) {
+/** Mana runs in lines, and pools where lines cross. */
+function leys(m: StaticMap, k: number): Float32Array {
+  const A = new Noise(m.cfg.seed + 303), C = new Noise(m.cfg.seed + 404), o = new Float32Array(m.n); const line = (N: Noise, x: number, y: number) => { const v = Math.abs(N.fbm(x * 0.028, y * 0.028, 2)); return clamp(1 - v * 13); };
+  for (const i of m.landCells) { const x = i % m.w, y = Math.floor(i / m.w), a = line(A, x, y), b = line(C, x + 90, y); o[i] = clamp((Math.max(a, b) * 0.6 + a * b * 1.6 + (m.res[i] === R.Gems ? 0.3 : 0)) * k); } return o;
+}
+function climate(m: StaticMap, N: Noise, sky: Sky) {
   const { w, h, n } = m;
   for (let i = 0; i < n; i++) {
     const y = Math.floor(i / w), x = i % w, lat = Math.abs(y / (h - 1) - 0.5) * 2;
-    m.temp[i] = clamp(0.99 - lat * lat * 0.62 - lat * 0.38 + N.fbm(x * 0.03, y * 0.03, 3) * 0.13 - Math.max(0, m.elev[i]) * 0.42);
+    m.temp[i] = clamp(0.99 - lat * lat * 0.62 - lat * 0.38 + N.fbm(x * 0.03, y * 0.03, 3) * 0.13 - Math.max(0, m.elev[i]) * 0.42 + sky.temp);
   }
   // Air crosses the map with the wind, drinks from the sea and rains on what rises.
   const wet = new Float32Array(n);
@@ -126,7 +130,7 @@ function climate(m: StaticMap, N: Noise) {
   for (let i = 0; i < n; i++) {
     const y = Math.floor(i / w), x = i % w, lat = Math.abs(y / (h - 1) - 0.5) * 2;
     const belt = lat < 0.2 ? 0.28 * (1 - lat / 0.2) : lat < 0.52 ? -0.2 * (1 - Math.abs(lat - 0.36) / 0.16) : 0.05;
-    m.moist[i] = clamp(0.07 + a[i] * 0.9 + belt + N.fbm(x * 0.06 + 50, y * 0.06, 4) * 0.4);
+    m.moist[i] = clamp(0.07 + a[i] * 0.9 + belt + N.fbm(x * 0.06 + 50, y * 0.06, 4) * 0.4 + sky.wet);
   }
 }
 
@@ -146,7 +150,7 @@ function rivers(m: StaticMap) {
   for (let k = order.length - 1; k >= 0; k--) { const i = order[k], d = m.down[i]; if (m.land[i] && d >= 0) m.flux[d] += m.flux[i]; }
 }
 
-function soils(m: StaticMap, N: Noise, g: { rng: number }) {
+function soils(m: StaticMap, N: Noise, g: { rng: number }, more: number[]) {
   const { w, n } = m, lc: number[] = [];
   const near = new Float32Array(n);
   for (let i = 0; i < n; i++) if (m.land[i]) { const f = clamp((m.flux[i] - 5) / 30); near[i] = Math.max(near[i], f); for (let d = 0; d < 8; d++) { const j = m.nb[i * 8 + d]; if (j >= 0) near[j] = Math.max(near[j], f * 0.6); } }
@@ -171,7 +175,7 @@ function soils(m: StaticMap, N: Noise, g: { rng: number }) {
       [R.Marble, M ? 0.02 : 0.004], [R.Horses, b === B.Steppe ? 0.16 : b === B.Grass ? 0.07 : 0], [R.Salt, b === B.Desert ? 0.05 : m.coast[i] ? 0.02 : 0.006],
       [R.Spice, b === B.Jungle ? 0.07 : 0], [R.Dyes, b === B.Savanna || b === B.Jungle ? 0.03 : 0], [R.Furs, b === B.Taiga ? 0.08 : b === B.Tundra ? 0.03 : 0],
       [R.Wine, b === B.Mediterranean ? 0.11 : 0], [R.Coal, b === B.Forest || b === B.Grass || b === B.Taiga ? 0.028 : 0.006], [R.Oil, b === B.Desert ? 0.05 : b === B.Tundra ? 0.03 : 0.005], [R.Fish, m.coast[i] ? 0.09 : 0]];
-    let acc = 0; for (const [k, p] of opt) { acc += p; if (r < acc) { m.res[i] = k; break; } }
+    let acc = 0; for (const [k, p] of opt) { acc += more.length ? p * more[k] : p; if (r < acc) { m.res[i] = k; break; } }
   }
   m.landCells = Int32Array.from(lc);
   for (const s of lc) if (!m.mass[s]) {

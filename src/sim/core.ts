@@ -53,9 +53,11 @@ export function setFood(w: World, i: number) {
   for (const t of TECHS) if (t.food && has(k0, k1, t.id)) f += t.key === 'irrigation' ? t.food * clamp(m.flux[i] / 25, 0.08, 1) : t.key === 'herding' ? 0 : t.food;
   // Pasture depends on grass, not on soil.
   const herd = has(k0, k1, TK.herding) ? [0, 0, 0, 0.012, 0.01, 0.01, 0.08, 0.1, 0.012, 0.06, 0, 0.012, 0, 0.03][m.biome[i]] : 0;
-  const fish = m.coast[i] && has(k0, k1, TK.boats) ? 0.07 : 0;
-  w.food[i] = 26 * (m.fert[i] * f + herd + fish + 0.006);
+  const herds = m.nat?.herd ?? 1, fish = m.coast[i] && has(k0, k1, TK.boats) ? 0.07 : 0;
+  w.food[i] = 26 * (m.fert[i] * f + herd * herds + fish + 0.006);
 }
+/** Peoples of another kind marry in slowly, understand each other badly, and do not share a cradle. */
+export const kin = (w: World, a: number, b: number) => (w.cultures[a]?.kind ?? 0) === (w.cultures[b]?.kind ?? 0);
 export const know = (w: World, i: number, t: number) => has(w.k0[i], w.k1[i], t);
 export function learn(w: World, i: number, t: number) { if (t < 32) w.k0[i] |= 1 << t; else w.k1[i] |= 1 << (t - 32); setFood(w, i); }
 export function forget(w: World, i: number, t: number) { if (t < 32) w.k0[i] &= ~(1 << t); else w.k1[i] &= ~(1 << (t - 32)); setFood(w, i); }

@@ -2,7 +2,7 @@
 // hunger can live the same year for a thousand years. It ends when the world arrives, or when someone up there intervenes.
 import { bitcount } from './tech';
 import { L } from './laws';
-import { NL, RESOURCES } from './terrain';
+import { NL, OFF, RESOURCES } from './terrain';
 import { C, F, ev, fresh, holder, know } from './core';
 import { TK } from './tech';
 import { chance } from './rng';
@@ -15,7 +15,7 @@ export const heed = (cu: Culture) => (cu.still ? 0.07 : 1);
 export const wide = (w: World, cu: Culture) => (cu.still ? 0 : cu.woke && w.year - cu.woke < 80 ? 2.6 : 1);
 
 export function still(w: World) {
-  if (w.year % 10 || w.year < 150) return; const m = w.m, n = w.cultures.length, know1 = new Float64Array(n), pop = new Float64Array(n), out = new Float64Array(n), edge = new Float64Array(n), cells = new Float64Array(n), full = new Float64Array(n), calm = new Float64Array(n), ore = new Uint8Array(n), foreign = new Float64Array(n), zeal = new Float64Array(n);
+  if (w.year % 10 || w.year < 150 || (w.cfg.off ?? 0) & OFF.still) return; const m = w.m, n = w.cultures.length, know1 = new Float64Array(n), pop = new Float64Array(n), out = new Float64Array(n), edge = new Float64Array(n), cells = new Float64Array(n), full = new Float64Array(n), calm = new Float64Array(n), ore = new Uint8Array(n), foreign = new Float64Array(n), zeal = new Float64Array(n);
   for (const i of m.landCells) { const c = w.cul[i], p = w.pop[i], t = bitcount(w.k0[i]) + bitcount(w.k1[i]); cells[c]++; pop[c] += p; know1[c] += t * p; full[c] += p * Math.min(1, p / (w.cap[i] + 0.01)); calm[c] += p * (1 - w.unrest[i]); zeal[c] += p * (w.religions[w.rel[i]]?.folk ? 0.35 : w.religions[w.rel[i]].hier * 0.6 + (1 - w.religions[w.rel[i]].toler) * 0.6); if (m.res[i] === 1 || m.res[i] === 2) ore[c] = 1;
     const o = holder(w, i); if (o && w.pol[o].cul !== c) foreign[c] += p; if (o && w.pol[o].goods & 6) ore[c] = 1; out[c] += Math.min(1, w.traffic[i]) * p;
     for (let d = 0; d < 8; d++) { const j = m.nb[i * 8 + d]; if (j >= 0 && m.land[j] && w.cul[j] !== c && w.pop[j] > 0.3) { edge[c]++; break; } } if (know(w, i, TK.boats)) for (let d = 0; d < NL; d++) { const j = m.link[i * NL + d]; if (j >= 0 && w.cul[j] !== c) { edge[c] += 0.4; break; } } }
@@ -34,7 +34,7 @@ function tell(w: World, cu: Culture) {
   const s = cu.why === 'alone' ? [`${X} have not met a stranger in living memory. Nothing new is made, and nobody misses it`, `No road leads to ${x}. They mend the old tools and forget there could be others`, `${X} live at the end of every path. News stops a valley short of them`]
     : cu.why === 'creed' ? [`Everything needful is already known, say the keepers of ${r ? F(r) : 'the old ways'}. ${X} stop looking`, `Among ${x}, a new idea is now something you apologise for`, `${X} settle all questions by asking what was done before`]
     : cu.why === 'comfort' ? [`${X} want for nothing, so they invent nothing`, `Life among ${x} is good enough that no one tries to improve it`, `${X} have full stores and quiet nights. Clever children are told to rest`]
-    : [`There is no ${RESOURCES[1].toLowerCase()} or ${RESOURCES[2].toLowerCase()} in the hills of ${x}. They get very good at stone`, `${X} have never held metal. Their knives are as sharp as knives of stone can be`];
+    : [`There is no ${(w.m.nat?.goods ?? RESOURCES)[1].toLowerCase()} or ${(w.m.nat?.goods ?? RESOURCES)[2].toLowerCase()} in the hills of ${x}. They get very good at stone`, `${X} have never held metal. Their knives are as sharp as knives of stone can be`];
   ev(w, 'culture', 2, fresh(w, s), cu.home);
 }
 export function wake(w: World, cu: Culture, s: string) { cu.still = 0; cu.woke = w.year; if (s) ev(w, 'culture', 2, s, cu.home); }

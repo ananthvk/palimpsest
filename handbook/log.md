@@ -2,6 +2,9 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Worlds with magic, and worlds from nothing
+Asked for: one core of rules, with Earth as one preset among others. `nature.ts`, `deeptime.ts`, `life.ts` and `beasts.ts` do it, and Earth histories are unchanged to the last random number. Learned: evolution with only gains fills the sky with winged geniuses in 300 million years, so wings and wits now cost something. Monsters that raid every twenty years drown the chronicle, so they raid every seventy. Files that name `B.Forest` at the top must import from `kinds.ts`, because `terrain.ts` needs `nature.ts` and the circle leaves the enum undefined.
+
 ## Speed, measured
 The owner wondered about three.js and Rust. Measured first, kept what we have, and wrote down why in decisions. Close-up scenery is now drawn once with a margin and slid while dragging, text widths are cached, and roads show one traveller to a patch.
 

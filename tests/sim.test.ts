@@ -65,5 +65,9 @@ describe('foundations', () => {
     const bad = [{ y: 1, k: 'toString', c: 5 }, { y: 1, k: 'bless', c: 1e7 }, { y: 0.5, k: 'bless', c: 5 }, { y: 1, k: 'bless', c: -4 }, { y: 2, k: 'bless', c: 5 }] as never[]; expect(decode(encode({ v: 1, cfg, acts: bad, year: 10, mode: 'sandbox' }))!.acts).toHaveLength(1);
     const w = run(createWorld(cfg, map), 300), sea = map.land.findIndex(x => !x); for (const p of POWERS) for (const a of [undefined, 1, 99999]) expect(act(w, { y: w.year, k: p.key, c: sea, a, b: 99999 })).not.toBe('');
   });
+  it('makes the same beasts, metals and history from the same seed, and leaves Earth as it was', () => {
+    const print = (c: typeof cfg) => { const m = buildMap(c), w = createWorld(c, m); for (let y = 0; y < 250; y++) step(w); return JSON.stringify([m.nat?.beasts, m.nat?.matter, w.stats, w.rng]); }, earth = print(cfg);
+    for (const nature of ['wild', 'magic'] as const) { const c = { ...cfg, nature }, a = print(c); expect(print(cfg)).toBe(earth); expect(print(c)).toBe(a); expect(a).not.toBe(earth); const d = decode(encode({ v: 1, cfg: { ...c, off: 5 }, acts: [], year: 9, mode: 'sandbox' }))!; expect(d.cfg).toEqual({ ...c, off: 5 }); }
+  }, 60000);
   it('round-trips a world link and rejects junk', () => { const s = { v: 1 as const, cfg, acts: [{ y: 40, k: 'bless' as const, c: 900 }], year: 300, mode: 'sandbox' as const }; const d = decode(encode(s))!; expect(d.cfg).toEqual(cfg); expect(d.acts[0]).toMatchObject({ y: 40, k: 'bless', c: 900 }); const q = decode(encode({ ...s, mode: 'pantheon', hard: 1.5, pick: [3, 'Ōb'] }))!; expect(q).toMatchObject({ mode: 'pantheon', hard: 1.5, pick: [3, 'Ōb'], year: 300 }); expect(q.acts).toHaveLength(1); expect(decode('garbage')).toBeNull(); expect(decode('')).toBeNull(); });
 });

@@ -12,7 +12,11 @@ Update this with every commit. Top of the list is what to do next.
 - [x] Ages to the stars: ten techs after space flight (11 free slots left in the masks), arks that land and write home
 - [x] Peoples that stand still, with a cause, a sign on the Cultures and Knowledge maps, a prayer in Pantheon and a cure
 - [ ] City views for the Orbital and Stellar ages. `skyline.ts` still stops at the Atomic age
-- [ ] **Worlds other than Earth.** See [worlds.md](worlds.md)
+- [x] **Worlds other than Earth**, with magic or from nothing. See [worlds.md](worlds.md)
+- [x] Switches for standing still, lost knowledge and luck in discovery
+- [ ] Lairs of monsters as pictures on the map, and a power that wakes one
+- [ ] **Writing.** Each language gets a script of its own, drawn by rule, with a sample of the language in it. Daughter languages inherit and bend the script. The page itself stays in English
+- [ ] **Ruins.** What a fallen people leaves behind: towns built on older towns, old roads, things dug up, knowledge found again
 - [ ] **Encyclopedia.** Every world has pages for its plants, animals, monsters, metals, lands, peoples and works. Every picture is generated: plants by L-system, beasts from a body plan, metals as crystals. Sandbox shows all pages. In the game modes pages start blank and fill in as the player's people meet the thing
 - [ ] **City maps.** A plan of each city from above, grown by algorithm from its history: streets, walls of each age, districts, market, temples, harbour, later grid streets and rail
 
@@ -23,7 +27,7 @@ Update this with every commit. Top of the list is what to do next.
 - More for the late game: rivalry in orbit, contact with people who left
 - Wild animals on the map, from the generated wildlife
 
-- **Smarter rival gods.** Breed the weights of the Pantheon rivals with a genetic algorithm, offline, with a script that plays them against each other. Ship the winners as data behind a difficulty setting. A neural net is possible but harder to explain to the player
+- **Smarter rival gods.** Breed the weights of the Pantheon rivals with a genetic algorithm, offline, with a script that plays them against each other. Ship the winners as data behind a difficulty setting. Train ahead of time and ship the result. Learning from the player while they play is an open question for the owner, so do not build it yet. A neural net is possible but harder to explain to the player
 
 ## Known gaps
 

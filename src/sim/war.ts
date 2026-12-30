@@ -64,7 +64,7 @@ function ending(w: World, X: Polity, L: Polity): string {
   return `${h}. ${fresh(w, o)}`;
 }
 function riches(w: World, a: Polity, d: Polity): string {
-  const g: number[] = []; for (let i = 1; i < RESOURCES.length; i++) if ((d.goods >> i) & 1 && !((a.goods >> i) & 1)) g.push(i); if (!g.length) return fresh(w, ['the merchants have been asking for years', 'it has the goods and will not name a price']); const n = pick(w, g), x = n === 15 ? 'fishing grounds' : RESOURCES[n].toLowerCase();
+  const g: number[] = []; for (let i = 1; i < RESOURCES.length; i++) if ((d.goods >> i) & 1 && !((a.goods >> i) & 1)) g.push(i); if (!g.length) return fresh(w, ['the merchants have been asking for years', 'it has the goods and will not name a price']); const n = pick(w, g), x = n === 15 ? 'fishing grounds' : (w.m.nat?.goods ?? RESOURCES)[n].toLowerCase();
   return fresh(w, [`it has ${x} and ${P(a)} has none`, ...([1, 2, 3, 4, 6, 10, 13, 14].includes(n) ? [`there is ${x} under those hills`] : []), `it will not name a price for its ${x}`, `the merchants want ${x} and have stopped asking politely`, `whoever holds ${x} writes the rules`, `${a.ruler.name} is tired of paying for ${x}`]);
 }
 function greed(w: World, a: Polity, d: Polity): string {

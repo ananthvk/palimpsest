@@ -9,11 +9,13 @@ import { late } from './late';
 import { marvels } from './marvels';
 import { still } from './still';
 import { eras } from './eras';
+import { beasts } from './beasts';
+import { dress } from './nature';
 import type { World } from './types';
 /** One year. The order matters: weather, then hunger, then talk, then power. */
 export function step(w: World) {
-  w.year++;
+  dress(w.cfg, w.m); w.year++;
   for (const id of w.alive) w.pol[id].trade *= 0.75;
   climate(w); people(w); disease(w); knowledge(w); decayKnowledge(w); still(w); custom(w); census(w); ethnogenesis(w); belief(w); fading(w);
-  index(w); realms(w); stateBirth(w); index(w); diplomacy(w); leagues(w); index(w); campaigns(w); index(w); towns(w); commerce(w); marvels(w); wonders(w); index(w); late(w); index(w); tints(w); eras(w); pantheon(w);
+  index(w); realms(w); stateBirth(w); index(w); diplomacy(w); leagues(w); index(w); campaigns(w); index(w); towns(w); commerce(w); marvels(w); wonders(w); index(w); late(w); beasts(w); index(w); tints(w); eras(w); pantheon(w);
 }

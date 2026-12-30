@@ -17,6 +17,7 @@ import { FIRST, advance, candidates, deal, handSize, newGame, nextChapter, offer
 import { AFTER, WHAT, glimpse, verdict, type Ripple } from './game/ripple';
 import { cityView, planIn } from './game/view';
 import { creed } from './game/creed';
+import { ANSWERS } from './game/answers';
 import { lore } from './game/lore';
 import type { HouseD, StarsD, CellD, CityD, CityV, CulV, CultureD, Frame, FromOracle, FromWorker, Live, PolV, PolityD, Rec, RelV, ReligionD, Save, ToWorker } from './protocol';
 
@@ -140,6 +141,7 @@ const shares = (t: Map<number, number>, tot: number, nm: (i: number) => string) 
 /** Who taught a people its letters, and which living peoples can still make them out. */
 function readers(c: number): CultureD['script'] { const s = w.cultures[c].scr; if (!s) return null; const near = w.cultures.filter(k => k && !k.died && k.id !== c && k.scr && !k.scr.lost && k.scr.seed === s.seed), heir = near.filter(k => s.chain.every((x, i) => k.scr!.chain[i] === x)); return { by: s.from, byName: s.from ? w.cultures[s.from].name : '', readers: near.slice(0, 8).map(k => ({ id: k.id, name: k.name })), kept: heir.length > 0 }; }
 function answer(kind: string, ref: number): unknown {
+  if (ANSWERS[kind]) return ANSWERS[kind](w, ref);
   if (kind === 'polity') {
     const p = w.pol[ref]; if (!p) return null; const r = p.ruler, c = new Map<number, number>(), f = new Map<number, number>(); let tot = 0; for (const i of p.died ? [] : cellsOf(ref)) { const q = w.pop[i]; tot += q; c.set(w.cul[i], (c.get(w.cul[i]) ?? 0) + q * (1 - w.mix[i])); if (w.cul2[i]) c.set(w.cul2[i], (c.get(w.cul2[i]) ?? 0) + q * w.mix[i]); f.set(w.rel[i], (f.get(w.rel[i]) ?? 0) + q * (1 - w.rmix[i])); if (w.rel2[i]) f.set(w.rel2[i], (f.get(w.rel2[i]) ?? 0) + q * w.rmix[i]); }
     const dyns: Record<number, string> = {}; for (const x of p.reigns) dyns[x.dyn] = w.dyn[x.dyn]?.name ?? ''; const kn = TECHS.filter(t => has(p.k0, p.k1, t.id));

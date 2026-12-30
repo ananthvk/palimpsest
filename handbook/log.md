@@ -2,6 +2,9 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Room for many hands
+The owner asked for a great deal at once, to be built by many agents side by side. `App.tsx` held the title page, menu, powers, books and bars in one file with lines of two thousand characters, so any two changes would clash. It is now six files. New systems plug in through lists with one line each: answers to panels (`game/answers.ts`), page sections and encyclopedia tabs (`ui/extra.tsx`), map drawings and pressable things (`ui/layers.ts`), yearly rules (`sim/step.ts`, one per line) and effect switches (`ui/settings.ts`). The menu has a first version of Graphics and movement, kept in local storage. Nothing in the simulation changed. The rules for helpers are in [helpers.md](helpers.md).
+
 ## Old roads, and a fight for the sky
 **Old roads.** Trade between two towns that know paving leaves a road (`w.roads`). It lasts 600 years after the last cart, drawn as pale broken paving, and two towns with an old road between them are three times as likely to trade again. The land page says who built it and how long it has been idle. At most 170 are kept.
 **Orbit.** Realms with cities in orbit add to them while they are rich and trusted (`orbit` in `late.ts`). Each is worth 5% to the army, so whoever has most is feared by the others up there. When two orbital powers are at war there is a small yearly chance that the fighting goes up: every station is lost, whoever owned it, and the wreckage stops arks for 45 to 270 years. In four worlds read to year 2800 it happened zero to three times each. The last war also clears the sky.

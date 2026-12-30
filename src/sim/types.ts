@@ -39,5 +39,6 @@ export interface World {
   dx: Float32Array; dy: Float32Array; boon: Float32Array; plag: Float32Array; immu: Float32Array; city: Uint16Array; ruin: Uint8Array; /** How worn the soil is. See soil.ts. */ soil?: Float32Array; traffic: Float32Array;
   langs: Lang[]; cultures: Culture[]; religions: Religion[]; pol: Polity[]; dyn: Dynasty[]; cities: City[]; wars: War[]; routes: Route[]; roads?: Road[];
   alive: number[]; active: number[]; firsts: Record<string, number>; /** Who has made the latest unbroken run of world firsts. */ torch?: { c: number; n: number; y: number }; warm: number; seaLv: number; era: { name: string; from: number; kind: string; past?: string[] }; stats: { pop: number; techs: number; wars: number; dead: number; big: number; states: number };
+  // Later systems add one optional field each, on a line of its own, and create it when first needed.
   out: Ev[]; battles: number[]; /** This year's fights: attacker, defender, place. */ clash: number[]; /** Player-set strength of each law, 1 is natural. See laws.ts. */ laws: number[]; colonies: Colony[]; /** War reasons used lately, so they are not repeated. */ said: string[]; late: Late; pan?: Pan; lairs?: Lair[];
 }

@@ -1,4 +1,5 @@
-node_modules
-dist
 *.log
+.claude/worktrees
 .shots
+dist
+node_modules

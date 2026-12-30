@@ -14,6 +14,7 @@ Everything a person or an agent needs to carry on with this game. Written for so
 | [lessons.md](lessons.md) | Bugs and dead ends that cost time. Read before debugging |
 | [requests.md](requests.md) | Everything the owner asked for, item by item, with what is done |
 | [roadmap.md](roadmap.md) | What is being worked on, and what is next |
+| [helpers.md](helpers.md) | How several agents build at once without treading on each other |
 | [log.md](log.md) | What changed, commit by commit |
 
 **Keeping it true.** A page that is wrong is worse than no page. When a commit changes how something works, the same commit changes its page.

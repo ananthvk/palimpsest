@@ -48,3 +48,7 @@ There are two versions of the shader made from the same source:
 - **Fast** (`#define FAST`). The land never changes, so it is drawn once into two textures (`BAKE`) and read back. Used while things move, on phones and slow graphics.
 
 `uPx` is the size of a canvas pixel and is for smoothing edges. `uLine` is the size of a screen pixel and is for line widths. Mixing them up made borders fat on phones. `tId` has a second channel that says whether another realm is near, so most pixels skip the border search.
+
+## Places to plug in
+
+`ui/App.tsx` is only the frame. The title page is `Title.tsx`, the bars around the map `Bars.tsx`, the menu and settings `Menu.tsx`, powers and laws of nature `Powers.tsx`, the book of ages and chronicle `Books.tsx`. New systems add a file and one line to a list. The table is in [helpers.md](helpers.md).

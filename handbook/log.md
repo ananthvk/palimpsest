@@ -2,6 +2,9 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## More ways to say it
+Counted the most repeated chronicle lines over three worlds and 6,600 years. Revolts, renamed cities, peoples on the road, plagues and waking peoples now have four tellings each, and there are ten sicknesses. Every variant says only what the state says.
+
 ## Panels at phone size
 Went through every Sandbox panel on a phone screen. A new subject now opens at its top (it kept the scroll of the last one), and the shield no longer pushes a realm's name to the middle: a grid item without a column falls into the first one and stretches it.
 

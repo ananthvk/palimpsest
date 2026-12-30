@@ -91,7 +91,7 @@ export function disease(w: World) {
 }
 export function plague(w: World, c: number) {
   w.plag[c] = 1; const L = w.cultures[w.cul[c]].lang;
-  ev(w, 'nature', 2, `${pick(w, ['The Grey Sickness', 'The Sweating Death', 'The Red Cough', 'The Black Fever', 'The Weeping Plague', 'The Sleeping Death'])} breaks out in ${nearCity(w, c)}`, c); void L;
+  const ill = pick(w, ['The Grey Sickness', 'The Sweating Death', 'The Red Cough', 'The Black Fever', 'The Weeping Plague', 'The Sleeping Death', 'The Blue Hand', 'The Third Day Fever', 'The Quiet Pox', 'The Dancing Sickness']); ev(w, 'nature', 2, fresh(w, [`${ill} breaks out in ${nearCity(w, c)}`, `${ill} reaches ${nearCity(w, c)}, and the gates are shut a day too late`, `Nobody in ${nearCity(w, c)} shakes hands any more. ${ill} is in the town`, `${ill} empties the markets of ${nearCity(w, c)} first, and then the houses`]), c); void L;
 }
 
 export function knowledge(w: World) {

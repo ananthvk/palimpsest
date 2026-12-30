@@ -26,7 +26,7 @@ export function still(w: World) {
       if (s[0][1] > 0.04 && chance(w, (Math.min(0.6, s[0][1]) * 0.085 * (1.15 - cu.tr[4])) / slow)) { cu.still = w.year; cu.why = s[0][0]; cu.kept = Math.round(k); tell(w, cu); } continue; }
     const y = w.year - cu.still, gap = lead - k; let end = '';
     if (ruled > 0.6 && y > 20) end = `New masters rule the ${C(cu)}, and bring their own way of doing everything`; else if (cu.why === 'alone' && (touch > 0.4 || road > 0.6)) end = `Strangers come to the ${C(cu)} in numbers, and some of their tools are left behind`; else if (cu.why === 'metal' && ore[c]) end = `The ${C(cu)} get hold of metal at last, and spend a winter hitting it`; else if (cu.why === 'comfort' && (calm[c] / pop[c] < 0.62 || full[c] / pop[c] < 0.55)) end = `Hard years teach the ${C(cu)} to try things again`; else if (chance(w, 0.012 + (gap > 14 && touch > 0.25 ? 0.03 : 0))) end = gap > 8 && touch > 0.1 ? `The ${C(cu)} look over the border and count what they do not have` : `A generation of the ${C(cu)} asks why, and does not stop at the first answer`;
-    if (end) wake(w, cu, `${end}. They had made nothing new for ${y} years`);
+    if (end) wake(w, cu, `${end}${fresh(w, [`. They had made nothing new for ${y} years`, `. The last new idea there was ${y} years old`, `, after ${y} years of doing it the old way`, `. For ${y} years nobody had asked`])}`);
   }
 }
 function tell(w: World, cu: Culture) {

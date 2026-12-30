@@ -3,12 +3,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { E, useEngine } from './engine';
 import { nature } from '../game/pages';
 import { beast, globe, matter, person, plant } from '../render/life';
+import { drawWork } from '../render/works';
 import { PLACE } from '../sim/deeptime';
 import { BIOMES } from '../sim/kinds';
+import type { CityV } from '../protocol';
 import type { Beast, Folk, Matter, Plant } from '../sim/life';
 import type { Nature } from '../sim/nature';
 
-type Tab = 'world' | 'beasts' | 'plants' | 'monsters' | 'matter' | 'folk' | 'time';
+type Tab = 'world' | 'beasts' | 'plants' | 'monsters' | 'matter' | 'folk' | 'works' | 'time';
 type G = CanvasRenderingContext2D;
 /** A canvas that draws itself once, when it first comes into view. A page not yet met shows only a shape. */
 function Plate({ w, h, draw, dim = false, label, id }: { w: number; h: number; draw: (g: G) => void; dim?: boolean; label: string; id: string }) {
@@ -51,6 +53,14 @@ function FolkPage({ f, k, n }: { f: Folk; k: number; n: Nature }) {
     <Facts a={[['Height', metres(f.tall)], ['A long life', `${Math.round(75 * f.life)} years`], ['At home in', f.fit.length ? places(f.fit.slice(0, 4)) : 'Anywhere, given a coat'], ['Now', `${(pop / 1000).toFixed(pop < 9500 ? 1 : 0)} million in ${culs.length} ${culs.length === 1 ? 'people' : 'peoples'}`], ['Share', all && n.folk.length > 1 ? `${Math.round((100 * pop) / all)} in every 100 minds` : false]]} />{f.beast >= 0 && <button onClick={() => pickBeast(f.beast)}>See what they were before they had names</button>}</article>;
 }
 let pickBeast: (id: number) => void = () => {};
+/** What each kind of great work does, as the simulation has it. */
+const DOES: Record<string, string> = { temple: 'It wins the country around it over to its faith, a little each year', learning: 'New ideas come sooner to the city that keeps it', garden: 'People who live near it are harder to anger', harbour: 'Trade comes to it, and the whole realm earns by it', glory: 'It makes whoever rules here look as if they should' };
+type Made = { q: CityV['wonders'][0]; c: CityV; id: string };
+const workOf = (x: Made) => { let h = E.m!.cfg.seed | 0; for (const k of x.id) h = Math.imul(h ^ k.charCodeAt(0), 16777619); const o = E.layers()?.own[x.c.cell], col = (x.q.rel ? E.rels.get(x.q.rel)?.color : o ? E.pols.get(o)?.color : 0) || 0x2b6f73; return { seed: h, name: x.q.name, gone: !!x.q.gone, sea: !!E.m!.coast[x.c.cell], flag: `#${col.toString(16).padStart(6, '0')}` }; };
+function WorkPage({ x }: { x: Made }) {
+  const y = E.f!.year, { q, c } = x, r = q.rel ? E.rels.get(q.rel) : null, age = (q.gone || y) - q.y; return <article className="entry"><Plate id={`bw${x.id}${q.gone}`} w={460} h={330} label={q.name} draw={g => drawWork(g, 460, 330, workOf(x))} /><h3>The {q.name}</h3><p>{q.gone ? `It stood for ${age} ${age === 1 ? 'year' : 'years'}. In year ${q.gone} it was ${q.fate}.` : `It has stood for ${age} ${age === 1 ? 'year' : 'years'}.`}</p>{!q.gone && <p>{DOES[q.kind]}.</p>}
+    <Facts a={[['Raised', `Year ${q.y}`], ['City', c.dead ? `${c.name}, abandoned in year ${c.dead}` : c.name], [q.gone ? 'Last faith' : 'Faith', r?.name]]} /><button onClick={() => { E.go(c.cell); close(); }}>Show it on the map</button></article>;
+}
 /** The tree of life, left to right, 600 million years. Lines that stop, stopped. */
 function Tree({ n }: { n: Nature }) {
   const rows = useMemo(() => { const kids = new Map<number, Beast[]>(); for (const x of n.beasts) if (!x.monster) kids.set(x.parent, [...(kids.get(x.parent) ?? []), x]); const o: Beast[] = [], go = (x: Beast) => { o.push(x); (kids.get(x.id) ?? []).sort((a, b) => b.born - a.born).forEach(go); }; (kids.get(-1) ?? []).forEach(go); return o; }, [n]), W = 640, R = 7, y = new Map(rows.map((x, i) => [x.id, i * R + 24])), X = (e: number) => 8 + (e / 60) * (W - 130);
@@ -60,7 +70,8 @@ function Tree({ n }: { n: Nature }) {
 export default function Encyclopedia({ close: shut }: { close: () => void }) {
   useEngine(); const m = E.m!, n = useMemo(() => nature(m), [m]), [tab, setTab] = useState<Tab>('world'), [pick, setPick] = useState<number | null>(null), box = useRef<HTMLDivElement>(null), [have, of] = E.pages.count(n); close = shut; useEffect(() => { E.run(0); box.current?.focus(); }, []);
   const go = (t: Tab, p: number | null = null) => { setTab(t); setPick(p); box.current?.querySelector('.entry, .plates')?.scrollIntoView({ block: 'nearest' }); }; pickBeast = id => go(n.beasts[id].monster ? 'monsters' : 'beasts', id);
-  const live = n.beasts.filter(x => !x.died && !x.monster && (x.folk === undefined || x.id === pick)), mons = n.beasts.filter(x => x.monster), tabs: [Tab, string][] = [['world', 'The world'], ['beasts', 'Beasts'], ['plants', 'Plants'], ...(mons.length ? [['monsters', 'Monsters'] as [Tab, string]] : []), ['matter', 'Metals and stones'], ['folk', n.folk.length > 1 ? 'Kinds of people' : 'People'], ...(n.story.length ? [['time', 'Deep time'] as [Tab, string]] : [])];
+  const live = n.beasts.filter(x => !x.died && !x.monster && (x.folk === undefined || x.id === pick)), mons = n.beasts.filter(x => x.monster), tabs: [Tab, string][] = [['world', 'The world'], ['beasts', 'Beasts'], ['plants', 'Plants'], ...(mons.length ? [['monsters', 'Monsters'] as [Tab, string]] : []), ['matter', 'Metals and stones'], ['folk', n.folk.length > 1 ? 'Kinds of people' : 'People'], ['works', 'Great works'], ...(n.story.length ? [['time', 'Deep time'] as [Tab, string]] : [])];
+  const made: Made[] = tab === 'works' ? (E.f?.cities ?? []).flatMap(c => c.wonders.map(q => ({ q, c, id: `${c.id}|${q.y}|${q.name}` }))).sort((a, b) => a.q.y - b.q.y) : [], up = made.filter(x => !x.q.gone).length;
   const land = new Array(14).fill(0); for (const i of m.landCells) land[m.biome[i]]++;
   const list = tab === 'beasts' ? live : tab === 'monsters' ? mons : null, xb = list?.find(x => x.id === pick), xp = tab === 'plants' ? n.plants.find(p => p.id === pick) : null, xm = tab === 'matter' ? n.matter.find(q => q.role === pick) : null, xf = tab === 'folk' ? n.folk[pick ?? 0] : null;
   return <div className="veil" onClick={shut}><div className="menu book ency" ref={box} tabIndex={-1} role="dialog" aria-label="Encyclopedia" onClick={x => x.stopPropagation()}><header><h2>{tab === 'world' ? 'Encyclopedia' : tabs.find(t => t[0] === tab)![1]}</h2><button onClick={shut}>Close</button></header>
@@ -74,6 +85,7 @@ export default function Encyclopedia({ close: shut }: { close: () => void }) {
       {tab === 'matter' && n.matter.map(q => <Card key={q.role} k={`m${q.role}`} name={q.name} sub={q.kind === 'gem' ? 'A gem' : q.kind === 'metal' ? 'A metal' : q.kind === 'fuel' ? 'It burns' : q.kind === 'salt' ? 'A salt' : 'A building stone'} on={pick === q.role} open={() => setPick(pick === q.role ? null : q.role)} draw={g => matter(g, q, 230, 160)} />)}</div>
       {xb && <BeastPage key={xb.id} x={xb} n={n} />}{xp && <PlantPage key={xp.id} p={xp} />}{xm && <MatterPage key={xm.role} q={xm} n={n} />}</div>}
     {tab === 'folk' && <>{n.folk.length > 1 && <div className="rowbtn">{n.folk.map((f, k) => <button key={k} aria-pressed={(pick ?? 0) === k} onClick={() => setPick(k)}>{f.many[0].toUpperCase() + f.many.slice(1)}</button>)}</div>}{xf && <FolkPage key={pick ?? 0} f={xf} k={pick ?? 0} n={n} />}</>}
+    {tab === 'works' && (made.length ? <><p>{made.length === 1 ? 'One great work has been raised.' : `${made.length} great works have been raised.`} {up === made.length ? (up === 1 ? 'It still stands.' : 'All of them still stand.') : up ? `${up} still ${up === 1 ? 'stands' : 'stand'}.` : 'None of them stands today.'}</p><div className={`shelf ${made[pick ?? -1] ? 'open' : ''}`}><div className="plates">{made.map((x, i) => <button key={x.id} className={`plate ${pick === i ? 'on' : ''}`} aria-pressed={pick === i} onClick={() => setPick(pick === i ? null : i)}><Plate id={`w${x.id}${x.q.gone}`} w={230} h={160} label={x.q.name} draw={g => drawWork(g, 230, 160, workOf(x))} /><b>{x.q.name}</b><span>{x.q.gone ? `Year ${x.q.y} to ${x.q.gone}` : `Since year ${x.q.y}`}</span></button>)}</div>{made[pick ?? -1] && <WorkPage key={made[pick!].id} x={made[pick!]} />}</div></> : <p>Nobody has raised anything worth a page yet. Golden ages usually start it, and a god can too.</p>)}
     {tab === 'time' && <><p>Before the first village there were 600 million years of this. Numbers are in millions of years.</p><ol className="ev deep">{n.story.map((s, i) => <li key={i} className={s.died ? 'war' : ''}><time>{s.mya || 'Now'}</time><span>{s.s}.</span></li>)}</ol><h4>The tree of life</h4><Tree n={n} /></>}
   </div></div>;
 }

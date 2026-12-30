@@ -13,7 +13,7 @@ input, select { background: #fff; border: 1px solid var(--line); border-radius: 
 .app { position: fixed; inset: 0; } .map { position: absolute; inset: 0; touch-action: none; cursor: grab; } .map.armed { cursor: crosshair; } .map canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .maperr { position: absolute; inset: 40% 10% auto; background: var(--paper); padding: 16px; border-radius: 6px; text-align: center; }
 .tip { position: absolute; z-index: 5; pointer-events: none; background: var(--ink); color: #f2f6f2; padding: 7px 11px; border-radius: 5px; max-width: 250px; font-size: 14.5px; line-height: 1.3; display: grid; gap: 1px; } .tip b { font: 700 16.5px/1.2 var(--serif); } .tip i { display: inline-block; width: 9px; height: 9px; border-radius: 9px; margin-right: 6px; border: 1px solid #fff8; }
 .top { position: absolute; left: 12px; top: 10px; right: 392px; display: flex; gap: 18px; align-items: center; pointer-events: none; flex-wrap: wrap; } .top > * { pointer-events: auto; } .brand { font: 800 21px/1 var(--serif); padding: 10px 14px; background: var(--ink); color: #fff; border-color: var(--ink); } 
-.year { display: grid; text-shadow: 0 0 6px #eef3efcc, 0 0 2px #eef3ef; } .year b { font: 800 30px/1 var(--serif); font-variant-numeric: lining-nums; } .year span { font: 500 italic 16.5px/1.2 var(--serif); }
+.year { display: grid; background: #eef3efd9; padding: 3px 12px 4px; border-radius: 5px; } .year b { font: 800 30px/1 var(--serif); font-variant-numeric: lining-nums; } .year span { font: 500 italic 16.5px/1.2 var(--serif); }
 .stats { display: flex; gap: 16px; background: #eef3efd9; padding: 6px 13px; border-radius: 5px; } .stats b { font-weight: 700; } .pastbar { display: flex; gap: 8px; }
 .modes { position: absolute; left: 12px; top: 68px; max-width: calc(100% - 410px); } .modes div { display: flex; flex-wrap: wrap; gap: 4px; } .modes button { padding: 4px 10px; font-size: 15px; background: #eef3efe6; } .modes button[aria-pressed=true] { background: var(--ink); } .modes p { margin-top: 5px; font-size: 14.5px; font-weight: 500; text-shadow: 0 0 4px #eef3ef, 0 0 4px #eef3ef; } .legend { margin-left: 12px; white-space: nowrap; } .legend i { display: inline-block; width: 110px; height: 9px; margin: 0 7px; border: 1px solid #16313b66; vertical-align: 0; }
 .left { position: absolute; left: 12px; top: 138px; bottom: 218px; width: 212px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: none; } .left > * { min-height: 0; } .tabs { display: flex; flex-wrap: wrap; gap: 6px; flex: none; } .left > * { pointer-events: auto; } .tabbtn { font-weight: 700; } .tabbtn em, .powers em { font-style: normal; font-weight: 700; background: var(--saffron); color: var(--ink); border-radius: 10px; padding: 0 7px; margin-left: 7px; font-size: 14px; }
@@ -81,7 +81,7 @@ fieldset { border: 0; padding: 0; margin: 0; display: grid; grid-template-column
 .taleof { display: grid; gap: 9px; } .taleof p { margin: 0; }
 .trial .goalline { font: 600 18px/1.35 var(--serif); } .trial .callout { display: grid; gap: 4px; }
 .daily { border: 2px solid var(--saffron) !important; font-weight: 600; }
-.dark .year, .dark .year span, .dark .modes > p { color: #dfe8ee; text-shadow: 0 0 6px #0a1424, 0 0 3px #0a1424; }
+.dark .year { background: #14233ad9; } .dark .year, .dark .year span { color: #dfe8ee; } .dark .modes > p { color: #dfe8ee; text-shadow: 0 0 6px #0a1424, 0 0 3px #0a1424; }
 .omens { display: flex; gap: 6px; margin: 4px 0 8px; } .omens i { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--ink); opacity: .45; } .omens i.on { background: var(--saffron); opacity: 1; }
 .insp .inspnav { position: static; float: none; margin: 0; justify-content: flex-end; }
 .trialtips { display: grid; gap: 8px; justify-items: start; } .omens { scroll-margin-top: 44px; }
@@ -106,7 +106,7 @@ fieldset { border: 0; padding: 0; margin: 0; display: grid; grid-template-column
 /* Hover only where there is a real pointer. A tap would leave it stuck. */
 @media (hover: hover) and (pointer: fine) {
   button:hover:not(:disabled) { background: #fff; border-color: var(--sea); }
-  button[aria-pressed=true]:hover:not(:disabled), .tabbtn.on:hover { background: #21424e !important; }
+  button[aria-pressed=true]:not(.plate):hover:not(:disabled), .tabbtn.on:hover { background: #21424e !important; }
   button.strong:hover:not(:disabled) { background: #bd3d57; }
   .ref:hover { color: var(--madder); }
   .brand:hover:not(:disabled) { background: #21424e; }

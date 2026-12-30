@@ -2,6 +2,9 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Pages for great works
+The encyclopedia has a chapter for what people built. Each of the 21 kinds is drawn by rule (`render/works.ts`) with proportions from its seed, and a fallen one is the same drawing with pieces taken away, so the ruin is recognisably the building. The page says how long it stood, how it ended and what it does by the laws. The date now sits on paper, since map names ran through it, and Pantheon lists the People miracles first because those are the ones it teaches. Learned: draw the whole thing first and break it second.
+
 ## Clever gods, tired miracles and stolen prayers
 Asked for: smarter bots, perhaps with neural networks or genetic algorithms, trained ahead of time, behind a difficulty setting. `scripts/breed.ts` plays four gods with different minds in one world, keeps the better half and mixes them. A mind is 67 numbers: how much each miracle is worth, and how that changes when ahead and when rich. `scripts/duel.ts` checks the result against the plain rivals on worlds the minds never saw, with seats swapped. The first batch took 77% of the worship where an even match gives 50% (16 games).
 

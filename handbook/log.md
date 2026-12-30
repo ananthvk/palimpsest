@@ -28,6 +28,15 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 
 **Learned.** Still things are painted on their own sheets once for each view, and only people are drawn every frame.
 
+**Great houses, plots, alliances, spies, and temples against thrones.**
+
+- `src/sim/court.ts`: every realm of some size has a court. Houses with seats in real cities, merchants, soldiers, priests, the poor, peoples within, reformers and claimants. Each has a leader with a nature, a weight, a mood and one wish that follows from its own condition. They ask, are paid, marry in, feud, plot, murder and rebel. An empty throne goes to the strongest claim, and the page shows the real odds.
+- `src/sim/blocs.ts`: alliances sworn against someone, trade leagues and faith leagues, with a reason, terms and a way to end.
+- `src/sim/clergy.ts`: heads of faiths, temple land, curses on rulers, captive heads, rival heads, and the law that parts temple from state.
+- `src/sim/spies.ts`: rings of spies that steal, forge, get caught and get turned. Their grudges can rest on a lie, and the page tells the player the truth.
+- `scripts/court.ts` counts it all, to see that courts are busy but not mad.
+- Learned: measuring distance by hand breaks on a round world. Everything new goes through `apart`.
+
 ## A round world, or a flat one
 
 - The east and west edges of the map are now the same meridian. Ships, roads, wars, plagues, winds, currents, rivers and names cross the seam. `src/sim/around.ts` holds the few functions that know about it: use `apart`, `eastOf`, `shorter`, `column` and `unrolled`, and never subtract two `m.sx` by hand.

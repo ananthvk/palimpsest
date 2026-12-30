@@ -123,6 +123,7 @@ export interface Rel {
   ally: boolean;
   tie: boolean;
   border: number;
+  /** What this realm has not forgiven the other, newest last. See nobles.ts. */ past?: import('./nobles').Grief[];
 }
 export type Gov =
   | 'tribe'
@@ -335,6 +336,10 @@ export interface World {
     import('./statutes').Code | null
   )[];
   law?: Uint16Array;
+  /** One per realm of any size. */ courts?: import('./court').Court[];
+  blocs?: import('./blocs').Bloc[];
+  spies?: import('./spies').Spies;
+  /** The heads of faiths, by faith. */ sees?: import('./clergy').See[];
   out: Ev[];
   battles: number[];
   /** This year's fights: attacker, defender, place. */ clash: number[];

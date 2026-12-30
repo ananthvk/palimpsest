@@ -327,8 +327,8 @@ function rise(w: World, p: Polity, q: Idea) {
     'state',
     p.cells > 60 || (!again && p.cells > 25) ? 2 : 1,
     fresh(w, [
-      `${they} take over ${was}. It is now ${P(p)}: ${now}`,
-      `${was} wakes up as ${P(p)}. The walls quote ${q.by}, not always correctly. What they want is this: ${now}`,
+      `${they} take over ${was}. It is to be run like this now: ${now}`,
+      `${was === P(p) ? `${was} wakes up under new rulers` : `${was} wakes up as ${P(p)}`}. The walls quote ${q.by}, not always correctly. The new rulers call it this: ${now}`,
       `“${cap1(q.gloss)}”, says the banner over the palace in ${was}. ${they} ${crowned ? 'send the ruler home' : 'move in'}, and ${P(p)} begins`,
     ]),
     p.cap,

@@ -25,10 +25,10 @@ The big list of 30 December, item by item, so none is lost if the work changes h
 | [x] | **City lore** | Stories and urban myths about parts of a city, grown from what happened there |
 | [x] | **Calendars** | The year count of the simulation stays. Each people also has its own calendar: solar, lunar, or some basis of its own |
 | [x] | **Stars** | Earth has a sky like ours with a moon like ours. Other worlds have generated ones that make sense. Peoples see figures in them, and astrology and then astronomy follow |
-| [ ] | **Allies and enemies** | Alliances against someone, spies, factions inside a realm, great houses |
+| [x] | **Allies and enemies** | Alliances against someone, spies, factions inside a realm, great houses |
 | [x] | **Governments** | On Earth the usual kinds, with real differences between a republic, a commonwealth and a federation, and between ways of owning things. Elsewhere forms of rule are generated |
 | [x] | **Laws of a realm** | Many kinds, shown to the player, differing by province: a crime in one is none in the next. Emergent. Usual ones on Earth, generated elsewhere |
-| [ ] | **Temple and throne** | Religious leaders, and the struggle between a faith and the state |
+| [x] | **Temple and throne** | Religious leaders, and the struggle between a faith and the state |
 | [ ] | **Races** | A fantasy world with elves, orcs, dwarfs, dragons, beast folk. Another where any creature at all can be a people |
 | [x] | **World builder** | One click still makes a world. Behind it, every setting: planet mass, air, water, metals, moons, map generation, rules of one's own |
 | [x] | **Real Earth** | A map with the true coastlines, to see how history might go there |
@@ -43,6 +43,7 @@ The big list of 30 December, item by item, so none is lost if the work changes h
 | [x] | **Money** | Coins and currency for realms and cities, generated: what serves as money, who strikes it, what is on it, debasement, trade between moneys. Feudal dues perhaps |
 | [x] | **Economy from first principles** | It begins with give and take: gifts, barter, debts. Money emerges where trade needs it, from whatever is durable, scarce and wanted there, and can change over time. Mana crystals may be money in a magic world. Earth like Earth, all of it settable |
 | [ ] | **Gods rise and fall** | In invented worlds gods have ranks, gain and lose power, fall, and new ones come. Some were mortals once, people or other minds who ascended and lost what made them so |
+| [ ] | **Anyone can become a god** | In invented worlds worship itself raises. If enough people pray to an ancient beast, a hero, a ruler or a thing, it climbs step by step to godhood, and falls when the prayers stop |
 | [ ] | **How much gods matter** | A setting, from none at all (an Earth simulation) to worlds run by them. Divine power is configurable too |
 | [ ] | **Misread prophecy** | People misunderstand their gods. A prophecy can be read wrongly, and acted on |
 | [ ] | **Believed history** | What people think happened may be false, by honest mistake or on purpose. The player sees the true history and can also read what each people believes, and can meddle with it |
@@ -80,7 +81,7 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [x] | **Sea monsters** | The deep has its own |
 | [x] | **Dragons with a character** | Great creatures want things, bargain, hoard, sulk and choose |
 | [x] | **Beasts with a nature** | In worlds with magic or made from nothing, ancient beasts may guard a people, help it, burn its cities or ask for a sacrifice every month. Heroes are sent after the worst. All of it from what the beast is and what was done to it, none of it written down in advance |
-| [ ] | **Houses at war** | Great houses inside one realm feud, ally and marry. Strong rulers hold them, weak ones do not. Councils and overlords |
+| [x] | **Houses at war** | Great houses inside one realm feud, ally and marry. Strong rulers hold them, weak ones do not. Councils and overlords |
 | [x] | **Many worlds** | Follow several worlds, each with its own settings, listed on the title page and kept in the browser. Export one to a file and bring it back, with everything the player did to it. Old saves may break: the owner has said that is fine |
 | [x] | **World events** | Click one for the whole story. And a log of all of them, to scroll through |
 | [ ] | **One faith, one people** | Rulers may allow only one faith or one culture. People of two peoples can leave a realm and found another together |
@@ -91,7 +92,7 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [x] | **No realm for ever** | After 3,000 years one country held everything. Find out why and make distance, neighbours and size tell |
 | [x] | **Oil, coal and buried things** | Oil and other minerals that only later knowledge can find and use, and the changes they bring. True places on the Earth map |
 | [ ] | **New faiths from old thoughts** | Faiths and philosophies that grow from several others joined |
-| [ ] | **Rebels and traitors** | Rebellions with leaders, commanders who change sides, betrayals between allies |
+| [x] | **Rebels and traitors** | Rebellions with leaders, commanders who change sides, betrayals between allies |
 | [ ] | **After the last war** | Bombs that end an age, poisoned land, shelters, and the long rebuilding among the ruins |
 | [ ] | **Minds that are made** | Machines that think, several of them at once, what peoples do with them, and what they do with peoples. Either side may rebel |
 | [ ] | **Blood and birth** | Every people has inborn traits that mix when peoples do. Children of two kinds, how they are treated, and the countries they found. Poisoned land changes what is born there |
@@ -113,6 +114,7 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [ ] | **Teachings of faiths** | What a faith asks of people: food, fasts, burial, pictures, war, money, marriage, the life after. Built from the kinds of rules that the faiths of the Earth really have, mixed anew. The rules do something. Real faiths are named only in the real Earth mode, and described fairly |
 | [ ] | **Every people of fantasy** | Blood drinkers, merfolk, giants, fae, undead and the rest of the literature. Each is one entry of data. So are faith rules, kinds of magic and whole presets, because more presets and more story generators will come |
 | [ ] | **Everything from the area** | Buildings, clothes and food all come from the land where a people lives |
+| [ ] | **What the ground does to you** | Terrain and climate decide how hard it is to walk, to build, to stay healthy and to be fed. Rules that are written down by hand become rules that follow from slope, water, heat and soil |
 | [x] | **Winds and currents** | Trade winds, westerlies and sea currents, made by rule in every world and true on Earth. They carry rain and warmth, and ships use them |
 | [x] | **Climate by its proper names** | Rain and warmth through the year, and the Köppen class of each province |
 | [ ] | **Forts and garrisons** | Military places on the map: forts, border walls, bases |

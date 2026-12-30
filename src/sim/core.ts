@@ -56,7 +56,7 @@ export function fresh(w: World, a: string[]): string {
   const at = w.said.lastIndexOf(k);
   if (at >= 0) w.said.splice(at, 1);
   w.said.push(k);
-  if (w.said.length > 320) w.said.shift();
+  if (w.said.length > 520) w.said.shift();
   return s;
 }
 /** Names built from ordinary words take an article: the Kingdom of Vel, but plain Vel. */

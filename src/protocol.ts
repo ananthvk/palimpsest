@@ -4,6 +4,7 @@ import type { Act, PowerKey } from './sim/powers';
 import type { Ev, Gov, Reign } from './sim/types';
 import type { Game, Prophecy } from './game/prophecy';
 import type { Glimpse, Ripple } from './game/ripple';
+import type { Lore } from './game/lore';
 import type { Pan } from './sim/pantheon';
 import type { Frozen } from './sim/snapshot';
 
@@ -33,7 +34,7 @@ export interface StarsD { year: number; runs: number; cells: number[]; heirs: { 
 export interface RecordD { t: string; s: string }
 export interface HouseD { id: number; name: string; people: string; from: number; to: number; rulers: number; years: number; best: string; seats: { pol: number; name: string; from: number; to: number; color: number; lane: number }[]; lanes: number }
 export interface PolityD { v: PolV; how: string; reigns: Reign[]; dyns: Record<number, string>; ruler: { name: string; title: string; age: number; from: number; traits: [string, number][]; mad: boolean; blessed: boolean; dyn: string; deeds: string[] }; rels: { id: number; name: string; op: number; ally: boolean; tie: boolean; gr: number; color: number }[]; vassals: { id: number; name: string }[]; wars: string[]; goods: string[]; techs: string[]; lacks: string[]; rot: number; ncul: { id: number; name: string; share: number }[]; nrel: { id: number; name: string; share: number }[]; income: number; asab: number; exhaust: number }
-export interface CultureD { v: CulV; traits: [string, number][]; descent: string; words: [string, string][]; kin: { id: number; name: string; color: number; words: string[] }[]; realms: { id: number; name: string }[]; kids: { id: number; name: string }[]; names: string[] }
+export interface CultureD { v: CulV; traits: [string, number][]; descent: string; words: [string, string][]; kin: { id: number; name: string; color: number; words: string[] }[]; realms: { id: number; name: string }[]; kids: { id: number; name: string }[]; names: string[]; lore: Lore }
 export interface ReligionD { v: RelV; kind: string; tenets: string[]; bars: [string, number][]; realms: { id: number; name: string }[]; kids: { id: number; name: string }[]; city: string }
 export interface CityD { v: CityV; owner: number; ownerName: string; wonders: (Wonder & { relName: string })[]; trade: number; partners: string[]; known: { name: string; what: string; y: number }[] }
 export interface CellD { i: number; biome: string; res: string; pop: number; cap: number; own: number; ownName: string; cul: { id: number; name: string; share: number }[]; rel: { id: number; name: string; share: number }[]; city: number; cityName: string; near: string; unrest: number; why: string[]; techs: number; era: string; cohesion: number; ctl: number; core: string; river: boolean; plague: boolean }

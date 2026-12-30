@@ -8,7 +8,7 @@ Nothing in the world is scripted. Terrain, climate, peoples, languages, faiths, 
 
 ## Ways to play
 
-- **Pantheon.** Four gods, one world. Choose a people, live on their worship, and win three in five souls before three rival gods do. The rivals spend the same power on the same miracles. Your worshippers pray about what is really happening to them, and answering pays. Rivals offer pacts, demand tribute, and remember betrayals. When any god nears half of all souls, the others swear a league of heaven against it and strike at its greatest realm. If that god is you, your people see the strike coming and you can still turn it aside.
+- **Pantheon.** Four gods, one world. Choose a people, live on their worship, and win three in five souls before three rival gods do. The rivals spend the same power on the same miracles. Your worshippers pray about what is really happening to them, and answering pays. Rivals hatch plots, each according to its nature, and your priests see them coming in time to spoil them. They offer pacts, demand tribute, and remember betrayals. When any god nears half of all souls, the others swear a league of heaven against it and strike at its greatest realm. If that god is you, your people see the strike coming and you can still turn it aside.
 - **Sandbox.** Watch, or use any of 27 powers at no cost. Turn the world's own laws up or down while it runs: hunger for war, fervour, drift of speech, curiosity, loyalty, calamity, bounty. Drag the timeline to look at the past. Rewind to any year, change something or roll new luck, and compare the new history with the one you undid.
 - **The Oracle.** You speak prophecies about a world that does not know you exist, then spend limited influence making them come true. The odds are real: before each chapter the game plays the future forward many times and counts what happens. Unlikely prophecies pay more.
 - **Today's challenge.** One world and one goal a day, the same for everyone: raise the smallest realm, bring down the greatest, grow a great city. Every power is free, and the fewest miracles wins.
@@ -18,6 +18,8 @@ History does not stop at the modern age. Realms found councils to keep the peace
 ![The same world at night in the electric age](docs/night.jpg)
 
 Ten map layers show realms, cultures, languages, faiths, knowledge, people, unrest, trade, bare land, and the world at night, lit first by hearths and later by electric cities.
+
+Every people has its own language with its own word order, related to its cousins by regular sound shifts. Touch one to read its proverbs, which only ever come from things that happened to it, and a song in its own tongue about someone or somewhere it lost.
 
 In any mode you can follow one realm, people or faith. You hear all its news, and when it ends, time stops for its epitaph and you choose whose story comes next.
 

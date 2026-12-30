@@ -24,7 +24,7 @@ export const POWERS: Power[] = [
   { key: 'quake', name: 'Earthquake', group: 'Land', target: 'cell', cost: 4, r: 4, note: 'Levels towns and roads.', hint: 'Pick the epicentre' },
   { key: 'volcano', name: 'Volcano', group: 'Land', target: 'cell', cost: 7, r: 6, note: 'Kills the slopes and cools the whole world.', hint: 'Pick a mountain to open' },
   { key: 'meteor', name: 'Falling star', group: 'Land', target: 'cell', cost: 12, r: 4, note: 'Nothing is left. Not a subtle sign.', hint: 'Pick where it falls' },
-  { key: 'plague', name: 'Plague', group: 'People', target: 'cell', cost: 6, note: 'Spreads on foot and by ship, wherever people meet.', hint: 'Pick where the first one falls ill' },
+  { key: 'plague', name: 'Plague', group: 'People', target: 'cell', cost: 6, note: 'Spreads on foot and by ship. Where two faiths share a town, the one that failed the sick loses people.', hint: 'Pick where the first one falls ill' },
   { key: 'heal', name: 'Heal', group: 'People', target: 'cell', cost: 2, r: 8, note: 'Ends sickness here and guards against its return.', hint: 'Pick a land to heal' },
   { key: 'inspire', name: 'Inspire a genius', group: 'People', target: 'cell', cost: 4, note: 'Someone here learns something new. A people that stood still starts moving again.', hint: 'Pick where the genius is born' },
   { key: 'prophet', name: 'Send a prophet', group: 'People', target: 'cell', cost: 6, note: 'A new faith begins here, and it is zealous.', hint: 'Pick where the prophet preaches' },
@@ -64,7 +64,7 @@ export function act(w: World, x: Act): string {
   switch (x.k) {
     case 'bless': disk(w, i, r, (j, f) => { w.boon[j] = Math.max(w.boon[j], 1 + 1.8 * f); if (w.soil) w.soil[j] = w.soil[j] >= 2 ? (f > 0.3 ? 0.2 : w.soil[j]) : w.soil[j] * (1 - 0.6 * f); w.dev[j] = clamp(w.dev[j] + 0.12 * f); w.pop[j] *= 1 + 0.06 * f; w.unrest[j] *= 1 - 0.5 * f; if (w.city[j]) w.cities[w.city[j]].pop *= 1 + 0.1 * f; }); say([`Heaven smiles on ${at}. The granaries overflow`, `The wheat around ${at} grows taller than the men who cut it`, `Rain comes to ${at} exactly when it is asked for`, `Every cow near ${at} has twins. The farmers are polite about it`, `${at} brings in the best harvest anyone can remember, and argues about where to put it`]); break;
     case 'drought': disk(w, i, r, (j, f) => { w.boon[j] *= 1 - 0.8 * f; }); say([`The rain stops falling around ${at}`, `The wells of ${at} give up one by one`, `Clouds come as far as ${at}, look down, and turn back`, `The river near ${at} shrinks to a path of warm stones`]); break;
-    case 'plague': w.immu[i] = 0; disk(w, i, 2.2, j => { w.immu[j] = 0; w.plag[j] = 1; }); plague(w, i); say(`A shadow passes over ${at}`, i, 1); break;
+    case 'plague': w.immu[i] = 0; disk(w, i, 2.2, j => { w.immu[j] = 0; w.plag[j] = 1; }); if (w.pan?.by) { const f = w.pan.gods[w.pan.by - 1].rel; if (f) disk(w, i, 6, (j, q) => addRel(w, j, f, 0.35 * q)); } plague(w, i); say(`A shadow passes over ${at}`, i, 1); break;
     case 'heal': disk(w, i, r, j => { w.plag[j] = 0; w.immu[j] = 1; }); say([`The sick of ${at} rise from their beds`, `The healers of ${at} run out of patients and take up gardening`, `A spring near ${at} tastes of iron, and everyone who drinks from it gets well`]); break;
     case 'quake': say(`Heaven strikes the ground at ${at}`, i, 1); quake(w, i, false); break;
     case 'volcano': say(`A mountain wakes near ${at}`, i, 1); quake(w, i, true); break;

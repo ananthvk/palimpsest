@@ -83,6 +83,8 @@ export function disease(w: World) {
     if (w.plag[i] <= 0) continue; any = true;
     const med = know(w, i, TK.medicine) ? 0.15 : 1, sev = 0.055 * med * w.plag[i] * (0.5 + Math.min(1, w.pop[i] / 40));
     w.stats.dead += w.pop[i] * sev; w.pop[i] *= 1 - sev;
+    // The dying ask their god why. If a second faith already lives among them, some go and ask there instead.
+    const f1 = w.rel[i], f2 = w.rel2[i]; if (f2 && w.rmix[i] > 0.03 && w.immu[i] < 0.9 && !w.religions[f2].folk) { addRel(w, i, f2, 0.25 * med * w.plag[i]); if (w.rel[i] !== f1) w.immu[i] = 1; /* one change of heart per sickness */ const t = w.city[i] ? w.cities[w.city[i]] : null; if (t && !t.dead && t.pop > 8 && w.rel[i] !== f1) ev(w, 'faith', 1, fresh(w, [`The sick of ${V(t)} prayed to ${w.religions[f1].god} and died anyway. The living try ${w.religions[f2].god}`, `After the burials ${V(t)} goes over to ${F(w.religions[f2])}. The old priests could not say why it happened`, `The followers of ${w.religions[f2].god} nurse the sick of ${V(t)}, and the city does not forget who came`]), i); }
     for (let d = 0; d < 3; d++) { const j = m.nb[i * 8 + rint(w, 8)]; if (j >= 0 && m.land[j] && !w.plag[j] && w.immu[j] < 0.25 && w.pop[j] > 1.5 && chance(w, 0.5 * med * w.plag[i])) w.plag[j] = w.plag[i] * 0.985; }
     if (chance(w, 0.05)) { const l = m.link[i * NL + rint(w, NL)]; if (l >= 0 && w.traffic[l] > 0.1 && w.immu[l] < 0.2) w.plag[l] = w.plag[i]; }
     w.plag[i] -= 0.22; if (w.plag[i] <= 0) { w.plag[i] = 0; w.immu[i] = 1; }

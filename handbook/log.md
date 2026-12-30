@@ -2,6 +2,11 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## A plague tests a faith
+Plague used to win a god nothing: 0.00 points of worship per point of power, over 12 worlds. Disasters never touched belief at all. Now where a second faith already lives among the sick, some of the living move to it, and a city changes its mind at most once per sickness. This holds in every mode. The law alone is even handed, so it nets out near zero, and pushing it harder (0.12, 0.35) did not help. What helped was that a plague a god sends also carries that god's name, so fear sows and doubt reaps. It is now worth about 0.10, a little under turning hearts. Heal gains a purpose: it stops the leaving.
+Still poor value: smite, schism, hatred, discord, inspire. They are tools for a moment, not for worship.
+First try let cities swap faith every year of a plague. Read the lines, not only the numbers.
+
 ## The daily challenge opens where it happens
 On a phone the map used to open on the largest realm, whatever the challenge was about. It now opens on the city or realm being judged (`scene` in `src/ui/Trial.tsx`).
 

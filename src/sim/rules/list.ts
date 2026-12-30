@@ -82,6 +82,22 @@ export const RULES = {
       wits: [0, 8, 1, 'How quickly people find ways to keep it, where 1 is usual'],
     },
   },
+  herbs: {
+    group: 'Life',
+    name: 'What plants do',
+    says: 'Roots, bark and flowers heal, wake, kill or bring visions. People find out by trying, mix them, grow used to them, forbid them and fight over them',
+    nums: {
+      wits: [0, 8, 1, 'How often people try a new plant, where 1 is usual'],
+      craft: [0, 8, 1, 'How often somebody mixes something new, where 1 is usual'],
+      craving: [0, 4, 1, 'How hard it is to stop, where 1 is usual'],
+    },
+  },
+  ills: {
+    group: 'Life',
+    name: 'Causes of sickness',
+    says: 'Each sickness has one true cause. People guess, ring bells, boil water, and one day somebody counts',
+    nums: { tries: [0, 8, 1, 'How often people try something against sickness, where 1 is usual'] },
+  },
   disease: {
     group: 'Life',
     name: 'Sickness',

@@ -51,6 +51,8 @@ import { skies } from './skies';
 import { heavens } from './heavens';
 import { annals } from './annals';
 import { dress } from './nature';
+import { herbs } from './herbs';
+import { ills } from './ills';
 import { keeping } from './food/keeping';
 import { scramble } from './food/scramble';
 import { web } from './energy/web';
@@ -76,6 +78,8 @@ const YEAR: Part[] = [
   ['poison', poison],
   ['people', people],
   ['keeping', keeping],
+  ['herbs', herbs],
+  ['ills', ills],
   ['disease', disease],
   ['knowledge', knowledge],
   ['decayKnowledge', decayKnowledge],

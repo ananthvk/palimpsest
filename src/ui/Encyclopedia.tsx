@@ -272,6 +272,14 @@ const PlantPage = ({ p }: { p: Plant }) => (
         ['Grows in', places(p.biomes)],
       ]}
     />
+    <button
+      onClick={() => {
+        E.select({ kind: 'plant', id: p.id });
+        close();
+      }}
+    >
+      What each part does
+    </button>
     <h4>Where it grows</h4>
     <Range biomes={p.biomes} />
   </article>

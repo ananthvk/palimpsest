@@ -26,6 +26,8 @@ import type { Culture, Religion, World } from './types';
 import { fresh, ink } from './core';
 import { dimmed } from './energy/power';
 import { table } from './energy/web';
+import { comes, guard } from './ills';
+import { tonic } from './herbs';
 import { remember } from './tales';
 
 export function climate(w: World) {
@@ -241,7 +243,7 @@ export function disease(w: World) {
   const m = w.m;
   const lc = m.landCells;
   // Crowded trading towns breed plague.
-  if (chance(w, (0.0035 + Math.min(0.012, w.stats.pop / 4e7)) * w.laws[L.calamity] * dial(w.cfg, 'plague'))) {
+  if (chance(w, (0.006 + Math.min(0.012, w.stats.pop / 4e7)) * w.laws[L.calamity] * dial(w.cfg, 'plague'))) {
     const t = wpick(
       w,
       w.cities.slice(1).filter(c => !c.dead),
@@ -255,8 +257,11 @@ export function disease(w: World) {
     if (w.plag[i] <= 0) continue;
     any = true;
     const med = know(w, i, TK.medicine) ? 0.15 : 1;
+    const held = guard(w, i);
     const sev =
       0.055 *
+      held *
+      (1 - 0.6 * tonic(w, w.cul[i], 'health')) *
       (1 - 0.45 * view(w, 'sickness', w.cul[i])) *
       (1 - 2 * works(w.religions[w.rel[i]], 'health')) *
       med *
@@ -264,6 +269,8 @@ export function disease(w: World) {
       (0.5 + Math.min(1, w.pop[i] / 40)) *
       (0.9 + 0.5 * m.sick[i]);
     w.stats.dead += w.pop[i] * sev;
+    const sick = w.ills?.all[w.ills.at[i] - 1];
+    if (sick) sick.dead += w.pop[i] * sev;
     if (w.kinds) w.kinds.lost[kindOf(w, w.cul[i])].plague += w.pop[i] * sev;
     w.pop[i] *= 1 - sev;
     // The dying ask their god why. If a second faith already lives among them, some go and ask there instead.
@@ -295,14 +302,18 @@ export function disease(w: World) {
         !w.plag[j] &&
         w.immu[j] < 0.25 &&
         w.pop[j] > 1.5 &&
-        chance(w, 0.5 * med * w.plag[i])
+        chance(w, 0.5 * med * w.plag[i] * Math.min(1.1, 0.25 + 0.75 * held))
       ) {
         w.plag[j] = w.plag[i] * 0.985;
+        if (w.ills) w.ills.at[j] = w.ills.at[i];
       }
     }
     if (chance(w, 0.05)) {
       const l = m.link[i * NL + rint(w, NL)];
-      if (l >= 0 && w.traffic[l] > 0.1 && w.immu[l] < 0.2) w.plag[l] = w.plag[i];
+      if (l >= 0 && w.traffic[l] > 0.1 && w.immu[l] < 0.2) {
+        w.plag[l] = w.plag[i];
+        if (w.ills) w.ills.at[l] = w.ills.at[i];
+      }
     }
     w.plag[i] -= 0.22;
     if (w.plag[i] <= 0) {
@@ -314,26 +325,18 @@ export function disease(w: World) {
     for (const r of w.routes) {
       const a = w.cities[r.a].cell;
       const b = w.cities[r.b].cell;
-      if (w.plag[a] > 0.2 && !w.plag[b] && w.immu[b] < 0.2 && chance(w, 0.4)) w.plag[b] = 0.95;
+      if (w.plag[a] > 0.2 && !w.plag[b] && w.immu[b] < 0.2 && chance(w, 0.4)) {
+        w.plag[b] = 0.95;
+        if (w.ills) w.ills.at[b] = w.ills.at[a];
+      }
     }
   }
 }
 export function plague(w: World, c: number) {
   w.plag[c] = 1;
   remember(w, 'plague', c);
-  const L = w.cultures[w.cul[c]].lang;
-  const ill = pick(w, [
-    'The Grey Sickness',
-    'The Sweating Death',
-    'The Red Cough',
-    'The Black Fever',
-    'The Weeping Plague',
-    'The Sleeping Death',
-    'The Blue Hand',
-    'The Third Day Fever',
-    'The Quiet Pox',
-    'The Dancing Sickness',
-  ]);
+  const sick = comes(w, c);
+  const ill = sick.name;
   ev(
     w,
     'nature',
@@ -346,7 +349,6 @@ export function plague(w: World, c: number) {
     ]),
     c,
   );
-  void L;
 }
 
 export function knowledge(w: World) {
@@ -431,6 +433,7 @@ export function invent(w: World, i: number, p: number): boolean {
     (has(k0, k1, TK.printing) ? 1.5 : 1) *
     (has(k0, k1, TK.science) ? 1.7 : 1) *
     (has(k0, k1, TK.minds) ? 1.8 : 1) *
+    (1 + tonic(w, cu.id, 'learn')) *
     (1 - 0.6 * w.unrest[i]);
   const T = tables(m);
   if (T) p *= p < 1 ? T.races[kindOf(w, w.cul[i])].craft : 1;

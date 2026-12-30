@@ -136,17 +136,19 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [x] | **War on supply lines** | Armies need food brought to them, and raiding those lines is a way to win |
 | [ ] | **Architecture from the place** | Each region builds in its own way, from what it has: domes, courts, timber halls, brick. Buildings of wood do not last as long as those of stone, and people pick what they can afford. Styles spread, mix at borders, come into fashion, go out and die |
 | [ ] | **Cities seen at an angle** | A switch in the city view between the plan from above and an isometric view, with every building drawn in the style and materials of the place |
-| [ ] | **What makes people ill, and who finds out** | Each world has its own causes of disease: germs, bad water, or crystals of mana that make some people sick. Nobody knows at first. People guess, try things, keep notes, wash their hands or do not, and medicine grows from that |
-| [ ] | **Healing plants and alchemy** | Plants, minerals and mixtures with real effects in that world, found by trying. Sciences grow out of the craft |
+| [x] | **What makes people ill, and who finds out** | Each world has its own causes of disease: germs, bad water, or crystals of mana that make some people sick. Nobody knows at first. People guess, try things, keep notes, wash their hands or do not, and medicine grows from that |
+| [x] | **Healing plants and alchemy** | Plants, minerals and mixtures with real effects in that world, found by trying. Sciences grow out of the craft |
 | [ ] | **Revelations** | In the modes with gods the player can show people a piece of knowledge or drop a hint, such as black powder that burns. Somebody clever has to see it and make something of it, and what they make follows from what they already know |
-| [ ] | **Plants with parts that do things** | Plants are grown by rule, as the encyclopedia already draws them. Root, shoot, leaf, flower, fruit and bark each may feed, heal, poison, dye, build or wake something. Some plants are sacred. Pressing a plant on the map opens its page |
-| [ ] | **Plants that wake** | A plant that is prayed to for long enough can begin to think, and rise like anything else |
+| [x] | **Plants with parts that do things** | Plants are grown by rule, as the encyclopedia already draws them. Root, shoot, leaf, flower, fruit and bark each may feed, heal, poison, dye, build or wake something. Some plants are sacred. Pressing a plant on the map opens its page |
+| [x] | **Plants that wake** | A plant that is prayed to for long enough can begin to think, and rise like anything else |
 | [ ] | **Levels of godhood** | Gods are not all of one rank. Each ascent makes one stronger, step by step, up to a true god |
 | [x] | **A page of every law** | One page lists every law of the world, with its own switch and its own numbers to set. In the game modes it stays shut unless the player chooses to allow cheats. So each new law is registered in one list with a switch and its settings, never buried in code |
 | [x] | **Wars over what grows and what is dug** | A spice, a drug plant or any other good that is rare enough is worth fighting for, between tribes, kingdoms and continents. Trade in it can make or ruin a country |
-| [ ] | **Plants that change the mind** | Some plants bring visions, calm or craving, by which part is used. Shamans and priests use some of them. Some countries forbid them, and then a hidden market grows |
-| [ ] | **Drugs made by craft** | Later ages make new ones. In worlds with powers, some raise strength or mana, at a price |
+| [x] | **Plants that change the mind** | Some plants bring visions, calm or craving, by which part is used. Shamans and priests use some of them. Some countries forbid them, and then a hidden market grows |
+| [x] | **Drugs made by craft** | Later ages make new ones. In worlds with powers, some raise strength or mana, at a price |
 | [ ] | **More than one power side by side** | A world may hold mana, divine power and others at once, each with its own rules, and people who can use one, both or neither |
+| [ ] | **Miscreants** | Bandits, dacoits, pirates, assassins, smugglers. The bad side of a world grows from its causes too: hunger, broken armies, weak rule, rich roads and seas. They rob the trade that passes, some are hunted, some become heroes in songs, some become kings |
+| [ ] | **Art as a dimension** | Every people has its own art: carving, painting, sculpture, colours, patterns, hangings and banners. Its materials come from the land and its subjects from gods, rulers and what happened. Statues of kings and gods, paintings, engraved walls, all drawn by rule, on the buildings and in their own pages. Styles have schools, spread, mix and fall out of fashion. In worlds with powers something else can be the art |
 
 ## Where the unfinished parts are
 

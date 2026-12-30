@@ -45,6 +45,7 @@ const WAS: Record<Was, string> = {
   mountain: 'a mountain',
   river: 'a river',
   grove: 'an old wood',
+  plant: 'a plant that people talked to',
   sea: 'a stretch of sea',
   city: 'a dead city',
   woe: 'a calamity',

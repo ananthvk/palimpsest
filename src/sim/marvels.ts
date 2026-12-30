@@ -1,4 +1,5 @@
 // The rare and the personal: people who change things, realms at their best, and whole peoples on the road.
+import { hooks } from './hooks';
 import { view } from './thought/questions';
 import { apart } from './around';
 import { L as Law } from './laws';
@@ -8,7 +9,7 @@ import { chance, pick, rint, wpick } from './rng';
 import { C, P, V, addCul, addRel, cellsOf, ev, fresh, index, know, setFood } from './core';
 import { disk, invent, nearCity } from './land';
 import { adjective, landName, personName, wordFor } from './language';
-import { hooks, rename, sailRange, secede, take } from './realm';
+import { rename, sailRange, secede, take } from './realm';
 import { TK } from './tech';
 import { NL } from './terrain';
 import type { World } from './types';

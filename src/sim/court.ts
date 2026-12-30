@@ -1,6 +1,7 @@
 // Who stands behind the throne. A realm of any size has great houses with seats in real cities, and parties that grow out
 // of what the realm is: trade makes merchants, war makes captains, hunger makes a party of the poor. Each wants something
 // that its own condition makes it want. They ask, are bought, marry in, plot and rebel, and the realm feels it.
+import { hooks } from './hooks';
 import { apart } from './around';
 import { chance, pick, rint, rnd, wpick } from './rng';
 import { clamp } from './dmath';
@@ -9,7 +10,7 @@ import { TK, has } from './tech';
 import { B, R, RESOURCES } from './terrain';
 import { cap as upperFirst, wordFor, type Concept } from './language';
 import { INTRIGUE, kinName, loud, mortal, note, person, type Person } from './nobles';
-import { closeReign, crown, hooks, life, monarchic, newDyn, newRuler, relOf, revolt } from './realm';
+import { closeReign, crown, life, monarchic, newDyn, newRuler, relOf, revolt } from './realm';
 import type { City, Polity, Ruler, World } from './types';
 import type { Temple } from './clergy';
 

@@ -9,6 +9,8 @@ import { godName } from '../language';
 import { chance, pick, rint } from '../rng';
 import { thinking } from '../machines';
 import { JOBS } from '../machines/kinds';
+import { doseOf } from '../herbs';
+import { plantOf } from '../herbs/parts';
 import { TK } from '../tech';
 import type { Lair } from '../beastmind';
 import type { Polity, Ruler, World } from '../types';
@@ -20,6 +22,7 @@ export type Was =
   | 'mountain'
   | 'river'
   | 'grove'
+  | 'plant'
   | 'sea'
   | 'city'
   | 'woe'
@@ -215,6 +218,39 @@ function fromLand(w: World) {
   };
   cultOf(w, { was, ref: 0, name, cell: i, auth }, first[was]);
 }
+/** A plant that priests pray with, and that has begun to be prayed to. */
+function fromPlants(w: World) {
+  if (!chance(w, 0.12) || openCults(w).filter(c => c.was === 'plant').length > 2) return;
+  const r = pick(
+    w,
+    w.religions.filter(q => q && !q.died && q.sacred && w.year - q.sacred.y > 60 && q.pop > 8),
+  );
+  if (!r) return;
+  const p = plantOf(w.m, r.sacred!.key);
+  const near = Array.from(w.m.landCells).filter(
+    i => w.rel[i] === r.id && p.biomes.includes(w.m.biome[i]) && w.pop[i] > 0.5,
+  );
+  if (!near.length) return;
+  const i = pick(w, near);
+  const does = doseOf(w, r.sacred!.key)!.does;
+  const name = godName(w, w.langs, w.cultures[peopleAt(w, i)].lang);
+  cultOf(
+    w,
+    {
+      was: 'plant',
+      ref: p.id,
+      name,
+      cell: i,
+      auth: [
+        does.heals ? 'harvest' : does.mana ? 'mana' : 'dream',
+        'forest',
+        does.poison ? 'death' : 'memory',
+      ],
+    },
+    `One ${p.name.toLowerCase()} near ${nearCity(w, i)} is older than the shrine beside it. It has been told so many secrets that people call it ${name}, and wait for it to answer`,
+    10,
+  );
+}
 function fromRuins(w: World) {
   if (!chance(w, 0.12)) return;
   const dead = w.cities.filter(t => t?.dead && w.year - t.dead > 80 && t.peak > 25 && w.pop[t.cell] > 0.2);
@@ -307,6 +343,8 @@ function deeds(w: World, c: Cult): number {
   if (c.was === 'mortal') return 0.55 + 0.9 * dying(w, c) + 0.5 * w.unrest[c.cell];
   if (c.was === 'outsider') return 0.4 + 2.2 * w.unrest[c.cell];
   if (c.was === 'machine') return 1.1;
+  // It lives, it is old, and it is asked something every day.
+  if (c.was === 'plant') return 0.55 + (c.step > 1 ? 0.2 : 0);
   const hit = w.woes?.worst.some(x => x.y > w.year - 6 && apart(w.m, x.c, c.cell) < 120) ? 1.3 : 0;
   return (c.was === 'woe' ? 0.3 : 0.62) + hit + 0.35 * (w.boon[c.cell] - 1);
 }
@@ -356,6 +394,13 @@ export function growCult(w: World, c: Cult, most: number): boolean {
       `${c.name} has a shrine near ${at}, and someone whose whole work is to sweep it`,
       `Sick people are carried to ${c.name} near ${at}, and some walk home. It is not a god. It is not far from one either`,
     ];
+    // Asked long enough, a plant begins to answer.
+    if (c.was === 'plant' && next === 2) {
+      lines[2] = `${c.name} moves its leaves near ${at} when there is no wind, and only when somebody asks it something. The ${who} build a wall round it, and then a school`;
+    }
+    if (c.was === 'plant' && next === 3) {
+      lines[3] = `${c.name} speaks. It is a tired sort of voice, near ${at}, and it has been listening for a long time. The first thing it asks for is less salt`;
+    }
     tell(c, w.year, lines[next]);
     ev(w, 'faith', next - 1, lines[next], c.cell);
   } else if (c.step > 0 && c.heat < CULT.steps[c.step] * 0.55) {
@@ -388,6 +433,7 @@ export function newCults(w: World) {
   if (openCults(w).length >= CULT.most) return;
   fromBeasts(w);
   fromLand(w);
+  fromPlants(w);
   fromRuins(w);
   fromWoes(w);
   fromMachines(w);

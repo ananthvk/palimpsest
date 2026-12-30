@@ -1,0 +1,43 @@
+.herbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+.herbs button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  font-size: 0.86em;
+}
+.herbs canvas {
+  width: 100%;
+  height: auto;
+}
+.herbparts {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0;
+}
+.herbparts > div {
+  display: grid;
+  grid-template-columns: minmax(84px, 26%) 1fr;
+  gap: 12px;
+}
+.herbparts dt {
+  font-weight: 700;
+}
+.herbparts dd {
+  margin: 0;
+}
+.herbparts small {
+  opacity: 0.75;
+}
+.herbparts dd > small {
+  display: block;
+}
+.medicine {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 10px 36px;
+}

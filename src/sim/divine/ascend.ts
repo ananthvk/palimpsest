@@ -64,6 +64,8 @@ const RISES: Record<Was, (n: string, at: string) => string> = {
   mountain: (n, at) =>
     `The mountain above ${at} says its own name. It is ${n}, and it would like to discuss the last thousand years`,
   river: (n, at) => `The river at ${at} stands still for one day, and ${n} walks out of it`,
+  plant: (n, at) =>
+    `The oldest plant near ${at} flowers in winter, all at once, and says that its name is ${n}. Bees come from three countries`,
   grove: (n, at) =>
     `Every tree in the old wood near ${at} turns its leaves the same way, and ${n} speaks out of them`,
   sea: (n, at) => `The tide at ${at} goes out and waits. ${n} has something to say, and has been practising`,
@@ -182,6 +184,7 @@ const KIND: Was[] = [
   'faith',
   'outsider',
   'voice',
+  'plant',
 ];
 const code = (was: Was, ref: number) => ref * 16 + KIND.indexOf(was);
 /** Everything in the world today that a god could turn out to have been. Read off the world, so it differs every year. */

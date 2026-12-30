@@ -5,6 +5,7 @@ import { clamp } from '../dmath';
 import { nearCity } from '../land';
 import { chance } from '../rng';
 import { num } from '../rules';
+import { tonic } from '../herbs';
 import { TK } from '../tech';
 import type { World } from '../types';
 
@@ -75,5 +76,5 @@ export function table(w: World, i: number): number {
   if (!w.web) return 1;
   const meat = Math.min(1.15, w.web.herds[i] / 0.7);
   const wild = know(w, i, TK.farming) ? (know(w, i, TK.plough) ? 0.03 : 0.1) : 0.42;
-  return 1 - wild + wild * meat;
+  return (1 - wild + wild * meat) * (1 + 0.5 * tonic(w, w.cul[i], 'food'));
 }

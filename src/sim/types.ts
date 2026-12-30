@@ -45,6 +45,10 @@ export interface Culture {
   /** The figures it sees in the stars and what it knows of them. See figures.ts. */ stars?: import('./figures').Lore;
   /** The calendar it keeps, in w.heavens.cals. */ cal?: number;
   /** Ways of keeping food, and since when. See food/keeping.ts. */ keeps?: Record<string, number>;
+  /** Plants and mixtures it knows how to use, what it gains from them, and what it does against sickness. */
+  herbs?: Record<string, number>;
+  brew?: Partial<Record<import('./herbs/parts').Boon, number>>;
+  cares?: Record<string, number>;
 }
 export interface Religion {
   id: number;
@@ -72,6 +76,7 @@ export interface Religion {
   peak: number;
   how: string;
   cul: number;
+  /** The plant it prays with. */ sacred?: { key: string; y: number };
 }
 export interface Ruler {
   name: string;
@@ -216,6 +221,7 @@ export interface Polity {
   /** What it burns, and how much of its fire is out. See energy/power.ts. */ hearth?: import('./energy/power').Hearth;
   dim?: number;
   /** Its money and its dues. See economy/. */ econ?: import('./economy/types').RealmEconomy;
+  /** What its people cannot leave alone. See herbs/habits.ts. */ habit?: import('./herbs/habits').Habit;
 }
 export interface City {
   id: number;
@@ -408,4 +414,6 @@ export interface World {
   /** Prices, markets and moneys. See economy/. */ econ?: import('./economy/types').Economy;
   /** Calendars, observatories and what was seen in the sky. */ heavens?: import('./heavens').Watch;
   /** How the thinking kinds stand to each other. See peoples.ts. */ kinds?: import('./peoples').Kinds;
+  /** Plants in use, mixtures and bans. See herbs/. */ herbs?: import('./herbs').Herbs;
+  /** Sicknesses, and who found out about them. See ills/. */ ills?: import('./ills').Ills;
 }

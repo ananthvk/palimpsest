@@ -3,6 +3,7 @@ import { ev, fresh, know, P, V } from '../core';
 import { clamp, dlog } from '../dmath';
 import { fresher } from '../food/keeping';
 import { disk } from '../land';
+import { tonic } from '../herbs';
 import { gainOf } from '../magic';
 import { chance } from '../rng';
 import { eraOf, TK } from '../tech';
@@ -192,7 +193,9 @@ export function civics(w: World) {
         s.crime) *
       0.35;
     w.unrest[c.cell] = clamp(
-      w.unrest[c.cell] + 0.02 * s.crime - 0.03 * (s.has.calm + gainOf(w, w.cul[c.cell], 'calm')),
+      w.unrest[c.cell] +
+        0.02 * s.crime -
+        0.03 * (s.has.calm + gainOf(w, w.cul[c.cell], 'calm') + tonic(w, w.cul[c.cell], 'calm')),
     );
     c.trade *= 1 + 0.03 * (s.has.trade + gainOf(w, w.cul[c.cell], 'trade')) - 0.04 * s.crime;
     if (w.plag[c.cell] && s.has.health > 0.5 && chance(w, 0.3 * s.has.health)) w.plag[c.cell] = 0;

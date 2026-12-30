@@ -70,6 +70,16 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 - Towns that have been hit may build something against the next time. Faiths tell of the great ones in their stories.
 - Encyclopedia page Calamities. `scripts/woes.ts` counts them.
 
+## Plants, medicine and habits
+
+- **What.** Every plant has parts (`src/sim/herbs/parts.ts`): root, bark, leaf, flower, fruit, seed, sap. Each part may feed, heal, numb, wake, show visions, poison, let mana through and so on. Procedural worlds roll it from the plant's seed, Earth plants have a true table. Peoples try what grows near them, lend it along trade routes, and mix two things into a third (`herbs/index.ts`). Mixtures get stronger with the crafts a people has: steeped, distilled, boiled to powder, built in a glass.
+- Parts with a hook become habits of whole realms (`herbs/habits.ts`). A habit costs steadiness. Rulers forbid it, a hidden market grows, a seller may fight for the right to sell, and a later ruler may allow and tax it.
+- Priests who work with visions make a plant holy. A holy or old plant can be prayed to, wake and rise like any other cult (`divine/cult.ts`, was `plant`).
+- Sicknesses have a true way of spreading (`ills/kinds.ts`): water, air, touch, bites, food, and in magic worlds crystal dust and spores. Peoples answer with practices, many of them useless. The useful ones are kept because the dead are fewer. Counting and lenses find the cause.
+- **Pages.** Plant page, "What grows here" on the land, "Medicine" in the encyclopedia, habits on realms, holy plants on faiths.
+- **Left out on purpose.** Habits are off in "Our own past", because nothing may be made up about real peoples.
+- **Learned.** `hooks` lived in `realm.ts` and broke when a new import closed a circle. It has its own file now (`src/sim/hooks.ts`) that imports nothing that runs.
+
 ## Nothing from nothing, food that spoils, bread for armies, wars over goods, 30 December
 
 - `src/sim/energy/web.ts`, law "Who eats whom": light and water make plants, plants feed grazers, grazers feed hunters, about a tenth at each step. People hunt, plough and clear. Those who do not farm go hungry when they have emptied their country.

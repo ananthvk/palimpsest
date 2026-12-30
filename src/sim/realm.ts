@@ -1,5 +1,6 @@
 // Laws of power: how a crowd becomes a state, how far its orders carry, who inherits it,
 // and what happens in the places that no longer listen.
+import { hooks } from './hooks';
 import { cityName, isReal, lean, realAdjective, newStem, renamedCity } from './real';
 import { calledFor } from './vices';
 import { works } from './teachings';
@@ -1050,13 +1051,6 @@ export function civilWar(w: World, p: Polity, dead: string) {
   );
   hooks.war(w, n, p, 'succession');
 }
-export const hooks = {
-  war: (_w: World, _a: Polity, _b: Polity, _why: string) => {},
-  /** Who takes an empty throne, or wins the next vote. Filled in by the court. */
-  heir: (_w: World, _p: Polity): Ruler | null => null,
-  /** Who leads the land `g` out of `p` into the new realm `n`. */
-  lead: (_w: World, _p: Polity, _n: Polity, _g: number[]) => {},
-};
 
 export function secede(w: World, p: Polity, g: number[], s: number, how: string): Polity {
   // Whose people are they, and do they remember a realm of their own?

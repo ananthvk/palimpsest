@@ -1,4 +1,6 @@
 // Laws of enmity: who grows to hate whom, when they fight, how fronts move and how peace is made.
+import { hooks } from './hooks';
+import { tonic } from './herbs';
 import { clearLines, rations } from './food/lines';
 import { clashOf } from './tactics';
 import { gainOf } from './magic';
@@ -23,7 +25,6 @@ import {
   GOV,
   end,
   foes,
-  hooks,
   monarchic,
   newRuler,
   relOf,
@@ -568,7 +569,8 @@ export function campaigns(w: World) {
         (far ? 0.35 + 0.4 * w.cultures[a.cul].tr[5] : 1) *
         fevers(w, a, j) *
         clashOf(w, a, d, j) *
-        bread;
+        bread *
+        (1 + tonic(w, a.cul, 'war'));
       const pd =
         (d.mil / fronts.get(d.id)!) *
           reachAt(w, d, j) *

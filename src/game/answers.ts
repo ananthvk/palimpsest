@@ -23,6 +23,7 @@ import { artsOf, knownArts } from './arts';
 import { armyOf, civicOf } from './civic';
 import { sacred } from './sacred';
 import { energyPage, hearthOf, larderOf, webAt } from './energy';
+import { growsAt, habitOf, medicine, plantPage, sacredOf } from './herbs';
 import { dramas } from './dramas';
 import { callingsAt, lifeOf, livesOf } from './lives';
 import { believed } from './believed';
@@ -60,6 +61,11 @@ export const ANSWERS: Record<string, Answer> = {
   thought: thoughtPage,
   woes: woesPage,
   energy: energyPage,
+  plantPage,
+  growsAt,
+  medicine,
+  habit: habitOf,
+  sacredPlant: sacredOf,
   lifeHere: webAt,
   larder: larderOf,
   hearth: hearthOf,

@@ -41,6 +41,7 @@ import { believed } from './believed';
 import { heavenPage, seatsPage, tablePage } from './heaven';
 import { voices } from './voices';
 import { gangPage, shadows, streets, underworld } from './outlaws';
+import { digOf } from './dig';
 import { neighbours, pairOf } from './pair';
 import { fictionPage } from './fiction';
 import { deadBook, hostPage, returnedOf, spiritPage } from './afterlife';
@@ -49,6 +50,7 @@ export type Answer = (w: World, ref: number) => unknown;
 export const ANSWERS: Record<string, Answer> = {
   fiction: fictionPage,
   pair: pairOf,
+  dig: digOf,
   neighbours,
   gang: gangPage,
   dead: deadBook,

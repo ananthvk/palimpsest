@@ -245,6 +245,7 @@ export function App() {
                 id={e.plan}
                 close={() => {
                   E.plan = 0;
+                  E.planYear = 0;
                   E.bump();
                 }}
               />

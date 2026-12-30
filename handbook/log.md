@@ -174,6 +174,11 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Cut a town open
+- **What.** The page of a town or ruin has "What lies under it": the ground cut open, newest layer on top, down through every older town it stands on. A layer ends where houses began to be built of something else or where the town was wrecked, which leaves a black line. In each lie the things made, lost or buried in those years: tools, altars, plague pits, foundations of wonders, graves of people who are remembered, and lost treasures. Pressing a layer tells about it and opens the plan of the town in the middle of that time.
+- **How.** `src/game/dig.ts` reads the town records, scars and building log, `src/ui/Dig.tsx` draws it as one SVG. Thickness comes from how many people lived there how long. It is asked for only when the section is opened.
+- **Tests.** `tests/pages.test.ts` runs one world and checks that layers follow each other without a gap, that causes only point backwards, and that comparisons never speak of nobody.
+
 ## Two peoples side by side
 - **What.** The page of a people has a row of its neighbours. Choosing one, or anybody else in the world, opens a page with both next to each other: descent, language, shared borders, who rules whom, their wars, the two at home, character, clothes, food, buildings, faith, marriage, money, metal, words, and what only one of them knows. What is the same is said once, at the end.
 - **How.** `src/game/pair.ts` has a table of rows, each a title and a function that reads one line off the world. A new subject is one row. `src/ui/Pair.tsx` draws it. The id of the page holds both peoples (`pairId` in `refs.ts`).

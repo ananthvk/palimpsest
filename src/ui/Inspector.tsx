@@ -5,6 +5,7 @@ import { Myth } from './Myth';
 import { Heights } from './Heights';
 import { More, PAGES } from './extra';
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Dig } from './Dig';
 import { LastDay } from './Reasons';
 import { E, CLOSE, useEngine, type Sel } from './engine';
 import { css } from '../render/paint';
@@ -1029,6 +1030,7 @@ function City({ s }: { s: Sel }) {
         </p>
       )}
       {v.dead > 0 && d && <Buried d={d} />}
+      {!v.high && <Dig key={s.id} id={s.id} />}
       {v.dead > 0 && <TownStory id={s.id} dead />}
       {!v.dead && v.past.length > 0 && (
         <section>

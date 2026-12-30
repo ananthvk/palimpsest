@@ -248,6 +248,7 @@ export class Engine {
   }
   /** One realm, people or faith whose story the player wants to hear in full. */
   /** The city whose plan is open, or 0. */ plan = 0;
+  /** The year its plan opens at, or 0 for today. */ planYear = 0;
   follow: Sel | null = null;
   epitaph: {
     s: Sel;

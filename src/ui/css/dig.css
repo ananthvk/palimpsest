@@ -1,0 +1,36 @@
+.dig {
+  margin: 1.1rem 0;
+}
+.dig summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.dig svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0.6rem 0;
+  border-radius: 8px;
+}
+.dig .layer {
+  cursor: pointer;
+  outline: none;
+}
+.dig .layer text {
+  font: 700 13px var(--sans);
+  fill: #fff;
+  paint-order: stroke;
+  stroke: rgb(30 22 16 / 0.75);
+  stroke-width: 3px;
+}
+.dig .ring {
+  stroke: transparent;
+  stroke-width: 2.5;
+}
+.dig .layer:hover .ring,
+.dig .layer:focus-visible .ring {
+  stroke: rgb(255 255 255 / 0.7);
+}
+.dig .layer.on .ring {
+  stroke: var(--saffron);
+}

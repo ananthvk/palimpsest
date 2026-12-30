@@ -1,5 +1,6 @@
 // One city from above, with its people in the streets and a year to slide. Drag to move, pinch or scroll to come closer,
 // tap a quarter, a workshop, a person or a story to ask about it.
+import { E } from './engine';
 import './css/city.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CityNow } from '../game/citylife';
@@ -69,7 +70,7 @@ function Town({ d }: { d: CityNow }) {
   const under = useMemo(() => (q.over ? plan(q.over) : null), [d]);
   const names = useMemo(() => quarters(p, d.life), [d]);
   // Null means today, whatever year that is.
-  const [then, setThen] = useState<number | null>(null);
+  const [then, setThen] = useState<number | null>(E.planYear || null);
   const year = Math.min(then ?? q.now, q.now);
   const [run, setRun] = useState(false);
   const [pick, setPick] = useState<Pick>(NOTHING);

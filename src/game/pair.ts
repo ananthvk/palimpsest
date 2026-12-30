@@ -31,10 +31,12 @@ const line = (w: World, c: Culture) => {
 };
 function origin(w: World, a: Culture, b: Culture): string {
   const [x, y] = [line(w, a), line(w, b)];
-  if (x.includes(b.id))
-    {return `The ${C(a)} come from the ${C(b)}, and became a people of their own in ${a.born}`;}
-  if (y.includes(a.id))
-    {return `The ${C(b)} come from the ${C(a)}, and became a people of their own in ${b.born}`;}
+  if (x.includes(b.id)) {
+    return `The ${C(a)} come from the ${C(b)}, and became a people of their own in ${a.born}`;
+  }
+  if (y.includes(a.id)) {
+    return `The ${C(b)} come from the ${C(a)}, and became a people of their own in ${b.born}`;
+  }
   const both = x.find(id => y.includes(id));
   return both
     ? `Both come from the ${C(w.cultures[both])}, by different roads`
@@ -44,8 +46,9 @@ function speech(w: World, a: Culture, b: Culture): string {
   const d = langDist(w.langs, a.lang, b.lang);
   if (!d) return 'They speak the same language';
   if (d < 0.36) return 'Each can follow the other, if both speak slowly';
-  if (d < 1)
-    {return 'Their languages are cousins. A few words give it away, and the rest has to be translated';}
+  if (d < 1) {
+    return 'Their languages are cousins. A few words give it away, and the rest has to be translated';
+  }
   return 'Neither understands a word the other says';
 }
 /** Where they touch, and who of them lives under whose rule. */
@@ -89,7 +92,10 @@ function wars(w: World, a: Culture, b: Culture): string {
     last = Math.max(last, x.to || w.year);
   }
   if (!n) return 'No realm of the one has ever gone to war with a realm of the other';
-  const cost = dead >= 1 ? `, which cost about ${Math.round(dead).toLocaleString('en')} thousand lives` : '';
+  const cost =
+    dead >= 1
+      ? `, which cost about ${dead >= 1000 ? `${(dead / 1000).toFixed(1)} million` : `${Math.round(dead)} thousand`} lives`
+      : '';
   return `Their realms have fought ${n === 1 ? 'one war' : `${n} wars`}${cost}. ${last >= w.year ? 'They are fighting now' : `The last ended in ${last}`}`;
 }
 /** What the heart of one people can do that the other cannot. */
@@ -97,7 +103,7 @@ function ahead(w: World, a: Culture, b: Culture): string {
   const only = TECHS.filter(t => know(w, a.home, t.id) && !know(w, b.home, t.id));
   if (!only.length) return 'Nothing that the others do not know';
   const newest = only.slice(-4).map(t => t.name.toLowerCase());
-  return `${newest.join(', ')}${only.length > 4 ? ` and ${only.length - 4} other things` : ''}`;
+  return `${newest.join(', ')}${only.length > 4 ? ` and ${only.length === 5 ? 'one more thing' : `${only.length - 4} other things`}` : ''}`;
 }
 const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** The faith most of them keep, and what part of them. */

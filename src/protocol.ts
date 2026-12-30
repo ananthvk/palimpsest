@@ -26,7 +26,7 @@ export type ToWorker =
 export type FromWorker =
   | { t: 'map'; m: StaticMap } | Frame | { t: 'reply'; id: number; data: unknown } | { t: 'progress'; year: number; to: number; what: string } | { t: 'acted'; err: string; k: string } | { t: 'fate'; p: Prophecy; ok: boolean } | { t: 'cut'; year: number } | { t: 'save'; save: Save };
 export type ToOracle = { t: 'cfg'; cfg: MapConfig } | { t: 'cast'; key: string; f: Frozen; ps: Prophecy[]; runs: number; salt: number } | { t: 'shade'; f: Frozen; r: Ripple };
-export type FromOracle = { t: 'odds'; key: string; odds: number[]; runs: number } | { t: 'shades'; id: number; without: Glimpse[] };
+export type FromOracle = { t: 'odds'; key: string; odds: number[]; runs: number } | { t: 'shades'; id: number; without: Glimpse[]; with: Glimpse[] };
 export interface PeopleCard { id: number; name: string; pop: number; home: number; traits: string[]; realms: number; color: number; god: string }
 /** What became of a realm in each future that was looked at. */
 export interface StarsD { year: number; runs: number; cells: number[]; heirs: { id: number; name: string; n: number }[] }

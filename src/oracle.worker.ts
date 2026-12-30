@@ -5,7 +5,7 @@ import type { ToOracle } from './protocol';
 let m: StaticMap | null = null, port: MessagePort | null = null; const queue: Extract<ToOracle, { t: 'cast' }>[] = []; let busy = false;
 let dim: { f: Extract<ToOracle, { t: 'shade' }>['f']; r: Ripple; got: Glimpse[] }[] = [];
 /** Worlds where the player did nothing, run between readings. */
-function shades() { const q = dim[0]; if (busy || !q || !m) return; busy = true; q.got.push(shade(q.f, m, q.r, q.got.length)); busy = false; if (q.got.length >= WORLDS_RUN) { if (dim[0] === q) dim.shift(); port!.postMessage({ t: 'shades', id: q.r.id, without: q.got }); } setTimeout(shades, 0); }
+function shades() { const q = dim[0]; if (busy || !q || !m) return; busy = true; const n = q.got.length; q.got.push(shade(q.f, m, q.r, n, n >= WORLDS_RUN)); busy = false; if (q.got.length >= WORLDS_RUN * (q.r.x ? 2 : 1)) { if (dim[0] === q) dim.shift(); port!.postMessage({ t: 'shades', id: q.r.id, without: q.got.slice(0, WORLDS_RUN), with: q.got.slice(WORLDS_RUN) }); } setTimeout(shades, 0); }
 function pump() {
   if (busy || !queue.length || !m) return; busy = true; const q = queue.shift()!; const sum = q.ps.map(() => 0); let k = 0;
   const go = () => {

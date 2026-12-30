@@ -128,7 +128,7 @@ export function realms(w: World) {
     p.gold = Math.min(p.income * 40 + 10, p.gold + (p.income - upkeep)); if (p.gold < -p.income * 6) { p.gold = 0; p.legit -= 0.12; }
     let mt = 1; for (const t of TECHS) if (t.mil && has(p.k0, p.k1, t.id)) mt += t.mil * (t.needs && !((p.goods >> t.needs) & 1) ? 0.45 : 1);
     if (p.gov === 'horde') mt *= has(p.k0, p.k1, TK.gunpowder) ? 0.8 : 1.5;
-    p.man = man; p.mil = dpow(man + 1, 0.96) * mt * (0.35 + 1.35 * p.asab) * (0.65 + 0.7 * p.ruler.mart) * (p.ruler.great ? 1.55 : 1) * GOV[p.gov].levy * (p.gold < 0 ? 0.7 : 1) * (1 - 0.45 * p.exhaust);
+    p.man = man; p.mil = dpow(man + 1, 0.96) * mt * (0.35 + 1.35 * p.asab) * (0.65 + 0.7 * p.ruler.mart) * (p.ruler.great ? 1.55 : 1) * GOV[p.gov].levy * (p.gold < 0 ? 0.7 : (p.hired ?? 0) > w.year ? 1.45 : 1) * (1 - 0.45 * p.exhaust);
     rot(w, p); p.exhaust = Math.max(0, p.exhaust - (p.ruler.great ? 0.05 : p.wars ? 0.004 : 0.03)); p.legit = clamp(p.legit + 0.0035 + (p.ruler.stew - 0.5) * 0.006 - p.unrest * 0.008 - (p.ruler.mad ? 0.015 : 0), 0.02, 1);
     life(w, p); if (p.died) continue;
     faithOfRuler(w, p, share); government(w, p); expand(w, p, cs); revolt(w, p, cs); splendour(w, p);

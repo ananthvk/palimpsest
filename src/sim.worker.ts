@@ -49,11 +49,11 @@ function tick() {
   if (w.pan && w.pan.phase !== 'live' && !ended) { ended = true; speed = 0; frame(); }
 }
 let ripples: Ripple[] = [], rid = 0, starYear = 0, starPols = 0;
-/** Reports each old deed once its fifty years are up and the worlds without it have been run. */
+/** Reports each old deed once its generation is up and the worlds without it have been run. */
 function tell() { let n = 0; for (const r of ripples) if (!r.now && w.year >= r.y + AFTER) r.now = glimpse(w, r.c, r.pol); for (const r of ripples.filter(x => x.now && x.without)) { const v = verdict(w, r); evs.push({ y: w.year, k: 'god', i: v.big ? 3 : 1, s: v.s, c: r.c }); n++; } if (n) ripples = ripples.filter(r => !(r.now && r.without)); return n > 0; }
 function ripple(x: Act, f: Frozen | null) {
   if (!f || !port) return; const p = x.a || (x.c >= 0 ? w.own[x.c] : 0) || 0, q = f.pol[p] ? w.pol[p] : null, cell = x.c >= 0 ? x.c : q?.cap ?? -1; if (cell < 0) return; const k = x.k as keyof typeof WHAT, place = nearCity(w, cell);
-  const r: Ripple = { id: ++rid, y: w.year, k: k as Ripple['k'], c: cell, pol: q ? p : 0, what: (WHAT[k] ?? 'you acted').replace('@', place).replace('%', q ? P(q) : place), place, pols: f.pol.length, rels: f.religions.length }; ripples.push(r); port.postMessage({ t: 'shade', f, r });
+  const r: Ripple = { id: ++rid, y: w.year, k: k as Ripple['k'], c: cell, pol: q ? p : 0, what: (WHAT[k] ?? 'you acted').replace('@', place).replace('%', q ? P(q) : place), place, pols: f.pol.length, rels: f.religions.length, x }; ripples.push(r); port.postMessage({ t: 'shade', f, r });
 }
 function doAct(x: Act): string { const before = w.alive; index(w); const e = w.pan && x.k !== 'luck' && x.k !== 'law' && x.k !== 'pact' ? (w.pan.phase === 'choose' ? 'Choose your people first.' : miracle(w, 1, x.k, x.c, x.a, x.b)) : act(w, x); for (const id of before) if (w.pol[id].died) dead.push(id); drain(); return e; }
 const redo = (y: number) => { for (const x of save.acts) if (x.y === y) doAct(x); };
@@ -75,7 +75,7 @@ let liveIds: number[] = [], pool: ReturnType<typeof candidates> = [];
 function draw() { if (!game || !port) return; game.hand = []; pool = candidates(w, game, game.end, 34); port.postMessage({ t: 'cast', key: 'deal', f: freezeLight(w), ps: pool, runs: 14, salt: w.year * 3 }); frame(); }
 function onOracle(d: FromOracle) {
   if (d.t === 'shades' && d.id < 0) { const heirs = new Map<number, number>(); for (const g of d.without) if (!g.alive) { const o = g.owner && g.owner < starPols && !w.pol[g.owner]?.died ? g.owner : 0; heirs.set(o, (heirs.get(o) ?? 0) + 1); } send({ t: 'reply', id: -d.id, data: { year: starYear, runs: d.without.length, cells: d.without.filter(g => g.alive).map(g => g.cells).sort((a, b) => a - b), heirs: [...heirs].sort((a, b) => b[1] - a[1]).map(([id, n]) => ({ id, name: id ? w.pol[id].name : '', n })) } satisfies StarsD }); return; }
-  if (d.t === 'shades') { const r = ripples.find(x => x.id === d.id); if (r) { r.without = d.without; if (tell()) frame(); } return; }
+  if (d.t === 'shades') { const r = ripples.find(x => x.id === d.id); if (r) { r.without = d.without; r.with = d.with; if (tell()) frame(); } return; }
   if (!game) return;
   if (d.key === 'deal' && game.phase === 'choose' && d.odds.length === pool.length) { pool.forEach((p, i) => (p.odds = d.odds[i])); game.hand = deal(game, pool, handSize(game)); frame(); }
   if (d.key === 'live') { for (const p of game.said) { const i = liveIds.indexOf(p.id); if (i >= 0 && i < d.odds.length && p.state === 'open') p.live = d.odds[i]; } frame(); }

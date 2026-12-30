@@ -50,8 +50,8 @@ const ICON: Record<string, (g: CanvasRenderingContext2D) => void> = { // drawn i
 };
 /** Great works stand beside their city. A fallen one leaves a broken outline. */
 export function drawWonders(g: CanvasRenderingContext2D, m: StaticMap, cs: CityV[], cam: Cam, W: number, H: number, year: number, tint: (rel: number) => string) {
-  if (cam.z < 6.5) return; const k = Math.min(2, 0.55 + cam.z * 0.055); g.lineJoin = 'round';
-  for (const c of cs) { const here = c.wonders.filter(q => q.y <= year); if (!here.length) continue; const x = (m.sx[c.cell] - cam.x) * cam.z + W / 2, y = (m.sy[c.cell] - cam.y) * cam.z + H / 2; if (x < -30 || y < -30 || x > W + 30 || y > H + 30) continue; const n = here.length;
+  if (cam.z < 6.5) return; const k = Math.min(2, 0.55 + cam.z * 0.055); g.lineJoin = 'round'; const far = cam.z < 10, put: number[] = [];
+  for (const c of cs) { let here = c.wonders.filter(q => q.y <= year); if (far) here = here.filter(q => !(q.gone > 0 && q.gone <= year)).slice(0, 1); /* from far off, only a few landmarks */ if (!here.length) continue; const x = (m.sx[c.cell] - cam.x) * cam.z + W / 2, y = (m.sy[c.cell] - cam.y) * cam.z + H / 2; if (x < -30 || y < -30 || x > W + 30 || y > H + 30) continue; if (far) { let close = false; for (let i = 0; i < put.length; i += 2) if (Math.abs(put[i] - x) < 64 && Math.abs(put[i + 1] - y) < 46) close = true; if (close) continue; put.push(x, y); } const n = here.length;
     here.forEach((q, i) => { const gone = q.gone > 0 && q.gone <= year; if (gone && cam.z < 12) return; g.save(); g.translate(x + (i - (n - 1) / 2) * 12.5 * k, y - 6 * k); g.scale(k, k); g.beginPath(); ICON[q.kind](g); g.lineWidth = 2.6; g.strokeStyle = 'rgba(246,247,238,.85)'; if (!gone) g.stroke(); g.lineWidth = 1.1; g.strokeStyle = gone ? 'rgba(22,49,59,.55)' : '#16313b'; if (gone) g.setLineDash([1.6, 1.8]); else { g.fillStyle = q.rel ? tint(q.rel) : '#f4dc93'; g.fill('evenodd'); } g.stroke(); g.restore(); }); }
 }
 

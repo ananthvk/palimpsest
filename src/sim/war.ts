@@ -3,7 +3,7 @@ import { L } from './laws';
 import { topple } from './wonders';
 import { clamp, dexp } from './dmath';
 import { rnd, rint, chance, pick, wpick } from './rng';
-import { NL } from './terrain';
+import { NL, RESOURCES } from './terrain';
 import { TECHS, TK, has } from './tech';
 import { index, F, P, V, cellsOf, ev, holder } from './core';
 import { langDist } from './language';
@@ -53,6 +53,12 @@ function vassal(w: World, p: Polity) {
 
 const ORD = ['', 'Second ', 'Third ', 'Fourth ', 'Fifth ', 'Sixth ', 'Seventh ', 'Eighth ', 'Ninth '];
 /** The reason given for a war of conquest, taken from how things actually stand. */
+/** Pick a line that has not been heard lately. */
+function fresh(w: World, a: string[]): string { const o = a.filter(x => !w.said.includes(x)), s = pick(w, o.length ? o : a); w.said.push(s); if (w.said.length > 14) w.said.shift(); return s; }
+function riches(w: World, a: Polity, d: Polity): string {
+  const g: number[] = []; for (let i = 1; i < RESOURCES.length; i++) if ((d.goods >> i) & 1 && !((a.goods >> i) & 1)) g.push(i); if (!g.length) return fresh(w, ['the merchants have been asking for years', 'it has the goods and will not name a price']); const n = pick(w, g), x = n === 15 ? 'fishing grounds' : RESOURCES[n].toLowerCase();
+  return fresh(w, [`it has ${x} and ${P(a)} has none`, ...([1, 2, 3, 4, 6, 10, 13, 14].includes(n) ? [`there is ${x} under those hills`] : []), `it will not name a price for its ${x}`, `the merchants want ${x} and have stopped asking politely`, `whoever holds ${x} writes the rules`, `${a.ruler.name} is tired of paying for ${x}`]);
+}
 function greed(w: World, a: Polity, d: Polity): string {
   const me = a.ruler.name, o: string[] = [], ci = w.cities.filter(c => c && !c.dead && w.own[c.cell] === d.id), big = ci.reduce((x, c) => (!x || c.pop > x.pop ? c : x), ci[0]), prize = ci.flatMap(c => c.wonders.filter(q => !q.gone))[0];
   if (a.ruler.mad) o.push(`voices have told ${me} to`, `${me} says the hills asked for it`);
@@ -62,18 +68,18 @@ function greed(w: World, a: Polity, d: Polity): string {
   if (w.year - d.ruler.from < 4) o.push(`${d.ruler.name} is new to the throne`, `no one is afraid of ${d.ruler.name} yet`);
   if (d.golden) o.push('peace has made it rich and slow'); if (d.gold < 0) o.push('it can no longer pay its soldiers');
   if (prize) o.push(`${me} wants to stand in the ${prize.name}`); if (big && big.pop > 25) o.push(`${me} has seen the markets of ${V(big)}`, `whoever holds ${V(big)} never goes hungry`);
-  if (a.cells > d.cells * 4) o.push('it is small and it is next door', 'the map looks untidy without it'); if (a.cells < d.cells * 0.7) o.push(`${me} would rather die than stay small`);
+  if (a.cells > d.cells * 4) o.push('it is small and it is next door', 'the map looks untidy without it', 'an envoy was laughed at', 'someone moved a boundary stone', 'no one will come to help it'); if (a.cells < d.cells * 0.7) o.push(`${me} would rather die than stay small`, `${me} has been called a petty king once too often`);
   if (w.year - a.ruler.from < 4) o.push(`${me} is new and has something to prove`); if (a.legit < 0.4) o.push(`${me} needs a victory more than a reason`);
-  return o.length && !chance(w, 0.12) ? pick(w, o) : `${me} wants more`;
+  return o.length && !chance(w, 0.12) ? fresh(w, o) : fresh(w, [`${me} wants more`, `${me} dreamed of it`, 'the harvest was good and the young men are bored', 'a hunting party crossed the wrong river']);
 }
 export function war(w: World, a: Polity, d: Polity, why: string): War | null {
   if (a.died || d.died || foes(w, a.id, d.id) || a.id === d.id) return null; if (d.over === a.id) { d.over = 0; d.bond = ''; } if (a.over === d.id) { a.over = 0; a.bond = ''; }
   const r = relOf(a, d.id), r2 = relOf(d, a.id); r.ally = r2.ally = false; r.gr = clamp(r.gr + 0.1); r2.gr = clamp(r2.gr + 0.3);
-  const base = why === 'league' ? `War of the League of ${a.stem}` : why === 'independence' ? `War of ${a.stem} Independence` : why === 'succession' ? `War of the ${d.adj} Succession` : why === 'faith' ? `${a.adj} Holy War against ${d.stem}` : `${a.adj}-${d.adj} War`; const n = w.wars.filter(x => x && (x.name === base || x.name.endsWith(` ${base}`))).length;
+  const base = why === 'league' ? `War of the League of ${a.stem}` : why === 'independence' ? `War of ${a.stem} Independence` : why === 'succession' ? `War of the ${d.adj} Succession` : why === 'faith' ? `${a.adj} Holy War against ${d.stem}` : a.adj === d.adj ? `War for the Name of ${a.stem}` : `${a.adj}-${d.adj} War`; const n = w.wars.filter(x => x && (x.name === base || x.name.endsWith(` ${base}`))).length;
   const W: War = { id: w.wars.length, name: (ORD[Math.min(8, n)] ?? '') + base, a: [a.id], d: [d.id], from: w.year, to: 0, cause: why, exA: 0, exD: 0, takenA: 0, takenD: 0, result: '', dead: 0, holy: why === 'faith' }; w.wars.push(W); w.active.push(W.id); a.wars++; d.wars++;
   const join = (s: number[], lead: Polity, other: Polity) => { for (const q of w.alive) { const o = w.pol[q]; if (q === other.id || q === lead.id || W.a.includes(q) || W.d.includes(q)) continue; const x = lead.relto.get(q); if (o.over === lead.id || (x?.ally && chance(w, 0.6) && !foes(w, q, lead.id) && !o.relto.get(other.id)?.ally)) { s.push(q); o.wars++; } } };
   if (why !== 'succession') { join(W.a, a, d); } join(W.d, d, a); if (d.over && d.bond === 'vassal' && !W.a.includes(d.over) && !W.d.includes(d.over) && why !== 'independence') { W.d.push(d.over); w.pol[d.over].wars++; }
-  const big = a.cells + d.cells > 220 || W.a.length + W.d.length > 4; if (why !== 'independence' && why !== 'succession' && why !== 'league') ev(w, 'war', big ? 2 : 1, `${P(a)} marches on ${P(d)}: ${{ reclaim: pick(w, ['it wants lost land back', 'the old maps still show it larger', 'its people across the border are waiting']), faith: `priests of ${F(w.religions[a.rel])} promise paradise`, revenge: pick(w, ['old wounds have not healed', 'every child there knows what was done', 'the last peace was only a rest']), riches: pick(w, ['it covets what the other digs from the ground', 'there is ore under those hills', 'the merchants have been asking for years', 'it has the goods and will not name a price']), land: greed(w, a, d), curse: 'heaven has put hatred in their hearts' }[why] ?? 'no one remembers why'}`, d.cap); return W;
+  const big = a.cells + d.cells > 220 || W.a.length + W.d.length > 4; if (why !== 'independence' && why !== 'succession' && why !== 'league') ev(w, 'war', big ? 2 : 1, `${P(a)} marches on ${P(d)}: ${{ reclaim: fresh(w, ['it wants lost land back', 'the old maps still show it larger', 'its people across the border are waiting', 'its grandmothers still name the lost villages']), faith: `priests of ${F(w.religions[a.rel])} promise paradise`, revenge: fresh(w, ['old wounds have not healed', 'every child there knows what was done', 'the last peace was only a rest']), riches: riches(w, a, d), land: greed(w, a, d), curse: 'heaven has put hatred in their hearts' }[why] ?? 'no one remembers why'}`, d.cap); return W;
 }
 hooks.war = war;
 

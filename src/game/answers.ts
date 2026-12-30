@@ -9,6 +9,7 @@ import { duesOf, market, moneyMap, moneyPage, moneys } from './moneybook';
 import { bookOf, lawHere, ruleOf, versus } from './lawbook';
 import { cityNow } from './citylife';
 import { townWaste, wastePage } from './waste';
+import { clash, footing } from './footing';
 import { townStory } from './townstory';
 import { goodsMap } from './riches';
 import { beastPage } from './bestiary';
@@ -77,6 +78,8 @@ export const ANSWERS: Record<string, Answer> = {
   skyCourt,
   citynow: cityNow,
   townStory,
+  footing,
+  clash: w => clash(w),
   townWaste,
   waste: wastePage,
   route,

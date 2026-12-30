@@ -64,6 +64,7 @@ export interface God {
   /** How close it is to coming apart, 0 to 1, and how many of its calamities are still remembered. See divine/strain.ts. */
   strain?: number;
   dread?: number;
+  /** How well it hears its people over the noise of engines, around 1. See divine/engines.ts. */ heard?: number;
   /** Said more closely, as “the bees”. */ what?: string;
   auth?: Held[];
   tale?: Told[];
@@ -625,7 +626,7 @@ export function pantheon(w: World) {
     !!pan.league && pan.league.g !== g.id && !(pan.league.g === you && friends(w, pan, g.id));
   for (const g of G) {
     if (g.fell) continue;
-    g.income = worship(pan, g) * (sworn(g) ? 1.4 : 1);
+    g.income = worship(pan, g) * (sworn(g) ? 1.4 : 1) * (g.heard ?? 1);
     g.power = pan.free ? reservoir(g) : Math.min(PAN_CAP, g.power + g.income);
     if (g.worn) {
       for (const k in g.worn) {

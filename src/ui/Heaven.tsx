@@ -9,6 +9,7 @@ import type { Told } from '../sim/divine/cult';
 import type { God } from '../sim/pantheon';
 import { css } from '../render/paint';
 import { E, CLOSE, useEngine } from './engine';
+import { Clash } from './Footing';
 import { useAnswer } from './extra';
 import { myGod } from './god';
 import { Mask } from './Heraldry';
@@ -72,6 +73,7 @@ export function Gods() {
   return d ? (
     <div className="heaven">
       <Sky d={d} />
+      <Clash />
     </div>
   ) : null;
 }

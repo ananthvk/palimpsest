@@ -417,6 +417,17 @@ export const RULES = {
     },
     needs: 'made up',
   },
+  engines: {
+    group: 'Belief',
+    name: 'Gods and engines',
+    says: 'Who knows how a thing is done needs no god to do it, and who has a god for it need not know how. Realms lean one way or the other, by what each has done for them and to them. Gods hear less where engines run, engines are slower where gods watch, and each side sometimes hits the other. A few realms learn to live with both',
+    nums: {
+      gods: [0, 4, 1, 'How much gods weigh with people, where 1 is usual'],
+      engines: [0, 4, 1, 'How much engines weigh with people, where 1 is usual'],
+      clash: [0, 6, 1, 'How often the two come to blows, where 1 is usual'],
+    },
+    needs: 'made up',
+  },
   souls: {
     group: 'Belief',
     name: 'Souls',

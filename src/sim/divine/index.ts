@@ -11,6 +11,7 @@ import { firstPowers, fromCult, fromFaith, silentFaiths, type First } from './as
 import { growCult, newCults, openCults, type Cult } from './cult';
 import type { AuthKey } from './authority';
 import { strain } from './strain';
+import { engines, type Told as Clash } from './engines';
 import { takeField } from './field';
 import { gather, mortality } from './mortality';
 import { rankGods } from './ranks';
@@ -33,6 +34,8 @@ export interface Divine {
     of: string;
     might: number;
   }[];
+  /** What gods and engines did to each other, and when it last was serious. See engines.ts. */ told?: Clash[];
+  struck?: number;
   /** Ideas that have a god of their own already. */ born?: number[];
 }
 const KEEP = 60;
@@ -72,6 +75,7 @@ export function divine(w: World) {
     mortality(w, pan);
   }
   strain(w, pan);
+  engines(w, pan);
   gather(w, pan);
   if (w.year % 10 === 0 && w.year > 60) {
     const living = pan.gods.filter(g => !g.fell).length;

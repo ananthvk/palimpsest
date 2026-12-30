@@ -236,6 +236,7 @@ export interface Polity {
   };
   /** What it burns, and how much of its fire is out. See energy/power.ts. */ hearth?: import('./energy/power').Hearth;
   dim?: number;
+  /** Where it stands between gods and engines. See divine/engines.ts. */ footing?: import('./divine/engines').Footing;
   /** Rubbish and gas that its furnaces can burn. See waste/ways.ts. */ refuse?: number;
   /** Its money and its dues. See economy/. */ econ?: import('./economy/types').RealmEconomy;
   /** What its people cannot leave alone. See herbs/habits.ts. */ habit?: import('./herbs/habits').Habit;

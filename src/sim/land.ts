@@ -8,6 +8,7 @@ import { quarrel, reread, teach, works } from './teachings';
 import { view } from './thought/questions';
 import { apart, column, shorter } from './around';
 import { studied } from './machines';
+import { curious } from './divine/engines';
 import { gainOf } from './magic';
 import { spoiled } from './after/poison';
 import { drink } from './town/supply';
@@ -408,7 +409,8 @@ export function knowledge(w: World) {
         (0.5 + c.trade * 0.14) *
         (1 + 2 * works(w.religions[w.rel[i]], 'learning')) *
         (0.75 + 0.45 * (c.civic?.has.learn ?? 0)) *
-        (1 + gainOf(w, w.cul[i], 'learn') + (w.machines ? studied(w, w.own[i]) : 0)),
+        (1 + gainOf(w, w.cul[i], 'learn') + (w.machines ? studied(w, w.own[i]) : 0)) *
+        curious(w, w.own[i]),
     );
   }
   const s = lc[rint(w, lc.length)];

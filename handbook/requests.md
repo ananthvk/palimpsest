@@ -198,7 +198,7 @@ Asked to go on without questions: finish the list above, then playtest, steady, 
 | [x] | **Which authority beats which** | Strong, weak and neutral between every two authorities, and which can live in one god. In worlds made from nothing the authorities and the table are made from the seed too |
 | [x] | **Letting it out** | An unstable god can lose divinity by causing calamities, which costs it faith. A balance, with limits so that it cannot be done for ever at a large size |
 | [x] | **Simulation apart from drawing** | The simulation knows nothing of the page, so that it can be tested alone or run elsewhere. The linter keeps it so |
-| [ ] | **Divinity against technology** | In worlds with gods and magic the two clash in every way, balanced so that neither always wins |
+| [x] | **Divinity against technology** | In worlds with gods and magic the two clash in every way, balanced so that neither always wins |
 | [x] | **A world locked in one age** | A setting that stops knowledge at any age, while everything else goes on living, as a way to play there |
 | [ ] | **Use more than one processor core** | If it helps: first the slow spots, then whole worlds side by side, then one world split up only where it divides cleanly. The same seed must give the same history on any device. Measured and written down either way |
 | [x] | **Energy that fits the world** | In magic worlds mana should be a main source where land and knowledge favour it, not atoms. No source should take over everywhere. A recovery after a fall can take another road, because the easy coal is gone |

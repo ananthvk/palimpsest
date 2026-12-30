@@ -22,6 +22,7 @@ import { Birth } from './Birth';
 import { ArtOfMagicPage, MagicPage, PeopleMagic, RealmMagic } from './Magic';
 import { FictionPage } from './Fiction';
 import { TownWaste, WastePage } from './Waste';
+import { RealmFooting } from './Footing';
 import { E, useEngine, type Sel } from './engine';
 import { ClimateHere } from './Climate';
 import { LawHere, Laws } from './Laws';
@@ -78,6 +79,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
     CourtPart,
     FriendsPart,
     TemplePart,
+    RealmFooting,
     Army,
     RealmHost,
     HearthPart,

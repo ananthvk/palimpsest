@@ -174,6 +174,14 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Gods against engines
+
+- **What.** `src/sim/divine/engines.ts`, the law "Gods and engines". Every realm stands somewhere between the two, by what each has done for it and to it. At the ends it takes a side, and in the middle, after sixty calm years, a few learn to run one on the other.
+- **Why.** The owner wants divinity and technology to clash in every way, balanced so that neither always wins.
+- **How it balances.** Each side is weakest when it has had its way. Engines make smoke, glowing ash and accidents, which cost them trust. Gods that let their strain out on their own people are remembered for it. Gods hear less where engines run (`God.heard`), and new ideas come slower where altars rule (`curious`). A god can put out every lamp of a realm. A realm can put up a mirror for prayers, or fire a rocket at a god, and mostly regret it.
+- **Measured.** People-weighted lean over 2,000 years of one magic world: 0.14, 0.08, 0.12, 0.34, 0.51, 0.62, 0.55, 0.35. Four other worlds ended between 0.41 and 0.67 at year 1250. No world ran to either end.
+- **Learned.** The first version made nearly everybody friends. Taking a side has to make that side pull harder, or nobody ever does.
+
 ## Waste, and eighteen ways to be rid of it
 
 - **What.** `src/sim/waste/`: six kinds (`kinds.ts`: sewage, rubbish, smoke, hospital waste, glowing ash, dregs of used mana) and what towns do with them (`ways.ts`: fields, river, sea, drains, cleaning, gas, heaps, lime, burning, sorting, tall chimneys, filters, paying somebody poorer, pools, vaults, unmaking, offering it to a god). `places.ts` moves the dirt: rivers carry it down to the next town, the sea keeps it, heaps grow, burn, slide and leak.

@@ -117,7 +117,9 @@ export function TrialPanel() {
           <i style={{ width: `${Math.min(100, Math.max(0, t.best) * 100)}%` }} />
         </div>
         <p>
-          {t.now}.{!t.done && !t.lost && ` ${Math.max(0, end - e.f.year)} years left.`}
+          {/* Nothing has been counted before the first city, so there is no sentence for it yet. */}
+          {t.now && `${t.now}. `}
+          {!t.done && !t.lost && `${Math.max(0, end - e.f.year)} years left.`}
         </p>
       </div>
       {t.done ? (

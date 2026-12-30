@@ -63,6 +63,8 @@ export function Timeline() {
   const zoom = view.zoom;
   const setZoom = (z: Zoom) => {
     view.zoom = z;
+    // What was under the pointer is somewhere else now.
+    setHov(null);
     redraw();
   };
   const layout = () => {
@@ -127,7 +129,6 @@ export function Timeline() {
     const unit = ev.deltaMode === 1 ? 24 : ev.deltaMode === 2 ? 300 : 1;
     const dx = ev.deltaX * unit;
     const dy = ev.deltaY * unit;
-    setHov(null);
     if (ev.shiftKey || Math.abs(dx) > Math.abs(dy)) {
       if (view.zoom) pan(view.zoom.from + ((dx || dy) / width()) * view.zoom.wide);
       return;
@@ -176,7 +177,6 @@ export function Timeline() {
       if (h.mode === 'scrub') giveBack();
       h.mode = 'pinch';
       Object.assign(h, spread());
-      setHov(null);
       return;
     }
     const t = performance.now();
@@ -232,6 +232,7 @@ export function Timeline() {
     else if (ev.key === '-') step(1 / 0.6);
     else return;
     ev.preventDefault();
+    setHov(null);
     if (/^(Arrow|Home|End)/.test(ev.key)) view.zoom = reveal(view.zoom, E.year);
   };
 
@@ -259,18 +260,16 @@ export function Timeline() {
         }}
       />
       {hov && <Tip h={hov} width={cv.current?.clientWidth ?? 400} />}
-      {zoom && (
-        <>
+      {zoom && <PanBar zoom={zoom} whole={whole} pan={pan} />}
+      <div className="zoomers">
+        {zoom && (
           <button className="unzoom" title="Or press the timeline twice" onClick={() => setZoom(null)}>
             Whole history
           </button>
-          <PanBar zoom={zoom} whole={whole} pan={pan} />
-        </>
-      )}
-      <button className="grow" onClick={() => setBig(!big)} aria-expanded={big}>
-        {big ? 'Shrink timeline' : 'Enlarge timeline'}
-      </button>
-      <div className="zoomers">
+        )}
+        <button className="grow" onClick={() => setBig(!big)} aria-expanded={big}>
+          {big ? 'Shrink timeline' : 'Enlarge timeline'}
+        </button>
         <button aria-label="Zoom out" title="Zoom out" disabled={!zoom} onClick={() => step(2)}>
           −
         </button>

@@ -162,13 +162,15 @@ export interface Frame {
   pan: Pan | null;
   cards: PeopleCard[];
   running: number;
+  /** Which request to run this answers, so an answer to an older one is not taken for news. */
+  ran: number;
   lairs?: import('./sim/beasts').Lair[];
   homes?: import('./sim/late').Home[];
   /** Roads nobody keeps up any more. */ roads?: import('./sim/types').Road[];
 }
 export type ToWorker =
   | { t: 'new'; save: Save; port?: MessagePort }
-  | { t: 'run'; speed: number }
+  | { t: 'run'; speed: number; n?: number }
   | { t: 'act'; k: PowerKey; c: number; a?: number; b?: number }
   | { t: 'branch'; year: number; luck?: number }
   | { t: 'pact'; c: number }

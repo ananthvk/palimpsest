@@ -68,6 +68,8 @@ let last = 0;
 let lastSent = 0;
 /** Years have passed that the page has not been shown yet. At slow speeds the next year is too far off to wait for. */
 let owed = false;
+/** The number of the last request to run or stop. */
+let ran = 0;
 let warming = false;
 let culSent = 0;
 const REC = 5;
@@ -257,6 +259,7 @@ function frame() {
     pan: w.pan ?? null,
     cards: cards(),
     running: speed,
+    ran,
   };
   const tr: Transferable[] = Object.values(live).map(a => (a as Uint8Array).buffer as ArrayBuffer);
   for (const r of recs) {
@@ -559,6 +562,7 @@ self.onmessage = (e: MessageEvent<ToWorker>) => {
     }
     case 'run': {
       const was = speed;
+      ran = d.n ?? 0;
       speed = (game && game.phase !== 'live') || w.pan?.phase === 'choose' ? 0 : d.speed;
       // Pressing Play shows a new year at once. Changing speed while time runs must not, or dragging the slider would.
       if (!was) credit = 1;

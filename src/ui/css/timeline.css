@@ -1,10 +1,4 @@
-/* Zoom buttons above the timeline, and the bar and the way back that appear once it is zoomed in. */
-.timeline .grow {
-  right: 88px;
-}
-.right ~ footer .grow {
-  right: 468px;
-}
+/* Buttons above the timeline, and the bar that appears once it is zoomed in. */
 .zoomers {
   position: absolute;
   right: 12px;
@@ -17,16 +11,15 @@
   right: 392px;
 }
 .zoomers button {
-  width: 34px;
-  padding: 6px 0;
   background: #eef3eff0;
 }
-.unzoom {
-  position: absolute;
-  right: 8px;
-  bottom: 32px;
-  padding: 3px 9px;
-  font-size: 14px;
+.zoomers button:not(.grow, .unzoom) {
+  width: 34px;
+  padding: 6px 0;
+}
+.timeline .zoomers .grow {
+  position: static;
+  margin: 0;
 }
 /* Thicker to the finger than to the eye. */
 .panbar {
@@ -56,8 +49,35 @@
 .tip.news span + span {
   margin-top: 4px;
 }
-@media (max-width: 860px) {
-  .zoomers {
+/* The panel at the side leaves no room for these beside the time controls. Double press and scrolling still work. */
+@media (max-width: 1340px) {
+  .right ~ footer .zoomers button:not(.grow, .unzoom) {
     display: none;
   }
+}
+@media (max-width: 1080px) {
+  .right ~ footer .zoomers {
+    display: none;
+  }
+}
+/* On a phone, fingers zoom. Only the way back is a button. */
+@media (max-width: 860px) {
+  .zoomers button:not(.unzoom) {
+    display: none;
+  }
+  .zoomers,
+  .right ~ footer .zoomers {
+    display: flex;
+    right: 8px;
+    bottom: 32px;
+    margin: 0;
+  }
+  .unzoom {
+    padding: 3px 9px;
+    font-size: 14px;
+  }
+}
+/* An enlarged timeline reaches up to where the list of events stands. */
+.app:has(.timeline.tall) .events {
+  display: none;
 }

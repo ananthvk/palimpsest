@@ -10,6 +10,8 @@ export interface Mark {
   evs: Ev[];
 }
 export const MARK_R = 8.5;
+/** Room from one sign to the next, so that they read as signs and not as a pattern. */
+const APART = 36;
 /** The closer you look, the smaller the news that counts. */
 const weight = (wide: number) => (wide > 500 ? 3 : wide > 60 ? 2 : 1);
 
@@ -39,7 +41,7 @@ export function marksIn(z: Zoom, width: number): Mark[] {
   const marks: Mark[] = [];
   for (const e of found) {
     const x = ((e.y - z.from) / z.wide) * width;
-    const near = marks.find(m => Math.abs(m.x - x) < MARK_R * 2 + 3);
+    const near = marks.find(m => Math.abs(m.x - x) < APART);
     if (near) near.evs.push(e);
     else marks.push({ x, evs: [e] });
   }

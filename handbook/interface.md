@@ -31,7 +31,19 @@ Alegreya for names, years and titles. Alegreya Sans for everything else. Avoid c
 - Animate only `transform` and `opacity`, `ease-out` (`--ease`), under 300 ms. Nothing that is triggered by a key or many times a minute gets an entrance.
 - Buttons answer a press with a small scale.
 - Hover effects sit behind `@media (hover: hover)`.
-- `prefers-reduced-motion` removes movement and keeps the information.
+- Reduced motion removes movement and keeps the information. The player's choice in Settings comes first, then the device's. In styles write `.calm .yours`, not a `prefers-reduced-motion` query. In drawings use `calm` from the scene, or `still()` from `ui/settings.ts`.
+
+## Time
+
+`ui/Timeline.tsx` handles the pointer, and `ui/timeline/` holds the rest: `span.ts` which years are in view (plain sums, tested), `bands.ts` the realms, `marks.ts` the signs of events, `paint.ts` the drawing. Scrolling zooms around the cursor. Shift and scroll, or the bar at the bottom, pans. A double press shows everything again. If the playhead was in sight when it moves by itself, the view goes with it. If the player had looked elsewhere, it stays.
+
+`ui/pace.ts` has the limits, the slider's scale and the words for speeds, `ui/Speed.tsx` the controls. Any speed from 0.1 to 1000 years a second works. The usual is 8, and the last choice is kept. Do not compare speeds as if 2 were the slowest. Below one year a second the news of a year is spread through the year, and a thin line under the year shows it passing.
+
+`node scripts/controls.mjs <url> <outdir> <wide|phone>` works all of this like a person would and says what broke.
+
+## Settings
+
+`ui/settings.ts` keeps the choices, `ui/Settings.tsx` shows them. A new switch is one line in `SWITCHES`, with a `group` for its heading. The panel needs no change. Text size is a zoom on what stands inside the panels (`ui/css/settings.css`). A panel of a new kind has to be added there. A canvas that reads the pointer must stay out.
 
 ## Writing
 

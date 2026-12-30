@@ -293,7 +293,8 @@ export class Engine {
   private frame(d: Frame) {
     this.f = d;
     if (this.progress && this.progress.to <= 1) this.progress = null;
-    if (d.running === 0 && this.speed) this.speed = 0;
+    // The world can stop itself. A frame sent before the last press of Play says nothing about it.
+    if (d.running === 0 && this.speed && d.ran === this.runs) this.speed = 0;
     for (const r of d.recs) this.ar.add(r);
     for (const p of d.pols) {
       if (!this.pols.has(p.id)) {
@@ -501,6 +502,7 @@ export class Engine {
       this.post({ t: 'stars', id, pol });
     });
   }
+  private runs = 0;
   run(s: number) {
     this.playing = 0;
     this.held = 0;
@@ -509,7 +511,7 @@ export class Engine {
       if (this.view !== null) this.view = null;
     }
     this.speed = s;
-    this.post({ t: 'run', speed: s });
+    this.post({ t: 'run', speed: s, n: ++this.runs });
     this.bump();
   }
   /** The player picks a speed. It is kept for the next visit, and does not start time if it was stopped. */

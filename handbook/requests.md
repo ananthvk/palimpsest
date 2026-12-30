@@ -88,7 +88,7 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [x] | **Everything kept** | The state of the simulation itself is kept in the browser, so a world opens ready where it was left, with nothing worked out again |
 | [ ] | **Every kind of calamity** | Floods, eruptions, storms, anything a real world has. Made worlds have kinds of their own, such as magic that blows up |
 | [x] | **One map, one question** | A map for everything that moves. The others show only their answer and the great cities |
-| [ ] | **No realm for ever** | After 3,000 years one country held everything. Find out why and make distance, neighbours and size tell |
+| [x] | **No realm for ever** | After 3,000 years one country held everything. Find out why and make distance, neighbours and size tell |
 | [ ] | **Oil, coal and buried things** | Oil and other minerals that only later knowledge can find and use, and the changes they bring. True places on the Earth map |
 | [ ] | **New faiths from old thoughts** | Faiths and philosophies that grow from several others joined |
 | [ ] | **Rebels and traitors** | Rebellions with leaders, commanders who change sides, betrayals between allies |
@@ -103,6 +103,10 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [ ] | **Worship of machines** | People may pray to the minds they have made. What can happen depends on the world |
 | [ ] | **People gather by water** | The crowded places are where rivers, coasts and good soil are |
 | [ ] | **Earth as it is** | On the Earth map the biomes, rivers and mountain chains are Earth's own, not only the coasts |
+| [x] | **Rivers that do not crawl** | They looked like worms or snakes. Smoother courses, green banks, and no moving dashes |
+| [ ] | **Winds and currents** | Trade winds, westerlies and sea currents, made by rule in every world and true on Earth. They carry rain and warmth, and ships use them |
+| [ ] | **Climate by its proper names** | Rain and warmth through the year, and the Köppen class of each province |
+| [ ] | **Forts and garrisons** | Military places on the map: forts, border walls, bases |
 | [ ] | **Cities that grow together** | Neighbouring cities join into one great built up country of their own |
 | [ ] | **The end of a kind** | A whole kind can die out, humans too, from hunger, plague, war or beasts, and something else may take its place. The world goes on |
 

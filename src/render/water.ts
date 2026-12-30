@@ -1,4 +1,4 @@
-// Water that moves: a current along the rivers, small waves that rise and sink at sea, and the shadows of clouds.
+// Water that moves: light that comes and goes on the rivers, small waves that rise and sink at sea, and the shadows of clouds.
 import type { StaticMap } from '../sim/terrain';
 import type { Scene } from '../ui/layers';
 import type { Stream } from './rivers';
@@ -6,15 +6,15 @@ import { h2 } from './wild';
 
 export const WATER = {
   /** Zoom from which rivers are seen to run. */ runs: 9,
-  /** Provinces a second. */ speed: 0.55,
-  /** Length of a streak and of the gap after it, in provinces. */ streak: 0.32,
-  gap: 1.15,
-  /** Pixels between waves, and seconds each one lives. */ apart: 54,
-  life: 4.2,
+  /** Seconds that a glint on a river lasts, and the share of them lit at once. */ glint: 2.6,
+  lit: 0.3,
+  /** Pixels between waves, and seconds each one lives. */ apart: 74,
+  life: 6,
   /** Cloud shadows: strength, size against the world, provinces a second. */ shade: 0.17,
   spread: 0.9,
   wind: 0.35,
 };
+/** Light catches a river here and there and lets go. Nothing travels, because from this high no one could see it run. */
 export function current(s: Scene, streams: Stream[]) {
   const { g, cam, W, H, now } = s;
   if (cam.z < WATER.runs) return;
@@ -22,20 +22,32 @@ export function current(s: Scene, streams: Stream[]) {
   const y0 = cam.y - H / 2 / cam.z;
   const x1 = cam.x + W / 2 / cam.z;
   const y1 = cam.y + H / 2 / cam.z;
-  g.save();
-  g.translate(W / 2 - cam.x * cam.z, H / 2 - cam.y * cam.z);
-  g.scale(cam.z, cam.z);
+  const near = Math.min(1, (cam.z - WATER.runs) / 5);
+  const paths = Array.from({ length: BANDS }, () => new Path2D());
+  streams.forEach((q, n) => {
+    const wide = q.w * cam.z;
+    if (wide < 1.6 || q.box[2] < x0 || q.box[3] < y0 || q.box[0] > x1 || q.box[1] > y1) return;
+    const long = Math.min(5, wide * 0.55);
+    q.glints.forEach(([x, y, way], k) => {
+      if (x < x0 || x > x1 || y < y0 || y > y1) return;
+      const id = n * 977 + k;
+      const t = now / 1000 / WATER.glint + h2(id, 31);
+      if (h2(id, Math.floor(t) + 40) > WATER.lit) return;
+      const light = Math.sin((t % 1) * Math.PI);
+      const side = (h2(id, 32) - 0.5) * wide * 0.5;
+      const X = s.X(x) - Math.sin(way) * side;
+      const Y = s.Y(y) + Math.cos(way) * side;
+      const p = paths[Math.min(BANDS - 1, Math.floor(light * BANDS))];
+      p.moveTo(X - Math.cos(way) * long, Y - Math.sin(way) * long);
+      p.lineTo(X + Math.cos(way) * long, Y + Math.sin(way) * long);
+    });
+  });
   g.lineCap = 'round';
-  g.globalAlpha = Math.min(1, (cam.z - WATER.runs) / 4);
-  g.strokeStyle = 'rgba(214,240,244,.8)';
-  g.setLineDash([WATER.streak, WATER.gap]);
-  g.lineDashOffset = -((now / 1000) * WATER.speed) % ((WATER.streak + WATER.gap) * 64);
-  for (const q of streams) {
-    if (q.w * cam.z < 0.9 || q.box[2] < x0 || q.box[3] < y0 || q.box[0] > x1 || q.box[1] > y1) continue;
-    g.lineWidth = Math.max(q.w * 0.3, 0.7 / cam.z);
-    g.stroke(q.p);
-  }
-  g.restore();
+  g.lineWidth = 0.9;
+  paths.forEach((p, k) => {
+    g.strokeStyle = `rgba(232,248,250,${(0.12 + 0.17 * k) * near})`;
+    g.stroke(p);
+  });
 }
 const heightAt = (m: StaticMap, x: number, y: number) => {
   if (x < 0 || y < 0 || x >= m.w || y >= m.h) return -1;
@@ -63,20 +75,20 @@ export function waves(s: Scene) {
       const py = (y + h2(id, turn * 2 + 4)) * step;
       if (heightAt(m, px, py) > -0.05) continue;
       const lit = Math.sin(u * Math.PI);
-      const X = s.X(px) + u * 9;
+      const X = s.X(px);
       const Y = s.Y(py);
-      const l = 4 + 5 * h2(id, 7) + lit * 2;
+      const l = 5 + 9 * h2(id, 7);
+      const lift = 1 + 1.3 * h2(id, 8);
+      // A crest is thick in the middle and thin at the ends. It brightens and fades where it is.
       const p = paths[Math.min(BANDS - 1, Math.floor(lit * BANDS))];
       p.moveTo(X - l, Y);
-      p.quadraticCurveTo(X - l * 0.5, Y - 2.6 * lit - 0.6, X, Y);
-      p.quadraticCurveTo(X + l * 0.5, Y - 2.6 * lit - 0.6, X + l, Y);
+      p.quadraticCurveTo(X, Y - lift * 2, X + l, Y);
+      p.quadraticCurveTo(X, Y - lift * 0.7, X - l, Y);
     }
   }
-  g.lineCap = 'round';
-  g.lineWidth = 1.2;
   paths.forEach((p, k) => {
-    g.strokeStyle = `rgba(232,247,247,${0.16 + 0.2 * k})`;
-    g.stroke(p);
+    g.fillStyle = `rgba(232,247,247,${0.1 + 0.15 * k})`;
+    g.fill(p);
   });
 }
 let sky: HTMLCanvasElement | null = null;

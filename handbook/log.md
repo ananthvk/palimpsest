@@ -28,6 +28,12 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 
 **Learned.** Still things are painted on their own sheets once for each view, and only people are drawn every frame.
 
+## Rivers that look like rivers, empires that end
+
+- The owner said the rivers looked like worms. Three reasons: they followed the grid of provinces, their bends were random at each province, and white dashes crawled along them. The course is now eased, and all bends come from one gentle push that belongs to the ground, so streams still meet (`src/render/rivers.ts`). Nothing crawls: light catches the water here and there and fades. Big rivers have green banks.
+- Waves at sea were little birds that flapped. They are now thin crests that brighten and fade in place.
+- One court can only mind so many provinces (`HOLD` in `src/sim/realm.ts`), and neighbours dread a giant (`dread` in `src/sim/war.ts`). Largest empire in 4,000 years: 27 to 38 percent of the land in three worlds, before it was 54 to 89.
+
 ## Great beasts have minds
 
 - Each great beast is born with hunger, greed, pride, kindness, wits, sloth and anger (`src/sim/beastmind.ts`). Every few years it weighs five ways of living: alone, raiding, paid tribute, guarding a people, asleep. Nothing says which kind of beast is good or bad. The same kind guards one valley and empties the next.

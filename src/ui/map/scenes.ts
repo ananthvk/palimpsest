@@ -67,12 +67,18 @@ export function drawLow(s: Scene, k: Known, d: number) {
   if (E.f!.roads && (trade || E.mode === 'land' || s.cam.z > 6)) oldRoads(s);
   if (trade || s.cam.z > 6) routeLines(s);
 }
+/** How far the green beside a river reaches, against its width, and how strong it is. */
+const BANKS = [
+  [3.2, 0.09],
+  [1.5, 0.13],
+];
 function rivers(s: Scene, k: Known) {
   const { g, cam, W, H } = s;
   g.save();
   g.translate(W / 2 - cam.x * cam.z, H / 2 - cam.y * cam.z);
   g.scale(cam.z, cam.z);
-  const ink = s.dark ? '#14243a' : E.mode === 'heights' ? '#4c86a8' : '#4c8295';
+  const ink = s.dark ? '#14243a' : E.mode === 'heights' ? '#4c86a8' : '#5c98a8';
+  const banks = !s.dark && E.mode !== 'heights' && E.mode !== 'night';
   const [x0, x1] = [cam.x - W / 2 / cam.z, cam.x + W / 2 / cam.z];
   const [y0, y1] = [cam.y - H / 2 / cam.z, cam.y + H / 2 / cam.z];
   g.fillStyle = ink;
@@ -82,9 +88,15 @@ function rivers(s: Scene, k: Known) {
     // The largest come first, so the rest are too fine to see from here.
     if (r.w * cam.z < 0.4) break;
     if (r.box[2] < x0 || r.box[3] < y0 || r.box[0] > x1 || r.box[1] > y1) continue;
-    if (r.w * cam.z > 1.6) {
-      g.strokeStyle = 'rgba(38,58,52,.35)';
-      g.lineWidth = 1.6 / cam.z;
+    if (banks && r.w * cam.z > 1) {
+      // The green ground a river feeds, then the wet edge of its banks.
+      for (const [far, thin] of BANKS) {
+        g.strokeStyle = `rgba(74,112,58,${thin})`;
+        g.lineWidth = Math.min(r.w * far, 0.6) + 1.5 / cam.z;
+        g.stroke(r.water);
+      }
+      g.strokeStyle = 'rgba(52,74,58,.3)';
+      g.lineWidth = 1.3 / cam.z;
       g.stroke(r.water);
     }
     g.fill(r.water);

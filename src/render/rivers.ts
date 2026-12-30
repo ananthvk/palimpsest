@@ -8,15 +8,26 @@ export const RIVER = {
   /** Width in provinces: at the least, with the root of the water, and at most. */ thin: 0.012,
   grows: 0.017,
   most: 0.3,
-  /** How far a river strays from the straight way, in provinces, on flat land and among mountains. */ stray: 0.24,
-  held: 0.09,
-  /** Points between two provinces. */ steps: 12,
-  /** How much a mouth opens. */ mouth: 1.5,
+  /** Points between two provinces. */ steps: 14,
+  /** How much a mouth opens. */ mouth: 1.7,
+  /** How often the course is eased, so that the grid of provinces does not show. */ ease: 3,
 };
+/** The bends: how many to a province and how wide, the great loops first and the small crooks last. */
+const BENDS = [
+  [0.45, 0.62],
+  [1.1, 0.26],
+  [2.7, 0.095],
+  [6.5, 0.035],
+];
 /** One river from its spring to where it joins another or meets the sea. */
 export interface Stream {
   /** Greatest width, in provinces. */ w: number;
-  /** The line down the middle, for the current that runs along it. */ p: Path2D;
+  /** The line down the middle. */ p: Path2D;
+  /** Points along it, for light on the water: x, y and which way it runs. */ glints: [
+    number,
+    number,
+    number,
+  ][];
   /** The water from bank to bank. */ water: Path2D;
   box: Box;
 }
@@ -24,8 +35,10 @@ type Point = [x: number, y: number, width: number];
 
 /** Every river with its bends, the largest first. */
 export function buildRivers(m: StaticMap): Stream[] {
-  return courses(m)
-    .map(cells => draw(winding(m, cells)))
+  const all = courses(m);
+  const at = eased(m, all);
+  return all
+    .map(cells => draw(winding(m, cells, at)))
     .filter(s => s !== null)
     .sort((a, b) => b.w - a.w);
 }
@@ -60,37 +73,56 @@ const widthOf = (flux: number) => Math.min(RIVER.most, RIVER.thin + Math.sqrt(fl
 /** The value at `t` of a smooth curve through b and c, with a and d on either side. */
 const curve = (a: number, b: number, c: number, d: number, t: number) =>
   b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
-const TURN = Math.PI;
-/** How far to the side the river lies at `t` between two cells. It is nought at both, so streams that share a cell still meet. */
-function bend(i: number, t: number) {
-  const push = (k: number) => h2(i, 700 + k) * 2 - 1;
-  return (
-    push(1) * Math.sin(TURN * t) +
-    push(2) * 0.85 * Math.sin(2 * TURN * t) +
-    push(3) * 0.5 * Math.sin(3 * TURN * t) +
-    push(4) * 0.3 * Math.sin(5 * TURN * t) +
-    push(5) * 0.16 * Math.sin(8 * TURN * t)
-  );
+type Place = [number, number];
+/** Where the river crosses each province. Rivers cut corners, and streams that share a province still meet there. */
+function eased(m: StaticMap, all: number[][]): Map<number, Place> {
+  let at = new Map<number, Place>();
+  for (const cells of all) for (const i of cells) at.set(i, [m.sx[i], m.sy[i]]);
+  for (let round = 0; round < RIVER.ease; round++) {
+    const next = new Map(at);
+    for (const cells of all) {
+      // The last province belongs to the river that this one joins, or to the sea.
+      for (let k = 1; k < cells.length - 1; k++) {
+        const [a, b, c] = [at.get(cells[k - 1])!, at.get(cells[k])!, at.get(cells[k + 1])!];
+        next.set(cells[k], [(a[0] + 2 * b[0] + c[0]) / 4, (a[1] + 2 * b[1] + c[1]) / 4]);
+      }
+    }
+    at = next;
+  }
+  return at;
 }
-function winding(m: StaticMap, cells: number[]): Point[] {
+const smooth = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
+/** A value from -1 to 1 that changes gently from place to place. */
+function drift(x: number, y: number, k: number) {
+  const [i, j] = [Math.floor(x), Math.floor(y)];
+  const [u, v] = [smooth(x - i), smooth(y - j)];
+  const at = (dx: number, dy: number) => h2((i + dx) * 7919 + (j + dy), 700 + k) * 2 - 1;
+  const top = at(0, 0) + (at(1, 0) - at(0, 0)) * u;
+  return top + (at(0, 1) + (at(1, 1) - at(0, 1)) * u - top) * v;
+}
+/** The ground pushes water aside, and the push belongs to the place, not to the river. */
+function pushed(x: number, y: number): Place {
+  let [px, py] = [x, y];
+  BENDS.forEach(([often, far], k) => {
+    px += drift(x * often, y * often, k * 2) * far;
+    py += drift(x * often, y * often, k * 2 + 1) * far;
+  });
+  return [px, py];
+}
+function winding(m: StaticMap, cells: number[], where: Map<number, Place>): Point[] {
   const out: Point[] = [];
   const at = (k: number) => cells[Math.max(0, Math.min(cells.length - 1, k))];
   const toSea = !m.land[cells[cells.length - 1]];
   for (let k = 0; k + 1 < cells.length; k++) {
-    const [a, b, c, d] = [at(k - 1), at(k), at(k + 1), at(k + 2)];
-    const dx = m.sx[c] - m.sx[b];
-    const dy = m.sy[c] - m.sy[b];
-    const steep = Math.min(1, Math.max(0, m.elev[b]) * 1.6);
-    const stray = RIVER.stray + (RIVER.held - RIVER.stray) * steep;
+    const [b, c] = [at(k), at(k + 1)];
+    const [A, B, C, D] = [at(k - 1), b, c, at(k + 2)].map(i => where.get(i)!);
     // Side streams come in at their own width, not at that of the river they join.
     const from = k ? widthOf(m.flux[b]) : widthOf(m.flux[b]) * 0.35;
     const last = k + 2 === cells.length;
     const to = last ? from * (toSea ? RIVER.mouth : 1) : widthOf(m.flux[c]);
     for (let s = k ? 1 : 0; s <= RIVER.steps; s++) {
       const t = s / RIVER.steps;
-      const off = bend(b, t) * stray;
-      const x = curve(m.sx[a], m.sx[b], m.sx[c], m.sx[d], t) - dy * off;
-      const y = curve(m.sy[a], m.sy[b], m.sy[c], m.sy[d], t) + dx * off;
+      const [x, y] = pushed(curve(A[0], B[0], C[0], D[0], t), curve(A[1], B[1], C[1], D[1], t));
       out.push([x, y, from + (to - from) * t]);
       if (last && toSea && sunk(m, x, y)) return out;
     }
@@ -109,6 +141,7 @@ function draw(at: Point[]): Stream | null {
   const right: [number, number][] = [];
   const box: Box = [1e9, 1e9, -1e9, -1e9];
   let w = 0;
+  const glints: Stream['glints'] = [];
   at.forEach(([x, y, width], k) => {
     const [ax, ay] = at[Math.max(0, k - 1)];
     const [bx, by] = at[Math.min(at.length - 1, k + 1)];
@@ -117,6 +150,7 @@ function draw(at: Point[]): Stream | null {
     const ny = ((bx - ax) / long) * width * 0.5;
     left.push([x + nx, y + ny]);
     right.push([x - nx, y - ny]);
+    if (k % 5 === 2) glints.push([x, y, Math.atan2(by - ay, bx - ax)]);
     if (k) p.lineTo(x, y);
     else p.moveTo(x, y);
     w = Math.max(w, width);
@@ -128,5 +162,5 @@ function draw(at: Point[]): Stream | null {
   const water = new Path2D();
   [...left, ...right.reverse()].forEach(([x, y], k) => (k ? water.lineTo(x, y) : water.moveTo(x, y)));
   water.closePath();
-  return { w, p, water, box };
+  return { w, p, glints, water, box };
 }

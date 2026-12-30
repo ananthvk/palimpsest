@@ -31,7 +31,7 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
     cfg, rng: hash(cfg.seed, 777) | 0, year: 0, m, pop: f(), cap: f(), own: u(), occ: u(), core: u(), coreT: u(), cul: u(), cul2: u(), mix: f(), rel: u(), rel2: u(), rmix: f(),
     k0: new Uint32Array(n), k1: new Uint32Array(n), food: f(), asab: f().fill(0.25), unrest: f(), ctl: f(), dist: f(), dev: f(), dx: f(), dy: f(), boon: f().fill(1), plag: f(), immu: f(), city: u(), ruin: new Uint8Array(n), traffic: f(),
     langs: [], cultures: [null as unknown as Culture], religions: [null as unknown as Religion], pol: [null as never], dyn: [null as never], cities: [null as never], wars: [null as never], routes: [],
-    alive: [], active: [], firsts: {}, warm: 0, seaLv: 0, era: { name: 'The Age of First Fields', from: 1, kind: 'dawn' }, stats: { pop: 0, techs: 0, wars: 0, dead: 0, big: 0, states: 0 }, out: [], battles: [], clash: [], laws: [1, 1, 1, 1, 1, 1, 1], colonies: [], said: [],
+    alive: [], active: [], firsts: {}, warm: 0, seaLv: 0, era: { name: 'The Age of First Fields', from: 1, kind: 'dawn' }, stats: { pop: 0, techs: 0, wars: 0, dead: 0, big: 0, states: 0 }, out: [], battles: [], clash: [], laws: [1, 1, 1, 1, 1, 1, 1], colonies: [], said: [], late: { council: null, quiet: 0, winter: 0, arks: 0, ark: 0, star: '' },
   };
   // First peoples settle well apart and claim whatever they can walk or paddle to first.
   const want = Math.max(8, Math.round(m.landCells.length / 430)), seeds: number[] = [];

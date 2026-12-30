@@ -23,7 +23,7 @@ describe('the world', () => {
     const a = createWorld(cfg, map), b = createWorld(cfg, map); act(b, { y: 0, k: 'law', c: 60 }); run(a, 300); run(b, 300); expect(b.stats.pop).toBeLessThan(a.stats.pop * 0.6); expect(thaw(freeze(b), map).laws).toEqual(b.laws);
   });
   it('stays sane for two thousand years', () => {
-    const w = run(createWorld(cfg, map), 2000); expect(w.alive.length).toBeGreaterThan(5);
+    const w = run(createWorld(cfg, map), 1000), counts: number[] = []; for (let k = 0; k < 20; k++) counts.push(run(w, 50).alive.length); expect(Math.min(...counts)).toBeGreaterThan(1); expect(counts.filter(n => n > 7).length).toBeGreaterThan(8); // realms merge and shatter in turn
     for (const i of map.landCells) { expect(Number.isFinite(w.pop[i]) && w.pop[i] >= 0).toBe(true); expect(w.mix[i] >= 0 && w.mix[i] <= 0.5001).toBe(true); expect(w.cul[i]).toBeGreaterThan(0); if (w.own[i]) expect(w.pol[w.own[i]].died).toBe(0); }
     const ghosts = map.landCells.filter(i => w.occ[i] && w.pol[w.occ[i]].died); step(w); for (const i of ghosts) expect(w.occ[i] && w.pol[w.occ[i]].died).toBeFalsy();
     for (const id of w.alive) { const p = w.pol[id]; expect(Number.isFinite(p.mil) && Number.isFinite(p.gold)).toBe(true); if (p.over) expect(w.pol[p.over].died).toBe(0); }

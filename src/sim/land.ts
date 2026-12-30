@@ -120,8 +120,9 @@ export function invent(w: World, i: number, p: number): boolean {
   const t = wpick(w, opts, t => { const q = TECHS[t]; let f = q.w * crowd(q.era); if (q.where === 'coast') f *= m.coast[i] ? 1 + cu.tr[5] : 0.02; if (q.where === 'river') f *= m.flux[i] > 12 ? 2.5 : 0.15; if (q.where === 'horse') f *= m.biome[i] === B.Steppe || m.biome[i] === B.Grass ? 2 : 0.25; if (q.needs) f *= (goods >> q.needs) & 1 || m.res[i] === q.needs ? 1.7 : 0.15; if (q.mil) f *= 0.6 + cu.tr[0]; return f; });
   if (t === undefined) return false;
   if (rnd(w) > crowd(TECHS[t].era)) return false;
+  if (w.late.winter && TECHS[t].era > 2 && w.year - w.late.winter < 30 + TECHS[t].era * 18) return false; // no one reads by firelight while the books are what is burning
   learn(w, i, t); const q = TECHS[t];
-  if (!w.firsts[q.key]) { w.firsts[q.key] = w.year; ev(w, 'tech', q.era > 5 || ['writing', 'iron', 'gunpowder', 'printing', 'ocean', 'philosophy'].includes(q.key) ? 3 : 1, `The ${C(cu)} of ${nearCity(w, i)} are the first to know ${q.name.toLowerCase()}. ${q.note}`, i); }
+  if (!w.firsts[q.key]) { w.firsts[q.key] = w.year; ev(w, 'tech', q.era > 5 || ['writing', 'iron', 'gunpowder', 'printing', 'ocean', 'philosophy'].includes(q.key) ? 3 : 1, `The ${C(cu)} of ${nearCity(w, i)} ${w.late.winter ? `find ${q.name.toLowerCase()} again, in old books and older ruins. ${q.note}` : `are the first to know ${q.name.toLowerCase()}. ${q.note}`}`, i); }
   return true;
 }
 export function decayKnowledge(w: World) {

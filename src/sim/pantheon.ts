@@ -6,6 +6,7 @@ import { C, F, P, addRel, ev, index } from './core';
 import { foundFaith, hook, nearCity } from './land';
 import { godName } from './language';
 import { PW, act, type PowerKey } from './powers';
+import { answered, listen, type Prayer } from './prayers';
 import type { World } from './types';
 
 export type Temper = 'war' | 'harvest' | 'craft' | 'shadow';
@@ -14,14 +15,14 @@ export const TEMPER: Record<Temper, { name: string; note: string }> = {
   craft: { name: 'god of the lamp', note: 'Whispers inventions and buys kings.' }, shadow: { name: 'god of shadows', note: 'Sends plague, madness and doubt to whoever leads.' },
 };
 export interface God { id: number; name: string; temper: Temper; color: number; power: number; income: number; souls: number; share: number; cells: number; realms: number; best: number; fell: number; cul: number; rel: number; deeds: number; last: string; lastY: number; next: number }
-export interface Pan { gods: God[]; of: number[]; by: number; warned?: number; phase: 'choose' | 'live' | 'won' | 'lost'; why: string; when: number; cands: number[]; end: number; goal: number; hist: number[][]; hard: number }
+export interface Pan { gods: God[]; of: number[]; by: number; warned?: number; phase: 'choose' | 'live' | 'won' | 'lost'; why: string; when: number; cands: number[]; end: number; goal: number; hist: number[][]; hard: number; prayers?: Prayer[]; prayerId?: number; nextPrayer?: number; lastKind?: string; answered?: number }
 export const PAN_FIRST = 240, PAN_SPAN = 1100, PAN_GOAL = 0.6, PAN_CAP = 40;
 const HUE = [0xe0a92e, 0xb23f5c, 0x2f8f93, 0x7d5fb0];
 const shade = (c: number, k: number) => { const q = (s: number) => Math.min(255, Math.max(0, Math.round(((c >> s) & 255) * k + (k > 1 ? 14 * (k - 1) * 4 : 0)))); return (q(16) << 16) | (q(8) << 8) | q(0); };
 
 /** Offer the player the strongest peoples of the first age. */
 export function openPantheon(w: World, hard = 1) {
-  w.pan = { gods: [], of: [], by: 0, phase: 'choose', why: '', when: 0, cands: w.cultures.filter(c => c && !c.died && c.cells > 25).sort((a, b) => b.pop - a.pop).slice(0, 6).map(c => c.id), end: w.year + PAN_SPAN, goal: PAN_GOAL, hist: [], hard };
+  w.pan = { gods: [], of: [], by: 0, phase: 'choose', why: '', when: 0, cands: w.cultures.filter(c => c && !c.died && c.cells > 25).sort((a, b) => b.pop - a.pop).slice(0, 6).map(c => c.id), end: w.year + PAN_SPAN, goal: PAN_GOAL, hist: [], hard, prayers: [], prayerId: 0 };
 }
 export function choosePeople(w: World, cul: number, name: string) {
   const pan = w.pan!; if (pan.phase !== 'choose' || !pan.cands.includes(cul)) return; const m = w.m, tm: Temper[] = ['war', 'harvest', 'craft', 'shadow'];
@@ -49,7 +50,7 @@ export const reaches = (w: World, g: number, c: number) => { const pan = w.pan!;
 export function panCost(w: World, g: number, k: PowerKey, c: number, a?: number): number { const at = a ? w.pol[a]?.cap ?? c : c; return PW[k].cost * (reaches(w, g, at) || (c >= 0 && PW[k].target !== 'realm' && reaches(w, g, c)) ? 1 : 2); }
 export function miracle(w: World, g: number, k: PowerKey, c: number, a?: number, b?: number): string {
   const pan = w.pan!, G = pan.gods[g - 1], cost = panCost(w, g, k, c, a); if (G.power < cost) return `That costs ${cost} power${cost > PW[k].cost ? ', double because no one worships you there' : ''}. You have ${Math.floor(G.power)}.`;
-  pan.by = g; const e = act(w, { y: w.year, k, c, a, b }); pan.by = 0; if (e) return e; G.power -= cost; G.deeds++; G.last = PW[k].name; G.lastY = w.year; return '';
+  pan.by = g; const e = act(w, { y: w.year, k, c, a, b }); pan.by = 0; if (e) return e; G.power -= cost; G.deeds++; G.last = PW[k].name; G.lastY = w.year; if (g === 1) answered(w, pan, k, c, a); return '';
 }
 type Plan = [w: number, k: PowerKey, c: number, a?: number, b?: number];
 /** Choose what a rival god does next. Exported so test players can borrow it. */
@@ -70,6 +71,7 @@ export function pantheon(w: World) {
   for (const g of G) { if (g.fell) continue; g.income = 0.05 + 0.92 * dpow(g.share, 0.62) * (g.id === 1 ? 1 : pan.hard); g.power = Math.min(PAN_CAP, g.power + g.income);
     if (w.year > pan.end - PAN_SPAN + 30 && g.share < 0.004) { g.fell = w.year; ev(w, 'god', 3, `The last shrine of ${g.name} goes cold. A god no one remembers is not a god`, -1); }
     if (g.id > 1 && pan.phase === 'live' && w.year >= g.next && !g.fell) { index(w); const p = plan(w, g); g.next = w.year + 4 + rint(w, Math.round(15 / pan.hard)); if (p) miracle(w, g.id, p[1], p[2], p[3], p[4]); } }
+  if (pan.phase === 'live' && !G[0].fell) { index(w); listen(w, pan); }
   if (w.year % 10 === 0) pan.hist.push(G.map(g => g.share)); if (pan.phase !== 'live') return; const me = G[0], best = [...G].sort((a, b) => b.share - a.share)[0];
   if (best.share > 0.47 && pan.warned !== best.id) { pan.warned = best.id; ev(w, 'god', 3, best === me ? `Nearly half of all people pray to ${me.name}. The other gods have noticed` : `Nearly half of all people pray to ${best.name}. At three in five, the other gods fall silent for good`, -1); }
   const done = (won: boolean, why: string) => { pan.phase = won ? 'won' : 'lost'; pan.why = why; pan.when = w.year; ev(w, 'god', 3, why, -1); };

@@ -1,0 +1,50 @@
+// What worshippers ask of the player's god. Every prayer starts from something that is really happening to them.
+import { pick, rint, wpick } from './rng';
+import { P, V, addRel, cellsOf, ev } from './core';
+import { disk, nearCity } from './land';
+import { monarchic } from './realm';
+import { PW, type PowerKey } from './powers';
+import type { Pan } from './pantheon';
+import type { World } from './types';
+
+export interface Prayer { id: number; kind: string; c: number; pol: number; y: number; until: number; s: string; want: PowerKey[]; gift: number }
+export const PRAYER_YEARS = 40;
+const near2 = (w: World, a: number, b: number) => (w.m.sx[a] - w.m.sx[b]) * (w.m.sx[a] - w.m.sx[b]) + (w.m.sy[a] - w.m.sy[b]) * (w.m.sy[a] - w.m.sy[b]);
+
+/** Does this trouble still hold? A prayer that time has answered is quietly dropped. */
+function stands(w: World, q: Prayer): boolean {
+  const p = w.pol[q.pol]; if (q.pol && (!p || p.died)) return false;
+  switch (q.kind) { case 'plague': { let n = 0; disk(w, q.c, 7, j => { if (w.plag[j] > 0) n++; }); return n > 0; } case 'war': return p.wars > 0; case 'mad': return p.ruler.mad; case 'heir': return p.ruler.kids === 0; default: return true; }
+}
+function find(w: World, pan: Pan): Omit<Prayer, 'id' | 'y' | 'until'> | null {
+  const mine = (i: number) => pan.of[w.rel[i]] === 1, o: [number, Omit<Prayer, 'id' | 'y' | 'until'>][] = [], open = new Set(pan.prayers!.map(q => q.kind)), add = (g: number, kind: string, c: number, pol: number, want: PowerKey[], gift: number, s: string) => { if (!open.has(kind)) o.push([kind === pan.lastKind ? g * 0.25 : g, { kind, c, pol, want, gift, s }]); };
+  for (const t of w.cities) { if (!t || t.dead || !mine(t.cell)) continue; const i = t.cell, p = w.own[i] ? w.pol[w.own[i]] : null, big = Math.sqrt(t.pop);
+    if (w.plag[i] > 0) add(6 * big, 'plague', i, 0, ['heal'], 5, `${V(t)} is burying its children. Make the sickness stop`);
+    else if (w.pop[i] > w.cap[i] * 1.12 || w.boon[i] < 0.75) add(2.4 * big, 'hunger', i, 0, ['bless'], 5, `The storehouses of ${V(t)} are empty. Send us a harvest`);
+    if (p && pan.of[p.rel] !== 1 && w.unrest[i] > 0.35 && p.cap !== i) { let kin = 0; disk(w, i, 5, j => { if (w.own[j] === p.id && w.cul[j] === w.cul[i]) kin++; }); add(1.6 * big, 'yoke', i, p.id, kin > 24 ? ['revolt', 'calm'] : ['calm'], kin > 24 ? 9 : 5, `${P(p)} rules ${V(t)} and spits on our altars. ${kin > 24 ? 'Set us free, or give us patience' : 'Give us patience'}`); }
+    if (p && p.cap === i && pan.of[p.rel] === 1 && t.pop > 25 && !t.wonders.some(q => !q.gone && q.kind === 'temple')) add(0.6 * big, 'temple', i, p.id, ['shrine'], 13, `${V(t)} is a great city now, and it still prays in a barn. Let us build you a house`); }
+  for (const id of w.alive) { const p = w.pol[id]; if (pan.of[p.rel] !== 1 || p.cells < 12) continue; const big = Math.sqrt(p.cells); let lost = 0; if (p.wars) for (const i of cellsOf(id)) if (w.occ[i]) lost++;
+    if (p.wars && (lost > p.cells * 0.12 || p.exhaust > 0.5)) add(3 * big, 'war', p.cap, id, ['peace', 'anoint'], 8, `Enemy soldiers eat at our tables. Give ${P(p)} peace, or give us a hero`);
+    if (p.ruler.mad) add(2.5 * big, 'mad', p.cap, id, ['smite'], 7, `${p.ruler.name} of ${P(p)} has made a general of a goat. Take ${p.ruler.fem ? 'her' : 'him'} from us, gently or otherwise`);
+    if (monarchic(p.gov) && !p.ruler.kids && w.year - p.ruler.born > 42) add(1.4 * big, 'heir', p.cap, id, ['heir'], 4, `${p.ruler.name} of ${P(p)} grows old without a child. When the throne is empty, the knives come out`); }
+  // Even a god without cities or crowns has someone. The smaller the flock, the more often they call.
+  let at = -1; const lc = w.m.landCells; for (let k = 0; k < 300; k++) { const i = lc[rint(w, lc.length)]; if (w.rel2[i] && pan.of[w.rel2[i]] === 1 && !mine(i) && w.rmix[i] > 0.12 && (at < 0 || w.pop[i] > w.pop[at])) at = i; }
+  if (at < 0) for (const i of lc) if (mine(i) && (at < 0 || w.pop[i] > w.pop[at])) at = i;
+  if (at >= 0) add(pan.gods[0].share < 0.1 ? 12 : 4, 'flock', at, 0, ['convert'], 4, `Around ${nearCity(w, at)} our neighbours half believe us. Speak to them too, just once`);
+  return wpick(w, o, x => x[0])?.[1] ?? null;
+}
+/** Once a year: drop what has passed, mourn what was ignored, listen for something new. */
+export function listen(w: World, pan: Pan) {
+  const qs = (pan.prayers ??= []); pan.answered ??= 0; pan.nextPrayer ??= w.year + 12;
+  for (const q of [...qs]) { const gone = !stands(w, q); if (!gone && w.year < q.until) continue; qs.splice(qs.indexOf(q), 1); if (gone) continue;
+    disk(w, q.c, 4, (j, f) => { if (pan.of[w.rel[j]] === 1 && w.rel2[j]) addRel(w, j, w.rel2[j], 0.12 * f); }); ev(w, 'faith', 1, `The people of ${nearCity(w, q.c)} waited ${w.year - q.y} years for a sign. Some have stopped praying`, q.c); }
+  if (w.year < pan.nextPrayer || qs.length >= 2) return; const x = find(w, pan); if (!x) { pan.nextPrayer = w.year + 4; return; }
+  pan.nextPrayer = w.year + 22 + rint(w, 22); pan.lastKind = x.kind; qs.push({ ...x, id: ++pan.prayerId!, y: w.year, until: w.year + PRAYER_YEARS }); ev(w, 'god', 1, `A prayer reaches ${pan.gods[0].name}: ${x.s}`, x.c);
+}
+/** After a miracle of the player's: was it what someone asked for? Pays back its cost and more, and word gets around. */
+export function answered(w: World, pan: Pan, k: PowerKey, c: number, a?: number) {
+  const qs = pan.prayers; if (!qs) return; const r = PW[k].r ?? 6;
+  const q = qs.find(x => x.want.includes(k) && (PW[k].target === 'realm' ? (a || w.own[c]) === x.pol : near2(w, x.c, c) <= r * r || (k === 'revolt' && w.own[c] !== x.pol && near2(w, x.c, c) < 60))); if (!q) return;
+  qs.splice(qs.indexOf(q), 1); pan.answered = (pan.answered ?? 0) + 1; const me = pan.gods[0]; me.power = Math.min(40, me.power + PW[k].cost + q.gift); disk(w, q.c, 8, (j, f) => addRel(w, j, me.rel, 0.05 + 0.22 * f)); w.religions[me.rel].zeal = Math.min(1, w.religions[me.rel].zeal + 0.02);
+  ev(w, 'god', 2, `${pick(w, ['The prayer is heard', 'They asked, and it was done', 'Someone was listening after all'])}. Word of ${me.name} spreads from ${nearCity(w, q.c)}`, q.c);
+}

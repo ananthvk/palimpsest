@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { createWorld } from '../src/sim/create';
 import { buildMap } from '../src/sim/terrain';
 import { step } from '../src/sim/step';
-import { act, POWERS } from '../src/sim/powers';
+import { act, POWERS, PW } from '../src/sim/powers';
 import { freeze, thaw } from '../src/sim/snapshot';
 import { index } from '../src/sim/core';
-import { PAN_FIRST, choosePeople, openPantheon } from '../src/sim/pantheon';
+import { PAN_FIRST, choosePeople, miracle, openPantheon } from '../src/sim/pantheon';
 import { dexp, dlog, dpow, dsin } from '../src/sim/dmath';
 import { PRE, TECHS } from '../src/sim/tech';
 import type { World } from '../src/sim/types';
@@ -36,6 +36,13 @@ describe('the world', () => {
   it('lets rival gods fight over souls, the same way every time', () => {
     const go = () => { const w = run(createWorld(cfg, map), PAN_FIRST); openPantheon(w, 1.1); index(w); choosePeople(w, w.pan!.cands[0], 'Ob'); run(w, 400); return w; }; const w = go(); expect(sig(go())).toBe(sig(w));
     expect(sig(run(thaw(freeze(w), map), 60))).toBe(sig(run(w, 60))); expect(w.pan!.gods).toHaveLength(4); expect(w.pan!.gods[0].name).toBe('Ob'); expect(w.pan!.gods.slice(1).some(g => g.deeds > 5)).toBe(true); expect(w.pan!.gods.reduce((s, g) => s + g.share, 0)).toBeLessThan(1.0001);
+  });
+});
+describe('prayers', () => {
+  it('come from real troubles, pay back the miracle that answers them, and lapse if ignored', () => {
+    const w = run(createWorld(cfg, map), PAN_FIRST); openPantheon(w, 1.1); index(w); choosePeople(w, w.pan!.cands[0], 'Ob'); const pan = w.pan!, me = pan.gods[0]; let heard = 0, paid = 0;
+    for (let y = 0; y < 500 && pan.phase === 'live'; y++) { run(w, 1); const q = pan.prayers![0]; if (!q) continue; expect(q.until).toBeGreaterThanOrEqual(w.year); heard = Math.max(heard, q.id); const k = q.want[q.want.length - 1]; if (me.power < PW[k].cost) continue; const was = me.power, n = pan.answered ?? 0; index(w); if (!miracle(w, 1, k, q.c, PW[k].target === 'realm' ? q.pol : undefined) && (pan.answered ?? 0) > n) { paid++; expect(me.power).toBeGreaterThan(Math.min(39, was)); } }
+    expect(heard).toBeGreaterThan(4); expect(paid).toBeGreaterThan(1);
   });
 });
 describe('foundations', () => {

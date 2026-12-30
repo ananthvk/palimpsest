@@ -4,6 +4,7 @@ import { css } from '../render/paint';
 import { TEMPER, type God, type Pan } from '../sim/pantheon';
 import { PW } from '../sim/powers';
 import { millions } from './text';
+import { Rich } from './Inspector';
 const pc = (x: number) => (x > 0 && x < 0.01 ? 'under 1%' : `${Math.round(x * 100)}%`);
 export function PantheonPanel() { const e = useEngine(), pan = e.f!.pan!; return pan.phase === 'choose' ? <Choose /> : <Live pan={pan} />; }
 function Choose() {
@@ -19,11 +20,18 @@ function Live({ pan }: { pan: Pan }) {
   return <div className="oracle"><header><h2>{me.name}</h2><span className="powernow"><b>{Math.floor(me.power)}</b> power</span></header>
     {over && !seen ? <div className="callout"><h3>{pan.phase === 'won' ? 'Your name fills the sky' : me.share < 0.02 ? 'Your name is forgotten' : rank[1] === me ? 'You come second' : 'Others are louder'}</h3><p>{pan.why}, in year {pan.when}. {pan.phase === 'won' ? `You worked ${me.deeds} miracles.` : `At your height, ${pc(me.best)} of all people prayed to you.`}</p><div className="rowbtn"><button className="strong" onClick={() => E.start({ ...E.save!, acts: [], pick: undefined, year: 0, cfg: { ...E.save!.cfg, seed: Math.floor(Math.random() * 1e6) } }, 'play')}>New world</button><button onClick={() => E.start({ ...E.save!, acts: [], pick: undefined, year: 0 }, 'play')}>Try this one again</button><button onClick={() => setSeen(true)}>Keep watching</button></div></div>
       : <p>{pc(me.share)} of all people pray to you. That gives {me.income.toFixed(2)} power a year. Win {Math.round(pan.goal * 100)}% of all souls, or lead when the age of gods closes in year {pan.end}.</p>}
+    {!over && <Prayers pan={pan} />}
     <ul className="gods">{rank.map(g => { const d = g.share - was(g); return <li key={g.id} className={g.fell ? 'fell' : ''}><button onClick={() => { E.setMode('faiths'); E.select({ kind: 'religion', id: g.rel }); }}><span className="gn"><i className="sw" style={{ background: css(g.color) }} /><b>{g.name}</b><span>{g.id === 1 ? 'you' : TEMPER[g.temper].name}</span><em>{g.fell ? 'forgotten' : pc(g.share)}</em></span>
       <span className="gbar"><i style={{ width: `${(100 * g.share) / pan.goal}%`, background: css(g.color) }} /></span>
       {!g.fell && <span className="gs">{g.realms} {g.realms === 1 ? 'realm' : 'realms'}{Math.abs(d) > 0.012 ? (d > 0 ? ', growing' : ', shrinking') : ''}{g.id > 1 && g.last ? `. ${g.last}, year ${g.lastY}` : ''}</span>}</button></li>; })}</ul>
     <Shares pan={pan} /><p className="gifts">{pc(free)} of people still follow older spirits, or no god at all. They are the easiest to win.</p>
     {!over && <details><summary>How to win souls</summary><ul className="tips"><li>{PW.convert.name} where your faith is already a minority. It turns stripes into solid colour.</li><li>{PW.prophet.name} into lands that follow no god.</li><li>Faith follows the sword. {PW.anoint.name} in a realm that worships you, and what it conquers may convert.</li><li>{lead && !lead.fell ? `${lead.name} is your nearest rival. ` : ''}{PW.schism.name} or {PW.madden.name.toLowerCase()} breaks the realms that carry a rival's faith.</li><li>{PW.shrine.name} in your largest city. It keeps winning souls long after you have looked away.</li><li>When a rival realm is surrounded by yours, {PW.holywar.name.toLowerCase()}. It costs a lot and settles a lot.</li></ul></details>}</div>;
+}
+/** Requests from the faithful, each with the miracles that would answer it. One press goes there and does it. */
+function Prayers({ pan }: { pan: Pan }) {
+  const e = useEngine(), qs = pan.prayers ?? [], y = e.f!.year, me = pan.gods[0]; if (!qs.length) return pan.answered ? <p className="gifts">No one is asking for anything just now. You have answered {pan.answered} {pan.answered === 1 ? 'prayer' : 'prayers'}.</p> : null;
+  return <section className="prayers" aria-label="Prayers">{qs.map(q => <div key={q.id} className="prayer"><p><Rich s={q.s} />.</p><span className="wait" title={`${q.until - y} years left`}><i style={{ width: `${Math.max(0, (100 * (q.until - y)) / (q.until - q.y))}%` }} /></span>
+    <div className="rowbtn">{q.want.map((k, i) => <button key={k} className={i ? '' : 'strong'} disabled={me.power < PW[k].cost} title={PW[k].note} onClick={() => { E.go(q.c); E.cast(k, q.c, PW[k].target === 'realm' ? q.pol : undefined); }}>{PW[k].name}<em>{PW[k].cost}</em></button>)}<button onClick={() => E.go(q.c, 14)}>Look</button></div></div>)}<p className="gifts">An answered prayer pays back what it cost, adds a little more, and wins souls nearby.</p></section>;
 }
 function Shares({ pan }: { pan: Pan }) {
   const h = pan.hist, n = h.length; if (n < 3) return null; const W = 340, H = 96, X = (i: number) => (i / (n - 1)) * W; const base = h.map(() => 0);

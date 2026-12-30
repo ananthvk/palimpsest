@@ -2,6 +2,9 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## War damage on city maps
+A city now remembers each time it was taken, burned, bombed or hit by a star (`City.scars`, the latest dozen). The city map shows the wrecked quarters going dark and being rebuilt over the next decades, and the year slider has a red mark at each. Which quarter burned is the map's guess, spread from one side, but the year, the cause and the share are what happened. No history changed, because nothing here rolls dice.
+
 ## Pages for great works
 The encyclopedia has a chapter for what people built. Each of the 21 kinds is drawn by rule (`render/works.ts`) with proportions from its seed, and a fallen one is the same drawing with pieces taken away, so the ruin is recognisably the building. The page says how long it stood, how it ended and what it does by the laws. The date now sits on paper, since map names ran through it, and Pantheon lists the People miracles first because those are the ones it teaches. Learned: draw the whole thing first and break it second.
 

@@ -1,7 +1,7 @@
 // The late age. When there is nothing left to invent, the question becomes whether anyone can stop.
 import { clamp } from './dmath';
 import { chance, hash, pick, rint, wpick } from './rng';
-import { P, V, cellsOf, ev, index, setFood } from './core';
+import { P, V, scar, cellsOf, ev, index, setFood } from './core';
 import { disk } from './land';
 import { NT, TECHS, TK, has } from './tech';
 import { peace } from './war';
@@ -33,7 +33,7 @@ function lastWar(w: World) {
 function ruin(w: World, a: number, d: number) {
   const l = w.late, m = w.m, sides = new Set([a, d]); for (const x of w.active) { const W = w.wars[x], all = [...W.a, ...W.d]; if (all.includes(a) || all.includes(d)) for (const q of all) sides.add(q); } for (const q of w.alive) if (sides.has(w.pol[q].over)) sides.add(q);
   const hit = w.cities.filter(c => c && !c.dead && sides.has(w.own[c.cell])).sort((x, y) => y.pop - x.pop).slice(0, 60); const A = P(w.pol[a]), D = P(w.pol[d]), before = w.stats.pop;
-  for (const c of hit) { c.pop *= 0.12; w.ruin[c.cell] = 1; disk(w, c.cell, 3.5, (j, f) => { w.pop[j] *= 1 - 0.8 * f; w.dev[j] *= 1 - f; w.boon[j] = Math.min(w.boon[j], 0.3); }); }
+  for (const c of hit) { scar(w, c, 0.9, 'in the last war'); c.pop *= 0.12; w.ruin[c.cell] = 1; disk(w, c.cell, 3.5, (j, f) => { w.pop[j] *= 1 - 0.8 * f; w.dev[j] *= 1 - f; w.boon[j] = Math.min(w.boon[j], 0.3); }); }
   for (const c of hit.slice(0, 14)) ev(w, 'city', 2, `${V(c)}, home to ${c.pop / 0.12 > 1000 ? `${(c.pop / 120).toFixed(1)} million` : `${Math.max(1, Math.round(c.pop / 0.12))},000`}, is gone`, c.cell);
   l.winter = w.year; if (l.council) { l.council = null; l.quiet = w.year + 200; }
   for (const x of [...w.active]) peace(w, w.wars[x], '', 'No one was left to sign it');

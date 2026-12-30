@@ -3,7 +3,7 @@
 // the river lie where they lie on the map, and walls stand around whatever the city was when they were built.
 import { hash } from '../sim/rng';
 
-export interface PlanIn { seed: number; name: string; founded: number; now: number; dead: number; pop: number; /** When it grew, to what size, with what tools, and whether they could build walls: [year, thousands, era, 1 or 0]. */ rings: [number, number, number, number][]; sea: number | null; river: [number, number, number] | null; roads: { ang: number; name: string; id: number; sea: boolean }[]; cap: boolean; faith: number; faithName: string; sail: boolean; dry: boolean; wonders: { name: string; kind: string; y: number; gone: number }[]; over: PlanIn | null }
+export interface PlanIn { seed: number; name: string; founded: number; now: number; dead: number; pop: number; /** When it grew, to what size, with what tools, and whether they could build walls: [year, thousands, era, 1 or 0]. */ rings: [number, number, number, number][]; /** [year, share destroyed, how] */ scars?: [number, number, string][]; sea: number | null; river: [number, number, number] | null; roads: { ang: number; name: string; id: number; sea: boolean }[]; cap: boolean; faith: number; faithName: string; sail: boolean; dry: boolean; wonders: { name: string; kind: string; y: number; gone: number }[]; over: PlanIn | null }
 export type Pt = [number, number];
 export type Use = 'market' | 'palace' | 'temple' | 'wonder' | 'harbour' | 'rich' | 'homes' | 'crafts' | 'outskirts' | 'works' | 'station' | 'towers' | 'park' | 'fields';
 export interface Ward { i: number; p: Pt; poly: Pt[]; use: Use; y: number; ring: number; era: number; houses: { p: Pt[]; tall: number; c: number }[]; trees: Pt[]; wonder?: PlanIn['wonders'][0] }

@@ -25,7 +25,7 @@ function plan(w: World, p: Prophecy): [PowerKey, number, number?, number?][] {
 }
 const ease: Partial<Record<Prophecy['kind'], number>> = { crown: 0.95, lose: 0.75, split: 0.85, shrink: 0.6, grow: 0.5, outgrow: 0.45, fall: 0.45, kneel: 0.4, capture: 0.4, learn: 0.5, stand: 0.6 };
 for (const s of seeds.split(',').map(Number)) {
-  const cfg = { seed: s, w: 136, h: 86, shape: 'continents' as const, land: 0.38 }, m = buildMap(cfg), w = createWorld(cfg, m); while (w.year < FIRST) { step(w); w.out.length = 0; } const g: Game = newGame(s, w.year); const log: string[] = [];
+  const cfg = { seed: s, w: 136, h: 86, shape: 'continents' as const, land: 0.38, ...(process.env.NATURE ? { nature: process.env.NATURE as 'magic' } : {}) }, m = buildMap(cfg), w = createWorld(cfg, m); while (w.year < FIRST) { step(w); w.out.length = 0; } const g: Game = newGame(s, w.year); const log: string[] = [];
   while (g.phase !== 'over' && g.phase !== 'won') {
     const c = candidates(w, g, g.end, 26), f = freezeLight(w); const sum = c.map(() => 0); for (let r = 0; r < RUNS; r++) rollout(f, m, c, w.year * 3 + r * 7919).forEach((x, i) => (sum[i] += x)); c.forEach((p, i) => (p.odds = (sum[i] + 0.35) / (RUNS + 0.7))); g.hand = deal(g, c, handSize(g));
     const val = (p: Prophecy) => p.pay * (bot === 'smart' ? Math.max(p.odds, ease[p.kind] ?? 0.2) : bot === 'greedy' ? 1 : p.odds); const best = [...g.hand].sort((a, b) => val(b) - val(a)).slice(0, g.slots); speak(g, (bot === 'random' ? g.hand.slice(0, g.slots) : best).map(p => p.id), w); const said = g.said, tried = new Map<number, number>(); let used = 0;

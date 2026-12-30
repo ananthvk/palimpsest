@@ -4,7 +4,7 @@ import { clamp, sq } from './dmath';
 import { chance, hash, pick } from './rng';
 import { setLaw } from './laws';
 import { raise } from './wonders';
-import { C, F, P, V, addCul, addRel, cellsOf, ev, index, know, learn, fresh } from './core';
+import { C, F, P, V, addCul, addRel, cellsOf, ev, index, know, learn, fresh, scar } from './core';
 import { disk, invent, nearCity, plague, prophet, quake } from './land';
 import { addCity, blank, civilWar, closeReign, crown, life, newRuler, relOf, revolt, take } from './realm';
 import { peace, war } from './war';
@@ -68,7 +68,7 @@ export function act(w: World, x: Act): string {
     case 'heal': disk(w, i, r, j => { w.plag[j] = 0; w.immu[j] = 1; }); say([`The sick of ${at} rise from their beds`, `The healers of ${at} run out of patients and take up gardening`, `A spring near ${at} tastes of iron, and everyone who drinks from it gets well`]); break;
     case 'quake': say(`Heaven strikes the ground at ${at}`, i, 1); quake(w, i, false); break;
     case 'volcano': say(`A mountain wakes near ${at}`, i, 1); quake(w, i, true); break;
-    case 'meteor': disk(w, i, r, (j, f) => { w.pop[j] *= 1 - 0.95 * f; w.dev[j] *= 1 - f; w.boon[j] *= 1 - 0.8 * f; w.unrest[j] = clamp(w.unrest[j] + 0.3); if (w.city[j]) w.cities[w.city[j]].pop *= 1 - 0.95 * f; }); say(`A star falls on ${at}. The sky burns for three days`, i, 3); break;
+    case 'meteor': disk(w, i, r, (j, f) => { w.pop[j] *= 1 - 0.95 * f; w.dev[j] *= 1 - f; w.boon[j] *= 1 - 0.8 * f; w.unrest[j] = clamp(w.unrest[j] + 0.3); if (w.city[j]) { w.cities[w.city[j]].pop *= 1 - 0.95 * f; if (f > 0.1) scar(w, w.cities[w.city[j]], 0.95 * f, 'when the star fell'); } }); say(`A star falls on ${at}. The sky burns for three days`, i, 3); break;
     case 'inspire': { const cu = w.cultures[w.cul[i]]; if (cu.still) { const y = w.year - cu.still; wake(w, cu, ''); ev(w, 'god', 3, fresh(w, [`A child of the ${C(cu)} takes the old plough apart to see why it works. After ${y} still years, the whole people starts asking`, `Someone among the ${C(cu)} asks what would happen if they tried it another way. No one had asked in ${y} years`]), i); }
       const before = [w.k0[i], w.k1[i]]; for (let k = 0; k < 40 && w.k0[i] === before[0] && w.k1[i] === before[1]; k++) invent(w, i, 9); if (w.k0[i] === before[0] && w.k1[i] === before[1]) { const o: number[] = []; for (let t = 0; t < NT; t++) if (!has(w.k0[i], w.k1[i], t) && canLearn(w.k0[i], w.k1[i], t)) o.push(t); if (!o.length) return 'These people already know everything there is to know.'; learn(w, i, o[0]); }
       for (let t = 0; t < NT; t++) if (know(w, i, t) && !has(before[0], before[1], t)) { disk(w, i, 3, j => { if (canLearn(w.k0[j], w.k1[j], t)) learn(w, j, t); }); say(`A genius is born near ${at}, and gives the ${C(w.cultures[w.cul[i]])} ${TECHS[t].name.toLowerCase()}`); } break; }

@@ -9,6 +9,8 @@ export const LAW = {
 export function ev(w: World, k: EvKind, i: number, s: string, c = -1) { w.out.push({ y: w.year, k, i, s: upper(agree(s)), c } satisfies Ev); }
 const PLURAL: Record<string, string> = { is: 'are', 'moves its': 'move their', 'rises again: its': 'rise again: their', marches: 'march', embraces: 'embrace', chooses: 'choose', recognises: 'recognise' };
 /** The Clans of Vel march, the Kingdom of Vel marches. */
+/** Writes down that a city was hurt, for its map. The latest dozen are kept. */
+export const scar = (w: World, c: City, harm: number, how: string) => { const s = (c.scars ??= []), l = s[s.length - 1]; if (l && l[0] === w.year) { if (harm > l[1]) s[s.length - 1] = [w.year, harm, how]; } else { s.push([w.year, harm, how]); if (s.length > 12) s.shift(); } };
 export const agree = (s: string) => s.replace(/((?:^|[.:] )[Tt]he \[\[p\d+\|(?:Clans of [^\]]+|[^\]]+ Tribes)\]\] )(is|moves its|rises again: its|marches|embraces|chooses|recognises|bends|stops|conquers|swallows|inherits|becomes|absorbs|burns|takes|falls|breaks|drinks|leaves)\b/g, (_, a: string, v: string) => a + (PLURAL[v] ?? v.slice(0, v.endsWith('sses') ? -2 : -1)));
 /** Picks a line that has not been used lately, so the chronicle does not repeat itself. */
 export function fresh(w: World, a: string[]): string { const key = (x: string) => x.replace(/\[\[[^\]]*\]\]|\d+|\b[A-Z]\S*/g, '_').replace(/\bthe _/g, '_'), when = a.map(x => w.said.lastIndexOf(key(x))), old = Math.min(...when), s = pick(w, a.filter((_, i) => when[i] === old)); const k = key(s), at = w.said.lastIndexOf(k); if (at >= 0) w.said.splice(at, 1); w.said.push(k); if (w.said.length > 320) w.said.shift(); return s; }

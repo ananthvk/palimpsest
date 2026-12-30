@@ -12,7 +12,7 @@ import { ERAS, TECHS, bitcount, eraOf, has } from './sim/tech';
 import { TRAITS, type Ev, type World } from './sim/types';
 import { FIRST, advance, candidates, deal, handSize, newGame, nextChapter, offer, payFor, priceOf, speak, type Game } from './game/prophecy';
 import { AFTER, WHAT, glimpse, verdict, type Ripple } from './game/ripple';
-import type { HouseD, CellD, CityD, CityV, CulV, CultureD, Frame, FromOracle, FromWorker, Live, PolV, PolityD, Rec, RelV, ReligionD, Save, ToWorker } from './protocol';
+import type { HouseD, StarsD, CellD, CityD, CityV, CulV, CultureD, Frame, FromOracle, FromWorker, Live, PolV, PolityD, Rec, RelV, ReligionD, Save, ToWorker } from './protocol';
 
 let w: World, m: StaticMap, save: Save, speed = 0, port: MessagePort | null = null, game: Game | null = null, epoch = 0;
 let keys: { f: Frozen; g: Game | null }[] = [], recs: Rec[] = [], evs: Ev[] = [], target = 0, credit = 0, last = 0, lastSent = 0, warming = false; let culSent = 0;
@@ -48,7 +48,7 @@ function tick() {
   if (ripples.length) tell();
   if (w.pan && w.pan.phase !== 'live' && !ended) { ended = true; speed = 0; frame(); }
 }
-let ripples: Ripple[] = [], rid = 0;
+let ripples: Ripple[] = [], rid = 0, starYear = 0, starPols = 0;
 /** Reports each old deed once its fifty years are up and the worlds without it have been run. */
 function tell() { let n = 0; for (const r of ripples) if (!r.now && w.year >= r.y + AFTER) r.now = glimpse(w, r.c, r.pol); for (const r of ripples.filter(x => x.now && x.without)) { const v = verdict(w, r); evs.push({ y: w.year, k: 'god', i: v.big ? 3 : 1, s: v.s, c: r.c }); n++; } if (n) ripples = ripples.filter(r => !(r.now && r.without)); return n > 0; }
 function ripple(x: Act, f: Frozen | null) {
@@ -74,6 +74,7 @@ function live() { if (!game || game.phase !== 'live' || !port) return; const ps 
 let liveIds: number[] = [], pool: ReturnType<typeof candidates> = [];
 function draw() { if (!game || !port) return; game.hand = []; pool = candidates(w, game, game.end, 34); port.postMessage({ t: 'cast', key: 'deal', f: freezeLight(w), ps: pool, runs: 14, salt: w.year * 3 }); frame(); }
 function onOracle(d: FromOracle) {
+  if (d.t === 'shades' && d.id < 0) { const heirs = new Map<number, number>(); for (const g of d.without) if (!g.alive) { const o = g.owner && g.owner < starPols && !w.pol[g.owner]?.died ? g.owner : 0; heirs.set(o, (heirs.get(o) ?? 0) + 1); } send({ t: 'reply', id: -d.id, data: { year: starYear, runs: d.without.length, cells: d.without.filter(g => g.alive).map(g => g.cells).sort((a, b) => a - b), heirs: [...heirs].sort((a, b) => b[1] - a[1]).map(([id, n]) => ({ id, name: id ? w.pol[id].name : '', n })) } satisfies StarsD }); return; }
   if (d.t === 'shades') { const r = ripples.find(x => x.id === d.id); if (r) { r.without = d.without; if (tell()) frame(); } return; }
   if (!game) return;
   if (d.key === 'deal' && game.phase === 'choose' && d.odds.length === pool.length) { pool.forEach((p, i) => (p.odds = d.odds[i])); game.hand = deal(game, pool, handSize(game)); frame(); }
@@ -104,6 +105,7 @@ self.onmessage = (e: MessageEvent<ToWorker>) => {
     case 'boon': if (game && game.phase === 'boon') { nextChapter(game, w, d.key); draw(); } break;
     case 'endless': if (game && game.phase === 'won') { game.endless = true; offer(game); frame(); } break;
     case 'redeal': if (game && game.phase === 'choose' && game.inf >= 3 && game.hand.length) { game.inf -= 3; draw(); } break;
+    case 'stars': { const p = w.pol[d.pol]; if (!port || !p || p.died || game || w.pan || warming) { send({ t: 'reply', id: d.id, data: null }); break; } index(w); const f = freezeLight(w); starYear = w.year; starPols = w.pol.length; port.postMessage({ t: 'shade', f, r: { id: -d.id, y: w.year, k: 'calm', c: p.cap, pol: d.pol, what: '', place: '', pols: 0, rels: 0 } }); break; }
     case 'save': save.year = w.year; save.game = game ? structuredClone(game) : undefined; send({ t: 'save', save }); break;
     case 'ask': index(w); send({ t: 'reply', id: d.id, data: answer(d.kind, d.ref) }); break;
   }

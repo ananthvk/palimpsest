@@ -2,7 +2,8 @@ import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { E, useEngine, type Sel } from './engine';
 import { css } from '../render/paint';
 import { GOV_LABEL, cap, millions } from './text';
-import type { CellD, CityD, CultureD, PolityD, ReligionD } from '../protocol';
+import type { StarsD, CellD, CityD, CultureD, PolityD, ReligionD } from '../protocol';
+import { the } from '../sim/core';
 import type { EvKind } from '../sim/types';
 
 const KIND: Record<string, Sel['kind']> = { p: 'polity', c: 'culture', r: 'religion', t: 'city' };
@@ -37,13 +38,20 @@ function Life({ id }: { id: number }) {
   return <section><h3>Rise and fall</h3><svg className="life" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`Provinces held from year ${y0} to ${y1}, at most ${mx}`} onPointerDown={ev => { ev.currentTarget.setPointerCapture(ev.pointerId); at(ev); }} onPointerMove={ev => { if (ev.buttons) at(ev); }}><path d={`M0 ${H}L${pts.map(p => `${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join('L')}L${W} ${H}Z`} fill={css(v?.color ?? 0x888888)} /><rect x={X(now) - 0.75} width={1.5} height={H} fill="#16313b" /></svg><div className="row"><span>Year {y0}</span><span>At most {mx} provinces</span><span>{v?.died ? `${y1}` : 'Today'}</span></div>
     <button disabled={!!e.playing} onClick={() => { E.setMode('realms'); if (v) E.go(v.cap); E.replay(Math.max(8, (y1 - y0) / 14), undefined, y0, y1); }}>{e.playing ? 'Playing its story' : 'Watch its story'}</button></section>;
 }
+const NUM = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+function Stars({ id }: { id: number }) {
+  const e = useEngine(), [d, setD] = useState<StarsD | null>(null), [wait, setWait] = useState(false); if (e.save?.mode !== 'sandbox' || e.view !== null || dead({ kind: 'polity', id })) return null;
+  const n = d?.cells.length ?? 0, h = d?.heirs[0], lo = d?.cells[0] ?? 0, hi = d?.cells[n - 1] ?? 0;
+  return <section><h3>Read its stars</h3>{d && <><div className="omens" aria-hidden="true">{Array.from({ length: d.runs }, (_, i) => <i key={i} className={i < n ? 'on' : ''} />)}</div><p>{n === d.runs ? `In all ${NUM[n]} futures it still stands` : n ? `In ${NUM[n]} of ${NUM[d.runs]} futures it still stands` : `In none of the ${NUM[d.runs]} futures does it still stand`} in year {d.year + 50}{n > 1 ? `, with ${lo === hi ? lo : `${lo} to ${hi}`} provinces` : n ? `, with ${lo} provinces` : ''}.{h && n < d.runs && <>{' '}{n ? 'Where it falls, its' : 'Its'} capital {d.heirs.length > 1 ? 'most often ' : ''}{h.id ? <>goes to {the(h.name).slice(0, -h.name.length)}<Go k="polity" id={h.id}>{h.name}</Go></> : 'goes to a realm not yet born, or to no one'}.</>}</p></>}
+    <button disabled={wait} onClick={() => { setWait(true); void E.stars(id).then(x => { setD(x); setWait(false); }); }}>{wait ? 'Looking at eight futures' : d ? 'Look again' : 'See eight possible futures'}</button></section>;
+}
 function Realm({ s }: { s: Sel }) {
   const d = useDetail<PolityD>(s), v = d?.v ?? E.pols.get(s.id); if (!v) return <p>Loading</p>; const c = E.culs.get(v.cul), r = E.rels.get(v.rel), o = v.over ? E.pols.get(v.over) : null, par = v.parent ? E.pols.get(v.parent) : null; const mood = (x: number) => (x > 0.35 ? 'friends' : x > 0.08 ? 'warm' : x > -0.12 ? 'wary' : x > -0.4 ? 'cold' : 'hatred');
   return <><Head c={v.color} t={v.name} sub={<>{GOV_LABEL[v.gov]}. {span(v.born, v.died)}.{v.died ? ` ${v.end}.` : ''}</>} />
     {o && <p className="callout">{v.bond === 'union' ? <>Shares a ruler with <Go k="polity" id={o.id}>{o.name}</Go></> : <>Vassal of <Go k="polity" id={o.id}>{o.name}</Go></>}</p>}
     {!v.died && v.golden > 0 && <p className="callout gold">In a golden age since year {v.golden}</p>}
     {!v.died && <dl className="facts"><div><dt>People</dt><dd>{millions(v.pop)}</dd></div><div><dt>Provinces</dt><dd>{v.cells}</dd></div><div><dt>Army</dt><dd>{rank(v.id)}</dd></div><div><dt>Treasury</dt><dd>{d ? purse(v.gold, d.income) : ''}</dd></div></dl>}
-    <Life id={s.id} />{d && !v.died && <><section><h3>{cap(d.ruler.title)} {d.ruler.name}</h3><p>{d.ruler.dyn}. Age {d.ruler.age}, ruling since {d.ruler.from}.{d.ruler.mad ? ' Mad.' : ''}{d.ruler.blessed ? ' Touched by heaven.' : ''}{d.ruler.deeds.length ? ` Has ${d.ruler.deeds.join(' and ')}.` : ''}</p><div className="bars">{d.ruler.traits.map(([n, x]) => <Bar key={n} n={n} v={x} />)}</div></section>
+    <Life id={s.id} /><Stars key={s.id} id={s.id} />{d && !v.died && <><section><h3>{cap(d.ruler.title)} {d.ruler.name}</h3><p>{d.ruler.dyn}. Age {d.ruler.age}, ruling since {d.ruler.from}.{d.ruler.mad ? ' Mad.' : ''}{d.ruler.blessed ? ' Touched by heaven.' : ''}{d.ruler.deeds.length ? ` Has ${d.ruler.deeds.join(' and ')}.` : ''}</p><div className="bars">{d.ruler.traits.map(([n, x]) => <Bar key={n} n={n} v={x} />)}</div></section>
       <section><h3>State of the realm</h3><div className="bars"><Bar n="Respect for the crown" v={v.legit} /><Bar n="Solidarity" v={d.asab} /><Bar n="Unrest" v={v.unrest * 1.6} c="var(--madder)" /><Bar n="Corruption" v={d.rot} c="var(--madder)" /><Bar n="War weariness" v={d.exhaust} c="var(--madder)" /></div>{d.wars.length > 0 && <p className="callout">At war: {d.wars.join(', ')}</p>}{d.vassals.length > 0 && <p>Overlord of <List k="polity" a={d.vassals} /></p>}</section>
       <section><h3>Peoples</h3><Shares k="culture" a={d.ncul} /></section><section><h3>Faiths</h3><Shares k="religion" a={d.nrel} /></section>
       <section><h3>Neighbours</h3>{d.rels.length ? d.rels.map(x => <div className="row" key={x.id}><Go k="polity" id={x.id}>{x.name}</Go><span className={x.op < -0.12 ? 'bad' : x.op > 0.08 ? 'good' : ''}>{x.ally ? 'allies' : mood(x.op)}{x.tie ? ', kin' : ''}</span></div>) : <p>No one it cares about.</p>}</section>

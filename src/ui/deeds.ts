@@ -2,8 +2,8 @@
 import type { Engine } from './engine';
 export interface Deed { key: string; name: string; note: string; hint: string; test: (e: Engine, t: Track) => string | false }
 /** Small running memory for deeds that need more than one moment. */
-export interface Track { peak: number; calm: number; year: number; graves: number }
-export const fresh = (): Track => ({ peak: 0, calm: 0, year: 0, graves: 0 });
+export interface Track { peak: number; calm: number; year: number; graves: number; doomed: Map<number, number> }
+export const fresh = (): Track => ({ peak: 0, calm: 0, year: 0, graves: 0, doomed: new Map() });
 const live = (e: Engine) => e.f!.pols.filter(p => !p.died);
 const said = (e: Engine, r: RegExp) => { for (let i = e.evs.length - 1; i >= Math.max(0, e.evs.length - 400); i--) if (r.test(e.evs[i].s)) return e.evs[i].s; return ''; };
 export const DEEDS: Deed[] = [
@@ -26,6 +26,7 @@ export const DEEDS: Deed[] = [
   { key: 'ark', name: 'Letters home', note: 'Hear a voice from another star.', hint: 'Space flight, a steady crown and a full treasury.', test: e => !!said(e, /A faint voice reaches us/) && 'whoever left' },
   { key: 'heard', name: 'Someone is listening', note: 'Answer fifteen prayers in one game of Pantheon.', hint: 'Keep a little power in hand. Trouble does not wait.', test: e => (e.f!.pan?.answered ?? 0) >= 15 && (e.f!.pan!.gods[0]?.name ?? 'you') },
   { key: 'word', name: 'A god of their word', note: 'Keep a pact with a rival god until it runs out.', hint: 'Agree, then leave their people alone.', test: e => !!said(e, /They part politely/) && (e.f!.pan?.gods[0]?.name ?? 'you') },
+  { key: 'defy', name: 'Written, then crossed out', note: 'Save a realm that was gone in every future you saw.', hint: 'Read the stars of small, cornered realms. Then disagree.', test: (e, t) => { for (const [id, y] of t.doomed) { const p = e.pols.get(id); if (!p || p.died || y > e.f!.year) t.doomed.delete(id); else if (e.f!.year >= y + 50) return p.name; } return false; } },
   { key: 'seer', name: 'It was foretold', note: 'Finish all eight chapters of The Oracle.', hint: 'Speak only what you can afford to make true.', test: e => e.f!.game?.phase === 'won' && 'the eighth chapter' },
 ];
 export interface Done { key: string; year: number; who: string; seed: number }

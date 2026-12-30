@@ -1,3 +1,4 @@
+import { the } from '../sim/core';
 import { useEffect, useState } from 'react';
 import { E, useEngine } from './engine';
 import { Rich } from './Inspector';
@@ -53,7 +54,7 @@ function standing(p: Prophecy): string {
     case 'grow': return A ? `${A.cells} of ${p.n} provinces` : '';
     case 'shrink': return A ? `${n(A.cells, 'province')}, must drop to ${p.n}` : '';
     case 'outgrow': return A && B ? `${A.cells} provinces against ${B.cells}` : '';
-    case 'capture': { const c = E.cities.get(p.a), o = c && E.pols.get(f.live.own[c.cell]); return !c ? '' : !o ? 'No realm holds the city' : `Held by ${o.name}, ${war(o.id, p.b) ? 'and they are at war' : 'and they are at peace'}`; }
+    case 'capture': { const c = E.cities.get(p.a), o = c && E.pols.get(f.live.own[c.cell]); return !c ? '' : !o ? 'No realm holds the city' : `Held by ${the(o.name)}, ${war(o.id, p.b) ? 'and they are at war' : 'and they are at peace'}`; }
     case 'kneel': return A && B ? `${A.cells} provinces against ${B.cells}, ${war(A.id, B.id) ? 'at war' : 'at peace'}` : '';
     case 'crown': { const m = f.pols.reduce((x, q) => (!q.died && q.cul === p.a ? Math.max(x, q.cells) : x), 0); return m ? `Their largest realm has ${m} of 12 provinces` : 'They have no realm yet'; }
     case 'faith': return A ? `Its rulers keep ${E.rels.get(A.rel)?.name ?? 'the old ways'}` : '';

@@ -21,7 +21,7 @@ Ten map layers show realms, cultures, languages, faiths, knowledge, people, unre
 
 In any mode you can follow one realm, people or faith. You hear all its news, and when it ends, time stops for its epitaph and you choose whose story comes next.
 
-In the Sandbox, every deed is put to the test. When you use a power, the game quietly runs eight worlds in which you held back. Fifty years later the chronicle tells you what your deed really changed, or that it changed nothing.
+In the Sandbox, every deed is put to the test. When you use a power, the game quietly runs eight worlds in which you held back. Fifty years later the chronicle tells you what your deed really changed, or that it changed nothing. You can also ask what a realm's chances are: the game looks at eight of its possible futures.
 
 A world is its seed plus what you did to it, so a whole history fits in a link. You can also save a picture, a time-lapse film, or the whole history as an illustrated book.
 

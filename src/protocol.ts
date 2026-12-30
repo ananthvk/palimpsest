@@ -21,13 +21,15 @@ export interface Rec { year: number; l: Layers; cities: Uint8Array; pols: Float3
 export interface Frame { t: 'frame'; year: number; live: Live; pols: PolV[]; culs: CulV[]; rels: RelV[]; cities: CityV[]; wars: WarV[]; routes: { path: number[]; sea: boolean; v: number }[]; battles: number[]; clash: number[]; laws: number[]; ev: Ev[]; recs: Rec[]; stats: Stats; era: string; game: Game | null; pan: Pan | null; cards: PeopleCard[]; running: number }
 export type ToWorker =
   | { t: 'new'; save: Save; port?: MessagePort } | { t: 'run'; speed: number } | { t: 'act'; k: PowerKey; c: number; a?: number; b?: number } | { t: 'branch'; year: number; luck?: number }
-  | { t: 'pact'; c: number }
+  | { t: 'pact'; c: number } | { t: 'stars'; id: number; pol: number }
   | { t: 'ask'; id: number; kind: 'polity' | 'culture' | 'religion' | 'city' | 'cell' | 'words' | 'records' | 'houses' | 'advice'; ref: number } | { t: 'speak'; ids: number[] } | { t: 'boon'; key: string } | { t: 'endless' } | { t: 'law'; c: number } | { t: 'choose'; cul: number; name: string } | { t: 'redeal' } | { t: 'save' };
 export type FromWorker =
   | { t: 'map'; m: StaticMap } | Frame | { t: 'reply'; id: number; data: unknown } | { t: 'progress'; year: number; to: number; what: string } | { t: 'acted'; err: string; k: string } | { t: 'fate'; p: Prophecy; ok: boolean } | { t: 'cut'; year: number } | { t: 'save'; save: Save };
 export type ToOracle = { t: 'cfg'; cfg: MapConfig } | { t: 'cast'; key: string; f: Frozen; ps: Prophecy[]; runs: number; salt: number } | { t: 'shade'; f: Frozen; r: Ripple };
 export type FromOracle = { t: 'odds'; key: string; odds: number[]; runs: number } | { t: 'shades'; id: number; without: Glimpse[] };
 export interface PeopleCard { id: number; name: string; pop: number; home: number; traits: string[]; realms: number; color: number; god: string }
+/** What became of a realm in each future that was looked at. */
+export interface StarsD { year: number; runs: number; cells: number[]; heirs: { id: number; name: string; n: number }[] }
 export interface RecordD { t: string; s: string }
 export interface HouseD { id: number; name: string; people: string; from: number; to: number; rulers: number; years: number; best: string; seats: { pol: number; name: string; from: number; to: number; color: number; lane: number }[]; lanes: number }
 export interface PolityD { v: PolV; how: string; reigns: Reign[]; dyns: Record<number, string>; ruler: { name: string; title: string; age: number; from: number; traits: [string, number][]; mad: boolean; blessed: boolean; dyn: string; deeds: string[] }; rels: { id: number; name: string; op: number; ally: boolean; tie: boolean; gr: number; color: number }[]; vassals: { id: number; name: string }[]; wars: string[]; goods: string[]; techs: string[]; lacks: string[]; rot: number; ncul: { id: number; name: string; share: number }[]; nrel: { id: number; name: string; share: number }[]; income: number; asab: number; exhaust: number }

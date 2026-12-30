@@ -1,7 +1,7 @@
 import { judge, settled } from './Trial';
 import { useSyncExternalStore } from 'react';
 import { Archive } from './archive';
-import type { CityV, CulV, Frame, FromWorker, Layers, Live, Mode, PolV, RelV, Save, ToWorker } from '../protocol';
+import type { StarsD, CityV, CulV, Frame, FromWorker, Layers, Live, Mode, PolV, RelV, Save, ToWorker } from '../protocol';
 import type { StaticMap, Shape } from '../sim/terrain';
 import { fresh, watch } from './deeds';
 import type { Ev } from '../sim/types';
@@ -72,6 +72,8 @@ export class Engine {
   private fate(p: Prophecy, ok: boolean) { this.note(`${ok ? 'Prophecy kept' : 'Prophecy broken'}: ${p.s}`, ok ? 'good' : 'bad', p.c); }
   note(s: string, tone: Note['tone'], c = -1, y = this.f?.year ?? 0) { this.notes.push({ id: this.n++, s, c, y, tone, until: performance.now() + (tone === 'event' ? 5200 : 7000) }); while (this.notes.length > 2) this.notes.shift(); this.bump(); setTimeout(() => { const t = performance.now(); const k = this.notes.length; this.notes = this.notes.filter(n => n.until > t); if (k !== this.notes.length) this.bump(); }, 7200); }
   ask<T>(kind: 'polity' | 'culture' | 'religion' | 'city' | 'cell' | 'records' | 'houses' | 'advice', ref: number): Promise<T | null> { const id = this.n++; return new Promise(r => { this.asks.set(id, d => r(d as T | null)); this.post({ t: 'ask', id, kind, ref }); }); }
+  /** Looks at eight possible futures of a realm. */
+  stars(pol: number): Promise<StarsD | null> { const id = this.n++; return new Promise(r => { this.asks.set(id, d => { const s = d as StarsD | null; if (s && !s.cells.length) this.track.doomed.set(pol, s.year); r(s); }); this.post({ t: 'stars', id, pol }); }); }
   run(s: number) { this.playing = 0; this.held = 0; if (s) { this.wish = s; if (this.view !== null) this.view = null; } this.speed = s; this.post({ t: 'run', speed: s }); this.bump(); }
   toggle() { this.run(this.speed ? 0 : this.wish); }
   setMode(m: MapMode) { this.mode = m; this.bump(); }

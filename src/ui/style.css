@@ -78,3 +78,5 @@ fieldset { border: 0; padding: 0; margin: 0; display: grid; grid-template-column
 .trial .goalline { font: 600 18px/1.35 var(--serif); } .trial .callout { display: grid; gap: 4px; }
 .daily { border: 2px solid var(--saffron) !important; font-weight: 600; }
 .dark .year, .dark .year span, .dark .modes > p { color: #dfe8ee; text-shadow: 0 0 6px #0a1424, 0 0 3px #0a1424; }
+.omens { display: flex; gap: 6px; margin: 4px 0 8px; } .omens i { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--ink); opacity: .45; } .omens i.on { background: var(--saffron); opacity: 1; }
+.insp .inspnav { position: static; float: none; margin: 0; justify-content: flex-end; }

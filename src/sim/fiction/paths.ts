@@ -243,6 +243,7 @@ function enthrone(w: World, s: Paths, d: Ways, b: Beyonder) {
     power: 10,
     mind: false,
     at: cell,
+    faith: `Church of ${b.name}`,
     line: `The throne at the end of the ${way.name} path was empty. ${b.name} of ${nearCity(w, cell)} sits down on it, and is a god`,
   });
   g.born = w.year;

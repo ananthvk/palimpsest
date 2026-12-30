@@ -145,6 +145,8 @@ function founding(w: World, r: PackRealm, cul: number, cells: number[], cap: num
     p.ruler.name = r.ruler.name;
     p.ruler.fem = !!r.ruler.fem;
     p.ruler.born = w.year - r.ruler.age;
+    // Whoever sat there long enough to be known has somebody to leave it to.
+    p.ruler.kids = Math.max(p.ruler.kids, 2);
     w.dyn[p.dyn].name = `House of ${r.ruler.house ?? r.ruler.name}`;
   }
   take(w, p, cap);

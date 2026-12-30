@@ -4,10 +4,12 @@ import type { MapConfig } from '../terrain';
 import type { Pack, Speech } from './pack';
 import { MIDDLE_EARTH } from './middle-earth';
 import { MYSTERIES } from './mysteries';
+import { OMNISCIENT } from './omniscient';
 
 export const PACKS = {
   'middle-earth': MIDDLE_EARTH,
   mysteries: MYSTERIES,
+  omniscient: OMNISCIENT,
 } satisfies Record<string, Pack>;
 export type FictionKey = keyof typeof PACKS;
 export const FICTIONS = Object.keys(PACKS) as FictionKey[];

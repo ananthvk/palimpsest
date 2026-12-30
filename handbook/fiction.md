@@ -23,6 +23,8 @@ A section on the title page holds worlds from books, with the real names and ter
 | `shadow.ts` | Laws of Middle-earth: the dark power, the rings, and the elves who leave |
 | `mysteries.ts` | A pack: Lord of the Mysteries |
 | `paths.ts` | Its law: 22 paths of power, and what becomes of those who climb them |
+| `omniscient.ts` | A pack: Omniscient Reader's Viewpoint |
+| `stream.ts` | Its law: scenarios, constellations, incarnations, coins and probability |
 | `gods.ts` | Seats the gods of a pack in the ordinary sky, with their churches |
 | `before.ts` | Lets coins, law books and calendars grow for some years before the first day |
 | `aid.ts` | The one place where such laws add strength to an army |
@@ -59,3 +61,14 @@ To take a world out, delete its file and its line in `index.ts`, then its laws i
 - If the throne at the end of a path is empty, somebody can reach it and becomes a god like the others.
 - The pack names only the lowest and highest rung of each path. The ones between have numbers. How much each rung holds, and how likely it goes wrong, are our numbers.
 - Which church has which path rests on fan pages, not on the book itself. The seats of Masin, Segar, East and West Balam could not be confirmed, so the towns there carry the names of their countries. Several towns stand where there was room.
+
+## Omniscient Reader's Viewpoint
+
+- Opens on the evening of the first scenario, on the real map of Korea, Japan and the coast around them. The coast was set down by longitude and latitude. Knowledge stops at the age of computers.
+- Fourteen constellations are gods of the ordinary sky, spoken of by their titles. Gods of one nebula keep a pact as long as nothing breaks it.
+- **Scenarios** fall on a town and the country around it, kill a share of the people there, and end. Each survivor has a story and some coins. The first one opens over Seoul with four people of the book in it. Nothing decides whether they live.
+- **Constellations** pay coins to back a survivor, get a share of each story, and rise or sink in grade by how much story they have. Every open act costs probability. Whoever cannot pay is silent for 25 years.
+- Somebody with four stories can become a constellation.
+- The scenarios are our own, with our own names. The grade each constellation starts with is a guess.
+- The realms are countries that exist. The game gives no rulers for them and says nothing about their people. Surya and the angels are prayed to by living people. Here they are the figures of the novel, and the game tells no tales about them.
+- Titles and nebulas come from fan pages. The Korean nebula Hongik is left out, because nobody could confirm who is in it.

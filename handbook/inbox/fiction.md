@@ -31,3 +31,19 @@ For whoever merges this: fold it into `log.md`, `roadmap.md`, `requests.md` and 
 - Law years below zero break `year % n === 3`. JavaScript keeps the sign.
 - Faiths with proper names must not merge. The joined names were nonsense.
 - One amount that is only moved about gave rarity, hunts, vacant thrones and dangerous leftovers, without a rule for any of them.
+
+## Omniscient Reader's Viewpoint
+
+**What.** The third pack, with constellations, nebulas, scenarios and incarnations.
+
+**Why.** The owner asked for the gods of that book, their companies and its system.
+
+**How.** The constellations are ordinary gods with a second account beside them: coins, story, probability and the person they back. Their miracles are the ones gods always had, and the law reads the list of them and sends the bill.
+
+**Learned.**
+
+- With a low price nobody ever ran out of probability, and with a high one everybody was silent all the time. It is worth watching how often a limit is met before trusting it.
+- A person whose god was gone was still listed as backed by it. Whatever points at a god has to be cleared when the god falls.
+- Rulers from a pack had no children, so the first throne fell empty in year 2 and the country broke in half. They have heirs now.
+
+**Still open.** Player powers of their own, such as opening a scenario or pouring a potion. Names for the middle rungs of the 22 paths. A map of the scenarios that are running.

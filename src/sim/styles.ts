@@ -12,6 +12,7 @@ export const STATE_WORDS = [
   'Free Folk',
   'High Kingdom',
   'Kept Land',
+  'Followers',
   "People's Republic",
   // Seats of power in worlds that never had a crown. See forms.ts.
   'Lamp',

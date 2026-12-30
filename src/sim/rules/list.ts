@@ -501,6 +501,18 @@ export const RULES = {
     },
     needs: 'mysteries',
   },
+  stream: {
+    group: 'Stranger things',
+    name: 'Scenarios and constellations',
+    says: 'Trials fall on towns while gods look on. They back one survivor each, live on the stories that come of it, and pay in probability for everything they do openly',
+    nums: {
+      often: [0, 3, 1, 'How often a scenario opens, where 1 is usual'],
+      kills: [0, 4, 1, 'How deadly it is, where 1 is usual'],
+      price: [0, 6, 1, 'What an open act costs in probability, where 1 is usual'],
+      arms: [0, 3, 1, 'What backed people add to armies, where 1 is usual'],
+    },
+    needs: 'omniscient',
+  },
 } as const satisfies Record<string, Rule>;
 export type RuleKey = keyof typeof RULES;
 /** The slider that every law of chance has: how much likelier its rare events are. */

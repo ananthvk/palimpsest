@@ -1,7 +1,7 @@
 // A sky full of watchers. Gods here live on stories. They pay coins to back one person each, their company is a nebula, and
 // every open act costs them probability. Down below, scenarios fall on a region without asking. Whoever comes out alive
 // has a story, and whoever was watching gets a share of it.
-import { P, V, ev, fresh, index } from '../core';
+import { P, V, ev, fresh, index, upper } from '../core';
 import { apart } from '../around';
 import { clamp } from '../dmath';
 import type { AuthKey } from '../divine/authority';
@@ -32,6 +32,8 @@ export interface Trial {
 export interface Broadcast {
   name: string;
   trials: Trial[];
+  /** Where the first one opens, and who is in it, with the god who backs them if one does. */
+  first: { town: string; who: { name: string; god?: string }[] };
 }
 interface Star {
   god: number;
@@ -76,22 +78,24 @@ const LAW = {
   /** People who are noticed when one opens. */ cast: 3,
   /** Price of backing somebody. */ price: 20,
   /** Coins in a year for somebody everybody watches with. */ watch: 14,
-  /** Probability won in a year, and spent on one open act. */ rest: 3,
-  act: 12,
+  /** Probability won in a year, and spent on one open act. */ rest: 2.2,
+  act: 30,
   /** Years of silence after spending more than there was. */ silence: 25,
   /** Share of all stories that is forgotten in a year, and how low a grade holds on. */ fade: 0.006,
   hold: 0.6,
-  /** Stories that make a person into a constellation. */ rise: 6,
+  /** Stories that make a person into a constellation. */ rise: 4,
+  /** Chance that somebody who is backed travels to a scenario far away. */ travel: 0.15,
   /** What one story adds to an army, and the most of it. */ arms: 0.03,
   top: 0.35,
 };
 const starOf = (s: Stream, god: number) => s.stars.find(x => x.god === god);
 const godOf = (w: World, id: number): God | undefined => w.pan?.gods[id - 1];
-const called = (g: God) => (g.what ? `the ${g.what.replace(/^The /, '')}` : g.name);
+/** Constellations are spoken of by their titles. */
+const called = (g: God) => g.what ?? g.name;
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 function said(w: World, s: Stream, weight: 0 | 1 | 2 | 3, line: string, cell = -1) {
-  if (weight) s.told.push([w.year, line]);
+  if (weight) s.told.push([w.year, upper(line)]);
   if (s.told.length > 40) s.told.shift();
   ev(w, 'god', weight, line, cell);
 }
@@ -150,6 +154,8 @@ function probability(w: World, pan: Pan, s: Stream) {
     const line = fresh(w, [
       `${cap(called(g))} has done more than anybody could believe. The sky over ${nearCity(w, t.c)} cracks along a line nobody drew, and it will be ${LAW.silence} years before that voice is heard again`,
       `The bill for the last miracle arrives. ${cap(called(g))} cannot pay it, and is made to sit still for ${LAW.silence} years`,
+      `Somebody checks the sums of the last few years, and ${called(g)} loses its voice for ${LAW.silence} years. The other constellations find something to look at on the floor`,
+      `Lightning goes up from ${nearCity(w, t.c)} instead of down. That was probability being collected, and ${called(g)} will be quiet for ${LAW.silence} years`,
     ]);
     said(w, s, 1, line, t.c);
   }
@@ -163,6 +169,8 @@ function grades(w: World, pan: Pan, s: Stream) {
     }
   }
   s.stars = s.stars.filter(x => !godOf(w, x.god)!.fell);
+  // Whoever was backed by a god that is gone is on their own.
+  for (const p of s.people) if (p.god && godOf(w, p.god)!.fell) p.god = 0;
   for (const x of s.stars) {
     const g = godOf(w, x.god)!;
     x.coins = Math.min(400, x.coins + LAW.watch * g.share);
@@ -193,20 +201,33 @@ function leave(s: Stream, x: Incarnation) {
   const star = starOf(s, x.god);
   if (star?.backs === x.id) star.backs = 0;
 }
+/** Somebody whom the pack knows by name. */
+function enlist(w: World, s: Stream, p: { name: string; god?: string }, city: number): number {
+  const g = w.pan!.gods.find(x => x.name === p.god);
+  const x = { id: ++s.id, name: p.name, city, born: w.year - 26, god: g?.id ?? 0, coins: 0, tales: [] };
+  s.people.push(x);
+  const star = g && starOf(s, g.id);
+  if (star) star.backs = x.id;
+  return x.id;
+}
 /** A scenario falls on a town and everything around it. */
 function open(w: World, s: Stream, d: Broadcast) {
-  if (s.running.length >= LAW.most || !chance(w, LAW.open * num(w, 'stream.often'))) return;
+  if (s.running.length >= LAW.most || (s.n && !chance(w, LAW.open * num(w, 'stream.often')))) return;
   const towns = w.cities.filter(
     c => c && !c.dead && c.pop > 5 && !s.running.some(r => apart(w.m, r.cell, c.cell) < 100),
   );
-  const town = wpick(w, towns, c => Math.sqrt(c.pop));
+  const begins = s.n ? undefined : towns.find(c => c.name === d.first.town);
+  const town = begins ?? wpick(w, towns, c => Math.sqrt(c.pop));
   if (!town) return;
-  const trial = rint(w, d.trials.length);
+  const trial = begins ? 0 : rint(w, d.trials.length);
   const t = d.trials[trial];
   const who: number[] = [];
   for (const x of s.people) {
     const c = cellOf(w, x);
-    if (c >= 0 && apart(w.m, c, town.cell) <= t.far * t.far) who.push(x.id);
+    const near = c >= 0 && apart(w.m, c, town.cell) <= t.far * t.far;
+    if (!near && !(x.god && chance(w, LAW.travel))) continue;
+    if (!near) x.city = town.id;
+    who.push(x.id);
   }
   const lang = w.cultures[w.cul[town.cell]].lang;
   for (let k = 0; k < LAW.cast; k++) {
@@ -222,6 +243,7 @@ function open(w: World, s: Stream, d: Broadcast) {
     s.people.push(x);
     who.push(x.id);
   }
+  if (begins) for (const p of d.first.who) who.push(enlist(w, s, p, town.id));
   s.n++;
   s.running.push({ n: s.n, trial, cell: town.cell, from: w.year, until: w.year + t.years, who });
   said(
@@ -257,7 +279,8 @@ function close(w: World, s: Stream, d: Broadcast, r: Running) {
   for (const id of r.who) {
     const x = personOf(s, id);
     if (!x) continue;
-    const hope = 0.4 + 0.1 * Math.min(3, x.tales.length) + (x.god ? 0.15 : 0) + Math.min(0.1, x.coins / 400);
+    const hope =
+      0.42 + 0.12 * Math.min(3, x.tales.length) + (x.god ? 0.15 : 0) + Math.min(0.1, x.coins / 400);
     if (!chance(w, hope)) {
       leave(s, x);
       const g = godOf(w, x.god);
@@ -272,7 +295,7 @@ function close(w: World, s: Stream, d: Broadcast, r: Running) {
       }
       continue;
     }
-    const tale = `${t.tale} of ${at.replace(/\[\[\w+\|([^\]]*)\]\]/, '$1')}`;
+    const tale = `${t.tale}, ${at.replace(/\[\[\w+\|([^\]]*)\]\]/, '$1')}`;
     if (!x.tales.includes(tale)) x.tales.push(tale);
     x.coins += t.pays;
     names.push(x.name);
@@ -288,7 +311,7 @@ function close(w: World, s: Stream, d: Broadcast, r: Running) {
     names.length ? 1 : 2,
     names.length
       ? fresh(w, [
-          `${t.name} is over in ${at}. ${listed(names)} walked out, with ${t.pays} coins each and a story`,
+          `${t.name} is over in ${at}. ${listed(names)} walked out, with ${t.pays} coins${names.length > 1 ? ' each' : ''} and a story`,
           `The lights over ${at} go out. ${listed(names)} are still standing. The rest is not mentioned`.replace(
             / are still/,
             names.length > 1 ? ' are still' : ' is still',
@@ -349,12 +372,13 @@ function rise(w: World, pan: Pan, s: Stream) {
     power: 6,
     mind: false,
     at: cell,
+    faith: `Followers of ${x.name}`,
     line: `${x.name} of ${nearCity(w, cell)} has ${x.tales.length} stories, and they are told by people who never met ${x.name}. A new constellation is in the sky, and it knows what the ground looks like`,
   });
   g.born = w.year;
   g.root = cell;
   g.rank = 1;
-  g.what = `Survivor of ${x.tales[0].split(' of ').pop()}`;
+  g.what = `the Survivor of ${x.tales[0].split(', ').pop()}`;
   g.auth = [{ k: auth, y: w.year, how: 'From what people say about it' }];
   g.tale = [
     { y: x.born, s: `${x.name} was born` },
@@ -430,7 +454,7 @@ export function streamPage(w: World): Page[] {
         }),
         [
           'Scenarios so far',
-          `${s.n}. About ${Math.round(s.dead).toLocaleString('en')} thousand people did not live through them`,
+          `${s.n}. About ${(Math.round(s.dead) * 1000).toLocaleString('en')} people did not live through them`,
         ],
       ],
       log: s.told.slice(-12),
@@ -443,8 +467,8 @@ export function streamPage(w: World): Page[] {
           const g = godOf(w, x.god)!;
           const backs = personOf(s, x.backs);
           return [
-            g.what ? `${g.what} (${g.name})` : g.name,
-            `${cap(pack.ranks![g.rank ?? 0])}. ${x.nebula ? `Nebula ${x.nebula}` : 'No nebula'}. ${Math.round(x.coins)} coins, ${Math.round(x.odds)} parts in a hundred of its probability. ${backs ? `Backs ${backs.name}` : 'Backs nobody'}`,
+            g.what ? `${cap(g.what)}${cap(g.name) === cap(g.what) ? '' : ` (${g.name})`}` : g.name,
+            `${cap(pack.ranks![g.rank ?? 0])}. ${x.nebula ? `Nebula ${x.nebula}` : 'No nebula'}. ${Math.round(x.coins)} coins, ${Math.round(x.odds)}% of its probability. ${backs ? `Backs ${backs.name}` : 'Backs nobody'}`,
           ] as [string, string];
         }),
     },
@@ -459,7 +483,7 @@ export function streamPage(w: World): Page[] {
           const g = godOf(w, x.god);
           return [
             x.name,
-            `${g ? `Backed by ${called(g)}` : 'Backed by nobody'}. ${Math.round(x.coins)} coins. ${x.tales.join(', ')}. Lives in ${town(x)}`,
+            `${g ? `Backed by ${called(g)}` : 'Backed by nobody'}. ${Math.round(x.coins)} coins. ${x.tales.join('. ')}. Lives in ${town(x)}`,
           ] as [string, string];
         }),
     },

@@ -78,6 +78,6 @@ export function divine(w: World) {
     const r = living < mostGods(w) ? silentFaiths(w, pan, 0.03)[0] : undefined;
     if (r && chance(w, (0.1 * s) / (1 + living * 0.6))) fromFaith(w, pan, r.id);
   }
-  // Where a god is the end of a path, there is nothing about it that another god could carry off.
-  if (!w.fiction?.paths) thieves(w, pan, pan.you ?? 0);
+  // In a world of fiction a god is a certain god. There is nothing about it that another could carry off.
+  if (!w.fiction) thieves(w, pan, pan.you ?? 0);
 }

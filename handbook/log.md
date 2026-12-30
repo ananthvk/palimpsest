@@ -174,6 +174,18 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Possible futures use several cores
+- **What.** Odds of prophecies, "what did your deed change" and "read its stars" run their futures on several helper workers at once (`src/futures/`). A machine gets one to six of them: two cores are left for the page and the world, and machines with little memory get at most two. None is started before there is work for it.
+- **Why.** The owner asked whether the simulation could use more than one core.
+- **How.** `oracle.worker.ts` hands out runs by number. A run depends only on its number, so the answer is the same for any number of helpers. `tests/futures.test.ts` checks it with answers coming back in any order.
+- **Measured.** Same answer with one helper and four in a real browser. The gain here was small (2.4 s to 1.9 s for eight futures) because this machine has four cores and also draws the page on the processor. A real machine with more cores was not measured.
+- **Decided against: one world's year split over cores.** See decisions.
+
+## Laws got cheaper
+- **What.** A medium world with every law on, around year 1000, went from 37.6 to 30.2 ms a year. Growth of peoples went from 3.9 to 1.6. No world changed: fingerprints over 500 years are the same.
+- **How.** The usual numbers of laws are looked up once. Factors that are the same for a whole culture, faith, realm or pair of realms are worked out once, not per province. `scripts/laws-cost.ts` shows what each law costs.
+- **Learned.** No law takes a tenth of the year now. What is left is a hundred small ones.
+
 ## Gods against engines
 
 - **What.** `src/sim/divine/engines.ts`, the law "Gods and engines". Every realm stands somewhere between the two, by what each has done for it and to it. At the ends it takes a side, and in the middle, after sixty calm years, a few learn to run one on the other.

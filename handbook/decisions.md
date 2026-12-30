@@ -14,6 +14,8 @@ Newest first within each group. Each one says what else was possible.
 - **The simulation knows nobody.** `src/sim` runs without a browser: no page, no drawing, no network. The owner asked for it so that it can be tested alone, or moved to a server one day. The linter and a second type check hold the line.
 - **Every growth has a cost that grows faster.** See "Nothing should grow without a bound" in the log.
 
+- **Many worlds at once, but one world on one core.** Whole futures are independent, so they are shared out among cores (`src/futures/`). One year of one world is not: about a hundred laws run in a fixed order, each reading what the one before it wrote, and none takes a tenth of the time (`scripts/laws-cost.ts`). Splitting it would mean shared memory, which needs special headers, and copying the world between cores several times a year, for a small gain. Making the laws cheaper gave more for less.
+
 ## Game
 
 - **Honest odds and honest consequences.** The Oracle runs the future. "What did my miracle change" compares worlds with and without it. Players notice when a game flatters them.

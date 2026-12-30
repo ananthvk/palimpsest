@@ -160,6 +160,13 @@ export function people(w: World) {
     folk?.map(f =>
       Array.from({ length: 14 }, (_, b) => (folk.length < 2 ? 1 : f.fit.includes(b) ? 1.12 : 0.9)),
     );
+  // What holds for a whole people or a whole faith is worked out once, and not again in each of its provinces.
+  const fedBy: number[] = [];
+  const births: number[] = [];
+  const builds: number[] = [];
+  const ate: number[] = [];
+  const well: number[] = [];
+  const drawn: number[] = [];
   for (const i of lc) {
     const t = m.temp[i] + w.warm;
     let cold = t < 0.3 ? clamp(t / 0.3, 0.05, 1) : t > 0.95 ? 0.85 : 1;
@@ -187,10 +194,7 @@ export function people(w: World) {
       (1 - 0.35 * w.unrest[i]) *
       wells[i] *
       (m.ease ? m.ease[i] : 1) *
-      (1 +
-        works(w.religions[w.rel[i]], 'food') +
-        gainOf(w, w.cul[i], 'food') +
-        0.12 * gainOf(w, w.cul[i], 'health')) *
+      (1 + (fedBy[w.rel[i]] ??= works(w.religions[w.rel[i]], 'food')) + (ate[w.cul[i]] ??= gainOf(w, w.cul[i], 'food')) + 0.12 * (well[w.cul[i]] ??= gainOf(w, w.cul[i], 'health'))) *
       (1 - 0.3 * m.sick[i] * (know(w, i, TK.medicine) ? 0.15 : 1)) *
       (home ? home[w.cultures[w.cul[i]].kind ?? 0][m.biome[i]] : 1));
     const p = w.pop[i];
@@ -201,7 +205,7 @@ export function people(w: World) {
         p *
           (r < 1
             ? LAW.growth *
-              (1 + works(w.religions[w.rel[i]], 'births')) *
+              (1 + (births[w.rel[i]] ??= works(w.religions[w.rel[i]], 'births'))) *
               (folk ? folk[w.cultures[w.cul[i]].kind ?? 0].breed : 1) *
               (1 - r)
             : -Math.min(0.12, 0.06 * (r - 1))),
@@ -215,7 +219,7 @@ export function people(w: World) {
     w.dev[i] +=
       (goal - w.dev[i]) *
       (goal > w.dev[i]
-        ? (0.007 * (1 + 0.6 * view(w, 'machines', w.cul[i]) + 2 * works(w.religions[w.rel[i]], 'works'))) /
+        ? (0.007 * (1 + 0.6 * (drawn[w.cul[i]] ??= view(w, 'machines', w.cul[i])) + 2 * (builds[w.rel[i]] ??= works(w.religions[w.rel[i]], 'works')))) /
           m.toil[i]
         : 0.02);
     w.traffic[i] *= 0.97;

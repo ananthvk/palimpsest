@@ -1,78 +1,52 @@
-import { inOrder } from './gate';
-import { buildMap, type StaticMap } from './sim/terrain';
-import { rollout } from './game/prophecy';
-import { WORLDS_RUN, shade, type Glimpse, type Ripple } from './game/ripple';
-import type { ToOracle } from './protocol';
-let m: StaticMap | null = null;
+// Answers questions about possible futures: the odds of a prophecy, what a deed changed, what the stars say.
+// The futures themselves are run by helpers, as many as the machine has cores to spare.
+import { Crew, handsFor, type Hand } from './futures/crew';
+import { shadesOf } from './futures/runs';
+import { WORLDS_RUN, type Glimpse } from './game/ripple';
+import type { FromHelper, ToHelper } from './futures/helper.worker';
+import type { MapConfig } from './sim/terrain';
+import type { FromOracle, ToOracle } from './protocol';
+
 let port: MessagePort | null = null;
-const queue: Extract<ToOracle, { t: 'cast' }>[] = [];
-let busy = false;
-let dim: { f: Extract<ToOracle, { t: 'shade' }>['f']; r: Ripple; got: Glimpse[] }[] = [];
-/** Worlds where the player did nothing, run between readings. */
-function shades() {
-  const q = dim[0];
-  if (busy || !q || !m) return;
-  busy = true;
-  const n = q.got.length;
-  q.got.push(shade(q.f, m, q.r, n, n >= WORLDS_RUN));
-  busy = false;
-  if (q.got.length >= WORLDS_RUN * (q.r.x ? 2 : 1)) {
-    if (dim[0] === q) dim.shift();
-    port!.postMessage({
-      t: 'shades',
-      id: q.r.id,
-      without: q.got.slice(0, WORLDS_RUN),
-      with: q.got.slice(WORLDS_RUN),
-    });
-  }
-  setTimeout(shades, 0);
-}
-function pump() {
-  if (busy || !queue.length || !m) return;
-  busy = true;
-  const q = queue.shift()!;
-  const sum = q.ps.map(() => 0);
-  let k = 0;
-  const go = () => {
-    // A newer live reading replaces one that is still being taken.
-    if (q.key === 'live' && queue.some(x => x.key === 'live' || x.key === 'deal')) {
-      busy = false;
-      pump();
-      return;
-    }
-    const r = rollout(q.f, m!, q.ps, q.salt + k * 7919);
-    r.forEach((v, i) => (sum[i] += v));
-    k++;
-    if (k < q.runs) setTimeout(go, 0);
-    else {
-      port!.postMessage({
-        t: 'odds',
-        key: q.key,
-        odds: sum.map(s => (s + 0.35) / (q.runs + 0.7)),
-        runs: q.runs,
-      });
-      busy = false;
-      setTimeout(pump, 0);
-    }
+let cfg: MapConfig | null = null;
+const helpers: Worker[] = [];
+const machine = navigator as Navigator & { deviceMemory?: number };
+const crew = new Crew(hire, handsFor(machine.hardwareConcurrency || 2, machine.deviceMemory ?? 0));
+
+function hire(n: number): Hand {
+  const o = new Worker(new URL('./futures/helper.worker.ts', import.meta.url), { type: 'module' });
+  const tell = (d: ToHelper) => o.postMessage(d);
+  o.onmessage = (e: MessageEvent<FromHelper>) => crew.heard(n, e.data.id, e.data.k, e.data.seen);
+  helpers.push(o);
+  tell({ t: 'cfg', cfg: cfg! });
+  return {
+    job: (id, job) => tell({ t: 'job', id, job }),
+    run: (id, k) => tell({ t: 'run', id, k }),
+    drop: id => tell({ t: 'drop', id }),
   };
-  go();
 }
+const answer = (d: FromOracle) => port!.postMessage(d);
+
 self.onmessage = (e: MessageEvent<{ port: MessagePort }>) => {
   port = e.data.port;
-  const orders = inOrder<ToOracle>(d => (d.t === 'cfg' ? d.cfg : undefined), obey);
-  port.onmessage = (x: MessageEvent<ToOracle>) => orders(x.data);
+  port.onmessage = (x: MessageEvent<ToOracle>) => obey(x.data);
 };
 function obey(d: ToOracle) {
   if (d.t === 'cfg') {
-    m = buildMap(d.cfg);
-    queue.length = 0;
-    dim = [];
-    pump();
+    cfg = d.cfg;
+    crew.forget(() => true);
+    for (const h of helpers) h.postMessage({ t: 'cfg', cfg } satisfies ToHelper);
   } else if (d.t === 'shade') {
-    dim.push({ f: d.f, r: d.r, got: [] });
-    if (dim.length === 1) setTimeout(shades, 0);
+    crew.add('shade', { kind: 'shade', f: d.f, r: d.r }, shadesOf(d.r), false, seen => {
+      const got = seen as Glimpse[];
+      answer({ t: 'shades', id: d.r.id, without: got.slice(0, WORLDS_RUN), with: got.slice(WORLDS_RUN) });
+    });
   } else {
-    queue.push(d);
-    pump();
+    // A newer reading of the same prophecies replaces one that is still being taken.
+    crew.forget(key => key === 'live');
+    crew.add(d.key, { kind: 'cast', f: d.f, ps: d.ps, salt: d.salt }, d.runs, true, seen => {
+      const sum = d.ps.map((_, i) => (seen as number[][]).reduce((n, r) => n + r[i], 0));
+      answer({ t: 'odds', key: d.key, odds: sum.map(s => (s + 0.35) / (d.runs + 0.7)), runs: d.runs });
+    });
   }
 }

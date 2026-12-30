@@ -17,7 +17,14 @@ function numOf(path: string): Num | undefined {
   return r.nums && Object.hasOwn(r.nums, name) ? r.nums[name] : undefined;
 }
 /** A number of a law, such as num(w, 'spoil.days'). Its usual value stands in list.ts. */
-export const num = (w: World, path: string): number => w.rules?.[path] ?? numOf(path)![2];
+export const num = (w: World, path: string): number => w.rules?.[path] ?? usualNum(path);
+/** Laws ask for their numbers thousands of times a year, so the usual ones are looked up once. */
+const usualNums = new Map<string, number>();
+function usualNum(path: string): number {
+  let v = usualNums.get(path);
+  if (v === undefined) usualNums.set(path, (v = numOf(path)![2]));
+  return v;
+}
 /** Runs a law for this year, unless it is switched off, with its chances as they were set. */
 export function under(w: World, key: RuleKey, law: (w: World) => void) {
   if (!isOn(w, key)) return;

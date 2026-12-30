@@ -200,7 +200,7 @@ Asked to go on without questions: finish the list above, then playtest, steady, 
 | [x] | **Simulation apart from drawing** | The simulation knows nothing of the page, so that it can be tested alone or run elsewhere. The linter keeps it so |
 | [x] | **Divinity against technology** | In worlds with gods and magic the two clash in every way, balanced so that neither always wins |
 | [x] | **A world locked in one age** | A setting that stops knowledge at any age, while everything else goes on living, as a way to play there |
-| [ ] | **Use more than one processor core** | If it helps: first the slow spots, then whole worlds side by side, then one world split up only where it divides cleanly. The same seed must give the same history on any device. Measured and written down either way |
+| [x] | **Use more than one processor core** | If it helps: first the slow spots, then whole worlds side by side, then one world split up only where it divides cleanly. The same seed must give the same history on any device. Measured and written down either way |
 | [x] | **Energy that fits the world** | In magic worlds mana should be a main source where land and knowledge favour it, not atoms. No source should take over everywhere. A recovery after a fall can take another road, because the easy coal is gone |
 | [x] | **Steampunk and solarpunk** | Ready worlds made by changed laws and starting conditions, not by a script |
 | [x] | **A ruin tells its story** | Clicking a ruin shows its history and everything else that is known about it |

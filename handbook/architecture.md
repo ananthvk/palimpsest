@@ -4,7 +4,9 @@
 main thread                               sim worker                         oracle worker
 React panels (src/ui)                     src/sim.worker.ts                  src/oracle.worker.ts
 engine.ts: the one Engine object, E  <->  owns the World, runs step(),  -->  runs many copies of the future
-MapView: WebGL land + 2D canvas           sends frames and answers           for odds and "what did it change"
+MapView: WebGL land + 2D canvas           sends frames and answers           for odds and "what did it change",
+                                                                             shared out by src/futures/crew.ts
+                                                                             among one to six helper workers
 ```
 
 - There is no server. `vite build` makes static files.
@@ -33,6 +35,7 @@ MapView: WebGL land + 2D canvas           sends frames and answers           for
 | `src/sim/naming.ts` | The habits of each tongue: how it builds names for countries and peoples, and how it bends borrowed ones |
 | `src/sim/names.ts` | What countries are called at home and abroad, the word used in letters, and the tongue of trade |
 | `src/game/` | Things built on top of the simulation: the Oracle, daily challenge, lore, creeds, ripple tests |
+| `src/futures/` | Possible futures: one run (`runs.ts`), who does which (`crew.ts`), and the helper that does it |
 | `src/render/gl.ts` | The land and borders, one shader. See below |
 | `src/render/overlay.ts`, `folk.ts`, `armies.ts`, `detail.ts`, `night.ts` | Rivers, labels, town icons; people, carts and ships; hosts; close-up woods and houses; night |
 | `src/render/skyline.ts` | City views |

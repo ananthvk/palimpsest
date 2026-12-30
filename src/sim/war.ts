@@ -564,6 +564,14 @@ export function campaigns(w: World) {
     for (const t of TECHS) if (t.def && has(d.k0, d.k1, t.id)) df += t.def;
     if (has(a.k0, a.k1, TK.gunpowder)) df = 1 + (df - 1) * 0.35;
     const bread = rations(w, a, d, W, l[(w.year % pairs) * 2 + 1]);
+    // What two armies are to each other is the same in every battle of the year.
+    const drinks = 1 + tonic(w, a.cul, 'war');
+    const steel = edge(w, a.cul) / edge(w, d.cul);
+    const famous = (1 + (inHand(w, a)?.good ?? 0) * 0.5) / (1 + (inHand(w, d)?.good ?? 0) * 0.5);
+    const heroes = (1 + champion(w, a)) / (1 + champion(w, d));
+    const helped = (1 + aid(w, a)) / (1 + aid(w, d));
+    const hosts = madeFor(w, a, d);
+    const trained = 1 + 0.14 * (hands(w, a.cul) - hands(w, d.cul));
     for (let q = 0; q < n; q++) {
       const s = rint(w, pairs) * 2;
       const i = l[s];
@@ -577,13 +585,13 @@ export function campaigns(w: World) {
         fevers(w, a, j) *
         clashOf(w, a, d, j) *
         bread *
-        (1 + tonic(w, a.cul, 'war')) *
-        (edge(w, a.cul) / edge(w, d.cul)) *
-        ((1 + (inHand(w, a)?.good ?? 0) * 0.5) / (1 + (inHand(w, d)?.good ?? 0) * 0.5)) *
-        ((1 + champion(w, a)) / (1 + champion(w, d))) *
-        ((1 + aid(w, a)) / (1 + aid(w, d))) *
-        madeFor(w, a, d) *
-        (1 + 0.14 * (hands(w, a.cul) - hands(w, d.cul)));
+        drinks *
+        steel *
+        famous *
+        heroes *
+        helped *
+        hosts *
+        trained;
       const pd =
         (d.mil / fronts.get(d.id)!) *
           reachAt(w, d, j) *

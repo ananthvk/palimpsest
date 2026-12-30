@@ -517,6 +517,8 @@ export function realms(w: World) {
     const share = new Map<number, number>();
     const hier = p.exhaust;
     const thin = spread(w, p, cs.length);
+    const calm = fx.calm + 0.8 * works(R0, 'calm');
+    const fret = fretOf(p);
     for (const i of cs) {
       const pp = w.pop[i];
       const ctl = clamp(1.12 - w.dist[i] / p.reach, 0.02, 1) * (w.occ[i] ? 0.1 : 1);
@@ -551,7 +553,7 @@ export function realms(w: World) {
         (p.gold < 0 ? 0.12 : 0) +
         0.34 * p.rot +
         thin +
-        fretOf(p);
+        fret;
       if (w.cul[i] !== p.cul) {
         const c = w.cultures[w.cul[i]];
         t +=
@@ -565,7 +567,7 @@ export function realms(w: World) {
       }
       if (w.rel[i] !== p.rel && !(w.religions[w.rel[i]].folk && R0.folk)) t += 0.24 * (1.15 - R0.toler);
       if (w.core[i] === id) t -= 0.1;
-      t -= fx.calm + 0.8 * works(R0, 'calm');
+      t -= calm;
       if (w.law && p.law && w.law[i] && w.law[i] !== p.law) t -= STATUTES.own;
       if (p.ruler.mad) t += 0.08;
       if (w.plag[i]) t += 0.1;

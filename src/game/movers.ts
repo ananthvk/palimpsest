@@ -2,6 +2,7 @@
 import { gainOf } from '../sim/magic';
 import { know, the, upper, P, V } from '../sim/core';
 import { hash } from '../sim/rng';
+import { isReal } from '../sim/real';
 import { monarchic, title } from '../sim/realm';
 import { cap, wordFor, type Concept } from '../sim/language';
 import { RESOURCES } from '../sim/terrain';
@@ -67,7 +68,7 @@ export function route(w: World, ref: number): Told | null {
   if (!r.sea || lang === undefined) return { lines };
   const c = HULLS[hash(a.id * 31 + nth, b.id, r.born) % HULLS.length];
   const word = cap(wordFor(w.langs, lang, c));
-  lines.unshift(`Its name means ${c} in the language of its home port`);
+  if (!isReal(w)) lines.unshift(`Its name means ${c} in the language of its home port`);
   return { name: `The ${word}`, lines };
 }
 /** An army in the field: how many, who sent it, against whom and why. */
@@ -125,6 +126,8 @@ const LOOKS: Concept[] = [
 ];
 /** Mountains keep the name that the oldest language of the place gave them, so the names outlive the peoples. */
 export function peaks(w: World): Peak[] {
+  // Real mountains have real names, and none of them are ours to give.
+  if (isReal(w)) return [];
   const root = (l: number) => {
     while (w.langs[l].parent >= 0) l = w.langs[l].parent;
     return l;

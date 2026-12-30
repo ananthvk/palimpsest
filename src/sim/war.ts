@@ -1,4 +1,5 @@
 // Laws of enmity: who grows to hate whom, when they fight, how fronts move and how peace is made.
+import { skill } from './learning';
 import { hooks } from './hooks';
 import { edge } from './metals';
 import { tonic } from './herbs';
@@ -572,7 +573,8 @@ export function campaigns(w: World) {
         clashOf(w, a, d, j) *
         bread *
         (1 + tonic(w, a.cul, 'war')) *
-        (edge(w, a.cul) / edge(w, d.cul));
+        (edge(w, a.cul) / edge(w, d.cul)) *
+        (1 + 0.14 * (hands(w, a.cul) - hands(w, d.cul)));
       const pd =
         (d.mil / fronts.get(d.id)!) *
           reachAt(w, d, j) *
@@ -846,3 +848,5 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
   reckon(w, W, win);
 }
 export { nearCity, GOV, holder };
+/** What masters of arms and smiths are worth to an army. */
+const hands = (w: World, cul: number) => skill(w, cul, 'fighter') + 0.7 * skill(w, cul, 'smith');

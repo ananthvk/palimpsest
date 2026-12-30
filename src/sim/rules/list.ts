@@ -245,6 +245,29 @@ export const RULES = {
     name: 'What towns build',
     says: 'Towns build what they lack: wells after thirst, walls after fire, watch houses after theft',
   },
+  bloodlines: {
+    group: 'Peoples',
+    name: 'Blood that carries something',
+    says: 'Whoever drank from an ancient beast, was its friend, was born where the ground hums or descends from a god has something the children keep a part of',
+    nums: {
+      often: [0, 5, 1, 'How often such a family begins'],
+      keeps: [0.5, 1.4, 1, 'How much of it a child keeps'],
+      lies: [0, 8, 1, 'How often a weak house makes it up'],
+    },
+    needs: 'made up',
+  },
+  learning: {
+    group: 'Work and trade',
+    name: 'Masters and pupils',
+    says: 'A craft lives in those who have it, and passes on by being taught. Each people finds its own way to teach. What nobody was told is lost',
+    nums: {
+      pupils: [0, 5, 1, 'How readily masters take pupils'],
+      alone: [0, 5, 1, 'How often somebody works a craft out alone'],
+      reform: [0, 6, 1, 'How often a people changes how it teaches'],
+      weight: [0, 4, 1, 'How much good masters matter for war, health, trade and thought'],
+    },
+    needs: 'made up',
+  },
   art: {
     group: 'Work and trade',
     name: 'Art',

@@ -50,6 +50,10 @@ export interface Culture {
   brew?: Partial<Record<import('./herbs/parts').Boon, number>>;
   cares?: Record<string, number>;
   /** Metals it can make, and what it makes of them. See metals/. */ metal?: import('./metals').Smithy;
+  /** How well it has each craft, and how it brings up the young. See learning/. */ crafts?: Partial<
+    Record<import('./learning/crafts').CraftKey, number>
+  >;
+  teaches?: number;
   /** The school its painters follow, in w.canon. */ school?: number;
   /** The style it builds in, in w.styles. */ style?: number;
 }
@@ -105,6 +109,7 @@ export interface Ruler {
   /** Set when the ruler is not a person at all: a beast of nature.beasts. */ beast?: number;
   /** Set when it is a machine that thinks: which, in w.machines. */ mind?: number;
   deeds: string[];
+  /** What runs in the family has been looked into. See bloodline/. */ bred?: boolean;
 }
 export interface Reign {
   name: string;
@@ -365,6 +370,8 @@ export interface World {
   wars: War[];
   routes: Route[];
   /** Alloys, first smiths and what fell from the sky. See metals/. */ metals?: import('./metals').Metals;
+  /** Families that carry something. See bloodline/. */ bloods?: import('./bloodline').Line[];
+  /** Masters, pupils and what was lost with them. See learning/. */ learning?: import('./learning').Learning;
   /** Schools of art and what they made. See art/. */ canon?: import('./art').Canon;
   /** Every way of building there ever was. See building/. */ styles?: import('./building').Style[];
   roads?: Road[];

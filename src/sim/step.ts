@@ -59,6 +59,8 @@ import { web } from './energy/web';
 import { power } from './energy/power';
 import { metals } from './metals';
 import { art } from './art';
+import { bloodlines } from './bloodline';
+import { learning } from './learning';
 import { building } from './building';
 import { economy } from './economy';
 import { intrigue } from './intrigue';
@@ -68,7 +70,7 @@ import { under } from './rules';
 import type { RuleKey } from './rules/list';
 import type { World } from './types';
 /** What only happens in worlds that are made up. Real peoples are not given skies, bloodlines or gods that walk about. */
-const MADE_UP = new Set<RuleKey>(['art', 'heavens', 'blood', 'divine']);
+const MADE_UP = new Set<RuleKey>(['bloodlines', 'learning', 'art', 'heavens', 'blood', 'divine']);
 type Part = ((w: World) => void) | [RuleKey, (w: World) => void];
 /** A year, in order: weather, then hunger, then talk, then power. A part with a name is a law of the table in rules/list.ts. */
 const YEAR: Part[] = [
@@ -120,6 +122,7 @@ const YEAR: Part[] = [
   index,
   towns,
   ['civics', civics],
+  ['learning', learning],
   ['metals', metals],
   ['building', building],
   ['art', art],
@@ -134,6 +137,7 @@ const YEAR: Part[] = [
   ['late', late],
   ['shelters', shelters],
   ['beasts', beasts],
+  ['bloodlines', bloodlines],
   ['heights', heights],
   ['heavens', heavens],
   ['thought', thought],

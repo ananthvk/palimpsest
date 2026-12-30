@@ -1,5 +1,6 @@
 // Sicknesses of a world and the long business of finding out about them. While nobody knows the cause, people keep what
 // seems to help, which is not always what helps. Those who write down who died and where drop the bells first.
+import { skill } from '../learning';
 import { C, ev, fresh, know } from '../core';
 import { clamp } from '../dmath';
 import { nearCity } from '../land';
@@ -71,7 +72,7 @@ export function guard(w: World, i: number): number {
   const s = w.ills;
   if (!s || !isOn(w, 'ills')) return 1;
   const q = s.all[s.at[i] - 1];
-  return q ? q.force * guarded(w.cultures[w.cul[i]], q.way) : 1;
+  return q ? q.force * guarded(w.cultures[w.cul[i]], q.way) * (1 - 0.35 * skill(w, w.cul[i], 'healer')) : 1;
 }
 export function guarded(c: Culture | undefined, way: Way): number {
   let left = 1;

@@ -26,6 +26,36 @@ const glue = (a: string, b: string) => {
   const x = /[aeiouy]$/.test(a) && /^[aeiouy]/i.test(b) ? a.slice(0, -1) : a;
   return x + b.toLowerCase();
 };
+const SIDES = ['East', 'South-east', 'South', 'South-west', 'West', 'North-west', 'North', 'North-east'];
+const PLAIN: Partial<Record<Use, string>> = {
+  market: 'Market place',
+  palace: 'The seat of power',
+  temple: 'Temple quarter',
+  harbour: 'Harbour',
+  works: 'Works',
+  station: 'Station quarter',
+  park: 'Park',
+};
+/** Where a quarter lies and what it is for, on the Earth, where a name would have to be made up. */
+function plainly(p: Plan, w: Ward, used: Set<string>): Quarter {
+  const side = SIDES[Math.round((Math.atan2(w.p[1], w.p[0]) / (Math.PI * 2)) * 8 + 8) % 8];
+  const far = len(w.p) / Math.max(1, p.r);
+  const kind =
+    w.use === 'fields'
+      ? 'fields'
+      : w.use === 'crafts'
+        ? 'workshops'
+        : w.use === 'outskirts' || far > 0.75
+          ? 'edge'
+          : far < 0.35
+            ? 'centre'
+            : 'quarter';
+  const first = w.wonder ? w.wonder.name : (PLAIN[w.use] ?? `${side} ${kind}`);
+  let name = first;
+  for (let k = 2; used.has(name); k++) name = `${first} ${k}`;
+  used.add(name);
+  return { name, means: '' };
+}
 export interface Quarter {
   name: string;
   means: string;
@@ -33,6 +63,7 @@ export interface Quarter {
 /** A name for every quarter, none used twice. Young quarters are new, the first ones are old. */
 export function quarters(p: Plan, l: CityLife): Quarter[] {
   const used = new Set<string>();
+  if (l.real) return p.wards.map(w => plainly(p, w, used));
   return p.wards.map(w => {
     const list = AFTER[w.use];
     const r = (k: number) => hash01(p.in.seed, w.i, 700 + k);

@@ -1,5 +1,6 @@
 // Laws of the land: climate, food, people, disease, knowledge, custom and belief. All of it works
 // cell by cell from what the neighbours are doing. Nothing here knows what an empire is.
+import { skill } from './learning';
 import { isReal } from './real';
 import { realBelief } from './real/belief';
 import { quarrel, reread, teach, works } from './teachings';
@@ -434,6 +435,7 @@ export function invent(w: World, i: number, p: number): boolean {
     (has(k0, k1, TK.science) ? 1.7 : 1) *
     (has(k0, k1, TK.minds) ? 1.8 : 1) *
     (1 + tonic(w, cu.id, 'learn')) *
+    (1 + 0.35 * skill(w, cu.id, 'scholar')) *
     (1 - 0.6 * w.unrest[i]);
   const T = tables(m);
   if (T) p *= p < 1 ? T.races[kindOf(w, w.cul[i])].craft : 1;
@@ -523,7 +525,8 @@ export function decayKnowledge(w: World) {
         break;
       }
     }
-    if (top >= 0 && chance(w, 0.25)) forget(w, i, top);
+    // Where nobody has pupils, a skill goes twice as fast.
+    if (top >= 0 && chance(w, 0.25 * (1 - 0.9 * skill(w, w.cul[i], 'scholar')))) forget(w, i, top);
   }
 }
 

@@ -15,9 +15,7 @@ const css = (c: number) => `#${c.toString(16).padStart(6, '0')}`;
 
 function Picture({ d, label }: { d: CardD['shown']; label: string }) {
   const [w, h] = size(d.surface);
-  return (
-    <Plate id={`art${d.id}-${d.seed}`} w={w} h={h} label={label} draw={g => drawPiece(g, d, w, h)} />
-  );
+  return <Plate id={`art${d.id}-${d.seed}`} w={w} h={h} label={label} draw={g => drawPiece(g, d, w, h)} />;
 }
 /** Pieces side by side, all of one height, as on a wall. */
 export function Wall({ all }: { all: CardD[] }) {

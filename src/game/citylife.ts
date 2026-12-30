@@ -1,5 +1,6 @@
 // What the people in the streets of a city plan need to know: what year by year was true there. Everything is read off
 // the world and its town records (sim/annals.ts), so a cart in year 600 is a cart that year 600 had.
+import { isReal } from '../sim/real';
 import type { NatureKind } from '../sim/nature';
 import { holder, know, the } from '../sim/core';
 import { disk } from '../sim/land';
@@ -44,6 +45,7 @@ export interface CityLife {
   skins: number[];
   stone: number;
   words: Record<string, string>;
+  /** The Earth with its real names: nothing here gets a made-up name in a real tongue. */ real: boolean;
   /** What each concept means here: on other worlds a wolf is something else. */ means: Record<
     string,
     string
@@ -121,6 +123,7 @@ export function cityLife(w: World, c: City): CityLife {
     gloss: c.gloss,
     pop: c.pop,
     nature: w.cfg.nature ?? '',
+    real: isReal(w),
     biome,
     now: c.dead
       ? TECHS.filter(t => !t.off && has(c.k0 ?? 0, c.k1 ?? 0, t.id)).map(t => t.key)

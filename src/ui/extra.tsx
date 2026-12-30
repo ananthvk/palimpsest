@@ -7,6 +7,8 @@ import { EnergyPage, HearthPart, Larder, LifeHere } from './Energy';
 import { GrowsHere, HabitPart, MedicinePage, PlantPage, SacredPlant } from './Herbs';
 import { BuildingPage, PeopleBuild, TownBuild } from './Building';
 import { ArtPage, CityArt, PeopleArt, PiecePage } from './Art';
+import { LearningPage, MasterPage, PeopleLearn, TownHands } from './Learning';
+import { LinePage, RealmBlood } from './Bloodline';
 import { MetalPage, SmithyPart } from './Metals';
 import { DramaPage } from './Dramas';
 import { LifePage, LiveHere } from './Lives';
@@ -53,6 +55,7 @@ type Section = ComponentType<{ id: number }>;
 export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
   polity: [
     RealmNames,
+    RealmBlood,
     RealmDress,
     Rule,
     Dues,
@@ -68,9 +71,19 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
     RealmMagic,
     Believed,
   ],
-  culture: [Ways, PeopleBuild, PeopleArt, SmithyPart, Birth, PeopleMagic, PeopleNames, PeopleSky],
+  culture: [
+    Ways,
+    PeopleBuild,
+    PeopleLearn,
+    PeopleArt,
+    SmithyPart,
+    Birth,
+    PeopleMagic,
+    PeopleNames,
+    PeopleSky,
+  ],
   religion: [Sacred, SacredPlant, SeePart],
-  city: [LiveHere, CityLife, TownBuild, CityArt, Larder, CityMinds, Market, CityGuards, CityNames],
+  city: [LiveHere, CityLife, TownBuild, TownHands, CityArt, Larder, CityMinds, Market, CityGuards, CityNames],
   cell: [GrowsHere, LifeHere, ClimateHere, LawHere],
 };
 /** Pages of their own for kinds of thing that the inspector does not know by heart. */
@@ -82,6 +95,8 @@ export const PAGES: Partial<Record<Sel['kind'], ComponentType<{ s: Sel }>>> = {
   drama: DramaPage,
   plant: PlantPage,
   piece: PiecePage,
+  master: MasterPage,
+  line: LinePage,
 };
 export function More({ s }: { s: Sel }) {
   return (
@@ -109,6 +124,7 @@ export const TABS: {
   { key: 'minds', name: 'Machines that think', when: () => !!E.f?.minds, page: MachinesPage },
   { key: 'questions', name: 'Great questions', page: Questions },
   { key: 'building', name: 'Ways to build', page: BuildingPage },
+  { key: 'learning', name: 'Masters and pupils', when: madeUp, page: LearningPage },
   { key: 'art', name: 'Art', when: () => madeUp() && !!E.f?.year, page: ArtPage },
   { key: 'metals', name: 'Smiths and alloys', page: MetalPage },
   { key: 'medicine', name: 'Medicine', page: MedicinePage },

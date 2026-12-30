@@ -233,7 +233,12 @@ function About({
   d: CityNow;
   year: number;
 }) {
-  const at = (w: number) => (names[w] ? `In ${names[w].name}, which means ${names[w].means}. ` : '');
+  const at = (w: number) =>
+    names[w]
+      ? names[w].means
+        ? `In ${names[w].name}, which means ${names[w].means}. `
+        : `${names[w].name}. `
+      : '';
   if (pick.k === 'met') {
     return (
       <p>
@@ -339,7 +344,7 @@ function Quarters({
     <>
       <h3>{names[w.i]?.name ?? d.life.name}</h3>
       <p>
-        {names[w.i] ? `The name means ${names[w.i].means}. ` : ''}
+        {names[w.i]?.means ? `The name means ${names[w.i].means}. ` : ''}
         {what}.{' '}
         {w.wonder && w.wonder.y <= year
           ? `Raised in year ${w.wonder.y}${w.wonder.gone && w.wonder.gone <= year ? `, and gone since ${w.wonder.gone}` : ''}. `

@@ -544,6 +544,7 @@ function sign(k: TradeKind, l: CityLife, seed: number, j: number): string {
     return `The ${up(a)} ${up(l.means[b] ?? b)}`;
   }
   if (['school', 'theatre', 'university', 'hospital', 'bath'].includes(k.key)) {
+    if (l.real) return k.name;
     const [, b] = SIGNS[h % SIGNS.length];
     return `${l.words[b]} ${k.name.toLowerCase()}`;
   }

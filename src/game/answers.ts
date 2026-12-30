@@ -26,6 +26,8 @@ import { energyPage, hearthOf, larderOf, webAt } from './energy';
 import { growsAt, habitOf, medicine, plantPage, sacredOf } from './herbs';
 import { buildingBook, peopleBuild, townBuild } from './building';
 import { cityArt, gallery, peopleArt, piecePage, rulerArt } from './art';
+import { linePage, realmBlood } from './bloodline';
+import { craftsOf, learningBook, masterPage, townHands } from './learning';
 import { metalBook, smithy } from './metals';
 import { dramas } from './dramas';
 import { callingsAt, lifeOf, livesOf } from './lives';
@@ -68,6 +70,12 @@ export const ANSWERS: Record<string, Answer> = {
   peopleBuild,
   townBuild,
   metals: metalBook,
+  linePage,
+  realmBlood,
+  learningBook,
+  masterPage,
+  craftsOf,
+  townHands,
   gallery,
   piecePage,
   cityArt,

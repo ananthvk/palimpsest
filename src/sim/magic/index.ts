@@ -1,5 +1,6 @@
 // Kinds of magic: found by a people, practised, mastered, taught to others, mixed with what they already know, forbidden,
 // and now and then let loose. What each one is comes from parts.ts. What it does to a people is worked out from there.
+import { skill } from '../learning';
 import { C, F, P, V, ev, fresh, know } from '../core';
 import { clamp } from '../dmath';
 import { disk, nearCity } from '../land';
@@ -61,7 +62,7 @@ export const MAGIC = {
 export const magicOf = (w: World): Magic => (w.magic ??= { arts: [], skill: {}, gain: {} });
 /** What a people gains, from its magic and from its blood. */
 export const gainOf = (w: World, cul: number, g: Gain) =>
-  (w.magic?.gain[cul]?.[g] ?? 0) + (w.blood?.gain[cul]?.[g] ?? 0);
+  (w.magic?.gain[cul]?.[g] ?? 0) * (1 + 0.5 * skill(w, cul, 'mage')) + (w.blood?.gain[cul]?.[g] ?? 0);
 export const skillsOf = (w: World, cul: number) =>
   Object.entries(w.magic?.skill[cul] ?? {}).map(([id, v]) => ({ a: w.magic!.arts[+id - 1], v }));
 

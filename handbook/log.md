@@ -70,6 +70,30 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 - Towns that have been hit may build something against the next time. Faiths tell of the great ones in their stories.
 - Encyclopedia page Calamities. `scripts/woes.ts` counts them.
 
+## Bloodlines
+
+What changed: a new law, `bloodlines` (`src/sim/bloodline/`). A family can carry something from one ancestor: they killed an old beast and drank, were its friend, were born where the ground hums, or come from somebody who became a god. `gifts.ts` lists what can be inherited and which body of beast it fits. It thins with each generation, grows when two such families marry, and now and then a child has all of it. Heirs without a throne marry into one, are carried to one, or go up against the next beast. Weak houses sometimes make an ancestor up, and their page says that there is nothing in it.
+
+Why: he asked for noble blood rooted in what happened in that world.
+
+## Names on city maps of the real Earth
+
+What changed: in "Our own past" the parts of a town were called Hill or Wolfoak, and schools Wolf school, because that mode has no made-up languages and the word lists fell through to English. Quarters there are now named by where they lie and what they are for, schools and baths by what they are, ships do not explain their names, mountains are not given invented ones, and coins are coins.
+
+Learned: anything that asks a language for a word must decide what to do when the language is a real one. `isReal(w)` is the question.
+
+## Masters and pupils
+
+What changed: a new law, `learning` (`src/sim/learning/`). A craft now lives in people. `crafts.ts` lists nine crafts, what each needs and the secrets a master can find, made from the plants, beasts, metals and stone of the place. A master takes pupils, the pupils get most of it and add a little, and a line of masters can be followed back. Secrets are told or not. When the last who knew one dies it is lost, and when a people has no master left the craft fades until somebody starts again. Conquerors carry masters home. How well a people has a craft counts in war, health, trade, magic, art and new ideas, always against the average of the world, so it moves the balance between peoples and not the pace of the world.
+
+No list of school types: `ways.ts` holds five questions (who teaches, where, by what means, what proves it, what it costs) with answers that depend on land, temper and tools. A people's way of teaching is one answer to each. What it is good at is added up from the answers. Some peoples send pupils on errands, and those now turn up hunting the great beasts by name of their master.
+
+Pages: Masters and pupils in the encyclopedia, a page for each master with the line, and parts on the pages of peoples and towns.
+
+Why: he said that knowledge was not handed from one generation to the next, and that ways of teaching should be made by the world.
+
+Learned: measure an effect like this against the world's average. The first version compared with a fixed number, and quietly slowed every world by a tenth.
+
 ## Art
 
 What changed: a new law, `art` (`src/sim/art/`). Towns with more than they eat make things to look at. `media.ts` lists what art can be made of and what each kind waits for, `manner.ts` lists how a people sees (line, body, space, colours out of the local ground and flowers), and `index.ts` picks a true subject: the ruler of that year, the god as that place carves it, a war that just ended, a beast, a plant, the town. Schools begin with a people, break apart over one thing the young are tired of, and spread along trade routes. Pieces are carried off when a city is taken, brought home, smashed where a faith forbids faces, melted when the treasury is empty, and worn away by time. The best remembered 260 are kept.

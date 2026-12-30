@@ -1,5 +1,6 @@
 // What a money is called and how it is counted. Units are ordinary words of the language: the word for what is on the
 // coin, or for what the thing weighs. How many small ones make a big one follows how that people counts.
+import { isReal } from '../real';
 import { isStrange } from '../nature';
 import { CONCEPTS, word, wordFor, type Concept } from '../language';
 import { hash, pick, rint, type HasRng } from '../rng';
@@ -71,6 +72,8 @@ const SMALL: Concept[] = [
 
 /** Two words that sound unlike each other, with what the first one means. */
 export function unitNames(w: World, g: HasRng, cul: number, good: Good | null, struck: boolean) {
+  // On the Earth with real names a coin is a coin. Its true name is not ours to guess.
+  if (isReal(w)) return { unit: 'coin', sub: 'small coins', gloss: '' };
   const lang = w.cultures[cul].lang;
   const say = (c: Concept) => {
     const s = wordFor(w.langs, lang, c);

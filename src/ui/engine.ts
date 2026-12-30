@@ -43,7 +43,9 @@ export type Sel = {
     | 'life'
     | 'drama'
     | 'plant'
-    | 'piece';
+    | 'piece'
+    | 'master'
+    | 'line';
   id: number;
 };
 export interface Note {
@@ -71,6 +73,8 @@ const TAGS: Partial<Record<Sel['kind'], string>> = {
   city: 't',
   beast: 'b',
   piece: 'a',
+  master: 'm',
+  line: 'h',
   plant: 'e',
 };
 const SW = () => new Worker(new URL('../sim.worker.ts', import.meta.url), { type: 'module' });

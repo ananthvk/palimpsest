@@ -24,6 +24,8 @@ const KIND: Record<string, Sel['kind']> = {
   t: 'city',
   b: 'beast',
   a: 'piece',
+  m: 'master',
+  h: 'line',
   e: 'plant',
 };
 export function Rich({ s }: { s: string }) {

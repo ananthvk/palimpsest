@@ -7,6 +7,7 @@ import { hash, hash01 } from '../sim/rng';
 import { earthPlants, type Beast, type Plant } from '../sim/life';
 import { metalName, metalOf } from '../sim/metals';
 import type { World } from '../sim/types';
+import { sitting } from './people';
 import { idolAt, type Idol } from './sacred';
 import { waysOf, type WaysD } from './ways';
 import type { Sitting } from '../render/figure';
@@ -76,20 +77,7 @@ const people = (w: World, id: number, memo: Memo) => {
   if (!memo.has(id)) memo.set(id, waysOf(w, id));
   return memo.get(id)!;
 };
-const sitter = (d: WaysD | null, seed: number, fem: boolean): Sitting[] =>
-  d
-    ? [
-        {
-          look: d.look,
-          tall: d.tall,
-          digs: d.digs,
-          tone: d.tone,
-          fem,
-          seed,
-          outfit: fem ? d.wear.woman : d.wear.man,
-        },
-      ]
-    : [];
+const sitter = (d: WaysD | null, seed: number, fem: boolean): Sitting[] => (d ? [sitting(d, seed, fem)] : []);
 
 export function shownOf(w: World, x: Piece, memo: Memo = new Map()): Shown {
   const c = w.cities[x.made];

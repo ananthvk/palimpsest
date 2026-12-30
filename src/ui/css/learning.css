@@ -1,0 +1,42 @@
+.teaching h4 {
+  margin: 0;
+}
+.teaching p {
+  margin: 4px 0 8px;
+}
+.teachings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 22px 36px;
+}
+.learningpage .twocol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 0 36px;
+}
+.learningpage ul,
+.masterpage ul,
+.masterpage ol {
+  margin: 6px 0;
+  padding-left: 1.2em;
+}
+.learningpage li {
+  margin: 4px 0;
+}
+.masterpage > canvas {
+  display: block;
+  width: 180px;
+  height: auto;
+  margin: 0 auto;
+}
+.masterpage .line {
+  list-style: none;
+  padding-left: 14px;
+  border-left: 2px solid rgb(43 111 115 / 0.4);
+}
+.crafts {
+  margin: 6px 0 14px;
+}
+.crafts dd {
+  margin: 0 0 8px;
+}

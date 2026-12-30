@@ -1,6 +1,8 @@
 // Where the ground hums, some of what lives there is not an animal. A great beast needs an empty country or an open sea.
 // It settles, grows used to its neighbours or tired of them, and stays until somebody brave, lucky or well armed goes to
 // see it. What it does comes from its mind (beastmind.ts). This file is what then happens to the world.
+import { champion } from './bloodline';
+import { sent } from './learning';
 import { apart, column } from './around';
 import { clamp, sq } from './dmath';
 import { C, P, V, ev, fresh, know, the } from './core';
@@ -498,10 +500,11 @@ function parley(w: World, q: Lair, p: Polity) {
 function hunt(w: World, q: Lair, x: Beast, p: Polity, royal: boolean) {
   const mo = x.monster!;
   const R = p.ruler;
-  const who = royal ? R.name : someone(w, p);
+  const pupil = royal || !chance(w, 0.6) ? null : (champion(w, p.cul) ?? sent(w, p.cul));
+  const who = royal ? R.name : (pupil?.who ?? someone(w, p));
   const ways = royal
     ? 0.1 + R.mart * 0.4 + (R.blessed ? 0.3 : 0) + (R.great ? 0.15 : 0) + Math.min(0.15, p.mil * 0.002)
-    : range(w, 0, 0.45);
+    : range(w, 0, 0.45) + (pupil?.good ?? 0);
   const odds = clamp(ways + armsOf(w, p) - mo.power * 0.35 - (q.sea ? 0.1 : 0), 0.03, 0.97);
   if (rnd(w) >= odds) {
     q.tried++;

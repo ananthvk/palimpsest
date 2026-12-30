@@ -8,6 +8,7 @@ import { personName } from '../language';
 import { earthPlants } from '../life';
 import { metalName } from '../metals';
 import { chance, pick, rnd, wpick } from '../rng';
+import { skill } from '../learning';
 import { num } from '../rules';
 import { eraOf } from '../tech';
 import type { City, Culture, World } from '../types';
@@ -300,7 +301,9 @@ function make(w: World, c: City) {
   const t = wpick(w, all, x => x.weight);
   if (!t) return;
   const g = rnd(w);
-  const fame = clamp(g * g * g * 0.8 + 0.25 * rich(c) * m.worth + 0.1 * cul.tr[4]);
+  const fame = clamp(
+    g * g * g * 0.8 + 0.25 * rich(c) * m.worth + 0.1 * cul.tr[4] + 0.2 * skill(w, cul.id, 'painter'),
+  );
   const by = personName(w, w.langs, cul.lang, chance(w, 0.45));
   const own = chance(w, 0.4) && w.year - s.y < 45 ? s.master : by;
   const x: Piece = {

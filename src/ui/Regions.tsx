@@ -1,4 +1,5 @@
 // The regions of a large realm and how each of them feels about the capital.
+import { upper } from '../sim/core';
 import type { RegionD } from '../game/regions';
 import { useAnswer } from './extra';
 import { Bar, Rich } from './Inspector';
@@ -19,7 +20,7 @@ export function RealmRegions({ id }: { id: number }) {
           {/* Regions often share a grievance. It is told once, under the first of them. */}
           {r.why && list.findIndex(q => q.why === r.why) === i && (
             <small>
-              <Rich s={`${r.why}.`} />
+              <Rich s={upper(`${r.why}.`)} />
             </small>
           )}
         </div>

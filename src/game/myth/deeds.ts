@@ -75,7 +75,7 @@ const TOLD: Partial<Record<TaleKind, Told>> = {
   },
   locusts: {
     by: ['grain', 'herd', 'death'],
-    real: 'locusts',
+    real: 'a plague of locusts',
     told: [(g, at) => `${g} invited guests to the fields of ${at}, and did not say how many`],
   },
   fire: {

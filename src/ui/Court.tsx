@@ -1,4 +1,5 @@
 // A realm's court, its friends and enemies, and its quarrel with the temple. A faith's head and those before.
+import { upper } from '../sim/core';
 import './css/court.css';
 import { useState } from 'react';
 import type { CourtD, FaceD, FriendsD, PactD, SeeD, TempleD } from '../game/intrigue';
@@ -63,7 +64,7 @@ function Log({ a, title }: { a: [number, string][]; title: string }) {
           <li key={i}>
             <time>{y}</time>
             <span>
-              <Rich s={s} />
+              <Rich s={upper(s)} />
             </span>
           </li>
         ))}

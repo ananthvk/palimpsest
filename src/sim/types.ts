@@ -202,6 +202,7 @@ export interface City {
     number,
     number,
   ][];
+  /** In the sky, under the ground, or somewhere else a city should not be. See heights.ts. */ high?: import('./heights').High;
   /** What was done to it: [year, share destroyed, how]. */ scars?: [number, number, string][];
 }
 export interface Colony {
@@ -317,5 +318,6 @@ export interface World {
   late: Late;
   pan?: Pan;
   lairs?: Lair[];
+  /** Cities in the sky, under the ground and so on, by id. See heights.ts. */ heights?: number[];
   /** The tongue trade is written in. See names.ts. */ tongue?: import('./names').TradeTongue;
 }

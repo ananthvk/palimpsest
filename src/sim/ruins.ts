@@ -30,7 +30,7 @@ export function under(w: World, i: number): number {
   if (w.ruin[i]) {
     for (let k = 1; k < w.cities.length; k++) {
       const c = w.cities[k];
-      if (c.dead && c.cell === i && c.peak > 3 && (!b || c.dead > w.cities[b].dead)) b = k;
+      if (c.dead && !c.high?.shut && c.cell === i && c.peak > 3 && (!b || c.dead > w.cities[b].dead)) b = k;
     }
   }
   return b;
@@ -189,7 +189,7 @@ export function ruins(w: World) {
       if (c.pop > c.peak * 0.4) c.rel = w.rel[i];
       continue;
     }
-    if (c.peak < 6 || w.year - c.dead < 40 || w.pop[i] < 1.5 || (c.dug && w.year - c.dug < 220)) continue;
+    if (c.high?.shut || c.peak < 6 || w.year - c.dead < 40 || w.pop[i] < 1.5 || (c.dug && w.year - c.dug < 220)) continue;
     const cu = w.cultures[w.cul[i]];
     if (cu.still) continue;
     if (chance(w, 0.0016 * (0.4 + cu.tr[4]) * (know(w, i, TK.science) ? 3 : 1))) dig(w, c);

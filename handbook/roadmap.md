@@ -4,6 +4,8 @@ Update this with every commit. Top of the list is what to do next.
 
 ## Now
 
+**The big list is in [requests.md](requests.md).** Work through it first.
+
 - [x] Borders stay thin while the map moves on phones
 - [x] Town pictures by age and size, people, carts, trains, ships and soldiers that move
 - [x] This handbook

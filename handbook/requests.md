@@ -1,0 +1,39 @@
+# What the owner asked for
+
+The big list of 30 December, item by item, so none is lost if the work changes hands. Tick an item when it is live, and say where it is. Standing wishes come first because they apply to everything.
+
+## Standing wishes
+
+- Work without asking. Keep playtesting and refining after the list is done.
+- The default Sandbox stays exactly as it plays today. New ways to play are new modes, presets or settings.
+- Everything new that moves, decorates or takes attention can be switched off, and the choice is kept in the browser. It must never annoy.
+- Earth should be like Earth. The other worlds go crazy.
+- Every commit has a title, then a description that says what changed and why.
+
+## The list
+
+| | Item | Notes |
+| --- | --- | --- |
+| [ ] | **Timeline zoom** | Scroll over the timeline to stretch or squeeze it, as in a video editor |
+| [ ] | **Speed** | A slider as well as the buttons, much slower speeds than Slow, a box to type a speed such as 0.5 or 1. The default speed stays |
+| [ ] | **Settings** | Graphics modes from simple to rich, a switch for each effect, kept in local storage |
+| [ ] | **Fish** | They look still. Make them move where you can see it |
+| [ ] | **Flowing water** | Rivers and sea with a slight movement, on the map and in cities |
+| [ ] | **Living city maps** | People, carts and soldiers in the streets, live while time runs as well as in the past. Detailed trees seen from above. Shops, smiths, transport within the city |
+| [ ] | **City lore** | Stories and urban myths about parts of a city, grown from what happened there |
+| [ ] | **Calendars** | The year count of the simulation stays. Each people also has its own calendar: solar, lunar, or some basis of its own |
+| [ ] | **Stars** | Earth has a sky like ours with a moon like ours. Other worlds have generated ones that make sense. Peoples see figures in them, and astrology and then astronomy follow |
+| [ ] | **Allies and enemies** | Alliances against someone, spies, factions inside a realm, great houses |
+| [ ] | **Governments** | On Earth the usual kinds, with real differences between a republic, a commonwealth and a federation, and between ways of owning things. Elsewhere forms of rule are generated |
+| [ ] | **Laws of a realm** | Many kinds, shown to the player, differing by province: a crime in one is none in the next. Emergent. Usual ones on Earth, generated elsewhere |
+| [ ] | **Temple and throne** | Religious leaders, and the struggle between a faith and the state |
+| [ ] | **Races** | A fantasy world with elves, orcs, dwarfs, dragons, beast folk. Another where any creature at all can be a people |
+| [ ] | **World builder** | One click still makes a world. Behind it, every setting: planet mass, air, water, metals, moons, map generation, rules of one's own |
+| [ ] | **Real Earth** | A map with the true coastlines, to see how history might go there |
+| [ ] | **Pantheon sandbox** | Full control as in Sandbox, but with other gods at war and meddling |
+| [ ] | **Crowded icons** | Small icons cover realm names. Gather them into one when zoomed out, and put names on top |
+| [ ] | **Names of countries** | Made by each language's own habits. Others call a country something else, there is an agreed name, and an "also known as" line |
+| [ ] | **Click anything** | A ship, building, aircraft, caravan: click it and read about that one |
+| [ ] | **Topographic map** | Contour lines for height |
+| [ ] | **Cities under the ground and in the sky** | Where magic allows |
+| [ ] | **Refine** | Play every mode, improve the interface, repeat |

@@ -31,6 +31,7 @@ Pushing to `main` deploys to the live site in about a minute. There is no stagin
 
 ## With every commit
 
+- Write a title line, a blank line, then a description in plain words: what changed and why. A title alone is not enough. This holds for every agent and subagent.
 - Add an entry to `handbook/log.md` saying what changed, why, and what was learned.
 - Update `handbook/roadmap.md`, and any handbook page the change makes untrue.
 - Never put personal details, account ids, tokens or private links in the repo. It is public.

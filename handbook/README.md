@@ -12,6 +12,7 @@ Everything a person or an agent needs to carry on with this game. Written for so
 | [interface.md](interface.md) | Look, layout, writing and motion |
 | [decisions.md](decisions.md) | Choices that were made, what else was considered, and why |
 | [lessons.md](lessons.md) | Bugs and dead ends that cost time. Read before debugging |
+| [requests.md](requests.md) | Everything the owner asked for, item by item, with what is done |
 | [roadmap.md](roadmap.md) | What is being worked on, and what is next |
 | [log.md](log.md) | What changed, commit by commit |
 

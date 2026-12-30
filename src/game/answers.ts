@@ -1,6 +1,7 @@
 // Questions the panels can ask the simulation, beyond the built-in ones in sim.worker.ts. Each system adds one line.
 // The interface asks with E.ask<T>('name', ref). An answer is read off the world and must never change it.
 import { cityHeight } from './heights';
+import { skyCourt, skyD, skyPeoples } from './sky';
 import type { World } from '../sim/types';
 import { cityNames, peopleNames, realmNames } from './names';
 import { mythFor } from './myth/tell';
@@ -22,4 +23,7 @@ export const ANSWERS: Record<string, Answer> = {
   dues: duesOf,
   moneyMap,
   myth: mythFor,
+  sky: skyD,
+  skyPeoples,
+  skyCourt,
 };

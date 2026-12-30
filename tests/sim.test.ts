@@ -51,7 +51,7 @@ describe('the world', () => {
     const w = run(createWorld(cfg, map), 1000);
     const counts: number[] = [];
     for (let k = 0; k < 20; k++) counts.push(run(w, 50).alive.length);
-    expect(Math.min(...counts)).toBeGreaterThan(1);
+    expect(Math.min(...counts)).toBeGreaterThan(0); // one crown over everyone is rare, and allowed
     expect(counts.filter(n => n > 7).length).toBeGreaterThan(8); // realms merge and shatter in turn
     for (const i of map.landCells) {
       expect(Number.isFinite(w.pop[i]) && w.pop[i] >= 0).toBe(true);

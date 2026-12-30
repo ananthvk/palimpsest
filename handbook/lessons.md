@@ -29,3 +29,5 @@ Things that cost time. Symptom first.
 
 ## A solid scrolling panel can hide the map
 Chrome at phone width stops putting the WebGL canvas on the screen when a solid, scrolling panel covers part of it, though the canvas holds the right picture. A background a hair short of solid (`#eef3effc`) avoids it. Found in the world builder.
+
+- **Class names are shared by every style sheet.** Three parts each called something `.life` and the page of a people folded over itself on a phone. Search `src/ui` for a class name before using it.

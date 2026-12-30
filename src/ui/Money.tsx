@@ -112,7 +112,7 @@ function Life({ h, form }: { h: MoneyD['hist']; form: Form }) {
   const line = (f: (p: MoneyD['hist'][0]) => number) =>
     h.map((p, i) => `${i ? 'L' : 'M'}${X(p[0])} ${f(p)}`).join('');
   return (
-    <figure className="life">
+    <figure className="moneylife">
       <svg viewBox="0 0 300 62" preserveAspectRatio="none" aria-hidden="true">
         {form === 'coin' && <path className="fine" d={line(p => 58 - 54 * p[2])} />}
         <path className="price" d={line(p => Y(p[1]))} />

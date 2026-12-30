@@ -7,6 +7,7 @@ import { LawHere, Laws } from './Laws';
 import { Rule } from './Rule';
 import { Cabinet, Dues, Market } from './Money';
 import { Scripts } from './Scripts';
+import { CourtSky, PeopleSky, SkyTab } from './Sky';
 
 /** Asks the simulation, and again as years pass. Pair it with a line in game/answers.ts. */
 export function useAnswer<T>(kind: string, ref: number, every = 1): T | null {
@@ -28,8 +29,8 @@ export function useAnswer<T>(kind: string, ref: number, every = 1): T | null {
 type Section = ComponentType<{ id: number }>;
 /** Sections shown on each kind of page, in this order, before the history at the end. */
 export const SECTIONS: Record<Sel['kind'], Section[]> = {
-  polity: [RealmNames, Rule, Dues, Laws],
-  culture: [PeopleNames],
+  polity: [RealmNames, Rule, Dues, Laws, CourtSky],
+  culture: [PeopleNames, PeopleSky],
   religion: [],
   city: [Market, CityNames],
   cell: [LawHere],
@@ -52,4 +53,5 @@ export const TABS: {
 }[] = [
   { key: 'scripts', name: 'Writing', page: Scripts },
   { key: 'money', name: 'Money', page: Cabinet },
+  { key: 'sky', name: 'The sky', page: SkyTab },
 ];

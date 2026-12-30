@@ -41,6 +41,8 @@ export interface Culture {
   /** How many world firsts lately, and when that was counted. See weary. */ spark?: number;
   sparkY?: number;
   /** World firsts, ever. */ made?: number;
+  /** The figures it sees in the stars and what it knows of them. See figures.ts. */ stars?: import('./figures').Lore;
+  /** The calendar it keeps, in w.heavens.cals. */ cal?: number;
 }
 export interface Religion {
   id: number;
@@ -332,4 +334,5 @@ export interface World {
   /** Cities in the sky, under the ground and so on, by id. See heights.ts. */ heights?: number[];
   /** The tongue trade is written in. See names.ts. */ tongue?: import('./names').TradeTongue;
   /** Prices, markets and moneys. See economy/. */ econ?: import('./economy/types').Economy;
+  /** Calendars, observatories and what was seen in the sky. */ heavens?: import('./heavens').Watch;
 }

@@ -124,7 +124,7 @@ function Life({ s, words, id }: { s: Script; words: string[]; id: number }) {
     c => c.id !== id && !c.died && c.scr && !c.scr.lost && c.scr.seed === s.seed,
   );
   return (
-    <div className="life">
+    <div className="penlife">
       <h4>How the letters came to look like this</h4>
       <ol>
         <li>

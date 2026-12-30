@@ -23,8 +23,8 @@ The big list of 30 December, item by item, so none is lost if the work changes h
 | [ ] | **Flowing water** | Rivers and sea with a slight movement, on the map and in cities |
 | [ ] | **Living city maps** | People, carts and soldiers in the streets, live while time runs as well as in the past. Detailed trees seen from above. Shops, smiths, transport within the city |
 | [ ] | **City lore** | Stories and urban myths about parts of a city, grown from what happened there |
-| [ ] | **Calendars** | The year count of the simulation stays. Each people also has its own calendar: solar, lunar, or some basis of its own |
-| [ ] | **Stars** | Earth has a sky like ours with a moon like ours. Other worlds have generated ones that make sense. Peoples see figures in them, and astrology and then astronomy follow |
+| [x] | **Calendars** | The year count of the simulation stays. Each people also has its own calendar: solar, lunar, or some basis of its own |
+| [x] | **Stars** | Earth has a sky like ours with a moon like ours. Other worlds have generated ones that make sense. Peoples see figures in them, and astrology and then astronomy follow |
 | [ ] | **Allies and enemies** | Alliances against someone, spies, factions inside a realm, great houses |
 | [x] | **Governments** | On Earth the usual kinds, with real differences between a republic, a commonwealth and a federation, and between ways of owning things. Elsewhere forms of rule are generated |
 | [x] | **Laws of a realm** | Many kinds, shown to the player, differing by province: a crime in one is none in the next. Emergent. Usual ones on Earth, generated elsewhere |
@@ -75,7 +75,14 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [ ] | **Sacred things** | Symbols, holy books and figurines made by people who have never seen the god, so they may look nothing like it |
 | [ ] | **Crime and unrest** | Thieves, swindlers, beggars, terrible crimes, protests and riots |
 | [ ] | **Realm page** | Rulers by their proper title, major cities, all as links that move the map there |
+| [ ] | **Creatures with lives** | Clicking a legendary creature on the map does nothing. It should open its page: what it is, what it did, who went after it and what became of them |
+| [ ] | **Sea monsters** | The deep has its own |
+| [ ] | **Dragons with a character** | Great creatures want things, bargain, hoard, sulk and choose |
+| [ ] | **Beasts with a nature** | In worlds with magic or made from nothing, ancient beasts may guard a people, help it, burn its cities or ask for a sacrifice every month. Heroes are sent after the worst. All of it from what the beast is and what was done to it, none of it written down in advance |
+| [ ] | **Houses at war** | Great houses inside one realm feud, ally and marry. Strong rulers hold them, weak ones do not. Councils and overlords |
+| [ ] | **World events** | Click one for the whole story. And a log of all of them, to scroll through |
+| [ ] | **One faith, one people** | Rulers may allow only one faith or one culture. People of two peoples can leave a realm and found another together |
 
 ## Where the unfinished parts are
 
-Twelve helpers began on 30 December and were stopped halfway. The owner then asked for fewer helpers, so the rest is done one part at a time. Each part waits on its own branch, pushed to GitHub, and is merged when it works: `s/city`, `s/map`, `s/sky`, `s/court`, `s/races`, `s/gods`. A branch that is merged is struck from this list.
+Twelve helpers began on 30 December and were stopped halfway. The owner then asked for fewer helpers, so the rest is done one part at a time. Each part waits on its own branch, pushed to GitHub, and is merged when it works: `s/city`, `s/map`, `s/court`, `s/races`, `s/gods`. A branch that is merged is struck from this list.

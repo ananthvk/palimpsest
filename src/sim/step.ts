@@ -29,6 +29,7 @@ import { ruins } from './ruins';
 import { names } from './names';
 import { heights } from './heights';
 import { skies } from './skies';
+import { heavens } from './heavens';
 import { dress } from './nature';
 import { economy } from './economy';
 import type { World } from './types';
@@ -72,6 +73,7 @@ export function step(w: World) {
   late(w);
   beasts(w);
   heights(w);
+  heavens(w);
   index(w);
   tints(w);
   names(w);

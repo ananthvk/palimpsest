@@ -2,6 +2,9 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## The daily challenge opens where it happens
+On a phone the map used to open on the largest realm, whatever the challenge was about. It now opens on the city or realm being judged (`scene` in `src/ui/Trial.tsx`).
+
 ## More ways to say it
 Counted the most repeated chronicle lines over three worlds and 6,600 years. Revolts, renamed cities, peoples on the road, plagues and waking peoples now have four tellings each, and there are ten sicknesses. Every variant says only what the state says.
 

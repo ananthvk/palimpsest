@@ -10,6 +10,8 @@ export interface Trial { day: number; mark: number; name: string; used: number; 
 const sight = (f: Frame): Sight => ({ year: f.year, land: E.m!.landCells.length, people: f.stats.pop, pols: [...E.pols.values()], rels: [...E.rels.values()], cities: f.cities });
 export function startTrial(day = today()) { const { cfg } = trialOf(day); E.start({ v: 1, cfg, acts: [], year: FROM, mode: 'sandbox', trial: { day, mark: 0, name: '', used: 0, best: 0, now: '', done: 0, lost: false, who: '' } } satisfies Save, 'play'); }
 /** Looks at the world once a frame, until the matter is settled. */
+/** Where on the map the challenge is about to happen, or -1 when it is about the whole world. */
+export const scene = (t: Trial, f: Frame) => { const k = trialOf(t.day).goal.kind, id = t.id ?? t.mark; return (k === 'city' ? f.cities.find(c => c.id === id)?.cell : k === 'polity' ? f.pols.find(p => p.id === id)?.cap : -1) ?? -1; };
 export function judge(t: Trial, f: Frame) {
   if (t.done || t.lost || f.year < FROM) return; const { goal } = trialOf(t.day), s = sight(f);
   if (!t.name) { t.mark = goal.pick?.(s) ?? 0; t.name = E.pols.get(t.mark)?.name ?? 'the world'; }

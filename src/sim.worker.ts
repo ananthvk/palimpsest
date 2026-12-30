@@ -272,6 +272,7 @@ function frame() {
     laws: w.laws.slice(),
     // Their long memories are asked for when somebody opens their page.
     lairs: w.lairs?.map(q => ({ ...q, life: [], foes: [] })),
+    minds: w.machines?.map(q => q.name),
     foul:
       w.taint &&
       Array.from(m.landCells).flatMap(i => (w.taint![i] > 0.04 ? [i, Math.round(w.taint![i] * 100)] : [])),

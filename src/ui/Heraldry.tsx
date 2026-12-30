@@ -1,5 +1,6 @@
 // Coats of arms and faces. Arms are inherited: a realm that breaks away keeps its parent's sign and changes the
 // field, so families of realms can be told at a glance. Rulers of one house share a nose, a chin and a head of hair.
+import { MindFace } from './Machines';
 import { E } from './engine';
 import { css } from '../render/paint';
 import { figure } from '../render/figure';
@@ -167,6 +168,7 @@ function StrangePortrait({ s, look }: { s: Sitter; look: Look }) {
   );
 }
 export function Portrait({ s }: { s: Sitter }) {
+  if (E.f?.minds?.includes(s.name)) return <MindFace name={s.name} />;
   const look = kindLook(s.people);
   if (look && (look.form !== 'person' || look.snout !== 'none' || look.hide !== 'skin')) {
     return <StrangePortrait s={s} look={look} />;

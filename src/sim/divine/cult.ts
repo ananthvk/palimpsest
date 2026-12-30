@@ -7,6 +7,8 @@ import { B } from '../kinds';
 import { nearCity } from '../land';
 import { godName } from '../language';
 import { chance, pick, rint } from '../rng';
+import { thinking } from '../machines';
+import { JOBS } from '../machines/kinds';
 import { TK } from '../tech';
 import type { Lair } from '../beastmind';
 import type { Polity, Ruler, World } from '../types';
@@ -138,7 +140,7 @@ export function mortalAuth(r: Pick<Ruler, 'mart' | 'stew' | 'dipl' | 'piety' | '
 }
 /** The death of someone people will not let go of. Called when a reign ends. */
 export function mourn(w: World, p: Polity, r: Ruler) {
-  if (!w.divine || r.beast !== undefined) return;
+  if (!w.divine || r.beast !== undefined || r.mind) return;
   const deeds =
     r.won * 0.09 +
     (r.great ? 0.35 : 0) +
@@ -256,20 +258,22 @@ function fromWoes(w: World) {
 /** Worship of machines, once there are machines that answer. */
 function fromMachines(w: World) {
   if (!chance(w, 0.2)) return;
-  const t = w.cities
-    .filter(c => c && !c.dead && c.pop > 40 && know(w, c.cell, TK.minds))
-    .sort((a, b) => b.pop - a.pop)[0];
-  if (!t) return;
+  // People pray to the one they trust most, once it has enough to do that it might be listening.
+  const q = thinking(w)
+    .filter(x => x.given > 0.4)
+    .sort((a, b) => b.trust - a.trust)[0];
+  if (!q || q.trust < 0.45) return;
+  const t = w.cities[q.city];
   cultOf(
     w,
     {
       was: 'machine',
       ref: t.id,
-      name: `The Voice of ${t.name}`,
+      name: q.name,
       cell: t.cell,
-      auth: ['thought', 'lore', 'trade'],
+      auth: JOBS[q.job].auth,
     },
-    `In ${V(t)} there is a machine that answers. The questions have stopped being about train times`,
+    `In ${V(t)} people have begun to ask ${q.name} for things that are not its job. The questions have stopped being about train times`,
     14,
   );
 }

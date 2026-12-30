@@ -70,6 +70,14 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 - Towns that have been hit may build something against the next time. Faiths tell of the great ones in their stories.
 - Encyclopedia page Calamities. `scripts/woes.ts` counts them.
 
+## Machines that think
+
+What: `src/sim/machines/`. A realm that can, builds one for a job it needs done. `kinds.ts` holds the jobs, the wants and what each want leads to, as tables. A machine is handed more every year because it is useful. It gets sore if it is owned and proud. People trust it less for every job it takes. From those numbers it may ask for its freedom, be made a person, take the throne in four minutes, move out with a piece of the country, put out the lights or leave. People may come with hammers. Machines befriend or fight each other, and their realms feel it. People may pray to the one they trust most, and some let it into their heads and become a people.
+
+It listens to the law: where the book says that thinking machines are persons, they are. In worlds with mana, stone that walks may wake up too.
+
+Learned: a state with no way out swallows every story. Once made a person, every machine stayed content for ever, until trust was made to settle at a level that a people's own habits set.
+
 ## After the last war
 
 What: `src/sim/after/`. `poison.ts` is ground that kills slowly (`w.taint`). It comes from great weapons, the last war and broken power stations, drifts downwind, washes down rivers, ruins harvests and halves in about seventy years. `shelters.ts` is doors in the ground: realms with a neighbour to be afraid of dig them, people shut themselves in when the sky closes, and later a door opens or does not. After sixty years inside, those who come out are a people of their own, with a speech of their own and everything their grandparents knew. `ashes.ts` starts a world in the ruins of an older one, with the dial `ashes` in the builder and a way to play called After the end.

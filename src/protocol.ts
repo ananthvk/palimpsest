@@ -180,6 +180,7 @@ export interface Frame {
   /** Which request to run this answers, so an answer to an older one is not taken for news. */
   ran: number;
   lairs?: import('./sim/beasts').Lair[];
+  /** Names of the machines that think. */ minds?: string[];
   /** Poisoned ground: a province and how bad it is out of 100, in turn. */ foul?: number[];
   /** Camps, forts and the like. */ sites?: import('./game/sites').Site[];
   homes?: import('./sim/late').Home[];

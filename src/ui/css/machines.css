@@ -1,0 +1,8 @@
+.mind {
+  width: 100%;
+  max-width: 120px;
+}
+.panel .art,
+.inspector .art {
+  grid-template-columns: 64px 1fr;
+}

@@ -2,6 +2,7 @@
 import type { ComponentType } from 'react';
 import { useEffect, useState } from 'react';
 import { CityNames, PeopleNames, RealmNames } from './Names';
+import { CityMinds, MachinesPage, RealmMinds } from './Machines';
 import { MagicPage, PeopleMagic, RealmMagic } from './Magic';
 import { E, useEngine, type Sel } from './engine';
 import { ClimateHere } from './Climate';
@@ -53,12 +54,13 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
     FriendsPart,
     TemplePart,
     Army,
+    RealmMinds,
     RealmMagic,
     Believed,
   ],
   culture: [Ways, PeopleMagic, PeopleNames, PeopleSky],
   religion: [Sacred, SeePart],
-  city: [CityLife, Market, CityGuards, CityNames],
+  city: [CityLife, CityMinds, Market, CityGuards, CityNames],
   cell: [ClimateHere, LawHere],
 };
 /** Pages of their own for kinds of thing that the inspector does not know by heart. */
@@ -88,6 +90,7 @@ export const TABS: {
   { key: 'sky', name: 'The sky', page: SkyTab },
   { key: 'gods', name: 'Gods', page: Gods },
   { key: 'magic', name: 'Magic', when: () => !!E.m?.mana, page: MagicPage },
+  { key: 'minds', name: 'Machines that think', when: () => !!E.f?.minds, page: MachinesPage },
   { key: 'questions', name: 'Great questions', page: Questions },
   { key: 'woes', name: 'Calamities', page: Woes },
   {

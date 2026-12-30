@@ -13,6 +13,7 @@ import {
 } from './land';
 import { poison } from './after/poison';
 import { shelters } from './after/shelters';
+import { machines } from './machines';
 import { magic } from './magic';
 import { bands } from './bands';
 import { banners } from './banners';
@@ -79,6 +80,8 @@ export function step(w: World) {
   realms(w);
   bands(w);
   stateBirth(w);
+  index(w);
+  machines(w);
   index(w);
   diplomacy(w);
   leagues(w);

@@ -194,7 +194,8 @@ const JOBS: Job[] = [
     },
   },
   {
-    odds: (w, r, a, o) => (relOf(a, o.id).op < -0.35 && r.skill > 0.45 && o.ruler.amb > 0.45 ? 0.16 : 0),
+    odds: (w, r, a, o) =>
+      !o.ruler.mind && relOf(a, o.id).op < -0.35 && r.skill > 0.45 && o.ruler.amb > 0.45 ? 0.16 : 0,
     risk: 2.4,
     at: 'carrying a knife to a dinner',
     act: (w, r, a, o) => {

@@ -1,5 +1,5 @@
 // A world is its seed plus what was done to it, so a whole history fits in a link.
-import type { Save } from '../protocol';
+import type { Mode, Save } from '../protocol';
 import type { Shape } from '../sim/terrain';
 import { PW, type PowerKey } from '../sim/powers';
 export const SHAPES: { key: Shape; name: string }[] = [
@@ -14,6 +14,10 @@ export const SIZES = [
   { key: 'medium', name: 'Medium', w: 176, h: 110 },
   { key: 'large', name: 'Large', w: 224, h: 140 },
 ];
+/** By number in a link, so the order never changes. */
+const MODES: Mode[] = ['sandbox', 'oracle', 'pantheon', 'gods'];
+/** Acts that are not powers. */
+const OTHER = new Set<string>(['luck', 'law', 'pact', 'heaven']);
 const b64 = (s: string) =>
   btoa(unescape(encodeURIComponent(s)))
     .replace(/\+/g, '-')
@@ -38,7 +42,7 @@ export function encode(s: Save): string {
       c.h,
       Math.round(c.land * 100),
       s.year,
-      s.mode === 'pantheon' ? 2 : s.mode === 'oracle' ? 1 : 0,
+      MODES.indexOf(s.mode),
       s.mode !== 'oracle' ? s.acts.map(a => [a.y, a.k, a.c, a.a ?? 0, a.b ?? 0]) : [],
       s.hard ?? 0,
       s.pick ?? 0,
@@ -63,6 +67,7 @@ export function decode(t: string): Save | null {
     ) {
       return null;
     }
+    const mode = MODES[a[7]] ?? 'oracle';
     return {
       v: 1,
       cfg: {
@@ -74,22 +79,22 @@ export function decode(t: string): Save | null {
         ...(a[11] === 1 || a[11] === 2 ? { nature: (['magic', 'wild'] as const)[a[11] - 1] } : {}),
         ...(a[12] > 0 && a[12] < 16 ? { off: a[12] | 0 } : {}),
       },
-      pick: Array.isArray(a[10]) && a[10][0] > 0 ? [a[10][0] | 0, String(a[10][1]).slice(0, 18)] : undefined,
-      year: a[7] === 1 ? 0 : Math.max(0, Math.min(20000, a[6] | 0)),
-      mode: a[7] === 2 ? 'pantheon' : a[7] ? 'oracle' : 'sandbox',
+      pick:
+        Array.isArray(a[10]) && (a[10][0] > 0 || (mode === 'gods' && a[10][0] === 0))
+          ? [a[10][0] | 0, String(a[10][1]).slice(0, 18)]
+          : undefined,
+      year: mode === 'oracle' ? 0 : Math.max(0, Math.min(20000, a[6] | 0)),
+      mode,
       hard: a[9] > 0.3 && a[9] < 3 ? a[9] : undefined,
       wise: a[13] === 1 || undefined,
       acts:
-        a[7] === 1
+        mode === 'oracle'
           ? []
           : (a[8] as [number, PowerKey, number, number, number][])
               .filter(
                 x =>
                   Array.isArray(x) &&
-                  (Object.hasOwn(PW, x[1]) ||
-                    (x[1] as string) === 'luck' ||
-                    (x[1] as string) === 'law' ||
-                    (x[1] as string) === 'pact') &&
+                  (Object.hasOwn(PW, x[1]) || OTHER.has(x[1])) &&
                   int(x[0]) >= 0 &&
                   int(x[2]) >= 0 &&
                   ((x[1] as string) === 'luck' || x[2] < cells) &&

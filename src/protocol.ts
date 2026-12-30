@@ -10,7 +10,10 @@ import type { Lore } from './game/lore';
 import type { Pan } from './sim/pantheon';
 import type { Frozen } from './sim/snapshot';
 
-export type Mode = 'sandbox' | 'oracle' | 'pantheon';
+/** `gods` is the Pantheon sandbox: every power free, among gods who live by their own. */
+export type Mode = 'sandbox' | 'oracle' | 'pantheon' | 'gods';
+/** Ways to play in which every power is free and time can be turned back. */
+export const unbound = (m: Mode | undefined) => m === 'sandbox' || m === 'gods';
 export interface Save {
   v: 1;
   cfg: MapConfig;
@@ -172,6 +175,7 @@ export type ToWorker =
   | { t: 'act'; k: PowerKey; c: number; a?: number; b?: number }
   | { t: 'branch'; year: number; luck?: number }
   | { t: 'pact'; c: number }
+  | { t: 'heaven'; c: number; a: number; b: number }
   | { t: 'stars'; id: number; pol: number }
   | {
       t: 'ask';

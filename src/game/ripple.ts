@@ -5,7 +5,8 @@ import { hash } from '../sim/rng';
 import { F, P } from '../sim/core';
 import { disk } from '../sim/land';
 import type { World } from '../sim/types';
-import { act, type Act, type PowerKey } from '../sim/powers';
+import { perform } from '../sim/pantheon';
+import type { Act, PowerKey } from '../sim/powers';
 /** What came of a power: the world as it went, set beside worlds that began the same and were left alone. */
 export const AFTER = 25;
 export const WORLDS_RUN = 8;
@@ -57,7 +58,7 @@ export function shade(f: Frozen, m: StaticMap, r: Ripple, k: number, deed = fals
   const w = thaw(f, m);
   w.rng = hash(w.rng, r.y * 31 + k) | 0;
   if (deed && r.x) {
-    act(w, r.x);
+    perform(w, r.x);
     w.out.length = 0;
   }
   while (w.year < r.y + AFTER) {

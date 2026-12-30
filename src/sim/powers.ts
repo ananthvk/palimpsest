@@ -1,5 +1,6 @@
 // What a god can do. Powers bend one law in one place and let the rest of the world react.
-import { reply } from './pacts';
+import { reply, self } from './pacts';
+import { decree } from './decrees';
 import { clamp, sq } from './dmath';
 import { chance, hash, pick } from './rng';
 import { setLaw } from './laws';
@@ -336,10 +337,10 @@ export const POWERS: Power[] = [
   },
 ];
 export const PW = Object.fromEntries(POWERS.map(p => [p.key, p])) as Record<PowerKey, Power>;
-/** `luck` is not a power: it makes chance fall differently from that year on. */
+/** `luck` is not a power: it makes chance fall differently from that year on. `heaven` is an order to the gods, see decrees.ts. */
 export interface Act {
   y: number;
-  k: PowerKey | 'luck' | 'law' | 'pact';
+  k: PowerKey | 'luck' | 'law' | 'pact' | 'heaven';
   c: number;
   a?: number;
   b?: number;
@@ -374,10 +375,16 @@ function dread(w: World, p: Polity) {
     );
   }
 }
+/** Do the player's own worshippers live here? With no god of their own, nobody is. */
+const heard = (w: World, c: number) => {
+  const me = self(w.pan!);
+  return me > 0 && c >= 0 && w.pan!.of[w.rel[c]] === me;
+};
 /** Returns an empty string on success, or the reason it could not be done. */
 export function act(w: World, x: Act): string {
   if (x.k === 'law') return setLaw(w, x.c);
   if (x.k === 'pact') return reply(w, x.c);
+  if (x.k === 'heaven') return decree(w, x);
   if (x.k === 'luck') {
     w.rng = hash(w.rng, x.c) | 0;
     return '';
@@ -395,7 +402,7 @@ export function act(w: World, x: Act): string {
     ev(
       w,
       'god',
-      w.pan && w.pan.by > 1 ? (c >= 0 && w.pan.of[w.rel[c]] === 1 ? Math.min(2, lv) : 1) : lv,
+      w.pan?.by && w.pan.by !== self(w.pan) ? (heard(w, c) ? Math.min(2, lv) : 1) : lv,
       w.pan?.by ? `${w.pan.gods[w.pan.by - 1]?.name ?? 'A god'}: ${s}` : s,
       c,
     );

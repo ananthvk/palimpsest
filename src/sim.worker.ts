@@ -4,10 +4,10 @@ import { buildMap, BIOMES, RESOURCES, type StaticMap } from './sim/terrain';
 import { createWorld } from './sim/create';
 import { step } from './sim/step';
 import { local } from './sim/nature';
-import { act, POWERS, PW, type Act } from './sim/powers';
+import { POWERS, PW, type Act } from './sim/powers';
 import { freeze, freezeLight, thaw, type Frozen } from './sim/snapshot';
 import { F, P, cellsOf, index, know, upper } from './sim/core';
-import { advise, PAN_FIRST, choosePeople, miracle, openPantheon } from './sim/pantheon';
+import { advise, PAN_FIRST, choosePeople, openPantheon, perform } from './sim/pantheon';
 import { nearCity } from './sim/land';
 import { monarchic, title } from './sim/realm';
 import { CONCEPTS, godName, langDist, personName, word, wordFor } from './sim/language';
@@ -32,6 +32,7 @@ import { cityView, planIn } from './game/view';
 import { creed } from './game/creed';
 import { ANSWERS } from './game/answers';
 import { lore } from './game/lore';
+import { unbound } from './protocol';
 import type {
   HouseD,
   StarsD,
@@ -306,12 +307,28 @@ function drain() {
   for (const e of w.out) evs.push(e);
   w.out.length = 0;
 }
+/** In the games the past is settled and the laws are what they are. In the two sandboxes nothing is. */
+const bound = () => !unbound(save.mode);
+/** In the Pantheon sandbox the gods wake in the same year each time history passes it, also after a rewind. */
+function wakeGods() {
+  if (save.mode !== 'gods' || w.pan || w.year !== PAN_FIRST) return;
+  openPantheon(w, save.hard ?? 1.1, save.wise, true);
+  if (save.pick) {
+    index(w);
+    choosePeople(w, save.pick[0], save.pick[1]);
+    drain();
+  }
+  if (w.pan!.phase !== 'choose') return;
+  speed = 0;
+  frame();
+}
 function tick() {
   const before = w.alive;
   step(w);
   for (const id of before) if (w.pol[id].died) dead.push(id);
   drain();
   if (w.year % REC === 0) record();
+  wakeGods();
   if (w.year % KEY === 0) keys.push({ f: freeze(w), g: game ? structuredClone(game) : null });
   if (game) {
     for (const n of advance(game, w)) {
@@ -323,7 +340,7 @@ function tick() {
     } else if (game.phase === 'live' && w.year % 10 === 0) live();
   }
   if (ripples.length) tell();
-  if (w.pan && w.pan.phase !== 'live' && !ended) {
+  if (w.pan && !w.pan.free && w.pan.phase !== 'live' && !ended) {
     ended = true;
     speed = 0;
     frame();
@@ -371,12 +388,7 @@ function ripple(x: Act, f: Frozen | null) {
 function doAct(x: Act): string {
   const before = w.alive;
   index(w);
-  const e =
-    w.pan && x.k !== 'luck' && x.k !== 'law' && x.k !== 'pact'
-      ? w.pan.phase === 'choose'
-        ? 'Choose your people first.'
-        : miracle(w, 1, x.k, x.c, x.a, x.b)
-      : act(w, x);
+  const e = perform(w, x);
   for (const id of before) if (w.pol[id].died) dead.push(id);
   drain();
   return e;
@@ -392,12 +404,13 @@ function fast(to: number, what: string, then: () => void) {
   const go = () => {
     if (my !== epoch) return;
     const t = performance.now();
-    while (w.year < to && performance.now() - t < 120) {
+    const asking = () => save.mode === 'gods' && w.pan?.phase === 'choose';
+    while (w.year < to && !asking() && performance.now() - t < 120) {
       tick();
       redo(w.year);
     }
     send({ t: 'progress', year: w.year, to, what });
-    if (w.year < to) {
+    if (w.year < to && !asking()) {
       if (performance.now() - lastSent > 240) frame();
       setTimeout(go, 0);
     } else {
@@ -551,6 +564,9 @@ self.onmessage = (e: MessageEvent<ToWorker>) => {
           if (save.year > w.year) fast(save.year, 'Replaying history', () => {});
           else frame();
         });
+      } else if (save.mode === 'gods') {
+        const to = save.year || PAN_FIRST;
+        fast(to, to > PAN_FIRST ? 'Replaying history' : 'Letting the first peoples settle', () => {});
       } else if (save.year > 0) fast(save.year, 'Replaying history', () => {});
       else frame();
       break;
@@ -561,7 +577,7 @@ self.onmessage = (e: MessageEvent<ToWorker>) => {
       if (!warming) frame();
       break;
     case 'law':
-      if (warming || game || w.pan) break;
+      if (warming || bound()) break;
       {
         const x: Act = { y: w.year, k: 'law', c: d.c };
         const n = save.acts.findIndex(
@@ -583,6 +599,15 @@ self.onmessage = (e: MessageEvent<ToWorker>) => {
         frame();
       }
       break;
+    case 'heaven': {
+      if (warming || !w.pan?.free) break;
+      const x: Act = { y: w.year, k: 'heaven', c: d.c, a: d.a || undefined, b: d.b || undefined };
+      const err = doAct(x);
+      if (!err) save.acts.push(x);
+      send({ t: 'acted', err, k: 'calm' });
+      frame();
+      break;
+    }
     case 'act': {
       if (warming) break;
       const pw = PW[d.k];
@@ -600,7 +625,7 @@ self.onmessage = (e: MessageEvent<ToWorker>) => {
       }
       const x: Act = { y: w.year, k: d.k, c: d.c, a: d.a, b: d.b };
       const was =
-        !game && !w.pan && ripples.length < 6 && !ripples.some(r => r.k === d.k && w.year - r.y < 10)
+        !bound() && ripples.length < 6 && !ripples.some(r => r.k === d.k && w.year - r.y < 10)
           ? freezeLight(w)
           : null;
       const err = doAct(x);
@@ -618,7 +643,7 @@ self.onmessage = (e: MessageEvent<ToWorker>) => {
       break;
     }
     case 'branch': {
-      if (warming || game || w.pan) break;
+      if (warming || bound()) break;
       let k = keys.length - 1;
       while (k > 0 && keys[k].f.year > d.year) k--;
       keys.length = k + 1;
@@ -628,6 +653,8 @@ self.onmessage = (e: MessageEvent<ToWorker>) => {
       evs = [];
       dead = [];
       save.acts = save.acts.filter(a => a.y <= d.year);
+      // Before the gods came, there was no one to choose yet.
+      if (save.mode === 'gods' && d.year < PAN_FIRST) save.pick = undefined;
       const from = w.year;
       send({ t: 'cut', year: from });
       culSent = 0;
@@ -680,7 +707,7 @@ self.onmessage = (e: MessageEvent<ToWorker>) => {
       break;
     case 'stars': {
       const p = w.pol[d.pol];
-      if (!port || !p || p.died || game || w.pan || warming) {
+      if (!port || !p || p.died || bound() || warming) {
         send({ t: 'reply', id: d.id, data: null });
         break;
       }

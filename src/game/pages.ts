@@ -1,5 +1,6 @@
 // Which pages of the encyclopedia have been written. In the Sandbox a god knows everything. In the games a page is
 // blank until your people live where the thing lives, and what they have met stays met.
+import { unbound } from '../protocol';
 import type { Engine } from '../ui/engine';
 import { natureOf, type Nature } from '../sim/nature';
 import type { StaticMap } from '../sim/terrain';
@@ -13,7 +14,7 @@ export class Pages {
   biomes = new Set<number>();
   open(e: Engine) {
     const c = e.save!.cfg;
-    this.all = e.save!.mode === 'sandbox';
+    this.all = unbound(e.save!.mode);
     this.key = `elsewhen-pages-${e.save!.mode}-${c.seed}-${c.shape}-${c.nature ?? ''}`;
     this.met = new Set();
     this.at = -1;

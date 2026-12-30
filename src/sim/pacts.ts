@@ -29,6 +29,9 @@ export const HARM = new Set<PowerKey>([
   'holywar',
   'convert',
 ]);
+/** Which god the player is. In the Pantheon always the first, in the Pantheon sandbox any of them, or 0 for no one. */
+export const self = (pan: Pan) => pan.you ?? 1;
+export const mine = (pan: Pan): God => pan.gods[self(pan) - 1];
 export const friends = (w: World, pan: Pan, g: number) => (pan.pacts?.[g] ?? 0) > w.year;
 export const angry = (w: World, pan: Pan, g: number) => (pan.grudge?.[g] ?? 0) > w.year;
 
@@ -37,14 +40,14 @@ export function bargain(w: World, pan: Pan) {
   pan.pacts ??= [];
   pan.grudge ??= [];
   pan.nextOffer ??= w.year + 55;
-  const me = pan.gods[0];
+  const me = mine(pan);
   const o = pan.offer;
   if (o && (w.year >= o.until || pan.gods[o.g - 1].fell)) {
     pan.offer = undefined;
     if (!pan.gods[o.g - 1].fell) settle(w, pan, o, false);
   }
-  for (const g of pan.gods.slice(1)) {
-    if (pan.pacts[g.id] === w.year && !g.fell) {
+  for (const g of pan.gods) {
+    if (g !== me && pan.pacts[g.id] === w.year && !g.fell) {
       ev(
         w,
         'god',
@@ -56,7 +59,9 @@ export function bargain(w: World, pan: Pan) {
   }
   if (pan.offer || w.year < pan.nextOffer) return;
   pan.nextOffer = w.year + 45 + rint(w, 50);
-  const free = pan.gods.slice(1).filter(g => !g.fell && !friends(w, pan, g.id) && !angry(w, pan, g.id));
+  const free = pan.gods.filter(
+    g => g.id !== self(pan) && !g.fell && !friends(w, pan, g.id) && !angry(w, pan, g.id),
+  );
   if (!free.length) return;
   const g = pick(w, free);
   const top = pan.gods.filter(x => x !== g && x !== me && !x.fell).sort((a, b) => b.share - a.share)[0];
@@ -64,7 +69,7 @@ export function bargain(w: World, pan: Pan) {
   let kind: Offer['kind'];
   let pay = 0;
   let s: string;
-  if (pan.league?.g === 1) {
+  if (pan.league?.g === self(pan)) {
     kind = 'bribe';
     pay = 6 + rint(w, 5);
     s = pick(w, [
@@ -96,7 +101,7 @@ export function bargain(w: World, pan: Pan) {
   ev(w, 'god', 1, `${g.name} speaks to ${me.name}: ${s}`, -1);
 }
 function settle(w: World, pan: Pan, o: Offer, yes: boolean) {
-  const me = pan.gods[0];
+  const me = mine(pan);
   const g = pan.gods[o.g - 1];
   if (yes) {
     if (o.kind === 'tribute') {
@@ -117,7 +122,7 @@ function settle(w: World, pan: Pan, o: Offer, yes: boolean) {
 /** When one god nears half of all souls the rest swear to stop it, whoever it is. The league holds until its target is small again. */
 export function league(w: World, pan: Pan) {
   const G = pan.gods;
-  const me = G[0];
+  const me = mine(pan) as God | undefined;
   const L = pan.league;
   const live = G.filter(g => !g.fell);
   if (L) {
@@ -143,7 +148,7 @@ export function league(w: World, pan: Pan) {
   pan.pacts ??= [];
   pan.grudge ??= [];
   pan.offer = undefined;
-  if (t === me) {
+  if (me && t === me) {
     for (const g of live) if (g !== me) pan.pacts[g.id] = 0;
     pan.nextOffer = w.year + 20;
     ev(
@@ -164,7 +169,7 @@ export function league(w: World, pan: Pan) {
       w,
       'god',
       3,
-      `Nearly half of all people pray to ${t.name}. ${me.fell ? 'The other gods swear' : `${me.name} and the other gods swear`} a league of heaven to stop it, and power flows faster to them all`,
+      `Nearly half of all people pray to ${t.name}. ${!me || me.fell ? 'The other gods swear' : `${me.name} and the other gods swear`} a league of heaven to stop it, and power flows faster to them all`,
       -1,
     );
   }
@@ -174,7 +179,7 @@ export function reply(w: World, c: number): string {
   const pan = w.pan;
   const o = pan?.offer;
   if (!pan || !o || o.g !== c >> 1) return 'That offer has passed.';
-  if (c & 1 && (o.kind === 'threat' || o.kind === 'bribe') && pan.gods[0].power < o.pay) {
+  if (c & 1 && (o.kind === 'threat' || o.kind === 'bribe') && mine(pan).power < o.pay) {
     return `You do not have ${o.pay} power to give.`;
   }
   pan.offer = undefined;
@@ -185,14 +190,10 @@ export function reply(w: World, c: number): string {
 export function betray(w: World, pan: Pan, victim: God) {
   pan.pacts![victim.id] = 0;
   pan.grudge![victim.id] = w.year + 90;
-  for (const g of pan.gods.slice(1)) {
-    if (friends(w, pan, g.id)) pan.pacts![g.id] = Math.min(pan.pacts![g.id], w.year + 15);
+  for (const g of pan.gods) {
+    if (g.id !== self(pan) && friends(w, pan, g.id)) {
+      pan.pacts![g.id] = Math.min(pan.pacts![g.id], w.year + 15);
+    }
   }
-  ev(
-    w,
-    'god',
-    3,
-    `${pan.gods[0].name} breaks a sworn pact with ${victim.name}. The other gods take note`,
-    -1,
-  );
+  ev(w, 'god', 3, `${mine(pan).name} breaks a sworn pact with ${victim.name}. The other gods take note`, -1);
 }

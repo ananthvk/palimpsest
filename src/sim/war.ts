@@ -51,6 +51,20 @@ function vassal(w: World, p: Polity) {
 }
 
 const ORD = ['', 'Second ', 'Third ', 'Fourth ', 'Fifth ', 'Sixth ', 'Seventh ', 'Eighth ', 'Ninth '];
+/** The reason given for a war of conquest, taken from how things actually stand. */
+function greed(w: World, a: Polity, d: Polity): string {
+  const me = a.ruler.name, o: string[] = [], ci = w.cities.filter(c => c && !c.dead && w.own[c.cell] === d.id), big = ci.reduce((x, c) => (!x || c.pop > x.pop ? c : x), ci[0]), prize = ci.flatMap(c => c.wonders.filter(q => !q.gone))[0];
+  if (a.ruler.mad) o.push(`voices have told ${me} to`, `${me} says the hills asked for it`);
+  if (a.ruler.great) o.push(`${me} has run out of nearer places to conquer`, `${me} does not know how to stop`);
+  if (d.wars > 1) o.push('its armies are busy elsewhere', 'it already has one war too many');
+  if (d.unrest > 0.3) o.push('its own people will not fight for it', 'it is coming apart anyway');
+  if (w.year - d.ruler.from < 4) o.push(`${d.ruler.name} is new to the throne`, `no one is afraid of ${d.ruler.name} yet`);
+  if (d.golden) o.push('peace has made it rich and slow'); if (d.gold < 0) o.push('it can no longer pay its soldiers');
+  if (prize) o.push(`${me} wants to stand in the ${prize.name}`); if (big && big.pop > 25) o.push(`${me} has seen the markets of ${V(big)}`, `whoever holds ${V(big)} never goes hungry`);
+  if (a.cells > d.cells * 4) o.push('it is small and it is next door', 'the map looks untidy without it'); if (a.cells < d.cells * 0.7) o.push(`${me} would rather die than stay small`);
+  if (w.year - a.ruler.from < 4) o.push(`${me} is new and has something to prove`); if (a.legit < 0.4) o.push(`${me} needs a victory more than a reason`);
+  return o.length && !chance(w, 0.12) ? pick(w, o) : `${me} wants more`;
+}
 export function war(w: World, a: Polity, d: Polity, why: string): War | null {
   if (a.died || d.died || foes(w, a.id, d.id) || a.id === d.id) return null; if (d.over === a.id) { d.over = 0; d.bond = ''; } if (a.over === d.id) { a.over = 0; a.bond = ''; }
   const r = relOf(a, d.id), r2 = relOf(d, a.id); r.ally = r2.ally = false; r.gr = clamp(r.gr + 0.1); r2.gr = clamp(r2.gr + 0.3);
@@ -58,7 +72,7 @@ export function war(w: World, a: Polity, d: Polity, why: string): War | null {
   const W: War = { id: w.wars.length, name: (ORD[Math.min(8, n)] ?? '') + base, a: [a.id], d: [d.id], from: w.year, to: 0, cause: why, exA: 0, exD: 0, takenA: 0, takenD: 0, result: '', dead: 0, holy: why === 'faith' }; w.wars.push(W); w.active.push(W.id); a.wars++; d.wars++;
   const join = (s: number[], lead: Polity, other: Polity) => { for (const q of w.alive) { const o = w.pol[q]; if (q === other.id || q === lead.id || W.a.includes(q) || W.d.includes(q)) continue; const x = lead.relto.get(q); if (o.over === lead.id || (x?.ally && chance(w, 0.6) && !foes(w, q, lead.id) && !o.relto.get(other.id)?.ally)) { s.push(q); o.wars++; } } };
   if (why !== 'succession') { join(W.a, a, d); } join(W.d, d, a); if (d.over && d.bond === 'vassal' && !W.a.includes(d.over) && !W.d.includes(d.over) && why !== 'independence') { W.d.push(d.over); w.pol[d.over].wars++; }
-  const big = a.cells + d.cells > 220 || W.a.length + W.d.length > 4; if (why !== 'independence' && why !== 'succession') ev(w, 'war', big ? 2 : 1, `${P(a)} marches on ${P(d)}: ${{ reclaim: 'it wants lost land back', faith: `priests of ${F(w.religions[a.rel])} promise paradise`, revenge: 'old wounds have not healed', riches: 'it covets what the other digs from the ground', land: `${a.ruler.name} wants more`, curse: 'heaven has put hatred in their hearts' }[why] ?? 'no one remembers why'}`, d.cap); return W;
+  const big = a.cells + d.cells > 220 || W.a.length + W.d.length > 4; if (why !== 'independence' && why !== 'succession') ev(w, 'war', big ? 2 : 1, `${P(a)} marches on ${P(d)}: ${{ reclaim: pick(w, ['it wants lost land back', 'the old maps still show it larger', 'its people across the border are waiting']), faith: `priests of ${F(w.religions[a.rel])} promise paradise`, revenge: pick(w, ['old wounds have not healed', 'every child there knows what was done', 'the last peace was only a rest']), riches: pick(w, ['it covets what the other digs from the ground', 'there is ore under those hills', 'the merchants have been asking for years', 'it has the goods and will not name a price']), land: greed(w, a, d), curse: 'heaven has put hatred in their hearts' }[why] ?? 'no one remembers why'}`, d.cap); return W;
 }
 hooks.war = war;
 

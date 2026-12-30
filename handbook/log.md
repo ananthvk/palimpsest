@@ -70,6 +70,26 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 - Towns that have been hit may build something against the next time. Faiths tell of the great ones in their stories.
 - Encyclopedia page Calamities. `scripts/woes.ts` counts them.
 
+## Bands, towns, forts and ways of war (Dec 30)
+
+**What.** Ten laws, each its own file.
+- `bands.ts`: before realms, small bands walk after food, become camps, clans and villages, and are shown on the map.
+- `town/supply.ts`: bread, water and fuel come from the country round a town, as far as carts, boats or trains reach. The scarcest one decides how large it may grow. Rivers and wells also decide how many people a province holds.
+- `town/buildings.ts`: 45 kinds of building, one entry each. A town builds what its own troubles ask for: a lighthouse where ships are lost, drains where fever comes up. Schools and libraries make ideas and keep them when a land empties.
+- `town/crime.ts`: thefts, swindles, worse things, riots and marches, out of hunger, crowding and the watch.
+- `forts.ts`: passes, fords, necks of land and straits are found from the shape of the map. Realms fortify them and borders they fear. Armies must take a fort first. Enough forts in a row become a long wall.
+- `tactics.ts`: 24 ways to fight, each good on some ground and beaten by some others. Found by trying, copied after defeats, taught at schools of war. On Earth they have plain names, elsewhere the name of whoever thought of it.
+- `raids.ts`: small fights between neighbours at peace.
+- `banners.ts`: a realm takes a banner when it needs one. Some never do, and have a plain shield.
+- `unity.ts`: rulers who allow one faith or one people, those who leave, and two peoples who walk out together.
+- `sprawl.ts`: great cities that touch become one, with a name of its own.
+
+`game/sites.ts` lists places on the map that are not towns. A new kind is one entry there and one picture in `render/sites.ts`.
+
+**Why.** Towns had a size and nothing that explained it, and wars were numbers.
+
+**Learned.** Choosing the most wanted building needs a wide spread of wants, or every town builds the same ten things.
+
 ## Gods born in the world's own past (Dec 30)
 
 **What.** Worlds no longer begin with gods. People pray to things first: a beast they fear, a ruler they miss, a mountain, a wood, a ruin, a calamity, later a machine. A cult grows with real belief and real deeds, one step at a time, and where gods are real the strongest become gods. Each god has authorities from what it was (`src/sim/divine/authority.ts`, one line each), and miracles that suit them cost less. Gods steal authorities, win them in wars, and unmake each other. A thief can answer prayers with a dead god's face until somebody notices.

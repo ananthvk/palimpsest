@@ -39,6 +39,22 @@ const SIGNS = [
   'M-17 2H17Q14 14 0 14-14 14-17 2ZM-1.5 0V-17Q12-12 12 0ZM-3 0V-14Q-13-8-13 0Z',
   'M0-17 12-5V17H4V6H-4V17H-12V-5Z',
 ];
+/** A realm that has never needed a sign has a plain shield of wood. The edge keeps the colour it has on the map. */
+function Bare({ name, size, color }: { name: string; size: number; color: number }) {
+  return (
+    <svg
+      className="arms"
+      width={size}
+      height={size * 1.2}
+      viewBox="0 0 50 60"
+      role="img"
+      aria-label={`${name} has no arms`}
+    >
+      <path d="M4 4H46V30Q46 46 25 56 4 46 4 30Z" fill="#d9c49a" stroke={css(color)} strokeWidth="4" />
+      <path d="M15 6V50M25 5V55M35 6V50" stroke="#b39a68" strokeWidth="1.4" fill="none" />
+    </svg>
+  );
+}
 export function Arms({ id, size = 34 }: { id: number; size?: number }) {
   const v = E.pols.get(id);
   if (!v) return null;
@@ -50,6 +66,7 @@ export function Arms({ id, size = 34 }: { id: number; size?: number }) {
     r = p;
     gen++;
   }
+  if (!v.flag) return <Bare name={v.name} size={size} color={v.color} />;
   const f = v.color;
   const dark = lum(f) < 120;
   const second =

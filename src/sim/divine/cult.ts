@@ -57,8 +57,9 @@ export const CULT = {
 export function peopleAt(w: World, cell: number): number {
   if (w.cul[cell]) return w.cul[cell];
   let best = -1;
-  for (const i of w.m.landCells)
-    {if (w.cul[i] && (best < 0 || apart(w.m, i, cell) < apart(w.m, best, cell))) best = i;}
+  for (const i of w.m.landCells) {
+    if (w.cul[i] && (best < 0 || apart(w.m, i, cell) < apart(w.m, best, cell))) best = i;
+  }
   return best < 0 ? 1 : w.cul[best];
 }
 export const tell = (c: { tale: Told[] }, y: number, s: string) => {

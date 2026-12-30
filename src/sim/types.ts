@@ -130,6 +130,7 @@ export interface Rel {
   ally: boolean;
   tie: boolean;
   border: number;
+  /** Times the other has raided it. */ raids?: number;
   /** What this realm has not forgiven the other, newest last. See nobles.ts. */ past?: import('./nobles').Grief[];
 }
 export type Gov =
@@ -195,6 +196,9 @@ export interface Polity {
   law?: number;
   newLaw?: number;
   /** The year its fields failed. */ feared?: number;
+  /** Its banner, once it has needed one. See banners.ts. */ flag?: import('./banners').Banner;
+  /** A decree that everyone be the same. See unity.ts. */ one?: import('./unity').Decree;
+  /** How it knows to fight. See tactics.ts. */ ways?: import('./tactics').Known[];
   /** Cities it keeps in orbit. */ sky?: number;
   dust?: number;
   golden?: number;
@@ -229,6 +233,7 @@ export interface City {
     number,
   ][];
   /** In the sky, under the ground, or somewhere else a city should not be. See heights.ts. */ high?: import('./heights').High;
+  /** What it can get, what it has built and what goes wrong in it. See town/. */ civic?: import('./town').Civic;
   /** What was done to it: [year, share destroyed, how]. */ scars?: [number, number, string][];
   /** What it built against calamities, and when. See calamity/index.ts. */ guards?: Record<string, number>;
   /** What changed for it, year by year. See annals.ts. */ annals?: import('./annals').Annals;
@@ -365,6 +370,12 @@ export interface World {
   late: Late;
   /** What fell on places, for the stories told later. See tales.ts. */ tales?: import('./tales').Tale[];
   pan?: Pan;
+  /** Bands, forts and towns that have grown together. See bands.ts, forts.ts, sprawl.ts. */ bands?: import('./bands').Band[];
+  bandId?: number;
+  forts?: import('./forts').Fort[];
+  fortId?: number;
+  megas?: import('./sprawl').Mega[];
+  megaId?: number;
   /** What people pray to that is not a god, or not yet. See divine/. */ divine?: import('./divine').Divine;
   lairs?: Lair[];
   /** Cities in the sky, under the ground and so on, by id. See heights.ts. */ heights?: number[];

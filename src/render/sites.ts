@@ -1,0 +1,174 @@
+// Draws camps, forts, long walls and cities that have grown together.
+import { shorter } from '../sim/around';
+import type { Site } from '../game/sites';
+import { E } from '../ui/engine';
+import { things, type Scene } from '../ui/layers';
+import { busy } from '../ui/map/busy';
+
+type G = CanvasRenderingContext2D;
+const INK = '#16313b';
+const css = (c: number) => `#${(c & 0xffffff).toString(16).padStart(6, '0')}`;
+const path = (g: G, p: number[]) => {
+  g.beginPath();
+  for (let i = 0; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]);
+  g.closePath();
+  g.fill();
+  g.stroke();
+};
+function tent(g: G, x: number, y: number, s: number, fill: string) {
+  g.fillStyle = fill;
+  path(g, [x - s, y, x, y - s * 1.5, x + s, y]);
+  g.fillStyle = INK;
+  g.beginPath();
+  g.moveTo(x - s * 0.25, y);
+  g.lineTo(x, y - s * 0.75);
+  g.lineTo(x + s * 0.25, y);
+  g.fill();
+}
+/** One tent, a few, tents round a fire, and at last a hut with a roof. */
+function camp(g: G, x: number, y: number, s: number, look: number, fill: string) {
+  if (look >= 3) {
+    g.fillStyle = '#e9dcc0';
+    path(g, [x - s * 0.8, y, x - s * 0.8, y - s * 0.8, x + s * 0.8, y - s * 0.8, x + s * 0.8, y]);
+    g.fillStyle = '#b98a4c';
+    path(g, [x - s * 1.15, y - s * 0.75, x, y - s * 1.7, x + s * 1.15, y - s * 0.75]);
+  } else {
+    if (look > 0) tent(g, x - s * 1.2, y + s * 0.2, s * 0.75, '#e9dcc0');
+    tent(g, x, y, s, fill);
+    if (look > 1) tent(g, x + s * 1.2, y + s * 0.3, s * 0.75, '#d9c49a');
+  }
+}
+function fort(g: G, x: number, y: number, s: number, look: number, flag: string) {
+  g.fillStyle = look === 0 ? '#c9a46a' : '#e4e2d6';
+  if (look === 3) {
+    const p: number[] = [];
+    for (let k = 0; k < 10; k++) {
+      const r = k % 2 ? s * 0.75 : s * 1.35;
+      const a = (k * Math.PI) / 5 - Math.PI / 2;
+      p.push(x + Math.cos(a) * r, y - s * 0.6 + Math.sin(a) * r * 0.75);
+    }
+    path(g, p);
+  } else if (look === 4) {
+    path(g, [x - s * 1.2, y, x - s * 1.2, y - s * 0.7, x + s * 1.2, y - s * 0.7, x + s * 1.2, y]);
+    g.fillStyle = '#8b9a94';
+    g.beginPath();
+    g.arc(x, y - s * 0.7, s * 0.55, Math.PI, 0);
+    g.fill();
+    g.stroke();
+  } else {
+    const h = look === 2 ? 1.7 : 1.05;
+    path(g, [
+      x - s,
+      y,
+      x - s,
+      y - s * h,
+      x - s * 0.6,
+      y - s * h,
+      x - s * 0.6,
+      y - s * (h - 0.3),
+      x - s * 0.2,
+      y - s * (h - 0.3),
+      x - s * 0.2,
+      y - s * h,
+      x + s * 0.2,
+      y - s * h,
+      x + s * 0.2,
+      y - s * (h - 0.3),
+      x + s * 0.6,
+      y - s * (h - 0.3),
+      x + s * 0.6,
+      y - s * h,
+      x + s,
+      y - s * h,
+      x + s,
+      y,
+    ]);
+  }
+  const top = y - s * (look === 2 ? 1.6 : 1.1);
+  g.beginPath();
+  g.moveTo(x, top);
+  g.lineTo(x, top - s);
+  g.stroke();
+  g.fillStyle = flag;
+  path(g, [x, top - s, x + s * 0.8, top - s * 0.75, x, top - s * 0.5]);
+}
+/** Which are worth showing at this distance. Camps are few, so they show at once. */
+const least = { camp: 0, fort: 9, mega: 3 };
+export function sites(s: Scene) {
+  if (!s.now2 || !busy() || E.screen === 'title' || !E.f!.sites?.length) return;
+  const { g, m, cam, W, H, X, Y } = s;
+  g.save();
+  g.lineJoin = 'round';
+  for (const q of E.f!.sites) {
+    if (cam.z < least[q.kind] + (q.kind === 'fort' && !q.to ? 4 : 0)) continue;
+    const x = X(cam.x + shorter(m, m.sx[q.cell] - cam.x));
+    const y = Y(m.sy[q.cell]);
+    if (x < -60 || y < -60 || x > W + 60 || y > H + 60) continue;
+    const r = Math.min(13, 4.5 + cam.z * 0.33);
+    g.strokeStyle = INK;
+    g.lineWidth = 1.3;
+    const ends = (q.to ?? []).map(c => [X(cam.x + shorter(m, m.sx[c] - cam.x)), Y(m.sy[c])]);
+    if (q.kind === 'fort') wall(g, x, y, ends, cam.z);
+    if (q.kind === 'camp') camp(g, x, y, r, q.look, css(q.color));
+    else if (q.kind === 'fort') fort(g, x, y, r * 0.8, q.look, css(q.color));
+    else spread(g, x, y, ends, q, cam.z);
+    things.push({
+      id: q.id,
+      x,
+      y: y - r * 0.7,
+      r: r + 3,
+      at: [m.sx[q.cell], m.sy[q.cell]],
+      name: q.name,
+      lines: q.lines,
+    });
+  }
+  g.restore();
+}
+/** A long wall runs from each fort to the nearest other one. */
+function wall(g: G, x: number, y: number, ends: number[][], z: number) {
+  const near = [...ends].sort(
+    (a, b) => (a[0] - x) ** 2 + (a[1] - y) ** 2 - (b[0] - x) ** 2 - (b[1] - y) ** 2,
+  )[0];
+  if (!near || Math.hypot(near[0] - x, near[1] - y) > z * 9) return;
+  for (const [w, c, dash] of [
+    [Math.max(3, z * 0.22), INK, []],
+    [Math.max(1.6, z * 0.13), '#e4e2d6', [z * 0.3, z * 0.08]],
+  ] as [number, string, number[]][]) {
+    g.setLineDash(dash);
+    g.lineWidth = w;
+    g.strokeStyle = c;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(near[0], near[1]);
+    g.stroke();
+  }
+  g.setLineDash([]);
+  g.strokeStyle = INK;
+  g.lineWidth = 1.3;
+}
+/** Streets between the towns, and one name over all of them. */
+function spread(g: G, x: number, y: number, ends: number[][], q: Site, z: number) {
+  g.lineCap = 'round';
+  for (const [a, b] of ends) {
+    if (Math.hypot(a - x, b - y) > z * 14) continue;
+    g.strokeStyle = 'rgba(120,112,104,.45)';
+    g.lineWidth = z * 1.3;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(a, b);
+    g.stroke();
+    g.setLineDash([z * 0.2, z * 0.16]);
+    g.strokeStyle = 'rgba(244,220,147,.85)';
+    g.lineWidth = Math.max(1, z * 0.1);
+    g.stroke();
+    g.setLineDash([]);
+  }
+  if (z < 5) return;
+  g.font = `italic 700 ${Math.min(20, 11 + z * 0.5)}px "Alegreya Sans", sans-serif`;
+  g.textAlign = 'center';
+  g.lineWidth = 4;
+  g.strokeStyle = 'rgba(248,249,241,.85)';
+  g.fillStyle = '#5a3d1c';
+  g.strokeText(q.name, x, y - z * 1.5 - 16);
+  g.fillText(q.name, x, y - z * 1.5 - 16);
+}

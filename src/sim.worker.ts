@@ -5,6 +5,7 @@ import { DUST } from './sim/soil';
 import { inOrder } from './gate';
 import { buildMap, BIOMES, RESOURCES, type StaticMap } from './sim/terrain';
 import { createWorld } from './sim/create';
+import { sitesOf } from './game/sites';
 import { openHeaven } from './sim/divine';
 import { step } from './sim/step';
 import { local } from './sim/nature';
@@ -128,6 +129,7 @@ const polV = (id: number): PolV => {
     ruler: p.ruler.name,
     unrest: p.unrest,
     asab: p.asab,
+    flag: !!p.flag,
     gold: p.gold,
     legit: p.legit,
     end: p.end,
@@ -266,6 +268,7 @@ function frame() {
     laws: w.laws.slice(),
     // Their long memories are asked for when somebody opens their page.
     lairs: w.lairs?.map(q => ({ ...q, life: [], foes: [] })),
+    sites: sitesOf(w),
     homes: w.late.homes,
     roads: w.roads?.filter(q => w.year - q.used > 20),
     ev: evs,

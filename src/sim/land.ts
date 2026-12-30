@@ -3,6 +3,7 @@
 import { quarrel, reread, teach, works } from './teachings';
 import { view } from './thought/questions';
 import { apart, column, shorter } from './around';
+import { drink } from './town/supply';
 import { abandon, yields } from './soil';
 import { L } from './laws';
 import { sq, clamp, dsin, dlog } from './dmath';
@@ -141,6 +142,7 @@ export function people(w: World) {
   const rich = Math.sqrt(w.laws[L.bounty]);
   const folk = m.nat?.folk;
   const T = tables(m);
+  const wells = drink(m);
   const home =
     T?.home ??
     folk?.map(f =>
@@ -169,6 +171,7 @@ export function people(w: World) {
       (w.soil ? yields(w.soil[i]) : 1) *
       (1 + 0.7 * w.dev[i]) *
       (1 - 0.35 * w.unrest[i]) *
+      wells[i] *
       (m.ease ? m.ease[i] : 1) *
       (1 + works(w.religions[w.rel[i]], 'food')) *
       (1 - 0.3 * m.sick[i] * (know(w, i, TK.medicine) ? 0.15 : 1)) *
@@ -387,7 +390,8 @@ export function knowledge(w: World) {
         LAW.invent *
         Math.sqrt(c.pop + 1) *
         (0.5 + c.trade * 0.14) *
-        (1 + 2 * works(w.religions[w.rel[i]], 'learning')),
+        (1 + 2 * works(w.religions[w.rel[i]], 'learning')) *
+        (0.75 + 0.45 * (c.civic?.has.learn ?? 0)),
     );
   }
   const s = lc[rint(w, lc.length)];
@@ -493,6 +497,8 @@ export function decayKnowledge(w: World) {
   // Skills with few practitioners are forgotten when a land empties or burns.
   for (let k = 0; k < 60; k++) {
     const i = w.m.landCells[rint(w, w.m.landCells.length)];
+    // Where somebody teaches it, a skill outlives those who had it.
+    if (w.city[i] && (w.cities[w.city[i]].civic?.has.learn ?? 0) > 0.6) continue;
     if (know(w, i, TK.printing) || (w.pop[i] > w.cap[i] * 0.45 && w.unrest[i] < 0.75)) continue;
     let top = -1;
     for (let t = NT - 1; t > 3; t--) {

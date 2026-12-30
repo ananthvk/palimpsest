@@ -11,6 +11,14 @@ import {
   knowledge,
   people,
 } from './land';
+import { bands } from './bands';
+import { banners } from './banners';
+import { forts } from './forts';
+import { raids } from './raids';
+import { sprawl } from './sprawl';
+import { tactics } from './tactics';
+import { unity } from './unity';
+import { civics } from './town';
 import { commerce, realms, stateBirth, towns } from './realm';
 import { campaigns, diplomacy } from './war';
 import { pantheon } from './pantheon';
@@ -65,6 +73,7 @@ export function step(w: World) {
   fading(w);
   index(w);
   realms(w);
+  bands(w);
   stateBirth(w);
   index(w);
   diplomacy(w);
@@ -75,9 +84,17 @@ export function step(w: World) {
   intrigue(w);
   vices(w);
   index(w);
+  unity(w);
+  index(w);
   campaigns(w);
+  raids(w);
+  tactics(w);
+  forts(w);
   index(w);
   towns(w);
+  civics(w);
+  sprawl(w);
+  banners(w);
   seams(w);
   commerce(w);
   economy(w);

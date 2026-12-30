@@ -74,6 +74,7 @@ export interface PolV {
   ruler: string;
   unrest: number;
   asab: number;
+  /** It has a banner. */ flag: boolean;
   gold: number;
   legit: number;
   end: string;
@@ -179,6 +180,7 @@ export interface Frame {
   /** Which request to run this answers, so an answer to an older one is not taken for news. */
   ran: number;
   lairs?: import('./sim/beasts').Lair[];
+  /** Camps, forts and the like. */ sites?: import('./game/sites').Site[];
   homes?: import('./sim/late').Home[];
   /** Roads nobody keeps up any more. */ roads?: import('./sim/types').Road[];
 }

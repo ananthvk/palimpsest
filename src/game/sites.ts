@@ -1,0 +1,82 @@
+// Places on the map that are not towns: camps of those who still walk, forts, and towns that have grown into each other.
+// Each kind is one entry in SITES. It says what stands where, and what there is to tell about it.
+import { STAGES } from '../sim/bands';
+import { CHOKE_NAME, FORT_NAME } from '../sim/forts';
+import { P } from '../sim/core';
+import type { World } from '../sim/types';
+
+export type SiteKind = 'camp' | 'fort' | 'mega';
+export interface Site {
+  id: string;
+  kind: SiteKind;
+  /** Which picture, within its kind. */ look: number;
+  name: string;
+  cell: number;
+  color: number;
+  /** Other provinces it reaches to. */ to?: number[];
+  lines: string[];
+}
+const LOOK = { camp: 0, fort: 1, castle: 2, star: 3, base: 4 };
+const times = (n: number) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
+export const SITES: ((w: World) => Site[])[] = [
+  w =>
+    (w.bands ?? [])
+      .filter(b => !b.gone)
+      .map(b => ({
+        id: `band${b.id}`,
+        kind: 'camp' as const,
+        look: b.stage,
+        name: b.name,
+        cell: b.cell,
+        color: w.cultures[b.cul].color,
+        lines: [
+          `${STAGES[b.stage]} of the [[c${b.cul}|${w.cultures[b.cul].name}]], about ${Math.max(20, Math.round(b.n * 100) * 10)} people. ${b.lead} speaks for them`,
+          b.walks
+            ? `They have moved ${times(b.walks)} since year ${b.y}`
+            : `They have been here since year ${b.y}`,
+        ],
+      })),
+  w =>
+    (w.forts ?? [])
+      .filter(f => !f.gone)
+      .map(f => ({
+        id: `fort${f.id}`,
+        kind: 'fort' as const,
+        look: LOOK[f.kind],
+        name: f.name,
+        cell: f.cell,
+        color: w.pol[f.own]?.color ?? 0x888888,
+        to: f.wall
+          ? w.forts!.filter(q => !q.gone && q.wall === f.wall && q.id > f.id).map(q => q.cell)
+          : undefined,
+        lines: [
+          `${FORT_NAME[f.kind]} on ${CHOKE_NAME[f.at]}, built by ${P(w.pol[f.by])} in year ${f.y}`,
+          f.own !== f.by ? `It is held by ${P(w.pol[f.own])} now` : 'It has never changed hands for long',
+          f.held || f.fell
+            ? `It has held ${times(f.held)} since it last fell, and has been taken ${f.fell ? times(f.fell) : 'never'}`.replace(
+                'been taken never',
+                'never been taken',
+              )
+            : 'Nobody has attacked it yet',
+          ...(f.wall ? ['It is part of a long wall'] : []),
+        ],
+      })),
+  w =>
+    (w.megas ?? []).map(m => ({
+      id: `mega${m.id}`,
+      kind: 'mega' as const,
+      look: 0,
+      name: m.name,
+      cell: w.cities[m.cities[0]].cell,
+      color: 0xf4dc93,
+      to: m.cities.slice(1).map(c => w.cities[c].cell),
+      lines: [
+        `${m.cities.length} cities that have grown into one since year ${m.y}: ${m.cities
+          .slice(0, 5)
+          .map(c => `[[t${c}|${w.cities[c].name}]]`)
+          .join(', ')}`,
+        `${(m.pop / 1000).toFixed(1)} million people live in it`,
+      ],
+    })),
+];
+export const sitesOf = (w: World): Site[] => SITES.flatMap(f => f(w));

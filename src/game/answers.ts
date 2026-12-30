@@ -17,6 +17,7 @@ import { thoughtPage } from './thought';
 import { court, friends, see, temple, web } from './intrigue';
 import { kindred } from './kindred';
 import { waysOf } from './ways';
+import { armyOf, civicOf } from './civic';
 import { sacred } from './sacred';
 import { believed } from './believed';
 import { heavenPage, seatsPage } from './heaven';
@@ -59,5 +60,7 @@ export const ANSWERS: Record<string, Answer> = {
   heaven: heavenPage,
   seats: seatsPage,
   sacred,
+  civic: civicOf,
+  army: armyOf,
   believed,
 };

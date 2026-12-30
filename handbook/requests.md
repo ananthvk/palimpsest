@@ -60,25 +60,25 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | | Item | Notes |
 | --- | --- | --- |
 | [ ] | **Magic systems** | Not one kind of magic but many, made by rules in each world: drawn from the air, circles, crystals that power flying machines, magic of the mind, fire, and forms nobody has named. Each with its own source, method, cost and what can be built from it |
-| [ ] | **The very beginning** | Year zero has small bands. They become camps, clans and villages, and only then realms. The way people really started |
+| [x] | **The very beginning** | Year zero has small bands. They become camps, clans and villages, and only then realms. The way people really started |
 | [x] | **Rivers** | They look like plain lines. Let them bend and roughen, widen downstream, and always join the river they run into |
 | [x] | **Trees and small pictures** | Better trees and scenery |
 | [x] | **Smaller animals** | Pictures of animals and fish on the map are too big |
 | [x] | **Relief and light** | Real lighting on mountains with height and normal maps, as a setting for strong graphics cards. The present shading looks blocky: it needs fine detail, so that it feels like ground, and mountains need ridges |
 | [x] | **Empty land looks empty** | The layers for faiths and languages colour land where nobody lives. Fade them by how many people are there. And let borders follow rivers and ridges more |
-| [ ] | **Farms** | Fields around cities, seen on the map, and gardens and orchards close in |
-| [ ] | **Buildings of many kinds** | Smiths, granaries, baths, schools, harbours and more. On Earth those of its history. Elsewhere they come because they are needed: ships are lost, so someone builds a lighthouse |
+| [x] | **Farms** | Fields around cities, seen on the map, and gardens and orchards close in |
+| [x] | **Buildings of many kinds** | Smiths, granaries, baths, schools, harbours and more. On Earth those of its history. Elsewhere they come because they are needed: ships are lost, so someone builds a lighthouse |
 | [x] | **Latitude and longitude** | Lines on the map with a switch, and the position of a place |
-| [ ] | **Ways of war** | Tactics for arranging and moving troops, cavalry and the rest. Those of Earth on Earth, found by trial elsewhere. Taught in schools and carried to other peoples |
-| [ ] | **Schools** | Knowledge is kept, taught and handed on by schools and universities |
-| [ ] | **Food, water and fuel** | Population held by food. Food spoils, so big cities need granaries, and farms, water and fuel close by. No city alone in the mountains without a reason |
-| [ ] | **Places that matter in war** | Passes, straits and crossings are held for their own sake |
-| [ ] | **Skirmishes** | Small fights between peoples, short of war |
-| [ ] | **Flags and arms** | Made by those who come to need them. Some peoples never do |
+| [x] | **Ways of war** | Tactics for arranging and moving troops, cavalry and the rest. Those of Earth on Earth, found by trial elsewhere. Taught in schools and carried to other peoples |
+| [x] | **Schools** | Knowledge is kept, taught and handed on by schools and universities |
+| [x] | **Food, water and fuel** | Population held by food. Food spoils, so big cities need granaries, and farms, water and fuel close by. No city alone in the mountains without a reason |
+| [x] | **Places that matter in war** | Passes, straits and crossings are held for their own sake |
+| [x] | **Skirmishes** | Small fights between peoples, short of war |
+| [x] | **Flags and arms** | Made by those who come to need them. Some peoples never do |
 | [x] | **Cultures from their land** | The animals and plants around a people shape how it lives. A rainforest people is not a steppe people |
 | [x] | **Clothes** | A picture of how a man and a woman dress in a realm at that time |
 | [x] | **Sacred things** | Symbols, holy books and figurines made by people who have never seen the god, so they may look nothing like it |
-| [ ] | **Crime and unrest** | Thieves, swindlers, beggars, terrible crimes, protests and riots |
+| [x] | **Crime and unrest** | Thieves, swindlers, beggars, terrible crimes, protests and riots |
 | [x] | **Realm page** | Rulers by their proper title, major cities, all as links that move the map there |
 | [x] | **Creatures with lives** | Clicking a legendary creature on the map does nothing. It should open its page: what it is, what it did, who went after it and what became of them |
 | [x] | **Sea monsters** | The deep has its own |
@@ -87,7 +87,7 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [x] | **Houses at war** | Great houses inside one realm feud, ally and marry. Strong rulers hold them, weak ones do not. Councils and overlords |
 | [x] | **Many worlds** | Follow several worlds, each with its own settings, listed on the title page and kept in the browser. Export one to a file and bring it back, with everything the player did to it. Old saves may break: the owner has said that is fine |
 | [x] | **World events** | Click one for the whole story. And a log of all of them, to scroll through |
-| [ ] | **One faith, one people** | Rulers may allow only one faith or one culture. People of two peoples can leave a realm and found another together |
+| [x] | **One faith, one people** | Rulers may allow only one faith or one culture. People of two peoples can leave a realm and found another together |
 | [x] | **The past can be opened** | Click past rulers, dead cities, ruins and fallen realms and read their whole story |
 | [x] | **Everything kept** | The state of the simulation itself is kept in the browser, so a world opens ready where it was left, with nothing worked out again |
 | [x] | **Every kind of calamity** | Floods, eruptions, storms, anything a real world has. Made worlds have kinds of their own, such as magic that blows up |
@@ -105,7 +105,7 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [ ] | **Follow a person** | Pick anybody, a wizard or a baker, in any way to play, and live beside them for their whole life, slowly, with their family, friends, rivals and secrets |
 | [ ] | **Story finder** | The game finds the best dramas in its own history and writes each up as an outline for a story |
 | [x] | **Worship of machines** | People may pray to the minds they have made. What can happen depends on the world |
-| [ ] | **People gather by water** | The crowded places are where rivers, coasts and good soil are |
+| [x] | **People gather by water** | The crowded places are where rivers, coasts and good soil are |
 | [x] | **Earth as it is** | On the Earth map the biomes, rivers and mountain chains are Earth's own, not only the coasts |
 | [x] | **Rivers that do not crawl** | They looked like worms or snakes. Smoother courses, green banks, and no moving dashes |
 | [x] | **Plain maps** | Maps of cultures, languages, faiths, knowledge and people are flat sheets with no terrain in them |
@@ -120,8 +120,8 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [x] | **What the ground does to you** | Terrain and climate decide how hard it is to walk, to build, to stay healthy and to be fed. Rules that are written down by hand become rules that follow from slope, water, heat and soil |
 | [x] | **Winds and currents** | Trade winds, westerlies and sea currents, made by rule in every world and true on Earth. They carry rain and warmth, and ships use them |
 | [x] | **Climate by its proper names** | Rain and warmth through the year, and the Köppen class of each province |
-| [ ] | **Forts and garrisons** | Military places on the map: forts, border walls, bases |
-| [ ] | **Cities that grow together** | Neighbouring cities join into one great built up country of their own |
+| [x] | **Forts and garrisons** | Military places on the map: forts, border walls, bases |
+| [x] | **Cities that grow together** | Neighbouring cities join into one great built up country of their own |
 | [x] | **The end of a kind** | A whole kind can die out, humans too, from hunger, plague, war or beasts, and something else may take its place. The world goes on |
 
 ## Where the unfinished parts are

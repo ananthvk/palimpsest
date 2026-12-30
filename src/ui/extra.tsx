@@ -17,6 +17,7 @@ import { CityGuards, Woes } from './Woes';
 import { Questions } from './Questions';
 import { RealmDress, Ways } from './Ways';
 import { Believed, Sacred } from './Sacred';
+import { Army, CityLife } from './Civic';
 import { Gods } from './Heaven';
 import { Alliances } from './Alliances';
 
@@ -40,10 +41,22 @@ export function useAnswer<T>(kind: string, ref: number, every = 1): T | null {
 type Section = ComponentType<{ id: number }>;
 /** Sections shown on each kind of page, in this order, before the history at the end. */
 export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
-  polity: [RealmNames, RealmDress, Rule, Dues, Laws, CourtSky, CourtPart, FriendsPart, TemplePart, Believed],
+  polity: [
+    RealmNames,
+    RealmDress,
+    Rule,
+    Dues,
+    Laws,
+    CourtSky,
+    CourtPart,
+    FriendsPart,
+    TemplePart,
+    Army,
+    Believed,
+  ],
   culture: [Ways, PeopleNames, PeopleSky],
   religion: [Sacred, SeePart],
-  city: [Market, CityGuards, CityNames],
+  city: [CityLife, Market, CityGuards, CityNames],
   cell: [ClimateHere, LawHere],
 };
 /** Pages of their own for kinds of thing that the inspector does not know by heart. */

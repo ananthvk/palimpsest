@@ -2,6 +2,7 @@
 import type { StaticMap } from '../sim/terrain';
 import { highCities } from '../render/highmap';
 import { graticule } from '../render/graticule';
+import { sites } from '../render/sites';
 import { flows } from '../render/flows';
 import type { Sel } from './engine';
 /** What a layer gets each frame. X and Y turn map places into screen places. `now2` is false while looking at the past. */
@@ -22,7 +23,7 @@ export type Layer = (s: Scene) => void;
 /** Drawn on the land, under towns and names. Redrawn as the map moves by itself, which it never does in the simple look. */
 export const UNDER: Layer[] = [flows];
 /** Drawn over everything but the names' own page furniture. Redrawn as often as the ones above. */
-export const OVER: Layer[] = [graticule, highCities];
+export const OVER: Layer[] = [graticule, highCities, sites];
 /**
  * Something on the screen that can be pressed: where it was last drawn and what it is. Layers fill the list as they draw.
  * Pressing opens a small card. Lines may hold links such as [[p12|Kingdom of Vel]] and are asked for only when shown.

@@ -17,6 +17,8 @@ import { dial } from './make';
 import { wanted } from './seams';
 import { headway } from './airs';
 import { local } from './nature';
+import { inherit } from './tactics';
+import { curb } from './town/supply';
 import { ownName } from './naming';
 import { mourn } from './divine/cult';
 import { RACES, kindOf, paceOf, raceOf, regard, tables } from './race';
@@ -1085,6 +1087,7 @@ export function secede(w: World, p: Polity, g: number[], s: number, how: string)
     dead ? dead.id : p.id,
     dead ? `Restored after ${w.year - dead.died} years` : how,
   );
+  inherit(n, p);
   if (dead) n.color = dead.color;
   n.legit = dead ? 0.7 : 0.55;
   for (const i of g) {
@@ -1358,6 +1361,7 @@ export function towns(w: World) {
     const o = w.own[i];
     const p = o ? w.pol[o] : null;
     const goal =
+      curb(c.civic) *
       townOf(p) *
       (w.pop[i] * (0.12 + 0.35 * w.dev[i]) * (T ? T.races[kindOf(w, w.cul[i])].town : 1) +
         c.trade * 2.2 * (0.4 + w.dev[i]) +
@@ -1386,7 +1390,7 @@ export function towns(w: World) {
         w,
         0.12 *
           Math.min(2.5, w.pop[i] / 14) *
-          (m.coast[i] || m.flux[i] > 14 ? 1.8 : 0.8) *
+          (m.flux[i] > 14 ? 3 : m.coast[i] ? 2 : 0.6) *
           (w.ruin[i] ? 6 : 1),
       )
     ) {

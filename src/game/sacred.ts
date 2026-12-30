@@ -119,8 +119,9 @@ function idolAt(w: World, r: Religion, cell: number, at: string, y: number): Ido
           ? ['bone', 0xe6dcc4]
           : ['baked clay', 0xb8694a];
   const parts: string[] = [];
-  if (x && x.body.horn !== 'none')
-    {parts.push(`the ${x.body.horn === 'tusk' ? 'tusks' : 'horns'} of the ${x.name.toLowerCase()}`);}
+  if (x && x.body.horn !== 'none') {
+    parts.push(`the ${x.body.horn === 'tusk' ? 'tusks' : 'horns'} of the ${x.name.toLowerCase()}`);
+  }
   if (z?.body.wings) parts.push(`the wings of the ${z.name.toLowerCase()}`);
   else if (z && z.body.ears > 0.1 && !parts.length) parts.push(`the ears of the ${z.name.toLowerCase()}`);
   return {

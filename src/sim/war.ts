@@ -1,4 +1,7 @@
 // Laws of enmity: who grows to hate whom, when they fight, how fronts move and how peace is made.
+import { clashOf } from './tactics';
+import { holdAt, tried } from './forts';
+import { worksAt } from './town';
 import { ask, reckon } from './divine/omens';
 import { eastOf } from './around';
 import { takeApart } from './capture';
@@ -558,14 +561,17 @@ export function campaigns(w: World) {
         (a.mil / fronts.get(a.id)!) *
         reachAt(w, a, i) *
         (far ? 0.35 + 0.4 * w.cultures[a.cul].tr[5] : 1) *
-        fevers(w, a, j);
+        fevers(w, a, j) *
+        clashOf(w, a, d, j);
       const pd =
         (d.mil / fronts.get(d.id)!) *
           reachAt(w, d, j) *
           (0.62 + 0.4 * m.rough[j]) *
           bank(m, i, j) *
           (w.city[j] ? 1.25 * df * shelter(w, j) : 1 + (df - 1) * 0.35) *
-          (w.own[j] === d.id ? 1.1 : 0.85) +
+          (w.own[j] === d.id ? 1.1 : 0.85) *
+          holdAt(w, j, has(a.k0, a.k1, TK.gunpowder)) *
+          (1 + 0.3 * worksAt(w, j, 'hold')) +
         0.05;
       const r = T ? pa / (pd * T.guard[kindOf(w, d.cul)]) : pa / pd;
       const p = (r * r) / (r * r + 1.3);
@@ -578,7 +584,9 @@ export function campaigns(w: World) {
       w.dev[j] *= 0.93;
       w.unrest[j] = clamp(w.unrest[j] + 0.03);
       w.asab[j] = clamp(w.asab[j] + 0.012, 0, 0.95);
-      if (rnd(w) < p * 0.62) {
+      const falls = rnd(w) < p * 0.62;
+      tried(w, j, falls, a);
+      if (falls) {
         w.occ[j] =
           w.own[j] === a.id || (W.a.includes(w.own[j]) && sideA) || (W.d.includes(w.own[j]) && !sideA)
             ? 0

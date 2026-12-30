@@ -1,4 +1,5 @@
 // The rare and the personal: people who change things, realms at their best, and whole peoples on the road.
+import { view } from './thought/questions';
 import { apart } from './around';
 import { L as Law } from './laws';
 import { sq, clamp } from './dmath';
@@ -105,7 +106,8 @@ function voyage(w: World, i: number, who: string) {
   let farB = 0;
   const seen = new Set([i]);
   const q = [i];
-  const reach = 500 + sr * 60;
+  // Those who fear an edge do not go far from the coast.
+  const reach = (500 + sr * 60) * (0.6 + 0.8 * view(w, 'shape', w.cul[i]));
   for (let h = 0; h < q.length && q.length < reach; h++) {
     const c = q[h];
     const d = apart(m, c, i);

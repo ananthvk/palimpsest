@@ -13,6 +13,7 @@ import { Cabinet, Dues, Market } from './Money';
 import { Scripts } from './Scripts';
 import { CourtSky, PeopleSky, SkyTab } from './Sky';
 import { CourtPart, FriendsPart, SeePart, TemplePart } from './Court';
+import { Questions } from './Questions';
 import { Alliances } from './Alliances';
 
 /** Asks the simulation, and again as years pass. Pair it with a line in game/answers.ts. */
@@ -66,6 +67,7 @@ export const TABS: {
   { key: 'scripts', name: 'Writing', page: Scripts },
   { key: 'money', name: 'Money', page: Cabinet },
   { key: 'sky', name: 'The sky', page: SkyTab },
+  { key: 'questions', name: 'Great questions', page: Questions },
   {
     key: 'alliances',
     name: 'Alliances',

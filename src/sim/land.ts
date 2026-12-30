@@ -1,5 +1,6 @@
 // Laws of the land: climate, food, people, disease, knowledge, custom and belief. All of it works
 // cell by cell from what the neighbours are doing. Nothing here knows what an empire is.
+import { view } from './thought/questions';
 import { apart, column, shorter } from './around';
 import { abandon, yields } from './soil';
 import { L } from './laws';
@@ -158,7 +159,7 @@ export function people(w: World) {
     const goal = clamp(
       (dlog(1 + p) / 7) * (0.25 + 0.75 * w.ctl[i]) + Math.min(0.35, w.traffic[i] * 0.06) - w.unrest[i] * 0.4,
     );
-    w.dev[i] += (goal - w.dev[i]) * (goal > w.dev[i] ? 0.007 / m.toil[i] : 0.02);
+    w.dev[i] += (goal - w.dev[i]) * (goal > w.dev[i] ? (0.007 * (1 + 0.6 * view(w, 'machines', w.cul[i]))) / m.toil[i] : 0.02);
     w.traffic[i] *= 0.97;
     // Move toward room to live.
     const j = m.nb[i * 8 + rint(w, 8)];
@@ -200,7 +201,7 @@ export function disease(w: World) {
     if (w.plag[i] <= 0) continue;
     any = true;
     const med = know(w, i, TK.medicine) ? 0.15 : 1;
-    const sev = 0.055 * med * w.plag[i] * (0.5 + Math.min(1, w.pop[i] / 40)) * (0.9 + 0.5 * m.sick[i]);
+    const sev = 0.055 * (1 - 0.45 * view(w, 'sickness', w.cul[i])) * med * w.plag[i] * (0.5 + Math.min(1, w.pop[i] / 40)) * (0.9 + 0.5 * m.sick[i]);
     w.stats.dead += w.pop[i] * sev;
     w.pop[i] *= 1 - sev;
     // The dying ask their god why. If a second faith already lives among them, some go and ask there instead.

@@ -339,6 +339,7 @@ export interface World {
   /** One per realm of any size. */ courts?: import('./court').Court[];
   blocs?: import('./blocs').Bloc[];
   spies?: import('./spies').Spies;
+  /** What peoples think of the great questions. */ thought?: import('./thought/questions').Thought;
   /** The heads of faiths, by faith. */ sees?: import('./clergy').See[];
   out: Ev[];
   battles: number[];

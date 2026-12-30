@@ -45,6 +45,15 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 - `scripts/ground.ts` prints what the laws make of each kind of country. The old tables came out almost by themselves, which is a good sign for the laws.
 - Rule for later work: no table by biome in `src/sim`. Ask `m.trees`, `m.graze`, `m.sick`, `m.toil` and the rest.
 
+**Great questions, and the shape of the world.**
+
+- `src/sim/thought/questions.ts` is a table. Each question has an old answer, a new one, the skills that speak for the new one, and who loses by it. A new great turn of thought is one more entry. There are six: the shape of the world, whether it is the middle of everything, what makes people ill, how old the world is, whether kinds change, and whether machines should do the work of hands.
+- Every people has a picture of the world that follows from its first home (`pictures.ts`): a tent for people of the grass, a leaf for people of the woods. Proof, neighbours and temples pull its mind about. Someone speaks first, some are burned, and one day a people changes its mind.
+- It matters. Those who know what sickness is die less of plague, those who know the age of the world find buried coal sooner, those who fear an edge sail less far, and hand workers break machines until their people comes round.
+- `voyage.ts`: the first ships round the world take a real way over open water, take years, and may not come back. On a flat world they find the edge. What carries a flat world is decided by its seed, it moves now and then, and the ground shakes.
+- The encyclopedia has a page, Great questions, with drawings. `scripts/thought.ts` prints it all.
+- No names of other people's games or books in the repo, by the owner's wish.
+
 ## A round world, or a flat one
 
 - The east and west edges of the map are now the same meridian. Ships, roads, wars, plagues, winds, currents, rivers and names cross the seam. `src/sim/around.ts` holds the few functions that know about it: use `apart`, `eastOf`, `shorter`, `column` and `unrolled`, and never subtract two `m.sx` by hand.

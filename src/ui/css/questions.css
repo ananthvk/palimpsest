@@ -1,0 +1,78 @@
+.questions {
+  display: grid;
+  gap: 16px;
+}
+.questions nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.questions h3 {
+  margin: 4px 0 0;
+}
+.cosmos {
+  display: block;
+  width: 100%;
+  background: #dfe9e8;
+  border-radius: 6px;
+}
+.truth {
+  display: grid;
+  grid-template-columns: minmax(140px, 240px) 1fr;
+  gap: 18px;
+  align-items: center;
+}
+.truth p {
+  margin: 4px 0 0;
+}
+.greatway {
+  width: 100%;
+  background: #cfe0e4;
+  border-radius: 6px;
+}
+.pictures {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+.pictures small {
+  display: block;
+  color: var(--soft);
+}
+.answers p {
+  margin: 0 0 4px;
+}
+.stands {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 4px 26px;
+  padding: 0;
+  list-style: none;
+}
+.stands li {
+  display: grid;
+  grid-template-columns: 90px 1fr 110px;
+  gap: 10px;
+  align-items: center;
+}
+.stands i {
+  height: 5px;
+  background: rgb(0 0 0 / 10%);
+  border-radius: 3px;
+}
+.stands s {
+  display: block;
+  height: 100%;
+  background: #2b8f96;
+  border-radius: 3px;
+}
+.stands small {
+  color: var(--soft);
+}
+@media (width <= 560px) {
+  .truth {
+    grid-template-columns: 1fr;
+  }
+}

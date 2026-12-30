@@ -1,5 +1,6 @@
 // What lies under the ground. The first miners take what shows at the surface. The rest waits for people who can read
 // rocks, then for those who can listen to them, then for machines that look from above. Seams also end.
+import { view } from './thought/questions';
 import { rint, rnd, chance, hash } from './rng';
 import { B, R, RESOURCES } from './kinds';
 import { earthGoods } from './earth';
@@ -104,7 +105,7 @@ export function seams(w: World) {
 function dig(w: World, i: number, r: R) {
   const lasts = LASTS[r];
   if (!lasts || !wanted(w, i, r)) return;
-  const pace = (0.15 + w.dev[i]) * (know(w, i, TK.steam) ? 4 : 1);
+  const pace = (1 + 0.5 * view(w, 'age', w.cul[i])) * (0.15 + w.dev[i]) * (know(w, i, TK.steam) ? 4 : 1);
   // Each province is looked at once in this many years.
   const seldom = 1000 / SEAMS.looks;
   if (!chance(w, (pace * seldom) / lasts)) return;

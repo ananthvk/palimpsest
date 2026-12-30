@@ -2378,3 +2378,22 @@ header .written {
     gap: 12px;
   }
 }
+/* The encyclopedia's pages as one list, on a narrow screen. */
+.ency .tabpick {
+  display: none;
+}
+@media (max-width: 700px) {
+  .ency .tabpick {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+  }
+  .ency .tabpick select {
+    min-height: 44px;
+  }
+  .ency > nav.rowbtn {
+    display: none;
+  }
+}

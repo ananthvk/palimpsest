@@ -637,6 +637,37 @@ function Tree({ n }: { n: Nature }) {
     </div>
   );
 }
+/** The headings the tabs are filed under, for the list a phone shows. A tab not named here goes last. */
+const GROUPS: [string, Tab[]][] = [
+  ['Land and life', ['world', 'beasts', 'plants', 'monsters', 'matter', 'time', 'beyond']],
+  ['People and what they make', ['folk', 'scripts', 'money', 'works', 'building', 'art', 'relics', 'metals']],
+  ['Belief and knowledge', ['gods', 'dead', 'magic', 'sky', 'questions', 'learning', 'medicine', 'minds']],
+  ['Troubles and powers', ['alliances', 'outlaws', 'woes', 'energy']],
+];
+/** Two dozen buttons fill a phone, so there the pages are one grouped list. */
+function TabPicker({ tabs, tab, go }: { tabs: [Tab, string][]; tab: Tab; go: (t: Tab) => void }) {
+  const filed = GROUPS.flatMap(g => g[1]);
+  const rest = tabs.map(t => t[0]).filter(k => !filed.includes(k));
+  return (
+    <label className="tabpick">
+      Page
+      <select value={tab} onChange={x => go(x.target.value as Tab)}>
+        {[...GROUPS, ['More', rest] as [string, Tab[]]].map(([name, keys]) => {
+          const here = tabs.filter(t => keys.includes(t[0]));
+          return here.length ? (
+            <optgroup key={name} label={name}>
+              {here.map(([k, t]) => (
+                <option key={k} value={k}>
+                  {t}
+                </option>
+              ))}
+            </optgroup>
+          ) : null;
+        })}
+      </select>
+    </label>
+  );
+}
 export default function Encyclopedia({ close: shut }: { close: () => void }) {
   useEngine();
   const m = E.m!;
@@ -658,7 +689,9 @@ export default function Encyclopedia({ close: shut }: { close: () => void }) {
   const go = (t: Tab, p: number | null = null) => {
     setTab(t);
     setPick(p);
-    box.current?.querySelector('.entry, .plates')?.scrollIntoView({ block: 'nearest' });
+    // A new tab starts at its top. A picked entry is brought into view.
+    if (p === null) box.current?.scrollTo(0, 0);
+    else box.current?.querySelector('.entry, .plates')?.scrollIntoView({ block: 'nearest' });
   };
   pickBeast = id => go(n.beasts[id].monster ? 'monsters' : 'beasts', id);
   const live = n.beasts.filter(x => !x.died && !x.monster && (x.folk === undefined || x.id === pick));
@@ -703,6 +736,7 @@ export default function Encyclopedia({ close: shut }: { close: () => void }) {
           <h2>{tab === 'world' ? 'Encyclopedia' : tabs.find(t => t[0] === tab)![1]}</h2>
           <button onClick={shut}>Close</button>
         </header>
+        <TabPicker tabs={tabs} tab={tab} go={go} />
         <nav className="rowbtn">
           {tabs.map(([k, t]) => (
             <button key={k} aria-pressed={tab === k} onClick={() => go(k)}>

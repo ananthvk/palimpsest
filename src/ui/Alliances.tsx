@@ -56,6 +56,7 @@ export function Alliances() {
   const S = small ? 480 : 760;
   const H = small ? 480 : 640;
   const R = small ? 158 : 228;
+  const pad = small ? 56 : 44;
   const top = Math.max(...ring.map(n => n.mil), 1);
   const at = new Map(
     ring.map((n, i) => {
@@ -90,7 +91,8 @@ export function Alliances() {
         ))}
       </div>
       <div className="webgrid">
-        <svg viewBox={`0 0 ${S} ${H}`} onClick={() => setSel(0)}>
+        {/* Names stand outside the ring, so the drawing has a margin for the long ones. */}
+        <svg viewBox={`${-pad} ${-pad} ${S + 2 * pad} ${H + 2 * pad}`} onClick={() => setSel(0)}>
           <title>Friends and enemies among realms</title>
           {d.pacts.map((b, k) => {
             const inside = ring.map((n, i) => (b.members.includes(n.id) ? i : -1)).filter(i => i >= 0);

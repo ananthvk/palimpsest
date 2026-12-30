@@ -2,6 +2,9 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Panels at phone size
+Went through every Sandbox panel on a phone screen. A new subject now opens at its top (it kept the scroll of the last one), and the shield no longer pushes a realm's name to the middle: a grid item without a column falls into the first one and stretches it.
+
 ## A legend about what you did
 Played whole Pantheon games at phone size on worlds with magic and from nothing, with a script that answers prayers, takes offers and asks the priests. No errors. The closing legend was mostly pacts and left out the player's own temples, so its eleven lines are now ranked: your grand miracles, turning points, plots and strikes first, pacts in one line, and repeats worth less each time.
 

@@ -24,8 +24,8 @@ const Shares = ({ k, a }: { k: 'culture' | 'religion'; a: { id: number; name: st
 const span = (b: number, d: number) => (d ? `Year ${b} to ${d}` : `Since year ${b}`);
 
 export function Inspector() {
-  const e = useEngine(); if (!e.sel) return null; const s = e.sel;
-  return <div className="insp" key={`${s.kind}${s.id}`}><div className="inspnav">{e.trail.length > 0 && <button onClick={() => E.back()}>Back</button>}{s.kind !== 'city' && s.kind !== 'cell' && !dead(s) && <button aria-pressed={same(e.follow, s)} title="Hear all its news, and stop when it ends" onClick={() => E.setFollow(same(e.follow, s) ? null : s)}>{same(e.follow, s) ? 'Following' : 'Follow'}</button>}<button onClick={() => E.select(null)}>Close</button></div>{s.kind === 'polity' ? <Realm s={s} /> : s.kind === 'culture' ? <Culture s={s} /> : s.kind === 'religion' ? <Faith s={s} /> : s.kind === 'city' ? <City s={s} /> : <Land s={s} />}</div>;
+  const e = useEngine(), top = useRef<HTMLDivElement>(null), at = e.sel ? `${e.sel.kind}${e.sel.id}` : ''; useEffect(() => { top.current?.parentElement?.scrollTo(0, 0); }, [at]); if (!e.sel) return null; const s = e.sel;
+  return <div className="insp" ref={top} key={at}><div className="inspnav">{e.trail.length > 0 && <button onClick={() => E.back()}>Back</button>}{s.kind !== 'city' && s.kind !== 'cell' && !dead(s) && <button aria-pressed={same(e.follow, s)} title="Hear all its news, and stop when it ends" onClick={() => E.setFollow(same(e.follow, s) ? null : s)}>{same(e.follow, s) ? 'Following' : 'Follow'}</button>}<button onClick={() => E.select(null)}>Close</button></div>{s.kind === 'polity' ? <Realm s={s} /> : s.kind === 'culture' ? <Culture s={s} /> : s.kind === 'religion' ? <Faith s={s} /> : s.kind === 'city' ? <City s={s} /> : <Land s={s} />}</div>;
 }
 const same = (a: Sel | null, b: Sel) => a?.kind === b.kind && a.id === b.id;
 const dead = (s: Sel) => !!(s.kind === 'polity' ? E.pols.get(s.id)?.died : s.kind === 'culture' ? E.culs.get(s.id)?.died : E.rels.get(s.id)?.died);

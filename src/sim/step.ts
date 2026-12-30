@@ -25,6 +25,7 @@ import { letters } from './letters';
 import { soil } from './soil';
 import { ruins } from './ruins';
 import { dress } from './nature';
+import { intrigue } from './intrigue';
 import type { World } from './types';
 /** One year. The order matters: weather, then hunger, then talk, then power. */
 export function step(w: World) {
@@ -51,6 +52,8 @@ export function step(w: World) {
   index(w);
   diplomacy(w);
   leagues(w);
+  index(w);
+  intrigue(w);
   index(w);
   campaigns(w);
   index(w);

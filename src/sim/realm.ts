@@ -778,15 +778,16 @@ export function crown(w: World, p: Polity, r: Ruler) {
   greatness(w, p);
 }
 
-export function life(w: World, p: Polity, forced = false) {
+/** `forced` kills the ruler now. Words instead of true are entered as the cause of death. */
+export function life(w: World, p: Polity, forced: boolean | string = false) {
   const r = p.ruler;
   const age = w.year - r.born;
   if (age > 18 && age < 48 && r.kids < 5 && chance(w, 0.12)) r.kids++;
   if (!monarchic(p.gov) && p.gov !== 'theocracy') {
     if (w.year >= p.elect || age > 82 || forced) {
-      closeReign(w, p, forced ? 'struck down' : 'left office');
+      closeReign(w, p, forced ? (typeof forced === 'string' ? forced : 'struck down') : 'left office');
       p.elect = w.year + (p.gov === 'republic' ? 6 : 5);
-      const n = newRuler(w, p.cul, p.dyn, 42 + rint(w, 20));
+      const n = hooks.heir(w, p) ?? newRuler(w, p.cul, p.dyn, 42 + rint(w, 20));
       n.dyn = p.dyn;
       crown(w, p, n);
       if (p.unrest > 0.42 && chance(w, 0.1)) {
@@ -814,7 +815,9 @@ export function life(w: World, p: Polity, forced = false) {
   if (!forced && !chance(w, haz + plagued)) return;
   const old = r;
   const how = forced
-    ? 'struck down by heaven'
+    ? typeof forced === 'string'
+      ? forced
+      : 'struck down by heaven'
     : plagued && chance(w, 0.5)
       ? 'plague'
       : p.wars && chance(w, r.mart * 0.35)
@@ -896,11 +899,13 @@ export function life(w: World, p: Polity, forced = false) {
     );
     return;
   }
-  const n = newRuler(w, p.cul, 0);
-  n.dyn = newDyn(w, p.cul, p.id, n.name);
+  const n = hooks.heir(w, p) ?? newRuler(w, p.cul, 0);
+  n.dyn ||= newDyn(w, p.cul, p.id, n.name);
   w.dyn[p.dyn].to = w.year;
   const od = w.dyn[p.dyn].name;
   crown(w, p, n);
+  // A head of an old house brings the name along. A newcomer has only a name.
+  const who = w.dyn[n.dyn].from < w.year ? `${n.name} of the ${w.dyn[n.dyn].name}` : n.name;
   p.legit = clamp(p.legit - 0.22, 0.08, 1);
   if (p.cells > 14) {
     ev(
@@ -908,10 +913,10 @@ export function life(w: World, p: Polity, forced = false) {
       'ruler',
       p.cells > 90 ? 2 : 1,
       fresh(w, [
-        `The ${od} ends with ${old.name}. ${n.name} seizes ${P(p)}`,
-        `${old.name} was the last of the ${od}. ${n.name} was nearest to the throne of ${P(p)}, and sat down`,
-        `No child, no cousin, no one: the ${od} is finished. ${n.name} takes ${P(p)} before the funeral is over`,
-        `The ${od} runs out of heirs, and ${P(p)} passes to ${n.name}, who had the guards`,
+        `The ${od} ends with ${old.name}. ${who} seizes ${P(p)}`,
+        `${old.name} was the last of the ${od}. ${who} was nearest to the throne of ${P(p)}, and sat down`,
+        `No child, no cousin, no one: the ${od} is finished. ${who} takes ${P(p)} before the funeral is over`,
+        `The ${od} runs out of heirs, and ${P(p)} passes to ${who}, who had the guards`,
       ]),
       p.cap,
     );
@@ -952,7 +957,13 @@ export function civilWar(w: World, p: Polity, dead: string) {
   );
   hooks.war(w, n, p, 'succession');
 }
-export const hooks = { war: (_w: World, _a: Polity, _b: Polity, _why: string) => {} };
+export const hooks = {
+  war: (_w: World, _a: Polity, _b: Polity, _why: string) => {},
+  /** Who takes an empty throne, or wins the next vote. Filled in by the court. */
+  heir: (_w: World, _p: Polity): Ruler | null => null,
+  /** Who leads the land `g` out of `p` into the new realm `n`. */
+  lead: (_w: World, _p: Polity, _n: Polity, _g: number[]) => {},
+};
 
 export function secede(w: World, p: Polity, g: number[], s: number, how: string): Polity {
   // Whose people are they, and do they remember a realm of their own?
@@ -1014,6 +1025,7 @@ export function secede(w: World, p: Polity, g: number[], s: number, how: string)
   n.pop = g.reduce((q, i) => q + w.pop[i], 0);
   n.gold = 6;
   p.legit = clamp(p.legit - 0.06, 0.02, 1);
+  hooks.lead(w, p, n, g);
   return n;
 }
 export function revolt(w: World, p: Polity, cs: Int32Array, force = -1) {

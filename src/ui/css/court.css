@@ -1,0 +1,276 @@
+/* Court, friends and enemies, temple and throne, and the ring of alliances. */
+.court {
+  display: grid;
+  gap: 7px;
+}
+.court h4,
+.webside h4 {
+  font: 700 15.5px/1.2 var(--serif);
+  margin: 8px 0 0;
+}
+.court small,
+.webside small {
+  color: var(--soft);
+  font-size: 14px;
+}
+.court .hint {
+  color: var(--soft);
+  font-size: 14.5px;
+}
+.court .sub {
+  font-size: 14.5px;
+}
+.court .secret {
+  color: var(--madder);
+  font-weight: 500;
+}
+.parties {
+  display: grid;
+  gap: 7px;
+}
+.party {
+  border-left: 4px solid;
+  padding-left: 9px;
+}
+.party p {
+  overflow-wrap: anywhere;
+}
+.partyhead {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 38px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+}
+.partyhead:focus-visible {
+  outline: 2px solid var(--saffron);
+}
+.partyhead:hover b {
+  text-decoration: underline;
+  text-decoration-color: #8fb4b6;
+}
+.partyhead .portrait {
+  width: 38px;
+}
+.partyhead span {
+  display: grid;
+  min-width: 0;
+}
+.partyhead b {
+  font-family: var(--serif);
+  line-height: 1.15;
+}
+.partyhead em {
+  font-style: normal;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.weight {
+  display: block;
+  height: 5px;
+  margin-top: 3px;
+  background: #cfdcd8;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.weight s {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+}
+.partymore {
+  display: grid;
+  gap: 5px;
+  margin-top: 4px;
+  padding: 7px 9px;
+  background: var(--sheet);
+  border-radius: 5px;
+}
+.partymore .was {
+  color: var(--soft);
+  font-size: 14.5px;
+}
+.claims {
+  display: grid;
+  gap: 5px;
+}
+.claims li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.claims span {
+  display: grid;
+}
+.claims em {
+  font-style: normal;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.pact {
+  border-left: 4px solid var(--teal);
+  padding: 1px 0 1px 9px;
+  display: grid;
+  gap: 2px;
+}
+.pact.against {
+  border-color: var(--madder);
+}
+.pact.trade {
+  border-color: var(--saffron);
+}
+.pact.faith {
+  border-color: #4d7fa8;
+}
+.pact > b {
+  font-family: var(--serif);
+}
+.terms {
+  color: var(--soft);
+  font-size: 14.5px;
+}
+.terms li::before {
+  content: '§ ';
+}
+.ties {
+  display: grid;
+  gap: 6px;
+}
+.ties small {
+  display: block;
+}
+.scales {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: center;
+  font-size: 15px;
+}
+.scales i {
+  position: relative;
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #d9a322, #cfdcd8 50%, #4d7fa8);
+}
+.scales s {
+  position: absolute;
+  top: -4px;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  transition: left 0.5s var(--ease);
+}
+.web {
+  display: grid;
+  gap: 12px;
+}
+.webgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.webgrid svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.webside {
+  display: grid;
+  gap: 9px;
+  align-content: start;
+}
+.web .arc {
+  fill: none;
+  stroke-width: 4.5;
+}
+.web .tie {
+  fill: none;
+  stroke-linecap: round;
+  transition: opacity 0.2s;
+}
+.web .friend {
+  stroke: #3f8a63;
+}
+.web .foe {
+  stroke: #b8667a;
+}
+.web .war {
+  stroke: #a8324a;
+  stroke-dasharray: 9 6;
+}
+.web .wed,
+.web .kin {
+  stroke: #d9a322;
+  stroke-width: 2;
+  stroke-dasharray: 2 6;
+}
+.web .realm {
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.web .realm:focus {
+  outline: none;
+}
+.web .realm:focus-visible circle:nth-child(2) {
+  stroke: var(--saffron);
+  stroke-width: 4;
+}
+.web .realm circle {
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+.web .realm circle:first-child {
+  stroke: none;
+}
+.web .realm circle.on {
+  stroke: var(--ink);
+  stroke-width: 3.5;
+}
+.web .realm text {
+  font: 700 15px var(--serif);
+  fill: var(--ink);
+}
+.web .key {
+  display: grid;
+  gap: 6px;
+}
+.web .key li {
+  padding-left: 40px;
+  position: relative;
+}
+.web .key li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  width: 30px;
+  border-top: 4px solid #3f8a63;
+}
+.web .key .foe::before {
+  border-color: #b8667a;
+}
+.web .key .war::before {
+  border-top-style: dashed;
+  border-color: #a8324a;
+}
+.web .key .wed::before {
+  border-top: 3px dotted #d9a322;
+}
+.oldpacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+@media (max-width: 700px) {
+  .webgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

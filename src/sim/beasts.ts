@@ -507,7 +507,11 @@ function hunt(w: World, q: Lair, x: Beast, p: Polity, royal: boolean) {
     ? 0.1 + R.mart * 0.4 + (R.blessed ? 0.3 : 0) + (R.great ? 0.15 : 0) + Math.min(0.15, p.mil * 0.002)
     : range(w, 0, 0.45) + (pupil?.good ?? 0);
   const held = inHand(w, p);
-  const odds = clamp((held?.good ?? 0) + ways + armsOf(w, p) - mo.power * 0.35 - (q.sea ? 0.1 : 0), 0.03, 0.97);
+  const odds = clamp(
+    (held?.good ?? 0) + ways + armsOf(w, p) - mo.power * 0.35 - (q.sea ? 0.1 : 0),
+    0.03,
+    0.97,
+  );
   if (rnd(w) >= odds) {
     q.tried++;
     q.mind.wrath = clamp(q.mind.wrath + 0.25);

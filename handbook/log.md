@@ -174,6 +174,14 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## What people say
+
+**What.** Three things. `src/game/weave.ts` puts most town stories together from parts: something left behind that fits the place, whose it was (read off the event the story grew from), what it does that it should not, and the rule people keep about it. `src/game/voices.ts` lets people in every town talk about what is on their minds today: about thirty topics, each with a test that it is true there now, said with a temper, by somebody with a trade that exists, in the manner of their people. That manner (what they swear by, compare with, begin and end with) is made from the animals, plants and weather of their home and from their own language, so two peoples do not sound alike. `src/sim/tellings.ts` holds several ways of telling the events that happen most.
+
+**Why.** "It feels too generic."
+
+**Learned.** Count sentences with the names taken out before writing new ones (`scripts/repeats.ts`). A tenth of the whole chronicle was towns building granaries. The second granary of a people is no longer news; it is still on the page of the town. Writing more lines for rare events would not have helped at all.
+
 ## People outside the law
 
 **What.** `src/sim/outlaws/`. A band begins where three things meet: something to take, somebody who needs it, and nobody watching. `lines.ts` holds the lines of business, one entry each (roads, sea, smuggling, forbidden goods, protection, false money, murder for hire, stolen magic, theft through machines): what makes it tempting in a place, what it pays, how much attention it draws, what people say when somebody begins. `index.ts` runs them: income taken out of the real trade routes and towns, growth, new lines, new towns along the routes, bribes, wars over streets, contracts from houses and crowns that really hate the victim, hunts, hangings, letters of marque, and once in a while a boss whose taxes become a government.

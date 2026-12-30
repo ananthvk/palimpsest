@@ -1,0 +1,12 @@
+.voices figure {
+  margin: 0 0 14px;
+}
+.voices blockquote {
+  margin: 0;
+  line-height: 1.45;
+}
+.voices figcaption {
+  margin-top: 3px;
+  font-size: 0.86em;
+  opacity: 0.72;
+}

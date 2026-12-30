@@ -1,3 +1,4 @@
+import type { Voice } from '../game/voices';
 import { contest } from './god';
 import { on, recall, remember } from './settings';
 import { PATIENT, USUAL, clampSpeed } from './pace';
@@ -592,7 +593,13 @@ export class Engine {
       return a.find(x => (r -= Math.sqrt(x.pop)) < 0);
     };
     let s = '';
-    if (Math.random() < 0.6) {
+    const roll = Math.random();
+    if (roll < 0.55) {
+      const t = pick([...this.cities.values()].filter(x => !x.dead));
+      const d = t && (await this.ask<Voice[]>('voices', t.id));
+      const q = d?.[Math.floor(Math.random() * d.length)];
+      if (q) s = `${q.name}, ${q.who}, in [[t${t!.id}|${t!.name}]]: “${q.says}”`;
+    } else if (roll < 0.82) {
       const c = pick([...this.culs.values()].filter(x => !x.died));
       const d = c && (await this.ask<CultureD>('culture', c.id));
       const q = d?.lore.sayings[Math.floor(Math.random() * d.lore.sayings.length)];

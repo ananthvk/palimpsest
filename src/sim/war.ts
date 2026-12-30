@@ -1,4 +1,5 @@
 // Laws of enmity: who grows to hate whom, when they fight, how fronts move and how peace is made.
+import { bends, capitalFalls, lastTaken, paysNoMore } from './tellings';
 import { skill } from './learning';
 import { hooks } from './hooks';
 import { edge } from './metals';
@@ -187,7 +188,7 @@ export function diplomacy(w: World) {
       o.over = id;
       o.bond = 'vassal';
       o.bondY = w.year;
-      ev(w, 'state', 1, `${P(o)} bends the knee to ${P(p)} without a battle`, o.cap);
+      ev(w, 'state', 1, fresh(w, bends(P(o), P(p))), o.cap);
       continue;
     }
     war(
@@ -282,7 +283,7 @@ function vassal(w: World, p: Polity) {
     p.over = 0;
     p.bond = '';
     if (o.wars || o.mil < p.mil * 0.8 || !chance(w, 0.7)) {
-      ev(w, 'state', 1, `${P(p)} stops paying tribute to ${P(o)}, and no army comes`, p.cap);
+      ev(w, 'state', 1, fresh(w, paysNoMore(P(p), P(o))), p.cap);
     } else war(w, p, o, 'independence');
   }
 }
@@ -619,7 +620,7 @@ export function campaigns(w: World) {
               w,
               'war',
               d.cells > 170 ? 2 : 1,
-              `${V(w.cities[w.city[j]] ?? w.cities[1])}, seat of ${P(d)}, falls to ${P(a)}`,
+              fresh(w, capitalFalls(V(w.cities[w.city[j]] ?? w.cities[1]), P(d), P(a), w, d.capY ?? w.year)),
               j,
             );
           }
@@ -787,7 +788,7 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
       end(w, L, `Conquered by ${X.name}`);
     } else if (!left.length) {
       res = `${X.name} conquers ${L.name}`;
-      ev(w, 'war', L.peak > 150 ? 3 : L.peak > 70 ? 2 : 1, `${P(X)} swallows the last of ${P(L)}`, L.cap);
+      ev(w, 'war', L.peak > 150 ? 3 : L.peak > 70 ? 2 : 1, fresh(w, lastTaken(P(X), P(L))), L.cap);
       end(w, L, `Conquered by ${X.name}`);
     } else if (W.cause === 'independence' && win === 'a') {
       res = `${X.name} wins its independence`;

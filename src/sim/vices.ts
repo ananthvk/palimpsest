@@ -128,6 +128,8 @@ export const VICES: Record<Vice, Habit> = {
       return f
         ? [
             `${r} of ${P(p)} breaks a cup, a chair and the arm of ${f.head.name}, in that order. ${kinName(f)} will remember it`,
+            `A letter is opened in ${seat(w, p)} that was not meant for ${r}. ${f.head.name}, of ${kinName(f)}, had written it, and it was accurate`,
+            `${r} asks for honest advice in ${seat(w, p)}. ${f.head.name}, of ${kinName(f)}, gives some`,
             `Somebody laughs at the wrong moment in ${seat(w, p)}. ${r} finds out who. It was ${f.head.name}, of ${kinName(f)}`,
           ]
         : [
@@ -162,6 +164,9 @@ export const VIRTUES: Record<Virtue, Habit> = {
       return [
         `${r} of ${P(p)} is found on a stool in the market of ${seat(w, p)}, listening, and asks not to be bowed to`,
         `${r} of ${P(p)} says at council: I was wrong. The scribe asks how that is spelled`,
+        `${r} of ${P(p)} has the statues of ${r} taken down, and asks what else the bronze would be good for`,
+        `A farmer calls ${r} of ${P(p)} a fool to ${r}’s face, not knowing who it is. ${r} asks for the reasons, and writes down two of them`,
+        `${r} of ${P(p)} walks home from ${seat(w, p)} in the rain, because the carriage was lent to somebody who was having a baby`,
       ];
     },
     called: ['the Plain', 'the Listener'],

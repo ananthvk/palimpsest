@@ -359,7 +359,12 @@ function settle(w: World, p: Polity, heir: Child, k: Child, mind: number) {
       w,
       'ruler',
       loud(p, 1),
-      `${k.name}, who had been heard to say that ${P(p)} might have been better off, dies of ${k.how}. ${heir.name} pays for the funeral, which is large`,
+      fresh(w, [
+        `${k.name}, who had been heard to say that ${P(p)} might have been better off, dies of ${k.how}. ${heir.name} pays for the funeral, which is large`,
+        `${k.name} dies of ${k.how} in the first year of ${heir.name} of ${P(p)}. Nobody at court is surprised, and everybody says so, in the same words`,
+        `${heir.name} of ${P(p)} weeps for ${k.name}, who had also wanted the crown, and who has died of ${k.how}. The doctor retires to the country, young`,
+        `There were two who could have had ${P(p)}. ${k.name} has died of ${k.how}. ${heir.name} sleeps well, or at least long`,
+      ]),
       p.cap,
     );
     return;
@@ -391,7 +396,11 @@ function succeed(w: World, p: Polity, old: Ruler): Ruler | null {
       w,
       'ruler',
       Math.max(1, loud(p)),
-      `${old.name} leaves no child that counts. ${r.name}, whose other parent was ${heir.who}, sits down on the throne of ${P(p)}. It is agreed that the wedding must have been forgotten`,
+      fresh(w, [
+        `${old.name} leaves no child that counts. ${r.name}, whose other parent was ${heir.who}, sits down on the throne of ${P(p)}. It is agreed that the wedding must have been forgotten`,
+        `With ${old.name} dead and nobody in line, somebody in ${P(p)} remembers ${r.name}, whose other parent was ${heir.who}. A page in the marriage book turns out to have been missing`,
+        `${r.name} has the nose of ${old.name}, and the mapmakers of ${P(p)} have run out of other heirs. That the other parent was ${heir.who} is not mentioned again, at least not indoors`,
+      ]),
       p.cap,
     );
   }
@@ -412,7 +421,12 @@ function succeed(w: World, p: Polity, old: Ruler): Ruler | null {
         w,
         'ruler',
         loud(p, 1),
-        `${r.name} is ${Math.round(young)} when the crown of ${P(p)} arrives, and it slips down over the ears. ${who.name}, ${g.regent.what}, will do the ruling for now`,
+        fresh(w, [
+          `${r.name} is ${Math.round(young)} when the crown of ${P(p)} arrives, and it slips down over the ears. ${who.name}, ${g.regent.what}, will do the ruling for now`,
+          `The new ruler of ${P(p)}, ${r.name}, is ${Math.round(young)}, and asks whether it is allowed to bring the dog. ${who.name}, ${g.regent.what}, answers this and all other questions`,
+          `${who.name}, ${g.regent.what}, holds the hand of ${r.name}, who is ${Math.round(young)}, all through the crowning in ${P(p)}, and does not let go of it afterwards`,
+          `${P(p)} is ruled by somebody who is ${Math.round(young)} and has to be lifted onto the chair. The letters are signed by ${who.name}, ${g.regent.what}`,
+        ]),
         p.cap,
       );
     }

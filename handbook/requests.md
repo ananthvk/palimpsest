@@ -169,7 +169,7 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [x] | **Shaping the ground** | In the sandbox a brush raises or sinks land, so that one can make islands or cut a city off. Coast, rivers, climate, roads and towns react |
 | [x] | **Trucks in a world of magic** | The map counted crafts to choose what drives on the roads, so good wizards got lorries. It now looks at what a people really knows |
 | [x] | **Accidents** | In every world: mines, ships, dams, stores of powder, chemical works, reactors. With magic: a working that goes wrong can turn a town to ice, and worse |
-| [ ] | **What people say, less generic** | Talk of the locals, proverbs, songs, prayers and rumours read alike. Build each line from who speaks and what happened there, with a voice for each people and many more shapes of sentence |
+| [x] | **What people say, less generic** | Talk of the locals, proverbs, songs, prayers and rumours read alike. Build each line from who speaks and what happened there, with a voice for each people and many more shapes of sentence |
 | [x] | **Follow anybody** | In Lives, press a relation to follow them in turn. Choose whom to follow: a ruler, a master, a hero, not only somebody born at random |
 | [x] | **Favourites** | A button to keep a person, so that they can be found again after closing the game and after their death, with their story to read |
 | [x] | **Gifts and curses for the one you follow** | In the Sandbox, touch the person you follow: make them a genius, shower them with coins, hand them a rare material, send them a revelation, or curse them. Each has a price or a consequence in their life |

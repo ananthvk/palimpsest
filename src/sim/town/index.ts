@@ -126,6 +126,10 @@ function build(w: World, c: City, s: Civic, l: Life) {
   add(s, best);
   const first = !w.firsts[`built ${best}`];
   if (first) w.firsts[`built ${best}`] = w.year;
+  // The second granary of a people is not news. It is on the page of the town, with the reason.
+  const news = `built ${best} ${w.cul[c.cell]}`;
+  if (w.firsts[news]) return;
+  w.firsts[news] = w.year;
   ev(
     w,
     'city',

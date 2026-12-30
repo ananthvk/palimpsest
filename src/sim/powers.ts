@@ -363,7 +363,20 @@ export const PW = Object.fromEntries(POWERS.map(p => [p.key, p])) as Record<Powe
  */
 export interface Act {
   y: number;
-  k: PowerKey | 'luck' | 'law' | 'rule' | 'cheat' | 'pact' | 'heaven' | 'live' | 'turn' | 'follow' | 'gift' | 'dig' | 'lay';
+  k:
+    | PowerKey
+    | 'luck'
+    | 'law'
+    | 'rule'
+    | 'cheat'
+    | 'pact'
+    | 'heaven'
+    | 'live'
+    | 'turn'
+    | 'follow'
+    | 'gift'
+    | 'dig'
+    | 'lay';
   c: number;
   a?: number;
   b?: number;

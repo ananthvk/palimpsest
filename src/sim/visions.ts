@@ -144,8 +144,9 @@ export function ready(w: World, c: number, h: Hint): number {
 /** Lets somebody near a place see something. Says why not, when it would be no use. */
 export function reveal(w: World, c: number, k: number, say: (t: string) => void): string {
   const h = HINTS[k % HINTS.length];
-  if (ready(w, c, h) === -2)
-    {return 'They know everything that this could teach them. Show them something else.';}
+  if (ready(w, c, h) === -2) {
+    return 'They know everything that this could teach them. Show them something else.';
+  }
   const cul = w.cul[c];
   const p = person(w, cul, 19);
   (w.visions ??= []).push({ y: w.year, c, h: k % HINTS.length, cul, who: p.name });
@@ -242,8 +243,9 @@ export function visions(w: World) {
     }
     const wits = 0.4 + w.cultures[v.cul].tr[4];
     if (t >= 0 && chance(w, (v.odd ? VISION.later : VISION.makes) * wits)) make(w, v, h, t);
-    else if (!v.odd && (t < 0 ? w.year - v.y > 4 && chance(w, 0.15) : w.year - v.y > VISION.tries))
-      {makeOdd(w, v, h);}
+    else if (!v.odd && (t < 0 ? w.year - v.y > 4 && chance(w, 0.15) : w.year - v.y > VISION.tries)) {
+      makeOdd(w, v, h);
+    }
   }
   w.visions = w.visions.filter(v => !v.done && w.year - v.y < VISION.keeps);
 }

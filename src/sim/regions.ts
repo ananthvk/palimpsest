@@ -269,9 +269,9 @@ export function regions(w: World) {
     }
     if (!first || !chance(w, REGIONS.odds * (first.pull - REGIONS.from + 0.1))) continue;
     const kind = clamp(0.25 + 0.6 * p.ruler.dipl + (axesOf(w, p).parts === 'federation' ? 0.2 : 0));
-    if (first.free < 0.9 && chance(w, kind * num(w, 'regions.grants') * (1.25 - first.pull * 0.6)))
-      {grant(w, p, first);}
-    else {
+    if (first.free < 0.9 && chance(w, kind * num(w, 'regions.grants') * (1.25 - first.pull * 0.6))) {
+      grant(w, p, first);
+    } else {
       leave(w, p, first, cs);
       // Where nobody believes in the capital any more, those who were only waiting go in the same year.
       const lost = p.legit < 0.45 || p.unrest > 0.45;

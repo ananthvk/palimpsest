@@ -1,6 +1,7 @@
 // Who stands behind the throne. A realm of any size has great houses with seats in real cities, and parties that grow out
 // of what the realm is: trade makes merchants, war makes captains, hunger makes a party of the poor. Each wants something
 // that its own condition makes it want. They ask, are bought, marry in, plot and rebel, and the realm feels it.
+import { SPLITS } from './tellings';
 import { hooks } from './hooks';
 import { apart } from './around';
 import { chance, pick, rint, rnd, wpick } from './rng';
@@ -439,7 +440,13 @@ export const WISHES: Record<WishKey, WishRule> = {
     },
   },
   dues: {
-    say: () => 'a larger share of what its land grows',
+    say: (w, f) =>
+      [
+        'a larger share of what its land grows',
+        'to keep the tolls on its own bridge',
+        'its own judges for its own people',
+        'the tax on salt to be asked of somebody else',
+      ][(f.id + Math.floor(w.year / 25)) % 4],
     give: (x, f) => spend(x.p, 2) && soothe(x, f, 0.7),
   },
   pay: { say: () => 'the soldiers paid, in full and on time', give: x => spend(x.p, 1) },
@@ -577,6 +584,7 @@ function feud(x: Sight, a: Party, b: Party, why: string) {
     x,
     1,
     fresh(x.w, [
+      `${headOf(b)} crosses the street in the capital of ${P(x.p)} when ${a.head.name} of ${kinName(a)} comes along it, because ${why}`,
       `${upFirst(kinName(b))} and ${kinName(a)} stop greeting each other in ${P(x.p)}, because ${why}`,
       `A feud begins in ${P(x.p)} between ${kinName(b)} and ${kinName(a)}: ${why}`,
       `${headOf(b)} swears never to eat at a table with ${kinName(a)}. The reason is on record: ${why}`,
@@ -823,10 +831,12 @@ function split(x: Sight, f: Party) {
     fresh(w, [
       `${upFirst(kinName(f))} has grown so large in ${P(p)} that it quarrels with itself. ${rival.name} walks out and founds ${kinName(n)}`,
       `There is no longer one table big enough for ${kinName(f)} in ${P(p)}. ${rival.name} sets another, and calls it ${kinName(n)}`,
+      `Two people sign as head of ${kinName(f)} in ${P(p)} in the same week. ${rival.name} gives way, takes half the furniture, and becomes ${kinName(n)}`,
+      `A wedding of ${kinName(f)} in ${P(p)} ends with two tables on their sides. ${rival.name} goes home as the head of ${kinName(n)}`,
       `${rival.name} and ${f.head.name} of ${P(p)} no longer agree on what ${kinName(f)} is for. ${rival.name} leaves, and ${kinName(n)} begins`,
     ]),
   );
-  if (f.kind === 'house') feud(x, f, n, `they were one family until ${w.year}, and divided the silver badly`);
+  if (f.kind === 'house') feud(x, f, n, `they were one family until ${w.year}, and ${pick(w, SPLITS)}`);
 }
 
 /** A leader of a party becomes a ruler, with the nature they already had. */

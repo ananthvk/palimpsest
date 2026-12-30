@@ -9,6 +9,7 @@ import { BuildingPage, PeopleBuild, TownBuild } from './Building';
 import { ArtPage, CityArt, PeopleArt, PiecePage } from './Art';
 import { RealmRelics, RelicPage, RelicsPage, TownRelics } from './Relics';
 import { LearningPage, MasterPage, PeopleLearn, TownHands } from './Learning';
+import { Overheard } from './Voices';
 import { GangPage, OutlawsPage, RealmShadows, TownStreets } from './Outlaws';
 import { PeopleMarry, RealmFamily } from './Family';
 import { RealmRegions } from './Regions';
@@ -94,7 +95,21 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
     PeopleSky,
   ],
   religion: [Sacred, SacredPlant, SeePart],
-  city: [LiveHere, CityLife, TownStreets, TownBuild, TownHands, TownRelics, CityArt, Larder, CityMinds, Market, CityGuards, CityNames],
+  city: [
+    LiveHere,
+    Overheard,
+    CityLife,
+    TownStreets,
+    TownBuild,
+    TownHands,
+    TownRelics,
+    CityArt,
+    Larder,
+    CityMinds,
+    Market,
+    CityGuards,
+    CityNames,
+  ],
   cell: [GrowsHere, LifeHere, ClimateHere, LawHere],
 };
 /** Pages of their own for kinds of thing that the inspector does not know by heart. */

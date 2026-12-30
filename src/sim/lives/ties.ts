@@ -276,7 +276,8 @@ export const TIES = {
       l.cell = g.cell;
       l.money = clamp(0.3 + g.gold / 25);
       const news = lately(x, 'see.log', g.log.length);
-      if (news > 0) tell(x, 2, `${g.log[g.log.length - 1][1]}. {n} hears of it before the watch does`, undefined, true);
+      if (news > 0)
+        {tell(x, 2, `${g.log[g.log.length - 1][1]}. {n} hears of it before the watch does`, undefined, true);}
       if (g.heat > 0.6 && w.year - (l.last['see.heat'] ?? -9) > 6) {
         l.last['see.heat'] = w.year;
         tell(x, 3, [

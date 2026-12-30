@@ -1,5 +1,6 @@
 // Small fights between neighbours, short of war: cattle taken by night, a mill burned, a boundary stone moved by hand. They
 // are cheap, they are answered, and every so often one of them is the reason for a real war.
+import { raidLost } from './tellings';
 import { P, cellsOf, ev, fresh } from './core';
 import { clamp } from './dmath';
 import { nearCity } from './land';
@@ -76,10 +77,7 @@ export function raids(w: World) {
               `The boundary stones near ${place} have moved again, and this time in daylight. ${n} die before ${P(p)} goes home`,
               `Raiders from ${P(p)} spend a week near ${place} taking whatever has a handle. ${n} die`,
             ])
-          : fresh(w, [
-              `Raiders from ${P(p)} find the people of ${place} awake and waiting. ${n} do not come home`,
-              `A raid from ${P(p)} gets lost near ${place}. ${n} are found in spring`,
-            ]),
+          : fresh(w, raidLost(P(p), place, n)),
       j,
     );
   }

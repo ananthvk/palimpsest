@@ -271,6 +271,9 @@ export function building(w: World) {
 function turn(w: World, c: City, s: string, was: string) {
   const first = !w.firsts[`build ${s}`];
   if (first) w.firsts[`build ${s}`] = w.year;
+  const news = `build ${s} ${w.cul[c.cell]}`;
+  if (w.firsts[news]) return;
+  w.firsts[news] = w.year;
   ev(
     w,
     'city',

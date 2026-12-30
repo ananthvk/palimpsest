@@ -36,11 +36,13 @@ import { dramas } from './dramas';
 import { callingsAt, lifeOf, livesOf } from './lives';
 import { believed } from './believed';
 import { heavenPage, seatsPage } from './heaven';
+import { voices } from './voices';
 import { gangPage, shadows, streets, underworld } from './outlaws';
 import { familyPage, marriageOf } from './family';
 export type Answer = (w: World, ref: number) => unknown;
 export const ANSWERS: Record<string, Answer> = {
   gang: gangPage,
+  voices,
   underworld,
   streets,
   shadows,

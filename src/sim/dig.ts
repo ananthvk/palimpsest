@@ -156,7 +156,13 @@ function rise(w: World, was: StaticMap, cells: number[]) {
     at,
   );
   for (const c of back.slice(0, 3)) {
-    ev(w, 'city', 2, `The sea gives back ${V(c)}. The streets are full of weed, and the doors still open`, c.cell);
+    ev(
+      w,
+      'city',
+      2,
+      `The sea gives back ${V(c)}. The streets are full of weed, and the doors still open`,
+      c.cell,
+    );
   }
 }
 /** Land that goes under. Those next to dry ground run. The others do not get the chance. */
@@ -224,7 +230,13 @@ function sink(w: World, was: StaticMap, cells: number[]) {
     const left = cellsOf(p.id);
     if (!left.length) end(w, p, `Went under the sea with everything it owned`);
     else if (!m.land[p.cap]) {
-      ev(w, 'state', 2, `${P(p)} has lost its capital to the sea and governs from whatever is still dry`, left[0]);
+      ev(
+        w,
+        'state',
+        2,
+        `${P(p)} has lost its capital to the sea and governs from whatever is still dry`,
+        left[0],
+      );
       moveCapital(w, p, left);
       index(w);
     }
@@ -265,6 +277,12 @@ function tilt(w: World, up: number, down: number) {
       up,
     );
   } else if (down >= 0 && w.m.land[down]) {
-    ev(w, 'god', 1, `The hills near ${nearCity(w, down)} are lower than they were. Everybody can feel it in their knees`, down);
+    ev(
+      w,
+      'god',
+      1,
+      `The hills near ${nearCity(w, down)} are lower than they were. Everybody can feel it in their knees`,
+      down,
+    );
   }
 }

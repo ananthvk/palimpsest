@@ -64,8 +64,9 @@ function learnCare(w: World, c: City, k: string, a: Accident) {
     const other = w.cul[w.cities[r.a === c.id ? r.b : r.a].cell];
     if (other && other !== cul) add(other, CARE.told);
   }
-  if (before < 0.15)
-    {ev(w, 'tech', 0, `After what happened in ${V(c)}, the ${C(w.cultures[cul])} have ${a.care}`, c.cell);}
+  if (before < 0.15) {
+    ev(w, 'tech', 0, `After what happened in ${V(c)}, the ${C(w.cultures[cul])} have ${a.care}`, c.cell);
+  }
 }
 export function accidents(w: World) {
   wearOff(w);

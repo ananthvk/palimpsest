@@ -114,7 +114,8 @@ export function RelicPage({ s }: { s: Sel }) {
           ) : (
             ''
           )}
-          , for the <Rich s={d.people} />. The metal is {d.metal}. <Rich s={d.from} />.{d.gem && <Rich s={` ${d.gem}.`} />}
+          , for the <Rich s={d.people} />. The metal is {d.metal}. <Rich s={d.from} />.
+          {d.gem && <Rich s={` ${d.gem}.`} />}
         </p>
         <Bar n="Workmanship" v={d.good} />
         <Bar n="Force of its words" v={d.force} />

@@ -7,6 +7,7 @@ import { personName } from '../sim/language';
 import { hash, pick, rnd } from '../sim/rng';
 import { local } from '../sim/nature';
 import { TECHS } from '../sim/tech';
+import { weave } from './weave';
 import type { City, World } from '../sim/types';
 
 /** Where on the plan a story lives. The window finds the exact spot, see places.ts. */
@@ -44,6 +45,7 @@ export const TELLING = {
   most: 12,
   /** Years until a memory becomes hearsay, and hearsay becomes legend. */ hearsay: 45,
   legend: 170,
+  /** The share of stories put together from parts, see weave.ts. */ woven: 0.62,
 };
 type Kind =
   | 'founding'
@@ -567,10 +569,20 @@ function seeds(w: World, c: City): Seed[] {
     }
   }
   for (const q of c.known) {
-    add('person', q.y, 1.8, `${q.name}, a ${q.what}, was known here in year ${q.y}.`, 'home', {
-      x: q.name,
-      sort: q.what,
-    });
+    // Some are known for a trade, and some for one thing they did.
+    const deed = /^(who|wrote) /.exec(q.what)?.[1];
+    const did = deed === 'wrote' ? `who ${q.what}` : q.what;
+    add(
+      'person',
+      q.y,
+      1.8,
+      `${q.name}, ${deed ? did : `a ${q.what}`}, was known here in year ${q.y}.`,
+      'home',
+      {
+        x: q.name,
+        sort: deed === 'wrote' ? 'writer' : deed ? 'hero' : q.what,
+      },
+    );
   }
   for (let k = 0; k < (a?.tech.length ?? 0); k += 2) {
     const t = TECHS[a!.tech[k + 1]];
@@ -665,13 +677,16 @@ function tell(w: World, c: City, s: Seed, k: number, used: Set<unknown>): Tale {
     has,
     any,
   };
+  // Some stories have a shape everybody knows. More of them are put together from what was left lying about.
+  const yarn = rnd(g) < TELLING.woven ? weave(g, s.kind, s.spot.at, t.x, t.sort) : null;
   const shape = any(BODIES[s.kind]);
-  const parts = [`${teller(t)} ${shape.body(t)}`];
-  if (rnd(g) < 0.55) parts.push(any(CUSTOMS.filter(q => !q.when || q.when(t))).line(t));
+  const title = yarn?.title ?? shape.title(t);
+  const parts = [`${teller(t)} ${yarn?.body ?? shape.body(t)}`];
+  if (rnd(g) < (yarn ? 0.15 : 0.55)) parts.push(any(CUSTOMS.filter(q => !q.when || q.when(t))).line(t));
   if (rnd(g) < 0.5) parts.push(any(DOUBTS)(t));
   return {
     id: `${s.kind}${s.y}${s.x ?? ''}`,
-    title: shape.title(t),
+    title,
     said: parts.map(dot).join(' '),
     truth: s.truth,
     y: s.y,

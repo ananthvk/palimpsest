@@ -281,12 +281,13 @@ function end(x: Scene, how: string) {
   const best = l.works
     ? `, and ${l.works === 1 ? 'one thing' : `${l.works} things`} people still talk about`
     : '';
-  if (!ruled)
-    {tell(
+  if (!ruled) {
+    tell(
       x,
       3,
       `{He} leaves ${kids ? (kids === 1 ? 'one child' : `${kids} children`) : 'no children'}${best}`,
-    );}
+    );
+  }
   tell(
     x,
     3,

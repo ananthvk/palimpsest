@@ -168,9 +168,10 @@ function voyage(w: World, i: number, who: string) {
         ),
       );
     }
-    if (isReal(w))
-      {name =
-        realmName(w, best, w.cul[i], 900) ?? `New ${w.cities[w.city[p.cap]].name.replace(/^(New )+/, '')}`;}
+    if (isReal(w)) {
+      name =
+        realmName(w, best, w.cul[i], 900) ?? `New ${w.cities[w.city[p.cap]].name.replace(/^(New )+/, '')}`;
+    }
     w.colonies.push({ name, cell: best, by: w.cul[i], pol: p.id, y: w.year, founder: who, done: 0 });
     ev(
       w,

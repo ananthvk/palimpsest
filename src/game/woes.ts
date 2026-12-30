@@ -20,7 +20,13 @@ export function woesPage(w: World): WoesD {
     worst: [...l.worst]
       .sort((a, b) => b.dead - a.dead)
       .slice(0, 24)
-      .map(b => ({ y: b.y, name: all[b.k]?.name ?? ACCIDENTS[b.k]?.name ?? b.k, at: b.at, cell: b.c, dead: b.dead })),
+      .map(b => ({
+        y: b.y,
+        name: all[b.k]?.name ?? ACCIDENTS[b.k]?.name ?? b.k,
+        at: b.at,
+        cell: b.c,
+        dead: b.dead,
+      })),
     kinds: Object.entries(all)
       .map(([k, c]) => ({ name: c.name, n: l.count[k] ?? 0, own: !!c.only }))
       .sort((a, b) => b.n - a.n),

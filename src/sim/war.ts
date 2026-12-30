@@ -445,7 +445,7 @@ export function war(w: World, a: Polity, d: Polity, why: string): War | null {
       w,
       'war',
       big ? 2 : 1,
-      `${P(a)} marches on ${P(d)}: ${{ reclaim: fresh(w, ['it wants lost land back', 'the old maps still show it larger', 'its people across the border are waiting', 'its grandmothers still name the lost villages']), faith: `priests of ${F(w.religions[a.rel])} promise paradise`, revenge: fresh(w, ['old wounds have not healed', 'every child there knows what was done', 'the last peace was only a rest']), riches: riches(w, a, d), land: greed(w, a, d), curse: 'heaven has put hatred in their hearts' }[why] ?? 'no one remembers why'}`,
+      `${P(a)} marches on ${P(d)}: ${{ reclaim: fresh(w, ['it wants lost land back', 'the old maps still show it larger', 'its people across the border are waiting', 'its grandmothers still name the lost villages']), faith: `priests of ${F(w.religions[a.rel])} promise paradise`, revenge: fresh(w, ['old wounds have not healed', 'every child there knows what was done', 'the last peace was only a rest']), riches: riches(w, a, d), land: greed(w, a, d), curse: 'heaven has put hatred in their hearts', omen: 'the sky has promised it' }[why] ?? 'no one remembers why'}`,
       d.cap,
     );
   }

@@ -2,6 +2,9 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Code a person can read
+The owner looked at the code and could not follow it: lines of a thousand characters and up. Prettier and ESLint now lay out every file, one statement and one declaration a line, and a hook does the same after each edit. ESLint also refuses the maths that differs between browsers inside `src/sim`. Typescript 7 is kept for checking, and typescript 6 is installed beside it because the ESLint parser still needs it. Proved harmless with `scripts/hash.ts`, which fingerprints worlds: earth, magic and wild, two seeds each, 400 years, the same before and after. One unused random draw in `terrain.ts` had to stay, because removing it would have redrawn every old map. Short names inside functions remain and should be renamed by whoever works there next.
+
 ## Room for many hands
 The owner asked for a great deal at once, to be built by many agents side by side. `App.tsx` held the title page, menu, powers, books and bars in one file with lines of two thousand characters, so any two changes would clash. It is now six files. New systems plug in through lists with one line each: answers to panels (`game/answers.ts`), page sections and encyclopedia tabs (`ui/extra.tsx`), map drawings and pressable things (`ui/layers.ts`), yearly rules (`sim/step.ts`, one per line) and effect switches (`ui/settings.ts`). The menu has a first version of Graphics and movement, kept in local storage. Nothing in the simulation changed. The rules for helpers are in [helpers.md](helpers.md).
 

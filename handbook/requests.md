@@ -7,6 +7,7 @@ The big list of 30 December, item by item, so none is lost if the work changes h
 - Work without asking. Keep playtesting and refining after the list is done.
 - The default Sandbox stays exactly as it plays today. New ways to play are new modes, presets or settings.
 - Everything new that moves, decorates or takes attention can be switched off, and the choice is kept in the browser. It must never annoy.
+- Everything follows from terrain and environment, and evolves from there. That is the main goal of the project. Nothing hard-coded where it could grow, and it should all be one connected world.
 - Earth should be like Earth. The other worlds go crazy.
 - Every commit has a title, then a description that says what changed and why.
 
@@ -36,4 +37,9 @@ The big list of 30 December, item by item, so none is lost if the work changes h
 | [ ] | **Click anything** | A ship, building, aircraft, caravan: click it and read about that one |
 | [ ] | **Topographic map** | Contour lines for height |
 | [ ] | **Cities under the ground and in the sky** | Where magic allows |
+| [ ] | **Writing from its tools** | A script looks as it does because of what it was written on: wedges in clay, straight cuts in wood, serifs from the chisel, round letters on leaves that would split. Land gives the material, the material bends the letters, and both change over time |
+| [ ] | **Creation myths** | Generated, not picked from a list, in every kind of world, and settable. They tie in with the gods of the Pantheon, the sky, the land and the peoples, so that it is one connected world |
+| [ ] | **Money** | Coins and currency for realms and cities, generated: what serves as money, who strikes it, what is on it, debasement, trade between moneys. Feudal dues perhaps |
+| [ ] | **Economy from first principles** | It begins with give and take: gifts, barter, debts. Money emerges where trade needs it, from whatever is durable, scarce and wanted there, and can change over time. Mana crystals may be money in a magic world. Earth like Earth, all of it settable |
+| [x] | **Readable code** | Prettier, ESLint, a hook, comments, modules |
 | [ ] | **Refine** | Play every mode, improve the interface, repeat |

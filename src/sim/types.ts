@@ -6,39 +6,314 @@ import type { Pan } from './pantheon';
 import type { StaticMap, MapConfig } from './terrain';
 
 export const TRAITS = ['Martial', 'Pious', 'Open', 'Ordered', 'Inventive', 'Seafaring'] as const;
-export const enum T { Martial, Pious, Open, Order, Craft, Sea }
-
-export interface Culture { id: number; name: string; adj: string; lang: number; color: number; parents: number[]; born: number; died: number; home: number; tr: number[]; descent: 0 | 1 | 2; pop: number; cells: number; peak: number; how: string; /** Standing still since this year, and why. See still.ts. */ still?: number; why?: 'alone' | 'creed' | 'comfort' | 'metal'; kept?: number; woke?: number; /** Which kind of people they are, in nature.folk. Absent means the first. */ kind?: number; scr?: import('./letters').Script; /** Half an idea, when luck is off. */ idea?: number; /** How many world firsts lately, and when that was counted. See weary. */ spark?: number; sparkY?: number; /** World firsts, ever. */ made?: number }
-export interface Religion { id: number; name: string; parents: number[]; born: number; died: number; founder: string; holy: number; color: number; folk: boolean; god: string; kind: string; zeal: number; toler: number; milit: number; hier: number; tenets: string[]; pop: number; cells: number; peak: number; how: string; cul: number }
-export interface Ruler { name: string; fem: boolean; born: number; from: number; dyn: number; cul: number; mart: number; stew: number; dipl: number; piety: number; amb: number; kids: number; won: number; lost: number; mad: boolean; blessed: boolean; great: boolean; at: number; deeds: string[] }
-export interface Reign { name: string; ep: string; from: number; to: number; dyn: number; how: string; crown?: boolean }
-export interface Dynasty { id: number; name: string; cul: number; from: number; to: number; pol: number }
-export interface Rel { op: number; gr: number; truce: number; ally: boolean; tie: boolean; border: number }
-export type Gov = 'tribe' | 'city-state' | 'chiefdom' | 'kingdom' | 'empire' | 'republic' | 'theocracy' | 'horde' | 'nation' | 'union';
-export interface Polity {
-  id: number; stem: string; name: string; adj: string; color: number; cul: number; rel: number; cap: number; born: number; died: number; gov: Gov; ruler: Ruler; dyn: number;
-  gold: number; legit: number; over: number; bond: '' | 'vassal' | 'union'; bondY: number; k0: number; k1: number; goods: number;
-  cells: number; pop: number; man: number; mil: number; asab: number; reach: number; income: number; trade: number; unrest: number; exhaust: number; rot: number;
-  peak: number; peakY: number; relto: Map<number, Rel>; reigns: Reign[]; parent: number; how: string; end: string; elect: number; wars: number; capY: number; ncul: number; warsWon: number; drift: number; /** Mercenaries are paid until this year. */ hired?: number; /** The year its fields failed. */ feared?: number; /** Cities it keeps in orbit. */ sky?: number; dust?: number; golden?: number;
+export const enum T {
+  Martial,
+  Pious,
+  Open,
+  Order,
+  Craft,
+  Sea,
 }
-export interface City { id: number; name: string; gloss: string; past: { name: string; y: number }[]; cell: number; founded: number; by: number; pop: number; peak: number; trade: number; wonders: Wonder[]; known: { name: string; what: string; y: number }[]; dead: number; lang: number; /** All it ever knew, whose it was, the town it stands on, and when it was last dug. See ruins.ts. */ k0?: number; k1?: number; cul?: number; rel?: number; over?: number; dug?: number; /** How it grew: year, size, tools, and whether it could wall itself. */ rings?: [number, number, number, number][]; /** What was done to it: [year, share destroyed, how]. */ scars?: [number, number, string][] }
-export interface Colony { name: string; cell: number; by: number; pol: number; y: number; founder: string; done: number }
-export interface War { id: number; name: string; a: number[]; d: number[]; from: number; to: number; cause: string; exA: number; exD: number; takenA: number; takenD: number; result: string; dead: number; holy: boolean }
+
+export interface Culture {
+  id: number;
+  name: string;
+  adj: string;
+  lang: number;
+  color: number;
+  parents: number[];
+  born: number;
+  died: number;
+  home: number;
+  tr: number[];
+  descent: 0 | 1 | 2;
+  pop: number;
+  cells: number;
+  peak: number;
+  how: string;
+  /** Standing still since this year, and why. See still.ts. */ still?: number;
+  why?: 'alone' | 'creed' | 'comfort' | 'metal';
+  kept?: number;
+  woke?: number;
+  /** Which kind of people they are, in nature.folk. Absent means the first. */ kind?: number;
+  scr?: import('./letters').Script;
+  /** Half an idea, when luck is off. */ idea?: number;
+  /** How many world firsts lately, and when that was counted. See weary. */ spark?: number;
+  sparkY?: number;
+  /** World firsts, ever. */ made?: number;
+}
+export interface Religion {
+  id: number;
+  name: string;
+  parents: number[];
+  born: number;
+  died: number;
+  founder: string;
+  holy: number;
+  color: number;
+  folk: boolean;
+  god: string;
+  kind: string;
+  zeal: number;
+  toler: number;
+  milit: number;
+  hier: number;
+  tenets: string[];
+  pop: number;
+  cells: number;
+  peak: number;
+  how: string;
+  cul: number;
+}
+export interface Ruler {
+  name: string;
+  fem: boolean;
+  born: number;
+  from: number;
+  dyn: number;
+  cul: number;
+  mart: number;
+  stew: number;
+  dipl: number;
+  piety: number;
+  amb: number;
+  kids: number;
+  won: number;
+  lost: number;
+  mad: boolean;
+  blessed: boolean;
+  great: boolean;
+  at: number;
+  deeds: string[];
+}
+export interface Reign {
+  name: string;
+  ep: string;
+  from: number;
+  to: number;
+  dyn: number;
+  how: string;
+  crown?: boolean;
+}
+export interface Dynasty {
+  id: number;
+  name: string;
+  cul: number;
+  from: number;
+  to: number;
+  pol: number;
+}
+export interface Rel {
+  op: number;
+  gr: number;
+  truce: number;
+  ally: boolean;
+  tie: boolean;
+  border: number;
+}
+export type Gov =
+  | 'tribe'
+  | 'city-state'
+  | 'chiefdom'
+  | 'kingdom'
+  | 'empire'
+  | 'republic'
+  | 'theocracy'
+  | 'horde'
+  | 'nation'
+  | 'union';
+export interface Polity {
+  id: number;
+  stem: string;
+  name: string;
+  adj: string;
+  color: number;
+  cul: number;
+  rel: number;
+  cap: number;
+  born: number;
+  died: number;
+  gov: Gov;
+  ruler: Ruler;
+  dyn: number;
+  gold: number;
+  legit: number;
+  over: number;
+  bond: '' | 'vassal' | 'union';
+  bondY: number;
+  k0: number;
+  k1: number;
+  goods: number;
+  cells: number;
+  pop: number;
+  man: number;
+  mil: number;
+  asab: number;
+  reach: number;
+  income: number;
+  trade: number;
+  unrest: number;
+  exhaust: number;
+  rot: number;
+  peak: number;
+  peakY: number;
+  relto: Map<number, Rel>;
+  reigns: Reign[];
+  parent: number;
+  how: string;
+  end: string;
+  elect: number;
+  wars: number;
+  capY: number;
+  ncul: number;
+  warsWon: number;
+  drift: number;
+  /** Mercenaries are paid until this year. */ hired?: number;
+  /** The year its fields failed. */ feared?: number;
+  /** Cities it keeps in orbit. */ sky?: number;
+  dust?: number;
+  golden?: number;
+}
+export interface City {
+  id: number;
+  name: string;
+  gloss: string;
+  past: { name: string; y: number }[];
+  cell: number;
+  founded: number;
+  by: number;
+  pop: number;
+  peak: number;
+  trade: number;
+  wonders: Wonder[];
+  known: { name: string; what: string; y: number }[];
+  dead: number;
+  lang: number;
+  /** All it ever knew, whose it was, the town it stands on, and when it was last dug. See ruins.ts. */ k0?: number;
+  k1?: number;
+  cul?: number;
+  rel?: number;
+  over?: number;
+  dug?: number;
+  /** How it grew: year, size, tools, and whether it could wall itself. */ rings?: [
+    number,
+    number,
+    number,
+    number,
+  ][];
+  /** What was done to it: [year, share destroyed, how]. */ scars?: [number, number, string][];
+}
+export interface Colony {
+  name: string;
+  cell: number;
+  by: number;
+  pol: number;
+  y: number;
+  founder: string;
+  done: number;
+}
+export interface War {
+  id: number;
+  name: string;
+  a: number[];
+  d: number[];
+  from: number;
+  to: number;
+  cause: string;
+  exA: number;
+  exD: number;
+  takenA: number;
+  takenD: number;
+  result: string;
+  dead: number;
+  holy: boolean;
+}
 /** A paved road. It is made by trade and outlives it: `used` is the last year anyone kept it up. */
-export interface Road { a: number; b: number; path: number[]; born: number; used: number }
-export interface Route { a: number; b: number; path: number[]; born: number; sea: boolean; v: number }
+export interface Road {
+  a: number;
+  b: number;
+  path: number[];
+  born: number;
+  used: number;
+}
+export interface Route {
+  a: number;
+  b: number;
+  path: number[];
+  born: number;
+  sea: boolean;
+  v: number;
+}
 /** `s` holds inline references such as [[p12|Kingdom of Vel]]. */
-export interface Ev { y: number; k: EvKind; i: number; s: string; c: number }
-export type EvKind = 'state' | 'war' | 'ruler' | 'faith' | 'culture' | 'tech' | 'city' | 'nature' | 'trade' | 'god' | 'era';
+export interface Ev {
+  y: number;
+  k: EvKind;
+  i: number;
+  s: string;
+  c: number;
+}
+export type EvKind =
+  'state' | 'war' | 'ruler' | 'faith' | 'culture' | 'tech' | 'city' | 'nature' | 'trade' | 'god' | 'era';
 
 export interface World {
-  cfg: MapConfig; rng: number; year: number; m: StaticMap;
-  pop: Float32Array; cap: Float32Array; own: Uint16Array; occ: Uint16Array; core: Uint16Array; coreT: Uint16Array;
-  cul: Uint16Array; cul2: Uint16Array; mix: Float32Array; rel: Uint16Array; rel2: Uint16Array; rmix: Float32Array;
-  k0: Uint32Array; k1: Uint32Array; food: Float32Array; asab: Float32Array; unrest: Float32Array; ctl: Float32Array; dist: Float32Array; dev: Float32Array;
-  dx: Float32Array; dy: Float32Array; boon: Float32Array; plag: Float32Array; immu: Float32Array; city: Uint16Array; ruin: Uint8Array; /** How worn the soil is. See soil.ts. */ soil?: Float32Array; traffic: Float32Array;
-  langs: Lang[]; cultures: Culture[]; religions: Religion[]; pol: Polity[]; dyn: Dynasty[]; cities: City[]; wars: War[]; routes: Route[]; roads?: Road[];
-  alive: number[]; active: number[]; firsts: Record<string, number>; /** Who has made the latest unbroken run of world firsts. */ torch?: { c: number; n: number; y: number }; warm: number; seaLv: number; era: { name: string; from: number; kind: string; past?: string[] }; stats: { pop: number; techs: number; wars: number; dead: number; big: number; states: number };
+  cfg: MapConfig;
+  rng: number;
+  year: number;
+  m: StaticMap;
+  pop: Float32Array;
+  cap: Float32Array;
+  own: Uint16Array;
+  occ: Uint16Array;
+  core: Uint16Array;
+  coreT: Uint16Array;
+  cul: Uint16Array;
+  cul2: Uint16Array;
+  mix: Float32Array;
+  rel: Uint16Array;
+  rel2: Uint16Array;
+  rmix: Float32Array;
+  k0: Uint32Array;
+  k1: Uint32Array;
+  food: Float32Array;
+  asab: Float32Array;
+  unrest: Float32Array;
+  ctl: Float32Array;
+  dist: Float32Array;
+  dev: Float32Array;
+  dx: Float32Array;
+  dy: Float32Array;
+  boon: Float32Array;
+  plag: Float32Array;
+  immu: Float32Array;
+  city: Uint16Array;
+  ruin: Uint8Array;
+  /** How worn the soil is. See soil.ts. */ soil?: Float32Array;
+  traffic: Float32Array;
+  langs: Lang[];
+  cultures: Culture[];
+  religions: Religion[];
+  pol: Polity[];
+  dyn: Dynasty[];
+  cities: City[];
+  wars: War[];
+  routes: Route[];
+  roads?: Road[];
+  alive: number[];
+  active: number[];
+  firsts: Record<string, number>;
+  /** Who has made the latest unbroken run of world firsts. */ torch?: { c: number; n: number; y: number };
+  warm: number;
+  seaLv: number;
+  era: { name: string; from: number; kind: string; past?: string[] };
+  stats: { pop: number; techs: number; wars: number; dead: number; big: number; states: number };
   // Later systems add one optional field each, on a line of its own, and create it when first needed.
-  out: Ev[]; battles: number[]; /** This year's fights: attacker, defender, place. */ clash: number[]; /** Player-set strength of each law, 1 is natural. See laws.ts. */ laws: number[]; colonies: Colony[]; /** War reasons used lately, so they are not repeated. */ said: string[]; late: Late; pan?: Pan; lairs?: Lair[];
+  out: Ev[];
+  battles: number[];
+  /** This year's fights: attacker, defender, place. */ clash: number[];
+  /** Player-set strength of each law, 1 is natural. See laws.ts. */ laws: number[];
+  colonies: Colony[];
+  /** War reasons used lately, so they are not repeated. */ said: string[];
+  late: Late;
+  pan?: Pan;
+  lairs?: Lair[];
 }

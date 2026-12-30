@@ -10,13 +10,16 @@ Elsewhen is a browser god game about emergent history. The repo is called `palim
 npm install
 npm run dev            # play locally
 npm run check          # types
+npm run lint           # mistakes and banned maths
+npm run format         # Prettier and ESLint fixes
+npx tsx scripts/hash.ts 500 3   # fingerprints of worlds, to prove old ones did not change
 npm test               # laws hold, history replays exactly
 npx vite build && npx vite preview --port 4173   # the build the browser scripts expect
 npx tsx scripts/history.ts 42 2000               # read a history in the terminal
 npx tsx scripts/fuzz.ts 100 2 1200               # random powers and laws, checks nothing breaks
 ```
 
-Pushing to `main` deploys to the live site in about a minute. There is no staging, so run `check`, `test` and `build` first.
+Pushing to `main` deploys to the live site in about a minute. There is no staging, so run `check`, `lint`, `test` and `build` first.
 
 ## Rules that are easy to break
 
@@ -24,10 +27,11 @@ Pushing to `main` deploys to the live site in about a minute. There is no stagin
 2. **All state lives on the world object `w`,** and must survive `freeze` and `thaw` in `snapshot.ts`. Rewinding, the Oracle's odds and share links depend on it.
 3. **A change to the simulation changes every old link and save.** Do it when it is worth it, never by accident. New worlds options go behind a new field in `MapConfig` whose absence means the old behaviour.
 4. **Nothing is scripted.** Do not make something happen at a date or to a chosen realm. Change a law, a cause or a chance, and let it follow.
-5. **Say only what is true.** Every line of text the game shows about its world is read off the real state. No invented numbers or causes.
-6. **No real peoples.** Names, faiths, arms and faces must not copy a real culture, religion or place.
-7. **Write plainly.** Short sentences, sentence case, dry humour. No dashes as punctuation, no all-caps labels, no jargon.
-8. Populations are in thousands.
+5. **Nothing is hard-coded where it could grow.** Names, myths, scripts, coins, laws and customs come from the land, the people and what happened to them. Everything about a world can be set in the world builder.
+6. **Say only what is true.** Every line of text the game shows about its world is read off the real state. No invented numbers or causes.
+7. **No real peoples.** Names, faiths, arms and faces must not copy a real culture, religion or place.
+8. **Write plainly.** Short sentences, sentence case, dry humour. No dashes as punctuation, no all-caps labels, no jargon.
+9. Populations are in thousands.
 
 ## With every commit
 
@@ -38,4 +42,7 @@ Pushing to `main` deploys to the live site in about a minute. There is no stagin
 
 ## House style for code
 
-TypeScript, no framework beyond React for panels, no runtime dependency without a good reason. The code is dense on purpose: long lines, short local names, one comment where the reason is not obvious. Match the file you are in.
+- TypeScript, no framework beyond React for panels, no runtime dependency without a good reason.
+- **Write for a reader who has never seen the file.** Names say what a thing is. One statement a line. Short functions that do one job. A comment where the reason is not obvious, and a line above each exported function saying what it is for. Old code still has one-letter names: rename them when you work there.
+- **Keep it modular.** A new system is a new file plus one line in a list (see [handbook/helpers.md](handbook/helpers.md)). Data that describes the world (names, kinds, chances) belongs in tables or generators, not inside logic.
+- Prettier and ESLint decide the layout. `npm run format` fixes everything, `npm run lint` checks it, and a hook runs both on each file Claude Code edits.

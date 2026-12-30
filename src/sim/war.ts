@@ -8,7 +8,20 @@ import { NL, RESOURCES } from './terrain';
 import { TECHS, TK, has } from './tech';
 import { know, addRel, index, F, P, V, cellsOf, ev, fresh, holder, scar, the } from './core';
 import { langDist } from './language';
-import { GOV, end, foes, hooks, monarchic, newRuler, relOf, sailRange, take, title, crown, closeReign } from './realm';
+import {
+  GOV,
+  end,
+  foes,
+  hooks,
+  monarchic,
+  newRuler,
+  relOf,
+  sailRange,
+  take,
+  title,
+  crown,
+  closeReign,
+} from './realm';
 import { nearCity } from './land';
 import type { Polity, War, World } from './types';
 
@@ -18,38 +31,229 @@ export function diplomacy(w: World) {
   const m = w.m;
   if (w.year % 4 === 0) {
     for (const id of w.alive) for (const r of w.pol[id].relto.values()) r.border = 0;
-    for (const i of m.landCells) { const a = w.own[i]; if (!a) continue; for (let d = 0; d < 4; d++) { const j = m.nb[i * 8 + d]; if (j < 0) continue; const b = w.own[j]; if (b && b !== a) { relOf(w.pol[a], b).border++; relOf(w.pol[b], a).border++; } }
-      if (m.coast[i] && (i + w.year) % 3 === 0) { const q = i * NL + rint(w, NL), j = m.link[q]; if (j >= 0) { const b = w.own[j]; if (b && b !== a && m.linkd[q] <= sailRange(w.pol[a].k0, w.pol[a].k1)) { relOf(w.pol[a], b).border += 0.5; relOf(w.pol[b], a).border += 0.5; } } } }
-    for (const id of w.alive) { const p = w.pol[id];
-      for (const [q, r] of p.relto) { const o = w.pol[q]; if (o.died) { p.relto.delete(q); continue; } r.gr *= 0.965;
-        const same = p.rel === o.rel, R0 = w.religions[p.rel], R1 = w.religions[o.rel]; let g = (same ? 0.22 : R0.folk && R1.folk ? 0 : -0.3 * (1.1 - R0.toler)) + 0.25 * (0.5 - langDist(w.langs, w.cultures[p.cul].lang, w.cultures[o.cul].lang)) - Math.min(0.35, r.border * 0.012) - r.gr + (p.ruler.dipl - 0.5) * 0.4 + (r.tie ? 0.25 : 0) + (r.ally ? 0.2 : 0);
-        for (const [x, rx] of p.relto) if (rx.op < -0.4 && (o.relto.get(x)?.op ?? 0) < -0.4) { g += 0.22; break; }
-        r.op += (clamp(g, -1, 1) - r.op) * 0.14; if (r.border === 0 && Math.abs(r.op) < 0.05 && r.gr < 0.05 && !r.ally && !r.tie && !r.truce) p.relto.delete(q);
-      } }
+    for (const i of m.landCells) {
+      const a = w.own[i];
+      if (!a) continue;
+      for (let d = 0; d < 4; d++) {
+        const j = m.nb[i * 8 + d];
+        if (j < 0) continue;
+        const b = w.own[j];
+        if (b && b !== a) {
+          relOf(w.pol[a], b).border++;
+          relOf(w.pol[b], a).border++;
+        }
+      }
+      if (m.coast[i] && (i + w.year) % 3 === 0) {
+        const q = i * NL + rint(w, NL);
+        const j = m.link[q];
+        if (j >= 0) {
+          const b = w.own[j];
+          if (b && b !== a && m.linkd[q] <= sailRange(w.pol[a].k0, w.pol[a].k1)) {
+            relOf(w.pol[a], b).border += 0.5;
+            relOf(w.pol[b], a).border += 0.5;
+          }
+        }
+      }
+    }
+    for (const id of w.alive) {
+      const p = w.pol[id];
+      for (const [q, r] of p.relto) {
+        const o = w.pol[q];
+        if (o.died) {
+          p.relto.delete(q);
+          continue;
+        }
+        r.gr *= 0.965;
+        const same = p.rel === o.rel;
+        const R0 = w.religions[p.rel];
+        const R1 = w.religions[o.rel];
+        let g =
+          (same ? 0.22 : R0.folk && R1.folk ? 0 : -0.3 * (1.1 - R0.toler)) +
+          0.25 * (0.5 - langDist(w.langs, w.cultures[p.cul].lang, w.cultures[o.cul].lang)) -
+          Math.min(0.35, r.border * 0.012) -
+          r.gr +
+          (p.ruler.dipl - 0.5) * 0.4 +
+          (r.tie ? 0.25 : 0) +
+          (r.ally ? 0.2 : 0);
+        for (const [x, rx] of p.relto) {
+          if (rx.op < -0.4 && (o.relto.get(x)?.op ?? 0) < -0.4) {
+            g += 0.22;
+            break;
+          }
+        }
+        r.op += (clamp(g, -1, 1) - r.op) * 0.14;
+        if (r.border === 0 && Math.abs(r.op) < 0.05 && r.gr < 0.05 && !r.ally && !r.tie && !r.truce) {
+          p.relto.delete(q);
+        }
+      }
+    }
   }
   for (const id of [...w.alive]) {
-    const p = w.pol[id]; if (p.died || (w.year + id) % 3) continue; const near = [...p.relto].filter(([q]) => !w.pol[q].died);
-    if (near.length && monarchic(p.gov) && chance(w, 0.05)) { const [q, r] = pick(w, near); const o = w.pol[q]; if (r.op > 0.08 && !r.tie && monarchic(o.gov) && !p.over && !o.over) { r.tie = true; relOf(o, id).tie = true; if (p.cells + o.cells > 160) ev(w, 'ruler', 1, `A royal wedding binds ${P(p)} and ${P(o)}`, p.cap); } }
-    if (near.length && chance(w, 0.06)) { const [q, r] = pick(w, near); const o = w.pol[q]; if (r.op > 0.25 && !r.ally && !p.over && !o.over && near.filter(x => x[1].ally).length < 2) { r.ally = true; relOf(o, id).ally = true; if (p.cells + o.cells > 160) ev(w, 'state', 1, `${P(p)} and ${P(o)} swear an alliance`, p.cap); } else if (r.ally && r.op < 0) { r.ally = false; relOf(o, id).ally = false; } }
-    if (p.over) { vassal(w, p); continue; }
-    const mine = power(w, p), prey = near.reduce((s, [q, r]) => Math.min(s, r.border > 0.5 && r.truce < w.year && w.pol[q].over !== id ? w.pol[q].mil : 1e9), 1e9), bold = clamp(mine / (prey + 1) - 1, 0, 4);
-    if (p.wars > (p.ruler.great ? 2 : bold > 2 ? 1 : 0) || p.exhaust > (p.ruler.great ? 0.8 : 0.25) || p.cells < 4) continue;
-    const cu = w.cultures[p.cul], hunger = (1 + bold * 0.6) * (0.25 + p.ruler.amb) * (0.45 + cu.tr[0]) * (p.gov === 'horde' ? 2 : 1) * (p.gold > 0 ? 1 : 0.5) * (p.unrest > 0.4 ? 0.6 : 1) * (p.ruler.mad ? 2 : 1) * (p.ruler.great ? 5 : 1); if (!chance(w, 0.26 * hunger * w.laws[L.war] * (w.late.council ? 0.22 : 1))) continue;
-    const t = wpick(w, near, ([q, r]) => { const o = w.pol[q]; if (r.ally || (r.truce > w.year && !p.ruler.great) || r.border < 0.5 || o.over === id || rankOver(w, q) === id) return 0; const ratio = mine / (power(w, w.pol[rankOver(w, q)]) + 1); if (ratio < 0.75) return 0; const prize = 0.3 + o.pop / (o.cells + 1) / 14 + (o.goods & ~p.goods ? 0.35 : 0) + (coreIn(w, id, q) ? 0.9 : 0); return Math.min(3, ratio) * prize * Math.max(0.04, 0.35 - r.op) * Math.min(1, 0.3 + r.border / 10); });
-    if (!t) continue; const o = w.pol[t[0]], r = t[1], Rl = w.religions[p.rel];
-    if (mine / (power(w, o) + 1) > 6 && o.cells < 34 && !o.over && chance(w, 0.4)) { o.over = id; o.bond = 'vassal'; o.bondY = w.year; ev(w, 'state', 1, `${P(o)} bends the knee to ${P(p)} without a battle`, o.cap); continue; }
-    war(w, p, o, coreIn(w, id, o.id) ? 'reclaim' : p.rel !== o.rel && !Rl.folk && Rl.milit > 0.5 && rnd(w) < 0.55 ? 'faith' : r.gr > 0.35 ? 'revenge' : o.goods & ~p.goods && rnd(w) < 0.5 ? 'riches' : 'land');
+    const p = w.pol[id];
+    if (p.died || (w.year + id) % 3) continue;
+    const near = [...p.relto].filter(([q]) => !w.pol[q].died);
+    if (near.length && monarchic(p.gov) && chance(w, 0.05)) {
+      const [q, r] = pick(w, near);
+      const o = w.pol[q];
+      if (r.op > 0.08 && !r.tie && monarchic(o.gov) && !p.over && !o.over) {
+        r.tie = true;
+        relOf(o, id).tie = true;
+        if (p.cells + o.cells > 160) ev(w, 'ruler', 1, `A royal wedding binds ${P(p)} and ${P(o)}`, p.cap);
+      }
+    }
+    if (near.length && chance(w, 0.06)) {
+      const [q, r] = pick(w, near);
+      const o = w.pol[q];
+      if (r.op > 0.25 && !r.ally && !p.over && !o.over && near.filter(x => x[1].ally).length < 2) {
+        r.ally = true;
+        relOf(o, id).ally = true;
+        if (p.cells + o.cells > 160) ev(w, 'state', 1, `${P(p)} and ${P(o)} swear an alliance`, p.cap);
+      } else if (r.ally && r.op < 0) {
+        r.ally = false;
+        relOf(o, id).ally = false;
+      }
+    }
+    if (p.over) {
+      vassal(w, p);
+      continue;
+    }
+    const mine = power(w, p);
+    const prey = near.reduce(
+      (s, [q, r]) =>
+        Math.min(s, r.border > 0.5 && r.truce < w.year && w.pol[q].over !== id ? w.pol[q].mil : 1e9),
+      1e9,
+    );
+    const bold = clamp(mine / (prey + 1) - 1, 0, 4);
+    if (
+      p.wars > (p.ruler.great ? 2 : bold > 2 ? 1 : 0) ||
+      p.exhaust > (p.ruler.great ? 0.8 : 0.25) ||
+      p.cells < 4
+    ) {
+      continue;
+    }
+    const cu = w.cultures[p.cul];
+    const hunger =
+      (1 + bold * 0.6) *
+      (0.25 + p.ruler.amb) *
+      (0.45 + cu.tr[0]) *
+      (p.gov === 'horde' ? 2 : 1) *
+      (p.gold > 0 ? 1 : 0.5) *
+      (p.unrest > 0.4 ? 0.6 : 1) *
+      (p.ruler.mad ? 2 : 1) *
+      (p.ruler.great ? 5 : 1);
+    if (!chance(w, 0.26 * hunger * w.laws[L.war] * (w.late.council ? 0.22 : 1))) continue;
+    const t = wpick(w, near, ([q, r]) => {
+      const o = w.pol[q];
+      if (
+        r.ally ||
+        (r.truce > w.year && !p.ruler.great) ||
+        r.border < 0.5 ||
+        o.over === id ||
+        rankOver(w, q) === id
+      ) {
+        return 0;
+      }
+      const ratio = mine / (power(w, w.pol[rankOver(w, q)]) + 1);
+      if (ratio < 0.75) return 0;
+      const prize =
+        0.3 + o.pop / (o.cells + 1) / 14 + (o.goods & ~p.goods ? 0.35 : 0) + (coreIn(w, id, q) ? 0.9 : 0);
+      return Math.min(3, ratio) * prize * Math.max(0.04, 0.35 - r.op) * Math.min(1, 0.3 + r.border / 10);
+    });
+    if (!t) continue;
+    const o = w.pol[t[0]];
+    const r = t[1];
+    const Rl = w.religions[p.rel];
+    if (mine / (power(w, o) + 1) > 6 && o.cells < 34 && !o.over && chance(w, 0.4)) {
+      o.over = id;
+      o.bond = 'vassal';
+      o.bondY = w.year;
+      ev(w, 'state', 1, `${P(o)} bends the knee to ${P(p)} without a battle`, o.cap);
+      continue;
+    }
+    war(
+      w,
+      p,
+      o,
+      coreIn(w, id, o.id)
+        ? 'reclaim'
+        : p.rel !== o.rel && !Rl.folk && Rl.milit > 0.5 && rnd(w) < 0.55
+          ? 'faith'
+          : r.gr > 0.35
+            ? 'revenge'
+            : o.goods & ~p.goods && rnd(w) < 0.5
+              ? 'riches'
+              : 'land',
+    );
   }
 }
-const rankOver = (w: World, q: number) => { const o = w.pol[q].over; return o && w.pol[q].bond === 'vassal' ? o : q; };
-function coreIn(w: World, a: number, b: number) { let n = 0; for (const i of cellsOf(b)) if (w.core[i] === a && ++n > 2) return true; return false; }
-export function power(w: World, p: Polity): number { let s = p.mil; for (const q of w.alive) { const o = w.pol[q]; if (o.over === p.id) s += o.mil * 0.6; } for (const [q, r] of p.relto) if (r.ally && !w.pol[q].died) s += w.pol[q].mil * 0.4; return s; }
+const rankOver = (w: World, q: number) => {
+  const o = w.pol[q].over;
+  return o && w.pol[q].bond === 'vassal' ? o : q;
+};
+function coreIn(w: World, a: number, b: number) {
+  let n = 0;
+  for (const i of cellsOf(b)) if (w.core[i] === a && ++n > 2) return true;
+  return false;
+}
+export function power(w: World, p: Polity): number {
+  let s = p.mil;
+  for (const q of w.alive) {
+    const o = w.pol[q];
+    if (o.over === p.id) s += o.mil * 0.6;
+  }
+  for (const [q, r] of p.relto) if (r.ally && !w.pol[q].died) s += w.pol[q].mil * 0.4;
+  return s;
+}
 
 function vassal(w: World, p: Polity) {
-  const o = w.pol[p.over]; if (!o || o.died) { p.over = 0; p.bond = ''; return; } const yrs = w.year - p.bondY; const t = Math.max(0, p.income * 0.18); p.gold -= t; o.gold += t;
-  if (p.bond === 'union' && w.year - p.ruler.from > 0 && o.ruler.name !== p.ruler.name) { p.ruler = { ...o.ruler, from: w.year, deeds: [] }; if (chance(w, 0.16)) { p.over = 0; p.bond = ''; p.ruler = newRuler(w, p.cul, p.dyn); crown(w, p, p.ruler); ev(w, 'ruler', 1, `The crowns part: ${P(p)} chooses its own ruler and leaves ${P(o)}`, p.cap); return; } }
-  if (yrs > 30 && p.cells < o.cells * 0.6 && chance(w, 0.06 * (p.cul === o.cul ? 2.2 : 1) * o.legit * (p.bond === 'union' ? 2 : 1))) { ev(w, 'state', p.cells > 50 ? 2 : 1, fresh(w, [`${P(o)} absorbs ${P(p)} after ${yrs} years of ${p.bond === 'union' ? 'shared rule' : 'overlordship'}`, `After ${yrs} years under ${P(o)}, no one in ${P(p)} notices the day the border posts come down`, `A clerk crosses out ${P(p)} and writes ${P(o)}. It took ${yrs} years and no battle at all`]), p.cap); for (const i of [...cellsOf(p.id)]) if (w.own[i] === p.id) take(w, o, i, undefined); end(w, p, `Absorbed into ${o.name}`); return; }
-  if ((p.mil > o.mil * 0.55 && chance(w, 0.12)) || (o.exhaust > 0.5 && chance(w, 0.12)) || o.legit < 0.2) { p.over = 0; p.bond = ''; if (o.wars || o.mil < p.mil * 0.8 || !chance(w, 0.7)) ev(w, 'state', 1, `${P(p)} stops paying tribute to ${P(o)}, and no army comes`, p.cap); else war(w, p, o, 'independence'); }
+  const o = w.pol[p.over];
+  if (!o || o.died) {
+    p.over = 0;
+    p.bond = '';
+    return;
+  }
+  const yrs = w.year - p.bondY;
+  const t = Math.max(0, p.income * 0.18);
+  p.gold -= t;
+  o.gold += t;
+  if (p.bond === 'union' && w.year - p.ruler.from > 0 && o.ruler.name !== p.ruler.name) {
+    p.ruler = { ...o.ruler, from: w.year, deeds: [] };
+    if (chance(w, 0.16)) {
+      p.over = 0;
+      p.bond = '';
+      p.ruler = newRuler(w, p.cul, p.dyn);
+      crown(w, p, p.ruler);
+      ev(w, 'ruler', 1, `The crowns part: ${P(p)} chooses its own ruler and leaves ${P(o)}`, p.cap);
+      return;
+    }
+  }
+  if (
+    yrs > 30 &&
+    p.cells < o.cells * 0.6 &&
+    chance(w, 0.06 * (p.cul === o.cul ? 2.2 : 1) * o.legit * (p.bond === 'union' ? 2 : 1))
+  ) {
+    ev(
+      w,
+      'state',
+      p.cells > 50 ? 2 : 1,
+      fresh(w, [
+        `${P(o)} absorbs ${P(p)} after ${yrs} years of ${p.bond === 'union' ? 'shared rule' : 'overlordship'}`,
+        `After ${yrs} years under ${P(o)}, no one in ${P(p)} notices the day the border posts come down`,
+        `A clerk crosses out ${P(p)} and writes ${P(o)}. It took ${yrs} years and no battle at all`,
+      ]),
+      p.cap,
+    );
+    for (const i of [...cellsOf(p.id)]) if (w.own[i] === p.id) take(w, o, i, undefined);
+    end(w, p, `Absorbed into ${o.name}`);
+    return;
+  }
+  if ((p.mil > o.mil * 0.55 && chance(w, 0.12)) || (o.exhaust > 0.5 && chance(w, 0.12)) || o.legit < 0.2) {
+    p.over = 0;
+    p.bond = '';
+    if (o.wars || o.mil < p.mil * 0.8 || !chance(w, 0.7)) {
+      ev(w, 'state', 1, `${P(p)} stops paying tribute to ${P(o)}, and no army comes`, p.cap);
+    } else war(w, p, o, 'independence');
+  }
 }
 
 const ORD = ['', 'Second ', 'Third ', 'Fourth ', 'Fifth ', 'Sixth ', 'Seventh ', 'Eighth ', 'Ninth '];
@@ -57,91 +261,532 @@ const ORD = ['', 'Second ', 'Third ', 'Fourth ', 'Fifth ', 'Sixth ', 'Seventh ',
 /** Pick a line that has not been heard lately. */
 /** The last line of a realm's story. Old, brief and once great realms go differently. */
 function ending(w: World, X: Polity, L: Polity): string {
-  const age = w.year - L.born, gods = w.religions.filter(r => r && !r.folk && !r.died), x = X.ruler.name, l = L.ruler.name, h = `${P(X)} conquers ${P(L)}`;
-  const o = age < 25 ? [`It lasted ${Math.max(age, 1)} year${age > 1 ? 's' : ''}`, ...(know(w, L.cap, TK.coinage) ? [`Its first coins are still shiny`] : []), `Few had learned to spell it`]
-    : age > 250 ? [`After ${age} years, no one alive can imagine the map without it`, ...(know(w, L.cap, TK.writing) ? [`${age} years of records are carted away to ${w.cities[w.city[X.cap]] ? V(w.cities[w.city[X.cap]]) : 'the capital'}`] : []), ...(gods.length > 2 && gods.filter(r => r.born > L.born).length > gods.length / 2 ? [`At ${age} years, it was older than most of the faiths in the world`] : []), `${l} is the last name on a list ${age} years long`, `The bells ring once for each of its ${age} years, and it takes all night`]
-    : [`It stood for ${age} years`, `${x} now rules its people`, `${l} is given a small house and a guard`, `${l} is never seen again`, `The clerks keep their desks and learn a new seal`, `Its banner hangs in the hall of ${x}, upside down`, `The tax is the same, but it goes to ${x} now`];
+  const age = w.year - L.born;
+  const gods = w.religions.filter(r => r && !r.folk && !r.died);
+  const x = X.ruler.name;
+  const l = L.ruler.name;
+  const h = `${P(X)} conquers ${P(L)}`;
+  const o =
+    age < 25
+      ? [
+          `It lasted ${Math.max(age, 1)} year${age > 1 ? 's' : ''}`,
+          ...(know(w, L.cap, TK.coinage) ? [`Its first coins are still shiny`] : []),
+          `Few had learned to spell it`,
+        ]
+      : age > 250
+        ? [
+            `After ${age} years, no one alive can imagine the map without it`,
+            ...(know(w, L.cap, TK.writing)
+              ? [
+                  `${age} years of records are carted away to ${w.cities[w.city[X.cap]] ? V(w.cities[w.city[X.cap]]) : 'the capital'}`,
+                ]
+              : []),
+            ...(gods.length > 2 && gods.filter(r => r.born > L.born).length > gods.length / 2
+              ? [`At ${age} years, it was older than most of the faiths in the world`]
+              : []),
+            `${l} is the last name on a list ${age} years long`,
+            `The bells ring once for each of its ${age} years, and it takes all night`,
+          ]
+        : [
+            `It stood for ${age} years`,
+            `${x} now rules its people`,
+            `${l} is given a small house and a guard`,
+            `${l} is never seen again`,
+            `The clerks keep their desks and learn a new seal`,
+            `Its banner hangs in the hall of ${x}, upside down`,
+            `The tax is the same, but it goes to ${x} now`,
+          ];
   if (L.peak > X.cells) o.push(`Once it was the larger of the two`);
   return `${h}. ${fresh(w, o)}`;
 }
 function riches(w: World, a: Polity, d: Polity): string {
-  const g: number[] = []; for (let i = 1; i < RESOURCES.length; i++) if ((d.goods >> i) & 1 && !((a.goods >> i) & 1)) g.push(i); if (!g.length) return fresh(w, ['the merchants have been asking for years', 'it has the goods and will not name a price']); const n = pick(w, g), x = n === 15 ? 'fishing grounds' : (w.m.nat?.goods ?? RESOURCES)[n].toLowerCase();
-  return fresh(w, [`it has ${x} and ${P(a)} has none`, ...([1, 2, 3, 4, 6, 10, 13, 14].includes(n) ? [`there is ${x} under those hills`] : []), `it will not name a price for its ${x}`, `the merchants want ${x} and have stopped asking politely`, `whoever holds ${x} writes the rules`, `${a.ruler.name} is tired of paying for ${x}`]);
+  const g: number[] = [];
+  for (let i = 1; i < RESOURCES.length; i++) if ((d.goods >> i) & 1 && !((a.goods >> i) & 1)) g.push(i);
+  if (!g.length) {
+    return fresh(w, [
+      'the merchants have been asking for years',
+      'it has the goods and will not name a price',
+    ]);
+  }
+  const n = pick(w, g);
+  const x = n === 15 ? 'fishing grounds' : (w.m.nat?.goods ?? RESOURCES)[n].toLowerCase();
+  return fresh(w, [
+    `it has ${x} and ${P(a)} has none`,
+    ...([1, 2, 3, 4, 6, 10, 13, 14].includes(n) ? [`there is ${x} under those hills`] : []),
+    `it will not name a price for its ${x}`,
+    `the merchants want ${x} and have stopped asking politely`,
+    `whoever holds ${x} writes the rules`,
+    `${a.ruler.name} is tired of paying for ${x}`,
+  ]);
 }
 function greed(w: World, a: Polity, d: Polity): string {
-  const me = a.ruler.name, o: string[] = [], ci = w.cities.filter(c => c && !c.dead && w.own[c.cell] === d.id), big = ci.reduce((x, c) => (!x || c.pop > x.pop ? c : x), ci[0]), prize = ci.flatMap(c => c.wonders.filter(q => !q.gone))[0];
+  const me = a.ruler.name;
+  const o: string[] = [];
+  const ci = w.cities.filter(c => c && !c.dead && w.own[c.cell] === d.id);
+  const big = ci.reduce((x, c) => (!x || c.pop > x.pop ? c : x), ci[0]);
+  const prize = ci.flatMap(c => c.wonders.filter(q => !q.gone))[0];
   if (a.ruler.mad) o.push(`voices have told ${me} to`, `${me} says the hills asked for it`);
-  if (a.ruler.great) o.push(`${me} has run out of nearer places to conquer`, `${me} does not know how to stop`);
+  if (a.ruler.great) {
+    o.push(`${me} has run out of nearer places to conquer`, `${me} does not know how to stop`);
+  }
   if (d.wars > 1) o.push('its armies are busy elsewhere', 'it already has one war too many');
   if (d.unrest > 0.3) o.push('its own people will not fight for it', 'it is coming apart anyway');
-  if (w.year - d.ruler.from < 4) o.push(`${d.ruler.name} is new to the throne`, `no one is afraid of ${d.ruler.name} yet`);
-  if (d.golden) o.push('peace has made it rich and slow'); if (d.gold < 0) o.push('it can no longer pay its soldiers');
-  if (prize) o.push(`${me} wants to stand in the ${prize.name}`); if (big && big.pop > 25) o.push(`${me} has seen the markets of ${V(big)}`, `whoever holds ${V(big)} never goes hungry`);
-  if (a.cells > d.cells * 4) o.push('it is small and it is next door', 'the map looks untidy without it', 'an envoy was laughed at', 'someone moved a boundary stone', 'no one will come to help it'); if (a.cells < d.cells * 0.7) o.push(`${me} would rather die than stay small`, `${me} has been called a petty king once too often`);
-  if (w.year - a.ruler.from < 4) o.push(`${me} is new and has something to prove`); if (a.legit < 0.4) o.push(`${me} needs a victory more than a reason`);
-  return o.length && !chance(w, 0.12) ? fresh(w, o) : fresh(w, [`${me} wants more`, `${me} dreamed of it`, 'the harvest was good and the young men are bored', 'a hunting party crossed the wrong river']);
+  if (w.year - d.ruler.from < 4) {
+    o.push(`${d.ruler.name} is new to the throne`, `no one is afraid of ${d.ruler.name} yet`);
+  }
+  if (d.golden) o.push('peace has made it rich and slow');
+  if (d.gold < 0) o.push('it can no longer pay its soldiers');
+  if (prize) o.push(`${me} wants to stand in the ${prize.name}`);
+  if (big && big.pop > 25) {
+    o.push(`${me} has seen the markets of ${V(big)}`, `whoever holds ${V(big)} never goes hungry`);
+  }
+  if (a.cells > d.cells * 4) {
+    o.push(
+      'it is small and it is next door',
+      'the map looks untidy without it',
+      'an envoy was laughed at',
+      'someone moved a boundary stone',
+      'no one will come to help it',
+    );
+  }
+  if (a.cells < d.cells * 0.7) {
+    o.push(`${me} would rather die than stay small`, `${me} has been called a petty king once too often`);
+  }
+  if (w.year - a.ruler.from < 4) o.push(`${me} is new and has something to prove`);
+  if (a.legit < 0.4) o.push(`${me} needs a victory more than a reason`);
+  return o.length && !chance(w, 0.12)
+    ? fresh(w, o)
+    : fresh(w, [
+        `${me} wants more`,
+        `${me} dreamed of it`,
+        'the harvest was good and the young men are bored',
+        'a hunting party crossed the wrong river',
+      ]);
 }
 export function war(w: World, a: Polity, d: Polity, why: string): War | null {
-  if (a.died || d.died || foes(w, a.id, d.id) || a.id === d.id) return null; if (d.over === a.id) { d.over = 0; d.bond = ''; } if (a.over === d.id) { a.over = 0; a.bond = ''; }
-  const r = relOf(a, d.id), r2 = relOf(d, a.id); r.ally = r2.ally = false; r.gr = clamp(r.gr + 0.1); r2.gr = clamp(r2.gr + 0.3);
-  const base = why === 'league' ? `War of the League of ${a.stem}` : why === 'independence' ? `War of ${a.stem} Independence` : why === 'succession' ? `War of the ${d.adj} Succession` : why === 'faith' ? `${a.adj} Holy War against ${d.stem}` : a.adj === d.adj ? `War for the Name of ${a.stem}` : `${a.adj}-${d.adj} War`; const n = w.wars.filter(x => x && (x.name === base || x.name.endsWith(` ${base}`))).length;
-  const W: War = { id: w.wars.length, name: (ORD[Math.min(8, n)] ?? '') + base, a: [a.id], d: [d.id], from: w.year, to: 0, cause: why, exA: 0, exD: 0, takenA: 0, takenD: 0, result: '', dead: 0, holy: why === 'faith' }; w.wars.push(W); w.active.push(W.id); a.wars++; d.wars++;
-  const join = (s: number[], lead: Polity, other: Polity) => { for (const q of w.alive) { const o = w.pol[q]; if (q === other.id || q === lead.id || W.a.includes(q) || W.d.includes(q)) continue; const x = lead.relto.get(q); if (o.over === lead.id || (x?.ally && chance(w, 0.6) && !foes(w, q, lead.id) && !o.relto.get(other.id)?.ally)) { s.push(q); o.wars++; } } };
-  if (why !== 'succession') { join(W.a, a, d); } join(W.d, d, a); if (d.over && d.bond === 'vassal' && !W.a.includes(d.over) && !W.d.includes(d.over) && why !== 'independence') { W.d.push(d.over); w.pol[d.over].wars++; }
-  const big = a.cells + d.cells > 380 || W.a.length + W.d.length > 4; if (why !== 'independence' && why !== 'succession' && why !== 'league') ev(w, 'war', big ? 2 : 1, `${P(a)} marches on ${P(d)}: ${{ reclaim: fresh(w, ['it wants lost land back', 'the old maps still show it larger', 'its people across the border are waiting', 'its grandmothers still name the lost villages']), faith: `priests of ${F(w.religions[a.rel])} promise paradise`, revenge: fresh(w, ['old wounds have not healed', 'every child there knows what was done', 'the last peace was only a rest']), riches: riches(w, a, d), land: greed(w, a, d), curse: 'heaven has put hatred in their hearts' }[why] ?? 'no one remembers why'}`, d.cap); return W;
+  if (a.died || d.died || foes(w, a.id, d.id) || a.id === d.id) return null;
+  if (d.over === a.id) {
+    d.over = 0;
+    d.bond = '';
+  }
+  if (a.over === d.id) {
+    a.over = 0;
+    a.bond = '';
+  }
+  const r = relOf(a, d.id);
+  const r2 = relOf(d, a.id);
+  r.ally = r2.ally = false;
+  r.gr = clamp(r.gr + 0.1);
+  r2.gr = clamp(r2.gr + 0.3);
+  const base =
+    why === 'league'
+      ? `War of the League of ${a.stem}`
+      : why === 'independence'
+        ? `War of ${a.stem} Independence`
+        : why === 'succession'
+          ? `War of the ${d.adj} Succession`
+          : why === 'faith'
+            ? `${a.adj} Holy War against ${d.stem}`
+            : a.adj === d.adj
+              ? `War for the Name of ${a.stem}`
+              : `${a.adj}-${d.adj} War`;
+  const n = w.wars.filter(x => x && (x.name === base || x.name.endsWith(` ${base}`))).length;
+  const W: War = {
+    id: w.wars.length,
+    name: (ORD[Math.min(8, n)] ?? '') + base,
+    a: [a.id],
+    d: [d.id],
+    from: w.year,
+    to: 0,
+    cause: why,
+    exA: 0,
+    exD: 0,
+    takenA: 0,
+    takenD: 0,
+    result: '',
+    dead: 0,
+    holy: why === 'faith',
+  };
+  w.wars.push(W);
+  w.active.push(W.id);
+  a.wars++;
+  d.wars++;
+  const join = (s: number[], lead: Polity, other: Polity) => {
+    for (const q of w.alive) {
+      const o = w.pol[q];
+      if (q === other.id || q === lead.id || W.a.includes(q) || W.d.includes(q)) continue;
+      const x = lead.relto.get(q);
+      if (
+        o.over === lead.id ||
+        (x?.ally && chance(w, 0.6) && !foes(w, q, lead.id) && !o.relto.get(other.id)?.ally)
+      ) {
+        s.push(q);
+        o.wars++;
+      }
+    }
+  };
+  if (why !== 'succession') {
+    join(W.a, a, d);
+  }
+  join(W.d, d, a);
+  if (
+    d.over &&
+    d.bond === 'vassal' &&
+    !W.a.includes(d.over) &&
+    !W.d.includes(d.over) &&
+    why !== 'independence'
+  ) {
+    W.d.push(d.over);
+    w.pol[d.over].wars++;
+  }
+  const big = a.cells + d.cells > 380 || W.a.length + W.d.length > 4;
+  if (why !== 'independence' && why !== 'succession' && why !== 'league') {
+    ev(
+      w,
+      'war',
+      big ? 2 : 1,
+      `${P(a)} marches on ${P(d)}: ${{ reclaim: fresh(w, ['it wants lost land back', 'the old maps still show it larger', 'its people across the border are waiting', 'its grandmothers still name the lost villages']), faith: `priests of ${F(w.religions[a.rel])} promise paradise`, revenge: fresh(w, ['old wounds have not healed', 'every child there knows what was done', 'the last peace was only a rest']), riches: riches(w, a, d), land: greed(w, a, d), curse: 'heaven has put hatred in their hearts' }[why] ?? 'no one remembers why'}`,
+      d.cap,
+    );
+  }
+  return W;
 }
 hooks.war = war;
 
 export function campaigns(w: World) {
-  w.battles.length = 0; w.clash.length = 0; w.stats.wars = w.active.length; const m = w.m; cells.clear(); const enemy = new Map<number, War>(); const fronts = new Map<number, number>();
-  for (const x of w.active) { const W = w.wars[x]; for (const a of W.a) for (const d of W.d) { enemy.set(a * 65536 + d, W); enemy.set(d * 65536 + a, W); } for (const q of [...W.a, ...W.d]) fronts.set(q, (fronts.get(q) ?? 0) + 1); }
+  w.battles.length = 0;
+  w.clash.length = 0;
+  w.stats.wars = w.active.length;
+  const m = w.m;
+  cells.clear();
+  const enemy = new Map<number, War>();
+  const fronts = new Map<number, number>();
+  for (const x of w.active) {
+    const W = w.wars[x];
+    for (const a of W.a) {
+      for (const d of W.d) {
+        enemy.set(a * 65536 + d, W);
+        enemy.set(d * 65536 + a, W);
+      }
+    }
+    for (const q of [...W.a, ...W.d]) fronts.set(q, (fronts.get(q) ?? 0) + 1);
+  }
   // An army goes home when its realm is gone or its war is over, even if no treaty said so.
   for (const i of m.landCells) if (w.occ[i] && !enemy.has(w.occ[i] * 65536 + w.own[i])) w.occ[i] = 0;
   if (!w.active.length) return;
-  const add = (h: number, g: number, i: number, j: number) => { const k = h * 65536 + g; if (!enemy.has(k)) return; let l = cells.get(k); if (!l) cells.set(k, (l = [])); l.push(i, j); };
-  for (const i of m.landCells) { const h = w.occ[i] || w.own[i]; if (!h || !fronts.has(h)) continue; for (let d = 0; d < 8; d++) { const j = m.nb[i * 8 + d]; if (j < 0) continue; if (m.land[j]) { const g = w.occ[j] || w.own[j]; if (g && g !== h) add(h, g, i, j); } } if (m.coast[i]) { const q = i * NL + ((i + w.year) % NL), j = m.link[q]; if (j >= 0 && m.linkd[q] <= sailRange(w.pol[h].k0, w.pol[h].k1)) { const g = w.occ[j] || w.own[j]; if (g && g !== h) add(h, g, i, j); } } }
-  for (const [k, l] of cells) {
-    const a = w.pol[Math.floor(k / 65536)], d = w.pol[k % 65536], W = enemy.get(k)!; if (a.died || d.died) continue; const sideA = W.a.includes(a.id), pairs = l.length / 2, n = 1 + Math.floor(Math.sqrt(pairs) * 0.95 * (a.ruler.great ? 2.6 : 1) * (has(a.k0, a.k1, TK.riding) ? 1.25 : 1) * (has(a.k0, a.k1, TK.railways) ? 1.6 : 1));
-    let df = 1; for (const t of TECHS) if (t.def && has(d.k0, d.k1, t.id)) df += t.def; if (has(a.k0, a.k1, TK.gunpowder)) df = 1 + (df - 1) * 0.35;
-    for (let q = 0; q < n; q++) {
-      const s = rint(w, pairs) * 2, i = l[s], j = l[s + 1]; if ((w.occ[i] || w.own[i]) !== a.id || (w.occ[j] || w.own[j]) !== d.id) continue; const far = Math.abs(m.sx[i] - m.sx[j]) + Math.abs(m.sy[i] - m.sy[j]) > 3.2;
-      const pa = (a.mil / fronts.get(a.id)!) * reachAt(w, a, i) * (far ? 0.35 + 0.4 * w.cultures[a.cul].tr[5] : 1), pd = (d.mil / fronts.get(d.id)!) * reachAt(w, d, j) * (0.7 + 0.32 * m.rough[j]) * (w.city[j] ? 1.25 * df : 1 + (df - 1) * 0.35) * (w.own[j] === d.id ? 1.1 : 0.85) + 0.05; const r = pa / pd, p = (r * r) / (r * r + 1.3);
-      w.battles.push(j); w.clash.push(a.id, d.id, j); const loss = 0.05 * (1 + 0.5 * (has(a.k0, a.k1, TK.gunpowder) ? 1 : 0)); W.dead += w.pop[j] * loss; w.stats.dead += w.pop[j] * loss; w.pop[j] *= 1 - loss; w.dev[j] *= 0.93; w.unrest[j] = clamp(w.unrest[j] + 0.03); w.asab[j] = clamp(w.asab[j] + 0.012, 0, 0.95);
-      if (rnd(w) < p * 0.62) { w.occ[j] = w.own[j] === a.id || (W.a.includes(w.own[j]) && sideA) || (W.d.includes(w.own[j]) && !sideA) ? 0 : a.id; if (sideA) W.exD += 0.011; else W.exA += 0.011; if (W.holy && w.occ[j] && a.rel !== d.rel && !w.religions[a.rel].folk) addRel(w, j, a.rel, 0.22 + 0.3 * w.religions[a.rel].zeal); if (j === d.cap && w.occ[j]) { if (sideA) W.exD += 0.3; else W.exA += 0.3; d.legit = clamp(d.legit - 0.12); if (d.cells > 20) ev(w, 'war', d.cells > 170 ? 2 : 1, `${V(w.cities[w.city[j]] ?? w.cities[1])}, seat of ${P(d)}, falls to ${P(a)}`, j); if (w.city[j]) { const c = w.cities[w.city[j]]; c.pop *= 0.7; scar(w, c, 0.3, `when ${the(a.name)} took the city`); if (c.wonders.length) topple(w, c, pick(w, ['burned', 'looted and burned', 'thrown down']), 0.05); if (chance(w, 0.12) && a.gov === 'horde') { scar(w, c, 0.85, `when ${the(a.name)} burned the city`); c.pop *= 0.2; w.pop[j] *= 0.4; w.dev[j] *= 0.2; ev(w, 'city', 2, `${P(a)} burns ${V(c)}. Its libraries are lost`, j); if (d.cap !== j && a.cap !== j && chance(w, 0.6)) abandon(w, c, `No one comes back to ${V(c)}. Goats sleep in the council hall`); } } } }
-      else if (sideA) W.exA += 0.007; else W.exD += 0.007;
+  const add = (h: number, g: number, i: number, j: number) => {
+    const k = h * 65536 + g;
+    if (!enemy.has(k)) return;
+    let l = cells.get(k);
+    if (!l) cells.set(k, (l = []));
+    l.push(i, j);
+  };
+  for (const i of m.landCells) {
+    const h = w.occ[i] || w.own[i];
+    if (!h || !fronts.has(h)) continue;
+    for (let d = 0; d < 8; d++) {
+      const j = m.nb[i * 8 + d];
+      if (j < 0) continue;
+      if (m.land[j]) {
+        const g = w.occ[j] || w.own[j];
+        if (g && g !== h) add(h, g, i, j);
+      }
     }
-    if (has(a.k0, a.k1, TK.atom) && has(d.k0, d.k1, TK.atom) && W.exA + W.exD > 0.7 && chance(w, 0.03)) atomic(w, a, d); else if (has(a.k0, a.k1, TK.atom) && (sideA ? W.exA : W.exD) > 0.55 && chance(w, 0.01)) atomic(w, a, d);
+    if (m.coast[i]) {
+      const q = i * NL + ((i + w.year) % NL);
+      const j = m.link[q];
+      if (j >= 0 && m.linkd[q] <= sailRange(w.pol[h].k0, w.pol[h].k1)) {
+        const g = w.occ[j] || w.own[j];
+        if (g && g !== h) add(h, g, i, j);
+      }
+    }
+  }
+  for (const [k, l] of cells) {
+    const a = w.pol[Math.floor(k / 65536)];
+    const d = w.pol[k % 65536];
+    const W = enemy.get(k)!;
+    if (a.died || d.died) continue;
+    const sideA = W.a.includes(a.id);
+    const pairs = l.length / 2;
+    const n =
+      1 +
+      Math.floor(
+        Math.sqrt(pairs) *
+          0.95 *
+          (a.ruler.great ? 2.6 : 1) *
+          (has(a.k0, a.k1, TK.riding) ? 1.25 : 1) *
+          (has(a.k0, a.k1, TK.railways) ? 1.6 : 1),
+      );
+    let df = 1;
+    for (const t of TECHS) if (t.def && has(d.k0, d.k1, t.id)) df += t.def;
+    if (has(a.k0, a.k1, TK.gunpowder)) df = 1 + (df - 1) * 0.35;
+    for (let q = 0; q < n; q++) {
+      const s = rint(w, pairs) * 2;
+      const i = l[s];
+      const j = l[s + 1];
+      if ((w.occ[i] || w.own[i]) !== a.id || (w.occ[j] || w.own[j]) !== d.id) continue;
+      const far = Math.abs(m.sx[i] - m.sx[j]) + Math.abs(m.sy[i] - m.sy[j]) > 3.2;
+      const pa =
+        (a.mil / fronts.get(a.id)!) * reachAt(w, a, i) * (far ? 0.35 + 0.4 * w.cultures[a.cul].tr[5] : 1);
+      const pd =
+        (d.mil / fronts.get(d.id)!) *
+          reachAt(w, d, j) *
+          (0.7 + 0.32 * m.rough[j]) *
+          (w.city[j] ? 1.25 * df : 1 + (df - 1) * 0.35) *
+          (w.own[j] === d.id ? 1.1 : 0.85) +
+        0.05;
+      const r = pa / pd;
+      const p = (r * r) / (r * r + 1.3);
+      w.battles.push(j);
+      w.clash.push(a.id, d.id, j);
+      const loss = 0.05 * (1 + 0.5 * (has(a.k0, a.k1, TK.gunpowder) ? 1 : 0));
+      W.dead += w.pop[j] * loss;
+      w.stats.dead += w.pop[j] * loss;
+      w.pop[j] *= 1 - loss;
+      w.dev[j] *= 0.93;
+      w.unrest[j] = clamp(w.unrest[j] + 0.03);
+      w.asab[j] = clamp(w.asab[j] + 0.012, 0, 0.95);
+      if (rnd(w) < p * 0.62) {
+        w.occ[j] =
+          w.own[j] === a.id || (W.a.includes(w.own[j]) && sideA) || (W.d.includes(w.own[j]) && !sideA)
+            ? 0
+            : a.id;
+        if (sideA) W.exD += 0.011;
+        else W.exA += 0.011;
+        if (W.holy && w.occ[j] && a.rel !== d.rel && !w.religions[a.rel].folk) {
+          addRel(w, j, a.rel, 0.22 + 0.3 * w.religions[a.rel].zeal);
+        }
+        if (j === d.cap && w.occ[j]) {
+          if (sideA) W.exD += 0.3;
+          else W.exA += 0.3;
+          d.legit = clamp(d.legit - 0.12);
+          if (d.cells > 20) {
+            ev(
+              w,
+              'war',
+              d.cells > 170 ? 2 : 1,
+              `${V(w.cities[w.city[j]] ?? w.cities[1])}, seat of ${P(d)}, falls to ${P(a)}`,
+              j,
+            );
+          }
+          if (w.city[j]) {
+            const c = w.cities[w.city[j]];
+            c.pop *= 0.7;
+            scar(w, c, 0.3, `when ${the(a.name)} took the city`);
+            if (c.wonders.length) topple(w, c, pick(w, ['burned', 'looted and burned', 'thrown down']), 0.05);
+            if (chance(w, 0.12) && a.gov === 'horde') {
+              scar(w, c, 0.85, `when ${the(a.name)} burned the city`);
+              c.pop *= 0.2;
+              w.pop[j] *= 0.4;
+              w.dev[j] *= 0.2;
+              ev(w, 'city', 2, `${P(a)} burns ${V(c)}. Its libraries are lost`, j);
+              if (d.cap !== j && a.cap !== j && chance(w, 0.6)) {
+                abandon(w, c, `No one comes back to ${V(c)}. Goats sleep in the council hall`);
+              }
+            }
+          }
+        }
+      } else if (sideA) W.exA += 0.007;
+      else W.exD += 0.007;
+    }
+    if (has(a.k0, a.k1, TK.atom) && has(d.k0, d.k1, TK.atom) && W.exA + W.exD > 0.7 && chance(w, 0.03)) {
+      atomic(w, a, d);
+    } else if (has(a.k0, a.k1, TK.atom) && (sideA ? W.exA : W.exD) > 0.55 && chance(w, 0.01)) atomic(w, a, d);
   }
   for (const x of [...w.active]) settleWar(w, w.wars[x]);
 }
 function atomic(w: World, a: Polity, d: Polity) {
   // Those who have seen it once are slow to do it again.
-  if (w.firsts.nuke && !chance(w, w.year - w.firsts.nuke < 12 ? 0.35 : 0.05)) return; w.firsts.nuke ||= w.year;
-  const t = wpick(w, w.cities.filter(c => c && !c.dead && w.own[c.cell] === d.id), c => c.pop); if (!t) return; const i = t.cell; w.stats.dead += w.pop[i] * 0.7; w.pop[i] *= 0.3; w.dev[i] = 0; t.pop *= 0.15; w.boon[i] = 0.3; w.ruin[i] = 1; const W = w.active.map(x => w.wars[x]).find(W => (W.a.includes(a.id) && W.d.includes(d.id)) || (W.d.includes(a.id) && W.a.includes(d.id))); if (W) { if (W.a.includes(d.id)) W.exA += 0.45; else W.exD += 0.45; } ev(w, 'war', 3, `${P(a)} destroys ${V(t)} with a single weapon`, i);
+  if (w.firsts.nuke && !chance(w, w.year - w.firsts.nuke < 12 ? 0.35 : 0.05)) return;
+  w.firsts.nuke ||= w.year;
+  const t = wpick(
+    w,
+    w.cities.filter(c => c && !c.dead && w.own[c.cell] === d.id),
+    c => c.pop,
+  );
+  if (!t) return;
+  const i = t.cell;
+  w.stats.dead += w.pop[i] * 0.7;
+  w.pop[i] *= 0.3;
+  w.dev[i] = 0;
+  t.pop *= 0.15;
+  w.boon[i] = 0.3;
+  w.ruin[i] = 1;
+  const W = w.active
+    .map(x => w.wars[x])
+    .find(W => (W.a.includes(a.id) && W.d.includes(d.id)) || (W.d.includes(a.id) && W.a.includes(d.id)));
+  if (W) {
+    if (W.a.includes(d.id)) W.exA += 0.45;
+    else W.exD += 0.45;
+  }
+  ev(w, 'war', 3, `${P(a)} destroys ${V(t)} with a single weapon`, i);
 }
-const reachAt = (w: World, p: Polity, i: number) => (w.own[i] === p.id ? 0.25 + 0.75 * dexp(-w.dist[i] / (1.6 * p.reach)) : 0.55);
+const reachAt = (w: World, p: Polity, i: number) =>
+  w.own[i] === p.id ? 0.25 + 0.75 * dexp(-w.dist[i] / (1.6 * p.reach)) : 0.55;
 function settleWar(w: World, W: War) {
-  const a = w.pol[W.a[0]], d = w.pol[W.d[0]]; let ta = 0, td = 0; const yrs = w.year - W.from; if (yrs > 1) { W.exA += 0.012; W.exD += 0.012; }
-  if (a.died || d.died) return peace(w, W, a.died ? 'd' : 'a', a.died && d.died ? 'Both sides ceased to exist' : `${(a.died ? a : d).name} no longer exists`);
-  for (const q of W.d) for (const i of cellsOf(q)) if (w.occ[i] && W.a.includes(w.occ[i])) ta++; for (const q of W.a) for (const i of cellsOf(q)) if (w.occ[i] && W.d.includes(w.occ[i])) td++; W.takenA = ta; W.takenD = td;
-  const dl = cellsOf(d.id).length, al = cellsOf(a.id).length; if (ta >= dl * 0.7) W.exD += 0.15; if (td >= al * 0.7) W.exA += 0.15; const x = Math.max(W.exA, W.exD); a.exhaust = Math.max(a.exhaust, Math.min(1, W.exA)); d.exhaust = Math.max(d.exhaust, Math.min(1, W.exD));
-  if (x >= 1 || (yrs > 2 && chance(w, x * x * 0.28)) || yrs > 40) peace(w, W, ta > td * 1.2 && ta > 0 ? 'a' : td > ta * 1.2 ? 'd' : '', '');
+  const a = w.pol[W.a[0]];
+  const d = w.pol[W.d[0]];
+  let ta = 0;
+  let td = 0;
+  const yrs = w.year - W.from;
+  if (yrs > 1) {
+    W.exA += 0.012;
+    W.exD += 0.012;
+  }
+  if (a.died || d.died) {
+    return peace(
+      w,
+      W,
+      a.died ? 'd' : 'a',
+      a.died && d.died ? 'Both sides ceased to exist' : `${(a.died ? a : d).name} no longer exists`,
+    );
+  }
+  for (const q of W.d) for (const i of cellsOf(q)) if (w.occ[i] && W.a.includes(w.occ[i])) ta++;
+  for (const q of W.a) for (const i of cellsOf(q)) if (w.occ[i] && W.d.includes(w.occ[i])) td++;
+  W.takenA = ta;
+  W.takenD = td;
+  const dl = cellsOf(d.id).length;
+  const al = cellsOf(a.id).length;
+  if (ta >= dl * 0.7) W.exD += 0.15;
+  if (td >= al * 0.7) W.exA += 0.15;
+  const x = Math.max(W.exA, W.exD);
+  a.exhaust = Math.max(a.exhaust, Math.min(1, W.exA));
+  d.exhaust = Math.max(d.exhaust, Math.min(1, W.exD));
+  if (x >= 1 || (yrs > 2 && chance(w, x * x * 0.28)) || yrs > 40) {
+    peace(w, W, ta > td * 1.2 && ta > 0 ? 'a' : td > ta * 1.2 ? 'd' : '', '');
+  }
 }
 export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
-  index(w); W.to = w.year; w.active = w.active.filter(x => x !== W.id); const all = [...W.a, ...W.d]; for (const q of all) { const p = w.pol[q]; p.wars = w.active.filter(x => w.wars[x].a.includes(q) || w.wars[x].d.includes(q)).length; }
-  const A = w.pol[W.a[0]], D = w.pol[W.d[0]]; const [ws, ls] = win === 'd' ? [W.d, W.a] : [W.a, W.d]; const X = w.pol[ws[0]], L = w.pol[ls[0]]; let got = 0; const total = L.died ? 0 : cellsOf(L.id).length;
+  index(w);
+  W.to = w.year;
+  w.active = w.active.filter(x => x !== W.id);
+  const all = [...W.a, ...W.d];
+  for (const q of all) {
+    const p = w.pol[q];
+    p.wars = w.active.filter(x => w.wars[x].a.includes(q) || w.wars[x].d.includes(q)).length;
+  }
+  const A = w.pol[W.a[0]];
+  const D = w.pol[W.d[0]];
+  const [ws, ls] = win === 'd' ? [W.d, W.a] : [W.a, W.d];
+  const X = w.pol[ws[0]];
+  const L = w.pol[ls[0]];
+  let got = 0;
+  const total = L.died ? 0 : cellsOf(L.id).length;
   const fell = !L.died && ws.includes(w.occ[L.cap]);
-  for (const q of all) for (const i of [...cellsOf(q)]) { const o = w.occ[i]; if (!o || !all.includes(o)) continue; const winner = win && ws.includes(o) && !w.pol[o].died; if (winner && w.own[i] === q && ls.includes(q)) { const to = w.pol[o]; let from: number | undefined; for (let e = 0; e < 8; e++) { const j = w.m.nb[i * 8 + e]; if (j >= 0 && w.own[j] === to.id) from = j; } take(w, to, i, from); w.unrest[i] = clamp(w.unrest[i] + 0.1); got++; } else w.occ[i] = 0; }
-  for (const x of W.a) for (const y of W.d) { const p = w.pol[x], q = w.pol[y]; if (p.died || q.died) continue; const r = relOf(p, y), s = relOf(q, x), t = w.year + 9 + rint(w, 14); r.truce = s.truce = t; r.gr = clamp(r.gr + 0.12 + (win === 'd' ? 0.3 : 0)); s.gr = clamp(s.gr + 0.12 + (win === 'a' ? 0.3 : 0)); }
-  let res = note || 'White peace'; const seen = A.peak + D.peak > 60;
-  if (win && !L.died && !X.died) { X.ruler.won++; L.ruler.lost++; X.warsWon++; X.exhaust *= 0.35; X.legit = clamp(X.legit + 0.08); L.legit = clamp(L.legit - 0.14); const left = [...cellsOf(L.id)].filter(i => w.own[i] === L.id);
-    if (left.length && (left.length < 11 || (left.length < X.cells * 0.9 && (got > total * 0.55 || (fell && X.mil > L.mil * 1.5)) && chance(w, X.ruler.great ? 0.95 : 0.7)))) { for (const i of left) take(w, X, i); res = `${X.name} conquers ${L.name}`; ev(w, 'war', L.peak > 150 && w.year - L.born > 24 ? 3 : L.peak > 70 ? 2 : 1, ending(w, X, L), L.cap); end(w, L, `Conquered by ${X.name}`); }
-    else if (!left.length) { res = `${X.name} conquers ${L.name}`; ev(w, 'war', L.peak > 150 ? 3 : L.peak > 70 ? 2 : 1, `${P(X)} swallows the last of ${P(L)}`, L.cap); end(w, L, `Conquered by ${X.name}`); }
-    else if (W.cause === 'independence' && win === 'a') { res = `${X.name} wins its independence`; ev(w, 'war', 1, `${P(L)} recognises the independence of ${P(X)}`, X.cap); }
-    else if ((got > total * 0.35 || X.mil > L.mil * 3) && L.cells < X.cells && !L.over && !X.over && chance(w, 0.55)) { L.over = X.id; L.bond = 'vassal'; L.bondY = w.year; for (const q of w.alive) if (w.pol[q].over === L.id) w.pol[q].over = X.id; res = `${L.name} becomes a vassal of ${X.name}`; ev(w, 'war', L.cells > 80 ? 2 : 1, fresh(w, [`${L.ruler.name} kneels: ${P(L)} becomes a vassal of ${P(X)}`, `${L.ruler.name} keeps the crown and loses the last word. ${P(L)} becomes a vassal of ${P(X)}`, `${L.ruler.name} sends salt, earth and a daughter to ${P(X)}. From now on ${P(L)} pays for its peace`, `The treaty is read aloud twice so ${L.ruler.name} can hear it. ${P(L)} becomes a vassal of ${P(X)}`]), L.cap); }
-    else { res = `${X.name} wins${got ? ' land' : ''}`; if (seen || got > 12) ev(w, 'war', got > 55 ? 2 : 1, `The ${W.name} ends. ${P(X)} takes ${got ? `${got} provinces` : 'tribute'} from ${P(L)}`, L.cap); L.gold = Math.min(L.gold, 0); X.gold += L.income * 4; }
-    if (L.legit < 0.15 && !L.died && chance(w, 0.4)) { const old = L.ruler; closeReign(w, L, 'deposed after defeat'); const n = newRuler(w, L.cul, L.dyn, 30, old); crown(w, L, n); L.legit = 0.3; ev(w, 'ruler', 1, `Defeated, ${old.name} of ${P(L)} is dragged from the palace. ${n.name} is made ${title(L.gov, n.fem)}`, L.cap); }
-  } else if (seen && !note) ev(w, 'war', 1, `The ${W.name} ends with nothing gained after ${w.year - W.from} years`, D.cap);
+  for (const q of all) {
+    for (const i of [...cellsOf(q)]) {
+      const o = w.occ[i];
+      if (!o || !all.includes(o)) continue;
+      const winner = win && ws.includes(o) && !w.pol[o].died;
+      if (winner && w.own[i] === q && ls.includes(q)) {
+        const to = w.pol[o];
+        let from: number | undefined;
+        for (let e = 0; e < 8; e++) {
+          const j = w.m.nb[i * 8 + e];
+          if (j >= 0 && w.own[j] === to.id) from = j;
+        }
+        take(w, to, i, from);
+        w.unrest[i] = clamp(w.unrest[i] + 0.1);
+        got++;
+      } else w.occ[i] = 0;
+    }
+  }
+  for (const x of W.a) {
+    for (const y of W.d) {
+      const p = w.pol[x];
+      const q = w.pol[y];
+      if (p.died || q.died) continue;
+      const r = relOf(p, y);
+      const s = relOf(q, x);
+      const t = w.year + 9 + rint(w, 14);
+      r.truce = s.truce = t;
+      r.gr = clamp(r.gr + 0.12 + (win === 'd' ? 0.3 : 0));
+      s.gr = clamp(s.gr + 0.12 + (win === 'a' ? 0.3 : 0));
+    }
+  }
+  let res = note || 'White peace';
+  const seen = A.peak + D.peak > 60;
+  if (win && !L.died && !X.died) {
+    X.ruler.won++;
+    L.ruler.lost++;
+    X.warsWon++;
+    X.exhaust *= 0.35;
+    X.legit = clamp(X.legit + 0.08);
+    L.legit = clamp(L.legit - 0.14);
+    const left = [...cellsOf(L.id)].filter(i => w.own[i] === L.id);
+    if (
+      left.length &&
+      (left.length < 11 ||
+        (left.length < X.cells * 0.9 &&
+          (got > total * 0.55 || (fell && X.mil > L.mil * 1.5)) &&
+          chance(w, X.ruler.great ? 0.95 : 0.7)))
+    ) {
+      for (const i of left) take(w, X, i);
+      res = `${X.name} conquers ${L.name}`;
+      ev(w, 'war', L.peak > 150 && w.year - L.born > 24 ? 3 : L.peak > 70 ? 2 : 1, ending(w, X, L), L.cap);
+      end(w, L, `Conquered by ${X.name}`);
+    } else if (!left.length) {
+      res = `${X.name} conquers ${L.name}`;
+      ev(w, 'war', L.peak > 150 ? 3 : L.peak > 70 ? 2 : 1, `${P(X)} swallows the last of ${P(L)}`, L.cap);
+      end(w, L, `Conquered by ${X.name}`);
+    } else if (W.cause === 'independence' && win === 'a') {
+      res = `${X.name} wins its independence`;
+      ev(w, 'war', 1, `${P(L)} recognises the independence of ${P(X)}`, X.cap);
+    } else if (
+      (got > total * 0.35 || X.mil > L.mil * 3) &&
+      L.cells < X.cells &&
+      !L.over &&
+      !X.over &&
+      chance(w, 0.55)
+    ) {
+      L.over = X.id;
+      L.bond = 'vassal';
+      L.bondY = w.year;
+      for (const q of w.alive) if (w.pol[q].over === L.id) w.pol[q].over = X.id;
+      res = `${L.name} becomes a vassal of ${X.name}`;
+      ev(
+        w,
+        'war',
+        L.cells > 80 ? 2 : 1,
+        fresh(w, [
+          `${L.ruler.name} kneels: ${P(L)} becomes a vassal of ${P(X)}`,
+          `${L.ruler.name} keeps the crown and loses the last word. ${P(L)} becomes a vassal of ${P(X)}`,
+          `${L.ruler.name} sends salt, earth and a daughter to ${P(X)}. From now on ${P(L)} pays for its peace`,
+          `The treaty is read aloud twice so ${L.ruler.name} can hear it. ${P(L)} becomes a vassal of ${P(X)}`,
+        ]),
+        L.cap,
+      );
+    } else {
+      res = `${X.name} wins${got ? ' land' : ''}`;
+      if (seen || got > 12) {
+        ev(
+          w,
+          'war',
+          got > 55 ? 2 : 1,
+          `The ${W.name} ends. ${P(X)} takes ${got ? `${got} provinces` : 'tribute'} from ${P(L)}`,
+          L.cap,
+        );
+      }
+      L.gold = Math.min(L.gold, 0);
+      X.gold += L.income * 4;
+    }
+    if (L.legit < 0.15 && !L.died && chance(w, 0.4)) {
+      const old = L.ruler;
+      closeReign(w, L, 'deposed after defeat');
+      const n = newRuler(w, L.cul, L.dyn, 30, old);
+      crown(w, L, n);
+      L.legit = 0.3;
+      ev(
+        w,
+        'ruler',
+        1,
+        `Defeated, ${old.name} of ${P(L)} is dragged from the palace. ${n.name} is made ${title(L.gov, n.fem)}`,
+        L.cap,
+      );
+    }
+  } else if (seen && !note) {
+    ev(w, 'war', 1, `The ${W.name} ends with nothing gained after ${w.year - W.from} years`, D.cap);
+  }
   W.result = res;
 }
 export { nearCity, GOV, holder };

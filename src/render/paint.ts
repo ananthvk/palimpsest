@@ -1,32 +1,194 @@
 import type { StaticMap } from '../sim/terrain';
 import type { Paint } from './gl';
 import type { CulV, Layers, Live, PolV, RelV } from '../protocol';
-export type MapMode = 'realms' | 'cultures' | 'tongues' | 'faiths' | 'knowledge' | 'people' | 'unrest' | 'trade' | 'land' | 'night';
+export type MapMode =
+  | 'realms'
+  | 'cultures'
+  | 'tongues'
+  | 'faiths'
+  | 'knowledge'
+  | 'people'
+  | 'unrest'
+  | 'trade'
+  | 'land'
+  | 'night';
 export const MODES: { key: MapMode; name: string; note: string }[] = [
-  { key: 'realms', name: 'Realms', note: 'Who rules. Stripes are land held by an invading army.' }, { key: 'cultures', name: 'Cultures', note: 'Who lives here. Stripes show a second people mixed in.' }, { key: 'tongues', name: 'Languages', note: 'Related languages share a hue.' }, { key: 'faiths', name: 'Faiths', note: 'What people believe. Stripes show a second faith.' },
-  { key: 'knowledge', name: 'Knowledge', note: 'Pale lands know little, dark lands know much.' }, { key: 'people', name: 'People', note: 'How many live here.' }, { key: 'unrest', name: 'Unrest', note: 'Red lands are close to revolt.' }, { key: 'trade', name: 'Trade', note: 'Goods and rumours on the move.' }, { key: 'land', name: 'Land', note: 'The world with no borders. Pale patches are worn out soil.' }, { key: 'night', name: 'Night', note: 'The world after dark, lit by the people in it.' },
+  { key: 'realms', name: 'Realms', note: 'Who rules. Stripes are land held by an invading army.' },
+  { key: 'cultures', name: 'Cultures', note: 'Who lives here. Stripes show a second people mixed in.' },
+  { key: 'tongues', name: 'Languages', note: 'Related languages share a hue.' },
+  { key: 'faiths', name: 'Faiths', note: 'What people believe. Stripes show a second faith.' },
+  { key: 'knowledge', name: 'Knowledge', note: 'Pale lands know little, dark lands know much.' },
+  { key: 'people', name: 'People', note: 'How many live here.' },
+  { key: 'unrest', name: 'Unrest', note: 'Red lands are close to revolt.' },
+  { key: 'trade', name: 'Trade', note: 'Goods and rumours on the move.' },
+  { key: 'land', name: 'Land', note: 'The world with no borders. Pale patches are worn out soil.' },
+  { key: 'night', name: 'Night', note: 'The world after dark, lit by the people in it.' },
 ];
 type RGB = [number, number, number];
-const ramp = (st: RGB[], t: number): RGB => { t = Math.max(0, Math.min(0.9999, t)) * (st.length - 1); const i = Math.floor(t), f = t - i, a = st[i], b = st[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; };
-const KNOW: RGB[] = [[240, 236, 214], [206, 217, 178], [139, 189, 159], [72, 145, 148], [38, 92, 122], [36, 48, 92]], PEOPLE: RGB[] = [[240, 236, 218], [243, 206, 140], [226, 145, 90], [186, 74, 74], [104, 32, 68]], ANGER: RGB[] = [[96, 152, 134], [206, 212, 170], [236, 190, 106], [206, 88, 62], [128, 26, 44]], TRADE: RGB[] = [[238, 236, 220], [228, 208, 150], [214, 162, 66], [158, 98, 34]];
-export const LEGEND: Partial<Record<MapMode, { stops: RGB[]; lo: string; hi: string }>> = { knowledge: { stops: KNOW, lo: 'Stone tools', hi: 'Star drives' }, people: { stops: PEOPLE, lo: 'Empty', hi: 'Crowded' }, unrest: { stops: ANGER, lo: 'Content', hi: 'In revolt' }, trade: { stops: TRADE, lo: 'Quiet', hi: 'Busy' } };
-export const hsl = (h: number, s: number, l: number): RGB => { const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q, f = (t: number) => { t = ((t % 1) + 1) % 1; return 255 * (t < 1 / 6 ? p + (q - p) * 6 * t : t < 0.5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p); }; return [f(h + 1 / 3), f(h), f(h - 1 / 3)]; };
-export const tongueColor = (c: CulV): RGB => hsl((c.root * 0.61803 + 0.02) % 1, 0.34 + ((c.lang * 7) % 5) * 0.05, 0.42 + ((c.lang * 37) % 100) / 340);
+const ramp = (st: RGB[], t: number): RGB => {
+  t = Math.max(0, Math.min(0.9999, t)) * (st.length - 1);
+  const i = Math.floor(t);
+  const f = t - i;
+  const a = st[i];
+  const b = st[i + 1];
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+};
+const KNOW: RGB[] = [
+  [240, 236, 214],
+  [206, 217, 178],
+  [139, 189, 159],
+  [72, 145, 148],
+  [38, 92, 122],
+  [36, 48, 92],
+];
+const PEOPLE: RGB[] = [
+  [240, 236, 218],
+  [243, 206, 140],
+  [226, 145, 90],
+  [186, 74, 74],
+  [104, 32, 68],
+];
+const ANGER: RGB[] = [
+  [96, 152, 134],
+  [206, 212, 170],
+  [236, 190, 106],
+  [206, 88, 62],
+  [128, 26, 44],
+];
+const TRADE: RGB[] = [
+  [238, 236, 220],
+  [228, 208, 150],
+  [214, 162, 66],
+  [158, 98, 34],
+];
+export const LEGEND: Partial<Record<MapMode, { stops: RGB[]; lo: string; hi: string }>> = {
+  knowledge: { stops: KNOW, lo: 'Stone tools', hi: 'Star drives' },
+  people: { stops: PEOPLE, lo: 'Empty', hi: 'Crowded' },
+  unrest: { stops: ANGER, lo: 'Content', hi: 'In revolt' },
+  trade: { stops: TRADE, lo: 'Quiet', hi: 'Busy' },
+};
+export const hsl = (h: number, s: number, l: number): RGB => {
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+  const p = 2 * l - q;
+  const f = (t: number) => {
+    t = ((t % 1) + 1) % 1;
+    return (
+      255 * (t < 1 / 6 ? p + (q - p) * 6 * t : t < 0.5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p)
+    );
+  };
+  return [f(h + 1 / 3), f(h), f(h - 1 / 3)];
+};
+export const tongueColor = (c: CulV): RGB =>
+  hsl((c.root * 0.61803 + 0.02) % 1, 0.34 + ((c.lang * 7) % 5) * 0.05, 0.42 + ((c.lang * 37) % 100) / 340);
 export const css = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 
-export function paintMap(m: StaticMap, mode: MapMode, l: Layers & Partial<Live>, pol: Map<number, PolV>, cul: Map<number, CulV>, rel: Map<number, RelV>): Paint {
-  const n = m.n, id = new Uint16Array(n), col = new Uint8Array(n * 4), col2 = new Uint8Array(n * 4); const put = (a: Uint8Array, i: number, r: number, g: number, b: number, al: number) => { const k = i * 4; a[k] = r; a[k + 1] = g; a[k + 2] = b; a[k + 3] = al; }; const hex = (a: Uint8Array, i: number, c: number, al: number) => put(a, i, c >> 16, (c >> 8) & 255, c & 255, al);
-  let fill = 0.92, terr = 0.3, glow = 1;
+export function paintMap(
+  m: StaticMap,
+  mode: MapMode,
+  l: Layers & Partial<Live>,
+  pol: Map<number, PolV>,
+  cul: Map<number, CulV>,
+  rel: Map<number, RelV>,
+): Paint {
+  const n = m.n;
+  const id = new Uint16Array(n);
+  const col = new Uint8Array(n * 4);
+  const col2 = new Uint8Array(n * 4);
+  const put = (a: Uint8Array, i: number, r: number, g: number, b: number, al: number) => {
+    const k = i * 4;
+    a[k] = r;
+    a[k + 1] = g;
+    a[k + 2] = b;
+    a[k + 3] = al;
+  };
+  const hex = (a: Uint8Array, i: number, c: number, al: number) =>
+    put(a, i, c >> 16, (c >> 8) & 255, c & 255, al);
+  let fill = 0.92;
+  let terr = 0.3;
+  let glow = 1;
   for (const i of m.landCells) {
-    if (mode === 'night') { const o = l.own[i], p = pol.get(o); id[i] = o; if (p) hex(col, i, p.color, 120); }
-    else if (mode === 'realms') { const o = l.own[i], p = pol.get(o); id[i] = o; if (p) { let c = p.color; if (l.occ && p.over && p.bond) { const q = pol.get(p.over); if (q) c = tint(q.color, p.color); } hex(col, i, c, 235); } const oc = l.occ?.[i]; if (oc) { const q = pol.get(oc); if (q) hex(col2, i, q.color, 128); } }
-    else if (mode === 'cultures') { const c = l.cul[i], v = cul.get(c); id[i] = c; if (v) hex(col, i, v.color, 215); const c2 = l.cul2?.[i]; if (c2 && l.mix && l.mix[i] > 26) { const q = cul.get(c2); if (q) hex(col2, i, q.color, Math.min(255, l.mix[i] * 1.7)); } }
-    else if (mode === 'tongues') { const v = cul.get(l.cul[i]); id[i] = v ? v.lang + 1 : 0; if (v) { const t = tongueColor(v); put(col, i, t[0], t[1], t[2], 220); } }
-    else if (mode === 'faiths') { const r = l.rel[i], v = rel.get(r); id[i] = r; if (v) { if (v.folk) hex(col, i, tint(v.color, 0xd6d8cc), 105); else hex(col, i, v.color, 225); } const r2 = l.rel2?.[i]; if (r2 && l.rmix && l.rmix[i] > 26) { const q = rel.get(r2); if (q && !(q.folk && !v?.folk && l.rmix[i] < 60)) hex(col2, i, q.color, l.rmix[i]); } }
-    else if (mode === 'land') { id[i] = 0; const t = l.soil?.[i] ?? 0; if (t > 250) hex(col, i, 0xecca84, 255); else if (t > 110) hex(col, i, 0xc9b283, 90); }
-    else { id[i] = l.own[i]; let c: RGB; if (mode === 'knowledge') c = ramp(KNOW, l.tech[i] / 48); else if (mode === 'people') c = ramp(PEOPLE, Math.max(0, l.pop[i] - 24) / 150); else if (mode === 'unrest') c = l.own[i] && l.unrest ? ramp(ANGER, l.unrest[i] / 170) : [214, 214, 204]; else c = ramp(TRADE, Math.sqrt((l.traffic?.[i] ?? 0) / 150)); put(col, i, c[0], c[1], c[2], 240); }
+    if (mode === 'night') {
+      const o = l.own[i];
+      const p = pol.get(o);
+      id[i] = o;
+      if (p) hex(col, i, p.color, 120);
+    } else if (mode === 'realms') {
+      const o = l.own[i];
+      const p = pol.get(o);
+      id[i] = o;
+      if (p) {
+        let c = p.color;
+        if (l.occ && p.over && p.bond) {
+          const q = pol.get(p.over);
+          if (q) c = tint(q.color, p.color);
+        }
+        hex(col, i, c, 235);
+      }
+      const oc = l.occ?.[i];
+      if (oc) {
+        const q = pol.get(oc);
+        if (q) hex(col2, i, q.color, 128);
+      }
+    } else if (mode === 'cultures') {
+      const c = l.cul[i];
+      const v = cul.get(c);
+      id[i] = c;
+      if (v) hex(col, i, v.color, 215);
+      const c2 = l.cul2?.[i];
+      if (c2 && l.mix && l.mix[i] > 26) {
+        const q = cul.get(c2);
+        if (q) hex(col2, i, q.color, Math.min(255, l.mix[i] * 1.7));
+      }
+    } else if (mode === 'tongues') {
+      const v = cul.get(l.cul[i]);
+      id[i] = v ? v.lang + 1 : 0;
+      if (v) {
+        const t = tongueColor(v);
+        put(col, i, t[0], t[1], t[2], 220);
+      }
+    } else if (mode === 'faiths') {
+      const r = l.rel[i];
+      const v = rel.get(r);
+      id[i] = r;
+      if (v) {
+        if (v.folk) hex(col, i, tint(v.color, 0xd6d8cc), 105);
+        else hex(col, i, v.color, 225);
+      }
+      const r2 = l.rel2?.[i];
+      if (r2 && l.rmix && l.rmix[i] > 26) {
+        const q = rel.get(r2);
+        if (q && !(q.folk && !v?.folk && l.rmix[i] < 60)) hex(col2, i, q.color, l.rmix[i]);
+      }
+    } else if (mode === 'land') {
+      id[i] = 0;
+      const t = l.soil?.[i] ?? 0;
+      if (t > 250) hex(col, i, 0xecca84, 255);
+      else if (t > 110) hex(col, i, 0xc9b283, 90);
+    } else {
+      id[i] = l.own[i];
+      let c: RGB;
+      if (mode === 'knowledge') c = ramp(KNOW, l.tech[i] / 48);
+      else if (mode === 'people') c = ramp(PEOPLE, Math.max(0, l.pop[i] - 24) / 150);
+      else if (mode === 'unrest') c = l.own[i] && l.unrest ? ramp(ANGER, l.unrest[i] / 170) : [214, 214, 204];
+      else c = ramp(TRADE, Math.sqrt((l.traffic?.[i] ?? 0) / 150));
+      put(col, i, c[0], c[1], c[2], 240);
+    }
   }
-  if (mode === 'night') { fill = 0.8; terr = 0.8; glow = 0.55; } else if (mode === 'land') { fill = 0.7; terr = 0.85; glow = 0; } else if (mode === 'knowledge' || mode === 'people' || mode === 'unrest' || mode === 'trade') { glow = 0.42; terr = 0.15; }
+  if (mode === 'night') {
+    fill = 0.8;
+    terr = 0.8;
+    glow = 0.55;
+  } else if (mode === 'land') {
+    fill = 0.7;
+    terr = 0.85;
+    glow = 0;
+  } else if (mode === 'knowledge' || mode === 'people' || mode === 'unrest' || mode === 'trade') {
+    glow = 0.42;
+    terr = 0.15;
+  }
   return { id, col, col2, fill, terr, glow, night: mode === 'night' };
 }
-export const tint = (a: number, b: number) => { const f = (s: number) => Math.round(((a >> s) & 255) * 0.68 + ((b >> s) & 255) * 0.32); return (f(16) << 16) | (f(8) << 8) | f(0); };
+export const tint = (a: number, b: number) => {
+  const f = (s: number) => Math.round(((a >> s) & 255) * 0.68 + ((b >> s) & 255) * 0.32);
+  return (f(16) << 16) | (f(8) << 8) | f(0);
+};

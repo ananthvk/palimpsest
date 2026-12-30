@@ -9,7 +9,6 @@ import { Inspector, Rich } from './Inspector';
 import { OraclePanel } from './Oracle';
 import { PantheonPanel } from './Pantheon';
 import { MODES } from '../render/paint';
-import { done } from './deeds';
 import type { Shape } from '../sim/terrain';
 import { Title } from './Title';
 import { Armed, Laws, Powers } from './Powers';
@@ -20,25 +19,267 @@ import { Books, Chronicle, Epitaph } from './Books';
 const CityMap = lazy(() => import('./CityMap'));
 const Encyclopedia = lazy(() => import('./Encyclopedia'));
 export function App() {
-  const e = useEngine(); const [tab, setTab] = useState<'none' | 'powers' | 'laws' | 'chronicle' | 'menu' | 'books' | 'ency'>('none'), [fold, setFold] = useState(false);
-  useEffect(() => { const h = decode(location.hash.slice(1)); if (h && location.hash.length > 4) E.start(h, 'play'); else { E.start(makeSave(Math.floor(Math.random() * 1e9), (['continents', 'inland sea', 'two worlds'] as Shape[])[Math.floor(Math.random() * 3)], 0, 'sandbox'), 'title'); } }, []);
-  useEffect(() => { if (e.screen === 'title' && e.f && !e.progress && !e.speed) E.run(6); });
-  useEffect(() => { const k = (ev: KeyboardEvent) => { if (E.screen === 'title' || (ev.target as HTMLElement).tagName === 'INPUT') return; if (ev.key === ' ' && (ev.target as HTMLElement).tagName !== 'BUTTON') { ev.preventDefault(); E.toggle(); } else if (ev.key >= '0' && ev.key <= '9') { const m = MODES[(+ev.key + 9) % 10]; if (m) E.setMode(m.key); } else if (ev.key === 'Escape') { if (E.power) E.arm(null); else if (E.sel) E.select(null); else setTab('none'); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
-  useEffect(() => { const keep = () => { if (E.screen === 'play' && E.f && !E.progress && E.f.year > 0 && E.f.pan?.phase !== 'choose' && E.f.game?.phase !== 'over') void E.getSave().then(s => store.keep(s)); }; const t = setInterval(keep, 15000); addEventListener('visibilitychange', keep); return () => { clearInterval(t); removeEventListener('visibilitychange', keep); }; }, []);
-  const pn = e.f?.pan?.phase === 'live' ? e.f.pan : null, asks = pn ? (pn.prayers?.length ?? 0) + (pn.offer ? 1 : 0) : 0;
-  const right = e.sel ? 'insp' : tab === 'chronicle' ? 'chron' : e.f?.game || e.f?.pan || e.save?.trial ? 'oracle' : '';
-  return <div className={`app ${e.screen} ${e.mode === 'night' && e.screen === 'play' ? 'dark' : ''} ${tab === 'powers' || tab === 'laws' ? 'casting' : ''}`}><MapView />{e.screen === 'title' ? <Title /> : <>
-    <TopBar menu={() => setTab(tab === 'menu' ? 'none' : 'menu')} /><Modes />
-    <div className="left"><div className="tabs"><button className={`tabbtn ${tab === 'powers' ? 'on' : ''}`} aria-expanded={tab === 'powers'} onClick={() => setTab(tab === 'powers' ? 'none' : 'powers')}>Powers{e.f?.game && <em>{e.f.game.inf}</em>}{e.f?.pan?.gods[0] && <em>{Math.floor(e.f.pan.gods[0].power)}</em>}</button><button className={`tabbtn ${tab === 'chronicle' ? 'on' : ''}`} aria-expanded={tab === 'chronicle'} onClick={() => { E.select(null); setTab(tab === 'chronicle' ? 'none' : 'chronicle'); }}>Chronicle</button><button className="tabbtn" onClick={() => setTab('books')}>Book of ages</button><button className="tabbtn" onClick={() => setTab('ency')}>Encyclopedia</button>{!e.f?.game && !e.f?.pan && settled() && <button className={`tabbtn ${tab === 'laws' ? 'on' : ''}`} aria-expanded={tab === 'laws'} onClick={() => setTab(tab === 'laws' ? 'none' : 'laws')}>Laws</button>}</div>{tab === 'laws' && !e.f?.game && !e.f?.pan && settled() && <Laws />}{tab === 'powers' && <Powers done={() => { if (innerWidth <= 860) setTab('none'); }} />}{tab !== 'powers' && tab !== 'laws' && <Events />}</div>
-    {right && <aside key={right === 'oracle' ? `${e.f?.pan?.phase ?? e.f?.game?.phase}` : right} className={`right ${right} ${fold && right === 'oracle' ? 'folded' : ''}`}>{right === 'oracle' && <button className="fold" aria-expanded={!fold} onClick={() => setFold(!fold)}>{fold ? `Show${asks ? `, ${asks} waiting` : ''}` : 'Hide'}</button>}{right === 'insp' ? <Inspector /> : right === 'chron' ? <Chronicle /> : e.f?.pan ? <PantheonPanel /> : e.f?.game ? <OraclePanel /> : <TrialPanel />}</aside>}
-    {e.epitaph && <Epitaph />}<Legend /><Notes /><Hints /><Armed /><footer><Transport /><Timeline /></footer>{tab === 'ency' && e.m && <Suspense fallback={null}><Encyclopedia close={() => setTab('none')} /></Suspense>}{e.plan > 0 && <Suspense fallback={null}><CityMap key={e.plan} id={e.plan} close={() => { E.plan = 0; E.bump(); }} /></Suspense>}{tab === 'books' && <Books close={() => setTab('none')} />}{tab === 'menu' && <Menu close={() => setTab('none')} />}{e.progress && <Loading />}</>}</div>;
+  const e = useEngine();
+  const [tab, setTab] = useState<'none' | 'powers' | 'laws' | 'chronicle' | 'menu' | 'books' | 'ency'>(
+    'none',
+  );
+  const [fold, setFold] = useState(false);
+  useEffect(() => {
+    const h = decode(location.hash.slice(1));
+    if (h && location.hash.length > 4) E.start(h, 'play');
+    else {
+      E.start(
+        makeSave(
+          Math.floor(Math.random() * 1e9),
+          (['continents', 'inland sea', 'two worlds'] as Shape[])[Math.floor(Math.random() * 3)],
+          0,
+          'sandbox',
+        ),
+        'title',
+      );
+    }
+  }, []);
+  useEffect(() => {
+    if (e.screen === 'title' && e.f && !e.progress && !e.speed) E.run(6);
+  });
+  useEffect(() => {
+    const k = (ev: KeyboardEvent) => {
+      if (E.screen === 'title' || (ev.target as HTMLElement).tagName === 'INPUT') return;
+      if (ev.key === ' ' && (ev.target as HTMLElement).tagName !== 'BUTTON') {
+        ev.preventDefault();
+        E.toggle();
+      } else if (ev.key >= '0' && ev.key <= '9') {
+        const m = MODES[(+ev.key + 9) % 10];
+        if (m) E.setMode(m.key);
+      } else if (ev.key === 'Escape') {
+        if (E.power) E.arm(null);
+        else if (E.sel) E.select(null);
+        else setTab('none');
+      }
+    };
+    addEventListener('keydown', k);
+    return () => removeEventListener('keydown', k);
+  }, []);
+  useEffect(() => {
+    const keep = () => {
+      if (
+        E.screen === 'play' &&
+        E.f &&
+        !E.progress &&
+        E.f.year > 0 &&
+        E.f.pan?.phase !== 'choose' &&
+        E.f.game?.phase !== 'over'
+      ) {
+        void E.getSave().then(s => store.keep(s));
+      }
+    };
+    const t = setInterval(keep, 15000);
+    addEventListener('visibilitychange', keep);
+    return () => {
+      clearInterval(t);
+      removeEventListener('visibilitychange', keep);
+    };
+  }, []);
+  const pn = e.f?.pan?.phase === 'live' ? e.f.pan : null;
+  const asks = pn ? (pn.prayers?.length ?? 0) + (pn.offer ? 1 : 0) : 0;
+  const right = e.sel
+    ? 'insp'
+    : tab === 'chronicle'
+      ? 'chron'
+      : e.f?.game || e.f?.pan || e.save?.trial
+        ? 'oracle'
+        : '';
+  return (
+    <div
+      className={`app ${e.screen} ${e.mode === 'night' && e.screen === 'play' ? 'dark' : ''} ${tab === 'powers' || tab === 'laws' ? 'casting' : ''}`}
+    >
+      <MapView />
+      {e.screen === 'title' ? (
+        <Title />
+      ) : (
+        <>
+          <TopBar menu={() => setTab(tab === 'menu' ? 'none' : 'menu')} />
+          <Modes />
+          <div className="left">
+            <div className="tabs">
+              <button
+                className={`tabbtn ${tab === 'powers' ? 'on' : ''}`}
+                aria-expanded={tab === 'powers'}
+                onClick={() => setTab(tab === 'powers' ? 'none' : 'powers')}
+              >
+                Powers{e.f?.game && <em>{e.f.game.inf}</em>}
+                {e.f?.pan?.gods[0] && <em>{Math.floor(e.f.pan.gods[0].power)}</em>}
+              </button>
+              <button
+                className={`tabbtn ${tab === 'chronicle' ? 'on' : ''}`}
+                aria-expanded={tab === 'chronicle'}
+                onClick={() => {
+                  E.select(null);
+                  setTab(tab === 'chronicle' ? 'none' : 'chronicle');
+                }}
+              >
+                Chronicle
+              </button>
+              <button className="tabbtn" onClick={() => setTab('books')}>
+                Book of ages
+              </button>
+              <button className="tabbtn" onClick={() => setTab('ency')}>
+                Encyclopedia
+              </button>
+              {!e.f?.game && !e.f?.pan && settled() && (
+                <button
+                  className={`tabbtn ${tab === 'laws' ? 'on' : ''}`}
+                  aria-expanded={tab === 'laws'}
+                  onClick={() => setTab(tab === 'laws' ? 'none' : 'laws')}
+                >
+                  Laws
+                </button>
+              )}
+            </div>
+            {tab === 'laws' && !e.f?.game && !e.f?.pan && settled() && <Laws />}
+            {tab === 'powers' && (
+              <Powers
+                done={() => {
+                  if (innerWidth <= 860) setTab('none');
+                }}
+              />
+            )}
+            {tab !== 'powers' && tab !== 'laws' && <Events />}
+          </div>
+          {right && (
+            <aside
+              key={right === 'oracle' ? `${e.f?.pan?.phase ?? e.f?.game?.phase}` : right}
+              className={`right ${right} ${fold && right === 'oracle' ? 'folded' : ''}`}
+            >
+              {right === 'oracle' && (
+                <button className="fold" aria-expanded={!fold} onClick={() => setFold(!fold)}>
+                  {fold ? `Show${asks ? `, ${asks} waiting` : ''}` : 'Hide'}
+                </button>
+              )}
+              {right === 'insp' ? (
+                <Inspector />
+              ) : right === 'chron' ? (
+                <Chronicle />
+              ) : e.f?.pan ? (
+                <PantheonPanel />
+              ) : e.f?.game ? (
+                <OraclePanel />
+              ) : (
+                <TrialPanel />
+              )}
+            </aside>
+          )}
+          {e.epitaph && <Epitaph />}
+          <Legend />
+          <Notes />
+          <Hints />
+          <Armed />
+          <footer>
+            <Transport />
+            <Timeline />
+          </footer>
+          {tab === 'ency' && e.m && (
+            <Suspense fallback={null}>
+              <Encyclopedia close={() => setTab('none')} />
+            </Suspense>
+          )}
+          {e.plan > 0 && (
+            <Suspense fallback={null}>
+              <CityMap
+                key={e.plan}
+                id={e.plan}
+                close={() => {
+                  E.plan = 0;
+                  E.bump();
+                }}
+              />
+            </Suspense>
+          )}
+          {tab === 'books' && <Books close={() => setTab('none')} />}
+          {tab === 'menu' && <Menu close={() => setTab('none')} />}
+          {e.progress && <Loading />}
+        </>
+      )}
+    </div>
+  );
 }
-function Loading() { const p = useEngine().progress!; return <div className="loading" role="status"><b>{p.what}</b><i><s style={{ width: `${(100 * p.year) / p.to}%` }} /></i><span>{p.to > 1 ? `Year ${p.year} of ${p.to}` : 'A moment'}</span></div>; }
+function Loading() {
+  const p = useEngine().progress!;
+  return (
+    <div className="loading" role="status">
+      <b>{p.what}</b>
+      <i>
+        <s style={{ width: `${(100 * p.year) / p.to}%` }} />
+      </i>
+      <span>{p.to > 1 ? `Year ${p.year} of ${p.to}` : 'A moment'}</span>
+    </div>
+  );
+}
 
-const HINT = { sandbox: ['Press Play and watch, or pick a speed', 'Touch any land to read about it', 'Drag the timeline at the bottom to see the past', 'Pick a small realm and read its stars. If it is doomed, open Powers and prove them wrong'], pantheon: ['Your faith is the golden one', 'Open Powers and pick Turn hearts, then press the map where your colour appears as stripes', 'When people pray to you, a gold marker shows where. Answering pays'] , oracle: ['Pick the prophecies you want to speak', 'Then open Powers and bend history until they come true', 'The bar under each prophecy shows its real odds, year by year'] };
+const HINT = {
+  sandbox: [
+    'Press Play and watch, or pick a speed',
+    'Touch any land to read about it',
+    'Drag the timeline at the bottom to see the past',
+    'Pick a small realm and read its stars. If it is doomed, open Powers and prove them wrong',
+  ],
+  pantheon: [
+    'Your faith is the golden one',
+    'Open Powers and pick Turn hearts, then press the map where your colour appears as stripes',
+    'When people pray to you, a gold marker shows where. Answering pays',
+  ],
+  oracle: [
+    'Pick the prophecies you want to speak',
+    'Then open Powers and bend history until they come true',
+    'The bar under each prophecy shows its real odds, year by year',
+  ],
+};
 function Hints() {
-  const e = useEngine(), m = e.save?.mode ?? 'sandbox', key = `elsewhen-hint-${m}`, [off, setOff] = useState<Record<string, boolean>>({}); let old = false; try { old = !!localStorage.getItem(key); } catch { /* private window */ }
+  const e = useEngine();
+  const m = e.save?.mode ?? 'sandbox';
+  const key = `elsewhen-hint-${m}`;
+  const [off, setOff] = useState<Record<string, boolean>>({});
+  let old = false;
+  try {
+    old = !!localStorage.getItem(key);
+  } catch {
+    /* private window */
+  }
   if (off[m] || old || !e.f || e.progress || e.save?.trial || e.f.pan?.phase === 'choose') return null;
-  return <div className="hints" role="note"><ul>{HINT[m].map(x => <li key={x}>{x}.</li>)}</ul><button onClick={() => { try { localStorage.setItem(key, '1'); } catch { /* private window */ } setOff({ ...off, [m]: true }); }}>Got it</button></div>;
+  return (
+    <div className="hints" role="note">
+      <ul>
+        {HINT[m].map(x => (
+          <li key={x}>{x}.</li>
+        ))}
+      </ul>
+      <button
+        onClick={() => {
+          try {
+            localStorage.setItem(key, '1');
+          } catch {
+            /* private window */
+          }
+          setOff({ ...off, [m]: true });
+        }}
+      >
+        Got it
+      </button>
+    </div>
+  );
 }
-function Notes() { const e = useEngine(); return <div className="notes" aria-live="polite">{e.notes.map(n => <div key={n.id} className={`note ${n.tone}`} onClick={() => E.go(n.c)}>{n.tone === 'event' && <time>{n.y}</time>}<span><Rich s={n.s} /></span></div>)}</div>; }
+function Notes() {
+  const e = useEngine();
+  return (
+    <div className="notes" aria-live="polite">
+      {e.notes.map(n => (
+        <div key={n.id} className={`note ${n.tone}`} onClick={() => E.go(n.c)}>
+          {n.tone === 'event' && <time>{n.y}</time>}
+          <span>
+            <Rich s={n.s} />
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}

@@ -9,52 +9,239 @@ import { B } from './terrain';
 import type { Culture, Religion, World } from './types';
 
 export function traitsFor(w: World, cell: number, base?: number[]): number[] {
-  const b = w.m.biome[cell], t = base ? [...base] : Array.from({ length: 6 }, () => clamp(0.5 + gauss(w) * 0.2, 0.05, 0.95));
-  const n = (i: number, d: number) => { t[i] = clamp(t[i] + d, 0.05, 0.95); };
-  if (b === B.Steppe || b === B.Mountain) n(0, 0.14); if (b === B.Desert) n(1, 0.12); if (w.m.coast[cell]) { n(5, 0.2); n(2, 0.08); } if (w.m.flux[cell] > 25) n(3, 0.15);
+  const b = w.m.biome[cell];
+  const t = base ? [...base] : Array.from({ length: 6 }, () => clamp(0.5 + gauss(w) * 0.2, 0.05, 0.95));
+  const n = (i: number, d: number) => {
+    t[i] = clamp(t[i] + d, 0.05, 0.95);
+  };
+  if (b === B.Steppe || b === B.Mountain) n(0, 0.14);
+  if (b === B.Desert) n(1, 0.12);
+  if (w.m.coast[cell]) {
+    n(5, 0.2);
+    n(2, 0.08);
+  }
+  if (w.m.flux[cell] > 25) n(3, 0.15);
   return t;
 }
-export function addCulture(w: World, o: Partial<Culture> & { lang: number; home: number; parents: number[]; how: string; tr: number[] }): Culture {
-  let name = peopleName(w, w.langs, o.lang); for (let i = 0; i < 8 && w.cultures.some(c => c?.name === name); i++) name = peopleName(w, w.langs, o.lang);
+export function addCulture(
+  w: World,
+  o: Partial<Culture> & { lang: number; home: number; parents: number[]; how: string; tr: number[] },
+): Culture {
+  let name = peopleName(w, w.langs, o.lang);
+  for (let i = 0; i < 8 && w.cultures.some(c => c?.name === name); i++) name = peopleName(w, w.langs, o.lang);
   const id = w.cultures.length;
-  const kind = o.parents[0] ? w.cultures[o.parents[0]].kind : undefined, c: Culture = { id, name, adj: adjective(name), color: ink(w, id), born: w.year, died: 0, descent: rnd(w) < 0.6 ? 0 : rnd(w) < 0.55 ? 1 : 2, pop: 0, cells: 0, peak: 0, ...o }; if (kind) c.kind = kind;
-  w.cultures.push(c); w.langs[c.lang].name ||= name; return c;
+  const kind = o.parents[0] ? w.cultures[o.parents[0]].kind : undefined;
+  const c: Culture = {
+    id,
+    name,
+    adj: adjective(name),
+    color: ink(w, id),
+    born: w.year,
+    died: 0,
+    descent: rnd(w) < 0.6 ? 0 : rnd(w) < 0.55 ? 1 : 2,
+    pop: 0,
+    cells: 0,
+    peak: 0,
+    ...o,
+  };
+  if (kind) c.kind = kind;
+  w.cultures.push(c);
+  w.langs[c.lang].name ||= name;
+  return c;
 }
 const FOLK = ['Ways', 'Spirits', 'Rites', 'Ancestors', 'Fires', 'Totems'];
 export function folkFaith(w: World, c: Culture): Religion {
-  const id = w.religions.length, god = godName(w, w.langs, c.lang);
-  const r: Religion = { id, name: `${c.adj} ${pick(w, FOLK)}`, parents: [], born: w.year, died: 0, founder: '', holy: c.home, color: ink(w, id * 1.7, 0.3, 0.52), folk: true, god, kind: 'folk rites', zeal: 0.06, toler: 0.7, milit: 0.2, hier: 0.1, tenets: [pick(w, ['Every spring has a spirit', 'The dead sit at the hearth', 'The sky is the first herd', 'Animals were people once', 'The mountain must be fed'])], pop: 0, cells: 0, peak: 0, how: 'Older than memory', cul: c.id };
-  w.religions.push(r); return r;
+  const id = w.religions.length;
+  const god = godName(w, w.langs, c.lang);
+  const r: Religion = {
+    id,
+    name: `${c.adj} ${pick(w, FOLK)}`,
+    parents: [],
+    born: w.year,
+    died: 0,
+    founder: '',
+    holy: c.home,
+    color: ink(w, id * 1.7, 0.3, 0.52),
+    folk: true,
+    god,
+    kind: 'folk rites',
+    zeal: 0.06,
+    toler: 0.7,
+    milit: 0.2,
+    hier: 0.1,
+    tenets: [
+      pick(w, [
+        'Every spring has a spirit',
+        'The dead sit at the hearth',
+        'The sky is the first herd',
+        'Animals were people once',
+        'The mountain must be fed',
+      ]),
+    ],
+    pop: 0,
+    cells: 0,
+    peak: 0,
+    how: 'Older than memory',
+    cul: c.id,
+  };
+  w.religions.push(r);
+  return r;
 }
 export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
-  dress(cfg, map); const m = map, nat = m.nat, n = m.n, f = () => new Float32Array(n), u = () => new Uint16Array(n);
+  dress(cfg, map);
+  const m = map;
+  const nat = m.nat;
+  const n = m.n;
+  const f = () => new Float32Array(n);
+  const u = () => new Uint16Array(n);
   const w: World = {
-    cfg, rng: hash(cfg.seed, 777) | 0, year: 0, m, pop: f(), cap: f(), own: u(), occ: u(), core: u(), coreT: u(), cul: u(), cul2: u(), mix: f(), rel: u(), rel2: u(), rmix: f(),
-    k0: new Uint32Array(n), k1: new Uint32Array(n), food: f(), asab: f().fill(0.25), unrest: f(), ctl: f(), dist: f(), dev: f(), dx: f(), dy: f(), boon: f().fill(1), plag: f(), immu: f(), city: u(), ruin: new Uint8Array(n), traffic: f(),
-    langs: [], cultures: [null as unknown as Culture], religions: [null as unknown as Religion], pol: [null as never], dyn: [null as never], cities: [null as never], wars: [null as never], routes: [],
-    alive: [], active: [], firsts: {}, warm: 0, seaLv: 0, era: { name: 'The Age of First Fields', from: 1, kind: 'dawn' }, stats: { pop: 0, techs: 0, wars: 0, dead: 0, big: 0, states: 0 }, out: [], battles: [], clash: [], laws: [1, 1, 1, 1, 1, 1, 1], colonies: [], said: [], late: { council: null, quiet: 0, winter: 0, arks: 0, ark: 0, star: '' },
+    cfg,
+    rng: hash(cfg.seed, 777) | 0,
+    year: 0,
+    m,
+    pop: f(),
+    cap: f(),
+    own: u(),
+    occ: u(),
+    core: u(),
+    coreT: u(),
+    cul: u(),
+    cul2: u(),
+    mix: f(),
+    rel: u(),
+    rel2: u(),
+    rmix: f(),
+    k0: new Uint32Array(n),
+    k1: new Uint32Array(n),
+    food: f(),
+    asab: f().fill(0.25),
+    unrest: f(),
+    ctl: f(),
+    dist: f(),
+    dev: f(),
+    dx: f(),
+    dy: f(),
+    boon: f().fill(1),
+    plag: f(),
+    immu: f(),
+    city: u(),
+    ruin: new Uint8Array(n),
+    traffic: f(),
+    langs: [],
+    cultures: [null as unknown as Culture],
+    religions: [null as unknown as Religion],
+    pol: [null as never],
+    dyn: [null as never],
+    cities: [null as never],
+    wars: [null as never],
+    routes: [],
+    alive: [],
+    active: [],
+    firsts: {},
+    warm: 0,
+    seaLv: 0,
+    era: { name: 'The Age of First Fields', from: 1, kind: 'dawn' },
+    stats: { pop: 0, techs: 0, wars: 0, dead: 0, big: 0, states: 0 },
+    out: [],
+    battles: [],
+    clash: [],
+    laws: [1, 1, 1, 1, 1, 1, 1],
+    colonies: [],
+    said: [],
+    late: { council: null, quiet: 0, winter: 0, arks: 0, ark: 0, star: '' },
   };
   // First peoples settle well apart and claim whatever they can walk or paddle to first.
-  const want = Math.max(8, Math.round(m.landCells.length / 430)), seeds: number[] = [];
+  const want = Math.max(8, Math.round(m.landCells.length / 430));
+  const seeds: number[] = [];
   let gap = Math.sqrt(m.landCells.length / want) * 1.15;
   for (let t = 0; seeds.length < want && t < 6000; t++) {
-    const i = m.landCells[rint(w, m.landCells.length)]; if (m.fert[i] < 0.12 && !chance(w, 0.04)) continue; if (m.massSize[m.mass[i]] < 12) continue;
+    const i = m.landCells[rint(w, m.landCells.length)];
+    if (m.fert[i] < 0.12 && !chance(w, 0.04)) continue;
+    if (m.massSize[m.mass[i]] < 12) continue;
     if (t % 700 === 699) gap *= 0.8;
     if (seeds.every(s => sq(m.sx[s] - m.sx[i]) + sq(m.sy[s] - m.sy[i]) > gap * gap)) seeds.push(i);
   }
-  const best = f().fill(1e9), buckets: number[][] = [];
-  const put = (i: number, d: number) => { best[i] = d; (buckets[Math.floor(d)] ||= []).push(i); };
-  for (const s of seeds) { w.langs.push(newLang(w, w.langs.length, 0)); const c = addCulture(w, { lang: w.langs.length - 1, home: s, parents: [], how: 'One of the first peoples', tr: traitsFor(w, s) }); if (nat && nat.folk.length > 1) { c.kind = wpick(w, nat.folk.map((_, k) => k), k => (nat.folk[k].fit.includes(m.biome[s]) ? 2.4 : 0.35) * (k ? 1 : 1.3) / (1 + 0.5 * w.cultures.filter(q => q && q !== c && (q.kind ?? 0) === k).length)) ?? 0; c.how = `One of the first peoples of the ${nat.folk[c.kind].many}`; } if (nat) c.tr = c.tr.map((t, q) => clamp(t + nat.folk[c.kind ?? 0].tr[q], 0.05, 0.95)); w.cul[s] = c.id; w.rel[s] = folkFaith(w, c).id; put(s, 0); }
-  for (let b = 0; b < buckets.length; b++) for (let q = 0; buckets[b] && q < buckets[b].length; q++) {
-    const i = buckets[b][q]; if (Math.floor(best[i]) !== b) continue;
-    const go = (j: number, c: number) => { if (best[i] + c < best[j] - 1e-6) { w.cul[j] = w.cul[i]; w.rel[j] = w.rel[i]; put(j, best[i] + c); } };
-    for (let d = 0; d < 8; d++) { const j = m.nb[i * 8 + d]; if (j >= 0 && m.land[j]) go(j, 1 + m.rough[j] * 1.3); }
-    for (let d = 0; d < 6; d++) { const j = m.link[i * 6 + d]; if (j >= 0) go(j, 14 + m.linkd[i * 6 + d] * 3); }
+  const best = f().fill(1e9);
+  const buckets: number[][] = [];
+  const put = (i: number, d: number) => {
+    best[i] = d;
+    (buckets[Math.floor(d)] ||= []).push(i);
+  };
+  for (const s of seeds) {
+    w.langs.push(newLang(w, w.langs.length, 0));
+    const c = addCulture(w, {
+      lang: w.langs.length - 1,
+      home: s,
+      parents: [],
+      how: 'One of the first peoples',
+      tr: traitsFor(w, s),
+    });
+    if (nat && nat.folk.length > 1) {
+      c.kind =
+        wpick(
+          w,
+          nat.folk.map((_, k) => k),
+          k =>
+            ((nat.folk[k].fit.includes(m.biome[s]) ? 2.4 : 0.35) * (k ? 1 : 1.3)) /
+            (1 + 0.5 * w.cultures.filter(q => q && q !== c && (q.kind ?? 0) === k).length),
+        ) ?? 0;
+      c.how = `One of the first peoples of the ${nat.folk[c.kind].many}`;
+    }
+    if (nat) c.tr = c.tr.map((t, q) => clamp(t + nat.folk[c.kind ?? 0].tr[q], 0.05, 0.95));
+    w.cul[s] = c.id;
+    w.rel[s] = folkFaith(w, c).id;
+    put(s, 0);
   }
-  for (const i of m.landCells) { if (!w.cul[i]) { w.cul[i] = 1; w.rel[i] = 1; } setFood(w, i); w.pop[i] = w.food[i] * (0.4 + rnd(w) * 0.5); w.dx[i] = gauss(w) * 0.1; w.dy[i] = gauss(w) * 0.1; }
+  for (let b = 0; b < buckets.length; b++) {
+    for (let q = 0; buckets[b] && q < buckets[b].length; q++) {
+      const i = buckets[b][q];
+      if (Math.floor(best[i]) !== b) continue;
+      const go = (j: number, c: number) => {
+        if (best[i] + c < best[j] - 1e-6) {
+          w.cul[j] = w.cul[i];
+          w.rel[j] = w.rel[i];
+          put(j, best[i] + c);
+        }
+      };
+      for (let d = 0; d < 8; d++) {
+        const j = m.nb[i * 8 + d];
+        if (j >= 0 && m.land[j]) go(j, 1 + m.rough[j] * 1.3);
+      }
+      for (let d = 0; d < 6; d++) {
+        const j = m.link[i * 6 + d];
+        if (j >= 0) go(j, 14 + m.linkd[i * 6 + d] * 3);
+      }
+    }
+  }
+  for (const i of m.landCells) {
+    if (!w.cul[i]) {
+      w.cul[i] = 1;
+      w.rel[i] = 1;
+    }
+    setFood(w, i);
+    w.pop[i] = w.food[i] * (0.4 + rnd(w) * 0.5);
+    w.dx[i] = gauss(w) * 0.1;
+    w.dy[i] = gauss(w) * 0.1;
+  }
   // Farming begins on its own in a few river valleys, never in just one.
-  const hearth = [...m.landCells].filter(i => m.fert[i] > 0.75).sort((a, b) => m.fert[b] + Math.min(1, m.flux[b] / 60) - m.fert[a] - Math.min(1, m.flux[a] / 60)), hs: number[] = [];
-  for (const i of hearth) { if (hs.length >= 6) break; if (hs.every(s => sq(m.sx[s] - m.sx[i]) + sq(m.sy[s] - m.sy[i]) > 600)) { hs.push(i); learn(w, i, TK.farming); learn(w, i, TK.pottery); for (let d = 0; d < 8; d++) { const j = m.nb[i * 8 + d]; if (j >= 0 && m.land[j]) learn(w, j, TK.farming); } } }
+  const hearth = [...m.landCells]
+    .filter(i => m.fert[i] > 0.75)
+    .sort((a, b) => m.fert[b] + Math.min(1, m.flux[b] / 60) - m.fert[a] - Math.min(1, m.flux[a] / 60));
+  const hs: number[] = [];
+  for (const i of hearth) {
+    if (hs.length >= 6) break;
+    if (hs.every(s => sq(m.sx[s] - m.sx[i]) + sq(m.sy[s] - m.sy[i]) > 600)) {
+      hs.push(i);
+      learn(w, i, TK.farming);
+      learn(w, i, TK.pottery);
+      for (let d = 0; d < 8; d++) {
+        const j = m.nb[i * 8 + d];
+        if (j >= 0 && m.land[j]) learn(w, j, TK.farming);
+      }
+    }
+  }
   for (const i of m.landCells) if (m.biome[i] === B.Steppe && chance(w, 0.02)) learn(w, i, TK.herding);
-  w.firsts.farming = w.firsts.pottery = w.firsts.herding = 1; void NT; return w;
+  w.firsts.farming = w.firsts.pottery = w.firsts.herding = 1;
+  void NT;
+  return w;
 }

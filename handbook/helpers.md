@@ -19,7 +19,7 @@ Several agents often build at once, each in its own git worktree and branch. The
 | A remembered choice | `remember` and `recall` | |
 | Styles | `src/ui/css/yours.css`, imported by your component | |
 
-Change shared files in as few lines as you can. Many of their lines are very long, and two people editing one long line is a conflict.
+Change shared files in as few lines as you can. Run `npm run format` before each commit, on your own files.
 
 **Do not edit** `handbook/log.md`, `roadmap.md` or `requests.md`. Write your entry to `handbook/inbox/<branch topic>.md` instead: what changed, why, what was learned, what is left. Whoever merges files it. Do update the other handbook pages your work makes untrue.
 
@@ -27,4 +27,4 @@ Change shared files in as few lines as you can. Many of their lines are very lon
 
 **Share the computer.** Four cores. Run anything heavy (the whole test suite, a browser, a run of more than 20 seconds) as `flock /tmp/heavy.lock <command>`. Serve your own build on your own port. Close your browsers and stop your servers.
 
-**Before you say it is done:** types, tests, and a look at real screenshots at 1280x800 and 390x844. For a simulation change also `scripts/fuzz.ts` and `scripts/shape.ts` against main, and read a chronicle.
+**Before you say it is done:** types, lint, tests, and a look at real screenshots at 1280x800 and 390x844. For a simulation change also `scripts/fuzz.ts` and `scripts/shape.ts` against main, and read a chronicle.

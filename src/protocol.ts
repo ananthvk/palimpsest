@@ -11,32 +11,332 @@ import type { Pan } from './sim/pantheon';
 import type { Frozen } from './sim/snapshot';
 
 export type Mode = 'sandbox' | 'oracle' | 'pantheon';
-export interface Save { v: 1; cfg: MapConfig; acts: Act[]; year: number; mode: Mode; name?: string; when?: number; hard?: number; /** Rival gods play with bred minds. */ wise?: boolean; pick?: [number, string]; game?: Game; trial?: import('./ui/Trial').Trial }
-export interface Layers { own: Uint16Array; cul: Uint16Array; rel: Uint16Array; pop: Uint8Array; tech: Uint8Array }
-export interface Live extends Layers { occ: Uint16Array; cul2: Uint16Array; mix: Uint8Array; rel2: Uint16Array; rmix: Uint8Array; unrest: Uint8Array; dev: Uint8Array; plag: Uint8Array; traffic: Uint8Array; /** 0 rested, up to 200 worn, 255 failed. */ soil: Uint8Array }
-export interface PolV { id: number; name: string; adj: string; stem: string; color: number; cul: number; rel: number; cap: number; born: number; died: number; gov: Gov; over: number; bond: string; cells: number; pop: number; mil: number; peak: number; parent: number; wars: number; ruler: string; unrest: number; asab: number; gold: number; legit: number; end: string; golden: number }
-export interface CulV { id: number; name: string; adj: string; color: number; parents: number[]; born: number; died: number; pop: number; cells: number; lang: number; root: number; how: string; home: number; still: number; why: string; /** World firsts, and since when every one has been theirs. */ made: number; lead: number; kind?: number; scr?: import('./sim/letters').Script }
-export interface RelV { id: number; name: string; color: number; parents: number[]; born: number; died: number; pop: number; cells: number; folk: boolean; founder: string; holy: number; how: string; god: string }
-export interface CityV { id: number; name: string; cell: number; pop: number; founded: number; dead: number; cap: boolean; wonders: Wonder[]; past: { name: string; y: number }[]; gloss: string }
-export interface WarV { id: number; name: string; a: number[]; d: number[]; from: number }
-export interface Stats { pop: number; techs: number; wars: number; dead: number; states: number; warm: number }
-export interface Rec { year: number; l: Layers; cities: Uint8Array; pols: Float32Array }
-export interface Frame { t: 'frame'; year: number; live: Live; pols: PolV[]; culs: CulV[]; rels: RelV[]; cities: CityV[]; wars: WarV[]; routes: { path: number[]; sea: boolean; v: number }[]; battles: number[]; clash: number[]; laws: number[]; ev: Ev[]; recs: Rec[]; stats: Stats; era: string; game: Game | null; pan: Pan | null; cards: PeopleCard[]; running: number; lairs?: import('./sim/beasts').Lair[]; homes?: import('./sim/late').Home[]; /** Roads nobody keeps up any more. */ roads?: import('./sim/types').Road[] }
+export interface Save {
+  v: 1;
+  cfg: MapConfig;
+  acts: Act[];
+  year: number;
+  mode: Mode;
+  name?: string;
+  when?: number;
+  hard?: number;
+  /** Rival gods play with bred minds. */ wise?: boolean;
+  pick?: [number, string];
+  game?: Game;
+  trial?: import('./ui/Trial').Trial;
+}
+export interface Layers {
+  own: Uint16Array;
+  cul: Uint16Array;
+  rel: Uint16Array;
+  pop: Uint8Array;
+  tech: Uint8Array;
+}
+export interface Live extends Layers {
+  occ: Uint16Array;
+  cul2: Uint16Array;
+  mix: Uint8Array;
+  rel2: Uint16Array;
+  rmix: Uint8Array;
+  unrest: Uint8Array;
+  dev: Uint8Array;
+  plag: Uint8Array;
+  traffic: Uint8Array;
+  /** 0 rested, up to 200 worn, 255 failed. */ soil: Uint8Array;
+}
+export interface PolV {
+  id: number;
+  name: string;
+  adj: string;
+  stem: string;
+  color: number;
+  cul: number;
+  rel: number;
+  cap: number;
+  born: number;
+  died: number;
+  gov: Gov;
+  over: number;
+  bond: string;
+  cells: number;
+  pop: number;
+  mil: number;
+  peak: number;
+  parent: number;
+  wars: number;
+  ruler: string;
+  unrest: number;
+  asab: number;
+  gold: number;
+  legit: number;
+  end: string;
+  golden: number;
+}
+export interface CulV {
+  id: number;
+  name: string;
+  adj: string;
+  color: number;
+  parents: number[];
+  born: number;
+  died: number;
+  pop: number;
+  cells: number;
+  lang: number;
+  root: number;
+  how: string;
+  home: number;
+  still: number;
+  why: string;
+  /** World firsts, and since when every one has been theirs. */ made: number;
+  lead: number;
+  kind?: number;
+  scr?: import('./sim/letters').Script;
+}
+export interface RelV {
+  id: number;
+  name: string;
+  color: number;
+  parents: number[];
+  born: number;
+  died: number;
+  pop: number;
+  cells: number;
+  folk: boolean;
+  founder: string;
+  holy: number;
+  how: string;
+  god: string;
+}
+export interface CityV {
+  id: number;
+  name: string;
+  cell: number;
+  pop: number;
+  founded: number;
+  dead: number;
+  cap: boolean;
+  wonders: Wonder[];
+  past: { name: string; y: number }[];
+  gloss: string;
+}
+export interface WarV {
+  id: number;
+  name: string;
+  a: number[];
+  d: number[];
+  from: number;
+}
+export interface Stats {
+  pop: number;
+  techs: number;
+  wars: number;
+  dead: number;
+  states: number;
+  warm: number;
+}
+export interface Rec {
+  year: number;
+  l: Layers;
+  cities: Uint8Array;
+  pols: Float32Array;
+}
+export interface Frame {
+  t: 'frame';
+  year: number;
+  live: Live;
+  pols: PolV[];
+  culs: CulV[];
+  rels: RelV[];
+  cities: CityV[];
+  wars: WarV[];
+  routes: { path: number[]; sea: boolean; v: number }[];
+  battles: number[];
+  clash: number[];
+  laws: number[];
+  ev: Ev[];
+  recs: Rec[];
+  stats: Stats;
+  era: string;
+  game: Game | null;
+  pan: Pan | null;
+  cards: PeopleCard[];
+  running: number;
+  lairs?: import('./sim/beasts').Lair[];
+  homes?: import('./sim/late').Home[];
+  /** Roads nobody keeps up any more. */ roads?: import('./sim/types').Road[];
+}
 export type ToWorker =
-  | { t: 'new'; save: Save; port?: MessagePort } | { t: 'run'; speed: number } | { t: 'act'; k: PowerKey; c: number; a?: number; b?: number } | { t: 'branch'; year: number; luck?: number }
-  | { t: 'pact'; c: number } | { t: 'stars'; id: number; pol: number }
-  | { t: 'ask'; id: number; /** One of the built-in kinds in sim.worker.ts, or a name in game/answers.ts. */ kind: string; ref: number } | { t: 'speak'; ids: number[] } | { t: 'boon'; key: string } | { t: 'endless' } | { t: 'law'; c: number } | { t: 'choose'; cul: number; name: string } | { t: 'redeal' } | { t: 'save' };
+  | { t: 'new'; save: Save; port?: MessagePort }
+  | { t: 'run'; speed: number }
+  | { t: 'act'; k: PowerKey; c: number; a?: number; b?: number }
+  | { t: 'branch'; year: number; luck?: number }
+  | { t: 'pact'; c: number }
+  | { t: 'stars'; id: number; pol: number }
+  | {
+      t: 'ask';
+      id: number;
+      /** One of the built-in kinds in sim.worker.ts, or a name in game/answers.ts. */ kind: string;
+      ref: number;
+    }
+  | { t: 'speak'; ids: number[] }
+  | { t: 'boon'; key: string }
+  | { t: 'endless' }
+  | { t: 'law'; c: number }
+  | { t: 'choose'; cul: number; name: string }
+  | { t: 'redeal' }
+  | { t: 'save' };
 export type FromWorker =
-  | { t: 'map'; m: StaticMap } | Frame | { t: 'reply'; id: number; data: unknown } | { t: 'progress'; year: number; to: number; what: string } | { t: 'acted'; err: string; k: string } | { t: 'fate'; p: Prophecy; ok: boolean } | { t: 'cut'; year: number } | { t: 'save'; save: Save };
-export type ToOracle = { t: 'cfg'; cfg: MapConfig } | { t: 'cast'; key: string; f: Frozen; ps: Prophecy[]; runs: number; salt: number } | { t: 'shade'; f: Frozen; r: Ripple };
-export type FromOracle = { t: 'odds'; key: string; odds: number[]; runs: number } | { t: 'shades'; id: number; without: Glimpse[]; with: Glimpse[] };
-export interface PeopleCard { id: number; name: string; pop: number; home: number; traits: string[]; realms: number; color: number; god: string }
+  | { t: 'map'; m: StaticMap }
+  | Frame
+  | { t: 'reply'; id: number; data: unknown }
+  | { t: 'progress'; year: number; to: number; what: string }
+  | { t: 'acted'; err: string; k: string }
+  | { t: 'fate'; p: Prophecy; ok: boolean }
+  | { t: 'cut'; year: number }
+  | { t: 'save'; save: Save };
+export type ToOracle =
+  | { t: 'cfg'; cfg: MapConfig }
+  | { t: 'cast'; key: string; f: Frozen; ps: Prophecy[]; runs: number; salt: number }
+  | { t: 'shade'; f: Frozen; r: Ripple };
+export type FromOracle =
+  | { t: 'odds'; key: string; odds: number[]; runs: number }
+  | { t: 'shades'; id: number; without: Glimpse[]; with: Glimpse[] };
+export interface PeopleCard {
+  id: number;
+  name: string;
+  pop: number;
+  home: number;
+  traits: string[];
+  realms: number;
+  color: number;
+  god: string;
+}
 /** What became of a realm in each future that was looked at. */
-export interface StarsD { year: number; runs: number; cells: number[]; heirs: { id: number; name: string; n: number }[] }
-export interface RecordD { t: string; s: string }
-export interface HouseD { id: number; name: string; people: string; from: number; to: number; rulers: number; years: number; best: string; seats: { pol: number; name: string; from: number; to: number; color: number; lane: number }[]; lanes: number }
-export interface PolityD { era: number; /** Cities in orbit. */ sky: number; seat: { id: number; name: string; view: CityView } | null; v: PolV; how: string; reigns: Reign[]; dyns: Record<number, string>; ruler: { name: string; fem: boolean; title: string; age: number; from: number; traits: [string, number][]; mad: boolean; blessed: boolean; dyn: string; deeds: string[] }; rels: { id: number; name: string; op: number; ally: boolean; tie: boolean; gr: number; color: number }[]; vassals: { id: number; name: string }[]; wars: string[]; goods: string[]; techs: string[]; lacks: string[]; rot: number; ncul: { id: number; name: string; share: number }[]; nrel: { id: number; name: string; share: number }[]; income: number; asab: number; exhaust: number }
-export interface CultureD { v: CulV; traits: [string, number][]; descent: string; words: [string, string][]; kin: { id: number; name: string; color: number; words: string[] }[]; realms: { id: number; name: string }[]; kids: { id: number; name: string }[]; names: string[]; lore: Lore; script: { by: number; byName: string; readers: { id: number; name: string }[]; kept: boolean } | null }
-export interface ReligionD { v: RelV; kind: string; tenets: string[]; bars: [string, number][]; realms: { id: number; name: string }[]; kids: { id: number; name: string }[]; city: string; creed: Creed | null }
-export interface CityD { v: CityV; cul: number; over: { id: number; name: string; dead: number } | null; above: { id: number; name: string } | null; buried: string[]; builders: { id: number; name: string } | null; readable: boolean; soil: number; view: CityView; plan: import('./game/plan').PlanIn; owner: number; ownerName: string; wonders: (Wonder & { relName: string })[]; trade: number; partners: string[]; known: { name: string; what: string; y: number }[] }
-export interface CellD { i: number; biome: string; res: string; pop: number; cap: number; own: number; ownName: string; cul: { id: number; name: string; share: number }[]; rel: { id: number; name: string; share: number }[]; city: number; cityName: string; near: string; unrest: number; why: string[]; techs: number; era: string; cohesion: number; ctl: number; core: string; river: boolean; plague: boolean; of: number; /** 0 to 1, or 2 when the land has failed. */ worn: number; ruins: { id: number; name: string; dead: number }[]; /** An old road through here. */ road: { a: { id: number; name: string }; b: { id: number; name: string }; born: number; idle: number } | null }
+export interface StarsD {
+  year: number;
+  runs: number;
+  cells: number[];
+  heirs: { id: number; name: string; n: number }[];
+}
+export interface RecordD {
+  t: string;
+  s: string;
+}
+export interface HouseD {
+  id: number;
+  name: string;
+  people: string;
+  from: number;
+  to: number;
+  rulers: number;
+  years: number;
+  best: string;
+  seats: { pol: number; name: string; from: number; to: number; color: number; lane: number }[];
+  lanes: number;
+}
+export interface PolityD {
+  era: number;
+  /** Cities in orbit. */ sky: number;
+  seat: { id: number; name: string; view: CityView } | null;
+  v: PolV;
+  how: string;
+  reigns: Reign[];
+  dyns: Record<number, string>;
+  ruler: {
+    name: string;
+    fem: boolean;
+    title: string;
+    age: number;
+    from: number;
+    traits: [string, number][];
+    mad: boolean;
+    blessed: boolean;
+    dyn: string;
+    deeds: string[];
+  };
+  rels: { id: number; name: string; op: number; ally: boolean; tie: boolean; gr: number; color: number }[];
+  vassals: { id: number; name: string }[];
+  wars: string[];
+  goods: string[];
+  techs: string[];
+  lacks: string[];
+  rot: number;
+  ncul: { id: number; name: string; share: number }[];
+  nrel: { id: number; name: string; share: number }[];
+  income: number;
+  asab: number;
+  exhaust: number;
+}
+export interface CultureD {
+  v: CulV;
+  traits: [string, number][];
+  descent: string;
+  words: [string, string][];
+  kin: { id: number; name: string; color: number; words: string[] }[];
+  realms: { id: number; name: string }[];
+  kids: { id: number; name: string }[];
+  names: string[];
+  lore: Lore;
+  script: { by: number; byName: string; readers: { id: number; name: string }[]; kept: boolean } | null;
+}
+export interface ReligionD {
+  v: RelV;
+  kind: string;
+  tenets: string[];
+  bars: [string, number][];
+  realms: { id: number; name: string }[];
+  kids: { id: number; name: string }[];
+  city: string;
+  creed: Creed | null;
+}
+export interface CityD {
+  v: CityV;
+  cul: number;
+  over: { id: number; name: string; dead: number } | null;
+  above: { id: number; name: string } | null;
+  buried: string[];
+  builders: { id: number; name: string } | null;
+  readable: boolean;
+  soil: number;
+  view: CityView;
+  plan: import('./game/plan').PlanIn;
+  owner: number;
+  ownerName: string;
+  wonders: (Wonder & { relName: string })[];
+  trade: number;
+  partners: string[];
+  known: { name: string; what: string; y: number }[];
+}
+export interface CellD {
+  i: number;
+  biome: string;
+  res: string;
+  pop: number;
+  cap: number;
+  own: number;
+  ownName: string;
+  cul: { id: number; name: string; share: number }[];
+  rel: { id: number; name: string; share: number }[];
+  city: number;
+  cityName: string;
+  near: string;
+  unrest: number;
+  why: string[];
+  techs: number;
+  era: string;
+  cohesion: number;
+  ctl: number;
+  core: string;
+  river: boolean;
+  plague: boolean;
+  of: number;
+  /** 0 to 1, or 2 when the land has failed. */ worn: number;
+  ruins: { id: number; name: string; dead: number }[];
+  /** An old road through here. */ road: {
+    a: { id: number; name: string };
+    b: { id: number; name: string };
+    born: number;
+    idle: number;
+  } | null;
+}

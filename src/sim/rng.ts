@@ -1,4 +1,6 @@
-export interface HasRng { rng: number }
+export interface HasRng {
+  rng: number;
+}
 /** mulberry32 whose whole state is one integer on the world, so a snapshot carries it. */
 export function rnd(w: HasRng): number {
   w.rng = (w.rng + 0x6d2b79f5) | 0;
@@ -18,11 +20,17 @@ export function wpick<T>(w: HasRng, a: readonly T[], f: (t: T) => number): T | u
   for (const x of a) s += Math.max(0, f(x));
   if (s <= 0) return undefined;
   let r = rnd(w) * s;
-  for (const x of a) { r -= Math.max(0, f(x)); if (r <= 0) return x; }
+  for (const x of a) {
+    r -= Math.max(0, f(x));
+    if (r <= 0) return x;
+  }
   return a[a.length - 1];
 }
 export function hash(a: number, b = 0, c = 0): number {
-  let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x7f4a7c15, 0xc2b2ae35) ^ Math.imul(c + 0x165667b1, 0x27d4eb2f);
+  let h =
+    Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^
+    Math.imul(b + 0x7f4a7c15, 0xc2b2ae35) ^
+    Math.imul(c + 0x165667b1, 0x27d4eb2f);
   h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
   h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
   return (h ^ (h >>> 16)) >>> 0;

@@ -71,3 +71,6 @@ fieldset { border: 0; padding: 0; margin: 0; display: grid; grid-template-column
 .helps button { font-size: 15px; padding: 4px 10px; } .helps em { margin-left: 6px; font-style: normal; font-weight: 700; opacity: .7; }
 .said .stand { font-size: 15px; line-height: 1.35; } .said .stand:empty { display: none; }
 .prayer.league { background: #16313b; color: #eef3ef; border: 0; }
+.saga .lead { font: 500 19px/1.45 var(--serif); } .tale time { font-variant-numeric: lining-nums; } .tally { display: grid; gap: 9px; margin: 0; } .tally div { display: grid; grid-template-columns: 150px 1fr; gap: 12px; } .tally dt { font-weight: 700; } .tally dd { margin: 0; } .tally .riv { display: block; }
+@media (max-width: 560px) { .tally div { grid-template-columns: 1fr; gap: 1px; } }
+.saga { width: min(660px, calc(100% - 28px)); max-height: calc(100dvh - 40px); overflow: auto; } .saga .shares { margin: 0; } .saga li, .saga li span { white-space: normal; overflow: visible; min-width: 0; } .tally .riv .sw { display: inline-block; width: 14px; height: 14px; margin: 0 7px 0 0; vertical-align: -2px; }

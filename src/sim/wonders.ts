@@ -24,7 +24,7 @@ export function wonders(w: World) {
   for (const c of w.cities) { if (!c || !c.wonders.length) continue; const i = c.cell, o: Polity | null = w.own[i] ? w.pol[w.own[i]] : null;
     for (const q of c.wonders) { if (q.gone) continue; const age = w.year - q.y;
       if (c.dead) { q.gone = w.year; q.fate = 'left to the birds'; ev(w, 'city', 1, `The ${q.name} ${are(q.name)} left to the birds`, i); continue; }
-      if (age > 90 && chance(w, 0.0006 + 0.004 * w.unrest[i])) { topple(w, c, pick(w, ['lost to fire', 'pulled down for its stone', 'brought down by neglect'])); break; }
+      if (age > 90 && chance(w, 0.0006 + 0.004 * w.unrest[i])) { q.gone = w.year; q.fate = pick(w, ['lost to fire', 'pulled down for its stone', 'brought down by neglect']); ev(w, 'city', age > 400 ? 2 : 1, `The ${q.name} ${are(q.name)} ${q.fate} after ${age} years`, i); continue; }
       if (q.kind === 'temple') {
         if (o && o.rel !== q.rel && !w.religions[o.rel].folk && chance(w, 0.03 * w.religions[o.rel].zeal)) { const was = q.rel; q.rel = o.rel; ev(w, 'faith', 2, `${P(o)} washes the ${q.name} clean of ${F(w.religions[was])} and gives it to ${F(w.religions[q.rel])}`, i); }
         if (!w.religions[q.rel].died) disk(w, i, 6, (j, f) => { if (w.rel[j] !== q.rel) addRel(w, j, q.rel, 0.022 * f); });

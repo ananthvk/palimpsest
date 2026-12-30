@@ -55,3 +55,7 @@ fieldset { border: 0; padding: 0; margin: 0; display: grid; grid-template-column
 .tip .cost { color: #f3cf6a; } .tip .dear { color: #ffb3b9; }
 .callout.gold { background: #f7e7b5; }
 .insp p.lost { opacity: .68; }
+.followed { display: flex; gap: 4px; } .followed button:first-child { background: var(--saffron); border-color: var(--saffron); font-weight: 700; }
+.epitaph { text-align: center; gap: 12px; } .epitaph h2 { font-size: 34px; line-height: 1.05; } .epitaph .dates { font: 500 italic 20px/1 var(--serif); color: var(--soft); } .epitaph .ev { text-align: left; } .epitaph .rowbtn { justify-content: center; }
+.transport .play:hover:not(:disabled) { background: #e6b23a; border-color: #e6b23a; }
+@media (max-width: 860px) { .followed button:last-child { display: none; } .followed button:first-child { max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }

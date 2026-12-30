@@ -21,8 +21,10 @@ const span = (b: number, d: number) => (d ? `Year ${b} to ${d}` : `Since year ${
 
 export function Inspector() {
   const e = useEngine(); if (!e.sel) return null; const s = e.sel;
-  return <div className="insp" key={`${s.kind}${s.id}`}><div className="inspnav">{e.trail.length > 0 && <button onClick={() => E.back()}>Back</button>}<button onClick={() => E.select(null)}>Close</button></div>{s.kind === 'polity' ? <Realm s={s} /> : s.kind === 'culture' ? <Culture s={s} /> : s.kind === 'religion' ? <Faith s={s} /> : s.kind === 'city' ? <City s={s} /> : <Land s={s} />}</div>;
+  return <div className="insp" key={`${s.kind}${s.id}`}><div className="inspnav">{e.trail.length > 0 && <button onClick={() => E.back()}>Back</button>}{s.kind !== 'city' && s.kind !== 'cell' && !dead(s) && <button aria-pressed={same(e.follow, s)} title="Hear all its news, and stop when it ends" onClick={() => E.setFollow(same(e.follow, s) ? null : s)}>{same(e.follow, s) ? 'Following' : 'Follow'}</button>}<button onClick={() => E.select(null)}>Close</button></div>{s.kind === 'polity' ? <Realm s={s} /> : s.kind === 'culture' ? <Culture s={s} /> : s.kind === 'religion' ? <Faith s={s} /> : s.kind === 'city' ? <City s={s} /> : <Land s={s} />}</div>;
 }
+const same = (a: Sel | null, b: Sel) => a?.kind === b.kind && a.id === b.id;
+const dead = (s: Sel) => !!(s.kind === 'polity' ? E.pols.get(s.id)?.died : s.kind === 'culture' ? E.culs.get(s.id)?.died : E.rels.get(s.id)?.died);
 const Head = ({ c, t, sub }: { c?: number; t: string; sub: ReactNode }) => <header><h2>{c !== undefined && <i className="sw" style={{ background: css(c) }} />}{t}</h2><p>{sub}</p></header>;
 function Past({ tag }: { tag: string }) { const e = useEngine(); const a = e.evs.filter(x => x.s.includes(`[[${tag}|`)).slice(-40).reverse(); if (!a.length) return null; return <details open><summary>In the chronicle</summary><ol className="ev">{a.map((x, i) => <li key={i}><time>{x.y}</time><span><Rich s={x.s} /></span></li>)}</ol></details>; }
 const rank = (id: number) => { const a = (E.f?.pols ?? []).filter(p => !p.died).sort((x, y) => y.mil - x.mil), k = a.findIndex(p => p.id === id) + 1; return k ? (k === 1 ? 'Strongest of all' : `${k}${['th', 'st', 'nd', 'rd'][k % 100 > 10 && k % 100 < 14 ? 0 : k % 10] ?? 'th'} of ${a.length}`) : 'None'; };

@@ -14,6 +14,8 @@ import { wake } from './still';
 import { NT, TECHS, canLearn, has } from './tech';
 import type { World } from './types';
 
+/** What a miracle costs a god, near its own people. A miracle seen too often is not a miracle: each repeat makes it dearer, and it is forgotten over a generation. */
+export const fee = (g: { worn?: Partial<Record<PowerKey, number>> } | null | undefined, k: PowerKey) => Math.round(PW[k].cost * (1 + 0.35 * (g?.worn?.[k] ?? 0)));
 export type PowerKey = 'bless' | 'drought' | 'plague' | 'heal' | 'quake' | 'volcano' | 'meteor' | 'inspire' | 'prophet' | 'convert' | 'settle' | 'calm' | 'discord' | 'revolt' | 'smite' | 'anoint' | 'madden' | 'heir' | 'hatred' | 'peace' | 'marry' | 'crown' | 'grant' | 'gold' | 'schism' | 'shrine' | 'holywar' | 'unearth' | 'rouse';
 export interface Power { key: PowerKey; name: string; group: 'Land' | 'People' | 'Rulers' | 'Realms'; target: 'cell' | 'realm' | 'pair' | 'brush'; cost: number; r?: number; note: string; hint: string }
 export const POWERS: Power[] = [

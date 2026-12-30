@@ -6,9 +6,9 @@ import { hash, rnd, rint, chance, pick, wpick } from './rng';
 import { C, F, P, addRel, ev, index } from './core';
 import { foundFaith, hook, nearCity } from './land';
 import { godName } from './language';
-import { PW, act, type PowerKey } from './powers';
+import { PW, act, fee, type PowerKey } from './powers';
 import { plot } from './plots';
-import { answered, listen, menace, type Prayer } from './prayers';
+import { answered, asked, listen, menace, type Prayer } from './prayers';
 import { HARM, angry, bargain, betray, friends, league, type Offer } from './pacts';
 import type { World } from './types';
 
@@ -17,7 +17,7 @@ export const TEMPER: Record<Temper, { name: string; note: string }> = {
   war: { name: 'god of war', note: 'Anoints heroes and starts holy wars.' }, harvest: { name: 'god of the harvest', note: 'Feeds its people and sends them out to settle.' },
   craft: { name: 'god of the lamp', note: 'Whispers inventions and buys kings.' }, shadow: { name: 'god of shadows', note: 'Sends plague, madness and doubt to whoever leads.' },
 };
-export interface God { id: number; name: string; temper: Temper; color: number; power: number; income: number; souls: number; share: number; cells: number; realms: number; best: number; fell: number; cul: number; rel: number; deeds: number; last: string; lastY: number; next: number; /** Its latest miracles, so that it does not repeat itself. */ did?: string[]; /** The bred mind it thinks with, if any. See minds.ts. */ mind?: number[] }
+export interface God { id: number; name: string; temper: Temper; color: number; power: number; income: number; souls: number; share: number; cells: number; realms: number; best: number; fell: number; cul: number; rel: number; deeds: number; last: string; lastY: number; next: number; /** Its latest miracles, so that it does not repeat itself. */ did?: string[]; /** The bred mind it thinks with, if any. See minds.ts. */ mind?: number[]; /** How tired the world is of each of its miracles. */ worn?: Partial<Record<PowerKey, number>> }
 export interface Pan { gods: God[]; of: number[]; by: number; phase: 'choose' | 'live' | 'won' | 'lost'; why: string; when: number; cands: number[]; end: number; goal: number; hist: number[][]; hard: number; wise?: boolean; /** Breeding only: the first god is played like a rival. */ pilot?: boolean; prayers?: Prayer[]; prayerId?: number; nextPrayer?: number; lastKind?: string; answered?: number; offer?: Offer; pacts?: number[]; grudge?: number[]; nextOffer?: number; /** The gods sworn against one of their own. */ league?: { g: number; from: number }; nextLeague?: number; nextStrike?: number; nextPlot?: number; lastPlot?: number; foiled?: number }
 export const PAN_FIRST = 240, PAN_SPAN = 1100, PAN_GOAL = 0.6, PAN_CAP = 40;
 const HUE = [0xe0a92e, 0xb23f5c, 0x2f8f93, 0x7d5fb0];
@@ -49,12 +49,12 @@ function count(w: World) {
   for (const g of G) { g.souls = s[g.id - 1]; g.share = g.souls / (tot + 1); g.cells = c[g.id - 1]; if (pan.phase === 'live') g.best = Math.max(g.best, g.share); let bp = -1; for (const [r, p] of by) if (pan.of[r] === g.id && p > bp) { bp = p; g.rel = r; } g.realms = 0; } for (const id of w.alive) { const o = pan.of[w.pol[id].rel]; if (o) G[o - 1].realms++; }
 }
 export const reaches = (w: World, g: number, c: number) => { const pan = w.pan!; return c >= 0 && (pan.of[w.rel[c]] === g || (w.rel2[c] > 0 && w.rmix[c] > 0.08 && pan.of[w.rel2[c]] === g)); };
-/** What a miracle costs this god here. Far from every shrine it costs double. */
-export function panCost(w: World, g: number, k: PowerKey, c: number, a?: number): number { const at = a ? w.pol[a]?.cap ?? c : c; return PW[k].cost * (reaches(w, g, at) || (c >= 0 && PW[k].target !== 'realm' && reaches(w, g, c)) ? 1 : 2); }
+/** What a miracle costs this god here. Far from every shrine it costs double. A repeated one costs more, unless someone prayed for it. */
+export function panCost(w: World, g: number, k: PowerKey, c: number, a?: number): number { const at = a ? w.pol[a]?.cap ?? c : c; return (g === 1 && asked(w, w.pan!, k, c, a) ? PW[k].cost : fee(w.pan!.gods[g - 1], k)) * (reaches(w, g, at) || (c >= 0 && PW[k].target !== 'realm' && reaches(w, g, c)) ? 1 : 2); }
 export function miracle(w: World, g: number, k: PowerKey, c: number, a?: number, b?: number): string {
-  const pan = w.pan!, G = pan.gods[g - 1], cost = panCost(w, g, k, c, a); if (G.power < cost) return `That costs ${cost} power${cost > PW[k].cost ? ', double because no one worships you there' : ''}. You have ${Math.floor(G.power)}.`;
+  const pan = w.pan!, G = pan.gods[g - 1], cost = panCost(w, g, k, c, a), free = g === 1 && !!asked(w, pan, k, c, a); if (G.power < cost) return `That costs ${cost} power${cost >= 2 * (free ? PW[k].cost : fee(G, k)) ? ', double because no one worships you there' : ''}. You have ${Math.floor(G.power)}.`;
   const v = g === 1 && HARM.has(k) ? pan.of[k === 'hatred' ? w.pol[b ?? 0]?.rel ?? 0 : PW[k].target === 'cell' ? w.rel[c] : w.pol[a || w.own[c]]?.rel ?? 0] : 0;
-  pan.by = g; const e = act(w, { y: w.year, k, c, a, b }); pan.by = 0; if (e) return e; G.power -= cost; G.deeds++; G.last = PW[k].name; G.lastY = w.year; if (g === 1) answered(w, pan, k, c, a); if (v > 1 && friends(w, pan, v)) betray(w, pan, pan.gods[v - 1]); return '';
+  pan.by = g; const e = act(w, { y: w.year, k, c, a, b }); pan.by = 0; if (e) return e; G.power -= cost; if (!free) G.worn = { ...G.worn, [k]: (G.worn?.[k] ?? 0) + 1 }; G.deeds++; G.last = PW[k].name; G.lastY = w.year; if (g === 1) answered(w, pan, k, c, a); if (v > 1 && friends(w, pan, v)) betray(w, pan, pan.gods[v - 1]); return '';
 }
 type Plan = [w: number, k: PowerKey, c: number, a?: number, b?: number];
 /** Choose what a rival god does next. Exported so test players can borrow it. */
@@ -82,7 +82,7 @@ export function advise(w: World): Advice | null {
 export function pantheon(w: World) {
   const pan = w.pan; if (!pan || pan.phase === 'choose') return; if (w.year % 2 === 0) count(w); const G = pan.gods;
   if (pan.phase === 'live') league(w, pan); const sworn = (g: God) => !!pan.league && pan.league.g !== g.id && !(pan.league.g === 1 && friends(w, pan, g.id));
-  for (const g of G) { if (g.fell) continue; g.income = (0.05 + 0.92 * dpow(g.share, 0.62) * (g.id === 1 ? 1 : pan.hard)) * (sworn(g) ? 1.4 : 1); g.power = Math.min(PAN_CAP, g.power + g.income);
+  for (const g of G) { if (g.fell) continue; g.income = (0.05 + 0.92 * dpow(g.share, 0.62) * (g.id === 1 ? 1 : pan.hard)) * (sworn(g) ? 1.4 : 1); g.power = Math.min(PAN_CAP, g.power + g.income); if (g.worn) for (const k in g.worn) { const v = g.worn[k as PowerKey]! * 0.95; if (v < 0.05) delete g.worn[k as PowerKey]; else g.worn[k as PowerKey] = v; }
     if (w.year > pan.end - PAN_SPAN + 30 && g.share < 0.004) { g.fell = w.year; ev(w, 'god', 3, `The last shrine of ${g.name} goes cold. A god no one remembers is not a god`, -1); }
     if ((g.id > 1 || pan.pilot) && pan.phase === 'live' && w.year >= g.next && !g.fell) { index(w); const p = plan(w, g); g.next = w.year + (sworn(g) ? 2 + rint(w, Math.round(8 / pan.hard)) : 4 + rint(w, Math.round(15 / pan.hard))); if (g.mind) g.next = w.year + 2 + rint(w, 3); if (p && !miracle(w, g.id, p[1], p[2], p[3], p[4])) g.did = [...(g.did ?? []), `${p[1]} ${p[3] ?? w.own[p[2]]}`].slice(-4); } }
   if (pan.phase === 'live' && !G[0].fell && !pan.pilot) { index(w); menace(w, pan); listen(w, pan); plot(w, pan); bargain(w, pan); }

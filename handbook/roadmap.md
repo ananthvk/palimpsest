@@ -28,7 +28,7 @@ Update this with every commit. Top of the list is what to do next.
 - More for the late game: rivalry in orbit, contact with people who left
 - Wild animals on the map, from the generated wildlife
 
-- **Smarter rival gods.** Breed the weights of the Pantheon rivals with a genetic algorithm, offline, with a script that plays them against each other. Ship the winners as data behind a difficulty setting. Train ahead of time and ship the result. Learning from the player while they play is an open question for the owner, so do not build it yet. A neural net is possible but harder to explain to the player
+- [x] Smarter rival gods, bred offline, with a difficulty setting (`minds.ts`, `scripts/breed.ts`, `scripts/duel.ts`)
 
 ## Known gaps
 

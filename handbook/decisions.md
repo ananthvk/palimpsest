@@ -25,6 +25,8 @@ Newest first within each group. Each one says what else was possible.
 - **Icons are drawn in code.** No image files, and they can take a realm's colours.
 - **Arms are inherited.** A realm that breaks away keeps its parent's sign on a new field, so families of realms can be seen.
 
+- **Bred weights, not a neural network.** The rivals already list sensible moves, with the reasons on the map. What they lacked was judgement about which one now. 67 numbers can hold that, ship as text, run in no time and give the same answer in every browser. Training is offline (`scripts/breed.ts`). Rivals do not learn from the player while playing: a game must replay exactly from its link, and a rival that changes between games makes the difficulty setting mean nothing.
+
 ## Project
 
 - **Straight to `main`.** One author at a time, deploys take a minute, and the tests are quick.

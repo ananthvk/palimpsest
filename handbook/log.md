@@ -2,6 +2,13 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Clever gods, tired miracles and stolen prayers
+Asked for: smarter bots, perhaps with neural networks or genetic algorithms, trained ahead of time, behind a difficulty setting. `scripts/breed.ts` plays four gods with different minds in one world, keeps the better half and mixes them. A mind is 67 numbers: how much each miracle is worth, and how that changes when ahead and when rich. `scripts/duel.ts` checks the result against the plain rivals on worlds the minds never saw, with seats swapped. The first batch took 77% of the worship where an even match gives 50% (16 games).
+
+The winners had learned one trick: Turn hearts, two miracles out of three. That was not a clever mind, it was a hole in the rules, and the player could use it too. So a repeated miracle now costs more, and is forgotten over a generation. One that was prayed for keeps its plain price, so listening beats repeating. Clever gods also answer prayers that the player leaves waiting for 24 years or more.
+
+Learned: a search for the best player is a search for the worst rule. Look at what the winners do before being proud of them.
+
 ## Causes for the fall of realms, and things to do about them
 A realm that loses a quarter of its fields now says so, rots faster and is often gone within a generation. Worshippers in Pantheon pray for dead fields and for monsters at the door. New power in worlds with magic: Wake a monster. Four new deeds. Learned: a slow law becomes a story only when someone names the moment it bites.
 

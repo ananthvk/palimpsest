@@ -1,15 +1,16 @@
 // What worshippers ask of the player's god. Every prayer starts from something that is really happening to them.
-import { pick, rint, wpick } from './rng';
+import { chance, pick, rint, wpick } from './rng';
 import { C, F, P, V, addRel, cellsOf, ev, fresh } from './core';
 import { disk, nearCity } from './land';
 import { monarchic } from './realm';
 import { PW, act, type PowerKey } from './powers';
 import { foiled, spring } from './plots';
+import { friends } from './pacts';
 import type { Pan } from './pantheon';
 import type { World } from './types';
 
 export interface Prayer { id: number; kind: string; c: number; pol: number; y: number; until: number; s: string; want: PowerKey[]; gift: number; /** The rival behind a plot. */ by?: number }
-export const PRAYER_YEARS = 40;
+export const PRAYER_YEARS = 40, PATIENCE = 24;
 const near2 = (w: World, a: number, b: number) => (w.m.sx[a] - w.m.sx[b]) * (w.m.sx[a] - w.m.sx[b]) + (w.m.sy[a] - w.m.sy[b]) * (w.m.sy[a] - w.m.sy[b]);
 
 /** Does this trouble still hold? A prayer that time has answered is quietly dropped. */
@@ -54,13 +55,25 @@ export function listen(w: World, pan: Pan) {
   const qs = (pan.prayers ??= []); pan.answered ??= 0; pan.nextPrayer ??= w.year + 12;
   for (const q of [...qs]) { const gone = !stands(w, q) || (q.kind === 'omen' && pan.league?.g !== 1); if (!gone && w.year < q.until) continue; qs.splice(qs.indexOf(q), 1); if (gone) continue; if (q.kind === 'omen') { strike(w, pan, q.pol); continue; } if (q.kind === 'plot') { spring(w, pan, q); continue; }
     disk(w, q.c, 4, (j, f) => { if (pan.of[w.rel[j]] === 1 && w.rel2[j]) addRel(w, j, w.rel2[j], 0.12 * f); }); ev(w, 'faith', 1, `The people of ${nearCity(w, q.c)} waited ${w.year - q.y} years for a sign. Some have stopped praying`, q.c); }
+  if (pan.wise) poach(w, pan);
   if (w.year < pan.nextPrayer || qs.filter(q => q.kind !== 'omen' && q.kind !== 'plot').length >= 2) return; const x = find(w, pan); if (!x) { pan.nextPrayer = w.year + 4; return; }
   pan.nextPrayer = w.year + 22 + rint(w, 22); pan.lastKind = x.kind; qs.push({ ...x, id: ++pan.prayerId!, y: w.year, until: w.year + PRAYER_YEARS }); ev(w, 'god', 1, `A prayer reaches ${pan.gods[0].name}: ${x.s}`, x.c);
 }
+/** Clever gods listen at the player's doors. A prayer left hanging long enough may be answered by someone else. */
+function poach(w: World, pan: Pan) {
+  const q = pan.prayers!.find(x => x.kind !== 'plot' && x.kind !== 'omen' && w.year - x.y >= PATIENCE); if (!q || !chance(w, 0.08)) return;
+  const k = q.want[0], g = pan.gods.filter(x => x.id > 1 && !x.fell && x.power >= PW[k].cost && !friends(w, pan, x.id)).sort((a, b) => b.power - a.power)[0]; if (!g) return;
+  const at = nearCity(w, q.c); pan.by = g.id; const e = act(w, { y: w.year, k, c: q.c, a: PW[k].target === 'realm' ? q.pol : undefined }); pan.by = 0; if (e) return;
+  pan.prayers!.splice(pan.prayers!.indexOf(q), 1); g.power -= PW[k].cost; g.deeds++; g.last = PW[k].name; g.lastY = w.year; disk(w, q.c, 7, (j, f) => addRel(w, j, g.rel, 0.05 + 0.22 * f));
+  ev(w, 'god', 3, `The people of ${at} prayed to ${pan.gods[0].name} for ${w.year - q.y} years. ${g.name} answered. Some of them have started to pray to ${F(w.religions[g.rel])}`, q.c);
+}
+/** The prayer this miracle would answer, if any. */
+export function asked(w: World, pan: Pan, k: PowerKey, c: number, a?: number): Prayer | undefined {
+  const r = PW[k].r ?? 6; return pan.prayers?.find(x => x.want.includes(k) && (PW[k].target === 'realm' ? (a || w.own[c]) === x.pol : near2(w, x.c, c) <= r * r || (k === 'revolt' && w.own[c] !== x.pol && near2(w, x.c, c) < 60)));
+}
 /** After a miracle of the player's: was it what someone asked for? Pays back its cost and more, and word gets around. */
 export function answered(w: World, pan: Pan, k: PowerKey, c: number, a?: number) {
-  const qs = pan.prayers; if (!qs) return; const r = PW[k].r ?? 6;
-  const q = qs.find(x => x.want.includes(k) && (PW[k].target === 'realm' ? (a || w.own[c]) === x.pol : near2(w, x.c, c) <= r * r || (k === 'revolt' && w.own[c] !== x.pol && near2(w, x.c, c) < 60))); if (!q) return;
+  const qs = pan.prayers; if (!qs) return; const q = asked(w, pan, k, c, a); if (!q) return;
   qs.splice(qs.indexOf(q), 1); pan.answered = (pan.answered ?? 0) + 1; const me = pan.gods[0]; me.power = Math.min(40, me.power + PW[k].cost + q.gift); disk(w, q.c, 8, (j, f) => addRel(w, j, me.rel, 0.05 + 0.22 * f)); w.religions[me.rel].zeal = Math.min(1, w.religions[me.rel].zeal + 0.02);
   if (q.kind === 'plot') { foiled(w, pan, q); return; }
   ev(w, 'god', 2, `${fresh(w, ['The prayer is heard', 'They asked, and it was done', 'Someone was listening after all'])}. Word of ${me.name} spreads from ${nearCity(w, q.c)}`, q.c);

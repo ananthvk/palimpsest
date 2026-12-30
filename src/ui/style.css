@@ -149,3 +149,4 @@ button { transition: transform .14s var(--ease), background-color .15s ease, bor
 .citymap { width: min(1080px, calc(100% - 28px)); max-height: calc(100% - 28px); grid-template-rows: auto minmax(0, 1fr) auto auto; overflow: hidden; } .planc { width: 100%; height: min(62vh, 660px); display: block; border-radius: 8px; touch-action: none; cursor: grab; } .planc:active { cursor: grabbing; } .citymap .found { margin: 0; min-height: 2.7em; }
 .years { display: flex; gap: 14px; align-items: center; } .years input { flex: 1; min-width: 0; accent-color: var(--teal); } .years output { font-weight: 700; min-width: 5.2em; text-align: right; } .years button { flex: none; }
 @media (max-width: 860px) { .citymap { padding: 14px; } .planc { height: 54vh; } }
+.powers em.dear { background: var(--madder); color: #fff; }

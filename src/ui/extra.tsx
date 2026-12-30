@@ -5,6 +5,7 @@ import { CityNames, PeopleNames, RealmNames } from './Names';
 import { CityMinds, MachinesPage, RealmMinds } from './Machines';
 import { EnergyPage, HearthPart, Larder, LifeHere } from './Energy';
 import { GrowsHere, HabitPart, MedicinePage, PlantPage, SacredPlant } from './Herbs';
+import { BuildingPage, PeopleBuild, TownBuild } from './Building';
 import { DramaPage } from './Dramas';
 import { LifePage, LiveHere } from './Lives';
 import { Birth } from './Birth';
@@ -65,9 +66,9 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
     RealmMagic,
     Believed,
   ],
-  culture: [Ways, Birth, PeopleMagic, PeopleNames, PeopleSky],
+  culture: [Ways, PeopleBuild, Birth, PeopleMagic, PeopleNames, PeopleSky],
   religion: [Sacred, SacredPlant, SeePart],
-  city: [LiveHere, CityLife, Larder, CityMinds, Market, CityGuards, CityNames],
+  city: [LiveHere, CityLife, TownBuild, Larder, CityMinds, Market, CityGuards, CityNames],
   cell: [GrowsHere, LifeHere, ClimateHere, LawHere],
 };
 /** Pages of their own for kinds of thing that the inspector does not know by heart. */
@@ -104,6 +105,7 @@ export const TABS: {
   { key: 'magic', name: 'Magic', when: () => !!E.m?.mana, page: MagicPage },
   { key: 'minds', name: 'Machines that think', when: () => !!E.f?.minds, page: MachinesPage },
   { key: 'questions', name: 'Great questions', page: Questions },
+  { key: 'building', name: 'Ways to build', page: BuildingPage },
   { key: 'medicine', name: 'Medicine', page: MedicinePage },
   { key: 'energy', name: 'Energy', page: EnergyPage },
   { key: 'woes', name: 'Calamities', page: Woes },

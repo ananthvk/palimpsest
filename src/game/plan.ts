@@ -3,6 +3,7 @@
 // the river lie where they lie on the map, and walls stand around whatever the city was when they were built.
 import { hash } from '../sim/rng';
 
+import type { BuildIn } from './looks';
 export interface PlanIn {
   seed: number;
   name: string;
@@ -27,6 +28,7 @@ export interface PlanIn {
   dry: boolean;
   wonders: { name: string; kind: string; y: number; gone: number }[];
   over: PlanIn | null;
+  /** What it was built of, and in which styles. */ build?: BuildIn | null;
   /** How wooded the country is, 0 to 1. */ green?: number;
   /** Which of the local fruits grow in rows. */ orchards?: boolean;
 }

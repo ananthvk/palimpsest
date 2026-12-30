@@ -44,6 +44,13 @@ export const SWITCHES = [
     on: { simple: false, normal: true, rich: true },
   },
   {
+    key: 'slant',
+    name: 'Cities at an angle',
+    note: 'City plans open as a slanted view with walls and roofs, not from straight above',
+    group: 'On the map',
+    on: { simple: false, normal: false, rich: false },
+  },
+  {
     key: 'water',
     name: 'Moving water',
     note: 'Rivers that run, small waves at sea and surf on the shore',

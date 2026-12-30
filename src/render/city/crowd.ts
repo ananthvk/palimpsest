@@ -4,6 +4,7 @@
 import type { Corner, Pt } from '../../game/plan';
 import type { Shop } from '../../game/trades';
 import { len } from '../../game/plan';
+import { within } from './tilt';
 import { enter, offset, tram, type Show, type View } from '../plan';
 import { css, hex, rgb, shade } from './tint';
 import { wheel } from './landmarks';
@@ -326,8 +327,8 @@ export class Crowd {
   draw(g: G2, v: View, night: number) {
     enter(g, v);
     g.lineJoin = g.lineCap = 'round';
-    const seen = (p: Pt, r = 2) =>
-      Math.abs(p[0] - v.x) < v.W / 2 / v.z + r && Math.abs(p[1] - v.y) < v.H / 2 / v.z + r;
+    const seen = (p: Pt, r = 2) => within(v, p, r);
+    slant = v.tilt ? 1.263 : 0;
     this.water(g, v, seen);
     // Most people are asleep at midnight. The rest are bakers and thieves.
     const out = Math.ceil(this.movers.length * (1 - night * 0.8));
@@ -488,6 +489,8 @@ function hull(g: G2, p: Pt, a: number, long: number, steam: boolean, sail: boole
   }
   g.restore();
 }
+/** Steps along the ground that look like one step up. Zero when seen from above. */
+let slant = 0;
 function body(g: G2, m: Mover, p: Pt, a: number, least: number, night: number, now: number) {
   if (m.sort === 'car') {
     if (night > 0.45) {
@@ -511,6 +514,21 @@ function body(g: G2, m: Mover, p: Pt, a: number, least: number, night: number, n
   g.beginPath();
   g.arc(p[0] + r * 0.6, p[1] + r * 0.5, r, 0, 7);
   g.fill();
+  if (slant && r > least) {
+    // Seen at an angle a person has a body, and a head on top of it.
+    const h = r * 3 * slant;
+    g.strokeStyle = m.sort === 'golem' ? '#8b8a94' : m.cloth;
+    g.lineWidth = r * 1.5;
+    g.beginPath();
+    g.moveTo(p[0] - r, p[1] - r);
+    g.lineTo(p[0] - h * 0.55, p[1] - h * 0.55);
+    g.stroke();
+    g.fillStyle = m.skin;
+    g.beginPath();
+    g.arc(p[0] - h * 0.8, p[1] - h * 0.8, r * 0.7, 0, 7);
+    g.fill();
+    return;
+  }
   g.fillStyle = m.sort === 'golem' ? '#8b8a94' : m.cloth;
   g.beginPath();
   g.ellipse(p[0] + sway, p[1], r * 0.72, r, a, 0, 7);

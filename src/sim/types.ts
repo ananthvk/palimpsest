@@ -49,6 +49,7 @@ export interface Culture {
   herbs?: Record<string, number>;
   brew?: Partial<Record<import('./herbs/parts').Boon, number>>;
   cares?: Record<string, number>;
+  /** The style it builds in, in w.styles. */ style?: number;
 }
 export interface Religion {
   id: number;
@@ -252,6 +253,8 @@ export interface City {
   ][];
   /** In the sky, under the ground, or somewhere else a city should not be. See heights.ts. */ high?: import('./heights').High;
   /** What it can get, what it has built and what goes wrong in it. See town/. */ civic?: import('./town').Civic;
+  /** What its houses are made of and in which style, now and before. See building/. */ built?: import('./building').Built;
+  /** Times it burned by itself. */ fires?: number;
   /** What was done to it: [year, share destroyed, how]. */ scars?: [number, number, string][];
   /** What it built against calamities, and when. See calamity/index.ts. */ guards?: Record<string, number>;
   /** What changed for it, year by year. See annals.ts. */ annals?: import('./annals').Annals;
@@ -359,6 +362,7 @@ export interface World {
   cities: City[];
   wars: War[];
   routes: Route[];
+  /** Every way of building there ever was. See building/. */ styles?: import('./building').Style[];
   roads?: Road[];
   alive: number[];
   active: number[];

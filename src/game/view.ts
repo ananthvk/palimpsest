@@ -5,6 +5,7 @@ import { know } from '../sim/core';
 import { TK, eraOf } from '../sim/tech';
 import { hash } from '../sim/rng';
 import { earthBeasts, earthPlants } from '../sim/life';
+import { buildIn } from './looks';
 import type { CityView } from '../render/skyline';
 import type { PlanIn } from './plan';
 import type { City, World } from '../sim/types';
@@ -98,6 +99,7 @@ export function planIn(w: World, t: City, deep = true): PlanIn {
     wonders: t.wonders.map(q => ({ name: q.name, kind: q.kind, y: q.y, gone: q.gone })),
     green: GREEN[m.biome[i]] ?? 0.1,
     orchards: plantsOf(w).some(x => x.use === 'fruit' && x.biomes.includes(m.biome[i])),
+    build: buildIn(w, t),
     over: deep && t.over ? planIn(w, w.cities[t.over], false) : null,
   };
 }

@@ -11,7 +11,7 @@ import { USE, empty, show, type Show } from '../render/plan';
 import type { Met } from '../render/city/crowd';
 import { Stage, type Tap } from './city/stage';
 import { useAnswer } from './extra';
-import { useSettings } from './settings';
+import { on, setSwitch, useSettings } from './settings';
 
 const folk = (k: number) =>
   k >= 1000
@@ -74,6 +74,7 @@ function Town({ d }: { d: CityNow }) {
   const [run, setRun] = useState(false);
   const [pick, setPick] = useState<Pick>(NOTHING);
   const [night, setNight] = useState(false);
+  const slant = on('slant');
   const s = useMemo(() => show(p, d.life, year, under, names), [p, year]);
   const flags = useMemo(() => marks(p, d.tales, year), [p, year]);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -88,6 +89,7 @@ function Town({ d }: { d: CityNow }) {
   }, []);
   useEffect(() => stage.current!.show(s, flags, !run), [s, run, kept]);
   useEffect(() => stage.current!.dusk(night), [night]);
+  useEffect(() => stage.current!.tilt(slant), [slant]);
   useEffect(() => {
     stage.current!.choose(pick.k === 'tale' ? pick.id : '', pick.k === 'ward' ? pick.i : -1);
   }, [pick]);
@@ -131,6 +133,9 @@ function Town({ d }: { d: CityNow }) {
             ))}
           </span>
           <output>Year {year}</output>
+          <button aria-pressed={slant} onClick={() => setSwitch('slant', !slant)}>
+            At an angle
+          </button>
           <button aria-pressed={night} onClick={() => setNight(!night)}>
             Night
           </button>

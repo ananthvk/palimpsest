@@ -27,7 +27,7 @@ export function Ways({ id }: { id: number }) {
       <Scene d={d} />
       <h4>Clothes</h4>
       <p>{d.wear.why.join('. ')}.</p>
-      <h4>Houses</h4>
+      <h4>Houses in the country</h4>
       <p>{d.home.why.join('. ')}.</p>
       <h4>At the table</h4>
       <dl>

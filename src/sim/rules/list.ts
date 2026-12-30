@@ -245,6 +245,17 @@ export const RULES = {
     name: 'What towns build',
     says: 'Towns build what they lack: wells after thirst, walls after fire, watch houses after theft',
   },
+  building: {
+    group: 'Work and trade',
+    name: 'What houses are made of',
+    says: 'Towns build with what lies near and what they can pay for. Wood burns, mud melts, stone stays. Styles travel, mix and die',
+    nums: {
+      lasts: [0.2, 5, 1, 'How long houses stand, where 1 is usual'],
+      fire: [0, 8, 1, 'How often towns burn'],
+      copy: [0, 5, 1, 'How much towns copy the towns they trade with'],
+      mix: [0, 6, 1, 'How often two styles become a third'],
+    },
+  },
   sprawl: {
     group: 'Work and trade',
     name: 'Cities that touch',

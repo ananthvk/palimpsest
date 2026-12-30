@@ -70,6 +70,16 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 - Towns that have been hit may build something against the next time. Faiths tell of the great ones in their stories.
 - Encyclopedia page Calamities. `scripts/woes.ts` counts them.
 
+## Houses made of what lies near, and cities at an angle
+
+- **What.** Each town builds with a material (`src/sim/building/stuff.ts`): what lies near, what it can pay for, how long it lasts, how it burns. When houses wear out, burn or look poor, the town is built again, and may take another style.
+- A style is a set of parts (`building/shapes.ts`): roof, door, tower, plan of the house, what is on the walls. The first style of a people comes from weather, material and faith. Styles follow trade and rule, two can mix into a third, somebody may invent a new one, and a style dies with its last town. All in `building/index.ts`, law `building`.
+- In "Our own past" each people keeps the one style that its country gives it, and nothing is told about it.
+- **The slanted view.** `render/city/tilt.ts` turns a place and a height into a place in the picture. `blocks.ts` has the bodies, `roofing.ts` turns parts of a style into roofs, doors and towers, `monuments.ts` has the great works, `solid.ts` sorts all of it from back to front. It is a switch in the city view, remembered between visits.
+- Quarters keep the manner of their time when they are built of stone (`game/looks.ts`), so an old town shows its ages.
+- **Pages.** "Ways to build" in the encyclopedia, "How they build" on peoples, "What it is built of" on towns.
+- **To add** a material, a roof or a tower: one entry in a table, and for a new shape a case in `roofing.ts`.
+
 ## Plants, medicine and habits
 
 - **What.** Every plant has parts (`src/sim/herbs/parts.ts`): root, bark, leaf, flower, fruit, seed, sap. Each part may feed, heal, numb, wake, show visions, poison, let mana through and so on. Procedural worlds roll it from the plant's seed, Earth plants have a true table. Peoples try what grows near them, lend it along trade routes, and mix two things into a third (`herbs/index.ts`). Mixtures get stronger with the crafts a people has: steeped, distilled, boiled to powder, built in a glass.

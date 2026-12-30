@@ -4,10 +4,11 @@ import type { Mark } from '../../game/places';
 import { Crowd } from '../../render/city/crowd';
 import { namePlan, paintBuilt, paintGround, paintLights, type Show, type View } from '../../render/plan';
 import type { Pt } from '../../game/plan';
+import { ground, project } from '../../render/city/tilt';
 import { look, on, still } from '../settings';
 
 const FONT = "'Alegreya Sans', system-ui, sans-serif";
-const CLOSEST = 18;
+const CLOSEST = 26;
 const HOW_MANY = { simple: 60, normal: 260, rich: 620 };
 const sheet = () => document.createElement('canvas');
 
@@ -25,6 +26,7 @@ export class Stage {
   private painted = '';
   private lit = false;
   private night = 0;
+  private slant = false;
   private wanted = 0;
   private s: Show | null = null;
   private crowd: Crowd | null = null;
@@ -66,6 +68,10 @@ export class Stage {
   }
   dusk(night: boolean) {
     this.wanted = night ? 1 : 0;
+  }
+  tilt(on: boolean) {
+    this.slant = on;
+    this.version++;
   }
   goTo(p: Pt, z = 9) {
     this.aim = { x: p[0], y: p[1], z: Math.max(z, this.eye.z) };
@@ -125,7 +131,7 @@ export class Stage {
     const l = r + 40;
     eye.x = Math.max(-l, Math.min(l, eye.x));
     eye.y = Math.max(-l, Math.min(l, eye.y));
-    return { ...eye, W, H, k };
+    return { ...eye, W, H, k, tilt: this.slant };
   }
   private pen(q: HTMLCanvasElement, v: View) {
     const [w, h] = [Math.round(v.W * v.k), Math.round(v.H * v.k)];
@@ -140,8 +146,10 @@ export class Stage {
       g.drawImage(q, 0, 0);
     };
     lay(this.ground);
+    // Seen at an angle, houses hide the people behind them.
+    if (v.tilt) this.crowd?.draw(g, v, this.night);
     lay(this.built);
-    this.crowd?.draw(g, v, this.night);
+    if (!v.tilt) this.crowd?.draw(g, v, this.night);
     if (this.night > 0) {
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.globalCompositeOperation = 'multiply';
@@ -160,8 +168,7 @@ export class Stage {
   private flags(g: CanvasRenderingContext2D, v: View) {
     g.setTransform(v.k, 0, 0, v.k, 0, 0);
     for (const m of this.marks) {
-      const x = (m.p[0] - v.x) * v.z + v.W / 2;
-      const y = (m.p[1] - v.y) * v.z + v.H / 2;
+      const [x, y] = project(v, m.p, v.tilt ? 1.5 : 0);
       const hot = m.tale.id === this.chosen;
       const r = hot ? 9 : 6.5;
       g.beginPath();
@@ -191,17 +198,21 @@ export class Stage {
       const r = c.getBoundingClientRect();
       return [e.clientX - r.left, e.clientY - r.top];
     };
-    const plan = ([x, y]: Pt): Pt => [
-      (x - c.clientWidth / 2) / this.eye.z + this.eye.x,
-      (y - c.clientHeight / 2) / this.eye.z + this.eye.y,
-    ];
+    /** From pixels off the middle to steps on the plan. */
+    const steps = (x: number, y: number): Pt =>
+      this.slant ? ground(x / this.eye.z, y / this.eye.z) : [x / this.eye.z, y / this.eye.z];
+    const plan = ([x, y]: Pt): Pt => {
+      const d = steps(x - c.clientWidth / 2, y - c.clientHeight / 2);
+      return [d[0] + this.eye.x, d[1] + this.eye.y];
+    };
     const zoom = (f: number, p: Pt) => {
       const w = plan(p);
       const e = this.eye;
       this.aim = null;
       e.z = Math.min(CLOSEST, e.z * f);
-      e.x = w[0] - (p[0] - c.clientWidth / 2) / e.z;
-      e.y = w[1] - (p[1] - c.clientHeight / 2) / e.z;
+      const d = steps(p[0] - c.clientWidth / 2, p[1] - c.clientHeight / 2);
+      e.x = w[0] - d[0];
+      e.y = w[1] - d[1];
     };
     const hear = <K extends keyof HTMLElementEventMap>(k: K, f: (e: HTMLElementEventMap[K]) => void) => {
       c.addEventListener(k, f, { passive: false });
@@ -221,8 +232,9 @@ export class Stage {
       if (down.size === 1) {
         gone += Math.abs(n[0] - o[0]) + Math.abs(n[1] - o[1]);
         this.aim = null;
-        this.eye.x -= (n[0] - o[0]) / this.eye.z;
-        this.eye.y -= (n[1] - o[1]) / this.eye.z;
+        const d = steps(n[0] - o[0], n[1] - o[1]);
+        this.eye.x -= d[0];
+        this.eye.y -= d[1];
         return;
       }
       gone = 99;

@@ -2,12 +2,16 @@
 // The living part (render/city/crowd.ts, air.ts) moves between and above them. All drawing is in the units of the plan.
 import { isStrange, hasMana } from '../sim/nature';
 import { alive, len, near, type House, type Plan, type Pt, type Use, type Ward } from '../game/plan';
+import { lookOf, type Look } from '../game/looks';
 import type { CityLife } from '../game/citylife';
 import { quarters, type Quarter } from '../game/places';
 import { shops, thenOf, type Shop, type Then } from '../game/trades';
 import { crown, orchard, species, type Species } from './city/crowns';
 import { palace, station, temple, work, yard } from './city/landmarks';
-import { roof, shapeOf, stuffOf, styleOf, trace, type G2, type Style } from './city/roofs';
+import { roof, shapeOf, stuffOf, styleOf, trace, type G2, type Stuff, type Style } from './city/roofs';
+import { cover } from './city/roofing';
+import { paintSolid } from './city/solid';
+import { lay, project, span, within } from './city/tilt';
 import { css, grain, hex, mix, rgb, shade, type RGB } from './city/tint';
 
 export const USE: Record<Use, string> = {
@@ -59,9 +63,12 @@ export interface View extends Eye {
   W: number;
   H: number;
   /** Device pixels to one pixel. */ k: number;
+  /** Seen at an angle instead of from above. */ tilt?: boolean;
 }
-export const enter = (g: G2, v: View) =>
+export const enter = (g: G2, v: View) => {
+  if (v.tilt) return lay(g, v);
   g.setTransform(v.k * v.z, 0, 0, v.k * v.z, v.k * (v.W / 2 - v.x * v.z), v.k * (v.H / 2 - v.y * v.z));
+};
 
 /** Everything that is settled about a city in one year, before the first line is drawn. */
 export interface Show {
@@ -75,6 +82,7 @@ export interface Show {
   style: Style;
   trees: Species[];
   fruit: Species;
+  /** What a quarter is built of and in which style. */ look: (w: Ward) => Look;
   ash: Map<number, [number, number, string]>;
   under: Plan | null;
   ground: RGB;
@@ -110,10 +118,36 @@ export function show(
     style: styleOf(l, t, p.in.dry, p.in.seed),
     trees: species(l),
     fruit: orchard(l),
+    look: w => tallest(lookOf(p.in.build, w, year), w, t),
     ash,
     under,
     ground: wild ? mix(base, rgb(leaf), 0.22) : base,
   };
+}
+/** Towers only stand because of steel, whatever the houses around them are made of. */
+const tallest = (l: Look, w: Ward, t: Then): Look =>
+  w.use !== 'towers' || t.era < 7
+    ? l
+    : { ...l, stuff: t.has('towers') ? 'glass' : 'concrete', wall: t.has('towers') ? 0x9fbcc6 : 0xbdbcb4 };
+/** Roofs from above, by what a town is built of. Null leaves it to the age. */
+const ABOVE: Record<string, Stuff[]> = {
+  hide: ['hut'],
+  reed: ['thatch'],
+  mud: ['mud'],
+  wood: ['wood', 'thatch', 'wood'],
+  concrete: ['deck'],
+  glass: ['glass', 'deck'],
+  crystal: ['glass'],
+  living: ['thatch'],
+};
+function above(s: Show, w: Ward, k: number, l: Look): [string, Stuff] {
+  const kinds = s.p.in.build ? ABOVE[l.stuff] : undefined;
+  const c = cover(l, s.style.tint.tile ?? hex('#c26a49'));
+  const flat = l.genes.roof === 'flat' || s.p.in.dry;
+  return [
+    `#${c.map(x => Math.round(x).toString(16).padStart(2, '0')).join('')}`,
+    kinds ? kinds[k % kinds.length] : s.p.in.build ? (flat ? 'mud' : 'tile') : stuffOf(s.style, w, k),
+  ];
 }
 export const empty = (s: Show, w: Ward) => s.t.dead || w.i >= s.living;
 const raised = (s: Show, w: Ward) => !w.wonder || w.wonder.y <= s.t.year;
@@ -124,8 +158,7 @@ export const stands = (s: Show, w: Ward, h: House, k: number) =>
 /** Quarters drawn as one great building instead of houses. */
 const GRAND: Use[] = ['palace', 'temple', 'wonder', 'station'];
 export const grand = (w: Ward) => GRAND.includes(w.use);
-const seen = (v: View, p: Pt, r: number) =>
-  Math.abs(p[0] - v.x) < v.W / 2 / v.z + r && Math.abs(p[1] - v.y) < v.H / 2 / v.z + r;
+const seen = within;
 
 function path(g: G2, s: Pt[]) {
   g.beginPath();
@@ -407,10 +440,11 @@ export function paintGround(g: G2, s: Show, v: View, pick = -1) {
 function speckle(g: G2, s: Show, v: View) {
   const step = v.z > 5 ? 2.6 : 5.2;
   if (v.z < 1.6) return;
-  const x0 = Math.floor((v.x - v.W / 2 / v.z) / step);
-  const y0 = Math.floor((v.y - v.H / 2 / v.z) / step);
-  const nx = Math.ceil(v.W / v.z / step) + 1;
-  const ny = Math.ceil(v.H / v.z / step) + 1;
+  const [wide, high] = span(v);
+  const x0 = Math.floor((v.x - wide / 2) / step);
+  const y0 = Math.floor((v.y - high / 2) / step);
+  const nx = Math.ceil(wide / step) + 1;
+  const ny = Math.ceil(high / step) + 1;
   g.fillStyle = css(shade(s.ground, -0.12), 0.6);
   g.beginPath();
   for (let i = x0; i < x0 + nx; i++) {
@@ -535,6 +569,7 @@ function houses(g: G2, s: Show, v: View) {
       continue;
     }
     const f = s.ash.get(w.i);
+    const l = s.look(w);
     // Rebuilding starts from the edges: every year a few more roofs are whole again.
     const back = f ? (s.t.year - f[0]) / (50 * (0.4 + f[1])) : 1;
     w.houses.forEach((h, k) => {
@@ -545,6 +580,7 @@ function houses(g: G2, s: Show, v: View) {
       }
       if (empty(s, w)) return ruin(g, h, true, v);
       const q = trades.get(`${w.i}.${k}`);
+      const [colour, stuff] = above(s, w, k, l);
       roof(
         g,
         h,
@@ -552,8 +588,8 @@ function houses(g: G2, s: Show, v: View) {
         k,
         s.style,
         v.z,
-        q?.t.tint,
-        q?.t.look === 'big' || q?.t.look === 'columns' ? 'tile' : stuffOf(s.style, w, k),
+        q?.t.tint ?? (s.p.in.build ? colour : undefined),
+        q?.t.look === 'big' || q?.t.look === 'columns' ? 'tile' : stuff,
       );
       if (q && v.z > 2) trade(g, q, h, v);
     });
@@ -747,6 +783,7 @@ export function paintBuilt(g: G2, s: Show, v: View) {
   g.lineJoin = g.lineCap = 'round';
   crossings(g, s, v);
   piers(g, s, v);
+  if (v.tilt) return paintSolid(g, s, v);
   shadows(g, s, v);
   houses(g, s, v);
   for (const q of wells(s)) {
@@ -844,8 +881,8 @@ export function namePlan(g: G2, s: Show, v: View, font: string) {
     g.fillStyle = ink;
     g.fillText(text, x, y);
   };
-  const X = (q: Pt) => (q[0] - v.x) * z + W / 2;
-  const Y = (q: Pt) => (q[1] - v.y) * z + H / 2;
+  const X = (q: Pt) => project(v, q)[0];
+  const Y = (q: Pt) => project(v, q)[1];
   for (const w of p.wards) {
     if (!w.wonder || w.i >= s.n || w.wonder.y > t.year || !seen(v, w.p, 6)) continue;
     const gone = w.wonder.gone && w.wonder.gone <= t.year;

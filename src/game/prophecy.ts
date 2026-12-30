@@ -31,7 +31,7 @@ export interface Game {
   hand: Prophecy[]; said: Prophecy[]; boons: string[]; offer: string[]; streak: number; rng: number; best: number; endless: boolean; past: Prophecy[];
 }
 export const SPAN = 70, CHAPTERS = 8, FIRST = 520;
-export const TARGET = (c: number) => Math.round(16 + 9 * (c - 1) + 1.7 * (c - 1) * (c - 1));
+export const TARGET = (c: number) => Math.round(14 + 8.5 * (c - 1) + 1.6 * (c - 1) * (c - 1));
 export const newGame = (seed: number, year: number): Game => ({ on: true, chapter: 1, start: year, end: year + SPAN, phase: 'choose', inf: 12, candles: 3, renown: 0, got: 0, need: TARGET(1), slots: 3, hand: [], said: [], boons: [], offer: [], streak: 0, rng: hash(seed, 4242) | 0, best: 0, endless: false, past: [] });
 export const priceOf = (g: Game | null, p: Power): number => {
   if (!g?.on) return 0; const h = (k: string) => g.boons.includes(k); let c = p.cost; if ((p.group === 'Land' && h('sickle')) || (p.group === 'People' && h('whisper')) || (p.group === 'Rulers' && h('puppet'))) c = Math.ceil(c / 2); if (p.group === 'Realms' && h('borders')) c = Math.max(1, c - 2); return c;

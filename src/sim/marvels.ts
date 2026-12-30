@@ -2,7 +2,7 @@
 import { L as Law } from './laws';
 import { sq, clamp } from './dmath';
 import { chance, pick, rint, wpick } from './rng';
-import { C, P, V, addCul, addRel, cellsOf, ev, index, know, setFood } from './core';
+import { C, P, V, addCul, addRel, cellsOf, ev, fresh, index, know, setFood } from './core';
 import { disk, invent, nearCity } from './land';
 import { adjective, landName, personName, wordFor } from './language';
 import { hooks, rename, sailRange, secede, take } from './realm';
@@ -52,7 +52,7 @@ function colonies(w: World) {
 function golden(w: World) {
   for (const id of w.alive) { const p = w.pol[id]; if ((w.year + id) % 5) continue;
     if (p.golden) { for (const i of cellsOf(id)) if (w.own[i] === id) { w.dev[i] = clamp(w.dev[i] + 0.012); w.unrest[i] *= 0.93; } p.trade *= 1.1; const y = w.year - p.golden; if (p.unrest > 0.42 || p.legit < 0.4 || p.gold < 0 || p.rot > 0.6 || (y > 25 && chance(w, 0.05 + y / 1500))) { p.golden = 0; if (y > 20) ev(w, 'state', p.cells > 120 ? 2 : 1, `The golden age of ${P(p)} is over. It lasted ${y} years`, p.cap); } }
-    else if (p.cells > 45 && !p.over && p.legit > 0.85 && p.unrest < 0.17 && p.rot < 0.38 && p.gold > p.income * 12 && !p.wars && chance(w, 0.09)) { p.golden = w.year; ev(w, 'state', p.cells > 160 ? 3 : 2, `A golden age begins in ${P(p)}. Its roads are safe, its granaries are full, and its painters are insufferable`, p.cap); } }
+    else if (p.cells > 45 && !p.over && p.legit > 0.85 && p.unrest < 0.17 && p.rot < 0.38 && p.gold > p.income * 12 && !p.wars && chance(w, 0.09)) { p.golden = w.year; ev(w, 'state', p.cells > 160 ? 3 : 2, `A golden age begins in ${P(p)}. ${fresh(w, ['Its roads are safe, its granaries are full, and its painters are insufferable', 'Children there have never seen a soldier run', 'Everyone old enough to remember worse is told to stop bringing it up', 'Even the tax collectors are invited to weddings', 'Poets complain that there is nothing left to complain about', 'Foreigners arrive to look at the markets and forget to go home', 'The locks rust, because no one uses them'])}`, p.cap); } }
 }
 /** When a minority has had enough, it does not always rebel. Sometimes it leaves. */
 function exodus(w: World) {

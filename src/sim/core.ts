@@ -1,12 +1,17 @@
 import { clamp } from './dmath';
-import { rnd, type HasRng } from './rng';
+import { pick, rnd, type HasRng } from './rng';
 import { TECHS, has, TK } from './tech';
 import type { Ev, EvKind, Polity, World, City, Culture, Religion } from './types';
 
 export const LAW = {
   growth: 0.022, migrate: 0.05, assimilate: 0.005, diffuse: 0.16, invent: 0.00026, asabUp: 0.028, asabDown: 0.0045, claim: 1,
 };
-export function ev(w: World, k: EvKind, i: number, s: string, c = -1) { w.out.push({ y: w.year, k, i, s: upper(s), c } satisfies Ev); }
+export function ev(w: World, k: EvKind, i: number, s: string, c = -1) { w.out.push({ y: w.year, k, i, s: upper(agree(s)), c } satisfies Ev); }
+const PLURAL: Record<string, string> = { is: 'are', 'moves its': 'move their', 'rises again: its': 'rise again: their', marches: 'march', embraces: 'embrace', chooses: 'choose', recognises: 'recognise' };
+/** The Clans of Vel march, the Kingdom of Vel marches. */
+export const agree = (s: string) => s.replace(/((?:^|[.:] )[Tt]he \[\[p\d+\|(?:Clans of [^\]]+|[^\]]+ Tribes)\]\] )(is|moves its|rises again: its|marches|embraces|chooses|recognises|bends|stops|conquers|swallows|inherits|becomes|absorbs|burns|takes|falls|breaks|drinks|leaves)\b/g, (_, a: string, v: string) => a + (PLURAL[v] ?? v.slice(0, v.endsWith('sses') ? -2 : -1)));
+/** Picks a line that has not been used lately, so the chronicle does not repeat itself. */
+export function fresh(w: World, a: string[]): string { const key = (x: string) => x.replace(/\[\[[^\]]*\]\]|\d+|\b[A-Z]\S*/g, '_'), o = a.filter(x => !w.said.includes(key(x))), s = pick(w, o.length ? o : a); w.said.push(key(s)); if (w.said.length > 24) w.said.shift(); return s; }
 /** Names built from ordinary words take an article: the Kingdom of Vel, but plain Vel. */
 export const the = (n: string) => (/^(New |Upper |Greater |Old |High )?(Kingdom|Chiefdom|City|Republic|Holy State|United States|Clans|Church|Way|Path) of |^Reformed | (Principality|Kingdom|Empire|League|Horde|Commonwealth|Tribes|Ways|Spirits|Rites|Ancestors|Fires|Totems)$/.test(n) ? `the ${n}` : n);
 const art = (n: string) => (the(n) === n ? '' : 'the ');

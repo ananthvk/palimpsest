@@ -6,7 +6,7 @@ import { sq, clamp, dexp, dpow } from './dmath';
 import { rnd, rint, gauss, chance, pick, wpick } from './rng';
 import { B, NL, R, RES_VALUE, RESOURCES } from './terrain';
 import { TECHS, TK, has } from './tech';
-import { C, F, P, V, the, cellsOf, ev, holder, ink, know } from './core';
+import { C, F, P, V, the, cellsOf, ev, fresh, holder, ink, know } from './core';
 import { borrow, landName, personName, placeName, type Concept, adjective, langDist } from './language';
 import { disk, nearCity, region } from './land';
 import type { City, Gov, Polity, Rel, Ruler, World } from './types';
@@ -214,7 +214,7 @@ export function revolt(w: World, p: Polity, cs: Int32Array, force = -1) {
   let s = force; if (s < 0) { for (let k = 0; k < 2 + cs.length / 40; k++) { const i = cs[rint(w, cs.length)]; if (w.unrest[i] > 0.5 && i !== p.cap && w.own[i] === p.id && w.pop[i] > 0.8 && !w.occ[i]) { s = i; break; } } if (s < 0 || !chance(w, ((0.045 + (w.unrest[s] - 0.5) * 0.5) / w.laws[L.loyalty]) * Math.min(1.5, 0.06 + p.rot * p.rot * 1.8 + p.exhaust * 0.6 + (p.legit < 0.3 ? 0.4 : 0)))) return; }
   const cu = w.cul[s], g = region(w, s, j => w.own[j] === p.id && j !== p.cap && w.unrest[j] > (force >= 0 ? 0.2 : 0.38) && (w.cul[j] === cu || w.core[j] === w.core[s]), Math.max(8, cs.length * 0.5)); if (g.length < Math.max(6, cs.length * 0.05)) { w.unrest[s] *= 0.6; return; }
   const n = secede(w, p, g, s, `Rose against ${p.name}`), back = n.how.startsWith('Restored');
-  ev(w, 'war', p.cells > 130 || (back && g.length > 12) ? 2 : 1, back ? `${P(n)} rises again: its people throw off ${P(p)}` : `The ${C(w.cultures[n.cul])} of ${nearCity(w, s)} revolt against ${P(p)} and proclaim ${P(n)}${grievance(w, p, n, s)}`, s); hooks.war(w, n, p, 'independence');
+  ev(w, 'war', p.cells > 260 || (back && g.length > 20) ? 2 : 1, back ? `${P(n)} rises again: its people throw off ${P(p)}` : `The ${C(w.cultures[n.cul])} of ${nearCity(w, s)} revolt against ${P(p)} and proclaim ${P(n)}${grievance(w, p, n, s)}`, s); hooks.war(w, n, p, 'independence');
 }
 function faithOfRuler(w: World, p: Polity, _s: Map<number, number>) {
   if ((w.year + p.id * 3) % 9) return; const t = new Map<number, number>(); let tot = 0; for (const i of cellsOf(p.id)) { t.set(w.rel[i], (t.get(w.rel[i]) ?? 0) + w.pop[i]); tot += w.pop[i]; } const top = [...t].sort((a, b) => b[1] - a[1])[0]; if (!top || top[0] === p.rel) return; const r = w.religions[top[0]], cur = w.religions[p.rel]; const cs = (t.get(p.rel) ?? 0) / tot;
@@ -227,7 +227,7 @@ function government(w: World, p: Polity) {
   else if (was === 'horde' && w.dev[p.cap] > 0.5 && w.year - p.born > 80) to = 'kingdom'; else if (was === 'kingdom' && (p.cells > land * 0.035 && p.ncul >= 3 || p.cells > land * 0.07) && p.legit > 0.5) to = 'empire'; else if (was === 'empire' && p.cells < land * 0.014) to = 'kingdom';
   else if (monarchic(was) && k('enlighten') && chance(w, 0.02 + p.unrest * 0.16)) to = p.ncul > 3 ? 'union' : 'nation'; else if (was === 'republic' && k('enlighten') && chance(w, 0.05)) to = 'nation'; else if (monarchic(was) && k('law') && p.legit < 0.3 && chance(w, 0.1)) { if (w.religions[p.rel].hier > 0.55 && !w.religions[p.rel].folk && chance(w, 0.5)) to = 'theocracy'; else if (w.cultures[p.cul].tr[2] > 0.55) to = 'republic'; }
   if (to === was) return; const old = p.name; p.gov = to; rename(w, p);
-  if (to === 'empire') { p.legit = clamp(p.legit + 0.1); ev(w, 'state', 3, `${p.ruler.name} claims the title of ${title(to, p.ruler.fem)}: ${the(old)} becomes ${P(p)}`, p.cap); }
+  if (to === 'empire') { p.legit = clamp(p.legit + 0.1); ev(w, 'state', 3, `${p.ruler.name} claims the title of ${title(to, p.ruler.fem)}: ${the(old)} becomes ${P(p)}. ${fresh(w, ['The neighbours send gifts and count their walls', 'A bigger crown has to be made', 'Kings are for other people now', 'The title is copied onto every coin by winter', 'No one at the feast asks who decided this'])}`, p.cap); }
   else if (['republic', 'nation', 'union', 'theocracy'].includes(to)) { p.legit = 0.6; p.unrest *= 0.6; closeReign(w, p, 'overthrown'); const nr = newRuler(w, p.cul, p.dyn, 45); crown(w, p, nr); p.elect = w.year + 6; if (p.bond === 'union') { p.over = 0; p.bond = ''; } const n = monarchic(was) ? contagion(w, p) : 0; ev(w, 'state', 2, `Revolution in ${the(old)}. It is now ${P(p)}${n > 1 ? `, and ${n} neighbouring crowns sleep badly` : ''}`, p.cap); }
   else if (p.cells > 20 && to === 'kingdom') ev(w, 'state', 1, `${the(old)} becomes ${P(p)} under ${p.ruler.name}`, p.cap);
 }

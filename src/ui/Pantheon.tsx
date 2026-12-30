@@ -42,8 +42,8 @@ function Bargain({ pan, o }: { pan: Pan; o: NonNullable<Pan['offer']> }) {
 }
 /** Requests from the faithful, each with the miracles that would answer it. One press goes there and does it. */
 function Prayers({ pan }: { pan: Pan }) {
-  const e = useEngine(), qs = pan.prayers ?? [], y = e.f!.year, me = pan.gods[0]; if (!qs.length) return pan.answered ? <p className="gifts">No one is asking for anything just now. You have answered {pan.answered} {pan.answered === 1 ? 'prayer' : 'prayers'}.</p> : null;
-  return <section className="prayers" aria-label="Prayers">{qs.map(q => <div key={q.id} className="prayer"><p><Rich s={q.s} />.</p><span className="wait" title={`${q.until - y} years left`}><i style={{ width: `${Math.max(0, (100 * (q.until - y)) / (q.until - q.y))}%` }} /></span>
+  const e = useEngine(), qs = [...(pan.prayers ?? [])].sort((a, b) => +(b.kind === 'plot') - +(a.kind === 'plot')), y = e.f!.year, me = pan.gods[0]; if (!qs.length) return pan.answered ? <p className="gifts">No one is asking for anything just now. You have answered {pan.answered} {pan.answered === 1 ? 'prayer' : 'prayers'}.</p> : null;
+  return <section className="prayers" aria-label="Prayers">{qs.map(q => <div key={q.id} className={q.kind === 'plot' ? 'prayer plot' : 'prayer'} style={q.by ? { borderColor: css(pan.gods[q.by - 1].color) } : undefined}>{q.by && <b>{pan.gods[q.by - 1].name} is plotting</b>}<p><Rich s={q.s} />.</p><span className="wait" title={`${q.until - y} years left`}><i style={{ width: `${Math.max(0, (100 * (q.until - y)) / (q.until - q.y))}%` }} /></span>
     <div className="rowbtn">{q.want.map((k, i) => <button key={k} className={i ? '' : 'strong'} disabled={me.power < PW[k].cost} title={PW[k].note} onClick={() => { E.go(q.c); E.cast(k, q.c, PW[k].target === 'realm' ? q.pol : undefined); }}>{PW[k].name}<em>{PW[k].cost}</em></button>)}<button onClick={() => E.go(q.c, 14)}>Look</button></div></div>)}{(pan.answered ?? 0) < 3 && <p className="gifts">An answered prayer pays back what it cost, adds a little more, and wins souls nearby.</p>}</section>;
 }
 export function Shares({ pan }: { pan: Pan }) {

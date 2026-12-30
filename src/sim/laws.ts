@@ -12,6 +12,17 @@ export const KNOBS: { name: string; low: string; high: string; down: string; up:
   { name: 'Calamity', low: 'Mild skies, still ground', high: 'Drought, quake and plague', down: 'The sky and the ground lie still', up: 'The sky darkens and does not clear' },
   { name: 'Bounty of the land', low: 'Thin soil, few people', high: 'Fields that never fail', down: 'The soil turns thin', up: 'Everything planted grows' },
 ];
+/** Ready-made worlds: a level for each law, in order. */
+export const WORLDS: { key: string; name: string; note: string; set: number[] }[] = [
+  { key: 'nature', name: 'As nature made it', note: 'Every law at its natural strength.', set: [3, 3, 3, 3, 3, 3, 3] },
+  { key: 'iron', name: 'The iron world', note: 'Thin soil, sharp swords, no patience.', set: [6, 2, 3, 3, 2, 3, 2] },
+  { key: 'prophets', name: 'The age of prophets', note: 'Everyone hears a voice, and none of them agree.', set: [4, 6, 3, 1, 3, 4, 3] },
+  { key: 'babel', name: 'Babel', note: 'Speech will not hold still, and nor will borders.', set: [2, 3, 6, 3, 1, 3, 4] },
+  { key: 'empires', name: 'Empires without end', note: 'Oaths hold for a thousand years.', set: [5, 3, 0, 3, 6, 2, 3] },
+  { key: 'peace', name: 'The gentle world', note: 'Full granaries, idle swords, curious children.', set: [0, 2, 3, 5, 4, 0, 5] },
+  { key: 'cruel', name: 'The cruel earth', note: 'The ground shakes and the rain forgets.', set: [3, 5, 3, 3, 3, 6, 1] },
+  { key: 'hurry', name: 'The world in a hurry', note: 'Bronze by breakfast, steam by supper.', set: [3, 3, 3, 6, 4, 2, 6] },
+];
 /** `c` packs which law and how strong: law * 10 + level. */
 export function setLaw(w: World, c: number): string {
   const k = Math.floor(c / 10), v = c % 10; if (!KNOBS[k] || !STRENGTH[v]) return 'No such law.'; const was = w.laws[k], now = STRENGTH[v]; if (was === now) return ''; w.laws[k] = now;

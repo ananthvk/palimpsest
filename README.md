@@ -38,6 +38,8 @@ npm install
 npm run dev        # play locally
 npm test           # laws hold, history replays exactly
 npx tsx scripts/pantheon.ts smart 1,2,3   # and the Pantheon
+npx tsx scripts/worlds.ts 5 1200 babel   # how a ready-made set of laws turns out
+npx tsx scripts/fuzz.ts 100 1 1200   # random powers and laws, checking that nothing breaks
 npm run history 42 2000   # print a chronicle in the terminal: seed, years
 node scripts/play.mjs http://localhost:4173 .shots 90   # play Pantheon through the real buttons (after npx vite preview --port 4173)
 npm run playtest smart 1,2,3   # let a bot play the Oracle (passive, random, greedy or smart)

@@ -29,7 +29,7 @@ The big list of 30 December, item by item, so none is lost if the work changes h
 | [x] | **Governments** | On Earth the usual kinds, with real differences between a republic, a commonwealth and a federation, and between ways of owning things. Elsewhere forms of rule are generated |
 | [x] | **Laws of a realm** | Many kinds, shown to the player, differing by province: a crime in one is none in the next. Emergent. Usual ones on Earth, generated elsewhere |
 | [x] | **Temple and throne** | Religious leaders, and the struggle between a faith and the state |
-| [ ] | **Races** | A fantasy world with elves, orcs, dwarfs, dragons, beast folk. Another where any creature at all can be a people |
+| [x] | **Races** | A fantasy world with elves, orcs, dwarfs, dragons, beast folk. Another where any creature at all can be a people |
 | [x] | **World builder** | One click still makes a world. Behind it, every setting: planet mass, air, water, metals, moons, map generation, rules of one's own |
 | [x] | **Real Earth** | A map with the true coastlines, to see how history might go there |
 | [ ] | **Pantheon sandbox** | Full control as in Sandbox, but with other gods at war and meddling |
@@ -75,8 +75,8 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [ ] | **Places that matter in war** | Passes, straits and crossings are held for their own sake |
 | [ ] | **Skirmishes** | Small fights between peoples, short of war |
 | [ ] | **Flags and arms** | Made by those who come to need them. Some peoples never do |
-| [ ] | **Cultures from their land** | The animals and plants around a people shape how it lives. A rainforest people is not a steppe people |
-| [ ] | **Clothes** | A picture of how a man and a woman dress in a realm at that time |
+| [x] | **Cultures from their land** | The animals and plants around a people shape how it lives. A rainforest people is not a steppe people |
+| [x] | **Clothes** | A picture of how a man and a woman dress in a realm at that time |
 | [ ] | **Sacred things** | Symbols, holy books and figurines made by people who have never seen the god, so they may look nothing like it |
 | [ ] | **Crime and unrest** | Thieves, swindlers, beggars, terrible crimes, protests and riots |
 | [x] | **Realm page** | Rulers by their proper title, major cities, all as links that move the map there |
@@ -115,14 +115,14 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [x] | **The shape of the world** | People argue about whether the world is flat. Myths, sailors and scholars take sides, somebody sails round it, and what people believe changes. The same for other great turns of thought and industry. In invented worlds the flat earth may be the truth: the shape of the world is a setting, and a flat one has an edge and something holding it up, a beast perhaps |
 | [x] | **Sins and virtues** | Beasts, and people of power, have the great vices of old stories, pride, greed, lust, envy, gluttony, wrath and sloth, and the virtues against them. They act on them |
 | [x] | **Teachings of faiths** | What a faith asks of people: food, fasts, burial, pictures, war, money, marriage, the life after. Built from the kinds of rules that the faiths of the Earth really have, mixed anew. The rules do something. Real faiths are named only in the real Earth mode, and described fairly |
-| [ ] | **Every people of fantasy** | Blood drinkers, merfolk, giants, fae, undead and the rest of the literature. Each is one entry of data. So are faith rules, kinds of magic and whole presets, because more presets and more story generators will come |
-| [ ] | **Everything from the area** | Buildings, clothes and food all come from the land where a people lives |
+| [x] | **Every people of fantasy** | Blood drinkers, merfolk, giants, fae, undead and the rest of the literature. Each is one entry of data. So are faith rules, kinds of magic and whole presets, because more presets and more story generators will come |
+| [x] | **Everything from the area** | Buildings, clothes and food all come from the land where a people lives |
 | [x] | **What the ground does to you** | Terrain and climate decide how hard it is to walk, to build, to stay healthy and to be fed. Rules that are written down by hand become rules that follow from slope, water, heat and soil |
 | [x] | **Winds and currents** | Trade winds, westerlies and sea currents, made by rule in every world and true on Earth. They carry rain and warmth, and ships use them |
 | [x] | **Climate by its proper names** | Rain and warmth through the year, and the Köppen class of each province |
 | [ ] | **Forts and garrisons** | Military places on the map: forts, border walls, bases |
 | [ ] | **Cities that grow together** | Neighbouring cities join into one great built up country of their own |
-| [ ] | **The end of a kind** | A whole kind can die out, humans too, from hunger, plague, war or beasts, and something else may take its place. The world goes on |
+| [x] | **The end of a kind** | A whole kind can die out, humans too, from hunger, plague, war or beasts, and something else may take its place. The world goes on |
 
 ## Where the unfinished parts are
 

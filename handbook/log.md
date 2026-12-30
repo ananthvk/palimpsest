@@ -70,6 +70,15 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 - Towns that have been hit may build something against the next time. Faiths tell of the great ones in their stories.
 - Encyclopedia page Calamities. `scripts/woes.ts` counts them.
 
+## Every people of fantasy, and how each people lives
+
+- Two new kinds of world on the title page. **Fantasy** draws six to eleven kinds out of 38 (elves, orcs, dwarves, vampires, merfolk, giants, trolls, centaurs, fauns, golems, shades, moon wolves and more), gives each a home country and a twist, and lets them live with each other. **Creatures only** has hives, herds, slow stones and forests with one mind.
+- A kind is one entry of data in `src/sim/fantasy.ts` or `src/sim/morekinds.ts`: numbers the laws read, words the chronicle reads, a look the pictures read. Nothing else names it.
+- `src/sim/peoples.ts` holds what passes between kinds. Wars leave grudges, and long lives keep them longer. Rulers who dislike those they rule send settlers. Children of two kinds become a kind. A people alone in a harsh country for long enough becomes another one. A clever beast may keep a fire. A kind can die out, humans too, and the record says of what.
+- Blood drinkers live on their neighbours: they do well where others are many, take a few each year, and some of those who fall to them get up on their side.
+- `src/game/ways/` works out how a people lives from the country it lives in: cloth from what grows or grazes there, the cut from the heat and the wet, dye from plants or mines, houses from the nearest material and the weather, dishes from local plants and beasts, the fuel and what their faith forbids. The page of a people and of a realm shows a man and a woman at home, drawn by `src/render/figure.ts` and `household.ts`.
+- Learned: judge clothes and houses side by side for a dozen peoples at once. One people alone always looks fine. Twelve showed that everyone wore cotton, because a plant that grew in one corner counted as much as one that grew everywhere.
+
 ## A round world, or a flat one
 
 - The east and west edges of the map are now the same meridian. Ships, roads, wars, plagues, winds, currents, rivers and names cross the seam. `src/sim/around.ts` holds the few functions that know about it: use `apart`, `eastOf`, `shorter`, `column` and `unrolled`, and never subtract two `m.sx` by hand.

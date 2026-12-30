@@ -1,6 +1,7 @@
 // What can be given and taken in this world, and how each thing behaves as money: whether it keeps, whether it can be
 // divided, whether one piece is as good as another, what a load of it is worth. On other worlds the numbers come from
 // the matter and the beasts found there.
+import { isStrange } from '../nature';
 import { clamp } from '../dmath';
 import { hash01 } from '../rng';
 import { B, R } from '../kinds';
@@ -139,7 +140,7 @@ export function goodsOf(m: StaticMap): Good[] {
   if (a) return a;
   const n = m.nat;
   const matter = n?.matter ?? EARTH_MATTER;
-  const wild = n?.kind === 'wild';
+  const wild = isStrange(n?.kind);
   const names = wild ? { ...EARTH_NAMES, ...otherNames(m) } : EARTH_NAMES;
   a = ROWS.map((r, i) => {
     const role = DEPOSIT[r.key];

@@ -13,6 +13,8 @@ One set of rules, many natures. The laws of food, knowledge, reach and grudges n
 | Earth | Copper, iron, horses, coal. Exactly the old behaviour, so old links keep working. Used when a config names no preset |
 | Magic | A familiar land with mana in it, strongest along lines in the ground. Dragons, enchantment, wards, and an age of mages beside the age of steam |
 | Generated | Everything drawn from the seed: sun, seasons, seas, plants, beasts, metals, fuels, and the shape of the people themselves |
+| Fantasy | The magic world, with six to eleven kinds of people out of 38, dealt anew for each seed. See `sim/fantasy.ts`, `sim/morekinds.ts`, `sim/peoples.ts` |
+| Creatures only | A generated world where any creature at all can be a people. See `sim/creatures.ts` |
 
 ## How it works
 

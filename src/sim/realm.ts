@@ -18,6 +18,7 @@ import { wanted } from './seams';
 import { headway } from './airs';
 import { local } from './nature';
 import { ownName } from './naming';
+import { RACES, kindOf, paceOf, raceOf, regard, tables } from './race';
 import { borrow, personName, placeName, type Concept, adjective, langDist } from './language';
 import { disk, nearCity, region } from './land';
 import { effects, remade, steady, termOf } from './rule';
@@ -88,7 +89,7 @@ export function newRuler(w: World, cul: number, dyn: number, age = 22 + rint(w, 
   return {
     name: personName(w, w.langs, c.lang, fem),
     fem,
-    born: w.year - age,
+    born: w.year - Math.round(age * paceOf(w, cul)),
     from: w.year,
     dyn,
     cul,
@@ -111,7 +112,7 @@ export function newRuler(w: World, cul: number, dyn: number, age = 22 + rint(w, 
 function greatness(w: World, p: Polity) {
   const r = p.ruler;
   r.at = p.cells;
-  if (p.cells > 9 && !p.over && chance(w, 0.014 + (p.gov === 'horde' ? 0.03 : 0)) && w.year - r.born < 34) {
+  if (p.cells > 9 && !p.over && chance(w, 0.014 + (p.gov === 'horde' ? 0.03 : 0)) && w.year - r.born < 34 * paceOf(w, r.cul)) {
     r.great = true;
     r.mart = 1;
     r.amb = 1;
@@ -282,19 +283,22 @@ function adopt(w: World, p: Polity, c: City) {
 
 export function stateBirth(w: World) {
   const m = w.m;
+  const T = tables(m);
   const lc = m.landCells;
   for (let k = 0; k < 90; k++) {
     const i = lc[rint(w, lc.length)];
     if (w.own[i]) continue;
     const farm = know(w, i, TK.farming);
     const herd = know(w, i, TK.riding) && m.graze[i] > OPEN;
-    if (!(farm && w.pop[i] > 7) && !(herd && w.pop[i] > 1.6)) continue;
+    // A field that feeds ten goblins feeds one giant, and one giant is village enough.
+    const few = T ? Math.min(1.5, T.dens[kindOf(w, w.cul[i])]) : 1;
+    if (!(farm && w.pop[i] > 7 * few) && !(herd && w.pop[i] > 1.6 * few)) continue;
     let near = 0;
     for (let d = 0; d < 8; d++) {
       const j = m.nb[i * 8 + d];
       if (j >= 0 && w.own[j]) near = 1;
     }
-    if (!chance(w, (near ? 0.13 : 0.06) * Math.min(3, w.pop[i] / 9 + (herd ? 0.8 : 0)))) continue;
+    if (!chance(w, (near ? 0.13 : 0.06) * Math.min(3, w.pop[i] / few / 9 + (herd ? 0.8 : 0)))) continue;
     const c = addCity(w, i, w.pol.length);
     const cu = w.cultures[w.cul[i]];
     const stem = chance(w, 0.45)
@@ -434,6 +438,7 @@ export function survey(w: World, p: Polity) {
 
 export function realms(w: World) {
   const m = w.m;
+  const T = tables(m);
   for (const id of [...w.alive]) {
     const p = w.pol[id];
     const cs = cellsOf(id);
@@ -470,10 +475,13 @@ export function realms(w: World) {
       (0.6 + 0.95 * p.asab) *
       (1 - 0.45 * p.rot) *
       (p.ruler.great ? 1.6 : 1);
+    const ruling = kindOf(w, p.cul);
+    if (T) p.reach *= T.races[ruling].order;
     const nat = (has(p.k0, p.k1, TK.enlighten) ? 2.1 : 1) * (0.5 + 1.1 * p.rot);
     const C0 = w.cultures[p.cul];
     const R0 = w.religions[p.rel];
     let pop = 0;
+    /** The same crowd, weighed by what each eats. Without races they are the same number. */ let full = 0;
     let man = 0;
     let inc = 0;
     let as = 0;
@@ -487,13 +495,16 @@ export function realms(w: World) {
       const ctl = clamp(1.12 - w.dist[i] / p.reach, 0.02, 1) * (w.occ[i] ? 0.1 : 1);
       w.ctl[i] += (ctl - w.ctl[i]) * 0.12;
       const k = w.ctl[i];
+      const kd = T ? kindOf(w, w.cul[i]) : 0;
+      const pw = T ? pp * T.weight[kd] : pp;
       pop += pp;
-      man += pp * k;
+      full += pw;
+      man += T ? pw * k * T.might[kd] : pp * k;
       as += w.asab[i] * pp;
       share.set(w.cul[i], (share.get(w.cul[i]) ?? 0) + pp);
       const rs = w.res[i] && wanted(w, i, w.res[i]) ? w.res[i] : 0;
       if (rs && !w.occ[i]) goods |= 1 << rs;
-      inc += pp * k * (0.5 + w.dev[i]) * 0.01 + (rs ? RES_VALUE[rs] * k * 0.06 : 0);
+      inc += pw * k * (0.5 + w.dev[i]) * 0.01 + (rs ? RES_VALUE[rs] * k * 0.06 : 0);
       let fr = 0;
       for (let d = 0; d < 8; d++) {
         const j = m.nb[i * 8 + d];
@@ -521,7 +532,9 @@ export function realms(w: World) {
           nat *
           (w.core[i] && w.core[i] !== id ? 1.35 : 1) *
           (1.2 - 0.4 * C0.tr[2]);
-        if (w.m.nat && !kin(w, w.cul[i], p.cul)) t += 0.05;
+        if (T) {
+          if (kd !== ruling) t += 0.05 - RACES.resent * regard(w, T, kd, ruling);
+        } else if (w.m.nat && !kin(w, w.cul[i], p.cul)) t += 0.05;
       }
       if (w.rel[i] !== p.rel && !(w.religions[w.rel[i]].folk && R0.folk)) t += 0.24 * (1.15 - R0.toler);
       if (w.core[i] === id) t -= 0.1;
@@ -551,7 +564,7 @@ export function realms(w: World) {
     p.income =
       inc * GOV[p.gov].tax * fx.tax * taxOf(p) * (0.7 + 0.6 * p.ruler.stew) +
       p.trade * 0.12 * trade * fx.trade * (1 + 2 * works(R0, 'trade'));
-    const upkeep = 0.0035 * pop * GOV[p.gov].levy * (p.wars ? 1.6 : 1) + cs.length * 0.012;
+    const upkeep = 0.0035 * full * GOV[p.gov].levy * (p.wars ? 1.6 : 1) + cs.length * 0.012;
     p.gold = Math.min(p.income * 40 + 10, p.gold + (p.income - upkeep));
     if (p.gold < -p.income * 6) {
       p.gold = 0;
@@ -576,6 +589,7 @@ export function realms(w: World) {
       (p.gold < 0 ? 0.7 : (p.hired ?? 0) > w.year ? 1.45 : 1) *
       (1 - 0.45 * p.exhaust) *
       (1 + 0.05 * (p.sky ?? 0));
+    if (T && has(p.k0, p.k1, TK.battle)) p.mil *= 1 + 0.25 * Math.max(0, T.magic[ruling]);
     rot(w, p, fx.rot);
     p.exhaust = Math.max(0, p.exhaust - (p.ruler.great ? 0.05 : p.wars ? 0.004 : 0.03));
     p.legit = clamp(
@@ -772,7 +786,7 @@ export function end(w: World, p: Polity, why: string) {
 }
 function epithet(w: World, p: Polity): string {
   const r = p.ruler;
-  const y = w.year - r.from;
+  const y = (w.year - r.from) / paceOf(w, r.cul);
   const o: string[] = [];
   if (r.great && r.won) return 'the Great';
   if (r.mad) o.push('the Mad');
@@ -831,8 +845,10 @@ export function crown(w: World, p: Polity, r: Ruler) {
 /** `forced` kills the ruler now. Words instead of true are entered as the cause of death. */
 export function life(w: World, p: Polity, forced: boolean | string = false) {
   const r = p.ruler;
-  const age = w.year - r.born;
-  if (age > 18 && age < 48 && r.kids < 5 && chance(w, 0.12)) r.kids++;
+  /** The kind's own measure of years: at the same point in life an elf has seen six times as many as a human. */
+  const pace = r.beast !== undefined ? w.m.nat!.beasts[r.beast].life / 75 : paceOf(w, r.cul);
+  const age = (w.year - r.born) / pace;
+  if (r.beast === undefined && age > 18 && age < 48 && r.kids < 5 && chance(w, 0.12 / pace)) r.kids++;
   if (!monarchic(p.gov) && p.gov !== 'theocracy') {
     if (w.year >= p.elect || age > 82 || forced) {
       closeReign(w, p, forced ? (typeof forced === 'string' ? forced : 'struck down') : 'left office');
@@ -858,9 +874,10 @@ export function life(w: World, p: Polity, forced: boolean | string = false) {
     }
     return;
   }
-  const span = w.m.nat ? w.m.nat.folk[w.cultures[p.cul].kind ?? 0].life : 1;
+  const race = raceOf(w, r.cul);
+  const span = w.m.nat && !race ? w.m.nat.folk[w.cultures[p.cul].kind ?? 0].life : 1;
   const old1 = age / span;
-  const haz = old1 < 40 ? 0.007 : old1 < 60 ? 0.022 : old1 < 72 ? 0.07 : old1 < 80 ? 0.2 : 0.4;
+  const haz = (old1 < 40 ? 0.007 : old1 < 60 ? 0.022 : old1 < 72 ? 0.07 : old1 < 80 ? 0.2 : 0.4) / pace;
   const plagued = w.plag[p.cap] > 0 ? 0.05 : 0;
   if (!forced && !chance(w, haz + plagued)) return;
   const old = r;
@@ -881,7 +898,7 @@ export function life(w: World, p: Polity, forced: boolean | string = false) {
               'drowned crossing a river',
               'poisoned by a mushroom, or a cousin',
             ])
-          : pick(w, [
+          : pick(w, race?.words.deaths ?? [
               'died in bed',
               'died in bed',
               'died in bed',
@@ -919,9 +936,11 @@ export function life(w: World, p: Polity, forced: boolean | string = false) {
   if (old.kids > 0 || chance(w, 0.35)) {
     const n = newRuler(w, p.cul, p.dyn, Math.max(3, Math.min(55, age - 20 - rint(w, 14))), old);
     crown(w, p, n);
-    const weak = (w.year - n.born < 16 ? 0.3 : 0) + (old.kids > 2 ? 0.1 : 0) + (p.gov === 'horde' ? 0.35 : 0);
+    const weak = ((w.year - n.born) / paceOf(w, n.cul) < 16 ? 0.3 : 0) + (old.kids > 2 ? 0.1 : 0) + (p.gov === 'horde' ? 0.35 : 0);
     p.legit = clamp(p.legit - 0.04 - weak * 0.35);
-    if (p.cells > 24 && chance(w, weak * 0.4 + (0.5 - p.legit) * 0.3)) civilWar(w, p, old.name);
+    if (p.cells > 24 && chance(w, (weak * 0.4 + (0.5 - p.legit) * 0.3) * (race?.feud ?? 1))) {
+      civilWar(w, p, old.name);
+    }
     return;
   }
   // No heir. A related house may inherit, and one ruler comes to hold two crowns.
@@ -971,7 +990,9 @@ export function life(w: World, p: Polity, forced: boolean | string = false) {
       p.cap,
     );
   }
-  if (p.cells > 20 && chance(w, 0.42 + (p.gov === 'horde' ? 0.3 : 0))) civilWar(w, p, old.name);
+  if (p.cells > 20 && chance(w, (0.42 + (p.gov === 'horde' ? 0.3 : 0)) * (race?.feud ?? 1))) {
+    civilWar(w, p, old.name);
+  }
 }
 export function civilWar(w: World, p: Polity, dead: string) {
   const cs = [...cellsOf(p.id)].filter(i => w.own[i] === p.id);
@@ -1316,6 +1337,7 @@ function splendour(w: World, p: Polity) {
 
 export function towns(w: World) {
   const m = w.m;
+  const T = tables(m);
   for (let k = 1; k < w.cities.length; k++) {
     const c = w.cities[k];
     if (c.dead) continue;
@@ -1324,7 +1346,7 @@ export function towns(w: World) {
     const p = o ? w.pol[o] : null;
     const goal =
       townOf(p) *
-      (w.pop[i] * (0.12 + 0.35 * w.dev[i]) +
+      (w.pop[i] * (0.12 + 0.35 * w.dev[i]) * (T ? T.races[kindOf(w, w.cul[i])].town : 1) +
         c.trade * 2.2 * (0.4 + w.dev[i]) +
         (p && p.cap === i ? dpow(p.pop + 1, 0.62) * 0.55 : 0));
     c.pop += (goal - c.pop) * 0.035;
@@ -1346,7 +1368,7 @@ export function towns(w: World) {
     if (
       w.city[i] ||
       !w.own[i] ||
-      w.pop[i] < crowd ||
+      w.pop[i] < crowd * (T ? Math.min(1.4, T.dens[kindOf(w, w.cul[i])]) : 1) ||
       !chance(
         w,
         0.12 *

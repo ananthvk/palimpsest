@@ -1,6 +1,7 @@
 // Laws that only make sense where they were made. Used in worlds that are not Earth. Each is built from something that is
 // really there: a beast in these hills, a plant, a moon, a body, a ruin, a ruler who should not have been one. If the
 // thing is missing, the law cannot be written.
+import { isStrange } from './nature';
 import { F, V, the } from './core';
 import { hash, pick } from './rng';
 import { bodyOf } from './axes';
@@ -181,7 +182,7 @@ const MAKERS: Maker[] = [
       : null,
   g => {
     const d = g.w.m.nat!.day;
-    return d > 30 && g.w.cfg.nature === 'wild'
+    return d > 30 && isStrange(g.w.cfg.nature)
       ? [
           `Every household sleeps twice a day, and the bell is rung for both`,
           `a day is ${d} hours long`,

@@ -1,5 +1,6 @@
 // Houses from above. A roof is made of what the country and the time offer: thatch, wood, clay, mud, slate, then flat
 // decks. Its ridge runs along the longer side, and the sides that face away from the light are darker.
+import { isStrange } from '../../sim/nature';
 import type { CityLife } from '../../game/citylife';
 import { area, cut, inset, len, middle, type House, type Pt, type Ward } from '../../game/plan';
 import type { Then } from '../../game/trades';
@@ -102,7 +103,7 @@ export interface Style {
 }
 export function styleOf(l: CityLife, t: Then, dry: boolean, seed: number): Style {
   const tint: Style['tint'] = {};
-  const wild = l.nature === 'wild';
+  const wild = isStrange(l.nature);
   // Clay takes its colour from the local stone, straw from the local grass.
   const straw = l.plants.find(p => p.form === 'grass');
   const k = grain(seed % 1000, 3);

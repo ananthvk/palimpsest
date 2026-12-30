@@ -7,7 +7,7 @@ import type { MapConfig, StaticMap } from './terrain';
 /** The setting: left to the world, round, or flat. */
 export const FORM = { any: 0, round: 1, flat: 2 };
 /** Flat worlds of a hundred, where gods and beasts had a hand in it, and where only chance did. */
-const FLAT = { magic: 45, wild: 30 };
+const FLAT = { magic: 45, fantasy: 45, wild: 30, creatures: 30 };
 
 export function isRound(cfg: MapConfig): boolean {
   if (cfg.shape === 'earth') return true;

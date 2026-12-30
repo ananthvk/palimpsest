@@ -1,7 +1,7 @@
 import { sq, clamp, dsin, lerp, smooth, dexp } from './dmath';
 import { Noise } from './noise';
 import { closed, column, isRound, shorter } from './around';
-import { natureOf, skyOf, type Nature, type Sky } from './nature';
+import { natureOf, skyOf, type Nature, type NatureKind, type Sky } from './nature';
 import { hash01, rnd, rint, range } from './rng';
 import { B, R } from './kinds';
 export * from './kinds';
@@ -36,7 +36,7 @@ export interface MapConfig {
   /** Rules of money and trade that differ from the usual. See economy/rules.ts. */ economy?: Partial<
     import('./economy/rules').EconomyRules
   >;
-  /** Absent means Earth. See nature.ts. */ nature?: 'magic' | 'wild';
+  /** Absent means Earth. See nature.ts. */ nature?: NatureKind;
   /** Switches, see STILL and the others below. Absent means none. */ off?: number;
   /** Settings of the world builder. Absent means everything as usual. See make.ts. */ make?: Make;
   /** The land and sea of a drawn map, packed. See drawn.ts. */ drawn?: string;

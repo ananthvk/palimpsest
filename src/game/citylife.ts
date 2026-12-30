@@ -1,5 +1,6 @@
 // What the people in the streets of a city plan need to know: what year by year was true there. Everything is read off
 // the world and its town records (sim/annals.ts), so a cart in year 600 is a cart that year 600 had.
+import type { NatureKind } from '../sim/nature';
 import { holder, know, the } from '../sim/core';
 import { disk } from '../sim/land';
 import { CONCEPTS, cap, personName, wordFor, type Concept } from '../sim/language';
@@ -21,7 +22,7 @@ export interface CityLife {
   name: string;
   gloss: string;
   pop: number;
-  nature: '' | 'magic' | 'wild';
+  nature: '' | NatureKind;
   biome: number;
   /** Tools known today, and the first year each was known. */ now: string[];
   since: Record<string, number>;

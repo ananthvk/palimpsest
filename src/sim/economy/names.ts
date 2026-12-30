@@ -1,5 +1,6 @@
 // What a money is called and how it is counted. Units are ordinary words of the language: the word for what is on the
 // coin, or for what the thing weighs. How many small ones make a big one follows how that people counts.
+import { isStrange } from '../nature';
 import { CONCEPTS, word, wordFor, type Concept } from '../language';
 import { hash, pick, rint, type HasRng } from '../rng';
 import type { World } from '../types';
@@ -24,7 +25,7 @@ const ODD: number[][] = [
 export function ratioFor(w: World, g: HasRng, cul: number): number {
   const l = w.langs[w.cultures[cul].lang];
   const h = hash(l.seed, 606);
-  const set = w.m.nat?.kind === 'wild' && h % 3 ? ODD[h % ODD.length] : COUNTS[(h >>> 4) % COUNTS.length];
+  const set = isStrange(w.m.nat?.kind) && h % 3 ? ODD[h % ODD.length] : COUNTS[(h >>> 4) % COUNTS.length];
   return pick(g, set);
 }
 const SIGNS: Partial<Record<string, Concept[]>> = {

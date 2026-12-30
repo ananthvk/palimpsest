@@ -1,3 +1,4 @@
+import { isStrange } from '../sim/nature';
 import { hue } from '../sim/life';
 import { column } from '../sim/around';
 import type { StaticMap } from '../sim/terrain';
@@ -321,8 +322,8 @@ export class MapGL {
   setMap(m: StaticMap) {
     const n = m.nat;
     const rgb = (c: number) => [(c >> 16) / 255, ((c >> 8) & 255) / 255, (c & 255) / 255];
-    this.leaf = n?.kind === 'wild' ? [...rgb(hue(n.leaf, 0.2, 0.5)), 0.95] : [0, 0, 0, 0];
-    this.deep = n?.kind === 'wild' ? [...rgb(hue(n.water, 0.2, 0.5)), 0.95] : [0, 0, 0, 0];
+    this.leaf = n && isStrange(n?.kind) ? [...rgb(hue(n.leaf, 0.2, 0.5)), 0.95] : [0, 0, 0, 0];
+    this.deep = n && isStrange(n?.kind) ? [...rgb(hue(n.water, 0.2, 0.5)), 0.95] : [0, 0, 0, 0];
     const gl = this.gl;
     this.w = m.w;
     this.h = m.h;

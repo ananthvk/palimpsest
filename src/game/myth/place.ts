@@ -1,4 +1,5 @@
 // The country a story was first told in: what could be seen from the door, read off the real map.
+import { isStrange } from '../../sim/nature';
 import { column } from '../../sim/around';
 import { hash } from '../../sim/rng';
 import { B, R } from '../../sim/kinds';
@@ -133,7 +134,7 @@ export function placeOf(w: World, cell: number): Place {
     near: nearCity(w, cell),
     beasts: beastsOf(n, biomes, has.includes('sea')),
     tree: wood.length ? low(wood[hash(cell, 6) % wood.length].name) : 'thorn bush',
-    grain: plant('grain', n.kind === 'wild' ? 'bread root' : 'barley'),
+    grain: plant('grain', isStrange(n.kind) ? 'bread root' : 'barley'),
     n,
   };
 }

@@ -2,7 +2,7 @@ import { teach } from './teachings';
 import { OPEN } from './ground';
 import { apart } from './around';
 import { buildMap, type MapConfig, type StaticMap } from './terrain';
-import { clamp } from './dmath';
+import { clamp, sq } from './dmath';
 import { dress } from './nature';
 import { dial } from './make';
 import { STRENGTH } from './laws';
@@ -12,6 +12,7 @@ import { TK } from './tech';
 import { ink, learn, setFood } from './core';
 import { B } from './terrain';
 import type { Culture, Religion, World } from './types';
+import { tables, type Tables } from './race';
 
 export function traitsFor(w: World, cell: number, base?: number[]): number[] {
   const b = w.m.biome[cell];
@@ -84,6 +85,25 @@ export function folkFaith(w: World, c: Culture): Religion {
   teach(w, r, c.home, [], 'folk');
   w.religions.push(r);
   return r;
+}
+/** Deals the first places out to the kinds. Each gets the best one left for it, then the rest go to whoever suits them. */
+function firstHomes(w: World, T: Tables, seeds: number[]): Map<number, number> {
+  const m = w.m;
+  const suits = (k: number, s: number) =>
+    (T.folk[k].fit.includes(m.biome[s]) ? 3 : 0.4) * (m.coast[s] ? T.coast[k] : T.coast[k] > 1.5 ? 0.35 : 1);
+  const homes = new Map<number, number>();
+  const here = T.races.map((_, k) => k).filter(k => !T.races[k].later);
+  for (const k of [...here].sort((a, b) => T.folk[a].fit.length - T.folk[b].fit.length || a - b)) {
+    const free = seeds.filter(s => !homes.has(s));
+    const s = wpick(w, free, q => sq(suits(k, q)));
+    if (s !== undefined) homes.set(s, k);
+  }
+  for (const s of seeds) {
+    if (homes.has(s)) continue;
+    const count = (k: number) => [...homes.values()].filter(q => q === k).length;
+    homes.set(s, wpick(w, here, k => (suits(k, s) * Math.min(1, T.dens[k] * 1.6)) / (1 + 0.6 * count(k)))!);
+  }
+  return homes;
 }
 export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
   dress(cfg, map);
@@ -173,6 +193,8 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
     best[i] = d;
     (buckets[Math.floor(d)] ||= []).push(i);
   };
+  const T = tables(m);
+  const homes = T ? firstHomes(w, T, seeds) : null;
   for (const s of seeds) {
     w.langs.push(newLang(w, w.langs.length, 0));
     const c = addCulture(w, {
@@ -182,7 +204,10 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
       how: 'One of the first peoples',
       tr: traitsFor(w, s),
     });
-    if (nat && nat.folk.length > 1) {
+    if (nat && homes) {
+      c.kind = homes.get(s)!;
+      c.how = `One of the first peoples of the ${nat.folk[c.kind].many}`;
+    } else if (nat && nat.folk.length > 1) {
       c.kind =
         wpick(
           w,

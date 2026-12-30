@@ -15,6 +15,8 @@ import { teachingsOf } from './teachings';
 import { guardsOf, woesPage } from './woes';
 import { thoughtPage } from './thought';
 import { court, friends, see, temple, web } from './intrigue';
+import { kindred } from './kindred';
+import { waysOf } from './ways';
 export type Answer = (w: World, ref: number) => unknown;
 export const ANSWERS: Record<string, Answer> = {
   realmNames,
@@ -49,4 +51,6 @@ export const ANSWERS: Record<string, Answer> = {
   woes: woesPage,
   guards: guardsOf,
   teachings: teachingsOf,
+  ways: waysOf,
+  kindred,
 };

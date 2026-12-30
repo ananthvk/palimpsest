@@ -1,5 +1,6 @@
 // Money that somebody makes. A ruler, a temple or a town of merchants stamps metal and promises what it is worth.
 // Then come the temptations: less silver in each coin, paper instead of silver, and nothing instead of paper.
+import { isStrange } from '../nature';
 import { F, P, V, ev, fresh } from '../core';
 import { clamp } from '../dmath';
 import { chance, hash, hash01, rnd } from '../rng';
@@ -43,7 +44,7 @@ function shapeAfter(w: World, k: Market, old: Money | undefined, q: Good, id: nu
   if (was && (was.shape === 'shell' || was.shape === 'string')) return h < 75 ? 'holed' : 'round';
   if (was?.key === 'iron' || was?.key === 'copper') return h < 45 ? 'knife' : h < 70 ? 'bar' : 'round';
   if (was && (was.shape === 'pelt' || was.shape === 'bolt')) return h < 45 ? 'square' : 'round';
-  if (w.m.nat?.kind === 'wild') return h < 55 ? 'sided' : h < 70 ? 'square' : 'round';
+  if (isStrange(w.m.nat?.kind)) return h < 55 ? 'sided' : h < 70 ? 'square' : 'round';
   return h < 88 ? 'round' : 'sided';
 }
 export const SHAPE_WHY: Partial<Record<Shape, string>> = {

@@ -1,5 +1,6 @@
 // Draws the still part of a city from above, in two sheets: the ground with its water, and everything that stands on it.
 // The living part (render/city/crowd.ts, air.ts) moves between and above them. All drawing is in the units of the plan.
+import { isStrange, hasMana } from '../sim/nature';
 import { alive, len, near, type House, type Plan, type Pt, type Use, type Ward } from '../game/plan';
 import type { CityLife } from '../game/citylife';
 import { quarters, type Quarter } from '../game/places';
@@ -95,7 +96,7 @@ export function show(
       if (f) ash.set(w.i, f);
     }
   }
-  const wild = l.nature === 'wild';
+  const wild = isStrange(l.nature);
   const leaf = species(l)[0].leaf;
   const base = hex(p.in.dry ? '#e6d5a8' : (p.in.green ?? 0) > 0.6 ? '#d3dbb8' : '#dedcb9');
   return {
@@ -622,7 +623,7 @@ function walls(g: G2, s: Show, v: View) {
   const { p, t } = s;
   const px = 1 / v.z;
   const guns = t.has('rifles') || t.has('steam') || t.era >= 6;
-  const c = mix(hex('#b9b3a0'), rgb(s.l.stone), s.l.nature === 'wild' ? 0.4 : 0.1);
+  const c = mix(hex('#b9b3a0'), rgb(s.l.stone), isStrange(s.l.nature) ? 0.4 : 0.1);
   for (const w of p.walls) {
     if (w.y > t.year) continue;
     const old = t.year >= w.upto || guns || t.dead;
@@ -780,7 +781,7 @@ export function paintLights(g: G2, s: Show, v: View) {
     g.fillStyle = q;
     g.fillRect(x - r, y - r, r * 2, r * 2);
   };
-  const warm = s.l.nature === 'magic' && s.t.has('sight') ? '214,196,255' : '255,196,110';
+  const warm = hasMana(s.l.nature) && s.t.has('sight') ? '214,196,255' : '255,196,110';
   for (const w of s.p.wards) {
     if (w.i >= s.living || w.i >= s.n || s.ash.has(w.i) || !seen(v, w.p, 16)) continue;
     if (grand(w)) {

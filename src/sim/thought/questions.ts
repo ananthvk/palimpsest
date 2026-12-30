@@ -1,5 +1,6 @@
 // Great questions. Each has an old answer, which every people grows up with, and a new one that some people come to believe
 // when what they know and what they have seen speak for it. Temples and guilds that live by the old answer push back.
+import { hasMana } from '../nature';
 import { clamp } from '../dmath';
 import { TK } from '../tech';
 import { R } from '../kinds';
@@ -73,7 +74,7 @@ export const QUESTIONS: Record<QuestionKey, Question> = {
   sickness: {
     ask: 'What makes people ill?',
     old: w =>
-      w.cfg.nature === 'magic'
+      hasMana(w.cfg.nature)
         ? 'Sickness is a curse, or bad air, or both'
         : 'Sickness is bad air and worse behaviour',
     now: () => 'Sickness is alive, and too small to see',

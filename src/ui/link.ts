@@ -1,4 +1,5 @@
 // A world is its seed plus what was done to it, so a whole history fits in a link.
+import type { NatureKind } from '../sim/nature';
 import type { Save } from '../protocol';
 import { cleanMake } from '../sim/make';
 import { cleanDrawn } from '../sim/drawn';
@@ -87,13 +88,15 @@ export function encode(s: Save): string {
       s.mode !== 'oracle' ? s.acts.map(a => [a.y, a.k, a.c, a.a ?? 0, a.b ?? 0]) : [],
       s.hard ?? 0,
       s.pick ?? 0,
-      c.nature === 'magic' ? 1 : c.nature === 'wild' ? 2 : 0,
+      c.nature ? CODES.indexOf(c.nature) + 1 : 0,
       c.off ?? 0,
       s.wise ? 1 : 0,
       packFields(c),
     ]),
   );
 }
+/** Kinds of world by their number in a link. New ones go at the end. */
+const CODES: NatureKind[] = ['magic', 'wild', 'fantasy', 'creatures'];
 export function decode(t: string): Save | null {
   try {
     const a = JSON.parse(unb(t));
@@ -117,7 +120,7 @@ export function decode(t: string): Save | null {
         w: a[3],
         h: a[4],
         land: Math.min(LAND[1], Math.max(LAND[0], a[5] / 100)),
-        ...(a[11] === 1 || a[11] === 2 ? { nature: (['magic', 'wild'] as const)[a[11] - 1] } : {}),
+        ...(CODES[int(a[11]) - 1] ? { nature: CODES[a[11] - 1] } : {}),
         ...(a[12] > 0 && a[12] < 16 ? { off: a[12] | 0 } : {}),
         ...readFields(a[14]),
       },

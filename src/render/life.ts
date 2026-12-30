@@ -1,5 +1,6 @@
 // Pictures of living things and minerals, drawn from the same records the simulation reads. Nothing here is an image
 // file. Plants grow by rewriting rules (L-systems), beasts are a spine with limbs hung on it, stones are cut by planes.
+import { isStrange } from '../sim/nature';
 import { hue, type Beast, type Folk, type Matter, type Plant } from '../sim/life';
 import type { StaticMap } from '../sim/terrain';
 import type { Nature } from '../sim/nature';
@@ -1822,8 +1823,8 @@ export function globe(g: G, m: StaticMap, n: Nature, W: number, H: number, turn:
   cv.width = cv.height = D;
   const q = cv.getContext('2d')!;
   const im = q.createImageData(D, D);
-  const leaf = hue(n.leaf, n.kind === 'wild' ? 0.32 : 0.35, 0.42);
-  const sea = n.kind === 'wild' ? hue(n.water, 0.3, 0.42) : 0x4a7f92;
+  const leaf = hue(n.leaf, isStrange(n.kind) ? 0.32 : 0.35, 0.42);
+  const sea = isStrange(n.kind) ? hue(n.water, 0.3, 0.42) : 0x4a7f92;
   const land = [
     0,
     0,

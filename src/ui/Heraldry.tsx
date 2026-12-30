@@ -2,6 +2,11 @@
 // field, so families of realms can be told at a glance. Rulers of one house share a nose, a chin and a head of hair.
 import { E } from './engine';
 import { css } from '../render/paint';
+import { figure } from '../render/figure';
+import { lookOf } from '../game/ways/look';
+import { plainWear } from '../game/ways/wear';
+import type { Look } from '../sim/race';
+import { Plate } from './Plate';
 import type { PolV } from '../protocol';
 
 const num = (s: string | number, k = 0) => {
@@ -109,19 +114,58 @@ export interface Sitter {
   blessed: boolean;
   traits: [string, number][];
 }
+/** What their kind looks like, or null for plain humans. */
+function kindLook(cul: number): Look | null {
+  const f = E.m?.nat?.folk[E.culs.get(cul)?.kind ?? 0];
+  return f?.race && f.race.key !== 'human' ? lookOf(f) : null;
+}
+/** A ruler who is no kind of ape: painted whole, and cropped. */
+function StrangePortrait({ s, look }: { s: Sitter; look: Look }) {
+  const crowned = ['kingdom', 'empire', 'theocracy'].includes(s.gov);
+  return (
+    <span className="portrait">
+      <Plate
+        id={`por${s.name}${s.gov}${s.color}`}
+        w={100}
+        h={119}
+        label={`Portrait of ${s.name}, aged ${s.age}`}
+        draw={g => {
+          g.fillStyle = css(mix(s.color, 0xeef3ef, 0.72));
+          g.fillRect(0, 0, 100, 119);
+          const person = look.form === 'person';
+          const seed = Math.floor(num(s.name + s.house, 3) * 1e6);
+          const outfit = plainWear(1);
+          outfit.top.color = s.color;
+          outfit.head = { kind: crowned ? 'band' : 'none', color: GOLD };
+          figure(
+            g,
+            { look, tall: 1.75, fem: s.fem, seed, outfit },
+            50,
+            person ? 330 : 114,
+            person ? 290 : 100,
+          );
+        }}
+      />
+    </span>
+  );
+}
 export function Portrait({ s }: { s: Sitter }) {
+  const look = kindLook(s.people);
+  if (look && (look.form !== 'person' || look.snout !== 'none' || look.hide !== 'skin')) {
+    return <StrangePortrait s={s} look={look} />;
+  }
+  return <Face s={s} look={look} />;
+}
+function Face({ s, look }: { s: Sitter; look: Look | null }) {
   const h = (k: number) => num(s.house, k);
   const i = (k: number) => num(s.name + s.house, k);
-  const skin = mix(mix(0xf0cfae, 0x7a4c33, num(s.people, 11)), 0xb9785a, h(1) * 0.22);
+  const skin = look
+    ? mix(look.skin[Math.floor(num(s.people, 11) * look.skin.length)], look.skin[0], h(1) * 0.3)
+    : mix(mix(0xf0cfae, 0x7a4c33, num(s.people, 11)), 0xb9785a, h(1) * 0.22);
+  const manes = look?.hair ?? [0x2a2220, 0x4b3021, 0x7a4a25, 0x1d1b22, 0xa9713a];
   const old = Math.max(0, Math.min(1, (s.age - 38) / 30));
   const hair = css(
-    mix(
-      [0x2a2220, 0x4b3021, 0x7a4a25, 0x1d1b22, 0xa9713a][
-        Math.floor((num(s.people, 12) * 0.6 + h(2) * 0.4) * 5)
-      ],
-      0xe4e4e0,
-      old,
-    ),
+    mix(manes[Math.floor((num(s.people, 12) * 0.6 + h(2) * 0.4) * manes.length)], 0xe4e4e0, old),
   );
   const line = css(mix(skin, 0x3a1c14, 0.62));
   const W = 17 + h(3) * 4;
@@ -131,7 +175,7 @@ export function Portrait({ s }: { s: Sitter }) {
   const robe = css(s.color);
   const trim = css(lum(s.color) > 150 ? 0xa8324a : GOLD);
   const smile = (T('Charm') - T('War')) * 4;
-  const beard = !s.fem && s.age > 24 && i(5) < 0.62;
+  const beard = !s.fem && s.age > 24 && i(5) < (look ? look.beard : 0.62);
   const long = s.fem ? 0.35 + i(6) * 0.65 : i(6) < 0.3 ? 0.5 : 0;
   const eye = 7 + h(7) * 1.6;
   const nose = kid ? 2.5 : 4 + h(8) * 4;
@@ -201,8 +245,53 @@ export function Portrait({ s }: { s: Sitter }) {
         stroke={INK}
         strokeWidth="1.4"
       />
-      <ellipse cx={50 - W} cy="50" rx="3.4" ry="5.2" fill={css(skin)} stroke={INK} strokeWidth="1.4" />
-      <ellipse cx={50 + W} cy="50" rx="3.4" ry="5.2" fill={css(skin)} stroke={INK} strokeWidth="1.4" />
+      {look?.horns &&
+        [-1, 1].map(q => (
+          <path
+            key={q}
+            d={`M${50 + q * W * 0.55} ${top + 6}Q${50 + q * (W + 14)} ${top - 4} ${50 + q * (W + (look.horns === 'curl' ? 6 : 2))} ${top - (look.horns === 'stub' ? 6 : 20)}`}
+            fill="none"
+            stroke={INK}
+            strokeWidth="7"
+            strokeLinecap="round"
+          />
+        ))}
+      {look?.horns &&
+        [-1, 1].map(q => (
+          <path
+            key={q}
+            d={`M${50 + q * W * 0.55} ${top + 6}Q${50 + q * (W + 14)} ${top - 4} ${50 + q * (W + (look.horns === 'curl' ? 6 : 2))} ${top - (look.horns === 'stub' ? 6 : 20)}`}
+            fill="none"
+            stroke="#d9caa6"
+            strokeWidth="4"
+            strokeLinecap="round"
+          />
+        ))}
+      {!look || look.ear === 'round'
+        ? [-1, 1].map(q => (
+            <ellipse
+              key={q}
+              cx={50 + q * W}
+              cy="50"
+              rx="3.4"
+              ry="5.2"
+              fill={css(skin)}
+              stroke={INK}
+              strokeWidth="1.4"
+            />
+          ))
+        : look.ear === 'none'
+          ? null
+          : [-1, 1].map(q => (
+              <path
+                key={q}
+                d={`M${50 + q * (W - 2)} 44L${50 + q * (W + (look.ear === 'long' ? 22 : 10))} ${look.ear === 'long' ? 34 : 38}L${50 + q * (W - 1)} 56Z`}
+                fill={css(skin)}
+                stroke={INK}
+                strokeWidth="1.4"
+                strokeLinejoin="round"
+              />
+            ))}
       {s.fem && (
         <g fill={crown} stroke={INK} strokeWidth=".8">
           <circle cx={50 - W} cy="58" r="2.2" />
@@ -269,6 +358,18 @@ export function Portrait({ s }: { s: Sitter }) {
           stroke={s.fem ? '#a8424a' : line}
           strokeWidth={s.fem ? 2.2 : 1.7}
         />
+        {look && (look.tusk > 0.2 || look.fang) && (
+          <path
+            d={
+              look.tusk > 0.2
+                ? `M43 66L45 ${66 - look.tusk * 6} 47 66ZM53 66L55 ${66 - look.tusk * 6} 57 66Z`
+                : 'M46.500 66L47.500 70 48.500 66ZM51.500 66L52.500 70 53.500 66Z'
+            }
+            fill="#f7f2e4"
+            stroke={INK}
+            strokeWidth=".8"
+          />
+        )}
         {old > 0.45 && (
           <path
             d={`M${50 - eye - 4} 54.500Q${50 - eye} 57 ${50 - eye + 3} 55.500M${50 + eye + 4} 54.500Q${50 + eye} 57 ${50 + eye - 3} 55.500M43 ${top + 13}H57`}

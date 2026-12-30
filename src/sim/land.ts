@@ -11,6 +11,7 @@ import { OFF, R, NL } from './terrain';
 import { dial } from './make';
 import { planetOf } from './planet';
 import { heed, spark, wide, weary } from './still';
+import { RACES, kindOf, mingle, tables, type Tables } from './race';
 import { TECHS, NT, TK, canLearn, has, bitcount } from './tech';
 import { P, C, F, V, LAW, addCul, addRel, ev, forget, holder, kin, know, learn, setFood } from './core';
 import { addCulture, traitsFor } from './create';
@@ -121,18 +122,44 @@ export function disk(w: World, c: number, r: number, f: (i: number, fall: number
     }
   }
 }
+/** What those who live on their neighbours find around a cell, against 1. They take a little from everyone they find. */
+function feed(w: World, T: Tables, i: number, k: number): number {
+  let herd = 0;
+  for (let d = 0; d < 8; d++) {
+    const j = w.m.nb[i * 8 + d];
+    if (j < 0 || !w.m.land[j] || T.races[kindOf(w, w.cul[j])].drinks) continue;
+    herd += w.pop[j];
+    if (w.pop[i] > 0.2) w.pop[j] *= 1 - RACES.bite;
+  }
+  if (w.cul2[i] && kindOf(w, w.cul2[i]) !== k) herd += w.pop[i] * w.mix[i];
+  return RACES.thirst + (RACES.feast * herd) / (herd + RACES.herd);
+}
 
 export function people(w: World) {
   const m = w.m;
   const lc = m.landCells;
   const rich = Math.sqrt(w.laws[L.bounty]);
   const folk = m.nat?.folk;
-  const home = folk?.map(f =>
-    Array.from({ length: 14 }, (_, b) => (folk.length < 2 ? 1 : f.fit.includes(b) ? 1.12 : 0.9)),
-  );
+  const T = tables(m);
+  const home =
+    T?.home ??
+    folk?.map(f =>
+      Array.from({ length: 14 }, (_, b) => (folk.length < 2 ? 1 : f.fit.includes(b) ? 1.12 : 0.9)),
+    );
   for (const i of lc) {
     const t = m.temp[i] + w.warm;
-    const cold = t < 0.3 ? clamp(t / 0.3, 0.05, 1) : t > 0.95 ? 0.85 : 1;
+    let cold = t < 0.3 ? clamp(t / 0.3, 0.05, 1) : t > 0.95 ? 0.85 : 1;
+    if (T) {
+      // Each kind eats its own way: some at the water's edge, some off bare rock, some off the mana in the ground.
+      const k = kindOf(w, w.cul[i]);
+      cold += (1 - cold) * T.hardy[k];
+      const bare = T.barren[k][m.biome[i]];
+      if (bare > m.fert[i]) cold *= Math.min(7, bare / (m.fert[i] + 0.03));
+      if (m.coast[i]) cold *= T.coast[k];
+      else if (T.coast[k] > 1.5) cold *= 0.7;
+      if (m.mana) cold *= 1 + 0.35 * T.magic[k] * m.mana[i];
+      if (T.races[k].drinks) cold *= feed(w, T, i, k);
+    }
     w.boon[i] += (1 - w.boon[i]) * 0.1;
     const cap = (w.cap[i] =
       rich *
@@ -159,6 +186,7 @@ export function people(w: World) {
               (1 - r)
             : -Math.min(0.12, 0.06 * (r - 1))),
     );
+    if (r > 1.6 && w.kinds) w.kinds.lost[kindOf(w, w.cul[i])].hunger += p * Math.min(0.12, 0.06 * (r - 1));
     if (r > 1.25 && p > 3) w.unrest[i] = clamp(w.unrest[i] + 0.03);
     // Builders follow order and crowding.
     const goal = clamp(
@@ -178,7 +206,8 @@ export function people(w: World) {
     const d = r - q;
     if (d > 0.04 && w.cap[j] > 0.2) {
       const same = w.own[i] === w.own[j] ? 1 : 0.45;
-      const mv = Math.min(w.cap[j] * 0.25, (w.pop[i] * LAW.migrate * Math.min(1.5, d) * same) / m.rough[j]);
+      let mv = Math.min(w.cap[j] * 0.25, (w.pop[i] * LAW.migrate * Math.min(1.5, d) * same) / m.rough[j]);
+      if (T && !kin(w, w.cul[i], w.cul[j])) mv *= mingle(w, T, kindOf(w, w.cul[i]), kindOf(w, w.cul[j]));
       settle(w, i, j, mv);
     }
   }
@@ -220,6 +249,7 @@ export function disease(w: World) {
       (0.5 + Math.min(1, w.pop[i] / 40)) *
       (0.9 + 0.5 * m.sick[i]);
     w.stats.dead += w.pop[i] * sev;
+    if (w.kinds) w.kinds.lost[kindOf(w, w.cul[i])].plague += w.pop[i] * sev;
     w.pop[i] *= 1 - sev;
     // The dying ask their god why. If a second faith already lives among them, some go and ask there instead.
     const f1 = w.rel[i];
@@ -308,20 +338,21 @@ export function knowledge(w: World) {
   const m = w.m;
   const lc = m.landCells;
   const keen = Math.sqrt(w.laws[L.learning]);
+  const T = tables(m);
   for (const i of lc) {
     if (rnd(w) > 0.3) continue;
     let j = m.nb[i * 8 + rint(w, 8)];
     if (j < 0) continue;
     if (!m.land[j]) {
       j = m.link[i * NL + rint(w, NL)];
-      if (j < 0 || !know(w, j, TK.boats)) continue;
+      if (j < 0 || (!know(w, j, TK.boats) && !T?.folk[kindOf(w, w.cul[i])].swims)) continue;
     }
     const a0 = w.k0[j] & ~w.k0[i];
     const a1 = w.k1[j] & ~w.k1[i];
     if (!a0 && !a1) continue;
     const open = w.cultures[w.cul[i]].tr[2];
     const own = holder(w, i) && holder(w, i) === holder(w, j) ? 3.2 : 1;
-    const p =
+    let p =
       heed(w.cultures[w.cul[i]]) *
       keen *
       LAW.diffuse *
@@ -332,6 +363,7 @@ export function knowledge(w: World) {
       (know(w, j, TK.telegraph) ? 3 : 1) *
       (0.5 + Math.min(1.5, w.traffic[i])) *
       Math.min(1, w.pop[i] / 2 + 0.3);
+    if (T) p *= T.races[kindOf(w, w.cul[i])].learn;
     if (rnd(w) < p) {
       for (let t = 0; t < NT; t++) {
         if (has(a0, a1, t) && canLearn(w.k0[i], w.k1[i], t)) {
@@ -369,7 +401,7 @@ export function invent(w: World, i: number, p: number): boolean {
   const k1 = w.k1[i];
   const cu = w.cultures[w.cul[i]];
   const crowd = (e: number) => {
-    const q = (w.stats.pop * 7.3) / m.landCells.length / NEED[e];
+    const q = ((w.minds ?? w.stats.pop) * 7.3) / m.landCells.length / NEED[e];
     const r = q * q;
     return Math.min(1.2, r * r);
   };
@@ -383,6 +415,8 @@ export function invent(w: World, i: number, p: number): boolean {
     (has(k0, k1, TK.science) ? 1.7 : 1) *
     (has(k0, k1, TK.minds) ? 1.8 : 1) *
     (1 - 0.6 * w.unrest[i]);
+  const T = tables(m);
+  if (T) p *= p < 1 ? T.races[kindOf(w, w.cul[i])].craft : 1;
   // Without luck, thought adds up. Every clever year counts, and the next idea comes when enough of them have passed.
   const sure = p < 1 && !!((w.cfg.off ?? 0) & OFF.luck);
   if (sure) {
@@ -401,6 +435,7 @@ export function invent(w: World, i: number, p: number): boolean {
     if (q.needs) f *= (goods >> q.needs) & 1 || w.res[i] === q.needs ? 1.7 : 0.15;
     if (q.mil) f *= 0.6 + cu.tr[0];
     if (q.mana) f *= 0.35 + 2 * (m.mana?.[i] ?? 0);
+    if (q.mana && T) f *= Math.max(0.1, 0.6 + T.magic[kindOf(w, w.cul[i])]);
     return f;
   };
   const t = sure
@@ -476,6 +511,15 @@ export function custom(w: World) {
   const m = w.m;
   const lc = m.landCells;
   const yr = w.year;
+  const T = tables(m);
+  /** How fast two kinds marry in. Without races it is the same for all. */
+  const blend = (a: number, b: number, old: number) =>
+    T
+      ? old *
+        1.6 *
+        mingle(w, T, kindOf(w, a), kindOf(w, b)) *
+        (T.races[kindOf(w, a)].mix[kindOf(w, b)] ? 1.5 : 0.8)
+      : old;
   for (const i of lc) {
     const o = holder(w, i);
     const pl = o ? w.pol[o] : null;
@@ -494,14 +538,18 @@ export function custom(w: World) {
     w.dy[i] += (w.dy[j] - w.dy[i]) * together;
     // Neighbours trade words, spouses and gods.
     const cj = w.cul[j];
-    const press = w.pop[j] / (w.pop[i] + w.pop[j] + 0.01);
+    let press = w.pop[j] / (w.pop[i] + w.pop[j] + 0.01);
+    if (T) {
+      const [a, b] = [w.pop[i] * T.weight[kindOf(w, w.cul[i])], w.pop[j] * T.weight[kindOf(w, cj)]];
+      press = b / (a + b + 0.01);
+    }
     if (cj !== w.cul[i] && w.pop[i] > 0.1) {
       addCul(
         w,
         i,
         cj,
         ((0.0055 * press * (0.4 + w.cultures[w.cul[i]].tr[2])) / m.rough[i]) *
-          (m.nat && !kin(w, cj, w.cul[i]) ? 0.3 : 1),
+          (m.nat && !kin(w, cj, w.cul[i]) ? blend(w.cul[i], cj, 0.45) : 1),
       );
     } else if (w.mix[i] > 0) {
       w.mix[i] *= 1 - LAW.assimilate;
@@ -520,7 +568,7 @@ export function custom(w: World) {
           (0.4 + pl.legit) *
           (know(w, i, TK.printing) ? 1.4 : 1) *
           (know(w, i, TK.enlighten) ? 0.35 : 1) *
-          (m.nat && !kin(w, pl.cul, w.cul[i]) ? 0.08 : 1),
+          (m.nat && !kin(w, pl.cul, w.cul[i]) ? blend(w.cul[i], pl.cul, 0.2) : 1),
       );
     }
     // Belief passes between neighbours; a zealous faith passes faster.
@@ -579,11 +627,14 @@ export function census(w: World) {
       r.cells = 0;
     }
   }
+  const T = tables(w.m);
+  let minds = 0;
   let tot = 0;
   let tech = 0;
   for (const i of w.m.landCells) {
     const p = w.pop[i];
     tot += p;
+    if (T) minds += p * T.weight[kindOf(w, w.cul[i])];
     const a = w.cultures[w.cul[i]];
     a.pop += p * (1 - w.mix[i]);
     a.cells++;
@@ -595,6 +646,7 @@ export function census(w: World) {
     if ((i & 31) === 0) tech = Math.max(tech, bitcount(w.k0[i]) + bitcount(w.k1[i]));
   }
   w.stats.pop = tot;
+  if (T) w.minds = minds;
   w.stats.techs = tech;
   // A people can live on for centuries as someone else's minority, and come back.
   for (const c of w.cultures) {

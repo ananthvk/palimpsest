@@ -12,6 +12,7 @@ import { inventedFor } from './invented';
 import { record } from './log';
 import { storms } from './sea';
 import { dying } from './gone';
+import { hasMana } from '../nature';
 import type { World } from '../types';
 
 /** All that can happen in this world. */
@@ -19,7 +20,7 @@ export const woesOf = (w: World): Record<string, Calamity> => {
   const own = w.cfg.nature;
   const all: Record<string, Calamity> = {};
   for (const [k, c] of Object.entries(CALAMITIES)) {
-    if (!c.only || (c.only === 'magic' ? own === 'magic' : own)) all[k] = c;
+    if (!c.only || (c.only === 'magic' ? hasMana(own) : own)) all[k] = c;
   }
   return { ...all, ...inventedFor(w.cfg) };
 };

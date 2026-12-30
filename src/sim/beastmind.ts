@@ -55,6 +55,7 @@ export interface Lair {
   /** The realm that pays it, what it takes, and since when. */
   pact?: { pol: number; takes: Toll; since: number; ruler: number };
   /** The people it watches over. */ ward?: { cul: number; since: number };
+  /** It went to live in a palace: the realm it took. */ throne?: number;
   life: Deed[];
   foes: Foe[];
 }

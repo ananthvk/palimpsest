@@ -87,7 +87,7 @@ const WAYS: { name: string; reach: [number, number]; says: (thing: string, at: s
     says: (x, at) => `One morning every wall in ${at} is in flower, and the flowers are ${x}`,
   },
 ];
-const HOW_MANY = { magic: 5, wild: 3 };
+const HOW_MANY = { magic: 5, fantasy: 5, wild: 3, creatures: 4 };
 let kept: { seed: number; nature: string; all: Record<string, Calamity> } | null = null;
 
 export function inventedFor(c: MapConfig): Record<string, Calamity> {

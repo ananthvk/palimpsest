@@ -1,6 +1,7 @@
 // The sky over a world: stars, the pale band, moons, wandering stars, comets and the shadows moons throw. All of it follows
 // from the settings and the date, so nothing here is stored, and what is seen tonight can be worked out by anyone, also
 // by the astronomers inside the world. Angles are in turns (0 to 1) unless a name says degrees.
+import { isStrange } from './nature';
 import { dcos, dlog, dpow, dsin } from './dmath';
 import { hue } from './life';
 import { skyOf, natureKey } from './nature';
@@ -333,7 +334,7 @@ function makeSky(c: MapConfig): Raw {
     };
   }
   const g = { rng: hash(c.seed, 6161) | 0 };
-  const wild = c.nature === 'wild';
+  const wild = isStrange(c.nature);
   const pole = anywhere(g);
   const heart = unit(cross(pole, anywhere(g)));
   const stars = makeStars(g, pole, SKY.stars, wild ? (rnd(g) - 0.5) * 0.4 : -0.1);

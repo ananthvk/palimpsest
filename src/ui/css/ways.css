@@ -1,0 +1,47 @@
+.ways canvas {
+  width: 100%;
+  border-radius: 8px;
+  border: 1.5px solid var(--line, #c9d3cc);
+  display: block;
+}
+.ways p {
+  margin: 0.45em 0 0;
+}
+.ways dl {
+  margin: 0.4em 0 0;
+  display: grid;
+  gap: 0.35em;
+}
+.ways dl div {
+  display: grid;
+  grid-template-columns: minmax(5.5em, 26%) 1fr;
+  gap: 0.8em;
+}
+.ways dt {
+  font-weight: 600;
+}
+.ways dd {
+  margin: 0;
+}
+.ways h4 {
+  margin: 0.9em 0 0;
+}
+.ways h4 + p {
+  margin-top: 0.15em;
+}
+.feel {
+  margin: 0.3em 0 0;
+  display: grid;
+  gap: 0.3em;
+}
+.feel div {
+  display: grid;
+  grid-template-columns: 11em 1fr;
+  gap: 0.8em;
+}
+.feel dt {
+  font-weight: 600;
+}
+.feel dd {
+  margin: 0;
+}

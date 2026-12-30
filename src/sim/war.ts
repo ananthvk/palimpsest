@@ -11,6 +11,7 @@ import { NL, bank, RESOURCES } from './terrain';
 import { TECHS, TK, has } from './tech';
 import { know, addRel, index, F, P, V, cellsOf, ev, fresh, holder, scar, the } from './core';
 import { langDist } from './language';
+import { RACES, kindOf, paceOf, regard, tables } from './race';
 import {
   GOV,
   end,
@@ -32,6 +33,7 @@ const cells = new Map<number, number[]>(); // attacker * 65536 + defender -> fla
 
 export function diplomacy(w: World) {
   const m = w.m;
+  const T = tables(m);
   if (w.year % 4 === 0) {
     for (const id of w.alive) for (const r of w.pol[id].relto.values()) r.border = 0;
     for (const i of m.landCells) {
@@ -60,13 +62,15 @@ export function diplomacy(w: World) {
     }
     for (const id of w.alive) {
       const p = w.pol[id];
+      // Someone who will live six hundred years does not forget a war in forty.
+      const keep = 1 - 0.035 / Math.max(1, paceOf(w, p.cul));
       for (const [q, r] of p.relto) {
         const o = w.pol[q];
         if (o.died) {
           p.relto.delete(q);
           continue;
         }
-        r.gr *= 0.965;
+        r.gr *= T ? keep : 0.965;
         const same = p.rel === o.rel;
         const R0 = w.religions[p.rel];
         const R1 = w.religions[o.rel];
@@ -79,6 +83,7 @@ export function diplomacy(w: World) {
           (p.ruler.dipl - 0.5) * 0.4 +
           (r.tie ? 0.25 : 0) +
           (r.ally ? 0.2 : 0);
+        if (T) g += RACES.taste * regard(w, T, kindOf(w, p.cul), kindOf(w, o.cul));
         for (const [x, rx] of p.relto) {
           if (rx.op < -0.4 && (o.relto.get(x)?.op ?? 0) < -0.4) {
             g += 0.22;
@@ -479,6 +484,7 @@ export function campaigns(w: World) {
   w.stats.wars = w.active.length;
   const m = w.m;
   cells.clear();
+  const T = tables(m);
   const enemy = new Map<number, War>();
   const fronts = new Map<number, number>();
   for (const x of w.active) {
@@ -559,7 +565,7 @@ export function campaigns(w: World) {
           (w.city[j] ? 1.25 * df * shelter(w, j) : 1 + (df - 1) * 0.35) *
           (w.own[j] === d.id ? 1.1 : 0.85) +
         0.05;
-      const r = pa / pd;
+      const r = T ? pa / (pd * T.guard[kindOf(w, d.cul)]) : pa / pd;
       const p = (r * r) / (r * r + 1.3);
       w.battles.push(j);
       w.clash.push(a.id, d.id, j);

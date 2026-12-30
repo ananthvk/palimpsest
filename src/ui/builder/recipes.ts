@@ -1,4 +1,5 @@
 // Ready-made worlds for the builder, and what a set of settings will mean to anyone who has to live there.
+import type { NatureKind } from '../../sim/nature';
 import { DIALS, DIAL_KEYS, dial, type Make } from '../../sim/make';
 import { planetOf } from '../../sim/planet';
 import type { MapConfig, Shape } from '../../sim/terrain';
@@ -9,7 +10,7 @@ export interface Recipe {
   make: Make;
   shape?: Shape;
   land?: number;
-  nature?: '' | 'magic' | 'wild';
+  nature?: '' | NatureKind;
 }
 export const RECIPES: Recipe[] = [
   {

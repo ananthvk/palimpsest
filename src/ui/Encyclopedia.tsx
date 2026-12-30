@@ -1,4 +1,9 @@
 // The encyclopedia of a world. Every picture is drawn on the spot from the record the simulation uses.
+import { Kindred } from './Kindred';
+import { figure } from '../render/figure';
+import { lookOf } from '../game/ways/look';
+import { plainWear } from '../game/ways/wear';
+import { isStrange, hasMana } from '../sim/nature';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { TABS } from './extra';
 import { Plate } from './Plate';
@@ -352,7 +357,8 @@ function FolkPage({ f, k, n }: { f: Folk; k: number; n: Nature }) {
           for (let i = 0; i < 4; i++) {
             g.save();
             g.translate(i * 109 + 4, 0);
-            person(g, f, limbs(n, f), 120, 250, k * 97 + i * 13, [0x2b6f73, 0xa8324a, 0xd9a322, 0x5d6fa8][i]);
+            if (f.race) figure(g, { look: lookOf(f), tall: f.tall, fem: i % 2 > 0, seed: k * 97 + i * 13 + 1, outfit: plainWear(i) }, 60, 236, 190);
+            else person(g, f, limbs(n, f), 120, 250, k * 97 + i * 13, [0x2b6f73, 0xa8324a, 0xd9a322, 0x5d6fa8][i]);
             g.restore();
           }
         }}
@@ -380,6 +386,7 @@ function FolkPage({ f, k, n }: { f: Folk; k: number; n: Nature }) {
           ['Share', all && n.folk.length > 1 ? `${Math.round((100 * pop) / all)} in every 100 minds` : false],
         ]}
       />
+      <Kindred k={k} />
       {f.beast >= 0 && (
         <button onClick={() => pickBeast(f.beast)}>See what they were before they had names</button>
       )}
@@ -684,9 +691,9 @@ export default function Encyclopedia({ close: shut }: { close: () => void }) {
             />
             <h3>{n.world}</h3>
             <p>
-              {n.kind === 'wild'
+              {isStrange(n.kind)
                 ? `A world of ${n.pull < 0.85 ? 'light steps' : n.pull > 1.2 ? 'heavy steps' : 'ordinary weight'} under ${n.suns > 1 ? `two suns, the greater one ${n.star.word}` : `a ${n.star.word} sun called ${n.star.name}`}. Its leaves are the colour that light leaves them.`
-                : n.kind === 'magic'
+                : hasMana(n.kind)
                   ? `Much like the world you know, except that the ground hums in places. Where the violet lines run, there is mana.`
                   : m.cfg.make
                     ? 'Close to the one you know, with some of its numbers changed. The people are new.'

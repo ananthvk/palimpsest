@@ -18,11 +18,17 @@ import {
   type Plant,
 } from './life';
 import { PLACE, deepTime, type Moment } from './deeptime';
+import { creatureFolk } from './creatures';
+import { fantasyFolk } from './fantasy';
 import { TECHS, type Tech } from './tech';
 import { alterSky, planetOf } from './planet';
 import { asked, dial, makeKey } from './make';
 
-export type NatureKind = 'magic' | 'wild';
+export type NatureKind = 'magic' | 'wild' | 'fantasy' | 'creatures';
+/** Worlds whose sun, plants, beasts and metals are all made up. The others stand on Earth's. */
+export const isStrange = (k: string | undefined) => k === 'wild' || k === 'creatures';
+/** Worlds with mana in the ground, on Earth's own plants and beasts. */
+export const hasMana = (k: string | undefined) => k === 'magic' || k === 'fantasy';
 export const NATURES: { key: '' | NatureKind; name: string; note: string }[] = [
   {
     key: '',
@@ -35,9 +41,19 @@ export const NATURES: { key: '' | NatureKind; name: string; note: string }[] = [
     note: 'Mana runs in lines under the land. Mages, wards, walking stone, and things in the hills with hoards.',
   },
   {
+    key: 'fantasy',
+    name: 'Fantasy',
+    note: 'Elves, orcs, dwarves, demons, beast folk, now and then a dragon with a crown. Five to nine kinds, dealt anew for each world, with mana underfoot and old grudges between them.',
+  },
+  {
     key: 'wild',
     name: 'From nothing',
     note: 'New sun, plants, beasts and metals, and new minds to use them. Life evolves for 600 million years before the first village.',
+  },
+  {
+    key: 'creatures',
+    name: 'Creatures only',
+    note: 'Nobody here looks like you. Hives, herds, thinkers in the shallows, slow stones, forests with one mind. Bodies, families, wars and cities all come from the seed.',
   },
 ];
 /** What is settled before the map exists. */
@@ -124,9 +140,9 @@ const MANASTONE = {
 };
 function ownSky(c: MapConfig): Sky {
   if (!c.nature) return EARTH_SKY;
-  const g = { rng: hash(c.seed, 4242) | 0 };
+  const g = { rng: hash(c.seed, c.nature === 'creatures' ? 4343 : 4242) | 0 };
   const word = wordsmith(c.seed);
-  const wild = c.nature === 'wild';
+  const wild = isStrange(c.nature);
   const res = new Array(RESOURCES.length).fill(1);
   if (!wild) {
     res[R.Gems] = 3.2;
@@ -134,7 +150,7 @@ function ownSky(c: MapConfig): Sky {
     const mm = [...EARTH_MATTER].map(q => (q.role === R.Gems ? { ...q, ...MANASTONE } : q));
     return {
       ...EARTH_SKY,
-      kind: 'magic',
+      kind: c.nature,
       world: word(g, 2),
       star: { name: 'the Sun', color: 0xffe9a8, word: 'yellow' },
       moons: [
@@ -216,7 +232,7 @@ function ownSky(c: MapConfig): Sky {
     q.ways = matterWays(q, g);
   }
   return {
-    kind: 'wild',
+    kind: c.nature,
     world: word(g, 2),
     star: { name: word(g, 2), color: s.color, word: s.word },
     suns: chance(g, 0.18) ? 2 : 1,
@@ -459,6 +475,14 @@ const SWIMMERS = [
     at: [B.Ocean],
   },
 ];
+/** What storytellers have always called them. Only fantasy worlds use the old names. */
+const GENRE: Record<string, string> = {
+  'burns what it cannot carry': 'Dragon',
+  'walks through walls that were built without its leave': 'Troll',
+  'calls travellers by name from the reeds': 'Marsh serpent',
+  'hunts only those who are being talked about': 'Night hound',
+  'sits on roads and asks for the answer to a question': 'Riddler',
+};
 /** Things that should not be there. They live where mana is thick and people are few. */
 function monsters(c: MapConfig, sky: Sky, n: number, first: number): Beast[] {
   const g = { rng: hash(c.seed, 7171) | 0 };
@@ -723,7 +747,7 @@ const whole = last((c: MapConfig): Nature => {
   let herd = 1;
   let crop = 1;
   let mount: Beast | null;
-  if (c.nature === 'magic') {
+  if (!isStrange(c.nature)) {
     beasts = earthBeasts();
     plants = [
       ...earthPlants(),
@@ -732,21 +756,25 @@ const whole = last((c: MapConfig): Nature => {
         .slice(0, 5)
         .map((p, i) => ({ ...p, id: 100 + i })),
     ];
-    folk = magicFolk(c);
     beasts.push(...monsters(c, sky, 5, beasts.length));
+    if (c.nature === 'fantasy') {
+      for (const x of beasts) if (x.monster) x.name = GENRE[x.monster.does] ?? x.name;
+      folk = fantasyFolk(c, m, beasts);
+    } else folk = magicFolk(c);
     mount = beasts[0];
   } else {
+    const free = c.nature === 'creatures';
     const past = deepTime(
-      c.seed,
+      free ? c.seed + 77 : c.seed,
       m,
-      0.35 + rnd(g) * 0.5,
-      asked(c, 'thinkers') ? (rnd(g), Math.round(dial(c, 'thinkers'))) : pick(g, [1, 1, 2, 2, 3]),
+      free ? 0.6 + rnd(g) * 0.4 : 0.35 + rnd(g) * 0.5,
+      free ? 0 : asked(c, 'thinkers') ? (rnd(g), Math.round(dial(c, 'thinkers'))) : pick(g, [1, 1, 2, 2, 3]),
       dial(c, 'beasts'),
       asked(c, 'wildness') ? dial(c, 'wildness') : 1,
     );
     beasts = past.beasts;
     story = past.story;
-    folk = past.folk;
+    folk = free ? creatureFolk(c, m, past) : past.folk;
     plants = flora(c, m, sky);
     if (sky.mana) beasts.push(...monsters(c, sky, 3, beasts.length));
     const live = beasts.filter(x => !x.died && !x.sea && !x.monster && x.folk === undefined);
@@ -776,7 +804,7 @@ function altered(c: MapConfig, m: StaticMap, n: Nature): Nature {
   const p = planetOf(c);
   const plants = dial(c, 'plants');
   const kinds = dial(c, 'beasts');
-  if (n.kind !== 'wild') {
+  if (!isStrange(n.kind)) {
     // Our own list of life cannot be redrawn, but it can be cut short, or be joined by things that never were.
     if (kinds < 1) {
       n.beasts = n.beasts.filter((x, i) => x.monster || i < Math.max(4, n.beasts.length * kinds));
@@ -786,7 +814,7 @@ function altered(c: MapConfig, m: StaticMap, n: Nature): Nature {
       const more = flora(c, m, n).slice(0, Math.round((plants - 1) * 12));
       n.plants = [...n.plants, ...more.map((q, i) => ({ ...q, id: 200 + i }))];
     }
-    if (c.nature !== 'magic' && asked(c, 'thinkers')) n.folk = magicFolk(c);
+    if (!c.nature && asked(c, 'thinkers')) n.folk = magicFolk(c);
     // More kinds to choose from means better ones in the field and the yard.
     n.crop *= clamp(0.55 + 0.45 * Math.sqrt(plants), 0.7, 1.3);
     n.herd *= clamp(0.4 + 0.6 * Math.sqrt(kinds), 0.6, 1.25);
@@ -840,7 +868,7 @@ function tools(sky: Sky, mount: Beast | null, plants: Plant[], herd: number, cro
   const b = by(R.Iron);
   const f = by(R.Coal);
   const o = by(R.Oil);
-  const wild = sky.kind === 'wild';
+  const wild = isStrange(sky.kind);
   const low = (s: string) => s.toLowerCase();
   if (wild) {
     const ease = (heat: number) => Math.min(1.6, Math.max(0.35, 1300 / heat));
@@ -940,7 +968,7 @@ function tools(sky: Sky, mount: Beast | null, plants: Plant[], herd: number, cro
 /** Words for things this world does not have, replaced by the nearest thing it does have. */
 export function local(m: StaticMap, s: string): string {
   const n = m.nat;
-  if (n?.kind !== 'wild' || !s) return s;
+  if (!n || !isStrange(n.kind) || !s) return s;
   const land = n.beasts.filter(x => !x.died && !x.sea && !x.monster && x.folk === undefined);
   const low = (x?: { name: string }) => x?.name.toLowerCase();
   const by = (f: (x: Beast) => number) =>
@@ -980,7 +1008,7 @@ const goodName = (n: Nature, r: number): string => {
   if (r === R.Horses) return n.mount ? `${n.mount.name}s` : 'Open grass';
   const q = n.matter.find(x => x.role === r);
   if (q) return q.name;
-  if (n.kind === 'wild') {
+  if (isStrange(n.kind)) {
     const p = n.plants.find(
       x => x.use === (r === R.Spice ? 'spice' : r === R.Dyes ? 'dye' : r === R.Wine ? 'drink' : '-'),
     );

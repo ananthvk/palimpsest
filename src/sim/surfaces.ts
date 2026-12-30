@@ -1,6 +1,7 @@
 // What there is to write on, in any world. The list is grown from the plants, beasts and stones of that world, so a
 // people of the dunes of a red sun writes on what grows there. Each surface is a few physical numbers and a tool, and
 // the shape of the letters follows from those numbers alone. See rulesOf.
+import { isStrange, hasMana } from './nature';
 import { clamp } from './dmath';
 import { hash01 } from './rng';
 import { B, R } from './kinds';
@@ -285,12 +286,12 @@ export function surfaces(n: Nature): Map<string, Surface> {
   const wing = n.beasts.some(b => !b.died && b.body.wings > 0 && b.body.hide === 'feathers');
   const a: Surface[] = [
     made('clay', '', 'wet clay', 'the cut end of a stick', [], 0xb98a5e),
-    ...n.plants.flatMap(p => fromPlant(p, n.kind === 'wild')),
+    ...n.plants.flatMap(p => fromPlant(p, isStrange(n.kind))),
     ...n.beasts.flatMap(b => fromBeast(b, wing)),
     made(
       'stone',
       '',
-      `slabs of ${n.kind === 'wild' ? good(R.Marble) : 'stone'}`,
+      `slabs of ${isStrange(n.kind) ? good(R.Marble) : 'stone'}`,
       'a chisel',
       [B.Mountain, B.Mediterranean, B.Desert],
       n.matter.find(q => q.role === R.Marble)?.color ?? 0xcfcabd,
@@ -308,7 +309,7 @@ export function surfaces(n: Nature): Map<string, Surface> {
     made(
       'screen',
       '',
-      n.kind === 'magic' ? 'lit crystal panes' : 'lit screens',
+      hasMana(n.kind) ? 'lit crystal panes' : 'lit screens',
       'points of light',
       [],
       0x14262d,
@@ -320,7 +321,7 @@ export function surfaces(n: Nature): Map<string, Surface> {
     a.push(made('crystal', '', `cut ${low(gem.name)}`, 'a beam of light', [], gem.color));
   }
   if (n.mana) a.push(made('air', '', 'the air itself, where the mana is thick', 'one finger', [], 0x4a3f7a));
-  if (n.kind === 'wild') a.push(made('scent', '', 'posts and doorways, in scent', 'the wrist', [], 0x8a7a5a));
+  if (isStrange(n.kind)) a.push(made('scent', '', 'posts and doorways, in scent', 'the wrist', [], 0x8a7a5a));
   o = new Map(a.map(s => [s.key, s]));
   cache.set(n, o);
   return o;

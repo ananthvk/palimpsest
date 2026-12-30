@@ -4,6 +4,8 @@ A god game about emergent history, running entirely in the browser. Play it at *
 
 Nothing in the world is scripted. Terrain, climate, peoples, languages, faiths, rulers, wars and names all come out of a seed and a set of small laws that act province by province, year by year. Empires are not placed. They happen, and then they stop happening.
 
+![The realms of a thousand-year-old world, with the timeline of who ruled what below](docs/realms.jpg)
+
 ## Ways to play
 
 - **Pantheon.** Four gods, one world. Choose a people, live on their worship, and win three in five souls before three rival gods do. The rivals spend the same power on the same miracles. Your worshippers pray about what is really happening to them, and answering pays. Rivals offer pacts, demand tribute, and remember betrayals. When any god nears half of all souls, the others swear a league of heaven against it and strike at its greatest realm. If that god is you, your people see the strike coming and you can still turn it aside.
@@ -12,6 +14,10 @@ Nothing in the world is scripted. Terrain, climate, peoples, languages, faiths, 
 - **Today's challenge.** One world and one goal a day, the same for everyone: raise the smallest realm, bring down the greatest, grow a great city. Every power is free, and the fewest miracles wins.
 
 History does not stop at the modern age. Realms found councils to keep the peace, great powers can end the world in an afternoon and leave the survivors to relearn it, and some people build arks and go.
+
+![The same world at night in the electric age](docs/night.jpg)
+
+Ten map layers show realms, cultures, languages, faiths, knowledge, people, unrest, trade, bare land, and the world at night, lit first by hearths and later by electric cities.
 
 In any mode you can follow one realm, people or faith. You hear all its news, and when it ends, time stops for its epitaph and you choose whose story comes next.
 

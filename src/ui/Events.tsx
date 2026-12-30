@@ -1,11 +1,12 @@
 // The world's news of record, beside the map on screens with room for it: only what future schoolchildren will have to learn.
 import { useState } from 'react';
 import { E, useEngine } from './engine';
+import { on, useSettings } from './settings';
 import { Rich } from './Inspector';
 import type { Ev, EvKind } from '../sim/types';
 
 /** One small sign for each kind of event, drawn in a 20-unit box. */
-const SIGN: Record<EvKind, { d: string; c: string }> = {
+export const SIGN: Record<EvKind, { d: string; c: string }> = {
   state: { d: 'M5 17V3M5 4l10 2.6L5 10', c: '#2b6f73' },
   war: { d: 'M4 4l11 11M16 4L5 15M3.5 13.5l3 3M16.5 13.5l-3 3', c: '#a8324a' },
   ruler: { d: 'M3 15V6l4 4 3-6 3 6 4-4v9z', c: '#a5761a' },
@@ -68,6 +69,8 @@ export function Events() {
       /* private window */
     }
   };
+  useSettings();
+  if (!on('events')) return null;
   const year = Math.round(e.year);
   const list = open ? headlines(e.evs, year, 24) : [];
   let age = '';

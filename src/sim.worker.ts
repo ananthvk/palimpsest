@@ -66,6 +66,8 @@ let evs: Ev[] = [];
 let credit = 0;
 let last = 0;
 let lastSent = 0;
+/** Years have passed that the page has not been shown yet. At slow speeds the next year is too far off to wait for. */
+let owed = false;
 let warming = false;
 let culSent = 0;
 const REC = 5;
@@ -269,6 +271,7 @@ function frame() {
   evs = [];
   dead = [];
   culSent = w.year;
+  owed = false;
   lastSent = performance.now();
 }
 const cards = () =>
@@ -415,13 +418,12 @@ function loop() {
   if (w && speed && !warming) {
     credit = Math.min(credit + (dt / 1000) * speed, Math.max(2, speed / 4));
     const t = performance.now();
-    let did = 0;
     while (credit >= 1 && speed && performance.now() - t < 60) {
       credit--;
       tick();
-      did++;
+      owed = true;
     }
-    if (did && now - lastSent > 70) frame();
+    if (owed && now - lastSent > 70) frame();
   }
   setTimeout(loop, speed >= 60 ? 0 : 16);
 }
@@ -555,11 +557,14 @@ self.onmessage = (e: MessageEvent<ToWorker>) => {
       else frame();
       break;
     }
-    case 'run':
+    case 'run': {
+      const was = speed;
       speed = (game && game.phase !== 'live') || w.pan?.phase === 'choose' ? 0 : d.speed;
-      credit = 1;
+      // Pressing Play shows a new year at once. Changing speed while time runs must not, or dragging the slider would.
+      if (!was) credit = 1;
       if (!warming) frame();
       break;
+    }
     case 'law':
       if (warming || game || w.pan) break;
       {

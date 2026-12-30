@@ -1969,14 +1969,13 @@ h3 {
     display: none;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation: none !important;
-    transition-property: opacity, background-color, border-color !important;
-  }
-  button:active {
-    transform: none !important;
-  }
+/* ui/settings.ts puts this on the page, from the device's own wish or the player's. */
+.calm * {
+  animation: none !important;
+  transition-property: opacity, background-color, border-color !important;
+}
+.calm button:active {
+  transform: none !important;
 }
 .twig:focus-visible text {
   fill: var(--madder);

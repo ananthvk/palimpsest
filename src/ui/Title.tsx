@@ -3,6 +3,7 @@ import { NATURES, type NatureKind } from '../sim/nature';
 import { OFF } from '../sim/kinds';
 import { startTrial } from './Trial';
 import { results, today, trialOf } from '../game/trial';
+import { showSettings } from './Settings';
 import { useState } from 'react';
 import { E, SHAPES, SIZES, makeSave, store, useEngine } from './engine';
 import { millions } from './text';
@@ -209,6 +210,7 @@ export function Title() {
           ))}
         </div>
         <p className="more">
+          <button onClick={() => showSettings(true)}>Settings</button>
           <a href="https://github.com/ananthvk/palimpsest">Source code</a>
         </p>
         {load && (

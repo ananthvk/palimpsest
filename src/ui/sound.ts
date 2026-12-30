@@ -3,6 +3,7 @@
 // restless and great events ring a bell. Nothing here is recorded.
 import { hash } from '../sim/rng';
 import { E } from './engine';
+import { onSettings, recall } from './settings';
 let ctx: AudioContext | null = null;
 let out: GainNode;
 let wet: GainNode;
@@ -149,6 +150,14 @@ function tick() {
     }
   }
 }
+/** How loud everything is. The player's volume runs from 0 to 1. */
+const loud = () => 1.6 * recall('volume', 1) ** 2;
+let volume = recall('volume', 1);
+onSettings(() => {
+  if (volume === recall('volume', 1)) return;
+  volume = recall('volume', 1);
+  if (ctx && sound.on) out.gain.setTargetAtTime(loud(), ctx.currentTime, 0.1);
+});
 export const sound = {
   on: false,
   toggle() {
@@ -203,7 +212,7 @@ export const sound = {
       }
     }
     void ctx.resume();
-    out.gain.setTargetAtTime(1.6, ctx.currentTime, 0.8);
+    out.gain.setTargetAtTime(loud(), ctx.currentTime, 0.8);
     clearInterval(timer);
     seen = E.evs.length;
     timer = window.setInterval(tick, 330);
@@ -225,3 +234,19 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) void ctx.suspend();
   else void ctx.resume();
 });
+// Browsers allow no music before the first press. Someone who left it on last time gets it back then.
+try {
+  if (localStorage.getItem('elsewhen-sound')) {
+    addEventListener(
+      'click',
+      () => {
+        if (sound.on) return;
+        sound.start();
+        E.bump();
+      },
+      { once: true },
+    );
+  }
+} catch {
+  /* private window */
+}

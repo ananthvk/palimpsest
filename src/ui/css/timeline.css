@@ -1,0 +1,63 @@
+/* Zoom buttons above the timeline, and the bar and the way back that appear once it is zoomed in. */
+.timeline .grow {
+  right: 88px;
+}
+.right ~ footer .grow {
+  right: 468px;
+}
+.zoomers {
+  position: absolute;
+  right: 12px;
+  bottom: 100%;
+  margin-bottom: 10px;
+  display: flex;
+  gap: 4px;
+}
+.right ~ footer .zoomers {
+  right: 392px;
+}
+.zoomers button {
+  width: 34px;
+  padding: 6px 0;
+  background: #eef3eff0;
+}
+.unzoom {
+  position: absolute;
+  right: 8px;
+  bottom: 32px;
+  padding: 3px 9px;
+  font-size: 14px;
+}
+/* Thicker to the finger than to the eye. */
+.panbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 13px;
+  touch-action: none;
+  cursor: grab;
+  background: linear-gradient(#0000 4px, #cfdcd8 4px);
+}
+.panbar:active {
+  cursor: grabbing;
+}
+.panbar i {
+  position: absolute;
+  top: 4px;
+  bottom: 0;
+  min-width: 24px;
+  background: #7f9ea1;
+  border-radius: 3px;
+}
+.timeline .tip.news {
+  max-width: 330px;
+}
+.tip.news span + span {
+  margin-top: 4px;
+}
+@media (max-width: 860px) {
+  .zoomers {
+    display: none;
+  }
+}

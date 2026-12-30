@@ -13,11 +13,16 @@ import type { Shape } from '../sim/terrain';
 import { Title } from './Title';
 import { Armed, Laws, Powers } from './Powers';
 import { Menu } from './Menu';
+import { SettingsPanel } from './Settings';
+import { on, useSettings } from './settings';
 import { Modes, TopBar, Transport } from './Bars';
 import { Books, Chronicle, Epitaph } from './Books';
 
 const CityMap = lazy(() => import('./CityMap'));
 const Encyclopedia = lazy(() => import('./Encyclopedia'));
+/** Keys belong to whatever is being typed in. A slider wants only its arrows, so Space still plays and pauses. */
+const typing = (t: HTMLElement) =>
+  /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName) && (t as HTMLInputElement).type !== 'range';
 export function App() {
   const e = useEngine();
   const [tab, setTab] = useState<'none' | 'powers' | 'laws' | 'chronicle' | 'menu' | 'books' | 'ency'>(
@@ -44,7 +49,7 @@ export function App() {
   });
   useEffect(() => {
     const k = (ev: KeyboardEvent) => {
-      if (E.screen === 'title' || (ev.target as HTMLElement).tagName === 'INPUT') return;
+      if (E.screen === 'title' || typing(ev.target as HTMLElement)) return;
       if (ev.key === ' ' && (ev.target as HTMLElement).tagName !== 'BUTTON') {
         ev.preventDefault();
         E.toggle();
@@ -94,6 +99,7 @@ export function App() {
       className={`app ${e.screen} ${e.mode === 'night' && e.screen === 'play' ? 'dark' : ''} ${tab === 'powers' || tab === 'laws' ? 'casting' : ''}`}
     >
       <MapView />
+      <SettingsPanel />
       {e.screen === 'title' ? (
         <Title />
       ) : (
@@ -220,7 +226,7 @@ const HINT = {
   sandbox: [
     'Press Play and watch, or pick a speed',
     'Touch any land to read about it',
-    'Drag the timeline at the bottom to see the past',
+    'Drag the timeline at the bottom to see the past. Scroll over it, or pinch, to zoom in',
     'Pick a small realm and read its stars. If it is doomed, open Powers and prove them wrong',
   ],
   pantheon: [
@@ -236,6 +242,7 @@ const HINT = {
 };
 function Hints() {
   const e = useEngine();
+  useSettings();
   const m = e.save?.mode ?? 'sandbox';
   const key = `elsewhen-hint-${m}`;
   const [off, setOff] = useState<Record<string, boolean>>({});
@@ -245,7 +252,9 @@ function Hints() {
   } catch {
     /* private window */
   }
-  if (off[m] || old || !e.f || e.progress || e.save?.trial || e.f.pan?.phase === 'choose') return null;
+  if (!on('hints') || off[m] || old || !e.f || e.progress || e.save?.trial || e.f.pan?.phase === 'choose') {
+    return null;
+  }
   return (
     <div className="hints" role="note">
       <ul>

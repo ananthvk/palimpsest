@@ -4,6 +4,8 @@ import { E, useEngine } from './engine';
 import { LEGEND, MODES } from '../render/paint';
 import { millions } from './text';
 import { sound } from './sound';
+import { Speed } from './Speed';
+import { SettingsIcon, showSettings } from './Settings';
 
 const SPEEDS = [
   { s: 2, n: 'Slow' },
@@ -11,6 +13,11 @@ const SPEEDS = [
   { s: 30, n: 'Fast' },
   { s: 1000, n: 'Fastest' },
 ];
+/** The four buttons also start time. The slider and the box only set the speed. */
+const start = (s: number) => {
+  E.pace(s);
+  E.run(s);
+};
 export function TopBar({ menu }: { menu: () => void }) {
   const e = useEngine();
   const s = e.f?.stats;
@@ -27,6 +34,9 @@ export function TopBar({ menu }: { menu: () => void }) {
             ? `${[...e.eras].reverse().find(q => q.y <= e.year)?.n ?? 'The Age of First Fields'}, looking back`
             : e.f?.era}
         </span>
+        {e.speed > 0 && e.speed <= 1 && (
+          <i className="passing" key={e.f?.year} style={{ animationDuration: `${1 / e.speed}s` }} />
+        )}
       </div>
       {s && !past && (
         <ul className="stats">
@@ -118,10 +128,11 @@ export function Transport() {
         {e.speed ? 'Pause' : 'Play'}
       </button>
       {SPEEDS.map(x => (
-        <button key={x.s} disabled={stop} aria-pressed={e.speed === x.s} onClick={() => E.run(x.s)}>
+        <button key={x.s} disabled={stop} aria-pressed={e.speed === x.s} onClick={() => start(x.s)}>
           {x.n}
         </button>
       ))}
+      <Speed off={stop} />
       <button
         className="replay"
         disabled={!!e.progress}
@@ -131,6 +142,9 @@ export function Transport() {
       </button>
       <button className="replay" aria-pressed={sound.on} onClick={() => sound.toggle()}>
         Sound
+      </button>
+      <button className="gear" aria-label="Settings" title="Settings" onClick={() => showSettings(true)}>
+        <SettingsIcon />
       </button>
     </div>
   );

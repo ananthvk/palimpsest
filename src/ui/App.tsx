@@ -3,7 +3,7 @@ import { OFF } from '../sim/kinds';
 import { TrialPanel, settled, startTrial } from './Trial';
 import { results, today, trialOf } from '../game/trial';
 import { Legend } from './Legend';
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { E, SHAPES, SIZES, decode, encode, makeSave, store, useEngine, type Sel } from './engine';
 import { MapView } from './MapView';
 import { Timeline } from './Timeline';
@@ -25,9 +25,10 @@ import type { Shape } from '../sim/terrain';
 import type { Mode, RecordD, Save } from '../protocol';
 import type { EvKind } from '../sim/types';
 
+const Encyclopedia = lazy(() => import('./Encyclopedia'));
 const SPEEDS = [{ s: 2, n: 'Slow' }, { s: 8, n: 'Steady' }, { s: 30, n: 'Fast' }, { s: 1000, n: 'Fastest' }];
 export function App() {
-  const e = useEngine(); const [tab, setTab] = useState<'none' | 'powers' | 'laws' | 'chronicle' | 'menu' | 'books'>('none'), [fold, setFold] = useState(false);
+  const e = useEngine(); const [tab, setTab] = useState<'none' | 'powers' | 'laws' | 'chronicle' | 'menu' | 'books' | 'ency'>('none'), [fold, setFold] = useState(false);
   useEffect(() => { const h = decode(location.hash.slice(1)); if (h && location.hash.length > 4) E.start(h, 'play'); else { E.start(makeSave(Math.floor(Math.random() * 1e9), (['continents', 'inland sea', 'two worlds'] as Shape[])[Math.floor(Math.random() * 3)], 0, 'sandbox'), 'title'); } }, []);
   useEffect(() => { if (e.screen === 'title' && e.f && !e.progress && !e.speed) E.run(6); });
   useEffect(() => { const k = (ev: KeyboardEvent) => { if (E.screen === 'title' || (ev.target as HTMLElement).tagName === 'INPUT') return; if (ev.key === ' ' && (ev.target as HTMLElement).tagName !== 'BUTTON') { ev.preventDefault(); E.toggle(); } else if (ev.key >= '0' && ev.key <= '9') { const m = MODES[(+ev.key + 9) % 10]; if (m) E.setMode(m.key); } else if (ev.key === 'Escape') { if (E.power) E.arm(null); else if (E.sel) E.select(null); else setTab('none'); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, []);
@@ -36,9 +37,9 @@ export function App() {
   const right = e.sel ? 'insp' : tab === 'chronicle' ? 'chron' : e.f?.game || e.f?.pan || e.save?.trial ? 'oracle' : '';
   return <div className={`app ${e.screen} ${e.mode === 'night' && e.screen === 'play' ? 'dark' : ''} ${tab === 'powers' || tab === 'laws' ? 'casting' : ''}`}><MapView />{e.screen === 'title' ? <Title /> : <>
     <TopBar menu={() => setTab(tab === 'menu' ? 'none' : 'menu')} /><Modes />
-    <div className="left"><button className={`tabbtn ${tab === 'powers' ? 'on' : ''}`} aria-expanded={tab === 'powers'} onClick={() => setTab(tab === 'powers' ? 'none' : 'powers')}>Powers{e.f?.game && <em>{e.f.game.inf}</em>}{e.f?.pan?.gods[0] && <em>{Math.floor(e.f.pan.gods[0].power)}</em>}</button><button className={`tabbtn ${tab === 'chronicle' ? 'on' : ''}`} aria-expanded={tab === 'chronicle'} onClick={() => { E.select(null); setTab(tab === 'chronicle' ? 'none' : 'chronicle'); }}>Chronicle</button><button className="tabbtn" onClick={() => setTab('books')}>Book of ages</button>{!e.f?.game && !e.f?.pan && settled() && <button className={`tabbtn ${tab === 'laws' ? 'on' : ''}`} aria-expanded={tab === 'laws'} onClick={() => setTab(tab === 'laws' ? 'none' : 'laws')}>Laws</button>}{tab === 'laws' && !e.f?.game && !e.f?.pan && settled() && <Laws />}{tab === 'powers' && <Powers done={() => { if (innerWidth <= 860) setTab('none'); }} />}{tab !== 'powers' && tab !== 'laws' && <Events />}</div>
+    <div className="left"><button className={`tabbtn ${tab === 'powers' ? 'on' : ''}`} aria-expanded={tab === 'powers'} onClick={() => setTab(tab === 'powers' ? 'none' : 'powers')}>Powers{e.f?.game && <em>{e.f.game.inf}</em>}{e.f?.pan?.gods[0] && <em>{Math.floor(e.f.pan.gods[0].power)}</em>}</button><button className={`tabbtn ${tab === 'chronicle' ? 'on' : ''}`} aria-expanded={tab === 'chronicle'} onClick={() => { E.select(null); setTab(tab === 'chronicle' ? 'none' : 'chronicle'); }}>Chronicle</button><button className="tabbtn" onClick={() => setTab('books')}>Book of ages</button><button className="tabbtn" onClick={() => setTab('ency')}>Encyclopedia</button>{!e.f?.game && !e.f?.pan && settled() && <button className={`tabbtn ${tab === 'laws' ? 'on' : ''}`} aria-expanded={tab === 'laws'} onClick={() => setTab(tab === 'laws' ? 'none' : 'laws')}>Laws</button>}{tab === 'laws' && !e.f?.game && !e.f?.pan && settled() && <Laws />}{tab === 'powers' && <Powers done={() => { if (innerWidth <= 860) setTab('none'); }} />}{tab !== 'powers' && tab !== 'laws' && <Events />}</div>
     {right && <aside key={right === 'oracle' ? `${e.f?.pan?.phase ?? e.f?.game?.phase}` : right} className={`right ${right} ${fold && right === 'oracle' ? 'folded' : ''}`}>{right === 'oracle' && <button className="fold" aria-expanded={!fold} onClick={() => setFold(!fold)}>{fold ? `Show${asks ? `, ${asks} waiting` : ''}` : 'Hide'}</button>}{right === 'insp' ? <Inspector /> : right === 'chron' ? <Chronicle /> : e.f?.pan ? <PantheonPanel /> : e.f?.game ? <OraclePanel /> : <TrialPanel />}</aside>}
-    {e.epitaph && <Epitaph />}<Legend /><Notes /><Hints /><Armed /><footer><Transport /><Timeline /></footer>{tab === 'books' && <Books close={() => setTab('none')} />}{tab === 'menu' && <Menu close={() => setTab('none')} />}{e.progress && <Loading />}</>}</div>;
+    {e.epitaph && <Epitaph />}<Legend /><Notes /><Hints /><Armed /><footer><Transport /><Timeline /></footer>{tab === 'ency' && e.m && <Suspense fallback={null}><Encyclopedia close={() => setTab('none')} /></Suspense>}{tab === 'books' && <Books close={() => setTab('none')} />}{tab === 'menu' && <Menu close={() => setTab('none')} />}{e.progress && <Loading />}</>}</div>;
 }
 function Loading() { const p = useEngine().progress!; return <div className="loading" role="status"><b>{p.what}</b><i><s style={{ width: `${(100 * p.year) / p.to}%` }} /></i><span>{p.to > 1 ? `Year ${p.year} of ${p.to}` : 'A moment'}</span></div>; }
 

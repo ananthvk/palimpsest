@@ -40,3 +40,9 @@ Say what a thing does in plain words. Buttons are a verb and an object. Errors s
 ## Outside guidance used
 
 The owner pointed to two public skill collections, both MIT: `leonxlnx/taste-skill` (layout, restraint, copy) and `emilkowalski/skills` (motion, touch, phone details). Their advice is applied here. Their files are not copied into this repo, because the first installs a hook that runs its own script at the end of every turn, and both are written mainly for marketing pages and apps.
+
+## Encyclopedia
+
+`ui/Encyclopedia.tsx` is loaded only when opened. `render/life.ts` draws everything in it from the records in `nature`: plants by L-system or by curves, beasts as tubes along a spine with markings kept inside by drawing on a second sheet, stones as cut lumps and prisms, the world as a shaded ball. To see all of a world at once run `node scripts/plates.mjs 3 wild out.png beasts` (or `plants`, `rest`). To walk through the pages in the real game run `node scripts/pages.mjs`.
+
+In the Sandbox every page is open. In Pantheon a page is written when your worshippers live where the thing is found, and in the Oracle when people who can write do. `game/pages.ts` looks every ten years and keeps the list in the browser. It never touches the simulation.

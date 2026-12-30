@@ -2,6 +2,9 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Encyclopedia
+Asked for: a book of each world with every picture generated, blank at first in the games. Beasts, plants, stones, people and the planet are drawn from the same numbers the simulation uses, and the same drawings walk about on the map in empty country. Learned: canvas fills with the non-zero rule cancel where two shapes wind in opposite ways, which cut a saw edge into every limb until the winding matched. Shrinking `kinds.length` inside its own loop test gave three monsters instead of five.
+
 ## Worlds with magic, and worlds from nothing
 Asked for: one core of rules, with Earth as one preset among others. `nature.ts`, `deeptime.ts`, `life.ts` and `beasts.ts` do it, and Earth histories are unchanged to the last random number. Learned: evolution with only gains fills the sky with winged geniuses in 300 million years, so wings and wits now cost something. Monsters that raid every twenty years drown the chronicle, so they raid every seventy. Files that name `B.Forest` at the top must import from `kinds.ts`, because `terrain.ts` needs `nature.ts` and the circle leaves the enum undefined.
 

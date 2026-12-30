@@ -15,13 +15,13 @@ export interface Save { v: 1; cfg: MapConfig; acts: Act[]; year: number; mode: M
 export interface Layers { own: Uint16Array; cul: Uint16Array; rel: Uint16Array; pop: Uint8Array; tech: Uint8Array }
 export interface Live extends Layers { occ: Uint16Array; cul2: Uint16Array; mix: Uint8Array; rel2: Uint16Array; rmix: Uint8Array; unrest: Uint8Array; dev: Uint8Array; plag: Uint8Array; traffic: Uint8Array }
 export interface PolV { id: number; name: string; adj: string; stem: string; color: number; cul: number; rel: number; cap: number; born: number; died: number; gov: Gov; over: number; bond: string; cells: number; pop: number; mil: number; peak: number; parent: number; wars: number; ruler: string; unrest: number; asab: number; gold: number; legit: number; end: string; golden: number }
-export interface CulV { id: number; name: string; adj: string; color: number; parents: number[]; born: number; died: number; pop: number; cells: number; lang: number; root: number; how: string; home: number; still: number; why: string }
+export interface CulV { id: number; name: string; adj: string; color: number; parents: number[]; born: number; died: number; pop: number; cells: number; lang: number; root: number; how: string; home: number; still: number; why: string; kind?: number }
 export interface RelV { id: number; name: string; color: number; parents: number[]; born: number; died: number; pop: number; cells: number; folk: boolean; founder: string; holy: number; how: string; god: string }
 export interface CityV { id: number; name: string; cell: number; pop: number; founded: number; dead: number; cap: boolean; wonders: Wonder[]; past: { name: string; y: number }[]; gloss: string }
 export interface WarV { id: number; name: string; a: number[]; d: number[]; from: number }
 export interface Stats { pop: number; techs: number; wars: number; dead: number; states: number; warm: number }
 export interface Rec { year: number; l: Layers; cities: Uint8Array; pols: Float32Array }
-export interface Frame { t: 'frame'; year: number; live: Live; pols: PolV[]; culs: CulV[]; rels: RelV[]; cities: CityV[]; wars: WarV[]; routes: { path: number[]; sea: boolean; v: number }[]; battles: number[]; clash: number[]; laws: number[]; ev: Ev[]; recs: Rec[]; stats: Stats; era: string; game: Game | null; pan: Pan | null; cards: PeopleCard[]; running: number }
+export interface Frame { t: 'frame'; year: number; live: Live; pols: PolV[]; culs: CulV[]; rels: RelV[]; cities: CityV[]; wars: WarV[]; routes: { path: number[]; sea: boolean; v: number }[]; battles: number[]; clash: number[]; laws: number[]; ev: Ev[]; recs: Rec[]; stats: Stats; era: string; game: Game | null; pan: Pan | null; cards: PeopleCard[]; running: number; lairs?: import('./sim/beasts').Lair[] }
 export type ToWorker =
   | { t: 'new'; save: Save; port?: MessagePort } | { t: 'run'; speed: number } | { t: 'act'; k: PowerKey; c: number; a?: number; b?: number } | { t: 'branch'; year: number; luck?: number }
   | { t: 'pact'; c: number } | { t: 'stars'; id: number; pol: number }

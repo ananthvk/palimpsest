@@ -83,5 +83,5 @@ export const shadows = (w: World, pol: number) =>
     .slice(0, 8)
     .map(
       g =>
-        `${O(g)}, a ${sizeOf(g)} of ${people(g)}, ${livesOff(g)}${g.bought[pol] ? `. They have paid officials here since ${g.bought[pol]}, which nobody at court knows officially` : ''}`,
+        `${O(g)}, a ${sizeOf(g)} of ${people(g)} living off ${livesOff(g)}${g.bought[pol] ? `. They have paid officials here since ${g.bought[pol]}, which nobody at court knows officially` : ''}`,
     );

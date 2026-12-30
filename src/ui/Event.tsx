@@ -177,10 +177,10 @@ function Place({ v }: { v: Ev }) {
         . The people there were{' '}
         <Go k="culture" id={cul}>
           {E.culs.get(cul)?.name ?? 'forgotten'}
-        </Go>{' '}
-        and kept the{' '}
+        </Go>
+        . Their faith was{' '}
         <Go k="religion" id={rel}>
-          {E.rels.get(rel)?.name ?? 'old faith'}
+          {E.rels.get(rel)?.name ?? 'an old one'}
         </Go>
         .
       </p>

@@ -404,7 +404,7 @@ export function calendarDate(
     ? ((((year - cal.epoch) * h.year) % L.length) + L.length) % L.length
     : ((((1 - cal.start) * h.year - cal.slip) % total) + total) % total;
   let left = Math.min(total - 1, Math.floor(day0));
-  let month = 'days outside the months';
+  let month = 'the days outside the months';
   for (const m of monthsOf(w, cal, c)) {
     if (left < m.days) {
       month = m.name;

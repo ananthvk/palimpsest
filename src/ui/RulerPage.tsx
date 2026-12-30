@@ -39,7 +39,7 @@ function mark(pol: number, name: string, from: number, to: number): string {
 function accession(r: { born: number; from: number; to: number }): string {
   const age = r.from - r.born;
   const reign = r.to ? `ruled for ${r.to - r.from} years` : '';
-  if (age >= 0) return `Came to rule at ${age}${reign && `, and ${reign}`}`;
+  if (age >= 0) return `Came to rule at the age of ${age}${reign && `, and ${reign}`}`;
   const young = 'Was made young again while on the throne';
   return reign ? `${young}, and ${reign}` : young;
 }

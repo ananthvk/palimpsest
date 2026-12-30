@@ -358,7 +358,7 @@ function greatBook(g: Ground, c: Code) {
     'state',
     first || p.cells > 50 ? 2 : 1,
     `${fresh(w, [
-      `${p.ruler.name} has every law of ${P(p)} written in one place: ${name}, ${n} laws long`,
+      `${p.ruler.name} has every law of ${P(p)} written in one place: ${name}${name.includes(String(n)) ? '' : `, ${n} laws long`}`,
       `${p.ruler.name} finishes ${name} and orders all ${n} laws to be read aloud in every market of ${P(p)}`,
       `For the first time the judges of ${P(p)} all have the same book. They call it ${name}, by order of ${p.ruler.name}`,
     ])}${l ? `. ${SUBJECTS[hung].deed![0].toUpperCase()}${SUBJECTS[hung].deed!.slice(1)} now means ${painOf(w, l[1])}` : ''}`,

@@ -454,7 +454,9 @@ export function SeePart({ id }: { id: number }) {
           <h4>Its rulers</h4>
           {d.realms.map(r => (
             <div className="row" key={r.id}>
-              <Rich s={r.name} />
+              <span>
+                <Rich s={r.name} />
+              </span>
               <span className={r.cursed ? 'bad' : ''}>
                 {r.cursed
                   ? 'cursed'

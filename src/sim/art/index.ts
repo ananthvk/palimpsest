@@ -128,7 +128,7 @@ function found(w: World, c: City, cul: Culture, old: School | null): School {
       w,
       'culture',
       c.pop > 50 && chance(w, 0.3) ? 1 : 0,
-      `${master} of ${V(c)} is tired of ${over}, and says so in public. Half the young painters of the ${C(cul)} follow. The other half have commissions`,
+      `${master} of ${V(c)} is tired of the old rule, “${over}”, and says so in public. The younger painters of the ${C(cul)} follow. The older ones have commissions`,
       i,
     );
   }

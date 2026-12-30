@@ -214,7 +214,7 @@ function Note({ c, size }: { c: CoinD; size: number }) {
 function Number_({ c, size }: { c: CoinD; size: number }) {
   return (
     <span className="coin number" style={{ width: size * 1.3, height: size * 0.7 }} title={c.name}>
-      <b>{((c.seed * 7919) % 90000) / 100 + 100}</b>
+      <b>{(((c.seed * 7919) % 90000) / 100 + 100).toFixed(2)}</b>
       <small>{c.unit}</small>
     </span>
   );

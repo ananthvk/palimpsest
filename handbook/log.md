@@ -2,6 +2,9 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Music that belongs to the world
+Every world played the same eight chords, round and round every 42 seconds. Chords now come from the seed and the name of the current age, and the largest realm has a short tune of its own that plays about twice a minute, so a change at the top can be heard. A limiter keeps the last war from clipping. Measured by recording the game in Chrome for 30 seconds: typical level -25 dB, peak -10 dB. Still nobody has listened to it.
+
 ## Worlds beyond live on
 Reading a wild world from 1700 to 2900: once arks landed nothing followed. Three worlds were called Ghody and ten doors opened on the same man asking the price of cheese. Now each world has its own name, a kind (garden, ocean, dust, ice) that sets how many it feeds, and real numbers that grow. Such a world can stop taking orders, take in people from crowded cities, send plans through its door, and shut the door when there are ten wars here. A last war closes every door, since no one here can run one. If a world out there has close to a million people, its descendants may land within 400 years and bring back the books, once per last war. All in `beyond` in `late.ts`. The encyclopedia has a page, Other worlds, drawn by `src/render/beyond.ts`: the kind is real, coasts come from a hash, and night lights follow the population.
 

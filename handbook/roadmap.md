@@ -25,8 +25,8 @@ Update this with every commit. Top of the list is what to do next.
 ## Later
 
 - Balance both game modes again after the ages change
-- Sound has never been checked by ear by its author. Music may be too loud or too repetitive
-- More for the late game: rivalry in orbit, contact with people who left
+- Sound has been measured (quiet, never clips) but never checked by ear by its author
+- More for the late game: rivalry in orbit
 - Wild animals on the map, from the generated wildlife
 
 - [x] Smarter rival gods, bred offline, with a difficulty setting (`minds.ts`, `scripts/breed.ts`, `scripts/duel.ts`)

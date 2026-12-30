@@ -102,7 +102,7 @@ export class Engine {
   choose(cul: number, name: string) { this.speed = 2; this.wish = 2; this.post({ t: 'choose', cul, name }); }
   answer(g: number, yes: boolean) { this.post({ t: 'pact', c: g * 2 + (yes ? 1 : 0) }); }
   law(k: number, level: number) { this.post({ t: 'law', c: k * 10 + level }); }
-  speak(ids: number[]) { this.speed = 4; this.wish = 4; this.post({ t: 'speak', ids }); } boon(key: string) { this.post({ t: 'boon', key }); } endless() { this.post({ t: 'endless' }); } redeal() { this.post({ t: 'redeal' }); }
+  speak(ids: number[]) { this.speed = 2; this.wish = 2; this.post({ t: 'speak', ids }); } boon(key: string) { this.post({ t: 'boon', key }); } endless() { this.post({ t: 'endless' }); } redeal() { this.post({ t: 'redeal' }); }
   private saved: ((s: Save) => void) | null = null; getSave(): Promise<Save> { return new Promise(r => { this.saved = s => r(this.save?.trial ? { ...s, trial: { ...this.save.trial } } : s); this.post({ t: 'save' }); }); }
   /** Glide to a place, leaving room for the side panel. */
   go(c: number, z?: number) { if (!this.m || c < 0) return; this.fly = { x: this.m.sx[c], y: this.m.sy[c], z, t: performance.now() }; }

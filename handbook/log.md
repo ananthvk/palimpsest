@@ -2,6 +2,9 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## The Oracle on a phone
+Played at phone size. The chapter, the candles and the button that speaks your prophecies now stay in sight while the list scrolls, and so does Hide. A chapter starts at Slow, because at the old speed 66 years were gone in 17 seconds, before anyone could read the odds and act on them.
+
 ## War damage on city maps
 A city now remembers each time it was taken, burned, bombed or hit by a star (`City.scars`, the latest dozen). The city map shows the wrecked quarters going dark and being rebuilt over the next decades, and the year slider has a red mark at each. Which quarter burned is the map's guess, spread from one side, but the year, the cause and the share are what happened. No history changed, because nothing here rolls dice.
 

@@ -106,7 +106,7 @@ self.onmessage = (e: MessageEvent<ToWorker>) => {
     case 'branch': {
       if (warming || game || w.pan) break; let k = keys.length - 1; while (k > 0 && keys[k].f.year > d.year) k--; keys.length = k + 1; w = thaw(keys[k].f, m); ripples = ripples.filter(r => r.y <= d.year && !r.now); recs = []; evs = []; dead = []; save.acts = save.acts.filter(a => a.y <= d.year); const from = w.year; send({ t: 'cut', year: from }); culSent = 0; redo(from); if (from > 0) { keys[k] = keys[k]; } fast(d.year, 'Turning back', () => { if (d.luck) { const x: Act = { y: w.year, k: 'luck', c: d.luck }; doAct(x); save.acts.push(x); } }); break;
     }
-    case 'speak': if (game && game.phase === 'choose') { speak(game, d.ids, w); speed = 4; frame(); live(); } break;
+    case 'speak': if (game && game.phase === 'choose') { speak(game, d.ids, w); speed = 2; frame(); live(); } break;
     case 'choose': if (w.pan?.phase === 'choose') { index(w); choosePeople(w, d.cul, d.name); save.pick = [d.cul, d.name]; drain(); speed = 2; frame(); } break;
     case 'boon': if (game && game.phase === 'boon') { nextChapter(game, w, d.key); draw(); } break;
     case 'endless': if (game && game.phase === 'won') { game.endless = true; offer(game); frame(); } break;

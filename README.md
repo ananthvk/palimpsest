@@ -12,7 +12,7 @@ Nothing in the world is scripted. Terrain, climate, peoples, languages, faiths, 
 
 In any mode you can follow one realm, people or faith. You hear all its news, and when it ends, time stops for its epitaph and you choose whose story comes next.
 
-A world is its seed plus what you did to it, so a whole history fits in a link.
+A world is its seed plus what you did to it, so a whole history fits in a link. You can also save a picture, a time-lapse film, or the whole history as an illustrated book.
 
 ## The laws
 

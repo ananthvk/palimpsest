@@ -11,6 +11,7 @@ import { priceOf } from '../game/prophecy';
 import { millions } from './text';
 import { DEEDS, done } from './deeds';
 import { Houses, Lineage } from './Lineage';
+import { saveBook } from './book';
 import { sound } from './sound';
 import { savePicture, saveFilm } from './export';
 import type { Shape } from '../sim/terrain';
@@ -82,7 +83,7 @@ function Menu({ close }: { close: () => void }) {
   return <div className="veil" onClick={close}><div className="menu" ref={ref} tabIndex={-1} role="dialog" aria-label="Menu" onClick={x => x.stopPropagation()}><h2>World {e.save?.cfg.seed}</h2>
     {!g && <><label>Save as<span className="seed"><input value={name} maxLength={40} onChange={x => setName(x.target.value)} /><button onClick={async () => { const s = await E.getSave(); setMsg(store.put({ ...s, name, when: Date.now() }) ? 'Saved in this browser.' : 'This browser would not store the save. Copy the link instead.'); }}>Save</button></span></label></>}
     <button onClick={async () => { const s = await E.getSave(), u = `${location.origin}${location.pathname}#${encode(s)}`; try { await navigator.clipboard.writeText(u); setMsg('Link copied. Anyone who opens it gets this same history.'); } catch { setMsg(u); } }}>{g ? 'Copy a link to this challenge' : 'Copy a link to this history'}</button>
-    <div className="rowbtn"><button onClick={() => { close(); setTimeout(savePicture, 300); }}>Save the map as a picture</button><button onClick={() => { close(); setTimeout(saveFilm, 300); }}>Save a time-lapse film</button></div>
+    <div className="rowbtn"><button onClick={() => { close(); setTimeout(savePicture, 300); }}>Save the map as a picture</button><button onClick={() => { close(); setTimeout(saveFilm, 300); }}>Save a time-lapse film</button><button onClick={() => { close(); setTimeout(() => void saveBook(), 200); }}>Save the history as a book</button></div>
     <label className="check"><input type="checkbox" checked={sound.on} onChange={() => sound.toggle()} />Play music made from this world</label>
     <label className="check"><input type="checkbox" checked={e.hush} onChange={x => { E.hush = x.target.checked; E.bump(); }} />Hide event captions on the map</label>
     <p className="keys">Space plays and pauses. Keys 1 to 9 change the map layer. Escape puts a power down.</p>{msg && <p role="status" className="callout">{msg}</p>}<div className="rowbtn"><button className="strong" onClick={close}>Back to the world</button><button onClick={() => { history.replaceState(null, '', location.pathname); E.start(makeSave(Math.floor(Math.random() * 1e9), 'continents', 0, 'sandbox'), 'title'); close(); }}>Leave for the title page</button></div></div></div>;

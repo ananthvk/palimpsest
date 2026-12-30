@@ -9,7 +9,7 @@ import { P, C, F, V, LAW, addCul, addRel, ev, forget, holder, know, learn, setFo
 import { addCulture, traitsFor } from './create';
 import { creole, daughter, faithName, godName, langDist, personName, landName } from './language';
 import type { Culture, Religion, World } from './types';
-import { ink } from './core';
+import { fresh, ink } from './core';
 
 export function climate(w: World) {
   // Long slow swings of warmth, with quicker weather on top.
@@ -209,7 +209,7 @@ export function ethnogenesis(w: World) {
     const home = g.reduce((x, y) => (w.pop[y] > w.pop[x] ? y : x)); w.langs.push(creole(w, w.langs[A.lang], w.langs[Bc.lang], w.langs.length, w.year));
     const n = addCulture(w, { lang: w.langs.length - 1, home, parents: [a, b], how: `Born where the ${A.name} and the ${Bc.name} met`, tr: traitsFor(w, home, A.tr.map((t, q) => (t + Bc.tr[q]) / 2)), descent: chance(w, 0.5) ? A.descent : Bc.descent, color: blend(A.color, Bc.color) });
     for (const j of g) { w.cul[j] = n.id; w.cul2[j] = 0; w.mix[j] = 0; }
-    ev(w, 'culture', 2, `Generations of mixing between ${C(A)} and ${C(Bc)} have made a new people, the ${C(n)}`, home); break;
+    ev(w, 'culture', 2, fresh(w, [`Generations of mixing between ${C(A)} and ${C(Bc)} have made a new people, the ${C(n)}`, `Where ${C(A)} and ${C(Bc)} share wells and weddings, children call themselves something else now: the ${C(n)}`, `The market talk of ${C(A)} and ${C(Bc)} has become a language of its own, and its speakers a people, the ${C(n)}`, `Neither ${C(A)} nor ${C(Bc)} will claim them, so they claim themselves: the ${C(n)}`]), home); break;
   }
   // Life changes a people.
   if (c) { const t = rint(w, 6); c.tr[t] = clamp(c.tr[t] + gauss(w) * 0.03, 0.05, 0.95); }
@@ -256,7 +256,7 @@ export function belief(w: World) {
 export function prophet(w: World, i: number, force: boolean): Religion {
   const x = foundFaith(w, i, [w.religions[w.rel[i]]], 'prophet', force); x.how = `Preached by ${x.founder} in year ${w.year}`;
   disk(w, i, force ? 5 : 3, (j, f) => { if (w.pop[j] > 0.3) addRel(w, j, x.id, (force ? 0.95 : 0.8) * (0.4 + f * 0.6)); }); w.rel2[i] = w.rel[i]; w.rel[i] = x.id; w.rmix[i] = 0.2;
-  ev(w, 'faith', 3, `${x.founder} begins to preach ${F(x)} in ${nearCity(w, i)}`, i); return x;
+  ev(w, 'faith', 3, fresh(w, [`${x.founder} begins to preach ${F(x)} in ${nearCity(w, i)}`, `${x.founder} comes down from the hills above ${nearCity(w, i)} after forty days, with ${F(x)}`, `In ${nearCity(w, i)} a fever breaks, and ${x.founder} wakes with ${F(x)} complete in every word`, `${x.founder} is thrown out of a temple in ${nearCity(w, i)} and starts ${F(x)} on its steps`, `Twelve people in ${nearCity(w, i)} listen to ${x.founder}. By winter ${F(x)} needs a bigger room`]), i); return x;
 }
 export { langDist, R };
 export const refood = (w: World) => { for (const i of w.m.landCells) setFood(w, i); };

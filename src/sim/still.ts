@@ -14,6 +14,10 @@ export const heed = (cu: Culture) => (cu.still ? 0.07 : 1);
 /** A people that has just woken learns like the young. */
 export const wide = (w: World, cu: Culture) => (cu.still ? 0 : cu.woke && w.year - cu.woke < 80 ? 2.6 : 1);
 
+/** No people stays the cleverest for long. Every triumph leaves behind people whose living depends on it, and they do not like the next one. */
+export const spark = (w: World, cu: Culture) => (cu.spark ? cu.spark * Math.max(0, 1 - (w.year - cu.sparkY!) / 260) : 0);
+export const weary = (w: World, cu: Culture) => ((w.cfg.off ?? 0) & OFF.still ? 1 : 1 / (1 + 0.45 * spark(w, cu)));
+
 export function still(w: World) {
   if (w.year % 10 || w.year < 150 || (w.cfg.off ?? 0) & OFF.still) return; const m = w.m, n = w.cultures.length, know1 = new Float64Array(n), pop = new Float64Array(n), out = new Float64Array(n), edge = new Float64Array(n), cells = new Float64Array(n), full = new Float64Array(n), calm = new Float64Array(n), ore = new Uint8Array(n), foreign = new Float64Array(n), zeal = new Float64Array(n);
   for (const i of m.landCells) { const c = w.cul[i], p = w.pop[i], t = bitcount(w.k0[i]) + bitcount(w.k1[i]); cells[c]++; pop[c] += p; know1[c] += t * p; full[c] += p * Math.min(1, p / (w.cap[i] + 0.01)); calm[c] += p * (1 - w.unrest[i]); zeal[c] += p * (w.religions[w.rel[i]]?.folk ? 0.35 : w.religions[w.rel[i]].hier * 0.6 + (1 - w.religions[w.rel[i]].toler) * 0.6); if (m.res[i] === 1 || m.res[i] === 2) ore[c] = 1;

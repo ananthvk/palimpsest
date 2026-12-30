@@ -25,6 +25,8 @@ The player can scale seven of them in the Sandbox (`laws.ts`).
 
 A people can stop. Every ten years each people is checked for four causes: almost no contact with others (`alone`), a strict faith and closed minds (`creed`), full stores and quiet streets with an orderly people (`comfort`), or no copper and iron (`metal`). While it lasts they invent nothing and take in 7% of what neighbours know. It ends when its cause ends, when others rule them, by curiosity, or when a god inspires a genius there. A people that wakes learns fast for 80 years.
 
+Clever peoples tire as well: each world first makes the next less likely for 260 years (`weary`), so the lead in invention moves around.
+
 Expect 5 to 15 peoples to be still at any time, holding 0 to 35% of people, for 150 years at the median and up to a thousand. Measure with `scripts/still.ts`.
 
 ## The far end of the tree

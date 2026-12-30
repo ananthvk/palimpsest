@@ -5,7 +5,7 @@ import { L } from './laws';
 import { sq, clamp, dsin, dlog } from './dmath';
 import { rnd, rint, gauss, chance, pick, hash01, wpick } from './rng';
 import { B, OFF, R, NL } from './terrain';
-import { heed, wide } from './still';
+import { heed, spark, wide, weary } from './still';
 import { TECHS, NT, TK, canLearn, has, bitcount } from './tech';
 import { P, C, F, V, LAW, addCul, addRel, ev, forget, holder, kin, know, learn, setFood } from './core';
 import { addCulture, traitsFor } from './create';
@@ -118,7 +118,7 @@ const NEED = [1, 18, 48, 110, 225, 370, 490, 590, 680, 700, 720];
 export function invent(w: World, i: number, p: number): boolean {
   const m = w.m, k0 = w.k0[i], k1 = w.k1[i], cu = w.cultures[w.cul[i]];
   const crowd = (e: number) => { const q = (w.stats.pop * 7.3) / m.landCells.length / NEED[e], r = q * q; return Math.min(1.2, r * r);  };
-  p *= (p < 1 ? wide(w, cu) : 1) * (0.4 + 1.2 * cu.tr[4]) * (has(k0, k1, TK.writing) ? 1.4 : 1) * (has(k0, k1, TK.philosophy) ? 1.25 : 1) * (has(k0, k1, TK.universities) ? 1.5 : 1) * (has(k0, k1, TK.printing) ? 1.5 : 1) * (has(k0, k1, TK.science) ? 1.7 : 1) * (has(k0, k1, TK.minds) ? 1.8 : 1) * (1 - 0.6 * w.unrest[i]);
+  p *= (p < 1 ? wide(w, cu) * weary(w, cu) : 1) * (0.4 + 1.2 * cu.tr[4]) * (has(k0, k1, TK.writing) ? 1.4 : 1) * (has(k0, k1, TK.philosophy) ? 1.25 : 1) * (has(k0, k1, TK.universities) ? 1.5 : 1) * (has(k0, k1, TK.printing) ? 1.5 : 1) * (has(k0, k1, TK.science) ? 1.7 : 1) * (has(k0, k1, TK.minds) ? 1.8 : 1) * (1 - 0.6 * w.unrest[i]);
   // Without luck, thought adds up. Every clever year counts, and the next idea comes when enough of them have passed.
   const sure = p < 1 && !!((w.cfg.off ?? 0) & OFF.luck); if (sure) { cu.idea = (cu.idea ?? 0) + p; if (cu.idea < 1) return false; } else if (rnd(w) >= p) return false;
   const opts: number[] = []; for (let t = 0; t < NT; t++) if (!has(k0, k1, t) && canLearn(k0, k1, t)) opts.push(t);
@@ -129,7 +129,9 @@ export function invent(w: World, i: number, p: number): boolean {
   if (sure) { const need = 1 / Math.max(0.02, crowd(TECHS[t].era)); if (cu.idea! < need) return false; cu.idea! -= need; } else if (rnd(w) > crowd(TECHS[t].era)) return false;
   if (w.late.winter && TECHS[t].era > 2 && w.year - w.late.winter < 30 + TECHS[t].era * 18) return false; // no one reads by firelight while the books are what is burning
   learn(w, i, t); const q = TECHS[t];
-  if (!w.firsts[q.key]) { w.firsts[q.key] = w.year; ev(w, 'tech', q.era > 5 || ['writing', 'iron', 'gunpowder', 'printing', 'ocean', 'philosophy'].includes(q.key) ? 3 : 1, `The ${C(cu)} of ${nearCity(w, i)} ${w.late.winter ? `find ${q.name.toLowerCase()} again, in old books and older ruins. ${q.note}` : `are the first to know ${q.name.toLowerCase()}. ${q.note}`}`, i); }
+  if (!w.firsts[q.key]) { w.firsts[q.key] = w.year; cu.spark = spark(w, cu) + 1; cu.sparkY = w.year; const o = w.torch, x = `the ${C(cu)} of ${nearCity(w, i)}`, X = `The ${x.slice(4)}`, n = q.name.toLowerCase(); let past = '';
+    if (o?.c === cu.id) o.n++; else { if (o && o.n > 4 && !w.late.winter) past = ` For ${w.year - o.y} years every new idea in the world had come from the ${C(w.cultures[o.c])}`; w.torch = { c: cu.id, n: 1, y: w.year }; }
+    ev(w, 'tech', past || q.era > 5 || ['writing', 'iron', 'gunpowder', 'printing', 'ocean', 'philosophy'].includes(q.key) ? 3 : 1, `${w.late.winter ? `${X} find ${n} again, in old books and older ruins` : fresh(w, [`${X} are the first to know ${n}`, `${X} work out ${n} before anyone else`, `Nobody in the world knows ${n} until ${x} do`, `${X} have something no one else has: ${n}`])}. ${q.note}${past}`, i); }
   return true;
 }
 /** Drops the newest skill no other skill here leans on. */

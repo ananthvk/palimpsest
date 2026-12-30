@@ -116,7 +116,7 @@ export function placeName(w: HasRng, L: Lang[], id: number, hints: Concept[]): {
 }
 export const peopleName = (w: HasRng, L: Lang[], id: number) => nice(() => word(L, id, fresh(w), 2), 4, 8);
 export const landName = (L: Lang[], id: number, stem: string) => cap(join(stem.toLowerCase().replace(/[aeiouy]+$/, ''), L[id].suf.land || 'a'));
-export const adjective = (s: string) => { const b = s.replace(/[aeiouy]+$/i, ''); return (b.length < 3 ? s : b) + (/[aeiou]$/i.test(s) ? 'an' : /[nrl]$/i.test(s) ? 'ian' : /sh$|ch$/i.test(s) ? 'i' : 'ish'); };
+export const adjective = (s: string) => { const b = s.replace(/[aeiouy]+$/i, ''); return (b.length < 3 ? s : b) + (/[aeiou]$/i.test(s) ? 'an' : /[nrls]$/i.test(s) ? 'ian' : /sh$|ch$/i.test(s) ? 'i' : 'ish'); };
 /** How a foreign name sounds after it passes into this language. */
 export function borrow(L: Lang[], id: number, name: string): string {
   const s = tidy(apply(name.toLowerCase(), L[id].shifts.slice(-3))); return cap(s.length < 3 ? name.toLowerCase() : s);

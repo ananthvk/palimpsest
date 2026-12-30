@@ -5,6 +5,7 @@ import { Lines } from './Event';
 import { RulerArt } from './Art';
 import { Portrait } from './Heraldry';
 import { Bar, Rich, useDetail } from './Inspector';
+import { Returned } from './Afterlife';
 import { FollowButton } from './Lives';
 import { E, useEngine, type Sel } from './engine';
 import { cap, millions, nature, vice } from './text';
@@ -107,6 +108,16 @@ export function RulerPage({ s }: { s: Sel }) {
         {told.length > 0 && <Lines list={told} />}
       </section>
       {now && <FollowButton who={`ruler:${pol}`} name={bare} />}
+      {!now && E.f?.rules?.goingback === 1 && !E.save?.cfg.real && past.to - past.from > 1 && (
+        <section>
+          <h3>A second try</h3>
+          <p>
+            {bare} wakes up in {r.from} again and remembers all of it. Everything after that day is written anew.
+          </p>
+          <button onClick={() => E.again(pol, r.from, r.to, past.how)}>Let {bare} go back</button>
+        </section>
+      )}
+      <Returned id={pol} nth={nth} />
       <RulerArt id={s.id} />
       <div className="rowbtn">
         {before && <Next pol={pol} nth={nth - 1} say={`Before: ${before.name}`} />}

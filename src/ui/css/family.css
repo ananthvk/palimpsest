@@ -58,3 +58,7 @@
 .turf {
   margin: 6px 0;
 }
+.tally .bar {
+  grid-template-columns: minmax(150px, 330px) 1fr;
+  margin: 5px 0;
+}

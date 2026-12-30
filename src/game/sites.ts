@@ -4,13 +4,18 @@ import { STAGES } from '../sim/bands';
 import { CHOKE_NAME, FORT_NAME } from '../sim/forts';
 import { gangs, sizeOf } from '../sim/outlaws';
 import { LINES } from '../sim/outlaws/lines';
-import { BODY, demigods, sideOf } from '../sim/divine/field';
+import { bodyOf, demigods, sideOf } from '../sim/divine/field';
 import type { Cult, Was } from '../sim/divine/cult';
+import { nearCity } from '../sim/land';
+import { binders } from '../sim/souls/binders';
+import { HAUNTS, haunting } from '../sim/souls/haunts';
+import { Z, spirits } from '../sim/spirits';
+import { GIFTS, SPIRITS, called, type SpiritKey } from '../sim/spirits/kinds';
 import { P } from '../sim/core';
 import { SPOILED, marksOf } from '../sim/accidents/marks';
 import type { World } from '../sim/types';
 
-export type SiteKind = 'den' | 'half' | 'spoiled' | 'camp' | 'fort' | 'mega' | 'door';
+export type SiteKind = 'haunt' | 'spirit' | 'den' | 'half' | 'spoiled' | 'camp' | 'fort' | 'mega' | 'door';
 export interface Site {
   id: string;
   kind: SiteKind;
@@ -23,7 +28,7 @@ export interface Site {
 }
 const LOOK = { camp: 0, fort: 1, castle: 2, star: 3, base: 4 };
 const times = (n: number) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
-const LOOKS: Was[] = ['hero', 'mortal', 'beast', 'grove', 'plant', 'machine', 'outsider', 'woe'];
+const LOOKS: Was[] = ['hero', 'mortal', 'beast', 'grove', 'plant', 'machine', 'outsider', 'woe', 'herd', 'wolves', 'bees', 'locusts', 'crows'];
 /** At home, or wherever its side is fighting. */
 function whereIs(w: World, c: Cult): number {
   const p = sideOf(w, c);
@@ -127,7 +132,7 @@ export const SITES: ((w: World) => Site[])[] = [
         cell: at,
         color: 0xf4dc93,
         lines: [
-          `${c.name}, ${BODY[c.was]!.name}, half a god`,
+          `${c.name}, ${bodyOf(c.was)!.name}, half a god`,
           at === c.cell ? 'It is at home, and people bring it things' : 'It is out with an army',
         ],
       };
@@ -147,6 +152,47 @@ export const SITES: ((w: World) => Site[])[] = [
           `${g.boss.name}, called ${g.alias}, runs it`,
         ],
       })),
+  w =>
+    spirits(w).map(s => ({
+      id: `spirit${s.id}`,
+      kind: 'spirit' as const,
+      look: (Object.keys(SPIRITS) as SpiritKey[]).indexOf(s.kind),
+      name: s.name,
+      cell: s.cell,
+      color: s.heart < -0.15 ? 0xb06a8c : 0x9fe0d0,
+      lines: [
+        `${Z(s)}, ${called(s.kind)}`,
+        s.pact
+          ? `It has a contract with ${P(w.pol[s.pact.pol])}: ${GIFTS[s.pact.gift].says}`
+          : SPIRITS[s.kind].seen[s.id % SPIRITS[s.kind].seen.length],
+      ],
+    })),
+  w => {
+    const masters = binders(w);
+    return [
+      ...haunting(w).map(h => ({
+        id: `haunt${h.id}`,
+        kind: 'haunt' as const,
+        look: 0,
+        name: h.name || HAUNTS[h.kind].name,
+        cell: h.cell,
+        color: 0xe8eef2,
+        lines: [
+          `Near ${nearCity(w, h.cell)}, since ${h.y}. ${HAUNTS[h.kind].now}`,
+          `What lets them go: ${HAUNTS[h.kind].rest}`,
+        ],
+      })),
+      ...masters.map(b => ({
+        id: `binder${b.id}`,
+        kind: 'haunt' as const,
+        look: 1,
+        name: `The house of ${b.who.name}`,
+        cell: b.cell,
+        color: 0x6b4f7a,
+        lines: [`${b.who.name} came in ${b.y}, ${b.why}`, 'The dead who worked for nobody work here now'],
+      })),
+    ];
+  },
   w =>
     marksOf(w)
       .filter(k => !k.over && w.m.land[k.cell])

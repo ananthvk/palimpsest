@@ -174,6 +174,33 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Gods come from everything, not mostly from plants
+
+**What.** `src/sim/divine/things.ts` is a table of 22 things that people live with and end up talking to: a mountain, one that smokes, a river, a warm spring, an old wood, the sea, fog, ice, a dune that sings, a hole in a hill, a stone that fell, bees, locusts, spiders, crows, snakes, wolves, herds, a whale, a crossroads, a bell, a furnace. Each says where it is found and what a god out of it would be a god of. Six more ideas are prayed to: the moon, rain, wind, the fire in the kitchen, justice, sleep. Four authorities are new: the moon, the wind, the hearth, all that crawls. Worlds made from nothing use their own creatures, not bees.
+
+**Why.** Ananth played a pantheon and met trees and plants. Counted over six worlds he was right: 35 of 75 gods had been a wood or a plant, and forests were an authority of two gods in three, because beasts, blights and herbs all brought one along.
+
+**Now.** Over nine worlds no origin makes more than a fifth of the gods. What is prayed to already makes room for something else, so the second wood has a third of the chance of the first. Mean power and rank by origin lie close together, and none leads in all three runs.
+
+**Also.** A world made from nothing could have no land animals left, and then nobody to be a people. The world failed to start. Something crawls out of the water now. Two more crashes in worlds where the last people had died are fixed. A test that plays the same path does not find these. The fuzz script with new seeds did.
+
+## Souls, spirits, armies of many kinds, rebirth and going back
+
+**What.** In worlds with a nature of their own, what can think leaves a soul when it dies. The books balance: everybody who ever had one is alive, waiting to be born, in a land that a god keeps for its dead, on the road, held, or eaten. On that rest four things.
+
+- `souls/lands.ts`: each faith with a god that answered has a land of the dead, put together from what the god is a god of and what the faith cares about. When the god is gone the land comes apart and its dead stand on the roads.
+- `souls/haunts.ts`: seven kinds of haunting, each from a kind of bad death, each with its own thing that lets it go, read off the world. The murdered can put on whoever has their chair.
+- `souls/binders.ts`: people who put the dead to work, are hired in wars, hide a piece of themselves in a teaspoon three countries away, and end when somebody breaks it. Dark gods eat the dead that nobody guards.
+- `spirits/`: rivers, woods, dead queens and what is left of gods wake, are kind or not, and sign contracts with rulers. A contract has a gift and a price, and the price is checked against the world each year. Nobody has to remember it.
+
+`hosts.ts` makes an army out of what a realm really has: soldiers on foot, riders, gunners, mages, priests, the dead, spirits, half gods, machines. Some are good against some others.
+
+Two laws are off until somebody switches them on. **Rebirth**: a ruler may remember being an earlier ruler, and asks for the old house back. Somebody you followed can be looked for in their next life, and dreams of pages from the last one, word for word. **Going back**: the page of a dead ruler gets a button that turns the world back to the first day of the reign, and the ruler knows how it ends.
+
+**Why.** Asked for. One ledger, one table of kinds and one table of prices hold all of it, so more is a line of data.
+
+**Learned.** The first ledger had a fixed number of souls taken from what the land could feed at the start. After six hundred years there were three times as many people as souls. Growth has to be part of the books: a new soul grows when nobody is waiting. Lines with one wording are noticed by the third time. Every spirit now does things that only its kind would do, and never the same thing twice in one life story.
+
 ## Steps to godhood
 
 **What.** Heaven has an order now, all of it in tables under `src/sim/divine/`. `ranks.ts`: new god, settled god, high god, true god. Each step asks for people, years and authorities, gives strength against other gods, and can be lost. `field.ts`: whoever is prayed to enough to be half a god walks about. Half gods (heroes still alive, dead rulers, beasts, walking woods, machines, things from outside) go to war with the realm that holds their place, make its army stronger, fight each other, and are now and then brought down. `ideas.ts`: people pray to the sun, to thunder, to luck. Nothing hears them, and in the end a god is born out of the belief alone, with a hand in what they prayed about and none on the thing itself. `mortality.ts`: gods die when their river dries, when their wood is cut, or in a war they lose badly. Their bones are a metal, what they were god of lies loose until another god picks it up, and an echo of them may stand about in the evening, which can be prayed back into a god.

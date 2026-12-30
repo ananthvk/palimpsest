@@ -76,6 +76,7 @@ export interface Life {
     number,
   ];
   /** What to call their work, when it is not one of the callings. */ title?: string;
+  /** The life they had before this one. See again.ts. */ before?: number;
   /** What gods have given them, good and bad. See gifts.ts. */ gifts?: { k: string; y: number }[];
 }
 export const NATURE = ['Bold', 'Warm', 'Curious', 'Steady', 'Sly'];

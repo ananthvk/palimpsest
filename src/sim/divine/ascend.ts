@@ -1,5 +1,6 @@
 // How something becomes a god: a cult that was believed in enough, a faith whose god finally answers, or a player who
 // arrives. Whatever it was before, it keeps its name, its tale and the authorities that fit it.
+import { THING_KEYS, lineOf, thingOf, type ThingKey } from './things';
 import { apart } from '../around';
 import { F } from '../core';
 import { clamp } from '../dmath';
@@ -28,6 +29,7 @@ export interface Birth {
   /** The faith it speaks from, when it speaks from one. */ from?: number;
   power: number;
   line: string;
+  what?: string;
   /** Comes in even when the sky is full. */ squeeze?: boolean;
 }
 /** The moment itself. Everyone within earshot hears it, and the story so far becomes scripture. */
@@ -45,6 +47,7 @@ export function ascend(w: World, pan: Pan, b: Birth): God | null {
   });
   g.born = w.year;
   g.was = b.was;
+  if (b.what) g.what = b.what;
   g.root = b.cell;
   g.rank = 0;
   g.auth = b.auth.map(k => ({ k, y: w.year, how: 'From what it was before' }));
@@ -59,19 +62,13 @@ export function ascend(w: World, pan: Pan, b: Birth): God | null {
   count(w);
   return g;
 }
-const RISES: Record<Was, (n: string, at: string) => string> = {
+const RISES: Record<Exclude<Was, ThingKey>, (n: string, at: string) => string> = {
   beast: (n, at) =>
     `${n}, which people near ${at} have feared for longer than anyone remembers, opens its mouth and speaks. It is a god now. It seems as surprised as anyone`,
   mortal: (n, at) =>
     `The grave of ${n} near ${at} is found open and swept. ${n} has been prayed to for so long that somebody has answered`,
-  mountain: (n, at) =>
-    `The mountain above ${at} says its own name. It is ${n}, and it would like to discuss the last thousand years`,
-  river: (n, at) => `The river at ${at} stands still for one day, and ${n} walks out of it`,
   plant: (n, at) =>
     `The oldest plant near ${at} flowers in winter, all at once, and says that its name is ${n}. Bees come from three countries`,
-  grove: (n, at) =>
-    `Every tree in the old wood near ${at} turns its leaves the same way, and ${n} speaks out of them`,
-  sea: (n, at) => `The tide at ${at} goes out and waits. ${n} has something to say, and has been practising`,
   city: (n, at) =>
     `Lights are seen in the ruins near ${at}. ${n} has been dead for a long time, and has not forgotten one name`,
   woe: (n, at) =>
@@ -89,16 +86,22 @@ const RISES: Record<Was, (n: string, at: string) => string> = {
     `${n} had died, and nobody at ${at} would have it. ${n} opens its eyes, and remembers most of it`,
   voice: (n, at) => `A voice speaks near ${at}. It says its name is ${n}, and it is listened to`,
 };
+/** How it is told, on the day. */
+function risen(was: Was, name: string, at: string, what = ''): string {
+  const t = thingOf(was);
+  return t ? lineOf(t.rises, name, at, what) : RISES[was as keyof typeof RISES](name, at);
+}
 export function fromCult(w: World, pan: Pan, c: Cult): boolean {
   const at = nearCity(w, c.cell);
   const g = ascend(w, pan, {
     was: c.was,
+    what: c.what,
     name: c.name,
     cell: c.cell,
     auth: c.auth.slice(0, 2),
     tale: c.tale,
     power: 8 + Math.round(8 * clamp(c.souls / (w.stats.pop * 0.05 + 1))),
-    line: RISES[c.was](c.name, at),
+    line: risen(c.was, c.name, at, c.what),
   });
   if (!g) return false;
   c.rose = w.year;
@@ -183,14 +186,11 @@ export interface Seat {
   /** Thousands within earshot. */ souls: number;
   from?: number;
   cult?: number;
+  what?: string;
 }
 const KIND: Was[] = [
   'beast',
   'mortal',
-  'mountain',
-  'river',
-  'grove',
-  'sea',
   'city',
   'woe',
   'machine',
@@ -201,8 +201,9 @@ const KIND: Was[] = [
   'hero',
   'idea',
   'echo',
+  ...THING_KEYS,
 ];
-const code = (was: Was, ref: number) => ref * 32 + KIND.indexOf(was);
+const code = (was: Was, ref: number) => ref * 64 + KIND.indexOf(was);
 /** Everything in the world today that a god could turn out to have been. Read off the world, so it differs every year. */
 export function seats(w: World): Seat[] {
   const pan = w.pan;
@@ -213,10 +214,22 @@ export function seats(w: World): Seat[] {
     for (const i of w.m.landCells) if (apart(w.m, i, c) < r * r) s += w.pop[i];
     return s;
   };
-  for (const c of [...openCults(w)].sort((a, b) => b.heat - a.heat).slice(0, 8)) {
+  // The most prayed to, and not two of a kind before everybody else had a turn.
+  const nth = new Map<Was, number>();
+  const list = [...openCults(w)]
+    .sort((a, b) => b.heat - a.heat)
+    .map(c => {
+      const n = nth.get(c.was) ?? 0;
+      nth.set(c.was, n + 1);
+      return { c, n };
+    })
+    .sort((a, b) => a.n - b.n || b.c.heat - a.c.heat)
+    .slice(0, 10);
+  for (const { c } of list) {
     out.push({
       code: code(c.was, c.id),
       was: c.was,
+      what: c.what,
       name: c.name,
       cell: c.cell,
       auth: c.auth,
@@ -296,6 +309,7 @@ export function arrive(w: World, pan: Pan, a: number, b: number, name: string): 
       : s.tale;
   const g = ascend(w, pan, {
     was: s.was,
+    what: s.what,
     name: nm,
     cell: s.cell,
     auth,
@@ -303,7 +317,7 @@ export function arrive(w: World, pan: Pan, a: number, b: number, name: string): 
     from: s.from,
     squeeze: true,
     power: Math.max(3, s.points - price),
-    line: RISES[s.was](nm, nearCity(w, s.cell)),
+    line: risen(s.was, nm, nearCity(w, s.cell), s.what),
   });
   if (!g) return 'Nothing answers.';
   const c = s.cult ? w.divine!.cults.find(x => x.id === s.cult) : null;

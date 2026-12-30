@@ -19,7 +19,9 @@ export interface Rule {
   /** The world cannot go on without it, so there is no switch. */ core?: true;
   /** Nothing in it is left to chance, so there is no slider for that. */ sure?: true;
   nums?: Record<string, Num>;
-  /** Only in worlds that have this. */ needs?: 'mana' | 'made up';
+  /** Only in worlds that have this. `souls` means a world with a nature of its own. */
+  needs?: 'mana' | 'made up' | 'souls';
+  /** Off until somebody switches it on. */ off?: true;
 }
 export const RULES = {
   skies: {
@@ -399,6 +401,44 @@ export const RULES = {
       die: [0, 6, 1, 'How easily gods die, where 1 is usual'],
     },
     needs: 'made up',
+  },
+  souls: {
+    group: 'Belief',
+    name: 'Souls',
+    says: 'What can think leaves a soul when it dies. Souls are not made from nothing: each birth takes one from the quiet, and each goes back there in the end. Gods that have answered make lands for their dead. Whoever finds no way in stays near home, haunts it, is put to work by those who bind the dead, or is eaten',
+    nums: {
+      haunts: [0, 6, 1, 'How many of the dead stay, where 1 is usual'],
+      possess: [0, 8, 1, 'How often the murdered put on a ruler'],
+      binders: [0, 8, 1, 'How many people learn to use the dead'],
+      feast: [0, 8, 1, 'How hungry dark gods are'],
+      thin: [0, 5, 1, 'How hard it is on births when souls run short'],
+    },
+    needs: 'souls',
+  },
+  spirits: {
+    group: 'Belief',
+    name: 'Spirits',
+    says: 'A river, a wood or a dead queen that was talked to for long enough wakes, and stays. Spirits help and harm, and sign contracts with rulers: something they can give, for a price that is a nuisance in the end',
+    nums: {
+      wake: [0, 8, 1, 'How often things wake by themselves'],
+      sign: [0, 8, 1, 'How often rulers go and ask'],
+    },
+    needs: 'souls',
+  },
+  rebirth: {
+    group: 'Belief',
+    name: 'Rebirth',
+    says: 'Now and then somebody is born who remembers bits of a life before. Rulers may come back to claim what was theirs, and when somebody you follow dies you can look for who they are next',
+    nums: { often: [0, 20, 1, 'How often a ruler has been somebody before'] },
+    needs: 'souls',
+    off: true,
+  },
+  goingback: {
+    group: 'Stranger things',
+    name: 'Going back',
+    says: 'The page of a dead ruler gets a button. It turns the world back to the first day of the reign, and the ruler knows everything that is going to happen, down to how it ends',
+    needs: 'made up',
+    off: true,
   },
   machines: {
     group: 'Stranger things',

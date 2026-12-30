@@ -844,10 +844,16 @@ function obey(d: ToWorker) {
         culSent = 0;
         redo(from);
         fast(d.year, 'Turning back', () => {
-          if (!d.luck) return;
-          const x: Act = { y: w.year, k: 'luck', c: d.luck };
-          doAct(x);
-          save.acts.push(x);
+          const x: Act | null = d.again
+            ? { y: w.year, k: 'again', c: d.again.pol, a: d.again.ends, s: d.again.how }
+            : d.luck
+              ? { y: w.year, k: 'luck', c: d.luck }
+              : null;
+          if (!x) return;
+          const err = doAct(x);
+          if (!err) save.acts.push(x);
+          send({ t: 'acted', err, k: 'calm', free: true });
+          frame();
         });
       });
       break;

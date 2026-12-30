@@ -1,6 +1,7 @@
 // What the page about a followed life shows, read off the life itself.
 import { CALLINGS } from '../sim/lives/callings';
-import { NATURE, SECRETS, WANTS, type Fork, type Page } from '../sim/lives/kinds';
+import { isOn } from '../sim/rules';
+import { NATURE, SECRETS, WANTS, type Fork, type Life, type Page } from '../sim/lives/kinds';
 import { openCallings } from '../sim/lives';
 import { look, words, fill } from '../sim/lives/scene';
 import { P, V } from '../sim/core';
@@ -42,6 +43,9 @@ export interface LifeD extends LifeLine {
     /** The life in which they are the one who is followed. */ life?: number;
   }[];
   /** Who came after a ruler, to turn to next. */ next?: { who: string; name: string };
+  /** Who they were before, and who they are now that they are dead. */ was?: { id: number; name: string };
+  then?: { id: number; name: string };
+  /** They can be looked for in their next life. */ again: boolean;
   gifts: { name: string; curse: boolean; y: number }[];
   /** What a god could still give: key, name, a line about it, and whether it is a curse. */ offer: [
     string,
@@ -57,6 +61,7 @@ export interface LifeD extends LifeLine {
 }
 const calling = (w: World, key: string, art: number, title?: string) =>
   title || (CALLINGS[key]?.name.replace('{art}', w.magic?.arts[art - 1]?.name ?? 'the old art') ?? 'child');
+const link = (l?: Life) => l && { id: l.id, name: l.name };
 export const livesOf = (w: World): LifeLine[] =>
   (w.lives ?? [])
     .map(l => ({
@@ -114,6 +119,9 @@ export function lifeOf(w: World, id: number): LifeD | null {
       l.last.heir && !w.pol[l.last.heir].died
         ? { who: `ruler:${l.last.heir}`, name: w.pol[l.last.heir].ruler.name }
         : undefined,
+    was: link(w.lives!.find(q => q.id === l.before)),
+    then: link(w.lives!.find(q => q.before === l.id)),
+    again: !!l.died && isOn(w, 'rebirth'),
     gifts: (l.gifts ?? []).map(g => ({ name: GIFTS[g.k].name, curse: !!GIFTS[g.k].curse, y: g.y })),
     offer: Object.entries(GIFTS)
       .filter(([k]) => k === 'gold' || !l.gifts?.some(g => g.k === k))

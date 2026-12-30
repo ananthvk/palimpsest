@@ -61,6 +61,7 @@ export interface God {
   /** The province it came from, for those that came from one. */ root?: number;
   /** The year it woke, if later than the others. */ born?: number;
   /** What it was before it was a god, what it is a god of, and the story so far. See divine/. */ was?: Was;
+  /** Said more closely, as “the bees”. */ what?: string;
   auth?: Held[];
   tale?: Told[];
   /** Dead gods whose prayers it answers in their name. */ masks?: Mask[];

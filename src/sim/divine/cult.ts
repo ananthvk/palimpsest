@@ -6,12 +6,13 @@ import { clamp } from '../dmath';
 import { B } from '../kinds';
 import { nearCity } from '../land';
 import { godName } from '../language';
-import { chance, pick, rint } from '../rng';
+import { chance, pick, rint, wpick } from '../rng';
 import { thinking } from '../machines';
 import { JOBS } from '../machines/kinds';
 import { doseOf } from '../herbs';
 import { plantOf } from '../herbs/parts';
 import { TK } from '../tech';
+import { THINGS, THING_KEYS, creature, lineOf, type ThingKey } from './things';
 import { fromIdeas, pullOf } from './ideas';
 import type { Lair } from '../beastmind';
 import type { Polity, Ruler, World } from '../types';
@@ -20,11 +21,9 @@ import type { AuthKey } from './authority';
 export type Was =
   | 'beast'
   | 'mortal'
-  | 'mountain'
-  | 'river'
-  | 'grove'
+  /** Something in the land or alive in it, see things.ts. */
+  | ThingKey
   | 'plant'
-  | 'sea'
   | 'city'
   | 'woe'
   | 'machine'
@@ -52,8 +51,10 @@ export interface Cult {
   /** Belief, from 0 to 100, and how far that has carried it: 0 spoken of, 1 feared or sung, 2 with shrines, 3 half a god. */
   heat: number;
   step: number;
+  /** The most it was ever believed in. */ peak?: number;
   /** Thousands who live within its reach. */ souls: number;
   auth: AuthKey[];
+  /** What it is, where its kind alone does not say: “the bees”. */ what?: string;
   tale: Told[];
   /** Years it became a god, or was forgotten. */ rose?: number;
   gone?: number;
@@ -84,7 +85,7 @@ export const openCults = (w: World) => (w.divine?.cults ?? []).filter(living);
 /** Starts a cult, unless there is one already or the world is praying to enough things. */
 export function cultOf(
   w: World,
-  q: Pick<Cult, 'was' | 'ref' | 'name' | 'cell' | 'auth'>,
+  q: Pick<Cult, 'was' | 'ref' | 'name' | 'cell' | 'auth' | 'what'>,
   first: string,
   heat = 6,
 ): Cult | null {
@@ -116,8 +117,6 @@ export function cultOf(
 // ---- where cults come from
 const AUTH_OF_LAND: Partial<Record<number, AuthKey>> = {
   [B.Mountain]: 'mountain',
-  [B.Forest]: 'forest',
-  [B.Jungle]: 'forest',
   [B.Taiga]: 'frost',
   [B.Tundra]: 'frost',
   [B.Desert]: 'sand',
@@ -130,6 +129,7 @@ export function beastAuth(w: World, q: Lair): AuthKey[] {
   if (x?.monster?.hoards) out.push('hoard');
   const land = AUTH_OF_LAND[w.m.biome[q.cell]];
   if (land && !q.sea) out.push(land);
+  else if (!q.sea) out.push(q.ward ? 'law' : q.pact ? 'hoard' : 'night');
   if (q.dead > 40) out.push('death');
   return out;
 }
@@ -207,44 +207,33 @@ function fromBeasts(w: World) {
     );
   }
 }
-/** A place that is more than a place: a high peak, a great river, an old wood, a wild sea. */
+/** Something people live with that is more than it looks. What is prayed to already makes room for the rest. */
 function fromLand(w: World) {
-  if (!chance(w, 0.35)) return;
+  if (!chance(w, 0.6)) return;
   const m = w.m;
   const i = m.landCells[rint(w, m.landCells.length)];
   if (w.pop[i] < 1) return;
-  let was: Was | '' = '';
-  let auth: AuthKey[] = [];
-  if (m.biome[i] === B.Mountain && m.elev[i] > 0.62) {
-    was = 'mountain';
-    auth = m.fault[i] > 0.55 ? ['fire', 'mountain', 'sky'] : ['mountain', 'sky', 'memory'];
-  } else if (m.flux[i] > 90) {
-    was = 'river';
-    auth = ['river', 'harvest', 'trade'];
-  } else if (m.trees[i] > 0.7 && w.dev[i] < 0.4) {
-    was = 'grove';
-    auth = ['forest', 'beasts', m.temp[i] < 0.4 ? 'frost' : 'dream'];
-  } else if (m.coast[i] && m.airs && w.pop[i] > 4) {
-    was = 'sea';
-    auth = ['sea', 'storm', 'trade'];
-  }
-  if (!was) return;
+  const known = (k: ThingKey) =>
+    openCults(w).filter(c => c.was === k).length +
+    (w.pan?.gods.filter(g => !g.fell && g.was === k).length ?? 0);
+  const pull = (k: ThingKey) => THINGS[k].pull(w, i) / (1 + 2 * known(k));
+  const was = wpick(w, THING_KEYS, pull);
+  if (!was || !chance(w, clamp(pull(was)))) return;
+  if (openCults(w).some(c => c.was === was && apart(m, c.cell, i) < 900)) return;
+  const what = creature(w, was, i);
+  if (what === null) return;
+  const auth: AuthKey[] = [...THINGS[was].auth(w, i)];
   if ((m.mana?.[i] ?? 0) > 0.5) auth[2] = 'mana';
-  const kind = was;
-  if (openCults(w).some(c => c.was === kind && apart(m, c.cell, i) < 900)) return;
   const name = godName(w, w.langs, w.cultures[peopleAt(w, i)].lang);
-  const at = nearCity(w, i);
-  const first: Record<string, string> = {
-    mountain: `The mountain above ${at} is called ${name}, and nobody climbs the last part of it`,
-    river: `The river at ${at} is called ${name}, and is thanked in spring and begged in autumn`,
-    grove: `There is a wood near ${at} where nobody cuts. They call it ${name}, and speak to it`,
-    sea: `Before the boats go out at ${at}, something is poured over the side for ${name}, who is the sea, or lives in it`,
-  };
-  cultOf(w, { was, ref: 0, name, cell: i, auth }, first[was]);
+  cultOf(
+    w,
+    { was, ref: 0, name, cell: i, auth, what: what || undefined },
+    lineOf(THINGS[was].first, name, nearCity(w, i), what),
+  );
 }
 /** A plant that priests pray with, and that has begun to be prayed to. */
 function fromPlants(w: World) {
-  if (!chance(w, 0.12) || openCults(w).filter(c => c.was === 'plant').length > 2) return;
+  if (!chance(w, 0.12) || openCults(w).filter(c => c.was === 'plant').length > 0) return;
   const r = pick(
     w,
     w.religions.filter(q => q && !q.died && q.sacred && w.year - q.sacred.y > 60 && q.pop > 8),
@@ -266,9 +255,9 @@ function fromPlants(w: World) {
       name,
       cell: i,
       auth: [
-        does.heals ? 'harvest' : does.mana ? 'mana' : 'dream',
-        'forest',
-        does.poison ? 'death' : 'memory',
+        does.heals ? 'sickness' : does.mana ? 'mana' : 'dream',
+        does.poison ? 'death' : 'forest',
+        'memory',
       ],
     },
     `One ${p.name.toLowerCase()} near ${nearCity(w, i)} is older than the shrine beside it. It has been told so many secrets that people call it ${name}, and wait for it to answer`,
@@ -288,18 +277,18 @@ function fromRuins(w: World) {
 }
 const WOE_AUTH: Record<string, AuthKey[]> = {
   flood: ['river', 'death', 'sea'],
-  gale: ['storm', 'sky', 'death'],
+  gale: ['wind', 'storm', 'death'],
   wave: ['sea', 'storm', 'death'],
   slide: ['mountain', 'death', 'river'],
   avalanche: ['mountain', 'frost', 'death'],
   winter: ['frost', 'death', 'dream'],
   heat: ['sand', 'fire', 'death'],
-  locusts: ['beasts', 'sand', 'harvest'],
-  blight: ['harvest', 'sickness', 'forest'],
+  locusts: ['swarm', 'sand', 'harvest'],
+  blight: ['harvest', 'sickness', 'swarm'],
   fire: ['fire', 'death', 'freedom'],
   sand: ['sand', 'storm', 'memory'],
   star: ['sky', 'fire', 'void'],
-  tide: ['sea', 'sickness', 'dream'],
+  tide: ['sea', 'sickness', 'moon'],
   mana: ['mana', 'dream', 'void'],
 };
 /** After something terrible, people look for somebody to have done it. */
@@ -368,7 +357,7 @@ function deeds(w: World, c: Cult): number {
   if (c.was === 'hero') return heroic(w, c);
   if (c.was === 'idea') return 0.35 + 0.9 * pullOf(w, c) + 0.3 * w.unrest[c.cell];
   // An echo fades unless things go badly, when people try every name they know.
-  if (c.was === 'echo') return 0.3 + 0.9 * w.unrest[c.cell];
+  if (c.was === 'echo') return 0.12 + 0.75 * w.unrest[c.cell];
   if (c.was === 'outsider') return 0.4 + 2.2 * w.unrest[c.cell];
   if (c.was === 'machine') return 1.1;
   // It lives, it is old, and it is asked something every day.
@@ -415,6 +404,7 @@ export function growCult(w: World, c: Cult, most: number): boolean {
     0,
     100,
   );
+  c.peak = Math.max(c.peak ?? 0, c.heat);
   if (c.heat < 2) {
     c.gone = w.year;
     tell(c, w.year, 'The last person who remembered the words stopped saying them');

@@ -68,6 +68,9 @@ import { relics } from './relics';
 import { building } from './building';
 import { economy } from './economy';
 import { intrigue } from './intrigue';
+import { souls } from './souls';
+import { secondTries } from './goingback';
+import { wakeful } from './spirits';
 import { outlaws } from './outlaws';
 import { families } from './family';
 import { vices } from './vices';
@@ -86,6 +89,8 @@ const MADE_UP = new Set<RuleKey>([
   'divine',
   'relics',
   'family',
+  'souls',
+  'spirits',
 ]);
 type Part = ((w: World) => void) | [RuleKey, (w: World) => void];
 /** A year, in order: weather, then hunger, then talk, then power. A part with a name is a law of the table in rules/list.ts. */
@@ -128,6 +133,9 @@ const YEAR: Part[] = [
   ['statutes', statutes],
   index,
   ['intrigue', intrigue],
+  ['souls', souls],
+  ['spirits', wakeful],
+  secondTries,
   ['outlaws', outlaws],
   ['family', families],
   ['vices', vices],

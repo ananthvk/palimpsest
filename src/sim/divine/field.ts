@@ -8,6 +8,7 @@ import { nearCity } from '../land';
 import { chance, wpick } from '../rng';
 import { num } from '../rules';
 import type { Polity, World } from '../types';
+import { thingOf } from './things';
 import { openCults, tell, type Cult, type Was } from './cult';
 import { linger } from './mortality';
 
@@ -21,7 +22,7 @@ interface Body {
   ) => string[];
 }
 /** Only what can leave its place can go to war. A mountain is asked, and stays where it is. */
-export const BODY: Partial<Record<Was, Body>> = {
+const BODY: Partial<Record<Was, Body>> = {
   mortal: {
     name: 'a dead ruler who is up again',
     might: 0.45,
@@ -45,16 +46,6 @@ export const BODY: Partial<Record<Was, Body>> = {
       `${n} comes down to fight for ${p}. Nobody had asked it to. The horses of ${foe} are the first to understand`,
       `There is a shadow over the camp of ${foe} at noon, and it is not a cloud. ${n} has taken the side of ${p}`,
       `${n} has eaten from the altars of ${p} for years, and today it walks in front of the army to pay for it. ${foe} would have paid more`,
-    ],
-  },
-  grove: {
-    name: 'a wood that has got up',
-    might: 0.5,
-    comes: (n, p, foe) => [
-      `The old wood is not where it was in the morning. ${n} has pulled up its roots, and all its trees with it, and is walking towards ${foe}`,
-      `Scouts of ${foe} report a forest where the map of ${p} has a field. By the time the report is read it is closer`,
-      `Birds without a nest circle over the army of ${p}. Under them walks ${n}, and behind ${n} walks every tree that could get loose. ${foe} has brought ladders, for a siege`,
-      `${foe} sends for axes. ${n} has heard that word before, and comes to ${p}’s side of the field faster than a wood should`,
     ],
   },
   plant: {
@@ -88,7 +79,8 @@ export const BODY: Partial<Record<Was, Body>> = {
 };
 export const half = (c: Cult) => c.step === 3 && !c.rose && !c.gone;
 /** Every one of them that could take the field. */
-export const demigods = (w: World) => openCults(w).filter(c => half(c) && BODY[c.was]);
+export const bodyOf = (was: Was): Body | undefined => thingOf(was)?.body ?? BODY[was];
+export const demigods = (w: World) => openCults(w).filter(c => half(c) && bodyOf(c.was));
 /** Whom it would fight for: the realm that holds its place, if its own people live there and are not somebody's subjects. */
 export function sideOf(w: World, c: Cult): Polity | null {
   const o = w.own[c.cell];
@@ -110,11 +102,11 @@ export function takeField(w: World) {
     const war = w.active.map(id => w.wars[id]).find(q => q.a.includes(p.id) || q.d.includes(p.id));
     if (!war) continue;
     const foe = w.pol[(war.a.includes(p.id) ? war.d : war.a)[0]];
-    const good = BODY[c.was]!.might * clamp(c.heat / 80) * force;
+    const good = bodyOf(c.was)!.might * clamp(c.heat / 80) * force;
     if (good <= (field[p.id]?.good ?? 0)) continue;
     field[p.id] = { cult: c.id, good, war: war.id };
     if (was[p.id]?.war === war.id || !foe) continue;
-    const line = fresh(w, BODY[c.was]!.comes(c.name, P(p), P(foe)));
+    const line = fresh(w, bodyOf(c.was)!.comes(c.name, P(p), P(foe)));
     tell(c, w.year, line);
     ev(w, 'war', p.cells + foe.cells > 90 ? 2 : 1, line, c.cell);
   }
@@ -146,7 +138,7 @@ export function takeField(w: World) {
   }
 }
 function duel(w: World, a: Cult, b: Cult, pa: Polity, pb: Polity) {
-  const win = wpick(w, [a, b], c => BODY[c.was]!.might * c.heat)!;
+  const win = wpick(w, [a, b], c => bodyOf(c.was)!.might * c.heat)!;
   const lose = win === a ? b : a;
   const [pw, pl] = win === a ? [pa, pb] : [pb, pa];
   win.heat = clamp(win.heat + 9, 0, 100);

@@ -8,7 +8,7 @@ import { ODDS, RULES, type Num, type Rule, type RuleKey } from './list';
 export type RuleSet = Record<string, number>;
 export const ruleOf = (key: string): Rule | undefined =>
   Object.hasOwn(RULES, key) ? RULES[key as RuleKey] : undefined;
-export const isOn = (w: World, key: RuleKey): boolean => w.rules?.[key] !== 0;
+export const isOn = (w: World, key: RuleKey): boolean => (w.rules?.[key] ?? usual(key)) !== 0;
 function numOf(path: string): Num | undefined {
   const [key, name] = path.split('.');
   const r = ruleOf(key);
@@ -36,7 +36,7 @@ function fit(path: string, v: number): number | null {
   const r = ruleOf(path);
   return r && !r.core ? (v ? 1 : 0) : null;
 }
-const usual = (path: string) => numOf(path)?.[2] ?? 1;
+const usual = (path: string) => numOf(path)?.[2] ?? (ruleOf(path)?.off ? 0 : 1);
 /** Reads a set of laws from a link or a pasted text and leaves out what is not one. */
 export function cleanRules(x: unknown): RuleSet | undefined {
   if (!x || typeof x !== 'object') return undefined;
@@ -64,7 +64,7 @@ export function setRule(w: World, path: string, v: number): string {
       'god',
       1,
       ok
-        ? `A law of the world is back: ${r.name.toLowerCase()}`
+        ? `${r.off ? 'The world has a new law' : 'A law of the world is back'}: ${r.name.toLowerCase()}`
         : `A law of the world is lifted: ${r.name.toLowerCase()}`,
       -1,
     );

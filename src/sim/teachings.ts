@@ -494,7 +494,7 @@ export function worksOf(keys: string[]): Works {
 }
 /** What keeping the rules of a faith does. Folk customs bind loosely, and a tired faith is kept on holy days only. */
 export const works = (r: Religion, what: keyof Works) =>
-  (r.works?.[what] ?? 0) * (r.folk ? 0.7 : 0.45 + 0.7 * r.zeal);
+  (r?.works?.[what] ?? 0) * (r.folk ? 0.7 : 0.45 + 0.7 * r.zeal);
 
 /** Gives a new faith its rules. A schism keeps all but one of its parent's. A joined faith takes from both. */
 export function teach(

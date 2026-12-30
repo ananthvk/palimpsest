@@ -112,6 +112,7 @@ export interface Ruler {
   /** Set when the ruler is not a person at all: a beast of nature.beasts. */ beast?: number;
   /** Set when it is a machine that thinks: which, in w.machines. */ mind?: number;
   deeds: string[];
+  /** This is their second try, see goingback.ts: when and how the first one ended. */ again?: { to: number; how: string };
   /** What runs in the family has been looked into. See bloodline/. */ bred?: boolean;
 }
 export interface Reign {
@@ -417,6 +418,9 @@ export interface World {
   /** What people are born with. See blood/. */ blood?: import('./blood').Blood;
   /** Machines that think. See machines/. */ machines?: import('./machines').Mind[];
   /** Kinds of magic and who can do them. See magic/. */ magic?: import('./magic').Magic;
+  /** Everybody who has died, and where they are now. See souls/. */ souls?: import('./souls').Souls;
+  /** What has woken up, see spirits/. `seen` are the cults it has looked at. */
+  spirits?: { id: number; all: import('./spirits').Spirit[]; seen: number[] };
   /** Everybody who ever made a living outside the law, by number. See outlaws/. */ gangs?: import('./outlaws').Gang[];
   /** The families behind the crowns, by realm. See family/. */ families?: Record<
     number,

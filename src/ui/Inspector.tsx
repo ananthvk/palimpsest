@@ -26,6 +26,7 @@ const KIND: Record<string, Sel['kind']> = {
   a: 'piece',
   i: 'relic',
   o: 'gang',
+  z: 'spirit',
   g: 'art',
   m: 'master',
   h: 'line',

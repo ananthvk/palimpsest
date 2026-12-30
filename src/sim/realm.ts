@@ -1,5 +1,6 @@
 // Laws of power: how a crowd becomes a state, how far its orders carry, who inherits it,
 // and what happens in the places that no longer listen.
+import { spared } from './goingback';
 import { hooks } from './hooks';
 import { cityName, isReal, lean, realAdjective, newStem, renamedCity } from './real';
 import { calledFor } from './vices';
@@ -922,7 +923,7 @@ export function life(w: World, p: Polity, forced: boolean | string = false) {
   const old1 = age / span;
   const haz = (old1 < 40 ? 0.007 : old1 < 60 ? 0.022 : old1 < 72 ? 0.07 : old1 < 80 ? 0.2 : 0.4) / pace;
   const plagued = w.plag[p.cap] > 0 ? 0.05 : 0;
-  if (!forced && !chance(w, haz + plagued)) return;
+  if (!forced && (spared(w, p) || !chance(w, haz + plagued))) return;
   const old = r;
   const how = forced
     ? typeof forced === 'string'

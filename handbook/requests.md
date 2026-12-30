@@ -147,15 +147,15 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [x] | **Wars over what grows and what is dug** | A spice, a drug plant or any other good that is rare enough is worth fighting for, between tribes, kingdoms and continents. Trade in it can make or ruin a country |
 | [x] | **Plants that change the mind** | Some plants bring visions, calm or craving, by which part is used. Shamans and priests use some of them. Some countries forbid them, and then a hidden market grows |
 | [x] | **Drugs made by craft** | Later ages make new ones. In worlds with powers, some raise strength or mana, at a price |
-| [ ] | **More than one power side by side** | A world may hold mana, divine power and others at once, each with its own rules, and people who can use one, both or neither |
+| [x] | **More than one power side by side** | A world may hold mana, divine power and others at once, each with its own rules, and people who can use one, both or neither |
 | [x] | **Miscreants** | Bandits, dacoits, pirates, assassins, smugglers. The bad side of a world grows from its causes too: hunger, broken armies, weak rule, rich roads and seas. They rob the trade that passes, some are hunted, some become heroes in songs, some become kings. Also organised crime: syndicates with a boss, that control routes and the forbidden trade, pay officials and fight each other |
 | [x] | **Metals from ore up** | Every metal and mineral is a set of numbers: hardness, weight, melting point, rust, rarity, how much mana or divine power it holds. Ore needs a furnace hot enough and fuel. Alloys get their numbers from their parts. What a thing is good for (armour, blades, statues, coins, wires) follows from the numbers. Real values on Earth, made up elsewhere, with magical alloys and divine materials |
 | [x] | **Art as a dimension** | Every people has its own art: carving, painting, sculpture, colours, patterns, hangings and banners. Its materials come from the land and its subjects from gods, rulers and what happened. Statues of kings and gods, paintings, engraved walls, all drawn by rule, on the buildings and in their own pages. Styles have schools, spread, mix and fall out of fashion. In worlds with powers something else can be the art |
-| [ ] | **Souls** | One more power beside magic and gods, never in Earth worlds. What can think leaves a soul when it dies. It goes to the afterlife that its gods have made, stays as a ghost, or is used: to raise the dead, to feed a dark god, or split so that its owner cannot die. Souls are not made from nothing either |
-| [ ] | **Spirits** | Not the same as souls. Good ones help travellers, bad ones haunt places and possess people. Priests drive them out, and some magic is done by asking them. They are not made from a list. A river, a wood or a beast that is prayed to for long enough wakes, and then either goes on to become a god or stays as a spirit. What is left of a dead god can linger as a spirit too. People sign contracts with them, at a price, and take them to war, so armies of one world are not alike: common soldiers, mages, those who wield souls, those with a spirit, beasts, walking trees |
-| [ ] | **Rebirth** | Off unless switched on. Some are born again and remember bits of the life before |
-| [ ] | **Going back** | Off unless switched on, and only if it works well: one person returns to an earlier year with their memories, and the world goes another way from there |
-| [ ] | **From one world to another** | An idea only: somebody who dies in one world wakes in another |
+| [x] | **Souls** | One more power beside magic and gods, never in Earth worlds. What can think leaves a soul when it dies. It goes to the afterlife that its gods have made, stays as a ghost, or is used: to raise the dead, to feed a dark god, or split so that its owner cannot die. Souls are not made from nothing either |
+| [x] | **Spirits** | Not the same as souls. Good ones help travellers, bad ones haunt places and possess people. Priests drive them out, and some magic is done by asking them. They are not made from a list. A river, a wood or a beast that is prayed to for long enough wakes, and then either goes on to become a god or stays as a spirit. What is left of a dead god can linger as a spirit too. People sign contracts with them, at a price, and take them to war, so armies of one world are not alike: common soldiers, mages, those who wield souls, those with a spirit, beasts, walking trees |
+| [x] | **Rebirth** | Off unless switched on. Some are born again and remember bits of the life before |
+| [x] | **Going back** | Off unless switched on, and only if it works well: one person returns to an earlier year with their memories, and the world goes another way from there |
+| idea | **From one world to another** | An idea only: somebody who dies in one world wakes in another |
 | [x] | **Knowledge handed on** | A craft lives in the people who know it. Smithing, building, healing, fighting, letters and magic pass from a master to pupils: by family, apprenticeship, a teacher's house where pupils live, schools, universities, and learning over wires. Lines of masters can be followed back. A craft whose last master dies untaught is lost, until somebody works it out again. Some is kept inside one family. How a people teaches is itself made by the world: who teaches, where, by what means and how a pupil proves it, down to pupils sent out to kill a monster |
 | [x] | **Bloodlines** | An ancestor drank the blood of an ancient beast, touched something divine or lived where mana is thick. The gift runs in the family, thins with every generation and can meet another. Always rooted in something that really happened in that world |
 | [x] | **Legendary things** | A great smith of a known line, a metal from a known mine, a gem, runes where there is mana: a named sword, crown or bell. What it does follows from what it is made of. Its history is written down as it happens: who made it, who carried it, what it killed, who stole it, where it was lost and found |
@@ -178,3 +178,20 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 ## Where the unfinished parts are
 
 Twelve helpers began on 30 December and were stopped halfway. The owner then asked for fewer helpers, so the rest is done one part at a time. Each part waits on its own branch, pushed to GitHub, and is merged when it works: `s/court`, `s/races`, `s/gods`. A branch that is merged is struck from this list.
+
+## Overnight, Dec 30 to 31
+
+Asked to go on without questions: finish the list above, then playtest, steady, tune and improve all night. A review by somebody else came with it, to be used where it makes sense.
+
+| Done | What | Notes |
+| ---- | ---- | ----- |
+| [ ] | **Tests over many seeds** | A change to one law can unsettle five others. A script that runs many worlds and says what is out of its usual range |
+| [ ] | **Why did this happen** | Click an event and follow its causes backwards, each read off the world |
+| [ ] | **Two peoples side by side** | Buildings, clothes, language, food, customs and beliefs of two neighbours, next to each other |
+| [ ] | **A city through time** | Walk through a town at different dates and dig through its layers |
+| [ ] | **Lives tied to history** | Rulers, artists, inventors, priests, merchants and ordinary people meet the large events and each other |
+| [ ] | **Speed, on phones too** | Measured over long games, not once |
+| [ ] | **Easy to read** | Cities, cultures and economies legible without more small symbols on the map |
+| [ ] | **Handbook, agent notes and skills up to date** | All pages read again and corrected |
+| [x] | **Gods from anything** | In Pantheon most gods had been trees and plants. They should come from mountains, lightning, the moon, insects, whatever plays best |
+| [ ] | **Too much god** | A god that holds more than it can carry becomes unstable and splits in two, authorities and worshippers divided, some of its divinity lost to the world. Nothing should grow without a bound |

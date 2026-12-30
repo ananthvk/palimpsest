@@ -47,6 +47,7 @@ export type Sel = {
     | 'piece'
     | 'relic'
     | 'gang'
+    | 'spirit'
     | 'art'
     | 'master'
     | 'line'
@@ -80,6 +81,7 @@ const TAGS: Partial<Record<Sel['kind'], string>> = {
   piece: 'a',
   relic: 'i',
   gang: 'o',
+  spirit: 'z',
   art: 'g',
   master: 'm',
   line: 'h',
@@ -704,6 +706,10 @@ export class Engine {
   }
   branch(y: number, luck = 0) {
     this.post({ t: 'branch', year: y, luck });
+  }
+  /** Turns back to the first day of a reign, and the ruler knows how it is going to end. */
+  again(pol: number, from: number, ends: number, how: string) {
+    this.post({ t: 'branch', year: from, again: { pol, ends, how } });
   }
   /** Speed to go back to. Time slows while a power is in hand, so there is time to aim. */
   private held = 0;

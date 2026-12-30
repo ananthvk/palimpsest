@@ -93,7 +93,7 @@ function fort(g: G, x: number, y: number, s: number, look: number, flag: string)
   path(g, [x, top - s, x + s * 0.8, top - s * 0.75, x, top - s * 0.5]);
 }
 /** Which are worth showing at this distance. Camps are few, so they show at once. */
-const least = { half: 0, den: 7, spoiled: 0, camp: 0, fort: 9, mega: 3, door: 5 };
+const least = { haunt: 8, spirit: 5, half: 0, den: 7, spoiled: 0, camp: 0, fort: 9, mega: 3, door: 5 };
 export function sites(s: Scene) {
   if (!s.now2 || !busy() || E.screen === 'title' || !E.f!.sites?.length) return;
   const { g, m, cam, W, H, X, Y } = s;
@@ -112,6 +112,8 @@ export function sites(s: Scene) {
     if (q.kind === 'camp') camp(g, x, y, r, q.look, css(q.color));
     else if (q.kind === 'fort') fort(g, x, y, r * 0.8, q.look, css(q.color));
     else if (q.kind === 'half') halfGod(g, x, y - r, r * 1.1, q.look);
+    else if (q.kind === 'spirit') spirit(g, x - r * 1.4, y, r * 0.8, css(q.color));
+    else if (q.kind === 'haunt') haunt(g, x + r * 1.3, y + r * 0.6, r * 0.75, q.look);
     else if (q.kind === 'den') den(g, x + r * 1.5, y, r * 0.8, q.look);
     else if (q.kind === 'spoiled') spoiled(g, x, y, r, q.look);
     else if (q.kind === 'door') door(g, x, y, r * 0.8, q.look);
@@ -191,6 +193,58 @@ function halfGod(g: G, x: number, y: number, s: number, look: number) {
   g.arc(x, y - s * 1.95, s * 0.38, 0, 7);
   g.fill();
   g.stroke();
+}
+/** A small light with a face, held up by nothing. */
+function spirit(g: G, x: number, y: number, s: number, fill: string) {
+  const glow = g.createRadialGradient(x, y - s, 0, x, y - s, s * 1.8);
+  glow.addColorStop(0, fill);
+  glow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  g.fillStyle = glow;
+  g.beginPath();
+  g.arc(x, y - s, s * 1.8, 0, 7);
+  g.fill();
+  g.fillStyle = '#fbfff8';
+  g.beginPath();
+  g.moveTo(x, y - s * 2.1);
+  g.quadraticCurveTo(x + s * 1.1, y - s * 0.8, x, y - s * 0.3);
+  g.quadraticCurveTo(x - s * 1.1, y - s * 0.8, x, y - s * 2.1);
+  g.fill();
+  g.stroke();
+  eyes(g, x, y - s * 0.95, s * 0.13);
+}
+function eyes(g: G, x: number, y: number, r: number) {
+  g.fillStyle = INK;
+  for (const d of [-1, 1]) {
+    g.beginPath();
+    g.arc(x + d * r * 1.7, y, r, 0, 7);
+    g.fill();
+  }
+}
+/** A sheet with nobody under it. A house with one lit window is where somebody puts them to work. */
+function haunt(g: G, x: number, y: number, s: number, house: number) {
+  if (house) {
+    g.fillStyle = '#54455f';
+    path(g, [x - s * 0.7, y, x - s * 0.8, y - s, x, y - s * 1.9, x + s * 0.7, y - s, x + s * 0.7, y]);
+    g.fillStyle = '#f2dc7a';
+    g.fillRect(x - s * 0.18, y - s * 0.95, s * 0.36, s * 0.45);
+    return;
+  }
+  g.save();
+  g.globalAlpha *= 0.85;
+  g.fillStyle = '#eef3f6';
+  g.beginPath();
+  g.moveTo(x - s * 0.7, y);
+  g.lineTo(x - s * 0.7, y - s * 0.9);
+  g.arc(x, y - s * 0.95, s * 0.7, Math.PI, 0);
+  g.lineTo(x + s * 0.7, y);
+  g.lineTo(x + s * 0.35, y - s * 0.3);
+  g.lineTo(x, y);
+  g.lineTo(x - s * 0.35, y - s * 0.3);
+  g.closePath();
+  g.fill();
+  g.stroke();
+  eyes(g, x, y - s * 0.95, s * 0.12);
+  g.restore();
 }
 /** A black flag on a crooked pole, with a wave under it for those who live off ships. */
 function den(g: G, x: number, y: number, s: number, sea: number) {

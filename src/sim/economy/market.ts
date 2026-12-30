@@ -78,7 +78,9 @@ export function places(w: World, regions: Regions): Place[] {
   }
   for (const c of w.cities) {
     if (!c || c.dead) continue;
+    // A town whose land went under this year has no market until people have moved.
     const p = out[regions.of[c.cell]];
+    if (!p) continue;
     p.town += c.pop;
     p.trade += c.trade;
   }

@@ -14,6 +14,7 @@ import { ageOf, look, tell, words, type Scene } from './scene';
 import { openCallings, takeUp } from './work';
 import { agree, followKnown, followRelation } from './follow';
 import { GIFT_LAWS, bestow, fate } from './gifts';
+import { MEMORIES, bornAgain } from './again';
 import { NOT_RULER, NOT_TIED, tieOf, type TieKind } from './ties';
 
 export { openCallings } from './work';
@@ -92,12 +93,29 @@ export function fresh(
 /** Turns to somebody who is already there: `person:life:number`, or a kind of person from the history, as `ruler:12`. */
 export function followSomebody(w: World, who: string): string {
   const [kind, a, b] = who.split(':');
+  if (kind === 'next') return bornAgain(w, +a);
   return kind === 'person' ? followRelation(w, +a, +b) : followKnown(w, kind as TieKind, +a);
 }
 /** The player gives somebody something, good or bad. */
 export function gift(w: World, id: number, key: string): string {
   const l = w.lives?.find(q => q.id === id);
   return l ? bestow(look(w, l), key) : 'Nobody by that name is known.';
+}
+function parents(x: Scene, age: number) {
+  const mother = meet(x, 'mother', 'mother', age + 18 + rnd(x.l) * 16, 0.8, true);
+  const father = meet(x, 'father', 'father', age + 20 + rnd(x.l) * 18, 0.6, false);
+  return [mother.name, father.name];
+}
+/** The first page of a life that is followed from its first day. */
+export function cry(x: Scene) {
+  const [mother, father] = parents(x, 0);
+  tell(
+    x,
+    rint(x.l, 4),
+    `{n} is born ${x.city ? 'in or near {t}' : 'in a village with no name on any map'}, to ${mother} and ${father}${x.realm ? `. The ruler of {r} is ${x.realm.ruler.name}, who is not told` : ''}`,
+    undefined,
+    true,
+  );
 }
 /** Somebody is born, or is met grown up. Returns an error, or nothing. */
 export function beginLife(w: World, cell: number, wish: string, grown: boolean): string {
@@ -109,18 +127,11 @@ export function beginLife(w: World, cell: number, wish: string, grown: boolean):
   const l = fresh(w, { born: w.year - Math.round(age * paceOf(w, cul)), cell, cul });
   if (wish) l.last.wish = Object.keys(CALLINGS).indexOf(wish);
   const x = look(w, l);
-  const mother = meet(x, 'mother', 'mother', age + 18 + rnd(l) * 16, 0.8, true);
-  const father = meet(x, 'father', 'father', age + 20 + rnd(l) * 18, 0.6, false);
   if (!grown) {
-    tell(
-      x,
-      rint(l, 4),
-      `{n} is born ${x.city ? 'in or near {t}' : 'in a village with no name on any map'}, to ${mother.name} and ${father.name}${x.realm ? `. The ruler of {r} is ${x.realm.ruler.name}, who is not told` : ''}`,
-      undefined,
-      true,
-    );
+    cry(x);
     return '';
   }
+  parents(x, age);
   takeUp(x, wish);
   l.skill = 0.3;
   l.last.calling = l.last.first = l.last.want = w.year;
@@ -316,7 +327,7 @@ function mortal(x: Scene): string {
       ? 'a fever'
       : pick(l, ['a fever', 'the lungs', 'a fall', 'the heart']);
 }
-const LAWS = [...DAILY, ...GIFT_LAWS];
+const LAWS = [...DAILY, ...GIFT_LAWS, ...MEMORIES];
 /** One year of every life that is followed. Called last, when the year has happened. */
 export function lives(w: World) {
   for (const l of w.lives ?? []) {

@@ -341,6 +341,24 @@ export function deepTime(
     live = live.filter(x => !gone.has(x));
   }
   const end = EPOCHS;
+  if (!live.some(x => !x.sea)) {
+    // Nothing is left on land, or nothing ever went. Somebody has to be first.
+    const dry = Object.values(NEXT)
+      .flat()
+      .filter(q => !WET.has(q) && area[q] > 0)
+      .sort((a, b) => area[b] - area[a])[0];
+    const x = [...live].sort((a, b) => b.wits - a.wits)[0] ?? all[all.length - 1];
+    const y = add(x, dry ?? x.biomes[0], end - 1);
+    y.sea = false;
+    y.body.legs = Math.max(y.body.legs, limbs);
+    y.body.leg = 0.4;
+    if (y.diet === 'drift') y.diet = 'anything';
+    live.push(y);
+    story.push({
+      mya: STEP,
+      s: `The land is empty. The ${line(y)} comes out of the water to see why, and there is nobody to ask`,
+    });
+  }
   const land = live
     .filter(x => !x.sea)
     .sort(

@@ -1,5 +1,6 @@
 // Gods die. A god that was a river dies with the river, a god that loses a war badly enough does not get up, and a god
 // that nobody remembers was never there. What it was god of lies about until somebody picks it up.
+import { thingOf } from './things';
 import { ev, fresh } from '../core';
 import { clamp } from '../dmath';
 import { forget, seat } from '../heaven';
@@ -44,14 +45,9 @@ export function killGod(w: World, pan: Pan, g: God, how: string, line: string) {
 function rooted(w: World, g: God): string {
   const i = g.root;
   if (i === undefined) return '';
-  const m = w.m;
-  if (g.was === 'river' && (!m.land[i] || m.flux[i] < 14)) return 'when its river was gone';
-  if (g.was === 'grove' && (!m.land[i] || m.trees[i] * (1 - 0.8 * w.dev[i]) < 0.12)) {
-    return 'when the last of its wood was cut';
-  }
-  if (g.was === 'mountain' && (!m.land[i] || m.elev[i] < 0.35)) return 'when its mountain was levelled';
-  if ((g.was === 'plant' || g.was === 'city') && !m.land[i]) return 'when the sea came over its place';
-  if (g.was === 'sea' && m.land[i] && !m.coast[i]) return 'when its sea dried up';
+  const t = thingOf(g.was);
+  if (t?.gone?.[0](w, i)) return t.gone[1];
+  if ((g.was === 'plant' || g.was === 'city') && !w.m.land[i]) return 'when the sea came over its place';
   return '';
 }
 export function mortality(w: World, pan: Pan) {
@@ -66,7 +62,7 @@ export function mortality(w: World, pan: Pan) {
         pan,
         g,
         how,
-        `${g.name} died ${how}. It had been a god for ${w.year - (g.born ?? w.year)} years, and a ${g.was} for much longer.`,
+        `${g.name} died ${how}. It had been a god for ${w.year - (g.born ?? w.year)} years, and ${g.what ?? thingOf(g.was)?.name ?? 'something else'} for much longer.`,
       );
       return;
     }

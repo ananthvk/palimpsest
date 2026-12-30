@@ -60,6 +60,10 @@ const PICTURE_OF: Partial<Record<AuthKey, Concept>> = {
   crowns: 'king',
   hoard: 'gold',
   mana: 'star',
+  moon: 'moon',
+  wind: 'wind',
+  hearth: 'fire',
+  swarm: 'grain',
   void: 'black',
   making: 'new',
 };

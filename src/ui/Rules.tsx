@@ -11,7 +11,13 @@ const GROUPS = [...new Set(KEYS.map(k => RULES[k].group))] as Group[];
 /** In a game, or a challenge that others play too, the laws are shut until the player asks for cheats. */
 const isGame = () => !!E.f?.game || !!contest(E.f) || !settled();
 const here = (r: Rule) =>
-  r.needs === 'mana' ? !!E.m?.mana : r.needs === 'made up' ? !E.save?.cfg.real : true;
+  r.needs === 'mana'
+    ? !!E.m?.mana
+    : r.needs === 'made up'
+      ? !E.save?.cfg.real
+      : r.needs === 'souls'
+        ? !!E.save?.cfg.nature
+        : true;
 /** Sliders move finely near the bottom and in larger steps further up. */
 const stepOf = ([lo, hi]: Num) => (hi - lo > 20 ? 1 : hi - lo > 4 ? 0.1 : 0.01);
 const show = (v: number) => `${Math.round(v * 100) / 100}`;
@@ -84,7 +90,7 @@ function Shut() {
 }
 function Law({ k, set, shut }: { k: RuleKey; set: Record<string, number>; shut: boolean }) {
   const r: Rule = RULES[k];
-  const on = set[k] !== 0;
+  const on = (set[k] ?? (r.off ? 0 : 1)) !== 0;
   const nums: [string, Num][] = [
     ...Object.entries(r.nums ?? {}).map(([name, n]): [string, Num] => [`${k}.${name}`, n]),
     ...(r.sure ? [] : [[`${k}.odds`, ODDS] as [string, Num]]),

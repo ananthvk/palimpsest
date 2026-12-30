@@ -11,6 +11,7 @@ import { RealmRelics, RelicPage, RelicsPage, TownRelics } from './Relics';
 import { LearningPage, MasterPage, PeopleLearn, TownHands } from './Learning';
 import { Overheard } from './Voices';
 import { GangPage, OutlawsPage, RealmShadows, TownStreets } from './Outlaws';
+import { DeadPage, RealmHost, SpiritPage } from './Afterlife';
 import { PeopleMarry, RealmFamily } from './Family';
 import { RealmRegions } from './Regions';
 import { LinePage, RealmBlood } from './Bloodline';
@@ -76,6 +77,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
     FriendsPart,
     TemplePart,
     Army,
+    RealmHost,
     HearthPart,
     HabitPart,
     RealmMinds,
@@ -123,6 +125,7 @@ export const PAGES: Partial<Record<Sel['kind'], ComponentType<{ s: Sel }>>> = {
   piece: PiecePage,
   relic: RelicPage,
   gang: GangPage,
+  spirit: SpiritPage,
   art: ArtOfMagicPage,
   master: MasterPage,
   line: LinePage,
@@ -150,6 +153,7 @@ export const TABS: {
   { key: 'money', name: 'Money', page: Cabinet },
   { key: 'sky', name: 'The sky', when: madeUp, page: SkyTab },
   { key: 'gods', name: 'Gods', when: madeUp, page: Gods },
+  { key: 'dead', name: 'The dead and the spirits', when: () => madeUp() && !!E.save?.cfg.nature, page: DeadPage },
   { key: 'magic', name: 'Magic', when: () => !!E.m?.mana, page: MagicPage },
   { key: 'minds', name: 'Machines that think', when: () => !!E.f?.minds, page: MachinesPage },
   { key: 'questions', name: 'Great questions', page: Questions },

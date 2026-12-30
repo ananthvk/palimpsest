@@ -245,6 +245,11 @@ function Story({ id }: { id: number }) {
         </div>
       </div>
       {over && shown.next && <FollowButton {...shown.next} />}
+      {over && shown.again && !shown.then && (
+        <button onClick={() => followThem(`next:${id}`)}>Look for who {shown.name} is next</button>
+      )}
+      {shown.then && <Other say="Born again as" l={shown.then} />}
+      {shown.was && <Other say="Was once" l={shown.was} />}
       {!over && (
         <div className="paces" role="group" aria-label="How fast to live">
           {PACES.map(([n, v]) => (
@@ -284,6 +289,15 @@ function Story({ id }: { id: number }) {
     </>
   );
 }
+const Other = ({ say, l }: { say: string; l: { id: number; name: string } }) => (
+  <p className="want">
+    {say}{' '}
+    <button className="link" onClick={() => E.select({ kind: 'life', id: l.id })}>
+      {l.name}
+    </button>
+    .
+  </p>
+);
 /** The story, newest first. What happened this year appears season by season, at the speed of the clock. */
 function Pages({ d, pace }: { d: LifeD; pace: number }) {
   const years = [...new Set(d.pages.map(p => p.y))].reverse();

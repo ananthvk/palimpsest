@@ -208,7 +208,8 @@ export type ToWorker =
   | { t: 'sleep'; id: string }
   | { t: 'run'; speed: number; n?: number }
   | { t: 'act'; k: PowerKey; c: number; a?: number; b?: number }
-  | { t: 'branch'; year: number; luck?: number }
+  /** Turns the world back. `again` lets a ruler wake up in it who knows what came after. */
+  | { t: 'branch'; year: number; luck?: number; again?: { pol: number; ends: number; how: string } }
   | { t: 'pact'; c: number }
   | { t: 'live'; c: number; s: string; grown: boolean }
   | { t: 'turn'; id: number; yes: boolean }

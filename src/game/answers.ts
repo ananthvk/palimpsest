@@ -38,10 +38,15 @@ import { believed } from './believed';
 import { heavenPage, seatsPage } from './heaven';
 import { voices } from './voices';
 import { gangPage, shadows, streets, underworld } from './outlaws';
+import { deadBook, hostPage, returnedOf, spiritPage } from './afterlife';
 import { familyPage, marriageOf } from './family';
 export type Answer = (w: World, ref: number) => unknown;
 export const ANSWERS: Record<string, Answer> = {
   gang: gangPage,
+  dead: deadBook,
+  spirit: spiritPage,
+  madeOf: hostPage,
+  returned: returnedOf,
   voices,
   underworld,
   streets,

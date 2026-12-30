@@ -12,6 +12,7 @@ import { holdAt, tried } from './forts';
 import { worksAt } from './town';
 import { ask, reckon } from './divine/omens';
 import { eastOf } from './around';
+import { madeFor } from './hosts';
 import { champion } from './divine/field';
 import { inHand, spoils } from './relics';
 import { takeApart } from './capture';
@@ -579,6 +580,7 @@ export function campaigns(w: World) {
         (edge(w, a.cul) / edge(w, d.cul)) *
         ((1 + (inHand(w, a)?.good ?? 0) * 0.5) / (1 + (inHand(w, d)?.good ?? 0) * 0.5)) *
         ((1 + champion(w, a)) / (1 + champion(w, d))) *
+        madeFor(w, a, d) *
         (1 + 0.14 * (hands(w, a.cul) - hands(w, d.cul)));
       const pd =
         (d.mil / fronts.get(d.id)!) *

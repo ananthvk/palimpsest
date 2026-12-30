@@ -45,6 +45,10 @@ export const AUTHORITIES = {
   sun: a('daylight', 'harvest', 4, 'bless', 'drought', 'heal'),
   night: a('the night', 'shadow', 3, 'madden', 'calm', 'prophet'),
   luck: a('luck', 'craft', 3, 'gold', 'heir', 'discord'),
+  moon: a('the moon', 'shadow', 3, 'calm', 'madden', 'settle'),
+  wind: a('the wind', 'war', 2, 'settle', 'drought', 'prophet'),
+  hearth: a('the hearth', 'harvest', 3, 'heal', 'marry', 'calm'),
+  swarm: a('all that crawls', 'shadow', 3, 'plague', 'rouse', 'gold'),
   void: a('what is outside', 'shadow', 6, 'madden', 'discord', 'meteor', 'rouse'),
   making: a('the making of things', 'craft', 9, 'bless', 'heal', 'quake', 'volcano', 'settle', 'meteor'),
 } satisfies Record<string, Authority>;

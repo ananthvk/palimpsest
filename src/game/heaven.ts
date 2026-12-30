@@ -1,4 +1,5 @@
 // What the panels show about gods: who they are, what they were, how they stand with each other and who may be next.
+import { thingOf, type ThingKey } from '../sim/divine/things';
 import { AUTHORITIES, titleOf, type AuthKey } from '../sim/divine/authority';
 import { seats } from '../sim/divine/ascend';
 import { CULT, openCults, type Told, type Was } from '../sim/divine/cult';
@@ -48,14 +49,10 @@ export interface HeavenD {
   first: First[];
   theft: number;
 }
-const WAS: Record<Was, string> = {
+const WAS: Record<Exclude<Was, ThingKey>, string> = {
   beast: 'a beast that people feared',
   mortal: 'a ruler that people missed',
-  mountain: 'a mountain',
-  river: 'a river',
-  grove: 'an old wood',
   plant: 'a plant that people talked to',
-  sea: 'a stretch of sea',
   city: 'a dead city',
   woe: 'a calamity',
   machine: 'a machine',
@@ -66,7 +63,9 @@ const WAS: Record<Was, string> = {
   idea: 'nothing at all',
   echo: 'what was left of a god',
 };
-export const isWas = (k: Was | undefined) => (k ? WAS[k] : 'always there, by its own account');
+const whatWas = (k: Was, what?: string) => what ?? thingOf(k)?.name ?? WAS[k as keyof typeof WAS];
+export const isWas = (k: Was | undefined, what?: string) =>
+  k ? whatWas(k, what) : 'always there, by its own account';
 
 const pc = (n: number) => `${Math.round(n * 100)} in a hundred`;
 function ladder(g: God): string {
@@ -89,7 +88,7 @@ export function heavenPage(w: World): HeavenD {
     title: titleOf(g.auth),
     rank: rankOf(g).name,
     next: ladder(g),
-    was: isWas(g.was),
+    was: isWas(g.was, g.what),
     auth: (g.auth ?? []).map(h => ({ key: h.k, name: AUTHORITIES[h.k].name, how: h.how, y: h.y })),
     odds: me && me !== g && !me.fell ? odds(me, g, w) : 0,
     tale: g.tale ?? [],
@@ -120,7 +119,7 @@ export function heavenPage(w: World): HeavenD {
     .map(c => ({
       id: c.id,
       name: c.name,
-      was: WAS[c.was],
+      was: whatWas(c.was, c.what),
       cell: c.cell,
       at: nearCity(w, c.cell),
       souls: c.souls,
@@ -147,7 +146,7 @@ export interface SeatD {
 export const seatsPage = (w: World): SeatD[] =>
   seats(w).map(s => ({
     code: s.code,
-    was: WAS[s.was],
+    was: whatWas(s.was, s.what),
     name: s.name,
     cell: s.cell,
     at: nearCity(w, s.cell),

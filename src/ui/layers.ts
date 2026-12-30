@@ -46,6 +46,7 @@ export interface Thing {
   /** A question for the simulation, see game/movers.ts. The answer adds lines, and may give it a name of its own. */
   ask?: [string, number];
   /** The page this belongs to, and the words on the button. */ page?: { say: string; sel: Sel };
+  /** A press opens that page at once, without a card first. */ straight?: boolean;
 }
 /** What came back from the simulation about one thing. */
 export const things: Thing[] = [];

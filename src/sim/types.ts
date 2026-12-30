@@ -270,6 +270,7 @@ export interface City {
   /** What was done to it: [year, share destroyed, how]. */ scars?: [number, number, string][];
   /** What it built against calamities, and when. See calamity/index.ts. */ guards?: Record<string, number>;
   /** What changed for it, year by year. See annals.ts. */ annals?: import('./annals').Annals;
+  /** How things stood when it emptied. See annals.ts. */ last?: import('./annals').LastYear;
 }
 export interface Colony {
   name: string;

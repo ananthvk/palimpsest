@@ -172,8 +172,11 @@ export function MapView() {
     // People stand so close to their town that the town wins, unless they were hit squarely.
     const squarely = t && Math.hypot(t.x - x, t.y - y) < Math.min(9, t.r);
     if (t && (squarely || !E.f || !E.m?.land[c] || !townAt(c))) {
-      pick(t);
       setTip(null);
+      if (t.straight && t.page) {
+        pick(null);
+        E.select(t.page.sel);
+      } else pick(t);
       return;
     }
     pick(null);

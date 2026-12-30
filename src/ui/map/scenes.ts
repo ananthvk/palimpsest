@@ -332,6 +332,7 @@ function markRuins(look: Look, at: Placed) {
         `Founded ${when(c.founded)}, abandoned ${when(c.dead)} after ${c.dead - c.founded} years`,
       ],
       page: { say: 'Its whole story', sel: { kind: 'city', id: c.id } },
+      straight: true,
     });
   }
 }

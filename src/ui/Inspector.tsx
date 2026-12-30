@@ -14,6 +14,7 @@ import type { StarsD, CellD, CityD, CultureD, PolityD, ReligionD } from '../prot
 import { Arms, Portrait } from './Heraldry';
 import { cityWords, drawCity } from '../render/skyline';
 import { the } from '../sim/core';
+import { TownStory } from './TownStory';
 import { PastOf } from './Event';
 import { rulerId } from './RulerPage';
 import { position } from '../game/place';
@@ -1017,7 +1018,8 @@ function City({ s }: { s: Sel }) {
         </p>
       )}
       {v.dead > 0 && d && <Buried d={d} />}
-      {v.past.length > 0 && (
+      {v.dead > 0 && <TownStory id={s.id} dead />}
+      {!v.dead && v.past.length > 0 && (
         <section>
           <h3>Earlier names</h3>
           {v.past.map(p => (
@@ -1072,6 +1074,7 @@ function City({ s }: { s: Sel }) {
         </section>
       )}
       <More s={s} />
+      {!v.dead && <TownStory id={s.id} />}
       <PastOf tag={`t${s.id}`} />
     </>
   );

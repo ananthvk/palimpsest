@@ -174,6 +174,13 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Towns and ruins tell their story
+
+- **What.** `src/game/townstory.ts` writes the whole life of a town as chapters, one for each realm that held it: who ruled, what was built and why, what wrecked it, plagues, faiths, names, legendary things made there. For a ruin it also says why it ended and what has happened since. A press on fallen columns on the map opens the page at once.
+- **Why.** The owner wants to click a ruin and see its history and everything else. The page only had two dates and what lay buried.
+- **How it stays true.** `annals.ts` now writes down how things stood in the last year of a town (`c.last`), because the land forgets: fields recover, wars end. No law reads it.
+- **Learned.** A border town changes its prayers and its masters every few years. Told one by one that is noise. Only faiths that lasted twenty years are told, and short reigns are folded into the chapter they interrupt.
+
 ## Worlds that stop at an age, steam and sun, and energy that fits
 
 - **Knowledge can stop.** `cfg.age` (see `src/sim/ages.ts`) holds the last age whose ideas can be had, and how much everybody begins with. Nothing else is held back. It is a setting on the title page and in the builder, off by default.

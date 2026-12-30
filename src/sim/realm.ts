@@ -9,7 +9,8 @@ import { B, NL, R, RES_VALUE, RESOURCES } from './terrain';
 import { TECHS, TK, has } from './tech';
 import { C, F, P, V, the, cellsOf, ev, fresh, holder, ink, kin, know } from './core';
 import { local } from './nature';
-import { borrow, landName, personName, placeName, type Concept, adjective, langDist } from './language';
+import { ownName } from './naming';
+import { borrow, personName, placeName, type Concept, adjective, langDist } from './language';
 import { disk, nearCity, region } from './land';
 import type { City, Gov, Polity, Rel, Ruler, World } from './types';
 
@@ -285,8 +286,8 @@ export function stateBirth(w: World) {
     const stem = chance(w, 0.45)
       ? c.name
       : chance(w, 0.5)
-        ? landName(w.langs, cu.lang, cu.name)
-        : landName(w.langs, cu.lang, c.name);
+        ? ownName(w, cu.lang, cu.name)
+        : ownName(w, cu.lang, c.name);
     const p = blank(
       w,
       cu.id,
@@ -975,11 +976,7 @@ export function secede(w: World, p: Polity, g: number[], s: number, how: string)
   const dead = old && old[1] > g.length * 0.4 && w.pol[old[0]].died ? w.pol[old[0]] : null;
   if (!w.city[best]) addCity(w, best, p.id);
   const ct = w.cities[w.city[best]];
-  let stem = dead
-    ? dead.stem
-    : cul !== p.cul && chance(w, 0.6)
-      ? landName(w.langs, cu.lang, cu.name)
-      : ct.name;
+  let stem = dead ? dead.stem : cul !== p.cul && chance(w, 0.6) ? ownName(w, cu.lang, cu.name) : ct.name;
   if (w.alive.some(q => w.pol[q].stem === stem)) stem = ct.name;
   const mod = has(w.k0[best], w.k1[best], TK.enlighten);
   const gov: Gov = mod

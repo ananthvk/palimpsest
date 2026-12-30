@@ -146,7 +146,7 @@ export function creole(w: HasRng, a: Lang, b: Lang, id: number, born: number): L
   l.suf = { ...a.suf, land: chance(w, 0.5) ? a.suf.land : b.suf.land, people: b.suf.people };
   return l;
 }
-function apply(s: string, sh: [string, string][]): string {
+export function apply(s: string, sh: [string, string][]): string {
   for (const [a, b] of sh) {
     if (!s.includes(a)) continue;
     let o = '';
@@ -162,7 +162,7 @@ function apply(s: string, sh: [string, string][]): string {
   }
   return s;
 }
-function tidy(s: string): string {
+export function tidy(s: string): string {
   return s
     .replace(/(.)\1\1+/g, '$1$1')
     .replace(/([aeiouy]{2})[aeiouy]+/g, '$1')
@@ -198,7 +198,7 @@ export const cap = (s: string) =>
     .split(' ')
     .map(x => (x ? x[0].toUpperCase() + x.slice(1) : x))
     .join(' ');
-const join = (a: string, b: string) => {
+export const join = (a: string, b: string) => {
   if (/[aeiouy]$/.test(a) && /^[aeiouy]/.test(b)) a = a.slice(0, -1);
   return tidy(a + b);
 };

@@ -173,6 +173,7 @@ export interface Polity {
   /** Cities it keeps in orbit. */ sky?: number;
   dust?: number;
   golden?: number;
+  /** What it is called, by whom and why. See names.ts. */ names?: import('./names').RealmNames;
 }
 export interface City {
   id: number;
@@ -316,4 +317,5 @@ export interface World {
   late: Late;
   pan?: Pan;
   lairs?: Lair[];
+  /** The tongue trade is written in. See names.ts. */ tongue?: import('./names').TradeTongue;
 }

@@ -1,0 +1,42 @@
+/* The Names section on the pages of realms, cities and peoples. */
+.names .aka {
+  font-family: var(--serif);
+  font-size: 1.08rem;
+  line-height: 1.4;
+}
+.names .agreed {
+  margin: 10px 0;
+  padding: 2px 0 2px 12px;
+  border-left: 3px solid var(--saffron);
+}
+.names .agreed p {
+  margin: 4px 0;
+}
+.names ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.names li {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.names li p {
+  margin: 2px 0 0;
+  color: var(--soft);
+}
+.names .say {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+.names .say b {
+  font-family: var(--serif);
+  font-size: 1.08rem;
+}
+.names .written {
+  max-width: 55%;
+  opacity: 0.75;
+}

@@ -30,6 +30,8 @@ MapView: WebGL land + 2D canvas           sends frames and answers           for
 | `src/sim/powers.ts` | What a god can do |
 | `src/sim/pantheon.ts`, `prayers.ts`, `pacts.ts`, `plots.ts` | The Pantheon game, inside the simulation so that it replays |
 | `src/sim/language.ts` | Sound systems, daughter languages, names |
+| `src/sim/naming.ts` | The habits of each tongue: how it builds names for countries and peoples, and how it bends borrowed ones |
+| `src/sim/names.ts` | What countries are called at home and abroad, the word used in letters, and the tongue of trade |
 | `src/game/` | Things built on top of the simulation: the Oracle, daily challenge, lore, creeds, ripple tests |
 | `src/render/gl.ts` | The land and borders, one shader. See below |
 | `src/render/overlay.ts`, `folk.ts`, `armies.ts`, `detail.ts`, `night.ts` | Rivers, labels, town icons; people, carts and ships; hosts; close-up woods and houses; night |

@@ -72,7 +72,8 @@ export function diplomacy(w: World) {
           (same ? 0.22 : R0.folk && R1.folk ? 0 : -0.3 * (1.1 - R0.toler)) +
           0.25 * (0.5 - langDist(w.langs, w.cultures[p.cul].lang, w.cultures[o.cul].lang)) -
           Math.min(0.35, r.border * 0.012) -
-          r.gr +
+          r.gr -
+          dread(w, p, o) +
           (p.ruler.dipl - 0.5) * 0.4 +
           (r.tie ? 0.25 : 0) +
           (r.ally ? 0.2 : 0);
@@ -186,6 +187,17 @@ export function diplomacy(w: World) {
               : 'land',
     );
   }
+}
+/** Nobody likes a neighbour who could swallow them. The more of the world it holds, the more of the world agrees. */
+function dread(w: World, p: Polity, o: Polity): number {
+  const share = o.cells / w.m.landCells.length;
+  return share < 0.1 || o.cells < p.cells * 1.5 ? 0 : Math.min(0.5, (share - 0.1) * 2.2);
+}
+/** How likely a beaten realm is to vanish whole. Once people think of themselves as a nation, foreigners cannot simply be added to the list. */
+function digestible(w: World, X: Polity, L: Polity): number {
+  const nation = has(L.k0, L.k1, TK.enlighten) && X.cul !== L.cul;
+  const full = clamp(1.25 - (3 * X.cells) / w.m.landCells.length, 0.15, 1);
+  return (X.ruler.great ? 0.95 : 0.7) * full * (nation ? 0.4 : 1);
 }
 const rankOver = (w: World, q: number) => {
   const o = w.pol[q].over;
@@ -721,7 +733,7 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
       (left.length < 11 ||
         (left.length < X.cells * 0.9 &&
           (got > total * 0.55 || (fell && X.mil > L.mil * 1.5)) &&
-          chance(w, X.ruler.great ? 0.95 : 0.7)))
+          chance(w, digestible(w, X, L))))
     ) {
       for (const i of left) take(w, X, i);
       res = `${X.name} conquers ${L.name}`;

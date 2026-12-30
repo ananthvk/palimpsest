@@ -476,6 +476,7 @@ export function realms(w: World) {
     let goods = 0;
     const share = new Map<number, number>();
     const hier = p.exhaust;
+    const thin = spread(w, p, cs.length);
     for (const i of cs) {
       const pp = w.pop[i];
       const ctl = clamp(1.12 - w.dist[i] / p.reach, 0.02, 1) * (w.occ[i] ? 0.1 : 1);
@@ -506,6 +507,7 @@ export function realms(w: World) {
         0.24 * hier +
         (p.gold < 0 ? 0.12 : 0) +
         0.34 * p.rot +
+        thin +
         fretOf(p);
       if (w.cul[i] !== p.cul) {
         const c = w.cultures[w.cul[i]];
@@ -585,6 +587,16 @@ export function realms(w: World) {
   }
 }
 
+/** A court can only attend to so many provinces. Past that, those far from its mind feel it, however fast its messengers are. */
+const HOLD = { base: 110, perReach: 4, strain: 0.075, most: 0.45, rot: 0.3 };
+/** How many times over a realm has more provinces than its court can mind. */
+function overstretch(p: Polity, cells: number): number {
+  const minds = (HOLD.base + HOLD.perReach * p.reach) * (0.7 + 0.6 * p.ruler.stew) * (p.ruler.great ? 1.6 : 1);
+  return Math.max(0, cells / minds - 1);
+}
+const spread = (w: World, p: Polity, cells: number) =>
+  Math.min(HOLD.most, (HOLD.strain * overstretch(p, cells)) / w.laws[L.loyalty]);
+
 /** When a rotten empire goes, it goes all at once: every governor with a city becomes a king. */
 export function collapse(w: World, p: Polity, why: string): number {
   const cs = [...cellsOf(p.id)].filter(i => w.own[i] === p.id);
@@ -647,6 +659,7 @@ function rot(w: World, p: Polity, ease: number) {
     p.rot +
       ((0.0032 * ease) / w.laws[L.loyalty]) *
         (p.cells / (p.cells + 90)) *
+        (1 + HOLD.rot * Math.min(6, overstretch(p, p.cells))) *
         (1.25 - p.asab) *
         (1.3 - 0.6 * p.ruler.stew) -
       (p.cells < 25 ? 0.004 : 0),

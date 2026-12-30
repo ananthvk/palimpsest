@@ -1,0 +1,42 @@
+.family .match {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
+}
+.family .young {
+  display: grid;
+  gap: 6px;
+  margin-left: 10px;
+  padding-left: 14px;
+  border-left: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+.kin {
+  display: grid;
+  gap: 1px;
+  justify-items: start;
+}
+.kin > button {
+  padding: 2px 9px;
+}
+.kin small {
+  line-height: 1.35;
+}
+.kin.wed b::before {
+  content: '⚭ ';
+}
+.kin.outside > button {
+  border-style: dashed;
+}
+.kin.dead {
+  opacity: 0.62;
+}
+.houselog {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+.houselog li {
+  display: grid;
+  grid-template-columns: 46px 1fr;
+}

@@ -476,6 +476,23 @@ export const CALLINGS: Record<string, Calling> = {
       'A crowd stands outside the gate and does not shout. {n} would have preferred shouting',
     ],
   },
+  heir: {
+    name: 'child of a ruling house',
+    needs: [],
+    where: 'history',
+    many: 0,
+    pay: 0.9,
+    days: [
+      '{n} is taught to sit still for four hours. It is the main skill',
+      'Somebody tastes the food of {n} first, every day. They have become friends',
+      '{n} is shown to a visitor from abroad, from the front and from the side',
+      '{n} asks what a loaf of bread costs. The whole table looks at the treasurer',
+      'A cousin has sent {n} a present. The guards open it outside, with a long stick',
+      '{n} learns the names of all the provinces, and which of them hate each other',
+    ],
+    best: ['{n} says one sentence at the council, at the right moment. Three old men write it down'],
+    bad: ['Somebody at court has begun to talk of {n} in the past tense, by mistake or not'],
+  },
   pretender: {
     name: 'ruler of nothing',
     needs: [],

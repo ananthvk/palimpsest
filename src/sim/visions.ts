@@ -16,22 +16,102 @@ export interface Hint {
   /** What a clever person does with it. */ does: string;
 }
 export const HINTS: Hint[] = [
-  { name: 'A seed that falls and comes back', sees: 'grain spilled beside the hut, and grain growing there a year later', leads: ['farming', 'irrigation', 'rotation'], does: 'spills some on purpose' },
-  { name: 'Clay left by the fire', sees: 'mud from the riverbank that went hard in the embers', leads: ['pottery', 'masonry'], does: 'puts more of it into a bigger fire' },
-  { name: 'A green stone that weeps', sees: 'a green stone in the hearth, with something bright running out of it', leads: ['bronze', 'iron', 'steel'], does: 'builds a hotter hearth to see what else will run' },
-  { name: 'A log that rolls', sees: 'a boulder riding downhill on a log', leads: ['wheel', 'roads'], does: 'cuts the log into slices' },
-  { name: 'Marks that stay', sees: 'the tracks of a bird in wet clay, dry now and as clear as speech', leads: ['writing', 'printing'], does: 'makes marks of the same kind for sheep, and then for names' },
-  { name: 'Leaning into the wind', sees: 'a leaf on a pond that travels against the ripples', leads: ['sailing', 'triremes', 'ocean'], does: 'cuts a sail to the shape of the leaf' },
-  { name: 'A stone that always looks north', sees: 'a splinter of black rock on a thread, which turns back however it is pushed', leads: ['compass', 'ocean'], does: 'puts the splinter in a box and takes it to sea' },
-  { name: 'Black dust that burns', sees: 'charcoal, yellow earth and the white crust of a stable wall, and a flash that takes the eyebrows', leads: ['gunpowder', 'rifles'], does: 'puts the dust in a bronze bell, a stone on top of it, and stands well back' },
-  { name: 'A lid that rattles', sees: 'a pot on the fire that lifts its own lid', leads: ['steam', 'railways'], does: 'makes a heavier lid, and fastens a pump to it' },
-  { name: 'Two of a thing, dropped', sees: 'a heavy stone and a light one that reach the ground together, against everything the teachers say', leads: ['philosophy', 'math', 'science'], does: 'drops things for a year and writes all of it down' },
-  { name: 'Small beasts in a drop', sees: 'a drop of pond water as large as a room, and what lives in it', leads: ['medicine', 'genes'], does: 'washes both hands, and then makes everyone else do it' },
-  { name: 'A frog that jumps after death', sees: 'the leg of a dead frog that kicks when two metals touch it', leads: ['telegraph', 'electric', 'radio'], does: 'throws away the frog and keeps the metals' },
-  { name: 'A hawk that does not flap', sees: 'a hawk standing still on the wind, and the shape of its wing', leads: ['flight', 'orbit'], does: 'builds the wing, and tries it from a low roof' },
-  { name: 'A stone that is warm for no reason', sees: 'a yellow stone that fogs a plate through its wrapping', leads: ['atom', 'fusion'], does: 'puts a great many such stones next to each other, slowly' },
-  { name: 'A loom that remembers', sees: 'a loom that weaves a rose because of the holes in a card', leads: ['computers', 'minds'], does: 'asks what else could be woven out of holes' },
-  { name: 'The ground hums', sees: 'a bowl of water that shivers where no wind is', leads: ['sight', 'charms', 'wards', 'golem', 'gates'], does: 'follows the humming to where it is loudest, and stays there' },
+  {
+    name: 'A seed that falls and comes back',
+    sees: 'grain spilled beside the hut, and grain growing there a year later',
+    leads: ['farming', 'irrigation', 'rotation'],
+    does: 'spills some on purpose',
+  },
+  {
+    name: 'Clay left by the fire',
+    sees: 'mud from the riverbank that went hard in the embers',
+    leads: ['pottery', 'masonry'],
+    does: 'puts more of it into a bigger fire',
+  },
+  {
+    name: 'A green stone that weeps',
+    sees: 'a green stone in the hearth, with something bright running out of it',
+    leads: ['bronze', 'iron', 'steel'],
+    does: 'builds a hotter hearth to see what else will run',
+  },
+  {
+    name: 'A log that rolls',
+    sees: 'a boulder riding downhill on a log',
+    leads: ['wheel', 'roads'],
+    does: 'cuts the log into slices',
+  },
+  {
+    name: 'Marks that stay',
+    sees: 'the tracks of a bird in wet clay, dry now and as clear as speech',
+    leads: ['writing', 'printing'],
+    does: 'makes marks of the same kind for sheep, and then for names',
+  },
+  {
+    name: 'Leaning into the wind',
+    sees: 'a leaf on a pond that travels against the ripples',
+    leads: ['sailing', 'triremes', 'ocean'],
+    does: 'cuts a sail to the shape of the leaf',
+  },
+  {
+    name: 'A stone that always looks north',
+    sees: 'a splinter of black rock on a thread, which turns back however it is pushed',
+    leads: ['compass', 'ocean'],
+    does: 'puts the splinter in a box and takes it to sea',
+  },
+  {
+    name: 'Black dust that burns',
+    sees: 'charcoal, yellow earth and the white crust of a stable wall, and a flash that takes the eyebrows',
+    leads: ['gunpowder', 'rifles'],
+    does: 'puts the dust in a bronze bell, a stone on top of it, and stands well back',
+  },
+  {
+    name: 'A lid that rattles',
+    sees: 'a pot on the fire that lifts its own lid',
+    leads: ['steam', 'railways'],
+    does: 'makes a heavier lid, and fastens a pump to it',
+  },
+  {
+    name: 'Two of a thing, dropped',
+    sees: 'a heavy stone and a light one that reach the ground together, against everything the teachers say',
+    leads: ['philosophy', 'math', 'science'],
+    does: 'drops things for a year and writes all of it down',
+  },
+  {
+    name: 'Small beasts in a drop',
+    sees: 'a drop of pond water as large as a room, and what lives in it',
+    leads: ['medicine', 'genes'],
+    does: 'washes both hands, and then makes everyone else do it',
+  },
+  {
+    name: 'A frog that jumps after death',
+    sees: 'the leg of a dead frog that kicks when two metals touch it',
+    leads: ['telegraph', 'electric', 'radio'],
+    does: 'throws away the frog and keeps the metals',
+  },
+  {
+    name: 'A hawk that does not flap',
+    sees: 'a hawk standing still on the wind, and the shape of its wing',
+    leads: ['flight', 'orbit'],
+    does: 'builds the wing, and tries it from a low roof',
+  },
+  {
+    name: 'A stone that is warm for no reason',
+    sees: 'a yellow stone that fogs a plate through its wrapping',
+    leads: ['atom', 'fusion'],
+    does: 'puts a great many such stones next to each other, slowly',
+  },
+  {
+    name: 'A loom that remembers',
+    sees: 'a loom that weaves a rose because of the holes in a card',
+    leads: ['computers', 'minds'],
+    does: 'asks what else could be woven out of holes',
+  },
+  {
+    name: 'The ground hums',
+    sees: 'a bowl of water that shivers where no wind is',
+    leads: ['sight', 'charms', 'wards', 'golem', 'gates'],
+    does: 'follows the humming to where it is loudest, and stays there',
+  },
 ];
 const VISION = {
   /** Chance a year that somebody with the knowledge and the wits makes the thing. */ makes: 0.16,
@@ -64,7 +144,8 @@ export function ready(w: World, c: number, h: Hint): number {
 /** Lets somebody near a place see something. Says why not, when it would be no use. */
 export function reveal(w: World, c: number, k: number, say: (t: string) => void): string {
   const h = HINTS[k % HINTS.length];
-  if (ready(w, c, h) === -2) return 'They know everything that this could teach them. Show them something else.';
+  if (ready(w, c, h) === -2)
+    {return 'They know everything that this could teach them. Show them something else.';}
   const cul = w.cul[c];
   const p = person(w, cul, 19);
   (w.visions ??= []).push({ y: w.year, c, h: k % HINTS.length, cul, who: p.name });
@@ -77,13 +158,46 @@ export function reveal(w: World, c: number, k: number, say: (t: string) => void)
   return '';
 }
 /** What people make of a thing they do not understand yet, by what kind of people they are. */
-const ODD: [trait: number, says: (who: string, what: string) => string, gives: (w: World, c: number) => void][] = [
-  [0, (o, s) => `The soldiers find out about ${o}, who saw ${s}. They use it to frighten recruits`, (w, c) => (w.asab[c] = clamp(w.asab[c] + 0.08))],
-  [1, (o, s) => `${o} saw ${s}, and the priests have built a small roof over the spot. Asking how it works is discouraged`, (w, c) => (w.unrest[c] *= 0.7)],
-  [2, (o, s) => `${o} saw ${s}, and shows it for money at every fair within a week’s walk. It is the best trick anybody has seen`, (w, c) => (w.traffic[c] = Math.min(6, w.traffic[c] + 0.5))],
-  [3, (o, s) => `${o} reports to the officials that there was ${s}. It is written down, given a number and put on a shelf`, () => {}],
-  [4, (o, s) => `${o} saw ${s}, and has made a toy that does the same. Children love it, and nobody over ten sees the point`, (w, c) => (w.dev[c] = clamp(w.dev[c] + 0.05))],
-  [5, (o, s) => `Sailors carry the story of ${o} from port to port. By the third port there was ${s}, and also a mermaid`, () => {}],
+const ODD: [
+  trait: number,
+  says: (who: string, what: string) => string,
+  gives: (w: World, c: number) => void,
+][] = [
+  [
+    0,
+    (o, s) => `The soldiers find out about ${o}, who saw ${s}. They use it to frighten recruits`,
+    (w, c) => (w.asab[c] = clamp(w.asab[c] + 0.08)),
+  ],
+  [
+    1,
+    (o, s) =>
+      `${o} saw ${s}, and the priests have built a small roof over the spot. Asking how it works is discouraged`,
+    (w, c) => (w.unrest[c] *= 0.7),
+  ],
+  [
+    2,
+    (o, s) =>
+      `${o} saw ${s}, and shows it for money at every fair within a week’s walk. It is the best trick anybody has seen`,
+    (w, c) => (w.traffic[c] = Math.min(6, w.traffic[c] + 0.5)),
+  ],
+  [
+    3,
+    (o, s) =>
+      `${o} reports to the officials that there was ${s}. It is written down, given a number and put on a shelf`,
+    () => {},
+  ],
+  [
+    4,
+    (o, s) =>
+      `${o} saw ${s}, and has made a toy that does the same. Children love it, and nobody over ten sees the point`,
+    (w, c) => (w.dev[c] = clamp(w.dev[c] + 0.05)),
+  ],
+  [
+    5,
+    (o, s) =>
+      `Sailors carry the story of ${o} from port to port. By the third port there was ${s}, and also a mermaid`,
+    () => {},
+  ],
 ];
 function makeOdd(w: World, v: Vision, h: Hint) {
   const tr = w.cultures[v.cul].tr;
@@ -128,7 +242,8 @@ export function visions(w: World) {
     }
     const wits = 0.4 + w.cultures[v.cul].tr[4];
     if (t >= 0 && chance(w, (v.odd ? VISION.later : VISION.makes) * wits)) make(w, v, h, t);
-    else if (!v.odd && (t < 0 ? w.year - v.y > 4 && chance(w, 0.15) : w.year - v.y > VISION.tries)) makeOdd(w, v, h);
+    else if (!v.odd && (t < 0 ? w.year - v.y > 4 && chance(w, 0.15) : w.year - v.y > VISION.tries))
+      {makeOdd(w, v, h);}
   }
   w.visions = w.visions.filter(v => !v.done && w.year - v.y < VISION.keeps);
 }

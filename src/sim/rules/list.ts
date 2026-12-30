@@ -195,6 +195,16 @@ export const RULES = {
     name: 'Plots at court',
     says: 'Houses scheme, spies listen, and somebody is always owed something',
   },
+  family: {
+    group: 'Power',
+    name: 'Marriage and inheritance',
+    says: 'Each people settles how to marry, what a child born outside a marriage is worth and who inherits, from its land and from what has gone wrong before. Ruling families live by it, and now and then fight over it',
+    nums: {
+      war: [0, 3, 1, 'How easily brothers and sisters fight over a crown, where 1 is usual'],
+      outside: [0, 5, 1, 'How many children are born outside a marriage, where 1 is usual'],
+      change: [0, 5, 1, 'How willing peoples are to change such customs, where 1 is usual'],
+    },
+  },
   vices: {
     group: 'Power',
     name: 'Vices and virtues',

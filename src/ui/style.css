@@ -708,8 +708,12 @@ footer {
   align-items: center;
   max-width: min(600px, calc(100% - 24px));
 }
-.armedbar:has(.widths) {
+.armedbar:has(.widths, select) {
   max-width: min(820px, calc(100% - 24px));
+}
+.armedbar select {
+  flex: none;
+  max-width: 240px;
 }
 .armedbar .widths {
   display: flex;
@@ -1090,7 +1094,7 @@ label {
   .armedbar span {
     font-size: 14.5px;
   }
-  .armedbar:has(.widths) {
+  .armedbar:has(.widths, select) {
     flex-wrap: wrap;
   }
 }

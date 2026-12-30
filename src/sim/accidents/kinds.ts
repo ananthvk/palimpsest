@@ -16,7 +16,10 @@ export interface Told {
 export interface Accident {
   name: string;
   /** Chances a year for one town that has everything it takes and takes no care at all. */ often: number;
-  /** How much of what it takes the town has, 0 to 1. At 0 it cannot happen. */ has: (w: World, c: City) => number;
+  /** How much of what it takes the town has, 0 to 1. At 0 it cannot happen. */ has: (
+    w: World,
+    c: City,
+  ) => number;
   /** The share of the people of the town who die, and of its works that are lost. */ people: number;
   works: number;
   /** How far it reaches in provinces, when it does not stay in the town. */ reach?: number;
@@ -99,7 +102,10 @@ export const ACCIDENTS: Record<string, Accident> = {
     name: 'Broken dam',
     often: 0.0035,
     has: (w, c) =>
-      clamp((w.m.flux[c.cell] - 12) / 40) * since(w, c, TK.irrigation) * since(w, c, TK.masonry) * size(c, 10),
+      clamp((w.m.flux[c.cell] - 12) / 40) *
+      since(w, c, TK.irrigation) *
+      since(w, c, TK.masonry) *
+      size(c, 10),
     people: 0.09,
     works: 0.22,
     reach: 2,

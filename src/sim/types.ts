@@ -27,6 +27,7 @@ export interface Culture {
   died: number;
   home: number;
   tr: number[];
+  /** How they marry and inherit. See family/customs.ts. */ wed?: import('./family/customs').Custom;
   descent: 0 | 1 | 2;
   pop: number;
   cells: number;
@@ -416,6 +417,7 @@ export interface World {
   /** What people are born with. See blood/. */ blood?: import('./blood').Blood;
   /** Machines that think. See machines/. */ machines?: import('./machines').Mind[];
   /** Kinds of magic and who can do them. See magic/. */ magic?: import('./magic').Magic;
+  /** The families behind the crowns, by realm. See family/. */ families?: Record<number, import('./family').Family>;
   /** Places spoiled by magic, see accidents/marks.ts. */ marks?: import('./accidents/marks').Mark[];
   /** How careful each people is with each kind of danger, 0 to 1. */ care?: Record<number, Record<string, number>>;
   /** What gods have shown to people and nobody has used yet. See visions.ts. */ visions?: import('./visions').Vision[];

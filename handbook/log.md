@@ -161,6 +161,19 @@ holding keeps pushing, dragging leaves a trail.
   are like, and the picture stays with them until it is of use, sometimes for centuries.
 - Two numbers on the Laws page: how often accidents happen, and how often loose magic leaves a mark.
 
+### Marriage, inheritance and wars inside a house
+- **Customs** (`src/sim/family/customs.ts`): each people settles five questions: how to marry, who pays, where the two live, what a child
+  born outside a marriage is worth, and who inherits. Seven ways to marry and seven to inherit, one table entry each, chosen from
+  herds, narrow valleys, war, trade, crowding, letters, temper, descent and what the faith teaches. Every fifty years they may think
+  again. Sharing out crowns too often makes a people turn to the eldest. Ruled by enough children, they turn to somebody named.
+- **Families** (`family/index.ts`): every ruler has partners who come from somewhere (a tied crown, a house at court, a town), children with
+  names and tempers, secrets that come out, brothers and sisters. A succession follows the custom. Those passed over may leave,
+  die of a window with a high sill, or raise half the realm. Shares split a realm in peace. A child on the throne gets a regent.
+- `civilWar` takes a leader, so the rival crown is now a named brother or sister. `hooks.next` settles a succession.
+- Shown on the page of a realm (names can be followed as a life) and of a people. A followed heir who is crowned goes on as a ruler. Ordinary
+  lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
+- Real peoples have none of this: nothing is made up about how they marry.
+
 ## Bloodlines
 
 What changed: a new law, `bloodlines` (`src/sim/bloodline/`). A family can carry something from one ancestor: they killed an old beast and drank, were its friend, were born where the ground hums, or come from somebody who became a god. `gifts.ts` lists what can be inherited and which body of beast it fits. It thins with each generation, grows when two such families marry, and now and then a child has all of it. Heirs without a throne marry into one, are carried to one, or go up against the next beast. Weak houses sometimes make an ancestor up, and their page says that there is nothing in it.

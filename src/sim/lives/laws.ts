@@ -1,5 +1,8 @@
 // The laws of one life. Each says how likely something is this year, given who the person is and what goes on around
 // them, and what follows. Nothing here has a date. To add something that can happen to people, add an entry.
+import { FORMS, OUTSIDE, customOf } from '../family/customs';
+import { isReal } from '../real';
+import { isOn } from '../rules';
 import { pick } from '../rng';
 import { personName } from '../language';
 import { CALLINGS } from './callings';
@@ -305,12 +308,15 @@ const WORK: LifeLaw[] = [
     },
   },
 ];
+/** How many somebody may be married to at once, by the custom of their people. */
+const mayMarry = (x: Scene) =>
+  isReal(x.w) || !isOn(x.w, 'family') ? 1 : FORMS[customOf(x.w, x.l.cul).form].most;
 const HEART: LifeLaw[] = [
   {
     key: 'love',
     odds: x =>
-      x.age > 16 && x.age < 58 && !kin(x, 'love', 'spouse').length
-        ? (x.age < 32 ? 0.17 : 0.06) * (0.5 + is(x, WARM))
+      x.age > 16 && x.age < 58 && !kin(x, 'love').length && kin(x, 'spouse').length < mayMarry(x)
+        ? (x.age < 32 ? 0.17 : 0.06) * (0.5 + is(x, WARM)) * (kin(x, 'spouse').length ? 0.15 * x.l.money : 1)
         : 0,
     rest: 3,
     does: x => {
@@ -391,6 +397,30 @@ const HEART: LifeLaw[] = [
       const mother = x.l.fem ? null : x.l.people.find(q => q.role === 'spouse' && !q.died);
       if (mother?.fem && luck(x) < danger) lose(x, mother, 'the birth of {ahis} child');
       else if (x.l.fem && luck(x) < danger) hurt(x, 0.9);
+    },
+  },
+  {
+    key: 'outside',
+    odds: x => {
+      const p = kin(x, 'love')[0];
+      return p && !isReal(x.w) && x.l.fem !== p.fem && x.age > 17 && x.age < 43 && !p.life ? 0.05 : 0;
+    },
+    rest: 8,
+    does: x => {
+      const p = meet(x, 'child', 'born before any wedding', 0, 0.8);
+      const share = isOn(x.w, 'family') ? OUTSIDE[customOf(x.w, x.l.cul).outside].share : 0;
+      tell(
+        x,
+        share > 0.8 ? 1 : 3,
+        share > 0.8
+          ? '{a} is born, and nobody in {t} asks {n} whether there was a wedding. There was not'
+          : share > 0.2
+            ? '{a} is born before there was a wedding. {n} is told what such a child may have, and it is less'
+            : '{a} is born before there was a wedding. In {t} people cross the street, and {n} learns who does not',
+        p,
+        true,
+      );
+      joy(x, share > 0.8 ? 0.15 : -0.05);
     },
   },
   {

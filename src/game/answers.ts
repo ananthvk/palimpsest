@@ -36,8 +36,11 @@ import { dramas } from './dramas';
 import { callingsAt, lifeOf, livesOf } from './lives';
 import { believed } from './believed';
 import { heavenPage, seatsPage } from './heaven';
+import { familyPage, marriageOf } from './family';
 export type Answer = (w: World, ref: number) => unknown;
 export const ANSWERS: Record<string, Answer> = {
+  family: familyPage,
+  marriage: marriageOf,
   realmNames,
   cityHeight,
   cityNames,

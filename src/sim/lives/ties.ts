@@ -240,7 +240,73 @@ export const TIES = {
       return m.died ? (m.how ?? 'old age') : '';
     },
   },
+  /** A child of a ruling house: the number of the realm times a hundred, and the number within the family. */
+  kin: {
+    find: (w: World, of: number) => {
+      const p = w.pol[Math.floor(of / 100)];
+      const k = inHouse(w, of);
+      if (!p || p.died || !k || k.died) return null;
+      return {
+        name: k.name,
+        fem: k.fem,
+        born: k.born,
+        cell: p.cap,
+        cul: p.ruler.cul,
+        calling: 'heir',
+        title: `of the ruling house of ${p.stem}`,
+        nature: [k.amb, 1 - k.amb * 0.6, k.wit, k.wit, k.amb],
+        fame: 0.5,
+        money: 0.85,
+        skill: 0.2,
+      };
+    },
+    year: (x: Scene, of: number) => {
+      const { w, l } = x;
+      const pol = Math.floor(of / 100);
+      const p = w.pol[pol];
+      // The crown came to them, here or in the half that broke away.
+      const now = w.alive
+        .map(id => w.pol[id])
+        .find(q => q.ruler.born === l.born && q.ruler.name.split(' ')[0] === l.name.split(' ')[0]);
+      if (now) {
+        l.tie = ['ruler', now.id];
+        l.calling = 'ruler';
+        l.title = `${styleOf(now).toLowerCase()} of ${now.stem}`;
+        l.name = now.ruler.name;
+        l.cell = now.cap;
+        l.fame = Math.max(l.fame, 0.8);
+        tell(
+          x,
+          3,
+          `They kneel when {n} comes in. It takes {him} a moment to see that there is nobody behind {him}`,
+          undefined,
+          true,
+        );
+        return '';
+      }
+      const k = inHouse(w, of);
+      if (k?.died) return k.how ?? 'a cause nobody wrote down';
+      if (k && !p.died) {
+        if (!k.gone) l.cell = p.cap;
+        else if (!l.last.left) {
+          l.last.left = w.year;
+          tell(x, 1, `{n} is no longer at court. {He} ${k.gone}`, undefined, true);
+        }
+        return '';
+      }
+      // Nobody at court counts them any more. They live on like other people.
+      delete l.tie;
+      l.calling = 'pretender';
+      l.title = '';
+      l.since = w.year;
+      return '';
+    },
+  },
 } satisfies Record<string, Tie>;
+const inHouse = (w: World, of: number) => {
+  const f = w.families?.[Math.floor(of / 100)];
+  return f?.kids.find(k => k.id === of % 100) ?? f?.sibs.find(k => k.id === of % 100);
+};
 
 /** A master whom the history knows steps into the story of another. */
 function known(x: Scene, id: number, role: Person['role'], note: string) {

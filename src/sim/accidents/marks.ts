@@ -36,7 +36,8 @@ export const SPOILED: Record<ActKey, Spoiled> = {
     says: (t, a) =>
       `The masters of ${a} pull too much warmth out of the sky over ${t}, in the middle of harvest. By evening the whole town is ice, and so is everybody in it`,
     now: 'The whole town is ice. In summer the streets shine, and it does not melt',
-    end: t => `The ice over ${t} begins to drip. What comes out of it is buried properly, some centuries late`,
+    end: t =>
+      `The ice over ${t} begins to drip. What comes out of it is buried properly, some centuries late`,
   },
   fire: {
     name: 'glass',
@@ -56,7 +57,8 @@ export const SPOILED: Record<ActKey, Spoiled> = {
     says: (t, a) =>
       `Somebody tries ${a} on all of ${t} at once, to end a quarrel. It ends. Nobody there wants anything any more, including dinner`,
     now: 'Nobody there wants anything. Visitors are advised to leave before they stop wanting to',
-    end: t => `A child in ${t} shouts that it is hungry. People come out of their doors to look at it, and some of them cry`,
+    end: t =>
+      `A child in ${t} shouts that it is hungry. People come out of their doors to look at it, and some of them cry`,
   },
   heal: {
     name: 'no endings',
@@ -66,7 +68,8 @@ export const SPOILED: Record<ActKey, Spoiled> = {
     says: (t, a) =>
       `The healers of ${t} do ${a} with everybody holding hands, and it works. Nobody there falls ill, grows old or is born`,
     now: 'Nobody there has died since it happened, and nobody has been born. They would like it to stop',
-    end: t => `An old man dies in ${t}, the first in a very long time. The whole town comes to the funeral, and it is not a sad one`,
+    end: t =>
+      `An old man dies in ${t}, the first in a very long time. The whole town comes to the funeral, and it is not a sad one`,
   },
   move: {
     name: 'adrift',
@@ -76,7 +79,8 @@ export const SPOILED: Record<ActKey, Spoiled> = {
     says: (t, a) =>
       `${a} lifts a barn at ${t}, and does not stop at the barn. Half of the town hangs a tree’s height above its own cellars`,
     now: 'Half of the town hangs in the air over its own cellars. Ladders are the most valuable thing in it',
-    end: t => `The upper half of ${t} comes down in the night, quite gently, and one street too far to the left`,
+    end: t =>
+      `The upper half of ${t} comes down in the night, quite gently, and one street too far to the left`,
   },
   grow: {
     name: 'overgrown',
@@ -96,7 +100,8 @@ export const SPOILED: Record<ActKey, Spoiled> = {
     says: (t, a) =>
       `Since the last working of ${a} everybody in ${t} can see everybody else, through walls, all the time. Most of them move away`,
     now: 'Everybody in it sees everybody else, through walls and at all hours. Those who stayed are very polite',
-    end: t => `The people of ${t} find that a wall is a wall again. The first thing they do is close the curtains`,
+    end: t =>
+      `The people of ${t} find that a wall is a wall again. The first thing they do is close the curtains`,
   },
   ward: {
     name: 'shut',
@@ -116,7 +121,8 @@ export const SPOILED: Record<ActKey, Spoiled> = {
     says: (t, a) =>
       `The masons of ${t} ask ${a} for one house made of a single rock. They get one town made of a single rock, and everybody in it`,
     now: 'Houses, trees and people are one piece of rock. The faces are very good',
-    end: t => `Rain has worn the stone people of ${t} smooth. Shepherds use them as a windbreak and mean no harm by it`,
+    end: t =>
+      `Rain has worn the stone people of ${t} smooth. Shepherds use them as a windbreak and mean no harm by it`,
   },
   light: {
     name: 'no night',

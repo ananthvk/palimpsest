@@ -9,6 +9,7 @@ import { BuildingPage, PeopleBuild, TownBuild } from './Building';
 import { ArtPage, CityArt, PeopleArt, PiecePage } from './Art';
 import { RealmRelics, RelicPage, RelicsPage, TownRelics } from './Relics';
 import { LearningPage, MasterPage, PeopleLearn, TownHands } from './Learning';
+import { PeopleMarry, RealmFamily } from './Family';
 import { RealmRegions } from './Regions';
 import { LinePage, RealmBlood } from './Bloodline';
 import { MetalPage, SmithyPart } from './Metals';
@@ -59,6 +60,7 @@ type Section = ComponentType<{ id: number }>;
 export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
   polity: [
     RealmNames,
+    RealmFamily,
     RealmBlood,
     RealmRelics,
     RealmRegions,
@@ -79,6 +81,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
   ],
   culture: [
     Ways,
+    PeopleMarry,
     PeopleBuild,
     PeopleLearn,
     PeopleArt,

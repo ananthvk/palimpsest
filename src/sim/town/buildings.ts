@@ -99,6 +99,14 @@ export const BUILDINGS: Record<string, Building> = {
     l => l.hunger * 1.1,
     { store: 0.6 },
   ),
+  lanterns: b(
+    'a street of paper lanterns',
+    'the ships and the garrison were paid on the same day, and nobody wanted to go to bed alone',
+    14,
+    'coinage',
+    l => 0.35 * l.sea + 0.35 * l.trade + 0.4 * l.war + 0.2 * l.rich - 0.4 * l.faith,
+    { trade: 0.25, calm: 0.1, order: -0.15, health: -0.05 },
+  ),
   mill: b(
     'a mill',
     'there were more mouths than hands to grind for them',

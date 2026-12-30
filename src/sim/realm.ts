@@ -979,6 +979,7 @@ export function life(w: World, p: Polity, forced: boolean | string = false) {
     crown(w, p, n);
     return;
   }
+  if (hooks.next(w, p, old)) return;
   if (old.kids > 0 || chance(w, 0.35)) {
     const n = newRuler(w, p.cul, p.dyn, Math.max(3, Math.min(55, age - 20 - rint(w, 14))), old);
     crown(w, p, n);
@@ -1043,19 +1044,32 @@ export function life(w: World, p: Polity, forced: boolean | string = false) {
     civilWar(w, p, old.name);
   }
 }
-export function civilWar(w: World, p: Polity, dead: string) {
+/** A realm breaks in two over a crown. `lead` is who takes the other half. With `fair` nobody fights about it. */
+export function civilWar(w: World, p: Polity, dead: string, lead?: Ruler, fair = false): Polity | null {
   const cs = [...cellsOf(p.id)].filter(i => w.own[i] === p.id);
-  if (cs.length < 14) return;
+  if (cs.length < 14) return null;
   const cit = cs.filter(i => w.city[i] && i !== p.cap && w.dist[i] > 3);
   const s = cit.length
     ? wpick(w, cit, i => w.dist[i] * (1.2 - w.ctl[i]) + 0.1)!
     : cs.reduce((a, b) => (w.dist[b] > w.dist[a] ? b : a));
   const g = region(w, s, j => w.own[j] === p.id && apart(w.m, j, s) < apart(w.m, j, p.cap));
-  if (g.length < 6 || g.length > cs.length * 0.8) return;
-  const n = secede(w, p, g, s, `Split from ${p.name} in the war over ${dead}'s crown`);
+  if (g.length < 6 || g.length > cs.length * 0.8) return null;
+  const n = secede(
+    w,
+    p,
+    g,
+    s,
+    fair ? `A share of ${p.name}, left by ${dead}` : `Split from ${p.name} in the war over ${dead}'s crown`,
+  );
   n.gov = p.gov === 'empire' ? 'kingdom' : p.gov;
   n.asab = 0.6;
+  if (lead) {
+    w.dyn[n.dyn].to = w.year;
+    n.ruler = { ...lead, from: w.year };
+    n.dyn = lead.dyn;
+  }
   rename(w, n);
+  if (fair) return n;
   ev(
     w,
     'war',
@@ -1069,6 +1083,7 @@ export function civilWar(w: World, p: Polity, dead: string) {
     s,
   );
   hooks.war(w, n, p, 'succession');
+  return n;
 }
 
 export function secede(w: World, p: Polity, g: number[], s: number, how: string): Polity {

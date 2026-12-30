@@ -1,9 +1,9 @@
 // What worshippers ask of the player's god. Every prayer starts from something that is really happening to them.
 import { pick, rint, wpick } from './rng';
-import { P, V, addRel, cellsOf, ev } from './core';
+import { F, P, V, addRel, cellsOf, ev } from './core';
 import { disk, nearCity } from './land';
 import { monarchic } from './realm';
-import { PW, type PowerKey } from './powers';
+import { PW, act, type PowerKey } from './powers';
 import type { Pan } from './pantheon';
 import type { World } from './types';
 
@@ -33,12 +33,24 @@ function find(w: World, pan: Pan): Omit<Prayer, 'id' | 'y' | 'until'> | null {
   if (at >= 0) add(pan.gods[0].share < 0.1 ? 12 : 4, 'flock', at, 0, ['convert'], 4, `Around ${nearCity(w, at)} our neighbours half believe us. Speak to them too, just once`);
   return wpick(w, o, x => x[0])?.[1] ?? null;
 }
+/** The gods of the league act together: the greatest realm of their target breaks, and another name is heard in its temples. */
+function strike(w: World, pan: Pan, id: number) {
+  const p = w.pol[id], t = pan.league!.g, o = pan.gods.filter(g => !g.fell && g.id !== t && (pan.pacts?.[g.id] ?? 0) <= (t === 1 ? w.year : -1) && g.id !== 1).sort((a, b) => b.share - a.share)[0] ?? pan.gods.find(g => !g.fell && g.id !== t && g.id !== 1); if (!o) return;
+  const c = p.cap; act(w, { y: w.year, k: 'schism', c, a: id }); disk(w, c, 9, (j, f) => addRel(w, j, o.rel, 0.15 + 0.3 * f)); ev(w, 'god', 3, `The gods strike as one. ${P(p)} breaks, and in ${nearCity(w, c)} people begin to whisper of ${F(w.religions[o.rel])}`, c);
+}
+/** While the league holds it gathers its strength every few decades. If the player is the target, their people see it coming. */
+export function menace(w: World, pan: Pan) {
+  if (!pan.league) { pan.nextStrike = undefined; return; } pan.nextStrike ??= w.year + 25 + rint(w, 15); if (w.year < pan.nextStrike) return; pan.nextStrike = w.year + 60 + rint(w, 30);
+  const t = pan.league.g, p = w.alive.map(i => w.pol[i]).filter(q => pan.of[q.rel] === t && q.cells > 30).sort((a, b) => b.pop - a.pop)[0]; if (!p) return;
+  if (t !== 1) { strike(w, pan, p.id); return; }
+  const s = `The league of heaven gathers over ${P(p)}. Give us a hero to stand behind, or gold enough to keep every lord loyal. Otherwise the realm will break`; pan.prayers!.push({ kind: 'omen', c: p.cap, pol: p.id, want: ['anoint', 'gold'], gift: 3, s, id: ++pan.prayerId!, y: w.year, until: w.year + 25 }); ev(w, 'god', 2, `The sky darkens over ${P(p)}. The other gods mean to strike there within 25 years`, p.cap);
+}
 /** Once a year: drop what has passed, mourn what was ignored, listen for something new. */
 export function listen(w: World, pan: Pan) {
   const qs = (pan.prayers ??= []); pan.answered ??= 0; pan.nextPrayer ??= w.year + 12;
-  for (const q of [...qs]) { const gone = !stands(w, q); if (!gone && w.year < q.until) continue; qs.splice(qs.indexOf(q), 1); if (gone) continue;
+  for (const q of [...qs]) { const gone = !stands(w, q) || (q.kind === 'omen' && pan.league?.g !== 1); if (!gone && w.year < q.until) continue; qs.splice(qs.indexOf(q), 1); if (gone) continue; if (q.kind === 'omen') { strike(w, pan, q.pol); continue; }
     disk(w, q.c, 4, (j, f) => { if (pan.of[w.rel[j]] === 1 && w.rel2[j]) addRel(w, j, w.rel2[j], 0.12 * f); }); ev(w, 'faith', 1, `The people of ${nearCity(w, q.c)} waited ${w.year - q.y} years for a sign. Some have stopped praying`, q.c); }
-  if (w.year < pan.nextPrayer || qs.length >= 2) return; const x = find(w, pan); if (!x) { pan.nextPrayer = w.year + 4; return; }
+  if (w.year < pan.nextPrayer || qs.filter(q => q.kind !== 'omen').length >= 2) return; const x = find(w, pan); if (!x) { pan.nextPrayer = w.year + 4; return; }
   pan.nextPrayer = w.year + 22 + rint(w, 22); pan.lastKind = x.kind; qs.push({ ...x, id: ++pan.prayerId!, y: w.year, until: w.year + PRAYER_YEARS }); ev(w, 'god', 1, `A prayer reaches ${pan.gods[0].name}: ${x.s}`, x.c);
 }
 /** After a miracle of the player's: was it what someone asked for? Pays back its cost and more, and word gets around. */

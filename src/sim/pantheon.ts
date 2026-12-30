@@ -6,8 +6,8 @@ import { C, F, P, addRel, ev, index } from './core';
 import { foundFaith, hook, nearCity } from './land';
 import { godName } from './language';
 import { PW, act, type PowerKey } from './powers';
-import { answered, listen, type Prayer } from './prayers';
-import { HARM, angry, bargain, betray, friends, type Offer } from './pacts';
+import { answered, listen, menace, type Prayer } from './prayers';
+import { HARM, angry, bargain, betray, friends, league, type Offer } from './pacts';
 import type { World } from './types';
 
 export type Temper = 'war' | 'harvest' | 'craft' | 'shadow';
@@ -16,7 +16,7 @@ export const TEMPER: Record<Temper, { name: string; note: string }> = {
   craft: { name: 'god of the lamp', note: 'Whispers inventions and buys kings.' }, shadow: { name: 'god of shadows', note: 'Sends plague, madness and doubt to whoever leads.' },
 };
 export interface God { id: number; name: string; temper: Temper; color: number; power: number; income: number; souls: number; share: number; cells: number; realms: number; best: number; fell: number; cul: number; rel: number; deeds: number; last: string; lastY: number; next: number }
-export interface Pan { gods: God[]; of: number[]; by: number; warned?: number; phase: 'choose' | 'live' | 'won' | 'lost'; why: string; when: number; cands: number[]; end: number; goal: number; hist: number[][]; hard: number; prayers?: Prayer[]; prayerId?: number; nextPrayer?: number; lastKind?: string; answered?: number; offer?: Offer; pacts?: number[]; grudge?: number[]; nextOffer?: number }
+export interface Pan { gods: God[]; of: number[]; by: number; phase: 'choose' | 'live' | 'won' | 'lost'; why: string; when: number; cands: number[]; end: number; goal: number; hist: number[][]; hard: number; prayers?: Prayer[]; prayerId?: number; nextPrayer?: number; lastKind?: string; answered?: number; offer?: Offer; pacts?: number[]; grudge?: number[]; nextOffer?: number; /** The gods sworn against one of their own. */ league?: { g: number; from: number }; nextLeague?: number; nextStrike?: number }
 export const PAN_FIRST = 240, PAN_SPAN = 1100, PAN_GOAL = 0.6, PAN_CAP = 40;
 const HUE = [0xe0a92e, 0xb23f5c, 0x2f8f93, 0x7d5fb0];
 const shade = (c: number, k: number) => { const q = (s: number) => Math.min(255, Math.max(0, Math.round(((c >> s) & 255) * k + (k > 1 ? 14 * (k - 1) * 4 : 0)))); return (q(16) << 16) | (q(8) << 8) | q(0); };
@@ -57,13 +57,13 @@ export function miracle(w: World, g: number, k: PowerKey, c: number, a?: number,
 type Plan = [w: number, k: PowerKey, c: number, a?: number, b?: number];
 /** Choose what a rival god does next. Exported so test players can borrow it. */
 export function plan(w: World, g: God): Plan | null {
-  const pan = w.pan!, m = w.m, o: Plan[] = [], T = g.temper, mine = w.alive.map(i => w.pol[i]).filter(p => pan.of[p.rel] === g.id).sort((a, b) => b.pop - a.pop), sworn = g.id > 1 && friends(w, pan, g.id), sore = g.id > 1 && angry(w, pan, g.id), foes = pan.gods.filter(x => x.id !== g.id && !x.fell && !(sworn && x.id === 1)).sort((a, b) => b.share - a.share), top = sore ? pan.gods[0] : foes[0]; if (!top) return null;
+  const pan = w.pan!, m = w.m, o: Plan[] = [], T = g.temper, mine = w.alive.map(i => w.pol[i]).filter(p => pan.of[p.rel] === g.id).sort((a, b) => b.pop - a.pop), sworn = g.id > 1 && friends(w, pan, g.id), sore = g.id > 1 && angry(w, pan, g.id), foes = pan.gods.filter(x => x.id !== g.id && !x.fell && !(sworn && x.id === 1)).sort((a, b) => b.share - a.share), oath = pan.league && pan.league.g !== g.id && !(sworn && pan.league.g === 1), top = sore ? pan.gods[0] : oath ? pan.gods[pan.league!.g - 1] : foes[0]; if (!top) return null;
   const them = w.alive.map(i => w.pol[i]).filter(p => pan.of[p.rel] === top.id).sort((a, b) => b.pop - a.pop); let own = -1, front = -1, wild = -1, ft = -1; const lc = m.landCells;
   for (let k = 0; k < 160; k++) { const i = lc[rint(w, lc.length)], a = pan.of[w.rel[i]], b = w.rel2[i] ? pan.of[w.rel2[i]] : 0; if (a === g.id) { if (own < 0 || w.pop[i] > w.pop[own]) own = i; } else if (b === g.id && !(sworn && a === 1)) { if (front < 0 || w.pop[i] > w.pop[front]) front = i; } else if (!a) { if (wild < 0 || w.pop[i] > w.pop[wild]) wild = i; } if (a === top.id && (ft < 0 || w.pop[i] > w.pop[ft])) ft = i; }
   const R = mine[0], X = them[0], wit = g.id === 1 ? 1 : pan.hard * pan.hard * pan.hard; if (front >= 0) o.push([4 * wit, 'convert', front]); if (own >= 0) { o.push([T === 'harvest' ? 5 : 1.6, 'bless', own], [T === 'craft' ? 6 : 1.4, 'inspire', own], [T === 'harvest' ? 4 : 1, 'settle', own]); if (w.plag[own] > 0) o.push([5, 'heal', own]); }
   if (wild >= 0 && g.power > 12) o.push([2.6 * wit, 'prophet', wild]); if (R) { const hurt = R.wars > 0 && R.exhaust > 0.25; o.push([T === 'war' ? 4 : 1.6, 'anoint', R.cap, R.id], [T === 'craft' ? 3 : 0.8, 'gold', R.cap, R.id]); if (hurt) o.push([3, 'peace', R.cap, R.id]); if (R.unrest > 0.35) o.push([3, 'calm', R.cap]);
     const nb = [...R.relto].filter(([q, r]) => r.border > 1 && !w.pol[q].died && pan.of[w.pol[q].rel] !== g.id && !(sworn && pan.of[w.pol[q].rel] === 1) && w.pol[q].mil < R.mil * 0.9).map(([q]) => w.pol[q]); if (nb.length && !R.wars) { const q = pick(w, nb); o.push([T === 'war' ? 7 : 1.6, 'hatred', R.cap, R.id, q.id]); } }
-  const spite = (T === 'shadow' ? 1.9 : T === 'war' ? 0.8 : 0.45) * (top.share > g.share * 1.4 ? 1.7 : 1) * (top.share > 0.36 ? 2 : 1) * (sore ? 2.2 : 1); if (X) o.push([1.6 * spite, 'madden', X.cap, X.id], [2 * spite, 'smite', X.cap, X.id], [(X.cells > 90 ? 3 : 0.6) * spite, 'schism', X.cap, X.id]); if (ft >= 0) { o.push([2 * spite, 'drought', ft], [1.6 * spite, 'plague', ft], [1.4 * spite, 'discord', ft], [0.5 * spite, 'quake', ft]); if (g.power > 24) o.push([0.8 * spite, 'meteor', ft]); }
+  const spite = (T === 'shadow' ? 1.9 : T === 'war' ? 0.8 : 0.45) * (top.share > g.share * 1.4 ? 1.7 : 1) * (top.share > 0.36 ? 2 : 1) * (sore ? 2.2 : 1) * (oath ? 1.7 : 1); if (X) o.push([1.6 * spite, 'madden', X.cap, X.id], [2 * spite, 'smite', X.cap, X.id], [(X.cells > 90 ? 3 : 0.6) * spite, 'schism', X.cap, X.id]); if (ft >= 0) { o.push([2 * spite, 'drought', ft], [1.6 * spite, 'plague', ft], [1.4 * spite, 'discord', ft], [0.5 * spite, 'quake', ft]); if (g.power > 24) o.push([0.8 * spite, 'meteor', ft]); }
   if (R && w.city[R.cap] && g.power >= 14 && w.cities[w.city[R.cap]].wonders.filter(q => !q.gone && q.kind === 'temple').length < 2) o.push([(T === 'craft' ? 5 : 2) * wit, 'shrine', R.cap]);
   if (g.power >= 18) { const prey = w.alive.map(i => w.pol[i]).filter(p => pan.of[p.rel] !== g.id && !(sworn && pan.of[p.rel] === 1) && [...p.relto].some(([q, r]) => r.border > 1 && !w.pol[q].died && pan.of[w.pol[q].rel] === g.id && !w.pol[q].wars && w.pol[q].mil > p.mil * 0.6)).sort((a, b) => b.pop - a.pop)[0]; if (prey) o.push([T === 'war' ? 8 : 2.4 * wit, 'holywar', prey.cap, prey.id]); }
   const can = o.filter(x => g.power >= panCost(w, g.id, x[1], x[2], x[3])); return wpick(w, can, x => x[0]) ?? null;
@@ -78,12 +78,12 @@ export function advise(w: World): Advice | null {
 }
 export function pantheon(w: World) {
   const pan = w.pan; if (!pan || pan.phase === 'choose') return; if (w.year % 2 === 0) count(w); const G = pan.gods;
-  for (const g of G) { if (g.fell) continue; g.income = 0.05 + 0.92 * dpow(g.share, 0.62) * (g.id === 1 ? 1 : pan.hard); g.power = Math.min(PAN_CAP, g.power + g.income);
+  if (pan.phase === 'live') league(w, pan); const sworn = (g: God) => !!pan.league && pan.league.g !== g.id && !(pan.league.g === 1 && friends(w, pan, g.id));
+  for (const g of G) { if (g.fell) continue; g.income = (0.05 + 0.92 * dpow(g.share, 0.62) * (g.id === 1 ? 1 : pan.hard)) * (sworn(g) ? 1.4 : 1); g.power = Math.min(PAN_CAP, g.power + g.income);
     if (w.year > pan.end - PAN_SPAN + 30 && g.share < 0.004) { g.fell = w.year; ev(w, 'god', 3, `The last shrine of ${g.name} goes cold. A god no one remembers is not a god`, -1); }
-    if (g.id > 1 && pan.phase === 'live' && w.year >= g.next && !g.fell) { index(w); const p = plan(w, g); g.next = w.year + 4 + rint(w, Math.round(15 / pan.hard)); if (p) miracle(w, g.id, p[1], p[2], p[3], p[4]); } }
-  if (pan.phase === 'live' && !G[0].fell) { index(w); listen(w, pan); bargain(w, pan); }
+    if (g.id > 1 && pan.phase === 'live' && w.year >= g.next && !g.fell) { index(w); const p = plan(w, g); g.next = w.year + (sworn(g) ? 2 + rint(w, Math.round(8 / pan.hard)) : 4 + rint(w, Math.round(15 / pan.hard))); if (p) miracle(w, g.id, p[1], p[2], p[3], p[4]); } }
+  if (pan.phase === 'live' && !G[0].fell) { index(w); menace(w, pan); listen(w, pan); bargain(w, pan); }
   if (w.year % 10 === 0) pan.hist.push(G.map(g => g.share)); if (pan.phase !== 'live') return; const me = G[0], best = [...G].sort((a, b) => b.share - a.share)[0];
-  if (best.share > 0.47 && pan.warned !== best.id) { pan.warned = best.id; ev(w, 'god', 3, best === me ? `Nearly half of all people pray to ${me.name}. The other gods have noticed` : `Nearly half of all people pray to ${best.name}. At three in five, the other gods fall silent for good`, -1); }
   const done = (won: boolean, why: string) => { pan.phase = won ? 'won' : 'lost'; pan.why = why; pan.when = w.year; ev(w, 'god', 3, why, -1); };
   if (me.fell) done(false, `No one alive remembers the name ${me.name}`); else if (best.share >= pan.goal) done(best === me, `Three in five of all people now pray to ${best.name}`); else if (w.year >= pan.end) done(best === me, `The age of gods closes, and ${best.name} is the name most often spoken`);
 }

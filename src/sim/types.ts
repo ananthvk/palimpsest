@@ -211,6 +211,7 @@ export interface City {
   ][];
   /** In the sky, under the ground, or somewhere else a city should not be. See heights.ts. */ high?: import('./heights').High;
   /** What was done to it: [year, share destroyed, how]. */ scars?: [number, number, string][];
+  /** What changed for it, year by year. See annals.ts. */ annals?: import('./annals').Annals;
 }
 export interface Colony {
   name: string;

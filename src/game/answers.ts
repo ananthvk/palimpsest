@@ -7,6 +7,7 @@ import { cityNames, peopleNames, realmNames } from './names';
 import { mythFor } from './myth/tell';
 import { duesOf, market, moneyMap, moneyPage, moneys } from './moneybook';
 import { bookOf, lawHere, ruleOf, versus } from './lawbook';
+import { cityNow } from './citylife';
 export type Answer = (w: World, ref: number) => unknown;
 export const ANSWERS: Record<string, Answer> = {
   realmNames,
@@ -26,4 +27,5 @@ export const ANSWERS: Record<string, Answer> = {
   sky: skyD,
   skyPeoples,
   skyCourt,
+  citynow: cityNow,
 };

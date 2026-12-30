@@ -96,8 +96,9 @@ function learning(c: Culture): string {
   if (l.told) {
     return `It foretold its first eclipse in year ${l.told}, and takes signs in the sky more calmly since then.`;
   }
-  if (l.know >= WATCH.astrology)
-    {return 'Its astrologers write down what they see, and tell rulers what it means.';}
+  if (l.know >= WATCH.astrology) {
+    return 'Its astrologers write down what they see, and tell rulers what it means.';
+  }
   return 'Nobody writes anything down. The old teach the figures to the young, on clear nights.';
 }
 export function skyD(w: World, ref: number): SkyD | null {

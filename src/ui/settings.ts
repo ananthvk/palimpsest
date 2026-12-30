@@ -37,6 +37,13 @@ export const SWITCHES = [
     on: { simple: false, normal: true, rich: true },
   },
   {
+    key: 'citylife',
+    name: 'Life in city plans',
+    note: 'People, carts, boats and smoke when you open a city',
+    group: 'On the map',
+    on: { simple: false, normal: true, rich: true },
+  },
+  {
     key: 'captions',
     name: 'Event captions',
     note: 'Short notes over the map when something happens',

@@ -21,8 +21,8 @@ The big list of 30 December, item by item, so none is lost if the work changes h
 | [x] | **Settings** | Graphics modes from simple to rich, a switch for each effect, kept in local storage |
 | [ ] | **Fish** | They look still. Make them move where you can see it |
 | [ ] | **Flowing water** | Rivers and sea with a slight movement, on the map and in cities |
-| [ ] | **Living city maps** | People, carts and soldiers in the streets, live while time runs as well as in the past. Detailed trees seen from above. Shops, smiths, transport within the city |
-| [ ] | **City lore** | Stories and urban myths about parts of a city, grown from what happened there |
+| [x] | **Living city maps** | People, carts and soldiers in the streets, live while time runs as well as in the past. Detailed trees seen from above. Shops, smiths, transport within the city |
+| [x] | **City lore** | Stories and urban myths about parts of a city, grown from what happened there |
 | [x] | **Calendars** | The year count of the simulation stays. Each people also has its own calendar: solar, lunar, or some basis of its own |
 | [x] | **Stars** | Earth has a sky like ours with a moon like ours. Other worlds have generated ones that make sense. Peoples see figures in them, and astrology and then astronomy follow |
 | [ ] | **Allies and enemies** | Alliances against someone, spies, factions inside a realm, great houses |
@@ -60,7 +60,7 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [ ] | **Rivers** | They look like plain lines. Let them bend and roughen, widen downstream, and always join the river they run into |
 | [ ] | **Trees and small pictures** | Better trees and scenery |
 | [ ] | **Smaller animals** | Pictures of animals and fish on the map are too big |
-| [ ] | **Relief and light** | Real lighting on mountains with height and normal maps, as a setting for strong graphics cards |
+| [ ] | **Relief and light** | Real lighting on mountains with height and normal maps, as a setting for strong graphics cards. The present shading looks blocky: it needs fine detail, so that it feels like ground, and mountains need ridges |
 | [ ] | **Farms** | Fields around cities, seen on the map, and gardens and orchards close in |
 | [ ] | **Buildings of many kinds** | Smiths, granaries, baths, schools, harbours and more. On Earth those of its history. Elsewhere they come because they are needed: ships are lost, so someone builds a lighthouse |
 | [ ] | **Latitude and longitude** | Lines on the map with a switch, and the position of a place |
@@ -80,9 +80,10 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [ ] | **Dragons with a character** | Great creatures want things, bargain, hoard, sulk and choose |
 | [ ] | **Beasts with a nature** | In worlds with magic or made from nothing, ancient beasts may guard a people, help it, burn its cities or ask for a sacrifice every month. Heroes are sent after the worst. All of it from what the beast is and what was done to it, none of it written down in advance |
 | [ ] | **Houses at war** | Great houses inside one realm feud, ally and marry. Strong rulers hold them, weak ones do not. Councils and overlords |
+| [ ] | **Many worlds** | Follow several worlds, each with its own settings, listed on the title page and kept in the browser. Export one to a file and bring it back, with everything the player did to it. Old saves may break: the owner has said that is fine |
 | [ ] | **World events** | Click one for the whole story. And a log of all of them, to scroll through |
 | [ ] | **One faith, one people** | Rulers may allow only one faith or one culture. People of two peoples can leave a realm and found another together |
 
 ## Where the unfinished parts are
 
-Twelve helpers began on 30 December and were stopped halfway. The owner then asked for fewer helpers, so the rest is done one part at a time. Each part waits on its own branch, pushed to GitHub, and is merged when it works: `s/city`, `s/map`, `s/court`, `s/races`, `s/gods`. A branch that is merged is struck from this list.
+Twelve helpers began on 30 December and were stopped halfway. The owner then asked for fewer helpers, so the rest is done one part at a time. Each part waits on its own branch, pushed to GitHub, and is merged when it works: `s/map`, `s/court`, `s/races`, `s/gods`. A branch that is merged is struck from this list.

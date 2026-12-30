@@ -30,6 +30,7 @@ import { names } from './names';
 import { heights } from './heights';
 import { skies } from './skies';
 import { heavens } from './heavens';
+import { annals } from './annals';
 import { dress } from './nature';
 import { economy } from './economy';
 import type { World } from './types';
@@ -50,6 +51,7 @@ export function step(w: World) {
   census(w);
   letters(w);
   ruins(w);
+  annals(w);
   ethnogenesis(w);
   belief(w);
   fading(w);

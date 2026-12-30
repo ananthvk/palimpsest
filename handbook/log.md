@@ -20,6 +20,14 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 
 **Learned.** An eclipse that nobody rules under is worth no line of its own on the page.
 
+### City plans with people in them
+
+**What.** The plan of a city is redrawn with real roofs, gardens, fields and orchards of what grows there, and is alive: people on errands, carts, riders, trams, trains, boats, an army in years of war, smoke, birds, and lamps at night. Trades open when the town learns the tool they need and close when something replaces them. Quarters have names in the local language. Each city tells a handful of legends, every one grown from something in its records, with what really happened beside it.
+
+**Where.** `src/sim/annals.ts` keeps the records and nothing in the simulation reads them. `src/game/citylife.ts` answers for the window, `citylore.ts` makes the legends, `trades.ts` the trades, `places.ts` the names. `src/render/plan.ts` and `src/render/city/` draw, `src/ui/city/stage.ts` decides when, `src/ui/CityMap.tsx` is the panel. People in the streets are a picture only, they are not simulated. The setting is Life in city plans.
+
+**Learned.** Still things are painted on their own sheets once for each view, and only people are drawn every frame.
+
 ## An economy that begins with giving
 `src/sim/economy/` divides the land into market regions. Each has goods it can make and goods it needs (`goods.ts`, `market.ts`), prices follow from what is missing, and trade moves the difference. Where swapping fails too often, people settle on whatever keeps, divides and is trusted there (`money.ts`): shells, salt, glass beads, crystals. Coins (`mint.ts`) come when someone has soldiers to pay, and get thinner when there is a war to pay for. Paper and numbers follow. What a realm is owed (`dues.ts`), as gifts, labour, a horseman for a farm, or coin, follows from how much money there is about. It feeds back into income, armies, towns and tempers through four numbers close to 1. The economy has dice of its own, so a mint never changes the weather. `src/ui/Coin.tsx` draws each money from its shape, metal, ruler and thinness. Map layers that need an answer from the simulation go through `src/ui/overlays.ts`. Read a world's money with `scripts/moneys.ts`.
 

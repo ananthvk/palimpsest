@@ -1,0 +1,96 @@
+.citymap {
+  width: min(1240px, calc(100% - 28px));
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.town {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 18px;
+  min-height: 0;
+}
+.town .view {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.town .planc {
+  height: min(72vh, 760px);
+}
+.cityside {
+  overflow-y: auto;
+  max-height: min(78vh, 820px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.cityside > section {
+  flex: none;
+}
+.cityside h3 {
+  margin: 0 0 6px;
+  font: 700 19px/1.2 var(--serif);
+}
+.cityside p {
+  margin: 0 0 7px;
+}
+.cityside .found {
+  min-height: 7em;
+}
+.cityside .heard {
+  font-family: var(--serif);
+  font-size: 17.5px;
+  line-height: 1.4;
+}
+.cityside .fact {
+  color: var(--soft);
+  font-size: 14.5px;
+}
+.talelist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.talelist button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 6px 4px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.talelist button:hover {
+  background: rgba(22, 49, 59, 0.06);
+}
+.talelist button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.talelist button:disabled {
+  opacity: 0.4;
+}
+@media (max-width: 860px) {
+  .citymap {
+    overflow-y: auto;
+  }
+  .town {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .town .planc {
+    height: 50vh;
+  }
+  .cityside {
+    max-height: none;
+    overflow: visible;
+  }
+  .town .years {
+    flex-wrap: wrap;
+  }
+  .town .slide {
+    flex-basis: 100%;
+    order: 5;
+  }
+}

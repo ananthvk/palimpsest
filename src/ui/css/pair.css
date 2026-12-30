@@ -1,0 +1,71 @@
+.pair .two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+}
+.pair .two p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+/* The names stay in sight, so that nobody has to remember which side is which. */
+.pair .names {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0.4rem 0;
+  background: var(--paper);
+}
+.pair .names b {
+  padding-bottom: 0.15rem;
+  border-bottom: 4px solid;
+}
+.pair .swap {
+  margin-bottom: 0.2rem;
+}
+.pair .scale {
+  display: grid;
+  grid-template-columns: 1fr 6.2rem 1fr;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.25rem 0;
+  text-align: center;
+}
+.pair .half {
+  display: flex;
+  height: 0.6rem;
+  border-radius: 2px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.pair .half:first-child {
+  justify-content: flex-end;
+}
+.pair .half i {
+  border-radius: inherit;
+}
+.pair .words {
+  width: 100%;
+  table-layout: fixed;
+}
+.pair .words td:first-child {
+  text-align: right;
+}
+.pair .words th {
+  text-align: center;
+  font-weight: 400;
+  opacity: 0.8;
+}
+.beside .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.beside select {
+  max-width: 100%;
+}
+.pair section {
+  margin-top: 1.25rem;
+}
+.insp .pair table.words {
+  display: table;
+  width: 100%;
+}

@@ -174,6 +174,11 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Two peoples side by side
+- **What.** The page of a people has a row of its neighbours. Choosing one, or anybody else in the world, opens a page with both next to each other: descent, language, shared borders, who rules whom, their wars, the two at home, character, clothes, food, buildings, faith, marriage, money, metal, words, and what only one of them knows. What is the same is said once, at the end.
+- **How.** `src/game/pair.ts` has a table of rows, each a title and a function that reads one line off the world. A new subject is one row. `src/ui/Pair.tsx` draws it. The id of the page holds both peoples (`pairId` in `refs.ts`).
+- **Learned.** Neighbours who split a century ago really are alike: same clothes and houses, other marriage rules and words.
+
 ## Why did this happen
 - **What.** Revolts, collapses, wars, defeats, plagues and first inventions keep the causes that decided them, with the share of each. The page of such an event says why it happened, and under each cause come the earlier events that stand behind it. Those with causes of their own have a "Why?" too, so a fall can be followed back for centuries. A realm that is gone says why it fell.
 - **How.** `src/sim/reasons/` reads the numbers that decided the event at the moment it happens. Unrest is a sum, so its parts are shares. Chances are products, so each factor is weighed by its logarithm against its usual value. `src/game/reasons.ts` has one sentence for each cause and says where to look for what stands behind it. It never touches the dice, so no world changed.

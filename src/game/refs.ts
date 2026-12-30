@@ -9,3 +9,5 @@ export const fromRouteRef = (ref: number) => {
   const pair = Math.floor(ref / NTH);
   return { a: Math.floor(pair / TOWNS), b: pair % TOWNS, nth: ref % NTH };
 };
+/** Two peoples side by side. Which is on which side is kept in one number, so that a link to the page is a link to both. */
+export const pairId = (a: number, b: number) => a * 65536 + b;

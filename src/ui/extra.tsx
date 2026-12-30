@@ -20,6 +20,7 @@ import { DramaPage } from './Dramas';
 import { LifePage, LiveHere } from './Lives';
 import { Birth } from './Birth';
 import { ArtOfMagicPage, MagicPage, PeopleMagic, RealmMagic } from './Magic';
+import { Beside, PairPage } from './Pair';
 import { FictionPage } from './Fiction';
 import { TownWaste, WastePage } from './Waste';
 import { RealmFooting } from './Footing';
@@ -89,6 +90,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
     Believed,
   ],
   culture: [
+    Beside,
     Ways,
     PeopleMarry,
     PeopleBuild,
@@ -135,6 +137,7 @@ export const PAGES: Partial<Record<Sel['kind'], ComponentType<{ s: Sel }>>> = {
   master: MasterPage,
   line: LinePage,
   stars: StarsPage,
+  pair: PairPage,
 };
 export function More({ s }: { s: Sel }) {
   return (

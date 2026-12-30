@@ -99,6 +99,6 @@ export function headstart(w: World) {
 export function ageLine(a: Age | undefined): string {
   if (!a) return '';
   if (a.until !== undefined)
-    return `Knowledge ends with the ${ERAS[a.until].toLowerCase()} age, and nothing else does`;
+    {return `Knowledge ends with the ${ERAS[a.until].toLowerCase()} age, and nothing else does`;}
   return roadOf(a)?.note ?? '';
 }

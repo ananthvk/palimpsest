@@ -16,6 +16,7 @@ import { rnd, rint, gauss, chance, pick, wpick } from './rng';
 import { B, NL, bank, R, RES_VALUE, RESOURCES } from './terrain';
 import { TECHS, TK, eraOf, has } from './tech';
 import { C, F, P, V, the, cellsOf, ev, fresh, holder, ink, kin, know } from './core';
+import { because, decay, grudges } from './reasons';
 import { newSeat } from './tellings';
 import { dial } from './make';
 import { wanted } from './seams';
@@ -698,6 +699,7 @@ export function collapse(w: World, p: Polity, why: string): number {
     g[b].push(i);
   }
   const old = p.name;
+  const why0 = decay(p);
   const born: string[] = [];
   for (let k = 1; k < seats.length; k++) {
     if (g[k].length >= 5) {
@@ -710,13 +712,14 @@ export function collapse(w: World, p: Polity, why: string): number {
   p.legit = 0.3;
   p.exhaust = 0.4;
   for (const x of p.relto.values()) x.truce = Math.max(x.truce, w.year + 4);
-  ev(
+  const told = ev(
     w,
     'state',
     cs.length > 160 ? 3 : 2,
     `${P(p)} falls apart. ${why} ${born.length} new realms divide it: ${born.slice(0, 4).join(', ')}${born.length > 4 ? ' and others' : ''}`,
     p.cap,
   );
+  because(told, why0);
   return born.length;
 }
 /** Success feeds its own ruin: courts swell, offices are sold, elites multiply faster than posts. */
@@ -801,7 +804,7 @@ export function moveCapital(w: World, p: Polity, cs: Int32Array) {
   p.cap = b;
   p.capY = w.year;
   if (!w.city[b]) addCity(w, b, p.id);
-  if (cs.length > 6)
+  if (cs.length > 6) {
     ev(
       w,
       'state',
@@ -812,6 +815,7 @@ export function moveCapital(w: World, p: Polity, cs: Int32Array) {
       ),
       b,
     );
+  }
   w.dist[b] = 0;
 }
 export function end(w: World, p: Polity, why: string) {
@@ -1203,9 +1207,10 @@ export function revolt(w: World, p: Polity, cs: Int32Array, force = -1) {
     w.unrest[s] *= 0.6;
     return;
   }
+  const why = grudges(w, p, g);
   const n = secede(w, p, g, s, `Rose against ${the(p.name)}`);
   const back = n.how.startsWith('Restored');
-  ev(
+  const told = ev(
     w,
     'war',
     p.cells > 260 || (back && g.length > 20) ? 2 : 1,
@@ -1218,6 +1223,7 @@ export function revolt(w: World, p: Polity, cs: Int32Array, force = -1) {
       : `${fresh(w, [`The ${C(w.cultures[n.cul])} of ${nearCity(w, s)} revolt against ${P(p)} and proclaim ${P(n)}`, `In ${nearCity(w, s)} the ${C(w.cultures[n.cul])} lock the governor in his own cellar. ${P(p)} has lost them to ${P(n)}`, `Someone rings the wrong bell in ${nearCity(w, s)}, and by evening the ${C(w.cultures[n.cul])} have left ${P(p)} and named themselves ${P(n)}`, `The ${C(w.cultures[n.cul])} of ${nearCity(w, s)} stop paying ${P(p)}, then stop answering. They are ${P(n)} now`])}${grievance(w, p, n, s)}`,
     s,
   );
+  because(told, why);
   hooks.war(w, n, p, 'independence');
 }
 function faithOfRuler(w: World, p: Polity, _s: Map<number, number>) {

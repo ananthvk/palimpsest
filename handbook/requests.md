@@ -185,8 +185,8 @@ Asked to go on without questions: finish the list above, then playtest, steady, 
 
 | Done | What | Notes |
 | ---- | ---- | ----- |
-| [ ] | **Tests over many seeds** | A change to one law can unsettle five others. A script that runs many worlds and says what is out of its usual range |
-| [ ] | **Why did this happen** | Click an event and follow its causes backwards, each read off the world |
+| [x] | **Tests over many seeds** | A change to one law can unsettle five others. A script that runs many worlds and says what is out of its usual range |
+| [x] | **Why did this happen** | Click an event and follow its causes backwards, each read off the world |
 | [ ] | **Two peoples side by side** | Buildings, clothes, language, food, customs and beliefs of two neighbours, next to each other |
 | [ ] | **A city through time** | Walk through a town at different dates and dig through its layers |
 | [ ] | **Lives tied to history** | Rulers, artists, inventors, priests, merchants and ordinary people meet the large events and each other |

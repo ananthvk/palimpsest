@@ -174,6 +174,14 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Why did this happen
+- **What.** Revolts, collapses, wars, defeats, plagues and first inventions keep the causes that decided them, with the share of each. The page of such an event says why it happened, and under each cause come the earlier events that stand behind it. Those with causes of their own have a "Why?" too, so a fall can be followed back for centuries. A realm that is gone says why it fell.
+- **How.** `src/sim/reasons/` reads the numbers that decided the event at the moment it happens. Unrest is a sum, so its parts are shares. Chances are products, so each factor is weighed by its logarithm against its usual value. `src/game/reasons.ts` has one sentence for each cause and says where to look for what stands behind it. It never touches the dice, so no world changed.
+- **Limits.** The shares are real. The earlier events are the ones that fit best by realm, place, kind and time, so they are "before this", not proof.
+- **Learned.** Over half of the strength in most conquests is plain numbers. Money, tiredness and a half god on the wall decide the rest.
+- **To add a cause.** A term in `sim/reasons`, a line in `game/reasons`. When the formula in `realms`, `war` or `invent` changes, change its mirror too.
+- **Tests.** The long tests of the world now run side by side in files of their own, sharing `tests/world.ts`.
+
 ## Sentences that were used eight hundred times
 - **What.** `scripts/stability.ts` runs many worlds side by side and complains about any number out of range: a lasting giant, too few realms, numbers that are not numbers, a world that goes on differently after being put away, slow years, and one sentence used too often.
 - **Found.** Fifteen worlds of 2,600 years, three of each kind: all replay exactly, no broken numbers, the largest realm rarely above half the land and never for long. But in worlds with magic two sentences about granaries were used over 800 times each, and one about a useless cure 500 times.

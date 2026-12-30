@@ -19,11 +19,13 @@ export const LAW = {
   asabDown: 0.0045,
   claim: 1,
 };
-export function ev(w: World, k: EvKind, i: number, s: string, c = -1) {
-  if (isReal(w) && !fair(w, s)) return;
+export function ev(w: World, k: EvKind, i: number, s: string, c = -1): Ev | null {
+  if (isReal(w) && !fair(w, s)) return null;
   const race = w.m.nat?.folk[0].race && c >= 0 ? raceOf(w, w.cul[c]) : undefined;
   if (race) s = fit(w.m, race.words, s);
-  w.out.push({ y: w.year, k, i, s: upper(agree(s)), c } satisfies Ev);
+  const e: Ev = { y: w.year, k, i, s: upper(agree(s)), c };
+  w.out.push(e);
+  return e;
 }
 const PLURAL: Record<string, string> = {
   is: 'are',

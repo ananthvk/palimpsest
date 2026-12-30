@@ -282,7 +282,7 @@ export function engines(w: World, pan: Pan) {
       ear[k] += p.pop * hears;
     }
     if (f.stance === 'both')
-      for (const c of w.cities) if (c && !c.dead && w.own[c.cell] === id) w.unrest[c.cell] *= 0.97;
+      {for (const c of w.cities) if (c && !c.dead && w.own[c.cell] === id) w.unrest[c.cell] *= 0.97;}
     if (engineOf(p) > 0.35 && p.cells > 8) stage.push({ p, f, g });
   }
   for (const g of pan.gods) g.heard = all[g.id - 1] ? ear[g.id - 1] / all[g.id - 1] : 1;

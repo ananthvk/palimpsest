@@ -6,6 +6,7 @@ import { css } from '../render/paint';
 import { SIGN, Sign } from './Events';
 import { Go, Rich, show } from './Inspector';
 import { E, CLOSE, useEngine, type Sel } from './engine';
+import { Reasons } from './Reasons';
 import { millions } from './text';
 import './css/event.css';
 
@@ -107,9 +108,15 @@ export function EventPage({ s }: { s: Sel }) {
           ))}
         </section>
       )}
+      {v.why && (
+        <section>
+          <h3>Why it happened</h3>
+          <Reasons e={v} />
+        </section>
+      )}
       {before.length > 0 && (
         <section>
-          <h3>What led to it</h3>
+          <h3>{v.why ? 'What came before' : 'What led to it'}</h3>
           <Lines list={before} />
         </section>
       )}

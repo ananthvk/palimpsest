@@ -226,7 +226,7 @@ export function vent(w: World, pan: Pan, g: God): string {
     if (other) addRel(w, i, other, (0.1 + 0.3 * near) * (1 + 0.6 * dread));
   }
   for (const r of w.religions)
-    if (r && pan.of[r.id] === g.id) r.zeal = clamp(r.zeal * (0.93 - 0.05 * Math.min(3, dread)));
+    {if (r && pan.of[r.id] === g.id) r.zeal = clamp(r.zeal * (0.93 - 0.05 * Math.min(3, dread)));}
   w.stats.dead += dead;
   g.strain = clamp((g.strain ?? 0) - relief(g));
   g.power *= 0.6;

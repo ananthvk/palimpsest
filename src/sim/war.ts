@@ -1,4 +1,5 @@
 // Laws of enmity: who grows to hate whom, when they fight, how fronts move and how peace is made.
+import { appetite, because, strength, type Why } from './reasons';
 import { bends, capitalFalls, lastTaken, lettingGo, holyReasons, paysNoMore } from './tellings';
 import { skill } from './learning';
 import { hooks } from './hooks';
@@ -42,7 +43,7 @@ import {
 } from './realm';
 import { nearCity } from './land';
 import { aid } from './fiction/aid';
-import type { Polity, War, World } from './types';
+import type { Ev, Polity, War, World } from './types';
 
 const cells = new Map<number, number[]>(); // attacker * 65536 + defender -> flat pairs of cells
 
@@ -207,6 +208,7 @@ export function diplomacy(w: World) {
             : o.goods & ~p.goods && rnd(w) < 0.5
               ? 'riches'
               : 'land',
+      appetite(w, p, o, r, coreIn(w, id, o.id), mine / (power(w, o) + 1)),
     );
   }
 }
@@ -405,7 +407,7 @@ function greed(w: World, a: Polity, d: Polity): string {
         'a hunting party crossed the wrong river',
       ]);
 }
-export function war(w: World, a: Polity, d: Polity, why: string): War | null {
+export function war(w: World, a: Polity, d: Polity, why: string, causes?: Why): War | null {
   if (a.died || d.died || foes(w, a.id, d.id) || a.id === d.id) return null;
   if (d.over === a.id) {
     d.over = 0;
@@ -483,13 +485,14 @@ export function war(w: World, a: Polity, d: Polity, why: string): War | null {
   }
   const big = a.cells + d.cells > 380 || W.a.length + W.d.length > 4;
   if (why !== 'independence' && why !== 'succession' && why !== 'league' && why !== 'goods') {
-    ev(
+    const told = ev(
       w,
       'war',
       big ? 2 : 1,
       `${P(a)} marches on ${P(d)}: ${{ reclaim: fresh(w, ['it wants lost land back', 'the old maps still show it larger', 'its people across the border are waiting', 'its grandmothers still name the lost villages']), faith: fresh(w, holyReasons(F(w.religions[a.rel]), a.rel !== d.rel ? F(w.religions[d.rel]) : null)), revenge: fresh(w, ['old wounds have not healed', 'every child there knows what was done', 'the last peace was only a rest']), riches: riches(w, a, d), land: greed(w, a, d), curse: 'heaven has put hatred in their hearts', omen: 'the sky has promised it' }[why] ?? 'no one remembers why'}`,
       d.cap,
     );
+    because(told, causes);
   }
   ask(w, W, a, d);
   return W;
@@ -786,6 +789,8 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
     takeApart(w, X, L, true);
   }
   let res = note || 'White peace';
+  const decided = win ? strength(w, X, L, ws, ls) : undefined;
+  let told: Ev | null = null;
   const seen = A.peak + D.peak > 60;
   if (win && !L.died && !X.died) {
     X.ruler.won++;
@@ -805,15 +810,21 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
     ) {
       for (const i of left) take(w, X, i);
       res = `${X.name} conquers ${L.name}`;
-      ev(w, 'war', L.peak > 150 && w.year - L.born > 24 ? 3 : L.peak > 70 ? 2 : 1, ending(w, X, L), L.cap);
+      told = ev(
+        w,
+        'war',
+        L.peak > 150 && w.year - L.born > 24 ? 3 : L.peak > 70 ? 2 : 1,
+        ending(w, X, L),
+        L.cap,
+      );
       end(w, L, `Conquered by ${X.name}`);
     } else if (!left.length) {
       res = `${X.name} conquers ${L.name}`;
-      ev(w, 'war', L.peak > 150 ? 3 : L.peak > 70 ? 2 : 1, fresh(w, lastTaken(P(X), P(L))), L.cap);
+      told = ev(w, 'war', L.peak > 150 ? 3 : L.peak > 70 ? 2 : 1, fresh(w, lastTaken(P(X), P(L))), L.cap);
       end(w, L, `Conquered by ${X.name}`);
     } else if (W.cause === 'independence' && win === 'a') {
       res = `${X.name} wins its independence`;
-      ev(w, 'war', 1, fresh(w, lettingGo(P(L), P(X))), X.cap);
+      told = ev(w, 'war', 1, fresh(w, lettingGo(P(L), P(X))), X.cap);
     } else if (
       (got > total * 0.35 || X.mil > L.mil * 3) &&
       L.cells < X.cells &&
@@ -826,7 +837,7 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
       L.bondY = w.year;
       for (const q of w.alive) if (w.pol[q].over === L.id) w.pol[q].over = X.id;
       res = `${L.name} becomes a vassal of ${X.name}`;
-      ev(
+      told = ev(
         w,
         'war',
         L.cells > 80 ? 2 : 1,
@@ -841,7 +852,7 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
     } else {
       res = `${X.name} wins${got ? ' land' : ''}`;
       if (seen || got > 12) {
-        ev(
+        told = ev(
           w,
           'war',
           got > 55 ? 2 : 1,
@@ -852,6 +863,7 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
       L.gold = Math.min(L.gold, 0);
       X.gold += L.income * 4;
     }
+    because(told, decided);
     if (L.legit < 0.15 && !L.died && chance(w, 0.4)) {
       const old = L.ruler;
       closeReign(w, L, 'deposed after defeat');

@@ -5,6 +5,7 @@ import { Myth } from './Myth';
 import { Heights } from './Heights';
 import { More, PAGES } from './extra';
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { LastDay } from './Reasons';
 import { E, CLOSE, useEngine, type Sel } from './engine';
 import { css } from '../render/paint';
 import { GOV_LABEL, cap, millions, nature, when } from './text';
@@ -422,6 +423,7 @@ function Realm({ s }: { s: Sel }) {
           </>
         }
       />
+      {!!v.died && <LastDay id={v.id} died={v.died} />}
       {o && (
         <p className="callout">
           {v.bond === 'union' ? (

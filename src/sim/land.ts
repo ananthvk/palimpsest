@@ -27,6 +27,7 @@ import { addCulture, traitsFor } from './create';
 import { creole, daughter, faithName, godName, langDist, personName, landName } from './language';
 import type { Culture, Religion, World } from './types';
 import { fresh, ink, the } from './core';
+import { because, breeding, dawn } from './reasons';
 import { dimmed } from './energy/power';
 import { table } from './energy/web';
 import { comes, guard } from './ills';
@@ -275,7 +276,7 @@ export function disease(w: World) {
         (1 - w.immu[c.cell]) *
         (know(w, c.cell, TK.medicine) ? 0.03 : 1),
     );
-    if (t && t.pop > 10) plague(w, t.cell);
+    if (t && t.pop > 10) because(plague(w, t.cell), breeding(w, t));
   }
   let any = false;
   for (const i of lc) {
@@ -363,7 +364,7 @@ export function plague(w: World, c: number) {
   remember(w, 'plague', c);
   const sick = comes(w, c);
   const ill = sick.name;
-  ev(
+  return ev(
     w,
     'nature',
     2,
@@ -515,7 +516,7 @@ export function invent(w: World, i: number, p: number): boolean {
       }
       w.torch = { c: cu.id, n: 1, y: w.year };
     }
-    ev(
+    const told = ev(
       w,
       'tech',
       past || q.era > 5 || ['writing', 'iron', 'gunpowder', 'printing', 'ocean', 'philosophy'].includes(q.key)
@@ -524,6 +525,7 @@ export function invent(w: World, i: number, p: number): boolean {
       `${w.late.winter ? `${X} find ${n} again, in old books and older ruins` : fresh(w, [`${X} are the first to know ${n}`, `${X} work out ${n} before anyone else`, `Nobody in the world knows ${n} until ${x} do`, `${X} have something no one else has: ${n}`])}. ${q.note}${past}`,
       i,
     );
+    because(told, dawn(w, i, t, skill(w, cu.id, 'scholar')));
   }
   return true;
 }

@@ -334,6 +334,7 @@ export interface Ev {
   i: number;
   s: string;
   c: number;
+  /** What decided it, for the large ones. See reasons/. */ why?: import('./reasons').Why;
 }
 export type EvKind =
   'state' | 'war' | 'ruler' | 'faith' | 'culture' | 'tech' | 'city' | 'nature' | 'trade' | 'god' | 'era';

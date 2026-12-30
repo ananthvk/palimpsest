@@ -175,5 +175,5 @@ const remembers = (w: World, c: Culture, k: string) => w.year - (c.unlearnt?.[k]
 function lend(w: World, a: Culture, b: Culture) {
   const own = (b.cares ??= {});
   for (const k in a.cares)
-    if (!own[k] && !remembers(w, b, k) && chance(w, PRACTICES[k]?.knows ? 0.15 : 0.05)) own[k] = w.year;
+    {if (!own[k] && !remembers(w, b, k) && chance(w, PRACTICES[k]?.knows ? 0.15 : 0.05)) own[k] = w.year;}
 }

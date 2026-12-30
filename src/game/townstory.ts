@@ -94,7 +94,7 @@ function lines(w: World, c: City): Line[] {
   let age = -1;
   for (const [y, , era] of c.rings ?? []) {
     if (era > age && age >= 0)
-      add(y, `It has grown again, and its new streets belong to the ${ERAS[era].toLowerCase()} age`);
+      {add(y, `It has grown again, and its new streets belong to the ${ERAS[era].toLowerCase()} age`);}
     age = Math.max(age, era);
   }
   for (const x of w.relics?.all ?? []) if (x.city === c.id) add(x.y, `${x.maker} makes ${I(x)} here`);
@@ -135,10 +135,10 @@ function chapters(w: World, c: City): Chapter[] {
       if (who) list.splice(k ? 0 : 1, 0, [s.from, who]);
     }
     if (s.turns)
-      list.push([
+      {list.push([
         s.to,
         `It changed hands ${s.turns === 1 ? 'once more' : `${s.turns} more times`} in these years`,
-      ]);
+      ]);}
     return { title: p ? `Under ${P(p)}` : 'On its own', realm: s.p, from: s.from, to: s.to, lines: list };
   });
 }
@@ -157,7 +157,7 @@ function ending(w: World, c: City): string[] {
   }
   const hits = (c.scars ?? []).filter(s => c.dead - s[0] < 60);
   if (hits.length)
-    out.push(`In its last sixty years it was wrecked ${hits.length === 1 ? 'once' : `${hits.length} times`}`);
+    {out.push(`In its last sixty years it was wrecked ${hits.length === 1 ? 'once' : `${hits.length} times`}`);}
   return out;
 }
 function since(w: World, c: City): string[] {

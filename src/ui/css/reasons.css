@@ -1,0 +1,77 @@
+.reasons {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.reasons li {
+  display: block;
+  margin: 0.55rem 0;
+}
+.reasons p {
+  margin: 0;
+}
+.reasons .cause {
+  display: grid;
+  grid-template-columns: 3.2rem 1fr;
+  gap: 0.6rem;
+  align-items: baseline;
+}
+.reasons .cause small {
+  opacity: 0.75;
+  white-space: nowrap;
+}
+.reasons .share {
+  position: relative;
+  height: 0.6rem;
+  border-radius: 2px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.reasons .share::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--n);
+  min-width: 2px;
+  border-radius: inherit;
+  background: var(--madder);
+}
+.reasons .earlier {
+  margin: 0.3rem 0 0 1.55rem;
+  padding-left: 0.7rem;
+  border-left: 2px solid color-mix(in srgb, currentColor 22%, transparent);
+  font-size: 0.94em;
+}
+.reasons .earlier > p {
+  display: grid;
+  grid-template-columns: 2.6rem 1fr;
+  gap: 0.4rem;
+}
+.reasons button.when,
+.reasons button.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  min-height: 0;
+}
+.reasons button.when {
+  font-weight: 700;
+  align-self: start;
+}
+.reasons button.link {
+  margin-left: 0.5rem;
+  color: var(--madder);
+}
+/* Each step back moves in a little less, so that a long trail still fits a phone. */
+.reasons .earlier .reasons .earlier {
+  margin-left: 0.3rem;
+  padding-left: 0.5rem;
+}
+.reasons .earlier .reasons .cause {
+  grid-template-columns: 2.2rem 1fr;
+}

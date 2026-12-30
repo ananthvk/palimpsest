@@ -37,4 +37,20 @@ function helps(p: Prophecy): Help[] {
     default: return [];
   }
 }
-function Said({ p, y }: { p: Prophecy; y: number }) { const d = p.live - p.odds; return <li className={`said ${p.state}`} onClick={() => E.go(p.c)}><span className="say"><Rich s={p.s} /></span>{p.state === 'open' ? <><div className="odds"><i style={{ width: `${p.live * 100}%` }} /><s style={{ left: `${p.odds * 100}%` }} /></div><span className="meta"><span>Now {odds(p.live)}{Math.abs(d) > 0.08 ? (d > 0 ? ', better than before' : ', worse than before') : ''}</span><b>{p.pay} renown, {Math.max(0, p.by - y)} years left</b></span><span className="rowbtn helps">{helps(p).map(([k, c, a, b], i) => { const cost = priceOf(E.f!.game!, PW[k]); return <button key={k + i} title={PW[k].note} disabled={E.f!.game!.inf < cost} onClick={ev => { ev.stopPropagation(); E.go(c); E.cast(k, c, a, b); }}>{PW[k].name}<em>{cost}</em></button>; })}</span></> : <span className="meta"><b>{p.state === 'kept' ? `Kept. ${p.pay} renown` : 'Broken'}</b></span>}</li>; }
+/** Where a spoken prophecy stands today, in the world's own numbers. */
+function standing(p: Prophecy): string {
+  const f = E.f!, A = E.pols.get(p.a), B = E.pols.get(p.b), war = (x: number, y: number) => f.wars.some(w => (w.a.includes(x) && w.d.includes(y)) || (w.a.includes(y) && w.d.includes(x))), n = (k: number, w: string) => `${k} ${w}${k === 1 ? '' : 's'}`;
+  const mood = (q: { unrest: number; wars: number; cells: number }) => `${n(q.cells, 'province')}, ${q.wars ? `${n(q.wars, 'war')} on its hands` : 'at peace'}, ${q.unrest > 0.5 ? 'close to revolt' : q.unrest > 0.25 ? 'restless' : 'calm'}`;
+  switch (p.kind) {
+    case 'grow': return A ? `${A.cells} of ${p.n} provinces` : '';
+    case 'shrink': return A ? `${n(A.cells, 'province')}, must drop to ${p.n}` : '';
+    case 'outgrow': return A && B ? `${A.cells} provinces against ${B.cells}` : '';
+    case 'capture': { const c = E.cities.get(p.a), o = c && E.pols.get(f.live.own[c.cell]); return !c ? '' : !o ? 'No realm holds the city' : `Held by ${o.name}, ${war(o.id, p.b) ? 'and they are at war' : 'and they are at peace'}`; }
+    case 'kneel': return A && B ? `${A.cells} provinces against ${B.cells}, ${war(A.id, B.id) ? 'at war' : 'at peace'}` : '';
+    case 'crown': { const m = f.pols.reduce((x, q) => (!q.died && q.cul === p.a ? Math.max(x, q.cells) : x), 0); return m ? `Their largest realm has ${m} of 12 provinces` : 'They have no realm yet'; }
+    case 'faith': return A ? `Its rulers keep ${E.rels.get(A.rel)?.name ?? 'the old ways'}` : '';
+    case 'fall': case 'stand': case 'split': case 'lose': return A ? mood(A) : '';
+    default: return '';
+  }
+}
+function Said({ p, y }: { p: Prophecy; y: number }) { const d = p.live - p.odds; return <li className={`said ${p.state}`} onClick={() => E.go(p.c)}><span className="say"><Rich s={p.s.replace(/ \((now )?\d+( provinces)?\)/g, '')} /></span>{p.state === 'open' ? <><span className="stand">{standing(p)}</span><div className="odds"><i style={{ width: `${p.live * 100}%` }} /><s style={{ left: `${p.odds * 100}%` }} /></div><span className="meta"><span>Now {odds(p.live)}{Math.abs(d) > 0.08 ? (d > 0 ? ', better than before' : ', worse than before') : ''}</span><b>{p.pay} renown, {Math.max(0, p.by - y)} years left</b></span><span className="rowbtn helps">{helps(p).map(([k, c, a, b], i) => { const cost = priceOf(E.f!.game!, PW[k]); return <button key={k + i} title={PW[k].note} disabled={E.f!.game!.inf < cost} onClick={ev => { ev.stopPropagation(); E.go(c); E.cast(k, c, a, b); }}>{PW[k].name}<em>{cost}</em></button>; })}</span></> : <span className="meta"><b>{p.state === 'kept' ? `Kept. ${p.pay} renown` : 'Broken'}</b></span>}</li>; }

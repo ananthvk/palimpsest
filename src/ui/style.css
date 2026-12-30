@@ -69,3 +69,4 @@ fieldset { border: 0; padding: 0; margin: 0; display: grid; grid-template-column
 .priests { display: grid; gap: 8px; justify-items: start; } .priests p { margin: 0; } .priests button em { margin-left: 7px; font-style: normal; font-weight: 700; opacity: .75; }
 .folded .powernow { margin-right: 74px; font-size: 0; }
 .helps button { font-size: 15px; padding: 4px 10px; } .helps em { margin-left: 6px; font-style: normal; font-weight: 700; opacity: .7; }
+.said .stand { font-size: 15px; line-height: 1.35; } .said .stand:empty { display: none; }

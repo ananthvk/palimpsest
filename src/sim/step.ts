@@ -57,6 +57,7 @@ import { keeping } from './food/keeping';
 import { scramble } from './food/scramble';
 import { web } from './energy/web';
 import { power } from './energy/power';
+import { metals } from './metals';
 import { building } from './building';
 import { economy } from './economy';
 import { intrigue } from './intrigue';
@@ -118,6 +119,7 @@ const YEAR: Part[] = [
   index,
   towns,
   ['civics', civics],
+  ['metals', metals],
   ['building', building],
   ['sprawl', sprawl],
   ['banners', banners],

@@ -25,6 +25,7 @@ import { sacred } from './sacred';
 import { energyPage, hearthOf, larderOf, webAt } from './energy';
 import { growsAt, habitOf, medicine, plantPage, sacredOf } from './herbs';
 import { buildingBook, peopleBuild, townBuild } from './building';
+import { metalBook, smithy } from './metals';
 import { dramas } from './dramas';
 import { callingsAt, lifeOf, livesOf } from './lives';
 import { believed } from './believed';
@@ -65,6 +66,8 @@ export const ANSWERS: Record<string, Answer> = {
   building: buildingBook,
   peopleBuild,
   townBuild,
+  metals: metalBook,
+  smithy,
   plantPage,
   growsAt,
   medicine,

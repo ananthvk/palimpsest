@@ -6,6 +6,7 @@ import { CityMinds, MachinesPage, RealmMinds } from './Machines';
 import { EnergyPage, HearthPart, Larder, LifeHere } from './Energy';
 import { GrowsHere, HabitPart, MedicinePage, PlantPage, SacredPlant } from './Herbs';
 import { BuildingPage, PeopleBuild, TownBuild } from './Building';
+import { MetalPage, SmithyPart } from './Metals';
 import { DramaPage } from './Dramas';
 import { LifePage, LiveHere } from './Lives';
 import { Birth } from './Birth';
@@ -66,7 +67,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
     RealmMagic,
     Believed,
   ],
-  culture: [Ways, PeopleBuild, Birth, PeopleMagic, PeopleNames, PeopleSky],
+  culture: [Ways, PeopleBuild, SmithyPart, Birth, PeopleMagic, PeopleNames, PeopleSky],
   religion: [Sacred, SacredPlant, SeePart],
   city: [LiveHere, CityLife, TownBuild, Larder, CityMinds, Market, CityGuards, CityNames],
   cell: [GrowsHere, LifeHere, ClimateHere, LawHere],
@@ -106,6 +107,7 @@ export const TABS: {
   { key: 'minds', name: 'Machines that think', when: () => !!E.f?.minds, page: MachinesPage },
   { key: 'questions', name: 'Great questions', page: Questions },
   { key: 'building', name: 'Ways to build', page: BuildingPage },
+  { key: 'metals', name: 'Smiths and alloys', page: MetalPage },
   { key: 'medicine', name: 'Medicine', page: MedicinePage },
   { key: 'energy', name: 'Energy', page: EnergyPage },
   { key: 'woes', name: 'Calamities', page: Woes },

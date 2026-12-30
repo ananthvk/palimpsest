@@ -70,6 +70,15 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 - Towns that have been hit may build something against the next time. Faiths tell of the great ones in their stories.
 - Encyclopedia page Calamities. `scripts/woes.ts` counts them.
 
+## Metals from ore up
+
+- **What.** A metal is a row of numbers (`src/sim/metals/elements.ts`): hard, tough, heavy, melting point, heat needed for the ore, rust, rarity, grain, wire, shine, mana, the divine. Earth has true values. Other worlds take what the encyclopedia already knew about their metals and roll the rest, plus some that are on no map and lie in seams under the mountains.
+- `heatOf` says how hot furnaces get, from tools and fuel. `reach` says which ores a realm has, its own and those of trade partners. A people wins a metal once both fit.
+- Smiths melt two things together. `blend` works out the alloy: parts of unlike size lock each other, which makes it harder, less tough, and easier to melt. So bronze and steel come out of the numbers, and other worlds find their own. It is kept only if it beats its parts at something.
+- `uses.ts` weighs the numbers for blades, armour, tools, statues, coins, wire, charms and holy things. The best one a people can get is what it uses. Better arms than the world has on average are worth up to a quarter in the field.
+- Stars fall now and then and leave one lump of a strange metal. Whoever holds that province holds all of it. `remains` is for what a dead god leaves.
+- **Law** `metals`, with numbers for heat, curiosity, war and the sky.
+
 ## Houses made of what lies near, and cities at an angle
 
 - **What.** Each town builds with a material (`src/sim/building/stuff.ts`): what lies near, what it can pay for, how long it lasts, how it burns. When houses wear out, burn or look poor, the town is built again, and may take another style.

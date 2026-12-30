@@ -245,6 +245,17 @@ export const RULES = {
     name: 'What towns build',
     says: 'Towns build what they lack: wells after thirst, walls after fire, watch houses after theft',
   },
+  metals: {
+    group: 'Work and trade',
+    name: 'From ore to metal',
+    says: 'A metal is a row of numbers. Ore melts when the furnace is hot enough, alloys take after their parts, and the best metal for a thing is worked out',
+    nums: {
+      heat: [0.5, 2, 1, 'How hot furnaces get, where 1 is usual'],
+      wits: [0, 6, 1, 'How often smiths try something new'],
+      arms: [0, 4, 1, 'How much better metal is worth in war'],
+      sky: [0, 20, 1, 'How often metal falls from the sky'],
+    },
+  },
   building: {
     group: 'Work and trade',
     name: 'What houses are made of',

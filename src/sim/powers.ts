@@ -1,4 +1,5 @@
 // What a god can do. Powers bend one law in one place and let the rest of the world react.
+import { starfall } from './metals';
 import { beginLife, whisper } from './lives';
 import { apart } from './around';
 import { reply, self } from './pacts';
@@ -488,6 +489,7 @@ export function act(w: World, x: Act): string {
       quake(w, i, true);
       break;
     case 'meteor':
+      starfall(w, i);
       disk(w, i, r, (j, f) => {
         w.pop[j] *= 1 - 0.95 * f;
         w.dev[j] *= 1 - f;

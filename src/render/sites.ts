@@ -93,7 +93,7 @@ function fort(g: G, x: number, y: number, s: number, look: number, flag: string)
   path(g, [x, top - s, x + s * 0.8, top - s * 0.75, x, top - s * 0.5]);
 }
 /** Which are worth showing at this distance. Camps are few, so they show at once. */
-const least = { camp: 0, fort: 9, mega: 3, door: 5 };
+const least = { spoiled: 0, camp: 0, fort: 9, mega: 3, door: 5 };
 export function sites(s: Scene) {
   if (!s.now2 || !busy() || E.screen === 'title' || !E.f!.sites?.length) return;
   const { g, m, cam, W, H, X, Y } = s;
@@ -111,6 +111,7 @@ export function sites(s: Scene) {
     if (q.kind === 'fort') wall(g, x, y, ends, cam.z);
     if (q.kind === 'camp') camp(g, x, y, r, q.look, css(q.color));
     else if (q.kind === 'fort') fort(g, x, y, r * 0.8, q.look, css(q.color));
+    else if (q.kind === 'spoiled') spoiled(g, x, y, r, q.look);
     else if (q.kind === 'door') door(g, x, y, r * 0.8, q.look);
     else spread(g, x, y, ends, q, cam.z);
     things.push({
@@ -124,6 +125,35 @@ export function sites(s: Scene) {
     });
   }
   g.restore();
+}
+/** What a place spoiled by magic looks like from far away, in the order of SPOILED. */
+const SPOILT_COLOR = [
+  '#bfe6f2',
+  '#6fae7a',
+  '#c9cdd2',
+  '#f1e2d0',
+  '#cdb6e8',
+  '#3f7d43',
+  '#e8d37a',
+  '#9fc3d8',
+  '#a59c91',
+  '#ffe98a',
+  '#b5764f',
+  '#d5b43c',
+];
+/** A burst of splinters around a town that is no longer quite a town. */
+function spoiled(g: G, x: number, y: number, s: number, look: number) {
+  g.fillStyle = SPOILT_COLOR[look] ?? '#cdb6e8';
+  for (const [dx, h] of [
+    [-0.8, 0.9],
+    [0.8, 1.1],
+    [-0.35, 1.6],
+    [0.4, 1.9],
+    [0, 1.3],
+  ]) {
+    path(g, [x + dx * s - s * 0.28, y, x + dx * s * 1.25, y - h * s, x + dx * s + s * 0.28, y]);
+    g.stroke();
+  }
 }
 /** A round door in a small hill, shut or not. */
 function door(g: G, x: number, y: number, s: number, open: number) {

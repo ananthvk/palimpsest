@@ -17,6 +17,7 @@ import { lair } from './beasts';
 import { dig } from './ruins';
 import { dig as push, settleGround } from './dig';
 import { wake } from './still';
+import { reveal } from './visions';
 import { reachOf, type Held } from './divine/authority';
 import { NT, TECHS, canLearn, has } from './tech';
 import { remember } from './tales';
@@ -56,7 +57,8 @@ export type PowerKey =
   | 'shrine'
   | 'holywar'
   | 'unearth'
-  | 'rouse';
+  | 'rouse'
+  | 'reveal';
 export interface Power {
   key: PowerKey;
   name: string;
@@ -146,6 +148,15 @@ export const POWERS: Power[] = [
     cost: 4,
     note: 'Someone here learns something new. A people that stood still starts moving again.',
     hint: 'Pick where the genius is born',
+  },
+  {
+    key: 'reveal',
+    name: 'Show a secret',
+    group: 'People',
+    target: 'cell',
+    cost: 4,
+    note: 'One person sees something happen. What it leads to depends on what these people already know, and on who they are.',
+    hint: 'Pick who should see it',
   },
   {
     key: 'prophet',
@@ -423,7 +434,7 @@ export function act(w: World, x: Act): string {
   const i = x.c;
   const r = PW[x.k].r ?? 0;
   if (i >= 0 && !m.land[i]) return 'That is open sea. Pick a place on land.';
-  const p = x.a ? w.pol[x.a] : i >= 0 && w.own[i] ? w.pol[w.own[i]] : null;
+  const p = x.a && x.k !== 'reveal' ? w.pol[x.a] : i >= 0 && w.own[i] ? w.pol[w.own[i]] : null;
   if (PW[x.k].target !== 'cell' && (!p || p.died)) return 'No realm rules there. Pick land inside a border.';
   // A rival's everyday miracles are only news when they land among the player's own people.
   const say = (t: string | string[], c = i, lv = 2) => {
@@ -512,6 +523,8 @@ export function act(w: World, x: Act): string {
       });
       say(`A star falls on ${at}. The sky burns for three days`, i, 3);
       break;
+    case 'reveal':
+      return reveal(w, i, x.a ?? 0, t => say(t));
     case 'inspire': {
       const cu = w.cultures[w.cul[i]];
       if (cu.still) {

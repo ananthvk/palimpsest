@@ -1,8 +1,8 @@
 // Ground that kills slowly. It falls downwind of a great weapon or a broken power station, sinks into the rivers, keeps
 // people away, changes what is born there, and takes longer to go than anyone who remembers why.
-import { P, V, ev, fresh, know } from '../core';
+import { ev, fresh, know } from '../core';
 import { clamp } from '../dmath';
-import { chance, wpick } from '../rng';
+import { chance } from '../rng';
 import { disk, nearCity } from '../land';
 import { bloodOf } from '../blood';
 import { TK } from '../tech';
@@ -14,7 +14,6 @@ export const POISON = {
   /** Provinces that the wind carries it. */ blown: 7,
   /** Of what lies on a riverside field, the share that the next flood takes along. */ washed: 0.004,
   /** Deaths a year where it is at its worst. */ deaths: 0.035,
-  /** Chance a year that a power station breaks, somewhere. */ breaks: 0.004,
 };
 export const poisonAt = (w: World, i: number) => w.taint?.[i] ?? 0;
 /** What the ground still gives. */
@@ -55,34 +54,7 @@ export function foul(w: World, at: number, reach: number, how: number) {
     }
   }
 }
-/** A power station is a weapon that people live next to. Bad order and poor keepers break it. */
-function breakdown(w: World) {
-  if (!w.firsts.atom || !chance(w, POISON.breaks)) return;
-  const t = wpick(
-    w,
-    w.cities.filter(
-      c => c && !c.dead && c.pop > 30 && know(w, c.cell, TK.atom) && !know(w, c.cell, TK.fusion),
-    ),
-    c => 0.1 + w.unrest[c.cell] + (1 - w.ctl[c.cell]),
-  );
-  if (!t) return;
-  foul(w, t.cell, 1.8, 0.55);
-  const o = w.own[t.cell];
-  w.unrest[t.cell] = clamp(w.unrest[t.cell] + 0.25);
-  if (o) w.pol[o].legit = clamp(w.pol[o].legit - 0.1, 0.02, 1);
-  ev(
-    w,
-    'nature',
-    2,
-    fresh(w, [
-      `The power station at ${V(t)} burns for nine days. ${o ? `${P(w.pol[o])} says that nothing has happened, and closes the road` : 'Nobody says who is in charge of it'}`,
-      `A valve sticks at the power station of ${V(t)}. The wind carries the rest of the story`,
-    ]),
-    t.cell,
-  );
-}
 export function poison(w: World) {
-  breakdown(w);
   const t = w.taint;
   if (!t) return;
   const m = w.m;

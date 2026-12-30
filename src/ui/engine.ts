@@ -700,6 +700,7 @@ export class Engine {
   private held = 0;
   /** Where the priests meant, marked while a power is in hand. */
   aim = -1;
+  /** Which picture `reveal` shows, in the order of HINTS. */ hint = 0;
   /** The hand that shapes the ground: upward or downward, and how many provinces wide. */
   spade: { up: boolean; wide: number } | null = null;
   /** Something is in hand, so a press on the map is not a question. */

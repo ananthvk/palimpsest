@@ -9,7 +9,8 @@ function castPower(c: number, own: number) {
     E.note('You are looking at the past. Return to the present to use powers.', 'bad');
     return;
   }
-  if (p.target === 'cell') E.cast(p.key, c);
+  if (p.key === 'reveal') E.cast(p.key, c, E.hint);
+  else if (p.target === 'cell') E.cast(p.key, c);
   else if (p.target === 'realm') E.cast(p.key, c, own || undefined);
   else if (p.target === 'pair') pickPair(c, own);
 }

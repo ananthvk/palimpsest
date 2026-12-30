@@ -3,6 +3,7 @@ import { contest, myGod, payer } from './god';
 import { useState } from 'react';
 import { E, useEngine } from './engine';
 import { POWERS, PW, fee } from '../sim/powers';
+import { HINTS } from '../sim/visions';
 import { priceOf } from '../game/prophecy';
 import { KNOBS, LEVELS, STRENGTH, WORLDS } from '../sim/laws';
 
@@ -163,6 +164,24 @@ export function Armed() {
           ? `${f.name} chosen. Now pick the second realm.`
           : `${p.hint}. ${myGod(e.f) && p.key === 'convert' ? 'The people here turn to you.' : p.note}${myGod(e.f) && p.pan ? ` ${p.pan}` : ''}`}
       </span>
+      {p.key === 'reveal' && (
+        <select
+          aria-label="What they are shown"
+          value={e.hint}
+          onChange={x => {
+            E.hint = +x.target.value;
+            E.bump();
+          }}
+        >
+          {HINTS.map((h, i) =>
+            h.leads[0] === 'sight' && !e.m?.mana ? null : (
+              <option key={h.name} value={i}>
+                {h.name}
+              </option>
+            ),
+          )}
+        </select>
+      )}
       <button onClick={() => E.arm(null)}>Stop</button>
     </div>
   );

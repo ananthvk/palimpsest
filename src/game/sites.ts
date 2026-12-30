@@ -3,9 +3,10 @@
 import { STAGES } from '../sim/bands';
 import { CHOKE_NAME, FORT_NAME } from '../sim/forts';
 import { P } from '../sim/core';
+import { SPOILED, marksOf } from '../sim/accidents/marks';
 import type { World } from '../sim/types';
 
-export type SiteKind = 'camp' | 'fort' | 'mega' | 'door';
+export type SiteKind = 'spoiled' | 'camp' | 'fort' | 'mega' | 'door';
 export interface Site {
   id: string;
   kind: SiteKind;
@@ -101,5 +102,24 @@ export const SITES: ((w: World) => Site[])[] = [
                 : 'It is empty, swept and stocked with tins',
         ],
       })),
+  w =>
+    marksOf(w)
+      .filter(k => !k.over && w.m.land[k.cell])
+      .map(k => {
+        const art = w.magic?.arts[k.art - 1];
+        const how = SPOILED[k.act];
+        return {
+          id: `spoiled${k.id}`,
+          kind: 'spoiled' as const,
+          look: Object.keys(SPOILED).indexOf(k.act),
+          name: `${k.town}: ${how.name}`,
+          cell: k.cell,
+          color: 0x9fd4e6,
+          lines: [
+            how.now,
+            `It happened in year ${k.y}${art ? `, when [[g${art.id}|${art.name}]] got away from its masters at [[t${k.city}|${k.town}]]` : ''}`,
+          ],
+        };
+      }),
 ];
 export const sitesOf = (w: World): Site[] => SITES.flatMap(f => f(w));

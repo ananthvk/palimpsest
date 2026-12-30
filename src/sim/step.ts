@@ -42,6 +42,8 @@ import { beasts } from './beasts';
 import { peoples } from './peoples';
 import { letters } from './letters';
 import { soil } from './soil';
+import { accidents } from './accidents';
+import { visions } from './visions';
 import { ruins } from './ruins';
 import { seams } from './seams';
 import { names } from './names';
@@ -80,6 +82,7 @@ const YEAR: Part[] = [
   climate,
   ['skies', skies],
   ['calamities', calamities],
+  ['accidents', accidents],
   ['soil', soil],
   ['web', web],
   ['energy', power],
@@ -91,6 +94,7 @@ const YEAR: Part[] = [
   ['disease', disease],
   ['knowledge', knowledge],
   ['decayKnowledge', decayKnowledge],
+  visions,
   ['still', still],
   ['custom', custom],
   census,

@@ -46,6 +46,24 @@ export function Woes() {
         {d.ships > 0 && <p>{d.ships.toLocaleString('en')} ships have been lost to the weather.</p>}
         {!known.length && <p className="hint">Where each can strike follows from the land and the sea.</p>}
       </section>
+      {d.accidents.length > 0 && (
+        <section>
+          <h3>And what people did themselves</h3>
+          <ul className="counts">
+            {d.accidents.map(k => (
+              <li key={k.name}>
+                {k.name}
+                <em>{k.n > 1 ? `${k.n} times` : 'once'}</em>
+              </li>
+            ))}
+          </ul>
+          {d.care.map(c => (
+            <p key={c.cul}>
+              <Rich s={`The [[c${c.cul}|${c.name}]] have learned to have ${c.what.join('; ')}.`} />
+            </p>
+          ))}
+        </section>
+      )}
       {d.gone.length > 0 && (
         <section>
           <h3>Animals that are gone</h3>

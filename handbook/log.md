@@ -148,6 +148,19 @@ holding keeps pushing, dragging leaves a trail.
   Pushes of one stroke wait for the deed `lay`, or for the next year, so that a stroke is laid once and replays exactly.
 - **Left out:** looking at the past shows old borders on the new coast.
 
+### Accidents, spoiled towns and secrets shown
+- **Accidents** (`src/sim/accidents/kinds.ts`): thirteen kinds, one entry each, from a mine collapse to an obedient machine. An entry says what a
+  town must have, so a town without a powder store cannot lose one. Anger, distance from the crown and a hurried ruler make them
+  likelier. Care is learned: a disaster teaches the people it happens to, a little of that reaches those they trade with, and
+  quiet generations forget. The broken power station moved here from the poison file.
+- **Spoiled towns** (`accidents/marks.ts`): when an art of magic gets loose beside a town it can leave the town changed for centuries. What
+  it becomes follows from what the art does: ice from weather, glass from fire, silence from minds, twelve in all. They are drawn
+  on the map and can be clicked.
+- **Show a secret** (`src/sim/visions.ts`): a power in the Sandbox and the games. One person sees a thing happen, such as black dust that
+  burns. If they know enough, somebody makes the craft it leads to. If not, their people make something else of it, by what they
+  are like, and the picture stays with them until it is of use, sometimes for centuries.
+- Two numbers on the Laws page: how often accidents happen, and how often loose magic leaves a mark.
+
 ## Bloodlines
 
 What changed: a new law, `bloodlines` (`src/sim/bloodline/`). A family can carry something from one ancestor: they killed an old beast and drank, were its friend, were born where the ground hums, or come from somebody who became a god. `gifts.ts` lists what can be inherited and which body of beast it fits. It thins with each generation, grows when two such families marry, and now and then a child has all of it. Heirs without a throne marry into one, are carried to one, or go up against the next beast. Weak houses sometimes make an ancestor up, and their page says that there is nothing in it.

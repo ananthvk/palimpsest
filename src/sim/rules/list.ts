@@ -32,6 +32,15 @@ export const RULES = {
     name: 'Calamities',
     says: 'Floods, eruptions, quakes, great waves, locusts and worse, each where the land makes it possible',
   },
+  accidents: {
+    group: 'The sky and the ground',
+    name: 'Accidents',
+    says: 'Mines, dams, powder stores, boilers, ships and reactors fail where people have them, more often where they are angry or in a hurry. Each disaster teaches some care, and quiet generations forget it. Magic that gets loose can spoil a town for centuries',
+    nums: {
+      often: [0, 10, 1, 'How often they happen, where 1 is usual'],
+      spoils: [0, 1, 0.6, 'Chance that magic which gets loose beside a town leaves it changed'],
+    },
+  },
   soil: {
     group: 'The sky and the ground',
     name: 'Worn land',

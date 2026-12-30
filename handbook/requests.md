@@ -138,7 +138,7 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [x] | **Cities seen at an angle** | A switch in the city view between the plan from above and an isometric view, with every building drawn in the style and materials of the place |
 | [x] | **What makes people ill, and who finds out** | Each world has its own causes of disease: germs, bad water, or crystals of mana that make some people sick. Nobody knows at first. People guess, try things, keep notes, wash their hands or do not, and medicine grows from that |
 | [x] | **Healing plants and alchemy** | Plants, minerals and mixtures with real effects in that world, found by trying. Sciences grow out of the craft |
-| [ ] | **Revelations** | In the modes with gods the player can show people a piece of knowledge or drop a hint, such as black powder that burns. Somebody clever has to see it and make something of it, and what they make follows from what they already know |
+| [x] | **Revelations** | In the modes with gods the player can show people a piece of knowledge or drop a hint, such as black powder that burns. Somebody clever has to see it and make something of it, and what they make follows from what they already know |
 | [x] | **Plants with parts that do things** | Plants are grown by rule, as the encyclopedia already draws them. Root, shoot, leaf, flower, fruit and bark each may feed, heal, poison, dye, build or wake something. Some plants are sacred. Pressing a plant on the map opens its page |
 | [x] | **Plants that wake** | A plant that is prayed to for long enough can begin to think, and rise like anything else |
 | [ ] | **Levels of godhood** | Gods are not all of one rank. Each ascent makes one stronger, step by step, up to a true god. Those on the way who have not arrived are demigods: born as people, beasts or trees, far stronger than any of them, and seen on the field |
@@ -168,7 +168,7 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [x] | **Magic that makes sense** | Each kind of magic is one coherent idea: a source, rules, limits, a price and what follows from them, in plain words, tied to the land. A click opens its page with two sides: what its people worked out by trial and error, and what is true |
 | [x] | **Shaping the ground** | In the sandbox a brush raises or sinks land, so that one can make islands or cut a city off. Coast, rivers, climate, roads and towns react |
 | [x] | **Trucks in a world of magic** | The map counted crafts to choose what drives on the roads, so good wizards got lorries. It now looks at what a people really knows |
-| [ ] | **Accidents** | In every world: mines, ships, dams, stores of powder, chemical works, reactors. With magic: a working that goes wrong can turn a town to ice, and worse |
+| [x] | **Accidents** | In every world: mines, ships, dams, stores of powder, chemical works, reactors. With magic: a working that goes wrong can turn a town to ice, and worse |
 | [ ] | **What people say, less generic** | Talk of the locals, proverbs, songs, prayers and rumours read alike. Build each line from who speaks and what happened there, with a voice for each people and many more shapes of sentence |
 | [x] | **Follow anybody** | In Lives, press a relation to follow them in turn. Choose whom to follow: a ruler, a master, a hero, not only somebody born at random |
 | [x] | **Favourites** | A button to keep a person, so that they can be found again after closing the game and after their death, with their story to read |

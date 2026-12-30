@@ -17,7 +17,8 @@ import { SOURCES, type Source, type SourceKey } from './sources';
 import { begin, blame, fill, grasp, ponder, retell, type Lore } from './lore';
 import { forceOf } from './force';
 import { rain } from './rain';
-import { num } from '../rules';
+import { isOn, num } from '../rules';
+import { spoil } from '../accidents/marks';
 import { earthPlants } from '../life';
 
 export interface Art {
@@ -340,6 +341,8 @@ function loose(w: World, a: Art, i: number) {
     `${G(a)} gets away from its masters near ${nearCity(w, i)}. ${SOURCES[a.source].wrong}`,
     i,
   );
+  const town = w.city[i] ? w.cities[w.city[i]] : null;
+  if (town && isOn(w, 'accidents') && chance(w, num(w, 'accidents.spoils'))) spoil(w, a, G(a), town);
 }
 /** Neighbours learn it, by watching, by marrying or by paying. */
 function teach(w: World, c: Culture) {

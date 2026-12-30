@@ -416,6 +416,9 @@ export interface World {
   /** What people are born with. See blood/. */ blood?: import('./blood').Blood;
   /** Machines that think. See machines/. */ machines?: import('./machines').Mind[];
   /** Kinds of magic and who can do them. See magic/. */ magic?: import('./magic').Magic;
+  /** Places spoiled by magic, see accidents/marks.ts. */ marks?: import('./accidents/marks').Mark[];
+  /** How careful each people is with each kind of danger, 0 to 1. */ care?: Record<number, Record<string, number>>;
+  /** What gods have shown to people and nobody has used yet. See visions.ts. */ visions?: import('./visions').Vision[];
   /** Ground that was raised or sunk by hand. See dig.ts. */ dug?: import('./dig').Push[];
   /** People the player follows. See lives/. */ lives?: import('./lives').Life[];
   /** How each army is fed this year. See food/lines.ts. */ lines?: import('./food/lines').Line[];

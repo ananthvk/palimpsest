@@ -14,10 +14,11 @@ export interface Track {
   peak: number;
   calm: number;
   year: number;
+  /** The year in which the player began to look. What was so before is nobody's deed. */ began: number;
   graves: number;
   doomed: Map<number, number>;
 }
-export const fresh = (): Track => ({ peak: 0, calm: 0, year: 0, graves: 0, doomed: new Map() });
+export const fresh = (): Track => ({ peak: 0, calm: 0, year: 0, began: -1, graves: 0, doomed: new Map() });
 const live = (e: Engine) => e.f!.pols.filter(p => !p.died);
 const said = (e: Engine, r: RegExp) => {
   for (let i = e.evs.length - 1; i >= Math.max(0, e.evs.length - 400); i--) {
@@ -308,10 +309,12 @@ export const done = (): Done[] => {
 export function watch(e: Engine, t: Track): { d: Deed; who: string }[] {
   const f = e.f!;
   if (f.year < 50 || !e.m || f.cheats) return [];
+  if (t.began < 0) t.began = f.year;
   if (f.stats.wars > 0) t.calm = 0;
   else t.calm += Math.max(0, Math.min(5, f.year - t.year));
   t.year = f.year;
   t.peak = Math.max(t.peak * 0.9985, f.stats.pop);
+  if (f.year < t.began + 20) return [];
   const have = done();
   const out: { d: Deed; who: string }[] = [];
   for (const d of DEEDS) {

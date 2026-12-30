@@ -2,6 +2,7 @@
 import { clamp } from './dmath';
 import { chance, pick, wpick } from './rng';
 import { F, P, addRel, ev } from './core';
+import { isReal } from './real';
 import { disk, invent } from './land';
 import type { City, Polity, World } from './types';
 
@@ -28,6 +29,14 @@ const WORKS: Record<WonderKind, string[]> = {
   harbour: ['Lighthouse', 'Colossus', 'Canal of Kings'],
   glory: ['Hall of a Thousand Pillars', 'Labyrinth', 'Long Bridge', 'Bronze Gate', 'Tomb of Kings'],
 };
+/** On the real Earth a work gets no name that nobody ever gave it. */
+const PLAIN: Record<WonderKind, string[]> = {
+  temple: ['Great Temple', 'New Temple'],
+  learning: ['Library', 'Observatory'],
+  garden: ['Gardens'],
+  harbour: ['Lighthouse', 'Harbour'],
+  glory: ['Great Hall', 'Great Bridge', 'Great Gate', 'Great Wall'],
+};
 export const standing = (c: City) => c.wonders.filter(q => !q.gone);
 /** Raises one work in a city. Returns its name, or an empty string if the city has no room for more. */
 export function raise(w: World, c: City, kind?: WonderKind, rel = 0): string {
@@ -49,7 +58,7 @@ export function raise(w: World, c: City, kind?: WonderKind, rel = 0): string {
               ? 0.7
               : 0.9,
     )!;
-  const free = WORKS[k].map(n => `${n} of ${c.name}`).filter(n => !used.has(n));
+  const free = (isReal(w) ? PLAIN : WORKS)[k].map(n => `${n} of ${c.name}`).filter(n => !used.has(n));
   if (!free.length) return '';
   const name = pick(w, free);
   c.wonders.push({

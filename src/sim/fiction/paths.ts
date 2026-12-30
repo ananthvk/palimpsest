@@ -16,9 +16,8 @@ import { mostGods } from './gods';
 import type { Page } from './page';
 
 export interface Way {
-  /** What the path is called, and the names of its lowest and highest rung. */ name: string;
-  first: string;
-  last: string;
+  /** What the path is called. */ name: string;
+  /** What its rungs are called, from sequence 9 to sequence 0. */ rungs: string[];
   /** What people on it can do, in a few words. */ does: string;
   /** What a god at the end of it would be god of. */ auth: AuthKey[];
   /** The god who sits at the end of it on the first day, if anybody does. */ held?: string;
@@ -105,7 +104,7 @@ const townOf = (w: World, b: { city: number }): City | undefined => {
   return c && !c.dead ? c : undefined;
 };
 const cellOf = (w: World, b: Beyonder) => w.cities[b.city]?.cell ?? -1;
-const rung = (d: Ways, b: Beyonder) => `sequence ${b.seq} of the ${d.ways[b.way].name} path`;
+const rung = (d: Ways, b: Beyonder) => `sequence ${b.seq}, ${d.ways[b.way].rungs[9 - b.seq]}, on the ${d.ways[b.way].name} path`;
 
 /** The town where a group finds its people, or keeps them. A church needs its own faithful, others need a crowd. */
 function townFor(w: World, g: Group | undefined): City | undefined {
@@ -247,7 +246,7 @@ function enthrone(w: World, s: Paths, d: Ways, b: Beyonder) {
     line: `The throne at the end of the ${way.name} path was empty. ${b.name} of ${nearCity(w, cell)} sits down on it, and is a god`,
   });
   g.born = w.year;
-  g.what = `${way.last}, who was a person once`;
+  g.what = `${way.rungs[9]}, who was a person once`;
   g.root = cell;
   g.rank = 0;
   g.auth = way.auth.map(k => ({ k, y: w.year, how: 'It lies at the end of the path' }));
@@ -380,7 +379,7 @@ export function pathsPage(w: World): Page[] {
           : 'Nobody is on it';
         return [
           `${x.name}`,
-          `From ${x.first}, at sequence 9, to ${x.last}, at sequence 0. ${x.does}. ${high}. ${free}% of its power is free. ${seat(k)}`,
+          `${x.does}. From sequence 9 up: ${x.rungs.join(', ')}. ${high}. ${free}% of its power is free. ${seat(k)}`,
         ];
       }),
     },
@@ -390,7 +389,7 @@ export function pathsPage(w: World): Page[] {
         .slice(0, 14)
         .map(b => [
           b.name,
-          `Sequence ${b.seq}, ${d.ways[b.way].name}. ${b.group < 0 ? 'Belongs to nobody' : `Belongs to the ${d.groups[b.group].name}`}. Lives in ${where(b)}. ${Math.round(b.calm * 100)}% digested`,
+          `${d.ways[b.way].rungs[9 - b.seq]}, sequence ${b.seq} on the ${d.ways[b.way].name} path. ${b.group < 0 ? 'Belongs to nobody' : `Belongs to the ${d.groups[b.group].name}`}. Lives in ${where(b)}. ${Math.round(b.calm * 100)}% digested`,
         ]),
       log: s.told.slice(-12),
     },

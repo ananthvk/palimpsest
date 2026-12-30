@@ -59,7 +59,7 @@ To take a world out, delete its file and its line in `index.ts`, then its laws i
 - Whoever climbs has to digest the last step first. Those whose group knows the acting method do it faster. Climbing early, or bad luck, ends with somebody losing control in a town.
 - Churches hunt the others, and add strength to the army of the realm they live in. Secret societies do not.
 - If the throne at the end of a path is empty, somebody can reach it and becomes a god like the others.
-- The pack names only the lowest and highest rung of each path. The ones between have numbers. How much each rung holds, and how likely it goes wrong, are our numbers.
+- The names of all 220 rungs were checked against two fan pages. How much each rung holds, and how likely it goes wrong, are our numbers.
 - Which church has which path rests on fan pages, not on the book itself. The seats of Masin, Segar, East and West Balam could not be confirmed, so the towns there carry the names of their countries. Several towns stand where there was room.
 
 ## Omniscient Reader's Viewpoint

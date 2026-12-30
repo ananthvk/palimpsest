@@ -174,6 +174,86 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Playtest, interface pass
+
+Walked through the title page, builder, Pantheon, Oracle, the gods mode, the daily challenge, the panels, the encyclopedia and the four natures, at 1280x800 and at 390x844. No page errors seen. Sound, real touch and speed on a real phone were not tested.
+
+### Fixed
+
+- A master dropped from the records led to an empty page. It now shows what the chronicle says.
+- A gang's trades were a bare comma list.
+- On a desktop the last four map layers could not be reached with a mouse.
+- A phone had no way to replay, and the menu told it which keys to press.
+- The encyclopedia's 21 buttons filled half a phone screen, and tabs could open part way down.
+- Names around the alliance ring were cut off.
+- The builder's six start buttons took three rows on a phone.
+- Panel introductions ran in a narrow column. The list of stories could be added to favourites.
+- Our own past showed made up tales about real towns.
+- The daily challenge showed ". 704 years left."
+
+### Not fixed, worst first
+
+1. Our own past still makes things up about real peoples in the chronicle (real Earth, seed 7, year 300: "The Japanese have not met a stranger in living memory. Nothing new is made, and nobody misses it", and a like line about the Medes). Rule 7 forbids it. This is in `src/sim`.
+2. Our own past gives real towns great works with invented names (same world: a "Silent Cathedral" at Harappa).
+3. "Deed done: Babel" pops up on opening almost any late world, the real Earth included, though the player did nothing.
+4. Old masters are pruned from the records while the chronicle still links to them (seed 7, year 1200: 161 lines carry such links).
+5. On a phone the top of the screen is three rows of buttons, and the map gets little room once a sheet is open.
+6. The names in the alliance ring are very small on a phone.
+
+Numbers 1 to 3 were put right when this was merged: real peoples get plain sentences, real towns get works with plain names, and a deed needs twenty years of the player's watching.
+
+### Learned
+
+Drive the engine with `window.elsewhen.start` and `select` to reach pages quickly, and paste screenshots into one sheet to check many at once.
+
+## Three worlds of fiction
+
+### Middle-earth and the way to add others
+
+**What.** A section "Fiction" on the title page, a generic way to open a world from a file of data (`src/sim/fiction/`), Middle-earth as the first, two laws of its own, and a page "About this world". See [fiction.md](../fiction.md).
+
+**Why.** The owner wanted favourite books as playable worlds with their real names.
+
+**How.** A pack holds the land, peoples, realms, towns, words and starting numbers. The rest is the ordinary simulation. Every hook does nothing without `cfg.fiction`. `scripts/hash.ts 500 3` gave the same nine fingerprints before and after.
+
+**Learned.**
+
+- A world that begins with states and writing has to begin with letters, laws and class of state in place. Otherwise the first seven years are one long revolution.
+- The first version had 440 million people. A pack now says how much its fields give.
+- Turning off the made up forms of rule also emptied the titles of the books that ideas are built from, and that broke a world after 296 years. Only the long run showed it. Worlds of fiction now use the ordinary ideas.
+- A preview server moves to another port without a word if its port is taken. Two screenshots showed somebody else's build. Use `--strictPort`.
+
+### Lord of the Mysteries
+
+**What.** The second pack, with churches and gods on the first day, and the law of the paths.
+
+**Why.** The owner asked for beyonders, sequences, gods and the countries of the book.
+
+**How.** Gods of a pack now sit in the ordinary sky (`gods.ts`), so prayers, wars in heaven and the page of gods work for them. The paths keep a fixed amount of power each. `before.ts` runs three laws for eighty years before the first day.
+
+**Learned.**
+
+- An old world is full of firsts that should have happened long ago: the first coin, the first calendar, the first law. Running the usual laws in advance is better than faking their results.
+- Law years below zero break `year % n === 3`. JavaScript keeps the sign.
+- Faiths with proper names must not merge. The joined names were nonsense.
+- One amount that is only moved about gave rarity, hunts, vacant thrones and dangerous leftovers, without a rule for any of them.
+
+### Omniscient Reader's Viewpoint
+
+**What.** The third pack, with constellations, nebulas, scenarios and incarnations.
+
+**Why.** The owner asked for the gods of that book, their companies and its system.
+
+**How.** The constellations are ordinary gods with a second account beside them: coins, story, probability and the person they back. Their miracles are the ones gods always had, and the law reads the list of them and sends the bill.
+
+**Learned.**
+
+- With a low price nobody ever ran out of probability, and with a high one everybody was silent all the time. It is worth watching how often a limit is met before trusting it.
+- A person whose god was gone was still listed as backed by it. Whatever points at a god has to be cleared when the god falls.
+- Rulers from a pack had no children, so the first throne fell empty in year 2 and the country broke in half. They have heirs now.
+
+**Still open.** Player powers of their own, such as opening a scenario or pouring a potion. A map of the scenarios that are running.
+
 ## Towns and ruins tell their story
 
 - **What.** `src/game/townstory.ts` writes the whole life of a town as chapters, one for each realm that held it: who ruled, what was built and why, what wrecked it, plagues, faiths, names, legendary things made there. For a ruin it also says why it ended and what has happened since. A press on fallen columns on the map opens the page at once.

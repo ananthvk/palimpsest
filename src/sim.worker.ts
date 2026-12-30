@@ -298,7 +298,8 @@ function frame() {
     ev: evs,
     recs,
     stats: {
-      pop: w.stats.pop,
+      // On the first day nobody has counted yet.
+      pop: w.stats.pop || w.pop.reduce((sum, n) => sum + n, 0),
       techs: w.stats.techs,
       wars: w.active.length,
       dead: w.stats.dead,

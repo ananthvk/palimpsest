@@ -4,6 +4,7 @@ import { bitcount } from './tech';
 import { L } from './laws';
 import { NL, OFF, RESOURCES } from './terrain';
 import { C, F, ev, fresh, holder, know } from './core';
+import { isReal } from './real';
 import { TK } from './tech';
 import { chance } from './rng';
 import type { Culture, World } from './types';
@@ -120,7 +121,10 @@ export function still(w: World) {
       wake(
         w,
         cu,
-        `${end}${fresh(w, [`. They had made nothing new for ${y} years`, `. The last new idea there was ${y} years old`, `, after ${y} years of doing it the old way`, `. For ${y} years nobody had asked`])}`,
+        // Nothing may be made up about a real people, so only the number is told.
+        isReal(w)
+          ? `The ${C(cu)} learn something new again, after ${y} years`
+          : `${end}${fresh(w, [`. They had made nothing new for ${y} years`, `. The last new idea there was ${y} years old`, `, after ${y} years of doing it the old way`, `. For ${y} years nobody had asked`])}`,
       );
     }
   }
@@ -129,6 +133,10 @@ function tell(w: World, cu: Culture) {
   const r = w.religions[w.rel[cu.home]];
   const x = `the ${C(cu)}`;
   const X = `The ${C(cu)}`;
+  if (isReal(w)) {
+    ev(w, 'culture', 1, `${X} have learned nothing new for some time`, cu.home);
+    return;
+  }
   const s =
     cu.why === 'alone'
       ? [

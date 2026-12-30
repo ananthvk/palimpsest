@@ -30,7 +30,7 @@ Pushing to `main` deploys to the live site in about a minute. There is no stagin
 4. **Nothing is scripted.** Do not make something happen at a date or to a chosen realm. Change a law, a cause or a chance, and let it follow.
 5. **Nothing is hard-coded where it could grow.** Names, myths, scripts, coins, laws and customs come from the land, the people and what happened to them. Everything about a world can be set in the world builder.
 6. **Say only what is true.** Every line of text the game shows about its world is read off the real state. No invented numbers or causes.
-7. **No real peoples.** Names, faiths, arms and faces must not copy a real culture, religion or place. The one exception is the mode "Our own past" (`src/sim/real/`), which the owner asked for. There, real names are used and nothing may be made up about a living faith or a people: no tales, no traits, no jokes, and the same numbers for all.
+7. **No real peoples.** Names, faiths, arms and faces must not copy a real culture, religion or place. There are two exceptions. One is the section "Fiction" (`src/sim/fiction/`), three worlds from books that the owner asked for by name, see [handbook/fiction.md](handbook/fiction.md). No other work may be named. The other is the mode "Our own past" (`src/sim/real/`), which the owner asked for too. There, real names are used and nothing may be made up about a living faith or a people: no tales, no traits, no jokes, and the same numbers for all.
 8. **Write plainly.** Short sentences, sentence case, dry humour. No dashes as punctuation, no all-caps labels, no jargon.
 9. Populations are in thousands.
 

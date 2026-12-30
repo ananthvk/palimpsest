@@ -25,6 +25,6 @@ Change shared files in as few lines as you can. Run `npm run format` before each
 
 **Commit on your own branch, often. Never push, never touch `main`.** Each commit has a title, a blank line and a plain description of what changed and why, then the trailers you were given.
 
-**Share the computer.** Four cores. Run anything heavy (the whole test suite, a browser, a run of more than 20 seconds) as `flock /tmp/heavy.lock <command>`. Serve your own build on your own port. Close your browsers and stop your servers.
+**Share the computer.** Four cores. Run anything heavy (the whole test suite, a browser, a run of more than 20 seconds) in a shared slot, for example `flock /tmp/heavy.lock <command>`. Serve your own build on your own port. Close your browsers and stop your servers.
 
 **Before you say it is done:** types, lint, tests, and a look at real screenshots at 1280x800 and 390x844. For a simulation change also `scripts/fuzz.ts` and `scripts/shape.ts` against main, and read a chronicle.

@@ -21,7 +21,7 @@ export class Engine {
   bump() { this.ver++; if (this.queued) return; this.queued = true; requestAnimationFrame(() => { this.queued = false; for (const f of this.subs) f(); }); }
   private post(x: ToWorker, tr: Transferable[] = []) { this.w.postMessage(x, tr); }
   start(save: Save, screen: 'title' | 'play') {
-    this.f = null; this.track = { ...fresh(), graves: this.track.graves }; this.follow = null; this.epitaph = null; this.cutAt = -1; this.ar = new Archive(); for (const x of [this.pols, this.names, this.culs, this.rels, this.cities]) x.clear(); this.evs = []; this.eras = []; this.sel = null; this.trail = []; this.view = null; this.speed = 0; this.power = null; this.first = null; this.notes = []; this.order = []; this.m = null; if (screen === 'title') save = { ...save, year: 700 }; this.save = save; this.screen = screen; this.mode = save.mode === 'pantheon' && screen === 'play' ? 'faiths' : 'realms'; this.progress = { year: 0, to: 1, what: 'Raising mountains' };
+    this.f = null; this.track = { ...fresh(), graves: this.track.graves }; this.follow = null; this.epitaph = null; this.cutAt = -1; this.ar = new Archive(); for (const x of [this.pols, this.names, this.culs, this.rels, this.cities]) x.clear(); this.evs = []; this.eras = []; this.sel = null; this.trail = []; this.view = null; this.speed = 0; this.held = 0; this.power = null; this.first = null; this.notes = []; this.order = []; this.m = null; if (screen === 'title') save = { ...save, year: 700 }; this.save = save; this.screen = screen; this.mode = save.mode === 'pantheon' && screen === 'play' ? 'faiths' : 'realms'; this.progress = { year: 0, to: 1, what: 'Raising mountains' };
     this.stale = true; const p = this.port; this.port = null; this.post({ t: 'new', save, port: p ?? undefined }, p ? [p] : []); this.bump();
   }
   /** One realm, people or faith whose story the player wants to hear in full. */
@@ -66,14 +66,16 @@ export class Engine {
   private fate(p: Prophecy, ok: boolean) { this.note(`${ok ? 'Prophecy kept' : 'Prophecy broken'}: ${p.s}`, ok ? 'good' : 'bad', p.c); }
   note(s: string, tone: Note['tone'], c = -1, y = this.f?.year ?? 0) { this.notes.push({ id: this.n++, s, c, y, tone, until: performance.now() + (tone === 'event' ? 5200 : 7000) }); while (this.notes.length > 2) this.notes.shift(); this.bump(); setTimeout(() => { const t = performance.now(); const k = this.notes.length; this.notes = this.notes.filter(n => n.until > t); if (k !== this.notes.length) this.bump(); }, 7200); }
   ask<T>(kind: 'polity' | 'culture' | 'religion' | 'city' | 'cell' | 'records' | 'houses', ref: number): Promise<T | null> { const id = this.n++; return new Promise(r => { this.asks.set(id, d => r(d as T | null)); this.post({ t: 'ask', id, kind, ref }); }); }
-  run(s: number) { this.playing = 0; if (s) { this.wish = s; if (this.view !== null) this.view = null; } this.speed = s; this.post({ t: 'run', speed: s }); this.bump(); }
+  run(s: number) { this.playing = 0; this.held = 0; if (s) { this.wish = s; if (this.view !== null) this.view = null; } this.speed = s; this.post({ t: 'run', speed: s }); this.bump(); }
   toggle() { this.run(this.speed ? 0 : this.wish); }
   setMode(m: MapMode) { this.mode = m; this.bump(); }
   select(s: Sel | null, push = true) { if (this.sel && s && push && (this.sel.kind !== s.kind || this.sel.id !== s.id)) this.trail.push(this.sel); if (!s) this.trail = []; this.sel = s; this.bump(); }
   back() { const s = this.trail.pop(); if (s) this.select(s, false); }
   scrub(y: number | null) { this.playing = 0; if (y !== null && this.f && y >= this.f.year - 2) y = null; if (y !== null && this.speed) this.run(0); this.view = y; this.bump(); }
   branch(y: number, luck = 0) { this.post({ t: 'branch', year: y, luck }); }
-  arm(k: PowerKey | null) { this.power = this.power === k ? null : k; this.first = null; this.bump(); }
+  /** Speed to go back to. Time slows while a power is in hand, so there is time to aim. */
+  private held = 0;
+  arm(k: PowerKey | null) { this.power = this.power === k ? null : k; this.first = null; if (this.power && this.speed > 2) { const s = this.speed, w = this.wish; this.run(2); this.held = s; this.wish = w; } else if (!this.power && this.held) { const s = this.held; this.held = 0; if (this.speed) this.run(s); } this.bump(); }
   cast(k: PowerKey, c: number, a?: number, b?: number) { this.post({ t: 'act', k, c, a, b }); }
   choose(cul: number, name: string) { this.speed = 2; this.wish = 2; this.post({ t: 'choose', cul, name }); }
   law(k: number, level: number) { this.post({ t: 'law', c: k * 10 + level }); }

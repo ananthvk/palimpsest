@@ -3,10 +3,37 @@ import { disk } from '../sim/land';
 import { know } from '../sim/core';
 import { TK, eraOf } from '../sim/tech';
 import { hash } from '../sim/rng';
+import { earthBeasts, earthPlants } from '../sim/life';
 import type { CityView } from '../render/skyline';
 import type { PlanIn } from './plan';
 import type { City, World } from '../sim/types';
 
+/** What grows and what walks here, on Earth as elsewhere. */
+export const plantsOf = (w: World) => w.m.nat?.plants ?? EARTH_PLANTS;
+export const beastsOf = (w: World) => w.m.nat?.beasts ?? EARTH_BEASTS;
+const EARTH_PLANTS = earthPlants();
+const EARTH_BEASTS = earthBeasts();
+/** How much of the country around a town is wood, by the kind of land. */
+const GREEN: Record<number, number> = {
+  3: 0.05,
+  4: 0.75,
+  5: 0.65,
+  6: 0.18,
+  7: 0.03,
+  8: 0.01,
+  9: 0.12,
+  10: 0.9,
+  11: 0.4,
+  12: 0.35,
+  13: 0.3,
+};
+/** The rings of a city, and the one it is growing now, so that a living town spreads a little every year. */
+function growing(w: World, t: City): PlanIn['rings'] {
+  const rings = t.rings ?? [];
+  const last = rings[rings.length - 1];
+  if (t.dead || !last || last[0] >= w.year || t.pop < last[1] * 1.03) return rings;
+  return [...rings, [w.year, Math.round(t.pop * 100) / 100, eraOf(w.k0[t.cell], w.k1[t.cell]), 0]];
+}
 /** The same for its plan from above. Directions are the real ones on the map. */
 export function planIn(w: World, t: City, deep = true): PlanIn {
   const m = w.m;
@@ -34,7 +61,7 @@ export function planIn(w: World, t: City, deep = true): PlanIn {
   const out = flows ? (m.land[down] || sea === null ? way(i, down) : sea) : 0;
   const roads = new Map<number, PlanIn['roads'][0]>();
   if (!t.dead) {
-    for (const q of [...w.routes].sort((a, b) => b.v - a.v)) {
+    for (const q of [...w.routes].sort((a, b) => a.born - b.born || a.a - b.a || a.b - b.b)) {
       const o = q.a === t.id ? q.b : q.b === t.id ? q.a : 0;
       if (o && !roads.has(o)) {
         const p = q.path;
@@ -55,7 +82,7 @@ export function planIn(w: World, t: City, deep = true): PlanIn {
     now: t.dead || w.year,
     dead: t.dead,
     pop: t.pop,
-    rings: t.rings ?? [],
+    rings: growing(w, t),
     scars: t.scars,
     sea,
     river: flows
@@ -68,6 +95,8 @@ export function planIn(w: World, t: City, deep = true): PlanIn {
     sail: know(w, i, TK.boats),
     dry: [7, 8, 9, 13].includes(m.biome[i]),
     wonders: t.wonders.map(q => ({ name: q.name, kind: q.kind, y: q.y, gone: q.gone })),
+    green: GREEN[m.biome[i]] ?? 0.1,
+    orchards: plantsOf(w).some(x => x.use === 'fruit' && x.biomes.includes(m.biome[i])),
     over: deep && t.over ? planIn(w, w.cities[t.over], false) : null,
   };
 }

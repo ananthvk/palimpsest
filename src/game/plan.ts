@@ -27,6 +27,8 @@ export interface PlanIn {
   dry: boolean;
   wonders: { name: string; kind: string; y: number; gone: number }[];
   over: PlanIn | null;
+  /** How wooded the country is, 0 to 1. */ green?: number;
+  /** Which of the local fruits grow in rows. */ orchards?: boolean;
 }
 export type Pt = [number, number];
 export type Use =
@@ -44,6 +46,12 @@ export type Use =
   | 'towers'
   | 'park'
   | 'fields';
+export interface House {
+  p: Pt[];
+  tall: number;
+  c: number;
+  /** Pulled down in this year, when the railway came through. */ cut?: number;
+}
 export interface Ward {
   i: number;
   p: Pt;
@@ -52,8 +60,9 @@ export interface Ward {
   y: number;
   ring: number;
   era: number;
-  houses: { p: Pt[]; tall: number; c: number }[];
+  houses: House[];
   trees: Pt[];
+  /** Fields that are a wood, or trees in rows. */ wild?: 'wood' | 'orchard';
   wonder?: PlanIn['wonders'][0];
 }
 export interface Wall {
@@ -62,12 +71,26 @@ export interface Wall {
   y: number;
   upto: number;
 }
+/** A corner of the street net and where one can walk from it. */
+export interface Corner {
+  p: Pt;
+  to: {
+    k: number;
+    len: number;
+    /** The younger of the two quarters beside it: the street exists when that one does. */ ward: number;
+    /** The older of the two. */ old: number;
+    main: boolean;
+    bridge: boolean;
+  }[];
+}
 export interface Plan {
   in: PlanIn;
+  net: Corner[];
+  rail: { p: Pt[]; y: number } | null;
   wards: Ward[];
   walls: Wall[];
   streets: { p: Pt[]; to: string; id: number; from: number }[];
-  bridges: { p: Pt; a: number; n: number }[];
+  bridges: { p: Pt; a: number; n: number; l: number }[];
   river: Pt[] | null;
   rw: number;
   shore: Pt[] | null;
@@ -79,10 +102,10 @@ const GAP = 10;
 const wardsFor = (pop: number) => Math.max(4, Math.min(120, Math.round(3 + 2.35 * Math.sqrt(pop))));
 const dot = (a: Pt, b: Pt) => a[0] * b[0] + a[1] * b[1];
 const sub = (a: Pt, b: Pt): Pt => [a[0] - b[0], a[1] - b[1]];
-const len = (a: Pt) => Math.hypot(a[0], a[1]);
+export const len = (a: Pt) => Math.hypot(a[0], a[1]);
 const mid = (a: Pt, b: Pt): Pt => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 const at = (a: number, r: number): Pt => [Math.cos(a) * r, Math.sin(a) * r];
-const area = (p: Pt[]) => {
+export const area = (p: Pt[]) => {
   let s = 0;
   for (let i = 0; i < p.length; i++) {
     const a = p[i];
@@ -91,7 +114,7 @@ const area = (p: Pt[]) => {
   }
   return s / 2;
 };
-const middle = (p: Pt[]): Pt => {
+export const middle = (p: Pt[]): Pt => {
   let x = 0;
   let y = 0;
   for (const q of p) {
@@ -101,7 +124,7 @@ const middle = (p: Pt[]): Pt => {
   return [x / p.length, y / p.length];
 };
 /** The part of a shape where dot(p, n) <= d. */
-function cut(p: Pt[], n: Pt, d: number): Pt[] {
+export function cut(p: Pt[], n: Pt, d: number): Pt[] {
   const o: Pt[] = [];
   for (let i = 0; i < p.length; i++) {
     const a = p[i];
@@ -117,7 +140,7 @@ function cut(p: Pt[], n: Pt, d: number): Pt[] {
   return o;
 }
 /** Pulls every side inward, by its own amount. */
-function inset(p: Pt[], by: (i: number) => number): Pt[] {
+export function inset(p: Pt[], by: (i: number) => number): Pt[] {
   const s = area(p) > 0 ? 1 : -1;
   let o = p;
   for (let i = 0; i < p.length && o.length > 2; i++) {
@@ -130,7 +153,7 @@ function inset(p: Pt[], by: (i: number) => number): Pt[] {
   }
   return o;
 }
-function near(p: Pt, l: Pt[]): number {
+export function near(p: Pt, l: Pt[]): number {
   let b = 1e9;
   for (let i = 1; i < l.length; i++) {
     const a = l[i - 1];
@@ -153,6 +176,16 @@ export const inside = (p: Pt, s: Pt[]) => {
   return k;
 };
 
+/** Does the line from a to b pass through this shape? */
+export function crosses(a: Pt, b: Pt, s: Pt[]): boolean {
+  const side = (u: Pt, v: Pt, p: Pt) => (v[0] - u[0]) * (p[1] - u[1]) - (v[1] - u[1]) * (p[0] - u[0]);
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    const d = s[(i + 1) % s.length];
+    if (side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0) return true;
+  }
+  return false;
+}
 export function plan(q: PlanIn): Plan {
   let h = q.seed | 0;
   const R = () => {
@@ -300,6 +333,60 @@ export function plan(q: PlanIn): Plan {
       }
     }
   });
+  // Nobody walks in the river. Streets that would run through water are dropped, and short straight crossings are
+  // offered in their place. A crossing costs extra, so roads share bridges, as they do where stone is dear.
+  const soaked = (p: Pt) => wet(p, 1) || (!!river && near(p, river) < rw / 2 + 0.7);
+  const fords = new Set<string>();
+  const link = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+  for (const [k, n] of nodes) {
+    for (const v of [...n.to.keys()]) {
+      const o = nodes.get(v)!.p;
+      for (let t = 0; t <= 4; t++) {
+        if (soaked([n.p[0] + ((o[0] - n.p[0]) * t) / 4, n.p[1] + ((o[1] - n.p[1]) * t) / 4])) {
+          n.to.delete(v);
+          nodes.get(v)!.to.delete(k);
+          break;
+        }
+      }
+    }
+  }
+  for (const [k, n] of nodes) if (!n.to.size) nodes.delete(k);
+  /** Which side of the river a point is on, and how far away. */
+  const bank = (p: Pt): [number, number] => {
+    let b = 1e9;
+    let side = 1;
+    for (let i = 1; i < river!.length; i++) {
+      const a = river![i - 1];
+      const d = sub(river![i], a);
+      const t = Math.max(0, Math.min(1, dot(sub(p, a), d) / (dot(d, d) || 1)));
+      const g = len(sub(p, [a[0] + d[0] * t, a[1] + d[1] * t]));
+      if (g < b) {
+        b = g;
+        side = d[0] * (p[1] - a[1]) - d[1] * (p[0] - a[0]) > 0 ? 1 : -1;
+      }
+    }
+    return [side, b];
+  };
+  if (river) {
+    const banks = [...nodes].map(([k, n]) => ({ k, p: n.p, b: bank(n.p) })).filter(n => n.b[1] < rw / 2 + 9);
+    for (const a of banks) {
+      if (a.b[0] < 0) continue;
+      let best: (typeof banks)[0] | null = null;
+      let bl = rw + 17;
+      for (const b of banks) {
+        const l = b.b[0] < 0 ? len(sub(a.p, b.p)) : 1e9;
+        if (l < bl && !wet(mid(a.p, b.p), 1)) {
+          bl = l;
+          best = b;
+        }
+      }
+      if (best) {
+        nodes.get(a.k)!.to.set(best.k, bl + 26);
+        nodes.get(best.k)!.to.set(a.k, bl + 26);
+        fords.add(link(a.k, best.k));
+      }
+    }
+  }
   const inCity = (n: number) => {
     let r = 0;
     for (let i = 0; i < n; i++) r = Math.max(r, len(pts[i]));
@@ -307,9 +394,13 @@ export function plan(q: PlanIn): Plan {
   };
   const rad = inCity(N);
   const main = new Set<string>();
-  const start = K(cells[0].reduce((a, b) => (a[0] + a[1] < b[0] + b[1] ? a : b)));
+  const start = cells[0]
+    .map(K)
+    .filter(k => nodes.has(k))
+    .reduce((a, b) => (a && nodes.get(a)!.to.size >= nodes.get(b)!.to.size ? a : b), '');
   const streets: Plan['streets'] = [];
   const path = (goal: Pt): string[] => {
+    if (!start) return [];
     const D = new Map([[start, 0]]);
     const from = new Map<string, string>();
     const open = new Set([start]);
@@ -371,7 +462,35 @@ export function plan(q: PlanIn): Plan {
       main.add(ks[i - 1] < ks[i] ? `${ks[i - 1]}|${ks[i]}` : `${ks[i]}|${ks[i - 1]}`);
     }
     const p = ks.map(k => nodes.get(k)!.p);
-    p.push(at(r.ang, rad + 60), at(r.ang, rad + 260));
+    if (!p.length) p.push([0, 0]);
+    // Outside the town the road keeps to one bank and out of the sea.
+    const side = river ? bank(p[p.length - 1])[0] : 1;
+    for (const d of [18, 32, 48, 66, 90, 120, 160, 210, 270]) {
+      let v = at(r.ang, rad + d);
+      for (let k = 0; k < 60 && wet(v, 5); k++) v = [v[0] - sd![0] * 1.5, v[1] - sd![1] * 1.5];
+      if (river) {
+        const [s, g] = bank(v);
+        const want = rw / 2 + 4.5;
+        const off = s === side ? want - g : want + g;
+        if (off > 0) {
+          let a = river[0];
+          let b = river[1];
+          let l = 1e9;
+          for (let i = 1; i < river.length; i++) {
+            const m = len(sub(mid(river[i - 1], river[i]), v));
+            if (m < l) {
+              l = m;
+              a = river[i - 1];
+              b = river[i];
+            }
+          }
+          const e = sub(b, a);
+          const h = len(e) || 1;
+          v = [v[0] - ((side * e[1]) / h) * off, v[1] + ((side * e[0]) / h) * off];
+        }
+      }
+      p.push(v);
+    }
     streets.push({ p, to: r.name, id: r.id, from: 0 });
   }
   const bridges: Plan['bridges'] = [];
@@ -392,10 +511,11 @@ export function plan(q: PlanIn): Plan {
           const u = (w[0] * x[1] - w[1] * x[0]) / z;
           if (t < 0 || t > 1 || u < 0 || u > 1) continue;
           const p: Pt = [a[0] + x[0] * t, a[1] + x[1] * t];
-          if (len(p) > rad + 40 || bridges.some(b => len(sub(b.p, p)) < 7)) continue;
+          if (len(p) > rad + 90 || bridges.some(b => len(sub(b.p, p)) < 7)) continue;
           bridges.push({
             p,
-            a: Math.atan2(y[1], y[0]) + Math.PI / 2,
+            a: Math.atan2(x[1], x[0]),
+            l: rw / Math.max(0.45, Math.abs(z) / (len(x) * len(y))) + 2.4,
             n: Math.max(0, Math.round((len(p) / GAP) ** 2 * 0.7)),
           });
         }
@@ -509,7 +629,12 @@ export function plan(q: PlanIn): Plan {
       special.set(i, o);
     }
   });
-  if (eraNow >= 6) give('station', i => i > 9);
+  // Railways stop at the edge of the old town, where land is cheap.
+  let halt = -1;
+  if (eraNow >= 6) {
+    halt = give('station', i => i > N * 0.45 && (!river || near(pts[i], river) > rw / 2 + 9));
+    if (halt < 0) halt = give('station', i => i > 3);
+  }
   if (seat > 0) {
     for (let i = 1; i < N; i++) if (uses[i] === 'homes' && len(sub(pts[i], pts[seat])) < 19) uses[i] = 'rich';
   }
@@ -669,7 +794,7 @@ export function plan(q: PlanIn): Plan {
         lots(15, 1, 0.9, 1.4, 0.15);
         break;
       case 'station':
-        block(6.2, 1.8, 1.8, 3, outs[0]?.ang ?? ang);
+        block(5.4, 1.7, 1.8, 3, Math.atan2(p[1], p[0]));
         lots(8, 0.8, 0);
         break;
       case 'towers':
@@ -687,6 +812,29 @@ export function plan(q: PlanIn): Plan {
         scatter(3);
         break;
       case 'fields': {
+        const kind = r2(i, 60);
+        const woods = q.green ?? 0.15;
+        if (kind < woods * 0.6) {
+          W.wild = 'wood';
+          scatter(26 + Math.round(R() * 16));
+          break;
+        }
+        if (q.orchards && kind > 0.86) {
+          // Trees in rows, square to the nearest lane.
+          W.wild = 'orchard';
+          const u = at(Math.atan2(c[1][1] - c[0][1], c[1][0] - c[0][0]), 1);
+          const land = inset(c, () => 1.2);
+          for (let x = -9; x <= 9; x++) {
+            for (let y = -9; y <= 9; y++) {
+              const t: Pt = [
+                p[0] + (x * u[0] - y * u[1]) * 2.1 + (R() - 0.5) * 0.3,
+                p[1] + (x * u[1] + y * u[0]) * 2.1 + (R() - 0.5) * 0.3,
+              ];
+              if (inside(t, land) && dry([t])) W.trees.push(t);
+            }
+          }
+          break;
+        }
         const o: Pt[][] = [];
         split(
           inset(c, () => 0.5),
@@ -696,7 +844,7 @@ export function plan(q: PlanIn): Plan {
           o,
         );
         for (const s of o) if (dry(s) && R() < 0.72) W.houses.push({ p: s, tall: 0, c: Math.floor(R() * 4) });
-        if (R() < 0.45) scatter(4);
+        if (R() < 0.45 + woods) scatter(3 + Math.round(woods * 9));
         break;
       }
       default:
@@ -705,6 +853,58 @@ export function plan(q: PlanIn): Plan {
     }
     if (use !== 'fields') W.trees = W.trees.filter(t => !W.houses.some(o => inside(t, o.p)));
     return W;
+  });
+  // Bridges need a road to them, and the railway needs a straight line. Houses in the way go.
+  const clear = (a: Pt, b: Pt, by: number, cutIn?: number) => {
+    for (const w of wards) {
+      if (near(w.p, [a, b]) > 22) continue;
+      const hit = (o: House) =>
+        near(middle(o.p), [a, b]) < by + 0.5 || o.p.some(v => near(v, [a, b]) < by) || crosses(a, b, o.p);
+      if (cutIn === undefined) w.houses = w.houses.filter(o => w.use === 'fields' || !hit(o));
+      else if (w.i < N && w.i !== halt) for (const o of w.houses) if (hit(o)) o.cut = cutIn;
+      w.trees = w.trees.filter(t => near(t, [a, b]) > by + 0.4);
+    }
+  };
+  for (const s of streets) {
+    for (let i = 1; i < s.p.length; i++) {
+      if (fords.has(link(K(s.p[i - 1]), K(s.p[i])))) clear(s.p[i - 1], s.p[i], 1.25);
+      else if (i > 1 && len(s.p[i]) > rad) {
+        for (const w of wards)
+          if (w.trees.length) w.trees = w.trees.filter(t => near(t, [s.p[i - 1], s.p[i]]) > 1.6);
+      }
+    }
+  }
+  let rail: Plan['rail'] = null;
+  if (halt >= 0) {
+    const a = pts[halt];
+    const way = Math.atan2(a[1], a[0]);
+    const out: Pt = at(way, rad + 260);
+    const back = sub(a, at(way, 5));
+    rail = { p: [back, a, out], y: rings.find(r => r[2] >= 6)?.[0] ?? q.now };
+    clear(back, at(way, rad + 6), 0.9, rail.y);
+  }
+  // The street net, numbered, for whoever walks it.
+  const keys = [...nodes.keys()];
+  const num = new Map(keys.map((k, i) => [k, i]));
+  const net: Corner[] = keys.map(k => {
+    const n = nodes.get(k)!;
+    const to: Corner['to'] = [];
+    for (const v of n.to.keys()) {
+      const e = link(k, v);
+      const bridge = fords.has(e);
+      if (bridge && !main.has(e)) continue;
+      const w = sides.get(e)?.w ?? [0];
+      const o = nodes.get(v)!.p;
+      to.push({
+        k: num.get(v)!,
+        len: len(sub(o, n.p)),
+        ward: bridge ? 0 : Math.max(...w),
+        old: Math.min(...w),
+        main: main.has(e),
+        bridge,
+      });
+    }
+    return { p: n.p, to };
   });
   const piers: Plan['piers'] = [];
   if (sd && q.sail) {
@@ -732,7 +932,7 @@ export function plan(q: PlanIn): Plan {
       nx ? n + ((counts[k + 1] - n) * (y - rings[k][0])) / Math.max(1, nx[0] - rings[k][0]) : n,
     );
   };
-  return { in: q, wards, walls, streets, bridges, river, rw, shore, piers, r: rad, size };
+  return { in: q, net, rail, wards, walls, streets, bridges, river, rw, shore, piers, r: rad, size };
 }
 /** How many of its quarters still have people in them. */
 export const alive = (q: PlanIn) => (q.dead ? 0 : wardsFor(q.pop));

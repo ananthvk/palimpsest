@@ -24,6 +24,7 @@ import { beasts } from './beasts';
 import { letters } from './letters';
 import { soil } from './soil';
 import { ruins } from './ruins';
+import { annals } from './annals';
 import { dress } from './nature';
 import type { World } from './types';
 /** One year. The order matters: weather, then hunger, then talk, then power. */
@@ -42,6 +43,7 @@ export function step(w: World) {
   census(w);
   letters(w);
   ruins(w);
+  annals(w);
   ethnogenesis(w);
   belief(w);
   fading(w);

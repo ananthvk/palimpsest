@@ -54,7 +54,7 @@ const T: Omit<Tech, 'id'>[] = [
   { key: 'genes', name: 'Written life', era: 9, pre: ['computers', 'medicine'], w: 0.25, food: 1.5, note: 'Grain, plagues and grandchildren can all be edited.' },
   { key: 'orbit', name: 'Cities in orbit', era: 9, pre: ['fusion'], w: 0.22, trade: 0.5, note: 'New stars that rise on time, with laundry.' },
   { key: 'shield', name: 'Sky shields', era: 9, pre: ['minds', 'fusion'], w: 0.2, def: 0.8, note: 'The silos are still full. They just matter less.' },
-  { key: 'towers', name: 'Grown food', era: 10, pre: ['genes', 'fusion'], w: 0.2, food: 4, note: 'No one alive has met a farmer.' },
+  { key: 'towers', name: 'Grown food', era: 10, pre: ['genes', 'fusion'], w: 0.2, food: 4, note: 'Bread without fields, and meat that never had a mother.' },
   { key: 'weather', name: 'Weather craft', era: 10, pre: ['orbit', 'minds'], w: 0.2, food: 1.5, note: 'Rain by appointment.' },
   { key: 'lift', name: 'The sky ladder', era: 10, pre: ['orbit'], w: 0.2, trade: 0.8, reach: 12, note: 'A rope to heaven, with a timetable.' },
   { key: 'drives', name: 'Star drives', era: 10, pre: ['lift', 'minds'], w: 0.18, note: 'The nearest star is now a long marriage away.' },

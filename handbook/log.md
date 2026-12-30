@@ -2,6 +2,10 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Fear changes crowns
+Smite and Split the crown won nothing in Pantheon (0.00 points of worship per point of power). Now a god who strikes a ruler or splits a realm frightens whoever comes next: people near the new throne hear the name, and if at least 3% of the realm already prays there the new ruler may take up the faith (`dread` in `powers.ts`). Smite is worth 0.22 and splitting 0.06. Outside Pantheon nothing changes. Still poor: hatred and madness, which are for spoiling, not winning.
+Also read four chronicles: islands with magic, an invented pangaea, an inland sea and Earth with all switches off. "No one alive has met a farmer" was said the year grown food was invented. Realms under 25 years old no longer make headlines when they fall, and a second league against the same realm within 150 years is not a headline. Killing a monster has six tellings.
+
 ## Clever gods stop repeating themselves
 Bred minds were trained again for 125 generations under the new rules. On 24 unseen worlds they took 59 to 62% of worship against plain gods, the same as the ones already in the game, so those stay. This way of thinking has reached its ceiling. What was wrong was not strength but dullness: a bred harvest god turned hearts 89 times in 113. Raising the price of repeats changed nothing. Now a bred god never works the same miracle three times running. Turn hearts fell from 79% to 65% of a harvest god's work, and the gods got a little stronger, 60 to 66%. Strength is not the same as a good opponent, so watch what they do as well as who wins.
 

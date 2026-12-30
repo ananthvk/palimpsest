@@ -12,12 +12,12 @@ import { lair } from './beasts';
 import { dig } from './ruins';
 import { wake } from './still';
 import { NT, TECHS, canLearn, has } from './tech';
-import type { World } from './types';
+import type { Polity, World } from './types';
 
 /** What a miracle costs a god, near its own people. A miracle seen too often is not a miracle: each repeat makes it dearer, and it is forgotten over a generation. */
 export const fee = (g: { worn?: Partial<Record<PowerKey, number>> } | null | undefined, k: PowerKey) => Math.round(PW[k].cost * (1 + 0.35 * (g?.worn?.[k] ?? 0)));
 export type PowerKey = 'bless' | 'drought' | 'plague' | 'heal' | 'quake' | 'volcano' | 'meteor' | 'inspire' | 'prophet' | 'convert' | 'settle' | 'calm' | 'discord' | 'revolt' | 'smite' | 'anoint' | 'madden' | 'heir' | 'hatred' | 'peace' | 'marry' | 'crown' | 'grant' | 'gold' | 'schism' | 'shrine' | 'holywar' | 'unearth' | 'rouse';
-export interface Power { key: PowerKey; name: string; group: 'Land' | 'People' | 'Rulers' | 'Realms'; target: 'cell' | 'realm' | 'pair' | 'brush'; cost: number; r?: number; note: string; hint: string }
+export interface Power { key: PowerKey; name: string; group: 'Land' | 'People' | 'Rulers' | 'Realms'; target: 'cell' | 'realm' | 'pair' | 'brush'; cost: number; r?: number; note: string; /** Said as well in the Pantheon. */ pan?: string; hint: string }
 export const POWERS: Power[] = [
   { key: 'bless', name: 'Bless harvest', group: 'Land', target: 'cell', cost: 2, r: 6, note: 'Fat years. More food, more people, less anger. Worn soil comes back to life.', hint: 'Pick a land to bless' },
   { key: 'drought', name: 'Withhold rain', group: 'Land', target: 'cell', cost: 3, r: 7, note: 'Hunger for a decade. The hungry move or revolt.', hint: 'Pick a land to dry out' },
@@ -33,7 +33,7 @@ export const POWERS: Power[] = [
   { key: 'settle', name: 'Great migration', group: 'People', target: 'cell', cost: 3, r: 4, note: 'Multiplies the people here until they spill over.', hint: 'Pick a people to multiply' },
   { key: 'calm', name: 'Calm', group: 'People', target: 'cell', cost: 2, r: 6, note: 'Anger drains away.', hint: 'Pick a land to calm' },
   { key: 'discord', name: 'Sow discord', group: 'People', target: 'cell', cost: 3, r: 6, note: 'Old slights are remembered.', hint: 'Pick a land to trouble' },
-  { key: 'smite', name: 'Smite the ruler', group: 'Rulers', target: 'realm', cost: 4, note: 'Dead at once. Who inherits is not your choice.', hint: 'Pick a realm' },
+  { key: 'smite', name: 'Smite the ruler', group: 'Rulers', target: 'realm', cost: 4, note: 'Dead at once. Who inherits is not your choice.', pan: 'If some there pray to you, the heir may join them.', hint: 'Pick a realm' },
   { key: 'anoint', name: 'Anoint a hero', group: 'Rulers', target: 'realm', cost: 6, note: 'The ruler becomes brilliant, brave and hungry.', hint: 'Pick a realm' },
   { key: 'madden', name: 'Send madness', group: 'Rulers', target: 'realm', cost: 4, note: 'The ruler hears voices. They are yours.', hint: 'Pick a realm' },
   { key: 'heir', name: 'Grant heirs', group: 'Rulers', target: 'realm', cost: 1, note: 'A full nursery makes a safe succession.', hint: 'Pick a realm' },
@@ -43,7 +43,7 @@ export const POWERS: Power[] = [
   { key: 'peace', name: 'Impose peace', group: 'Realms', target: 'realm', cost: 4, note: "Ends the realm's wars. Land taken stays taken.", hint: 'Pick a realm at war' },
   { key: 'gold', name: 'Rain gold', group: 'Realms', target: 'realm', cost: 3, note: 'A generation of hired swords, and money left for wonders.', hint: 'Pick a realm' },
   { key: 'revolt', name: 'Raise the banner', group: 'Realms', target: 'cell', cost: 7, note: 'The people here rise and declare their own realm.', hint: 'Pick a province to rise' },
-  { key: 'schism', name: 'Split the crown', group: 'Realms', target: 'realm', cost: 8, note: 'A rival claimant takes half the realm.', hint: 'Pick a realm' },
+  { key: 'schism', name: 'Split the crown', group: 'Realms', target: 'realm', cost: 8, note: 'A rival claimant takes half the realm.', pan: 'If some there pray to you, the claimant may join them.', hint: 'Pick a realm' },
   { key: 'crown', name: 'Found a realm', group: 'Realms', target: 'cell', cost: 5, note: 'A new state appears here, on wild or owned land.', hint: 'Pick a place for the capital' },
   { key: 'grant', name: 'Redraw borders', group: 'Realms', target: 'brush', cost: 6, r: 2.4, note: 'Paint land for the realm you started from.', hint: 'Press inside a realm and drag outward' },
   { key: 'unearth', name: 'Open a ruin', group: 'People', target: 'cell', cost: 5, note: 'The ground gives way over a dead town. What it knew can be learned again, if anyone can read it.', hint: 'Pick a place near a ruin' },
@@ -53,6 +53,12 @@ export const PW = Object.fromEntries(POWERS.map(p => [p.key, p])) as Record<Powe
 /** `luck` is not a power: it makes chance fall differently from that year on. */
 export interface Act { y: number; k: PowerKey | 'luck' | 'law' | 'pact'; c: number; a?: number; b?: number }
 
+/** A new ruler on a shaken throne asks which god did that. If enough of the people already pray there, the crown follows. */
+function dread(w: World, p: Polity) {
+  const f = w.pan?.by ? w.pan.gods[w.pan.by - 1].rel : 0; if (!f || p.rel === f) return; let a = 0, tot = 0.01; for (const i of cellsOf(p.id)) { tot += w.pop[i]; a += w.pop[i] * (w.rel[i] === f ? 1 - w.rmix[i] : w.rel2[i] === f ? w.rmix[i] : 0); } const s = a / tot;
+  disk(w, p.cap, 4, (j, q) => { if (w.own[j] === p.id) addRel(w, j, f, 0.3 * q); });
+  if (s > 0.03 && chance(w, Math.min(0.85, 0.3 + s * 2))) { p.rel = f; ev(w, 'god', 2, fresh(w, [`${p.ruler.name} of ${P(p)} looks at the sky, and has the temples of ${F(w.religions[f])} opened by evening`, `The first law of ${p.ruler.name} makes ${F(w.religions[f])} the faith of ${P(p)}. Nobody asks why`, `${P(p)} will pray as ${F(w.religions[f])} prays, says ${p.ruler.name}, who would like to grow old`]), p.cap); }
+}
 /** Returns an empty string on success, or the reason it could not be done. */
 export function act(w: World, x: Act): string {
   if (x.k === 'law') return setLaw(w, x.c); if (x.k === 'pact') return reply(w, x.c);
@@ -79,7 +85,7 @@ export function act(w: World, x: Act): string {
     case 'settle': disk(w, i, r, (j, f) => { if (w.cul[j] === w.cul[i]) w.pop[j] *= 1 + 1.2 * f; else addCul(w, j, w.cul[i], 0.4 * f); }); say([`The ${C(w.cultures[w.cul[i]])} multiply and set out from ${at}`, `Every cradle near ${at} is full, and the young ${C(w.cultures[w.cul[i]])} pack for the road`, `The ${C(w.cultures[w.cul[i]])} of ${at} run out of land and start walking`, `A star moves over ${at}, and the ${C(w.cultures[w.cul[i]])} load their carts to follow it`]); break;
     case 'calm': disk(w, i, r, (j, f) => { w.unrest[j] *= 1 - 0.95 * f; }); say([`A strange calm settles over ${at}`, `The angry men of ${at} go home and find they have forgotten why`, `For a whole season nobody in ${at} raises a voice`]); break;
     case 'discord': disk(w, i, r, (j, f) => { w.unrest[j] = clamp(w.unrest[j] + 0.75 * f); w.asab[j] = clamp(w.asab[j] - 0.2 * f, 0.05, 1); }); if (p) p.legit = clamp(p.legit - 0.2, 0.02, 1); say([`Whispers spread through ${at}: why should we obey?`, `Someone paints the same question on every wall in ${at}: who chose them?`, `The tax collector of ${at} finds every door shut, and a crowd behind him`, `An old song about freedom is suddenly on every tongue in ${at}`]); break;
-    case 'smite': say(`Lightning finds ${p!.ruler.name} of ${P(p!)} under a clear sky`, p!.cap); life(w, p!, true); if (!p!.died) p!.legit = clamp(p!.legit - 0.2, 0.02, 1); break;
+    case 'smite': say(`Lightning finds ${p!.ruler.name} of ${P(p!)} under a clear sky`, p!.cap); life(w, p!, true); if (!p!.died) { p!.legit = clamp(p!.legit - 0.2, 0.02, 1); dread(w, p!); } break;
     case 'anoint': { const q = p!.ruler; q.blessed = true; q.great = true; q.at = p!.cells; q.mad = false; q.mart = Math.max(q.mart, 0.95); q.stew = Math.max(q.stew, 0.9); q.amb = Math.max(q.amb, 0.95); q.born = Math.max(q.born, w.year - 30); q.kids = Math.max(1, q.kids); p!.legit = 1; p!.rot *= 0.4; p!.exhaust = 0; for (const j of cellsOf(p!.id)) w.asab[j] = clamp(w.asab[j] + 0.15, 0, 0.95); say([`Light rests on ${q.name} of ${P(p!)}. Everyone at court saw it`, `An eagle lands on the shoulder of ${q.name} of ${P(p!)} and will not leave`, `${q.name} of ${P(p!)} draws a sword from a stone that was only holding a door open`, `Every candle at the court of ${P(p!)} leans toward ${q.name}`], p!.cap); break; }
     case 'madden': { const q = p!.ruler; q.mad = true; q.stew = 0.05; q.dipl = 0.05; q.amb = 0.9; p!.legit = clamp(p!.legit - 0.35, 0.02, 1); p!.rot = clamp(p!.rot + 0.3); say([`${q.name} of ${P(p!)} begins talking to someone nobody else can see`, `${q.name} of ${P(p!)} makes a horse a judge. Its first rulings are fair`, `${q.name} of ${P(p!)} declares war on the sea, and then on the people who laughed`], p!.cap); break; }
     case 'heir': p!.ruler.kids += 3; say(`Bells ring in ${P(p!)}. Triplets`, p!.cap, 1); break;
@@ -91,7 +97,7 @@ export function act(w: World, x: Act): string {
       let n = 0; for (const q of near.sort((a, b) => a.id - b.id)) if (q.rel === f) { const z = relOf(q, p!.id); z.truce = 0; z.ally = false; q.exhaust = Math.min(q.exhaust, 0.1); q.legit = clamp(q.legit + 0.15); q.hired = Math.max(q.hired ?? 0, w.year + 15); if (war(w, q, p!, 'faith')) n++; } if (!n) return `They are already at war with ${p!.name}.`; w.religions[f].zeal = clamp(w.religions[f].zeal + 0.15); p!.legit = clamp(p!.legit - 0.2); for (const j of cellsOf(p!.id)) { addRel(w, j, f, 0.3); w.unrest[j] = clamp(w.unrest[j] + 0.12); } say(`${F(w.religions[f])} calls for ${P(p!)} to fall. ${n === 1 ? 'One realm answers' : `${n} realms answer`}, and some inside its own walls hope they win`, p!.cap, 3); break; }
     case 'gold': p!.gold += 60 + p!.income * 20; p!.hired = w.year + 25; p!.legit = clamp(p!.legit + 0.2); p!.exhaust *= 0.5; say([`Gold is found under the palace of ${P(p!)}`, `A forgotten door in ${P(p!)} opens on a room full of coins`, `It rains in ${P(p!)}, and the puddles shine`, `A dead uncle nobody knew leaves everything to the crown of ${P(p!)}`], p!.cap, 1); break;
     case 'revolt': if (!p) return 'No one rules here, so there is no one to rise against.'; if (i === p.cap) return 'The capital will not rise against itself. Pick a province.'; disk(w, i, 5, (j, f) => { if (w.own[j] === p.id && w.cul[j] === w.cul[i]) w.unrest[j] = Math.max(w.unrest[j], 0.45 + 0.4 * f); }); { const n = w.pol.length; revolt(w, p, cellsOf(p.id), i); if (w.pol.length === n) return 'Too few people here to raise a banner. Pick a wider land.'; } break;
-    case 'schism': { const n = w.pol.length; civilWar(w, p!, p!.ruler.name); if (w.pol.length === n) return `${p!.name} is too small to split.`; break; }
+    case 'schism': { const n = w.pol.length; civilWar(w, p!, p!.ruler.name); if (w.pol.length === n) return `${p!.name} is too small to split.`; dread(w, w.pol[n]); break; }
     case 'crown': { if (p && p.cap === i) return 'That is already a capital.'; if (!w.city[i]) addCity(w, i, w.pol.length); const cu = w.cultures[w.cul[i]], ct = w.cities[w.city[i]], n = blank(w, cu.id, w.rel[i], i, 'kingdom', ct.name, 0, 'Founded by the will of heaven'); disk(w, i, 3, j => { if (!w.own[j] || w.pol[w.own[j]].cap !== j) { take(w, n, j, i); w.asab[j] = 0.75; w.pop[j] = Math.max(w.pop[j], 3); } }); w.dist[i] = 0; n.cells = 9; n.legit = 0.9; say(`${n.ruler.name} finds a crown in a riverbed. ${P(n)} is born at ${at}`); break; }
     case 'grant': { let n = 0; disk(w, i, r, j => { if (w.own[j] !== p!.id && !(w.own[j] && w.pol[w.own[j]].cap === j)) { let from: number | undefined; for (let d = 0; d < 8; d++) { const q = m.nb[j * 8 + d]; if (q >= 0 && w.own[q] === p!.id) from = q; } take(w, p!, j, from); if (from === undefined) w.dist[j] = 5; n++; } }); if (n && chance(w, 0.12)) say(`Boundary stones walk in the night, always in favour of ${P(p!)}`, i, 1); break; }
   }

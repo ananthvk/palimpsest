@@ -30,7 +30,7 @@ Update this with every commit. Top of the list is what to do next.
 - Wild animals on the map, from the generated wildlife
 
 - [x] Smarter rival gods, bred offline, with a difficulty setting (`minds.ts`, `scripts/breed.ts`, `scripts/duel.ts`)
-- [x] Other ways to win than Turn hearts (`scripts/worth.ts`). Plague fixed too. Still weak: splitting the crown, hatred, smiting
+- [x] Other ways to win than Turn hearts (`scripts/worth.ts`). Plague fixed too. Still weak: hatred, madness
 - [ ] Open question for the owner: rivals that learn from the player between games. Do not build it yet
 
 ## Known gaps

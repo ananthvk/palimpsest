@@ -14,7 +14,7 @@ export const TEMPER: Record<Temper, { name: string; note: string }> = {
   craft: { name: 'god of the lamp', note: 'Whispers inventions and buys kings.' }, shadow: { name: 'god of shadows', note: 'Sends plague, madness and doubt to whoever leads.' },
 };
 export interface God { id: number; name: string; temper: Temper; color: number; power: number; income: number; souls: number; share: number; cells: number; realms: number; best: number; fell: number; cul: number; rel: number; deeds: number; last: string; lastY: number; next: number }
-export interface Pan { gods: God[]; of: number[]; by: number; phase: 'choose' | 'live' | 'won' | 'lost'; why: string; when: number; cands: number[]; end: number; goal: number; hist: number[][]; hard: number }
+export interface Pan { gods: God[]; of: number[]; by: number; warned?: number; phase: 'choose' | 'live' | 'won' | 'lost'; why: string; when: number; cands: number[]; end: number; goal: number; hist: number[][]; hard: number }
 export const PAN_FIRST = 240, PAN_SPAN = 1100, PAN_GOAL = 0.6, PAN_CAP = 40;
 const HUE = [0xe0a92e, 0xb23f5c, 0x2f8f93, 0x7d5fb0];
 const shade = (c: number, k: number) => { const q = (s: number) => Math.min(255, Math.max(0, Math.round(((c >> s) & 255) * k + (k > 1 ? 14 * (k - 1) * 4 : 0)))); return (q(16) << 16) | (q(8) << 8) | q(0); };
@@ -71,6 +71,7 @@ export function pantheon(w: World) {
     if (w.year > pan.end - PAN_SPAN + 30 && g.share < 0.004) { g.fell = w.year; ev(w, 'god', 3, `The last shrine of ${g.name} goes cold. A god no one remembers is not a god`, -1); }
     if (g.id > 1 && pan.phase === 'live' && w.year >= g.next && !g.fell) { index(w); const p = plan(w, g); g.next = w.year + 4 + rint(w, Math.round(15 / pan.hard)); if (p) miracle(w, g.id, p[1], p[2], p[3], p[4]); } }
   if (w.year % 10 === 0) pan.hist.push(G.map(g => g.share)); if (pan.phase !== 'live') return; const me = G[0], best = [...G].sort((a, b) => b.share - a.share)[0];
+  if (best.share > 0.47 && pan.warned !== best.id) { pan.warned = best.id; ev(w, 'god', 3, best === me ? `Nearly half of all people pray to ${me.name}. The other gods have noticed` : `Nearly half of all people pray to ${best.name}. At three in five, the other gods fall silent for good`, -1); }
   const done = (won: boolean, why: string) => { pan.phase = won ? 'won' : 'lost'; pan.why = why; pan.when = w.year; ev(w, 'god', 3, why, -1); };
   if (me.fell) done(false, `No one alive remembers the name ${me.name}`); else if (best.share >= pan.goal) done(best === me, `Three in five of all people now pray to ${best.name}`); else if (w.year >= pan.end) done(best === me, `The age of gods closes, and ${best.name} is the name most often spoken`);
 }

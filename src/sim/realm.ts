@@ -227,8 +227,13 @@ function government(w: World, p: Polity) {
   else if (monarchic(was) && k('enlighten') && chance(w, 0.02 + p.unrest * 0.16)) to = p.ncul > 3 ? 'union' : 'nation'; else if (was === 'republic' && k('enlighten') && chance(w, 0.05)) to = 'nation'; else if (monarchic(was) && k('law') && p.legit < 0.3 && chance(w, 0.1)) { if (w.religions[p.rel].hier > 0.55 && !w.religions[p.rel].folk && chance(w, 0.5)) to = 'theocracy'; else if (w.cultures[p.cul].tr[2] > 0.55) to = 'republic'; }
   if (to === was) return; const old = p.name; p.gov = to; rename(w, p);
   if (to === 'empire') { p.legit = clamp(p.legit + 0.1); ev(w, 'state', 3, `${p.ruler.name} claims the title of ${title(to, p.ruler.fem)}: ${the(old)} becomes ${P(p)}`, p.cap); }
-  else if (['republic', 'nation', 'union', 'theocracy'].includes(to)) { p.legit = 0.6; p.unrest *= 0.6; closeReign(w, p, 'overthrown'); const n = newRuler(w, p.cul, p.dyn, 45); crown(w, p, n); p.elect = w.year + 6; if (p.bond === 'union') { p.over = 0; p.bond = ''; } ev(w, 'state', 2, `Revolution in ${the(old)}. It is now ${P(p)}`, p.cap); }
+  else if (['republic', 'nation', 'union', 'theocracy'].includes(to)) { p.legit = 0.6; p.unrest *= 0.6; closeReign(w, p, 'overthrown'); const nr = newRuler(w, p.cul, p.dyn, 45); crown(w, p, nr); p.elect = w.year + 6; if (p.bond === 'union') { p.over = 0; p.bond = ''; } const n = monarchic(was) ? contagion(w, p) : 0; ev(w, 'state', 2, `Revolution in ${the(old)}. It is now ${P(p)}${n > 1 ? `, and ${n} neighbouring crowns sleep badly` : ''}`, p.cap); }
   else if (p.cells > 20 && to === 'kingdom') ev(w, 'state', 1, `${the(old)} becomes ${P(p)} under ${p.ruler.name}`, p.cap);
+}
+/** A throne has just fallen to its own people. Every other crown nearby hears about it. */
+function contagion(w: World, p: Polity) {
+  let n = 0; for (const [q, r] of p.relto) { const o = w.pol[q]; if (o.died || r.border < 0.5 || !monarchic(o.gov)) continue; n++; o.legit = clamp(o.legit - 0.08); for (const i of cellsOf(q)) if (w.own[i] === q) w.unrest[i] = clamp(w.unrest[i] + 0.1 * (w.cul[i] === p.cul ? 1.8 : 1)); }
+  return n;
 }
 function expand(w: World, p: Polity, cs: Int32Array) {
   const m = w.m, sr = sailRange(p.k0, p.k1), n = 1 + Math.floor(Math.sqrt(cs.length) * 1.15);

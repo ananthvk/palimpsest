@@ -71,3 +71,5 @@ TypeScript, React for the panels, and hand-written WebGL 2 for the map. There is
 - `src/game` is the Oracle game. A second worker plays futures forward to measure odds.
 - `src/render` draws the map. Each pixel finds its own province, so borders stay sharp at any zoom.
 - `src/ui` is everything else.
+
+The [handbook](handbook/README.md) explains how it works, why it is built this way, and what comes next. `AGENTS.md` is the starting point for coding agents.

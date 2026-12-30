@@ -1,0 +1,17 @@
+---
+name: world-check
+description: Check that Elsewhen's histories are still dramatic, varied and balanced after a simulation change. Use before pushing changes in src/sim.
+---
+
+# World check
+
+Run each with two or three seeds, and compare with the same command on the commit before (`git stash` or a worktree).
+
+- `npx tsx scripts/shape.ts 5 2000 continents`: largest empires should rise and fall, not freeze.
+- `npx tsx scripts/ages.ts 1,2,3 3000`: when each age arrives, and how far apart leaders and laggards are.
+- `npx tsx scripts/history.ts 42 2000 | tail -150`: read it. Look for repeats, contradictions, and quiet stretches.
+- `npx tsx scripts/fuzz.ts 200 2 1200`: must be clean.
+- `npx tsx scripts/pantheon.ts passive 1,2,3` must lose, `smart+` must win around years 550 to 870.
+- `npx tsx scripts/playtest.ts passive 1,2,3` should end by chapter 3 or 4, `smart` should reach 5 to 7.
+
+Report numbers before and after. If one seed looks odd, try three more before changing anything.

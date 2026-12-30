@@ -1,0 +1,42 @@
+# Interface
+
+## Look
+
+An atlas that is alive. The subject is maps and chronicles, so the material is paper, sea water and ink.
+
+| Name | Value | For |
+| --- | --- | --- |
+| Ink | `#16313b` | Text, outlines, dark panels |
+| Paper | `#eef3ef` | Buttons, light text |
+| Sheet | `#e1eae6` | Panels |
+| Sea | `#5f93a3` | Background |
+| Teal | `#2b6f73` | Links, good news |
+| Madder | `#a8324a` | War, warnings |
+| Saffron | `#d9a322` | The one main action on screen |
+
+Alegreya for names, years and titles. Alegreya Sans for everything else. Avoid cream backgrounds, uppercase labels, monospace for numbers, gradients and soft grey shadows.
+
+## Layout
+
+- The map fills the window. The timeline sits under it. Panels float at the sides.
+- On a phone, panels become a sheet from the bottom, and the map stays usable above it.
+- Everything works with one finger. Hover only ever adds.
+
+## Little figures
+
+`src/render/folk.ts` draws towns, people, carts, ships and soldiers as vector pictures, cached as small canvases with a pale rim so they read on any colour. Towns change with what the place knows (huts, halls, castles, chimneys, towers, domes) and grow through four sizes. Carriers and soldiers follow the knowledge of the land they come from. Overlapping towns collapse to a dot until you zoom in.
+
+## Motion
+
+- Animate only `transform` and `opacity`, `ease-out` (`--ease`), under 300 ms. Nothing that is triggered by a key or many times a minute gets an entrance.
+- Buttons answer a press with a small scale.
+- Hover effects sit behind `@media (hover: hover)`.
+- `prefers-reduced-motion` removes movement and keeps the information.
+
+## Writing
+
+Say what a thing does in plain words. Buttons are a verb and an object. Errors say what is wrong and what to do. See the voice in [vision.md](vision.md).
+
+## Outside guidance used
+
+The owner pointed to two public skill collections, both MIT: `leonxlnx/taste-skill` (layout, restraint, copy) and `emilkowalski/skills` (motion, touch, phone details). Their advice is applied here. Their files are not copied into this repo, because the first installs a hook that runs its own script at the end of every turn, and both are written mainly for marketing pages and apps.

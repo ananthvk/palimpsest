@@ -1,0 +1,11 @@
+# Modes
+
+**Pantheon** is the main game. Four gods, each living on the worship of the faiths that descend from the voice its first people heard. Worship gives power, power buys miracles. Win by holding three in five souls. The loop: read the map, answer a prayer for a cheap gain, spoil a rival's plot in time, invest in a realm that will carry your faith. Rivals have tempers, offer pacts, remember betrayals. When a god nears half of all souls the others form a league of heaven. It ends with "your legend", told from the record.
+
+**Sandbox.** Every power is free and time can be rewound. The best loop we found: ask a realm for its stars, find that it is doomed, save it, and let the chronicle confirm it 25 years later. That confirmation is honest: eight worlds with the deed are compared with eight without (`src/game/ripple.ts`). A deed that did nothing is told so.
+
+**The Oracle.** Speak prophecies, then make them come true with little influence. The odds are measured by running the future many times, never guessed. Unlikely prophecies pay more.
+
+**Today's challenge.** One world and one goal per UTC day. Fewest miracles wins. Goals in `src/game/trial.ts` were chosen by measuring which are possible but do not happen alone (`scripts/trial.ts`, `scripts/kits.ts`).
+
+**Shared by all modes.** Follow one realm, people or faith until its epitaph. Deeds (achievements) in `src/ui/deeds.ts`. The Book of ages. Export as picture, film or illustrated book.

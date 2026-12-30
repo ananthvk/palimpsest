@@ -1,0 +1,18 @@
+# Handbook
+
+Everything a person or an agent needs to carry on with this game. Written for someone who has never seen it.
+
+| Page | Read it for |
+| --- | --- |
+| [vision.md](vision.md) | What the game is for, what the owner asked for, and how to judge an idea |
+| [architecture.md](architecture.md) | How the pieces fit, how data flows, and where everything is |
+| [simulation.md](simulation.md) | How history emerges: state, order of a year, each law, and how to tune |
+| [modes.md](modes.md) | Pantheon, Sandbox, Oracle, the daily challenge, and what makes each fun |
+| [worlds.md](worlds.md) | Design for worlds other than Earth: one set of rules, many natures |
+| [interface.md](interface.md) | Look, layout, writing and motion |
+| [decisions.md](decisions.md) | Choices that were made, what else was considered, and why |
+| [lessons.md](lessons.md) | Bugs and dead ends that cost time. Read before debugging |
+| [roadmap.md](roadmap.md) | What is being worked on, and what is next |
+| [log.md](log.md) | What changed, commit by commit |
+
+**Keeping it true.** A page that is wrong is worse than no page. When a commit changes how something works, the same commit changes its page.

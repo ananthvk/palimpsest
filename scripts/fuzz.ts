@@ -1,4 +1,4 @@
-// NATURE=magic|wild and OFF=1..7 set the kind of world. Throws random powers and laws at worlds and checks that nothing breaks. Usage: tsx scripts/fuzz.ts <firstSeed> <count> <years>
+// NATURE=magic|wild, OFF=1..7 and FICTION=middle-earth set the kind of world. Throws random powers and laws at worlds and checks that nothing breaks. Usage: tsx scripts/fuzz.ts <firstSeed> <count> <years>
 import { ready } from '../src/sim/earth';
 import { buildMap, type MapConfig } from '../src/sim/terrain';
 import { createWorld } from '../src/sim/create';
@@ -21,6 +21,8 @@ const sig = (w: World) => {
   return `${h}/${w.rng}/${w.pol.length}`;
 };
 import { SHAPES } from '../src/ui/link';
+import { openingOf, sizeOf, type FictionKey } from '../src/sim/fiction';
+const fiction = process.env.FICTION as FictionKey;
 for (let s = s0; s < s0 + n; s++) {
   r = s * 7919 + 1;
   const cfg: MapConfig = {
@@ -30,6 +32,7 @@ for (let s = s0; s < s0 + n; s++) {
     shape: SHAPES[s % SHAPES.length].key,
     land: 0.38,
     ...(process.env.NATURE ? { nature: process.env.NATURE as 'magic' } : {}),
+    ...(process.env.FICTION ? { ...sizeOf(fiction, 0), ...openingOf(fiction) } : {}),
     ...(process.env.OFF ? { off: +process.env.OFF } : {}),
   };
   await ready(cfg);
@@ -51,7 +54,9 @@ for (let s = s0; s < s0 + n; s++) {
     index(w);
     // A write to no province at all leaves something that a copy of the world does not have.
     for (const [k, a] of Object.entries(w)) {
-      if (ArrayBuffer.isView(a) && ('undefined' in a || 'NaN' in a || '-1' in a)) B(`${k} written outside the map`);
+      if (ArrayBuffer.isView(a) && ('undefined' in a || 'NaN' in a || '-1' in a)) {
+        B(`${k} written outside the map`);
+      }
     }
     const cells = new Map<number, number>();
     for (const i of w.m.landCells) {
@@ -110,7 +115,8 @@ for (let s = s0; s < s0 + n; s++) {
           : {
               y: w.year,
               k: p.key,
-              c: p.target === 'cell' || !a ? (w.m.landCells[R(w.m.landCells.length)] ?? R(m.n)) : w.pol[a].cap,
+              c:
+                p.target === 'cell' || !a ? (w.m.landCells[R(w.m.landCells.length)] ?? R(m.n)) : w.pol[a].cap,
               a,
               b,
             };

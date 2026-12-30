@@ -234,7 +234,7 @@ function write(w: World) {
   const a = p.rule;
   const g = ground(w, p);
   let s: Seed | null;
-  if (w.cfg.nature && chance(w, 0.75)) s = dreamUp(w, g, a);
+  if (w.cfg.nature && !w.cfg.fiction && chance(w, 0.75)) s = dreamUp(w, g, a);
   else {
     const can = SEEDS.filter(
       x => g.f[`t.${x.needs}`] && !x.not(a) && !live.some(q => x.names.includes(q.name)),

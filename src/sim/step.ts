@@ -77,6 +77,9 @@ import { vices } from './vices';
 import { thought } from './thought';
 import { regions } from './regions';
 import { under } from './rules';
+import { paths } from './fiction/paths';
+import { shadow, westward } from './fiction/shadow';
+import { stream } from './fiction/stream';
 import type { RuleKey } from './rules/list';
 import type { World } from './types';
 /** What only happens in worlds that are made up. Real peoples are not given skies, bloodlines or gods that walk about. */
@@ -180,6 +183,10 @@ const YEAR: Part[] = [
   names,
   eras,
   ['divine', divine],
+  ['shadow', shadow],
+  ['westward', westward],
+  ['paths', paths],
+  ['stream', stream],
   pantheon,
   lives,
 ];

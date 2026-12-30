@@ -207,6 +207,7 @@ interface Birth {
   /** The faith it grows out of, instead of a whole people. */ from?: number;
   /** Or the place where it is heard. */ at?: number;
   /** What the chronicle says. */ line?: string;
+  /** What its faith is called, if not something its people come up with. */ faith?: string;
 }
 export const mindFor = (w: World, k: number) => MINDS[(k + (hash(w.cfg.seed, 6) & 7)) % MINDS.length];
 /** A people hears a voice for the first time. The god is whatever they believe about it. */
@@ -229,6 +230,7 @@ export function awaken(w: World, c: number, b: Birth): God {
   delete pan.dye;
   const nm = b.name ? b.name.slice(0, 28) : godName(w, w.langs, cu.lang);
   r.god = nm;
+  if (b.faith) r.name = b.faith;
   r.how = `The first to hear ${nm} were the ${cu.name}`;
   r.zeal = clamp(r.zeal, 0.6, 0.8);
   pan.by = 0;

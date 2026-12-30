@@ -20,7 +20,9 @@ import {
 } from './life';
 import { PLACE, deepTime, type Moment } from './deeptime';
 import { creatureFolk } from './creatures';
-import { fantasyFolk } from './fantasy';
+import { fantasyFolk, packFolk } from './fantasy';
+import { packOf } from './fiction';
+import type { Pack } from './fiction/pack';
 import { TECHS, type Tech } from './tech';
 import { alterSky, planetOf } from './planet';
 import { asked, dial, makeKey } from './make';
@@ -120,11 +122,13 @@ const last = <K, V>(f: (k: K) => V, key: (k: K) => string) => {
   };
 };
 export const natureKey = (c: MapConfig) =>
-  `${c.nature ?? ''}|${c.nature || c.make ? `${c.seed}|${c.w}|${c.h}|${c.shape}|${c.land}` : ''}${c.make ? `|${makeKey(c.make)}|${c.drawn ?? ''}` : ''}`;
+  `${c.nature ?? ''}|${c.nature || c.make ? `${c.seed}|${c.w}|${c.h}|${c.shape}|${c.land}` : ''}${c.make ? `|${makeKey(c.make)}|${c.drawn ?? ''}` : ''}${c.fiction ? `|${c.fiction}` : ''}`;
 
 /** What is above the map and in the ground under it, with whatever the settings asked for. */
 export const skyOf = last((c: MapConfig): Sky => {
   const s = alterSky(c, ownSky(c));
+  const pack = packOf(c);
+  if (pack) named(s, pack);
   // Mana by request, in a world that had none: its gems hold it.
   if (s.mana && !s.matter.some(q => q.glow)) {
     s.matter = s.matter.map(q => (q.role === R.Gems ? { ...q, ...(s.kind ? { glow: 0.8 } : MANASTONE) } : q));
@@ -132,6 +136,16 @@ export const skyOf = last((c: MapConfig): Sky => {
   }
   return s;
 }, natureKey);
+/** What the sky and the metals of a world of fiction are called there. */
+function named(s: Sky, pack: Pack) {
+  s.world = pack.world;
+  if (pack.moons) s.moons = s.moons.map((q, i) => ({ ...q, name: pack.moons![i] ?? q.name }));
+  s.matter = s.matter.map(q => {
+    const own = pack.matter?.[q.role];
+    if (!own) return q;
+    return { ...q, name: own.name, color: own.color ?? q.color, glow: own.glow ?? 0, ways: [own.says] };
+  });
+}
 const MANASTONE = {
   name: 'Manastone',
   color: 0x6a5ad0,
@@ -758,7 +772,13 @@ const whole = last((c: MapConfig): Nature => {
         .map((p, i) => ({ ...p, id: 100 + i })),
     ];
     beasts.push(...monsters(c, sky, 5, beasts.length));
-    if (c.nature === 'fantasy') {
+    const pack = packOf(c);
+    if (pack) {
+      for (const x of beasts) if (x.monster) x.name = pack.beasts?.[x.monster.does] ?? x.name;
+      beasts = beasts.filter(x => x.name).map((x, id) => ({ ...x, id }));
+    }
+    if (pack) folk = pack.kinds ? packFolk(c, pack, beasts) : [HUMAN];
+    else if (c.nature === 'fantasy') {
       for (const x of beasts) if (x.monster) x.name = GENRE[x.monster.does] ?? x.name;
       folk = fantasyFolk(c, m, beasts);
     } else folk = magicFolk(c);

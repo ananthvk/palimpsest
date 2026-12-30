@@ -104,7 +104,7 @@ function ownMeaning(w: World, p: Polity): string {
 
 /** The realm has a new name or title. A revolution may go further and take the old name down with the statues. */
 function restyle(w: World, p: Polity, n: RealmNames, last?: Style) {
-  const fell = last && monarchic(last.gov) && !monarchic(p.gov) && !isReal(w);
+  const fell = last && monarchic(last.gov) && !monarchic(p.gov) && !isReal(w) && !w.cfg.fiction;
   if (fell && speaks(w) && last.stem === p.stem && roll(w, p.id, w.year, 71) < NAMES.renames) {
     const cu = w.cultures[p.cul];
     const fromPeople = countryName(w.langs, cu.lang, cu.name);

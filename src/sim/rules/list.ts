@@ -12,6 +12,8 @@ export type Group =
   | 'Stranger things';
 /** Least, most, usual, and what the number means. */
 export type Num = [number, number, number, string];
+/** Laws that belong to one world of fiction, by its key. */
+export type Fiction = import('../fiction').FictionKey;
 export interface Rule {
   name: string;
   /** What it does, for somebody who has never seen the game. */ says: string;
@@ -20,7 +22,7 @@ export interface Rule {
   /** Nothing in it is left to chance, so there is no slider for that. */ sure?: true;
   nums?: Record<string, Num>;
   /** Only in worlds that have this. `souls` means a world with a nature of its own. */
-  needs?: 'mana' | 'made up' | 'souls';
+  needs?: 'mana' | 'made up' | 'souls' | Fiction;
   /** Off until somebody switches it on. */ off?: true;
 }
 export const RULES = {
@@ -464,6 +466,52 @@ export const RULES = {
       wild: [0, 8, 1, 'How often it gets away from its masters'],
     },
     needs: 'mana',
+  },
+  shadow: {
+    group: 'Belief',
+    name: 'The shadow',
+    says: 'A dark power grows while its realm stands, lends its armies strength, and draws in everybody who leans its way. It looks for the ring it lost. If somebody destroys the ring first, that is the end of it',
+    nums: {
+      grows: [0, 6, 1, 'How fast it grows, where 1 is usual'],
+      arms: [0, 3, 1, 'What it adds to its armies, where 1 is usual'],
+      pull: [0, 6, 1, 'How hard it pulls at others, where 1 is usual'],
+      find: [0, 20, 1, 'How likely it is to find the ring, where 1 is usual'],
+      quest: [0, 20, 1, 'How likely somebody is to destroy the ring, where 1 is usual'],
+    },
+    needs: 'middle-earth',
+  },
+  westward: {
+    group: 'Peoples',
+    name: 'The elves are leaving',
+    says: 'Some elves take ship every year and do not come back. Once their rings have lost their power, many more do',
+    sure: true,
+    nums: { sails: [0, 10, 1, 'How many go, where 1 is usual'] },
+    needs: 'middle-earth',
+  },
+  paths: {
+    group: 'Stranger things',
+    name: 'The paths of the Beyonders',
+    says: 'People drink their way up 22 paths. There is only so much power on each, so the top is narrow, and whoever climbs before the last step is digested may stop being a person',
+    nums: {
+      madness: [0, 6, 1, 'How easily they lose control, where 1 is usual'],
+      recruits: [0, 6, 1, 'How often somebody new begins, where 1 is usual'],
+      hunts: [0, 3, 1, 'How often churches go after the others, where 1 is usual'],
+      escapes: [0, 20, 1, 'How often a sealed artifact gets out, where 1 is usual'],
+      arms: [0, 3, 1, 'What they add to armies, where 1 is usual'],
+    },
+    needs: 'mysteries',
+  },
+  stream: {
+    group: 'Stranger things',
+    name: 'Scenarios and constellations',
+    says: 'Trials fall on towns while gods look on. They back one survivor each, live on the stories that come of it, and pay in probability for everything they do openly',
+    nums: {
+      often: [0, 3, 1, 'How often a scenario opens, where 1 is usual'],
+      kills: [0, 4, 1, 'How deadly it is, where 1 is usual'],
+      price: [0, 6, 1, 'What an open act costs in probability, where 1 is usual'],
+      arms: [0, 3, 1, 'What backed people add to armies, where 1 is usual'],
+    },
+    needs: 'omniscient',
   },
 } as const satisfies Record<string, Rule>;
 export type RuleKey = keyof typeof RULES;

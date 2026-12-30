@@ -112,7 +112,10 @@ export interface Ruler {
   /** Set when the ruler is not a person at all: a beast of nature.beasts. */ beast?: number;
   /** Set when it is a machine that thinks: which, in w.machines. */ mind?: number;
   deeds: string[];
-  /** This is their second try, see goingback.ts: when and how the first one ended. */ again?: { to: number; how: string };
+  /** This is their second try, see goingback.ts: when and how the first one ended. */ again?: {
+    to: number;
+    how: string;
+  };
   /** What runs in the family has been looked into. See bloodline/. */ bred?: boolean;
 }
 export interface Reign {
@@ -446,6 +449,7 @@ export interface World {
   megas?: import('./sprawl').Mega[];
   megaId?: number;
   /** What people pray to that is not a god, or not yet. See divine/. */ divine?: import('./divine').Divine;
+  /** What the laws of a world of fiction keep. See fiction/. */ fiction?: import('./fiction/settle').FictionState;
   lairs?: Lair[];
   /** Cities in the sky, under the ground and so on, by id. See heights.ts. */ heights?: number[];
   /** The tongue trade is written in. See names.ts. */ tongue?: import('./names').TradeTongue;

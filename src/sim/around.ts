@@ -10,6 +10,7 @@ export const FORM = { any: 0, round: 1, flat: 2 };
 const FLAT = { magic: 45, fantasy: 45, wild: 30, creatures: 30 };
 
 export function isRound(cfg: MapConfig): boolean {
+  if (cfg.fiction) return false;
   if (cfg.shape === 'earth') return true;
   const want = asked(cfg, 'form') ? Math.round(dial(cfg, 'form')) : FORM.any;
   if (want !== FORM.any) return want === FORM.round;

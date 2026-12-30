@@ -4,6 +4,7 @@ import type { NatureKind } from '../sim/nature';
 import type { Mode, Save } from '../protocol';
 import { cleanAge } from '../sim/ages';
 import { cleanMake } from '../sim/make';
+import { cleanFiction } from '../sim/fiction';
 import { cleanDrawn } from '../sim/drawn';
 import { cleanEconomy } from '../sim/economy/rules';
 import { cleanMyth } from '../sim/mythsettings';
@@ -43,6 +44,7 @@ export const FIELDS: Record<string, (v: unknown) => unknown> = {
   make: cleanMake,
   age: cleanAge,
   real: v => (v === true ? true : undefined),
+  fiction: cleanFiction,
   drawn: cleanDrawn,
   economy: cleanEconomy,
   rules: cleanRules,

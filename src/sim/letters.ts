@@ -203,6 +203,11 @@ function choices(w: World, v: Survey, c: number, near: number[], ruler: number, 
   return o.sort((a, b) => b.v - a.v || (a.s.key < b.s.key ? -1 : 1));
 }
 
+/** Gives every people that can write its letters, for worlds that begin long after somebody thought of them. */
+export function openLetters(w: World) {
+  const v = survey(w);
+  for (const cu of w.cultures) if (cu && !cu.scr && v.can[cu.id] > 0) begin(w, v, cu, []);
+}
 export function letters(w: World) {
   if (w.year % 10 !== 7) return;
   const v = survey(w);

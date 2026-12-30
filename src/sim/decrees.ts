@@ -2,6 +2,7 @@
 // rewound and carried in links. `c` says which order, `a` and `b` say to whom and how much.
 import { clamp } from './dmath';
 import { P, cellsOf, ev, index } from './core';
+import { mostGods } from './fiction/gods';
 import { self } from './pacts';
 import { POWERS, type Act } from './powers';
 import {
@@ -116,8 +117,8 @@ const castDown: Order = (w, pan, a) => {
   return '';
 };
 const raise: Order = (w, pan, a, b) => {
-  if (pan.gods.filter(g => !g.fell).length >= HEAVEN.most) {
-    return `The sky is full. ${HEAVEN.most} gods are enough.`;
+  if (pan.gods.filter(g => !g.fell).length >= mostGods(w)) {
+    return `The sky is full. ${mostGods(w)} gods are enough.`;
   }
   const r = w.religions[a];
   if (!r || r.died) return 'That faith is gone.';
@@ -183,7 +184,7 @@ const spare: Order = (w, pan, a, b) => {
 /** More gods wake at once from the largest faiths that have none. Fewer means that the least worshipped leave. */
 const number: Order = (w, pan, a) => {
   const sky = skyOf(w, pan);
-  sky.want = clamp(a, 1, HEAVEN.most);
+  sky.want = clamp(a, 1, mostGods(w));
   const living = () => pan.gods.filter(g => !g.fell);
   while (living().length > sky.want) {
     const g = living()

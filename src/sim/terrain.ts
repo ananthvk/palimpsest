@@ -23,6 +23,8 @@ import {
 } from './earth';
 import { groundOf } from './ground';
 import { drawnBase } from './drawn';
+import { packOf } from './fiction';
+import { mountainAt, planClimate, planGoods, planHeights, planRivers } from './fiction/land';
 
 /** 'earth' is the real one, see earth.ts. 'drawn' is the player's own, see drawn.ts. */
 export type Shape =
@@ -42,6 +44,7 @@ export interface MapConfig {
   /** Switches, see STILL and the others below. Absent means none. */ off?: number;
   /** Settings of the world builder. Absent means everything as usual. See make.ts. */ make?: Make;
   /** Where knowledge stops, or the road it takes. Absent means neither. See ages.ts. */ age?: import('./ages').Age;
+  /** A world out of a book, by its key in the list of fiction/index.ts. */ fiction?: import('./fiction').FictionKey;
   /** The land and sea of a drawn map, packed. See drawn.ts. */ drawn?: string;
   /** How stories about the beginning are made. See mythsettings.ts. */ myth?: Partial<
     import('./mythsettings').MythSettings
@@ -280,9 +283,11 @@ export function buildMap(cfg: MapConfig): StaticMap {
       }
     }
   };
-  if (cfg.shape !== 'earth') raise();
+  const plan = packOf(cfg)?.land;
+  if (cfg.shape !== 'earth' && !plan) raise();
   const planet = planetOf(cfg);
-  if (cfg.shape === 'earth') earthHeights(hm, hw, hh, dial(cfg, 'sea'), N1);
+  if (plan) planHeights(plan, hm, hw, hh, seed);
+  else if (cfg.shape === 'earth') earthHeights(hm, hw, hh, dial(cfg, 'sea'), N1);
   else seaLevel(hm, lift, drawn ? null : cfg.land);
   if (cfg.make) {
     if (planet.relief !== 1) {
@@ -292,7 +297,11 @@ export function buildMap(cfg: MapConfig): StaticMap {
   }
 
   const fault = (x: number, y: number) =>
-    cfg.shape === 'earth' ? earthFault(x / w, y / h) : Math.abs(ridge[y * cw + x]);
+    plan
+      ? mountainAt(plan, ((x + 0.5) * plan.width) / w, ((y + 0.5) * plan.height) / h)
+      : cfg.shape === 'earth'
+        ? earthFault(x / w, y / h)
+        : Math.abs(ridge[y * cw + x]);
   return lay(cfg, hm, fault, g);
 }
 /** The same world with other heights. What lies in the old ground stays where it is, and new ground gets its own. */
@@ -380,10 +389,12 @@ function lay(
   }
   const sky = skyOf(cfg);
   climate(m, new Noise(seed + 202), sky, planet);
-  rivers(m, cfg.shape === 'earth' ? earthRivers(m) : { bed: m.elev });
+  const plan = packOf(cfg)?.land;
+  rivers(m, plan ? planRivers(m, plan) : cfg.shape === 'earth' ? earthRivers(m) : { bed: m.elev });
   const flow = dial(cfg, 'rivers');
   if (flow !== 1) for (const i of m.flux.keys()) m.flux[i] *= flow;
   soils(m, new Noise(seed + 101), g, sky.res, planet);
+  if (plan) planGoods(m, plan);
   if (old) for (const i of m.landCells) if (old.land[i]) m.res[i] = old.res[i];
   if (sky.mana) m.mana = leys(m, sky.mana);
   if (cfg.nature || cfg.make) {
@@ -485,6 +496,11 @@ function leys(m: StaticMap, k: number): Float32Array {
 /** Warmth, rain and what the planet makes of them. */
 function climate(m: StaticMap, N: Noise, sky: Sky, planet: Planet) {
   m.airs = blow(m, planet);
+  const plan = packOf(m.cfg)?.land;
+  if (plan) {
+    planClimate(m, plan);
+    return;
+  }
   if (m.cfg.shape === 'earth') earthClimate(m, N, sky.temp, sky.wet);
   else weather(m, N, sky, planet);
   if (sky.mana && m.cfg.shape !== 'earth') unruly(m, sky.mana);

@@ -17,7 +17,9 @@ const here = (r: Rule) =>
       ? !E.save?.cfg.real
       : r.needs === 'souls'
         ? !!E.save?.cfg.nature
-        : true;
+        : r.needs
+          ? E.save?.cfg.fiction === r.needs
+          : true;
 /** Sliders move finely near the bottom and in larger steps further up. */
 const stepOf = ([lo, hi]: Num) => (hi - lo > 20 ? 1 : hi - lo > 4 ? 0.1 : 0.01);
 const show = (v: number) => `${Math.round(v * 100) / 100}`;

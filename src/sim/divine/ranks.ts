@@ -2,6 +2,7 @@
 // A god that loses what a step stands on comes down again. To change how heaven is ordered, change the table.
 import { ev } from '../core';
 import type { God, Pan } from '../pantheon';
+import { packOf } from '../fiction';
 import { num } from '../rules';
 import type { World } from '../types';
 import { tell, type Told } from './cult';
@@ -48,7 +49,12 @@ export const might = (g: God) => rankOf(g).might;
 /** What stands between a god and the next step, for its page. */
 export const nextRank = (g: God) => RANKS[(g.rank ?? 0) + 1];
 
+/** What a step is called in this world. */
+export const rankName = (w: World, step: number): string => packOf(w.cfg)?.ranks?.[step] ?? RANKS[step].name;
+
 export function rankGods(w: World, pan: Pan) {
+  // Where stories make a god, they decide its step as well. See fiction/stream.ts.
+  if (w.fiction?.stream) return;
   const ease = num(w, 'godhood.climb');
   for (const g of pan.gods) {
     if (g.fell) continue;
@@ -65,12 +71,14 @@ export function rankGods(w: World, pan: Pan) {
       (g.auth?.length ?? 0) >= next.auth
     ) {
       g.rank = now + 1;
-      const line = next.up(g.name);
+      const line = packOf(w.cfg)?.ranks
+        ? `More people pray to ${g.name} than ever before. The priests say ${rankName(w, now + 1)} now, and expect to be asked about it`
+        : next.up(g.name);
       tell(tale, w.year, line);
       ev(w, 'god', now + 1 > 2 ? 3 : now + 1 > 1 ? 2 : 1, line, -1);
     } else if (now && g.share * ease < RANKS[now].share * 0.4) {
       g.rank = now - 1;
-      const line = `Fewer people pray to ${g.name}, and it is a ${RANKS[now - 1].name} again`;
+      const line = `Fewer people pray to ${g.name}, and it is a ${rankName(w, now - 1)} again`;
       tell(tale, w.year, line);
       ev(w, 'god', now > 1 ? 2 : 0, line, -1);
     }

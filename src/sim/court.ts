@@ -1,6 +1,7 @@
 // Who stands behind the throne. A realm of any size has great houses with seats in real cities, and parties that grow out
 // of what the realm is: trade makes merchants, war makes captains, hunger makes a party of the poor. Each wants something
 // that its own condition makes it want. They ask, are bought, marry in, plot and rebel, and the realm feels it.
+import { undying } from './fiction/shadow';
 import { SPLITS } from './tellings';
 import { hooks } from './hooks';
 import { apart } from './around';
@@ -1184,7 +1185,7 @@ export function courts(w: World) {
   let by: Map<number, City[]> | null = null;
   for (const id of [...w.alive]) {
     const p = w.pol[id];
-    if ((w.year + id) % INTRIGUE.beat || p.died) continue;
+    if ((w.year + id) % INTRIGUE.beat || p.died || undying(w, p)) continue;
     let c = w.courts[id];
     if (!c && p.cells < INTRIGUE.least) continue;
     by ??= townsBy(w);

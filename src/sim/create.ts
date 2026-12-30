@@ -10,7 +10,11 @@ import {
   oldGod,
   rootOf,
 } from './real';
+import type { PackPeople } from './fiction/pack';
 import type { RealPeople } from './real/peoples';
+import { packOf } from './fiction';
+import { before } from './fiction/before';
+import { packPeople, packPeoples, ritesOf, settle } from './fiction/settle';
 import { ashes } from './after/ashes';
 import { teach } from './teachings';
 import { OPEN } from './ground';
@@ -43,13 +47,20 @@ export function traitsFor(w: World, cell: number, base?: number[]): number[] {
   if (w.m.flux[cell] > 25) n(3, 0.15);
   return t;
 }
+/** A people of a pack, as the shape that names take here. */
+const told = (p: PackPeople) => ({ name: p.name, adj: p.adj, pool: p.speech });
 export function addCulture(
   w: World,
   o: Partial<Culture> & { lang: number; home: number; parents: number[]; how: string; tr: number[] },
-  given?: RealPeople,
+  given?: Pick<RealPeople, 'name' | 'adj' | 'pool'>,
 ): Culture {
-  const real = isReal(w) ? (given ?? newPeople(w, o.home, o.parents)) : undefined;
+  const real = isReal(w)
+    ? (given ?? newPeople(w, o.home, o.parents))
+    : packOf(w.cfg)
+      ? (given ?? told(packPeople(w, o.home, o.parents)))
+      : undefined;
   if (real) w.langs[o.lang].real = real.pool;
+  if (w.cfg.fiction) w.langs[o.lang].told = true;
   let name = real?.name ?? peopleName(w, w.langs, o.lang);
   for (let i = 0; !real && i < 8 && w.cultures.some(c => c?.name === name); i++) {
     name = peopleName(w, w.langs, o.lang);
@@ -78,10 +89,11 @@ export function addCulture(
 const FOLK = ['Ways', 'Spirits', 'Rites', 'Ancestors', 'Fires', 'Totems'];
 export function folkFaith(w: World, c: Culture): Religion {
   const id = w.religions.length;
-  const god = isReal(w) ? oldGod(c) : godName(w, w.langs, c.lang);
+  const rites = ritesOf(w, c);
+  const god = rites?.god ?? (isReal(w) ? oldGod(c) : godName(w, w.langs, c.lang));
   const r: Religion = {
     id,
-    name: `${c.adj} ${pick(w, FOLK)}`,
+    name: rites?.rites ?? `${c.adj} ${pick(w, FOLK)}`,
     parents: [],
     born: w.year,
     died: 0,
@@ -210,6 +222,9 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
   }
   const real = realNames(cfg) ? firstPeoples(m) : undefined;
   if (real) seeds.splice(0, seeds.length, ...real.keys());
+  const pack = packOf(cfg);
+  const cast = pack && packPeoples(m, pack);
+  if (cast) seeds.splice(0, seeds.length, ...cast.keys());
   const spread = dial(cfg, 'spread');
   if (spread < 1) gather(m, seeds, spread);
   const nudge = [(dial(cfg, 'temper') - 1) * 0.35, 0, 0, 0, (dial(cfg, 'wits') - 1) * 0.35, 0];
@@ -220,7 +235,11 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
     (buckets[Math.floor(d)] ||= []).push(i);
   };
   const T = tables(m);
-  const homes = T ? firstHomes(w, T, seeds) : null;
+  const homes = T
+    ? cast
+      ? new Map(seeds.map(s => [s, cast.get(s)!.kind ?? 0]))
+      : firstHomes(w, T, seeds)
+    : null;
   for (const s of seeds) {
     w.langs.push(newLang(w, w.langs.length, 0));
     const c = addCulture(
@@ -232,7 +251,7 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
         how: 'One of the first peoples',
         tr: traitsFor(w, s),
       },
-      real?.get(s),
+      real?.get(s) ?? (cast && told(cast.get(s)!)),
     );
     if (nat && homes) {
       c.kind = homes.get(s)!;
@@ -287,6 +306,8 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
     w.dy[i] = gauss(w) * 0.1;
   }
   beginnings(w, cfg);
+  settle(w);
+  before(w);
   ashes(w);
   return w;
 }

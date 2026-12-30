@@ -211,19 +211,29 @@ export interface Beds {
  * The land with the beds of the great rivers cut down to the sea, so that water finds the way it really takes. A river that
  * passes close to a coast on its way to another one, as the Nile does, is banked there.
  */
-export function earthRivers(m: StaticMap): Beds {
+export const earthRivers = (m: StaticMap): Beds =>
+  cutBeds(
+    m,
+    earth()
+      .rivers.split(';')
+      .map(line => {
+        const p = line.split(',').map(Number);
+        const course: [number, number][] = [];
+        for (let k = 1; k < p.length; k += 2) course.push([mapX(p[k - 1] / 10) * m.w, mapY(p[k] / 10) * m.h]);
+        return course;
+      }),
+  );
+/** Cuts the beds of rivers given as lines of places on the map, in provinces, each from one end to the other. */
+export function cutBeds(m: StaticMap, courses: (readonly [number, number])[][]): Beds {
   const bed = m.elev.slice();
   const banked = new Uint8Array(m.n);
   const mouths = new Set<number>();
   const lake = lakes(m);
   const sea = (i: number) => i >= 0 && !m.land[i] && !lake[i];
-  for (const line of earth().rivers.split(';')) {
-    const p = line.split(',').map(Number);
-    for (let k = 2; k < p.length; k += 2) {
-      const x0 = mapX(p[k - 2] / 10) * m.w;
-      const y0 = mapY(p[k - 1] / 10) * m.h;
-      const x1 = mapX(p[k] / 10) * m.w;
-      const y1 = mapY(p[k + 1] / 10) * m.h;
+  for (const p of courses) {
+    for (let k = 1; k < p.length; k++) {
+      const [x0, y0] = p[k - 1];
+      const [x1, y1] = p[k];
       const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 3) + 1;
       if (n > m.w) continue;
       let was = -1;
@@ -239,7 +249,7 @@ export function earthRivers(m: StaticMap): Beds {
         } else if (sea(i) && was >= 0 && m.land[was]) mouths.add(was);
         was = i;
         // The course ends one step short of the water.
-        const last = (k === 2 && !q) || (k === p.length - 2 && q === n);
+        const last = (k === 1 && !q) || (k === p.length - 1 && q === n);
         if (last && m.land[i] && m.elev[i] < 0.12) {
           for (let d = 0; d < 8; d++) if (sea(m.nb[i * 8 + d])) mouths.add(i);
         }

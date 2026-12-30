@@ -169,6 +169,10 @@ export interface Polity {
   warsWon: number;
   drift: number;
   /** Mercenaries are paid until this year. */ hired?: number;
+  /** How it is ruled, movements it has heard of with how strongly, its book of laws, and a new start in lawmaking. See rule.ts, ideas.ts, statutes.ts. */ rule?: import('./rule').Rule;
+  stir?: [number, number][];
+  law?: number;
+  newLaw?: number;
   /** The year its fields failed. */ feared?: number;
   /** Cities it keeps in orbit. */ sky?: number;
   dust?: number;
@@ -307,6 +311,11 @@ export interface World {
   era: { name: string; from: number; kind: string; past?: string[] };
   stats: { pop: number; techs: number; wars: number; dead: number; big: number; states: number };
   // Later systems add one optional field each, on a line of its own, and create it when first needed.
+  /** Ideas about how to be ruled. See ideas.ts. */ ideas?: import('./ideas').Idea[];
+  /** Books of law, and which one runs in each province. See statutes.ts. */ codes?: (
+    import('./statutes').Code | null
+  )[];
+  law?: Uint16Array;
   out: Ev[];
   battles: number[];
   /** This year's fights: attacker, defender, place. */ clash: number[];

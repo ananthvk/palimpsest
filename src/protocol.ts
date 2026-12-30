@@ -56,6 +56,8 @@ export interface PolV {
   born: number;
   died: number;
   gov: Gov;
+  /** What its form of rule is called, and who decides. */ form: string;
+  who: import('./sim/axes').Who | '';
   over: number;
   bond: string;
   cells: number;

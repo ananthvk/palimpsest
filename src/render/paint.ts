@@ -1,6 +1,7 @@
 import type { StaticMap } from '../sim/terrain';
 import type { Paint } from './gl';
 import type { CulV, Layers, Live, PolV, RelV } from '../protocol';
+import { RULERS } from './rulers';
 export type MapMode =
   | 'realms'
   | 'cultures'
@@ -11,7 +12,8 @@ export type MapMode =
   | 'unrest'
   | 'trade'
   | 'land'
-  | 'night';
+  | 'night'
+  | 'rule';
 export const MODES: { key: MapMode; name: string; note: string }[] = [
   { key: 'realms', name: 'Realms', note: 'Who rules. Stripes are land held by an invading army.' },
   { key: 'cultures', name: 'Cultures', note: 'Who lives here. Stripes show a second people mixed in.' },
@@ -23,6 +25,7 @@ export const MODES: { key: MapMode; name: string; note: string }[] = [
   { key: 'trade', name: 'Trade', note: 'Goods and rumours on the move.' },
   { key: 'land', name: 'Land', note: 'The world with no borders. Pale patches are worn out soil.' },
   { key: 'night', name: 'Night', note: 'The world after dark, lit by the people in it.' },
+  { key: 'rule', name: 'Rule', note: 'Who decides in each realm.' },
 ];
 type RGB = [number, number, number];
 const ramp = (st: RGB[], t: number): RGB => {
@@ -129,6 +132,9 @@ export function paintMap(
         const q = pol.get(oc);
         if (q) hex(col2, i, q.color, 128);
       }
+    } else if (mode === 'rule') {
+      id[i] = l.own[i];
+      hex(col, i, RULERS[pol.get(l.own[i])?.who || 'none']?.color ?? 0xd6d6cc, 235);
     } else if (mode === 'cultures') {
       const c = l.cul[i];
       const v = cul.get(c);

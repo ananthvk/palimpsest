@@ -16,6 +16,8 @@ import { campaigns, diplomacy } from './war';
 import { pantheon } from './pantheon';
 import { wonders } from './wonders';
 import { leagues } from './politics';
+import { rule } from './rule';
+import { statutes } from './statutes';
 import { late } from './late';
 import { marvels } from './marvels';
 import { still } from './still';
@@ -51,6 +53,8 @@ export function step(w: World) {
   index(w);
   diplomacy(w);
   leagues(w);
+  rule(w);
+  statutes(w);
   index(w);
   campaigns(w);
   index(w);

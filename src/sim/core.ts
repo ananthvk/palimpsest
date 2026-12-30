@@ -1,6 +1,7 @@
 import { clamp } from './dmath';
 import { pick, rnd, type HasRng } from './rng';
 import { TECHS, has, TK } from './tech';
+import { STATE_WORDS } from './styles';
 import type { Ev, EvKind, Polity, World, City, Culture, Religion } from './types';
 
 export const LAW = {
@@ -59,7 +60,9 @@ export function fresh(w: World, a: string[]): string {
   return s;
 }
 /** Names built from ordinary words take an article: the Kingdom of Vel, but plain Vel. */
+const SEATS = new RegExp(`^(New |Upper |Greater |Old |High )?(${STATE_WORDS.join('|')}) of `);
 export const the = (n: string) =>
+  SEATS.test(n) ||
   /^(New |Upper |Greater |Old |High )?(Kingdom|Chiefdom|City|Republic|Holy State|United States|Clans|Church|Way|Path) of |^Reformed | (Principality|Kingdom|Empire|League|Horde|Commonwealth|Tribes|Ways|Spirits|Rites|Ancestors|Fires|Totems)$/.test(
     n,
   )

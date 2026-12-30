@@ -1,12 +1,14 @@
 # Simulation
 
-A grid of provinces (176 by 110 on a medium world), one step per year, about 3 to 8 ms a step. State is flat typed arrays per cell, plus lists of realms, cultures, faiths, cities and wars.
+A grid of provinces (176 by 110 on a medium world), one step per year, about 20 to 40 ms a step with every law on. State is flat typed arrays per cell, plus lists of realms, cultures, faiths, cities and wars.
 
 ## A year
 
-`climate, people, disease, knowledge, decay of knowledge, custom, census, new peoples, belief, fading faiths, realms, new states, diplomacy, leagues, campaigns, towns, trade, marvels, wonders, late age, colours, names of ages, pantheon`. The order matters: weather, then hunger, then talk, then power.
+`YEAR` in `step.ts` is a list of laws, each with its key. The order matters: sky and ground first, then hunger, illness and knowledge, then new peoples and faiths, then states, courts and wars, then towns, work and trade, then beasts, magic and gods. A law that is switched off is skipped, and `odds` makes its chances rarer or likelier. All of them are in [laws.md](laws.md).
 
-## The laws, and what they lead to
+## The oldest laws, and what they lead to
+
+Everything else stands on these eight.
 
 | Law | Works on | Leads to |
 | --- | --- | --- |
@@ -33,11 +35,26 @@ Expect 5 to 15 peoples to be still at any time, holding 0 to 35% of people, for 
 
 Eras 9 (Orbital) and 10 (Stellar) follow space flight. The first land gets there around year 1500 to 1900, and usually has to survive the last war on the way. Sky shields make that war much rarer. Arks become `late.homes`: worlds that are heard from, grow up, and may one day be joined by the open door.
 
+## How the systems hang together
+
+A new law is worth most when it takes from one system and gives to another. The strongest threads so far:
+
+- Climate gives food, food gives towns, towns need fuel and carts, and burning fuel changes the climate.
+- Towns make waste, waste makes illness, illness makes healers and thinkers, and thinkers find what causes it.
+- Trade makes rich roads, rich roads make bandits, bandits make forts and patrols, and those cost what trade earned.
+- Belief makes gods, gods need belief, and a god with more than it can carry splits.
+- Metals and herbs make things people want, and what people want is worth a war or a smuggler.
+- Everything that grows has a cost that grows faster. Look for the bound before the law goes in.
+
+## Why something happened
+
+`src/sim/reasons/` notes the causes of large events at the moment they happen, as shares of the sum that decided it. `game/reasons.ts` puts each into a sentence. A new law that ends realms or starts wars should call `because` too. Never write a cause that was not in the sum.
+
 ## Text about events
 
 - `ev(w, kind, level, text, cell)`. Level 3 is history, 2 is news, 1 is local colour. The interface chooses what to show by level and speed.
 - Links in text look like `[[p12|Kingdom of Vel]]`. Helpers: `P` realm, `V` city, `C` people, `F` faith.
-- `fresh(w, lines)` picks the line that was used longest ago. Give it several truthful tellings. It compares lines with names and numbers removed.
+- `fresh(w, lines)` picks the line that was used longest ago. Give it several truthful tellings. It compares lines with names and numbers removed. `woven(w, a, b, c)` builds a line from parts, each picked from those that have rested longest, so ten and ten make a hundred.
 
 ## Tuning
 
@@ -56,3 +73,6 @@ Change one constant, then measure. Do not tune by feel on one seed.
 | `scripts/still.ts` | Which peoples stand still, why, how long |
 | `scripts/profile.ts`, `scripts/speed.mjs` | Where the time goes, in the simulation and on screen |
 | `scripts/fuzz.ts` | Broken states after random powers |
+| `scripts/stability.ts 1 2 1200` | Many worlds side by side: giants, silence, noise, repeated sentences, worlds that do not replay |
+| `scripts/laws-cost.ts 1 1000 40` | What each law costs in time |
+| `scripts/hash.ts 500 3` | Whether old worlds changed |

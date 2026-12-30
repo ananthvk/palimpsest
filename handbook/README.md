@@ -7,6 +7,7 @@ Everything a person or an agent needs to carry on with this game. Written for so
 | [vision.md](vision.md) | What the game is for, what the owner asked for, and how to judge an idea |
 | [architecture.md](architecture.md) | How the pieces fit, how data flows, and where everything is |
 | [simulation.md](simulation.md) | How history emerges: state, order of a year, each law, and how to tune |
+| [laws.md](laws.md) | Every law of a world with its numbers. Written by a script from the table of laws |
 | [modes.md](modes.md) | Pantheon, Sandbox, Oracle, the daily challenge, and what makes each fun |
 | [worlds.md](worlds.md) | Design for worlds other than Earth: one set of rules, many natures |
 | [fiction.md](fiction.md) | Worlds from books: what may be in them, how a pack works, how to add one |

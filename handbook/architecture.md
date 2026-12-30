@@ -18,30 +18,55 @@ MapView: WebGL land + 2D canvas           sends frames and answers           for
 
 ## Where things are
 
+`src/sim` knows nothing of the page and could run on a server. `src/game` reads a world and says something about it, without changing it. `src/render` draws. `src/ui` holds the panels. The linter keeps the arrows pointing one way: ui and render may read game and sim, game may read sim, sim reads nobody.
+
+**The core of the simulation**
+
+| Path in `src/sim` | What |
+| --- | --- |
+| `step.ts` | One year: the list of laws in order. Start here |
+| `rules/list.ts` | Every law with its name, text, switch and numbers. [laws.md](laws.md) is written from it |
+| `types.ts`, `core.ts` | The `World`, and helpers: events `ev`, names for text, `fresh` and `woven` (pick rested lines), `index` (recount realms) |
+| `create.ts`, `terrain.ts`, `planet.ts`, `make.ts` | Making the planet and its first peoples |
+| `land.ts`, `ground.ts`, `airs.ts`, `koppen.ts` | Food, people, disease, knowledge, custom and belief on the land. How hard ground is. Winds, rain and climate |
+| `realm.ts`, `war.ts`, `politics.ts`, `unity.ts` | States, succession, trade. Wars and peace. Leagues. What holds large realms together or not |
+| `tech.ts`, `nature.ts`, `deeptime.ts` | The tree of crafts (two 32-bit masks a cell, so at most 64). What a world is made of. How its life came to be |
+| `language.ts`, `naming.ts`, `names.ts`, `letters.ts` | Sounds, words, names of countries, scripts |
+| `powers.ts` | Everything a player can do to a world |
+| `snapshot.ts`, `rng.ts`, `dmath.ts` | Freezing a world, chance, and sums that come out the same everywhere |
+| `reasons/` | Why something happened: each large event keeps the shares of its causes, read off the sums that caused it |
+| `tellings.ts` | Large tables of lines that several laws share |
+
+**Systems.** Each is a folder or a file with one line in `step.ts` and one entry in `rules/list.ts`.
+
+| Path in `src/sim` | What |
+| --- | --- |
+| `food/`, `energy/`, `waste/`, `economy/`, `metals/` | What is eaten and spoils, what is burnt, what is left over, what is worth something, what is dug and forged |
+| `town/`, `building/`, `sprawl.ts`, `heights.ts`, `forts.ts` | Houses of each kind, styles from the place, megacities, towns under and above the ground, forts |
+| `family/`, `court.ts`, `nobles.ts`, `intrigue.ts`, `rule.ts`, `statutes.ts`, `clergy.ts` | Dynasties and marriage, courts, houses, plots, forms of rule, laws of the land, temples |
+| `bands.ts`, `regions.ts`, `banners.ts`, `tactics.ts`, `raids.ts` | First bands, provinces, flags, ways of war, small fights |
+| `outlaws/`, `vices.ts`, `learning/`, `art/`, `relics/`, `herbs/`, `ills/` | Crime, sins of the powerful, schools, art, legendary things, plants, illnesses and cures |
+| `teachings.ts`, `thought/`, `heavens.ts`, `sky.ts` | What faiths ask, great turns of thought, stars and calendars |
+| `calamity/`, `accidents/`, `skies.ts`, `soil.ts`, `ruins.ts` | What goes wrong, and what stays behind |
+| `divine/`, `pantheon.ts`, `prayers.ts`, `pacts.ts`, `plots.ts`, `minds.ts` | Gods that rise from belief (the newer heaven), and the four rival gods of the Pantheon game |
+| `magic/`, `souls/`, `spirits/`, `after/`, `blood/`, `bloodline/`, `goingback.ts` | Powers beside nature, the dead, mixed blood, gifts that run in families |
+| `beasts.ts`, `beastmind.ts`, `peoples.ts`, `morekinds.ts`, `creatures.ts`, `fantasy.ts` | Great beasts, and every kind of people |
+| `machines/`, `late.ts`, `surfaces.ts` | Minds that are made, the last war, other worlds |
+| `real/`, `earth*.ts`, `fiction/` | The real Earth, and the three worlds from books |
+| `lives/` | The people one follows. It reads the world and never changes it. `witness.ts` has the large events as one person sees them |
+
+**Around it**
+
 | Path | What |
 | --- | --- |
-| `src/sim/step.ts` | One year, in order. Start here |
-| `src/sim/types.ts` | The `World` and everything in it |
-| `src/sim/core.ts` | Helpers: events `ev`, names for text, `fresh` (picks the least used line), `index` (recount realms) |
-| `src/sim/create.ts`, `terrain.ts` | Making the planet and its first peoples. Biomes and resources |
-| `src/sim/land.ts` | Climate, food, people, disease, knowledge, custom, belief |
-| `src/sim/realm.ts`, `war.ts`, `politics.ts` | States, succession, towns, trade; wars and peace; leagues and revolutions |
-| `src/sim/tech.ts` | The tree. Knowledge is two 32-bit masks per cell, so at most 64 techs |
-| `src/sim/late.ts` | Councils, the last war, recovery, arks and the worlds they reach |
-| `src/sim/marvels.ts`, `wonders.ts` | Golden ages, great minds, colonies; great works |
-| `src/sim/powers.ts` | What a god can do |
-| `src/sim/pantheon.ts`, `prayers.ts`, `pacts.ts`, `plots.ts` | The Pantheon game, inside the simulation so that it replays |
-| `src/sim/language.ts` | Sound systems, daughter languages, names |
-| `src/sim/naming.ts` | The habits of each tongue: how it builds names for countries and peoples, and how it bends borrowed ones |
-| `src/sim/names.ts` | What countries are called at home and abroad, the word used in letters, and the tongue of trade |
-| `src/game/` | Things built on top of the simulation: the Oracle, daily challenge, lore, creeds, ripple tests |
+| `src/game/` | Things read off a world: the Oracle, lore, creeds, story finder (`dramas/`), causes of an event (`reasons.ts`), two peoples compared (`pair.ts`), layers under a town (`dig.ts`). `answers.ts` lists what a panel can ask |
 | `src/futures/` | Possible futures: one run (`runs.ts`), who does which (`crew.ts`), and the helper that does it |
 | `src/render/gl.ts` | The land and borders, one shader. See below |
-| `src/render/overlay.ts`, `folk.ts`, `armies.ts`, `detail.ts`, `night.ts` | Rivers, labels, town icons; people, carts and ships; hosts; close-up woods and houses; night |
-| `src/render/skyline.ts` | City views |
-| `src/ui/` | Panels. `App.tsx` is the frame and title page, `Inspector.tsx` the detail panel, `style.css` all styles |
-| `scripts/` | Headless tools and bots. Each says how to use it in its first line |
-| `tests/` | One file. Determinism, sanity over 2000 years, powers, links |
+| `src/render/overlay.ts`, `folk.ts`, `armies.ts`, `detail.ts`, `night.ts` | Rivers, labels, town icons, people, carts and ships, hosts, close-up woods and houses, night |
+| `src/render/skyline.ts`, `plan.ts`, `city/` | Views of a city from the side, from above and at an angle |
+| `src/ui/` | Panels. `App.tsx` is the frame, `Inspector.tsx` the detail panel, `extra.tsx` the lists where new pages plug in, `builder/` the world builder |
+| `scripts/` | Headless tools and bots. The first line of each says how to use it |
+| `tests/` | Replaying, sane worlds, powers, pages, lives, futures, fiction, names, both kinds of heaven |
 
 ## The map shader
 

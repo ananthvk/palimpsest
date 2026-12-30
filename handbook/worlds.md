@@ -1,6 +1,6 @@
 # Worlds other than Earth
 
-Status: live. Pictures of what lives there come with the encyclopedia, see the roadmap.
+Status: live.
 
 ## Aim
 
@@ -15,6 +15,13 @@ One set of rules, many natures. The laws of food, knowledge, reach and grudges n
 | Generated | Everything drawn from the seed: sun, seasons, seas, plants, beasts, metals, fuels, and the shape of the people themselves |
 | Fantasy | The magic world, with six to eleven kinds of people out of 38, dealt anew for each seed. See `sim/fantasy.ts`, `sim/morekinds.ts`, `sim/peoples.ts` |
 | Creatures only | A generated world where any creature at all can be a people. See `sim/creatures.ts` |
+
+Beside the natures there are:
+
+- **The Earth map** with made names (`shape: 'earth'`), and **Our own past** (`real: true`, `src/sim/real/`), with real peoples in their homelands. It begins with the first fields. Systems that would be made up about real peoples are left out (`MADE_UP` in `step.ts`).
+- **Worlds from books** (`fiction`), see [fiction.md](fiction.md).
+- **Ready worlds**, which are only settings: steam and brass, sun and gardens, castles for ever, a drowned one and more. One entry each in `src/ui/builder/recipes.ts`.
+- **A world locked in an age** (`until`): knowledge stops there and everything else goes on.
 
 ## How it works
 

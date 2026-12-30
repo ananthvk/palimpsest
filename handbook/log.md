@@ -174,6 +174,11 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## The handbook read again and put right
+- **What.** Architecture now lists all systems and where they live, simulation says how they hang together, worlds, modes, interface and the roadmap were behind and are true again. The skills for adding a law and checking worlds name the newer tools.
+- **New.** `handbook/laws.md` lists all laws with their numbers. A script writes it from the same table as the page of laws in the game, and a test fails when it is out of date.
+- **Learned.** A list that a person keeps by hand falls behind within a day of fast work. Where a table exists in the code, write the page from it.
+
 ## Lives that history happens to
 - **What.** People who are followed now meet the large events as who they are: a wrecked town, a finished wonder, a change of gods, a new realm, the coming of a court, a first invention, a calamity, the end of a war. A mason leaves a name under a stone, a healer still has forty of them in a barn after the peace, a child remembers only the shoes. A wreck can take the house, and somebody with it.
 - **Later.** What somebody was there for is kept. Decades on it comes back once, and the last page says what they had seen: the wreck of their town, two wars and a change of gods.

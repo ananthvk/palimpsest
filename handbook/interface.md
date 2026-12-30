@@ -16,6 +16,13 @@ An atlas that is alive. The subject is maps and chronicles, so the material is p
 
 Alegreya for names, years and titles. Alegreya Sans for everything else. Avoid cream backgrounds, uppercase labels, monospace for numbers, gradients and soft grey shadows.
 
+## Pages that answer questions
+
+- **Why.** Every large event has "Why it happened" with the share of each cause, and causes that are events themselves can be opened in turn (`ui/Reasons.tsx`).
+- **Two peoples.** From a people's page, a neighbour beside it, row by row (`game/pair.ts` is a table of rows).
+- **Under the town.** Layers of a city by age, with what was found in each, and the plan of any year (`game/dig.ts`).
+- **Stories.** The dramas of a world, each with its cast and acts (`game/dramas/`).
+
 ## Layout
 
 - The map fills the window. The timeline sits under it. Panels float at the sides.

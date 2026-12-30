@@ -31,3 +31,7 @@ Things that cost time. Symptom first.
 Chrome at phone width stops putting the WebGL canvas on the screen when a solid, scrolling panel covers part of it, though the canvas holds the right picture. A background a hair short of solid (`#eef3effc`) avoids it. Found in the world builder.
 
 - **Class names are shared by every style sheet.** Three parts each called something `.life` and the page of a people folded over itself on a phone. Search `src/ui` for a class name before using it.
+
+- **A line used in every raid of every century** is worse than no line. Count with `scripts/repeats.ts`. Lines built from parts (`woven`) help more than longer lists, and picking each part by turns makes the lists march in step, so pick among the rested half by chance.
+- **Two files can want one name.** `src/sim/causes.ts` and a folder `causes/` are the same import. Look before naming a folder.
+- **Tests that live whole worlds** need a file of their own, or they wait for each other and run into the time limit.

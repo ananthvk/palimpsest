@@ -7,6 +7,7 @@ description: Check that Elsewhen's histories are still dramatic, varied and bala
 
 Run each with two or three seeds, and compare with the same command on the commit before (`git stash` or a worktree).
 
+- `npx tsx scripts/stability.ts 1 2 1200`: first. Many worlds side by side, and it prints only what is out of range.
 - `npx tsx scripts/shape.ts 5 2000 continents`: largest empires should rise and fall, not freeze.
 - `npx tsx scripts/ages.ts 1,2,3 3000`: when each age arrives, and how far apart leaders and laggards are.
 - `npx tsx scripts/history.ts 42 2000 | tail -150`: read it. Look for repeats, contradictions, and quiet stretches.

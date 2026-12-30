@@ -192,7 +192,7 @@ Asked to go on without questions: finish the list above, then playtest, steady, 
 | [x] | **Lives tied to history** | Rulers, artists, inventors, priests, merchants and ordinary people meet the large events and each other |
 | [ ] | **Speed, on phones too** | Measured over long games, not once |
 | [ ] | **Easy to read** | Cities, cultures and economies legible without more small symbols on the map |
-| [ ] | **Handbook, agent notes and skills up to date** | All pages read again and corrected |
+| [x] | **Handbook, agent notes and skills up to date** | All pages read again and corrected |
 | [x] | **Gods from anything** | In Pantheon most gods had been trees and plants. They should come from mountains, lightning, the moon, insects, whatever plays best |
 | [x] | **Too much god** | A god that holds more than it can carry becomes unstable and splits in two, authorities and worshippers divided, some of its divinity lost to the world. Nothing should grow without a bound |
 | [x] | **Which authority beats which** | Strong, weak and neutral between every two authorities, and which can live in one god. In worlds made from nothing the authorities and the table are made from the seed too |

@@ -11,3 +11,9 @@
 **Shared by all modes.** Follow one realm, people or faith until its epitaph. Deeds (achievements) in `src/ui/deeds.ts`. The Book of ages. Export as picture, film or illustrated book.
 
 **Among the gods** and **Pantheon sandbox** (mode `gods`) share one heaven that starts empty (`openHeaven` in `src/sim/divine/index.ts`). In the first the player is a god like the others: miracles, thefts and blows cost divine points, and nobody takes orders. In the second (`fair` unset) the player can also give, take, forbid, cast down or become a god. `src/ui/god.ts` says who the player is: use `contest`, `myGod` and `payer`, never `pan.gods[0]`. Read a heaven in the terminal with `npx tsx scripts/gods.ts 7 1500 magic`.
+
+**Lives.** Follow one person from birth to death, somebody born anywhere or a ruler, a master or a hero. They want something, meet others, and the large events of the world reach them. In the Sandbox they can be given gifts and curses. People can be kept as favourites.
+
+**Our own past.** The real Earth with real names. See [worlds.md](worlds.md).
+
+**Cheats.** The laws of a world can be changed freely in the Sandbox. In the game modes their page stays shut until the player allows cheats, and the world is marked.

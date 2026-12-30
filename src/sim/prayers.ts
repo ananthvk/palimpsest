@@ -65,7 +65,7 @@ function poach(w: World, pan: Pan) {
   const k = q.want[0], g = pan.gods.filter(x => x.id > 1 && !x.fell && x.power >= PW[k].cost && !friends(w, pan, x.id)).sort((a, b) => b.power - a.power)[0]; if (!g) return;
   const at = nearCity(w, q.c); pan.by = g.id; const e = act(w, { y: w.year, k, c: q.c, a: PW[k].target === 'realm' ? q.pol : undefined }); pan.by = 0; if (e) return;
   pan.prayers!.splice(pan.prayers!.indexOf(q), 1); g.power -= PW[k].cost; g.deeds++; g.last = PW[k].name; g.lastY = w.year; disk(w, q.c, 7, (j, f) => addRel(w, j, g.rel, 0.05 + 0.22 * f));
-  ev(w, 'god', 3, `The people of ${at} prayed to ${pan.gods[0].name} for ${w.year - q.y} years. ${g.name} answered. Some of them have started to pray to ${F(w.religions[g.rel])}`, q.c);
+  ev(w, 'god', 3, fresh(w, [`The people of ${at} prayed to ${pan.gods[0].name} for ${w.year - q.y} years. ${g.name} answered. Some of them have started to pray to ${F(w.religions[g.rel])}`, `${at} asked ${pan.gods[0].name} for help ${w.year - q.y} years ago. Help came, from ${g.name}. People noticed the difference`, `${g.name} hears a prayer from ${at} that was meant for ${pan.gods[0].name}, and answers it before anyone can object`]), q.c);
 }
 /** The prayer this miracle would answer, if any. */
 export function asked(w: World, pan: Pan, k: PowerKey, c: number, a?: number): Prayer | undefined {

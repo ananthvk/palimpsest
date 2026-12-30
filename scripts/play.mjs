@@ -4,7 +4,7 @@ const [url, dir, secs] = process.argv.slice(2);
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const p = await b.newPage({ viewport: { width: 1440, height: 900 } }); p.on('pageerror', e => console.log('pageerror:', e.message));
 const btn = n => p.getByRole('button', { name: n, exact: false }).first();
-await p.goto(url); await p.waitForTimeout(4000); await btn('Pantheon').click(); await p.waitForSelector('.prop', { timeout: 30000 }); await p.locator('.prop').first().click(); await btn('Speak to').click(); await p.waitForTimeout(800); await btn('Powers').click(); await btn('Got it').click(); await btn(process.env.SPEED ?? 'Fast').click();
+await p.goto(url); await p.waitForTimeout(4000); if (process.env.RIVALS) await p.locator('select', { has: p.locator('option[value=both]') }).selectOption(process.env.RIVALS); await btn('Pantheon').click(); await p.waitForSelector('.prop', { timeout: 30000 }); await p.locator('.prop').first().click(); await btn('Speak to').click(); await p.waitForTimeout(800); await btn('Powers').click(); await btn('Got it').click(); await btn(process.env.SPEED ?? 'Fast').click();
 const t0 = Date.now(); let n = 0, shots = 0, said = '';
 while (Date.now() - t0 < +secs * 1000) {
   const s = await p.evaluate(() => { const E = window.elsewhen, f = E.f, pan = f?.pan, l = f?.live, m = E.m; if (!pan) return null; const me = pan.gods[0], g = [...pan.gods].map(x => `${x.name} ${(x.share * 100).toFixed(0)}%`).join(', ');
@@ -13,7 +13,7 @@ while (Date.now() - t0 < +secs * 1000) {
   if (!s) { await p.waitForTimeout(500); continue; }
   const line = `${s.y} ${s.phase} power ${s.power.toFixed(0)} | ${s.share}`; if (n % 6 === 0) console.log(line); said = line; n++;
   if (s.phase !== 'live') break;
-  if (s.power >= 10 && s.c >= 0) { await p.evaluate(c => window.elsewhen.go(c, undefined), s.c); await p.waitForTimeout(900); const arm = p.locator('button', { hasText: 'Turn hearts' }).first(); if (await arm.count()) { await arm.click(); await p.mouse.click(530, 370); await p.waitForTimeout(250); await p.evaluate(() => window.elsewhen.power && window.elsewhen.arm(null)); } }
+  if (s.power >= 10 && s.c >= 0) { await p.evaluate(c => window.elsewhen.go(c, undefined), s.c); await p.waitForTimeout(900); const arm = p.locator('button', { hasText: 'Turn hearts' }).first(); if (await arm.count() && await arm.isEnabled()) { await arm.click({ timeout: 3000 }).catch(() => {}); await p.mouse.click(530, 370); await p.waitForTimeout(250); await p.evaluate(() => window.elsewhen.power && window.elsewhen.arm(null)); } }
   if (Date.now() - t0 > (shots + 1) * 25000) await p.screenshot({ path: `${dir}/play${shots++}.png` });
   await p.waitForTimeout(900);
 }

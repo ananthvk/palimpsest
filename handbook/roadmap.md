@@ -29,8 +29,9 @@ Update this with every commit. Top of the list is what to do next.
 - Wild animals on the map, from the generated wildlife
 
 - [x] Smarter rival gods, bred offline, with a difficulty setting (`minds.ts`, `scripts/breed.ts`, `scripts/duel.ts`)
+- [ ] Open question for the owner: rivals that learn from the player between games. Do not build it yet
 
 ## Known gaps
 
 - Old links from before a simulation change lead to a different history
-- The Oracle and Pantheon have only been balanced on Earth worlds
+- Pantheon is balanced on all three kinds of world. The Oracle has only been balanced on Earth worlds

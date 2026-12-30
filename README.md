@@ -19,6 +19,10 @@ History does not stop at the modern age. Realms found councils to keep the peace
 
 Ten map layers show realms, cultures, languages, faiths, knowledge, people, unrest, trade, bare land, and the world at night, lit first by hearths and later by electric cities.
 
+![Six cities as a traveller would see them: a pagoda town, a siege, desert huts, a domed harbour, a golden age, and electric towers](docs/cities.jpg)
+
+Every city has a view drawn from its real state: its landscape, size and tools, the roofs its people build, its wonders, and whatever is happening to it today.
+
 Every people has its own language with its own word order, related to its cousins by regular sound shifts. Touch one to read its proverbs, which only ever come from things that happened to it, and a song in its own tongue about someone or somewhere it lost. Every faith has its own story of the beginning, drawn from the land its founders knew, and holy days that mark real events.
 
 In any mode you can follow one realm, people or faith. You hear all its news, and when it ends, time stops for its epitaph and you choose whose story comes next.

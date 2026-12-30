@@ -1,6 +1,7 @@
 // Binds the chronicle into a book: one chapter for each age, each with a map of its day. One file, no scripts, ready to print.
 import { E } from './engine';
-import type { CultureD, RecordD, ReligionD } from '../protocol';
+import { cityWords, drawCity } from '../render/skyline';
+import type { CityD, CultureD, RecordD, ReligionD } from '../protocol';
 import type { Ev } from '../sim/types';
 const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const rich = (s: string) => esc(s).replace(/\[\[\w+\|([^\]]+)\]\]/g, '<b>$1</b>'); const the = (n: string) => (/ /.test(n) ? `the ${n}` : n); const up = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -23,7 +24,8 @@ async function voices(): Promise<string> {
   const big = <T extends { pop: number }>(a: Iterable<T>, ok: (x: T) => boolean, n: number) => [...a].filter(ok).sort((p, q) => q.pop - p.pop).slice(0, n), hue = (c: number) => `#${c.toString(16).padStart(6, '0')}`, head = (n: string, c: number) => `<h3 style="border-color:${hue(c)}">${esc(n)}</h3>`;
   const cu = (await Promise.all(big(E.culs.values(), c => !c.died, 7).map(c => E.ask<CultureD>('culture', c.id)))).filter(x => !!x), re = (await Promise.all(big(E.rels.values(), r => !r.died && !r.folk, 6).map(r => E.ask<ReligionD>('religion', r.id)))).filter(x => x !== null && x !== undefined && !!x.creed);
   const a = cu.map(d => `<article>${head(`The ${d.v.name}`, d.v.color)}${d.lore.sayings.slice(0, 3).map(q => `<p><q>${rich(q.s)}</q><br><small>${rich(q.m)}.</small></p>`).join('')}${d.lore.song ? `<p>They sing about ${rich(d.lore.song.about)}:</p><blockquote>${d.lore.song.lines.map(([x, y]) => `<p><i>${esc(x)}</i><br><small>${esc(y)}</small></p>`).join('')}</blockquote>` : ''}</article>`), b = re.map(d => d && `<article>${head(d.v.name, d.v.color)}<p>${esc(d.creed!.story)}</p>${d.creed!.days.map(q => `<p><b>${esc(q.n)}.</b> ${rich(q.s)}.</p>`).join('')}</article>`);
-  return `${a.length ? `<section><h2>What the peoples say and sing</h2>${a.join('')}</section>` : ''}${b.length ? `<section><h2>What the faiths believe</h2>${b.join('')}</section>` : ''}`;
+  const towns = (await Promise.all([...E.cities.values()].filter(c => !c.dead).sort((p, q) => q.pop - p.pop).slice(0, 5).map(c => E.ask<CityD>('city', c.id)))).filter(x => x !== null && x !== undefined), views = towns.map(d => { if (!d) return ''; const c = document.createElement('canvas'); drawCity(c, d.view, 3); return `<article>${head(d.v.name, d.view.color)}<img src="${c.toDataURL('image/png')}" alt="${esc(cityWords(d.view))}"><p>${esc(cityWords(d.view))}. Founded in year ${d.v.founded}${d.v.past.length ? `, and once called ${esc(d.v.past[d.v.past.length - 1].name)}` : ''}.</p></article>`; });
+  return `${views.length ? `<section><h2>The greatest cities</h2>${views.join('')}</section>` : ''}${a.length ? `<section><h2>What the peoples say and sing</h2>${a.join('')}</section>` : ''}${b.length ? `<section><h2>What the faiths believe</h2>${b.join('')}</section>` : ''}`;
 }
 export async function saveBook() {
   const f = E.f; if (!f || !E.m || E.ar.years.length < 3) { E.note('Let some history happen first.', 'bad'); return; } const recs = (await E.ask<RecordD[]>('records', 0)) ?? [], told = await voices(); const ages = E.eras.length ? E.eras.map(e => ({ y: e.y, n: e.n })) : []; const y0 = E.ar.years[0]; if (!ages.length || ages[0].y > y0 + 30) ages.unshift({ y: y0, n: 'Before the Ages' });

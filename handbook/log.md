@@ -2,6 +2,10 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Old roads, and a fight for the sky
+**Old roads.** Trade between two towns that know paving leaves a road (`w.roads`). It lasts 600 years after the last cart, drawn as pale broken paving, and two towns with an old road between them are three times as likely to trade again. The land page says who built it and how long it has been idle. At most 170 are kept.
+**Orbit.** Realms with cities in orbit add to them while they are rich and trusted (`orbit` in `late.ts`). Each is worth 5% to the army, so whoever has most is feared by the others up there. When two orbital powers are at war there is a small yearly chance that the fighting goes up: every station is lost, whoever owned it, and the wreckage stops arks for 45 to 270 years. In four worlds read to year 2800 it happened zero to three times each. The last war also clears the sky.
+
 ## Fear changes crowns
 Smite and Split the crown won nothing in Pantheon (0.00 points of worship per point of power). Now a god who strikes a ruler or splits a realm frightens whoever comes next: people near the new throne hear the name, and if at least 3% of the realm already prays there the new ruler may take up the faith (`dread` in `powers.ts`). Smite is worth 0.22 and splitting 0.06. Outside Pantheon nothing changes. Still poor: hatred and madness, which are for spoiling, not winning.
 Also read four chronicles: islands with magic, an invented pangaea, an inland sea and Earth with all switches off. "No one alive has met a farmer" was said the year grown food was invented. Realms under 25 years old no longer make headlines when they fall, and a second league against the same realm within 150 years is not a headline. Killing a monster has six tellings.

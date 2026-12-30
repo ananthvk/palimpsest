@@ -8,12 +8,12 @@ import { peace } from './war';
 import { wordFor } from './language';
 import type { World } from './types';
 
-export interface Late { council: { name: string; from: number; seat: number; broken: number } | null; quiet: number; winter: number; arks: number; ark: number; star: string; /** The last war whose loss was made good from beyond. */ saved?: number; homes?: Home[] }
+export interface Late { council: { name: string; from: number; seat: number; broken: number } | null; quiet: number; winter: number; arks: number; ark: number; star: string; /** The last war whose loss was made good from beyond. */ saved?: number; homes?: Home[]; /** Who holds most of the sky, and until when wreckage closes it. */ high?: number; wreck?: number }
 /** A world settled by people who left. `state` counts what has been heard from it. */
 export interface Home { name: string; from: string; left: number; land: number; state: number; /** Garden, ocean, dust or ice. */ kind: number; /** Thousands of people. */ n: number; cul?: number; /** Years when it stopped taking orders, when its door opened, and when it shut that door on us. 0 or absent: not so. */ free?: number; open?: number; shut?: number }
 
 export function late(w: World) {
-  if (!w.firsts.atom && !w.late.winter) return; council(w); lastWar(w); arks(w);
+  if (!w.firsts.atom && !w.late.winter) return; council(w); lastWar(w); orbit(w); arks(w);
 }
 /** After enough burning cities, the powers build a room to argue in. It works until the strong stop turning up. */
 function council(w: World) {
@@ -35,7 +35,7 @@ function ruin(w: World, a: number, d: number) {
   const hit = w.cities.filter(c => c && !c.dead && sides.has(w.own[c.cell])).sort((x, y) => y.pop - x.pop).slice(0, 60); const A = P(w.pol[a]), D = P(w.pol[d]), before = w.stats.pop;
   for (const c of hit) { scar(w, c, 0.9, 'in the last war'); c.pop *= 0.12; w.ruin[c.cell] = 1; disk(w, c.cell, 3.5, (j, f) => { w.pop[j] *= 1 - 0.8 * f; w.dev[j] *= 1 - f; w.boon[j] = Math.min(w.boon[j], 0.3); }); }
   for (const c of hit.slice(0, 14)) ev(w, 'city', 2, `${V(c)}, home to ${c.pop / 0.12 > 1000 ? `${(c.pop / 120).toFixed(1)} million` : `${Math.max(1, Math.round(c.pop / 0.12))},000`}, is gone`, c.cell);
-  l.winter = w.year; if (l.council) { l.council = null; l.quiet = w.year + 200; }
+  l.winter = w.year; for (const id of w.alive) w.pol[id].sky = 0; if (l.council) { l.council = null; l.quiet = w.year + 200; }
   for (const x of [...w.active]) peace(w, w.wars[x], '', 'No one was left to sign it');
   // The sky closes over everyone. What each land still knows afterwards depends on who lived, so it differs from valley to valley.
   for (const i of m.landCells) { w.pop[i] *= 0.62; w.boon[i] *= 0.3; w.dev[i] *= 0.4; w.unrest[i] = clamp(w.unrest[i] + 0.3); w.traffic[i] *= 0.2; const keep = [2, 3, 3, 4, 4, 4][hash(w.cfg.seed + w.year, Math.floor(m.sx[i] / 14), Math.floor(m.sy[i] / 12)) % 6];
@@ -45,12 +45,25 @@ function ruin(w: World, a: number, d: number) {
   let now = 0; for (const i of m.landCells) now += w.pop[i]; w.stats.dead += before - now; index(w);
   ev(w, 'war', 3, `${A} and ${D} empty their silos in one afternoon. ${hit.length} cities are gone before dark. Then the sky closes`, hit[0]?.cell ?? w.pol[a].cap);
 }
+/** Whoever is above looks down on everyone else. It lasts until someone breaks something up there, and then the pieces belong to all. */
+function orbit(w: World) {
+  const l = w.late; if (!w.firsts.orbit) { if (l.high) { for (const id of w.alive) w.pol[id].sky = 0; l.high = 0; } return; }
+  if (l.wreck) { if (w.year < l.wreck) return; l.wreck = 0; ev(w, 'tech', 2, 'The last large pieces burn up on a clear night, and people come out to watch. The way up is open again', w.pol[w.stats.big]?.cap ?? -1); }
+  const up = w.alive.map(i => w.pol[i]).filter(p => has(p.k0, p.k1, TK.orbit) && w.city[p.cap]); if (!up.length) return;
+  for (const p of up) { const n = p.sky ?? 0, room = 1 + Math.floor((24 * p.pop) / (w.stats.pop + 1)); if (n < room && p.gold > 0 && p.legit > 0.35 && chance(w, 0.05)) { p.sky = n + 1; w.pop[p.cap] = Math.max(1, w.pop[p.cap] - 3); } }
+  const top = up.reduce((a, p) => ((p.sky ?? 0) > (a.sky ?? 0) ? p : a), up[0]), n = top.sky ?? 0; if (n < 3) return;
+  if (l.high !== top.id && n > ((l.high && !w.pol[l.high].died && w.pol[l.high].sky) || 0)) { l.high = top.id; ev(w, 'tech', 2, fresh(w, [`${P(top)} now has ${n} cities in orbit, more than anyone else. Its neighbours draw the curtains`, `Most of the new stars belong to ${P(top)}. It has ${n} of them, and they all have windows`, `Look up on any night and ${P(top)} is looking back. It keeps ${n} cities in orbit, the most of anyone`]), top.cap); }
+  for (const p of up) if (p !== top && (p.sky ?? 0) > 0) { const r = p.relto.get(top.id); if (r) r.op = clamp(r.op - 0.012, -1, 1); }
+  for (const x of w.active) { const W = w.wars[x], a = w.pol[W.a[0]], d = w.pol[W.d[0]]; if (a.died || d.died || !(a.sky! > 0) || !(d.sky! > 0) || !chance(w, 0.02 * (a.ruler.mad || d.ruler.mad ? 3 : 1) * (has(a.k0, a.k1, TK.shield) && has(d.k0, d.k1, TK.shield) ? 0.5 : 1))) continue;
+    const both = a.sky! + d.sky!, all = w.alive.reduce((s, i) => s + (w.pol[i].sky ?? 0), 0), years = 40 + both * 6 + rint(w, 60); for (const i of w.alive) { const q = w.pol[i]; if (q.sky) { q.sky = 0; q.legit = clamp(q.legit - 0.15, 0.02, 1); q.exhaust = clamp(q.exhaust + 0.2); } } w.stats.dead += all * 3; l.wreck = w.year + years; l.high = 0;
+    ev(w, 'war', 3, `${P(a)} and ${P(d)} take their war into orbit. ${all === both ? `All ${both} of their cities up there` : `Their ${both} cities up there, and then ${all - both} that belonged to others,`} ${fresh(w, [`are broken by noon, with ${3 * all},000 people inside. The pieces will circle for generations, and nothing can fly through them`, `are gone in a day, and ${3 * all},000 people with them. It is the brightest night anyone remembers. The wreckage closes the sky`, `fall apart over three nights. ${3 * all},000 people lived there. What is left goes round and round, too fast to pass`])}`, a.cap); return; }
+}
 const VOICES = ['They ask if we are still fighting', 'They have a king now. They ask if that is normal', 'They have forgotten our word for rain', 'They say the soil is good and the sunsets last a week', 'They want to know who won'];
 /** Some people look at all this and leave. */
 function arks(w: World) {
   const l = w.late; beyond(w); if (!w.firsts.space) return;
   if (l.star && w.year - l.ark > 60 && chance(w, 0.01)) { ev(w, 'culture', 2, `A faint voice reaches us from ${l.star}. ${pick(w, VOICES)}`, w.pol[w.stats.big]?.cap ?? -1); l.star = ''; }
-  if (w.year - l.ark < 70 || !chance(w, 0.02)) return; const p = wpick(w, w.alive.map(q => w.pol[q]).filter(q => has(q.k0, q.k1, TK.space) && q.legit > 0.45 && q.gold > 0 && !q.over && w.city[q.cap]), q => q.pop); if (!p) return;
+  if (l.wreck || w.year - l.ark < 70 || !chance(w, 0.02)) return; const p = wpick(w, w.alive.map(q => w.pol[q]).filter(q => has(q.k0, q.k1, TK.space) && q.legit > 0.45 && q.gold > 0 && !q.over && w.city[q.cap]), q => q.pop); if (!p) return;
   const n = 2 + rint(w, 9), c = w.cities[w.city[p.cap]], star = w.religions[p.rel].god || w.cultures[p.cul].name; l.arks++; l.ark = w.year; l.star = `${star}'s star`; w.pop[p.cap] = Math.max(1, w.pop[p.cap] - n);
   const fast = has(p.k0, p.k1, TK.drives); let name = ''; for (let k = 0; k < 12 && (!name || (l.homes ?? []).some(h => h.name === name)); k++) name = wordFor(w.langs, w.cultures[p.cul].lang, pick(w, ['sun', 'river', 'mother', 'new', 'island', 'valley', 'forest', 'star', 'great', 'white', 'red', 'wind'] as const)).replace(/^./, x => x.toUpperCase());
   (l.homes ??= []).push({ name, cul: p.cul, from: w.cultures[p.cul].name, left: w.year, kind: rint(w, 4), land: w.year + (fast ? 25 + rint(w, 30) : 140 + rint(w, 220)), state: 0, n });

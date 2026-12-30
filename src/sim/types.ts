@@ -19,11 +19,13 @@ export interface Polity {
   id: number; stem: string; name: string; adj: string; color: number; cul: number; rel: number; cap: number; born: number; died: number; gov: Gov; ruler: Ruler; dyn: number;
   gold: number; legit: number; over: number; bond: '' | 'vassal' | 'union'; bondY: number; k0: number; k1: number; goods: number;
   cells: number; pop: number; man: number; mil: number; asab: number; reach: number; income: number; trade: number; unrest: number; exhaust: number; rot: number;
-  peak: number; peakY: number; relto: Map<number, Rel>; reigns: Reign[]; parent: number; how: string; end: string; elect: number; wars: number; capY: number; ncul: number; warsWon: number; drift: number; /** Mercenaries are paid until this year. */ hired?: number; /** The year its fields failed. */ feared?: number; dust?: number; golden?: number;
+  peak: number; peakY: number; relto: Map<number, Rel>; reigns: Reign[]; parent: number; how: string; end: string; elect: number; wars: number; capY: number; ncul: number; warsWon: number; drift: number; /** Mercenaries are paid until this year. */ hired?: number; /** The year its fields failed. */ feared?: number; /** Cities it keeps in orbit. */ sky?: number; dust?: number; golden?: number;
 }
 export interface City { id: number; name: string; gloss: string; past: { name: string; y: number }[]; cell: number; founded: number; by: number; pop: number; peak: number; trade: number; wonders: Wonder[]; known: { name: string; what: string; y: number }[]; dead: number; lang: number; /** All it ever knew, whose it was, the town it stands on, and when it was last dug. See ruins.ts. */ k0?: number; k1?: number; cul?: number; rel?: number; over?: number; dug?: number; /** How it grew: year, size, tools, and whether it could wall itself. */ rings?: [number, number, number, number][]; /** What was done to it: [year, share destroyed, how]. */ scars?: [number, number, string][] }
 export interface Colony { name: string; cell: number; by: number; pol: number; y: number; founder: string; done: number }
 export interface War { id: number; name: string; a: number[]; d: number[]; from: number; to: number; cause: string; exA: number; exD: number; takenA: number; takenD: number; result: string; dead: number; holy: boolean }
+/** A paved road. It is made by trade and outlives it: `used` is the last year anyone kept it up. */
+export interface Road { a: number; b: number; path: number[]; born: number; used: number }
 export interface Route { a: number; b: number; path: number[]; born: number; sea: boolean; v: number }
 /** `s` holds inline references such as [[p12|Kingdom of Vel]]. */
 export interface Ev { y: number; k: EvKind; i: number; s: string; c: number }
@@ -35,7 +37,7 @@ export interface World {
   cul: Uint16Array; cul2: Uint16Array; mix: Float32Array; rel: Uint16Array; rel2: Uint16Array; rmix: Float32Array;
   k0: Uint32Array; k1: Uint32Array; food: Float32Array; asab: Float32Array; unrest: Float32Array; ctl: Float32Array; dist: Float32Array; dev: Float32Array;
   dx: Float32Array; dy: Float32Array; boon: Float32Array; plag: Float32Array; immu: Float32Array; city: Uint16Array; ruin: Uint8Array; /** How worn the soil is. See soil.ts. */ soil?: Float32Array; traffic: Float32Array;
-  langs: Lang[]; cultures: Culture[]; religions: Religion[]; pol: Polity[]; dyn: Dynasty[]; cities: City[]; wars: War[]; routes: Route[];
+  langs: Lang[]; cultures: Culture[]; religions: Religion[]; pol: Polity[]; dyn: Dynasty[]; cities: City[]; wars: War[]; routes: Route[]; roads?: Road[];
   alive: number[]; active: number[]; firsts: Record<string, number>; /** Who has made the latest unbroken run of world firsts. */ torch?: { c: number; n: number; y: number }; warm: number; seaLv: number; era: { name: string; from: number; kind: string; past?: string[] }; stats: { pop: number; techs: number; wars: number; dead: number; big: number; states: number };
   out: Ev[]; battles: number[]; /** This year's fights: attacker, defender, place. */ clash: number[]; /** Player-set strength of each law, 1 is natural. See laws.ts. */ laws: number[]; colonies: Colony[]; /** War reasons used lately, so they are not repeated. */ said: string[]; late: Late; pan?: Pan; lairs?: Lair[];
 }

@@ -40,6 +40,7 @@ export function MapView() {
       const now2 = E.view === null; if (cam.z >= 12 && E.screen === 'play' && !dark) { const yr = Math.round(E.year); drawDetail(g, m, E.layers()!, [...E.cities.values()].filter(c => c.founded <= yr && (!c.dead || c.dead > yr)), cam, s.W, s.H, d, `${E.mapVer}|${Math.floor(yr / (E.speed > 10 ? 40 : 5))}|${E.view === null}`); }
       if (cam.z > 11 && E.screen === 'play' && !dark) wildlife(g, m, E.layers()!.pop, cam, s.W, s.H, now, calm);
       if (!dark && E.screen === 'play' && cam.z >= 5) { const yr = Math.round(E.year), live = new Set<number>(); for (const c of E.cities.values()) if (c.founded <= yr && (!c.dead || c.dead > yr)) live.add(c.cell); remains(g, m, E.cities.values(), yr, live, now2 ? E.f.live.soil : undefined, cam, s.W, s.H, SANS, E.mode === 'land'); }
+      if (now2 && !dark && E.f.roads && (E.mode === 'trade' || E.mode === 'land' || cam.z > 6)) oldRoads(g, X, Y);
       if (now2 && !dark && (E.mode === 'trade' || cam.z > 6)) routes(g, X, Y, now, calm, s.W, s.H);
       if (now2 && !dark && cam.z > 11 && E.screen === 'play') errands(g, X, Y, now, calm, s.W, s.H);
       if (now2) for (const c of E.f.battles) { const x = X(m.sx[c]), y = Y(m.sy[c]); if (x < 0 || y < 0 || x > s.W || y > s.H) continue; const q = Math.max(2.2, cam.z * 0.2), f = calm ? 0.8 : 0.5 + 0.5 * Math.sin(now / 160 + c); g.strokeStyle = `rgba(150,24,44,${0.35 + 0.5 * f})`; g.lineWidth = Math.max(1.2, q * 0.35); g.beginPath(); g.moveTo(x - q, y - q); g.lineTo(x + q, y + q); g.moveTo(x + q, y - q); g.lineTo(x - q, y + q); g.stroke(); }
@@ -77,6 +78,10 @@ export function MapView() {
   return <div ref={box} className={`map ${e.power ? 'armed' : ''}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={() => { setTip(null); S.current.hov = -1; S.current.dirty = true; }}>
     <canvas ref={gc} aria-label="World map" /><canvas ref={oc} aria-hidden="true" />{err && <p className="maperr">{err}</p>}{tip && <Tip {...tip} W={S.current.W} />}
   </div>;
+}
+/** Paving with nobody on it. It fades as the grass comes up. */
+function oldRoads(g: CanvasRenderingContext2D, X: (x: number) => number, Y: (y: number) => number) {
+  const m = E.m!, w = Math.min(2.6, 0.9 + cam.z * 0.07); for (const r of E.f!.roads!) { const k = r.path.length, on = 0.85 * (1 - (E.f!.year - r.used) / 760); g.beginPath(); g.moveTo(X(m.sx[r.path[0]]), Y(m.sy[r.path[0]])); for (let i = 1; i < k - 1; i++) { const a = r.path[i], b = r.path[i + 1]; g.quadraticCurveTo(X(m.sx[a]), Y(m.sy[a]), X((m.sx[a] + m.sx[b]) / 2), Y((m.sy[a] + m.sy[b]) / 2)); } g.lineTo(X(m.sx[r.path[k - 1]]), Y(m.sy[r.path[k - 1]])); g.setLineDash([w * 2.2, w * 1.9]); g.strokeStyle = `rgba(52,44,34,${on * 0.5})`; g.lineWidth = w + 1.4; g.stroke(); g.strokeStyle = `rgba(238,230,208,${on})`; g.lineWidth = w; g.stroke(); } g.setLineDash([]);
 }
 function routes(g: CanvasRenderingContext2D, X: (x: number) => number, Y: (y: number) => number, now: number, calm: boolean, W: number, H: number) {
   const m = E.m!, L = E.layers()!, busy = new Set<number>(), room = 13 + cam.z * 0.4; for (const r of E.f!.routes) { const k = r.path.length; if (k < 2) continue; g.beginPath(); g.moveTo(X(m.sx[r.path[0]]), Y(m.sy[r.path[0]])); for (let i = 1; i < k - 1; i++) { const a = r.path[i], b = r.path[i + 1]; g.quadraticCurveTo(X(m.sx[a]), Y(m.sy[a]), X((m.sx[a] + m.sx[b]) / 2), Y((m.sy[a] + m.sy[b]) / 2)); } g.lineTo(X(m.sx[r.path[k - 1]]), Y(m.sy[r.path[k - 1]])); g.strokeStyle = r.sea ? 'rgba(24,62,84,.55)' : 'rgba(110,62,24,.6)'; g.lineWidth = Math.min(3, 0.8 + r.v * 0.25); g.setLineDash(r.sea ? [2, 5] : [6, 4]); g.stroke(); g.setLineDash([]);

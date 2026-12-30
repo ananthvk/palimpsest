@@ -31,6 +31,7 @@ export interface Hearth {
   /** Who sells it the rest. */ from: number;
   bought: number;
   spare: number;
+  /** What part of the need each source meets. */ mix?: Partial<Record<Source, number>>;
 }
 const EVERY = 5;
 /** What a province that hums as loudly as it can gives in a year, with everything there is to catch it. */
@@ -140,7 +141,9 @@ export function power(w: World) {
 function take(w: World, e: Energy, p: Polity, b: Books, got: number[]): number {
   const x = choose(w, p, b);
   let sum = 0;
+  b.mix = {};
   for (const [k, v] of Object.entries(x) as [Source, number][]) {
+    if (b.need > 0) b.mix[k] = v / b.need;
     got[SOURCES.indexOf(k)] += v;
     sum += v;
   }
@@ -163,7 +166,7 @@ function take(w: World, e: Energy, p: Polity, b: Books, got: number[]): number {
       exhaust(w, i, r);
     }
   }
-  smoke += (x.coal ?? 0) + (x.oil ?? 0) * 0.75;
+  smoke += (x.coal ?? 0) + (x.oil ?? 0) * 0.75 + (x.waste ?? 0) * 0.5;
   if (x.mana && w.magic) {
     const spent = (w.magic.spent ??= new Float32Array(w.m.n));
     const share = Math.min(1, x.mana / b.hum);
@@ -197,7 +200,7 @@ function buy(w: World, p: Polity, b: Books, books: Map<number, Books>, got: numb
 }
 /** A realm that built its life on fire and has nothing to burn. */
 function feel(w: World, e: Energy, p: Polity, b: Hearth) {
-  p.hearth = { need: b.need, short: b.short, from: b.from, bought: b.bought, spare: b.spare };
+  p.hearth = { need: b.need, short: b.short, from: b.from, bought: b.bought, spare: b.spare, mix: b.mix };
   if (p.died || !has(p.k0, p.k1, TK.steam)) return;
   const lack = Math.max(0, b.short - 0.25);
   p.dim = lack;

@@ -52,13 +52,15 @@ export function comes(w: World, i: number): Ill {
   const s = illsOf(w);
   const m = w.m;
   const c = w.city[i] ? w.cities[w.city[i]].civic : undefined;
+  const lie = w.city[i] ? w.cities[w.city[i]].waste?.lie : undefined;
   const likes: Record<Way, number> = {
-    water: 0.4 + (c ? clamp(1.4 - c.water) : 0.3) + (m.flux[i] > 14 ? 0.5 : 0),
-    air: 0.5 + clamp(w.pop[i] / 60),
-    touch: 0.7,
-    bite: 0.2 + 1.2 * m.sick[i] + 0.4 * clamp(w.traffic[i]),
+    water: 0.4 + (c ? clamp(1.4 - c.water) : 0.3) + (m.flux[i] > 14 ? 0.5 : 0) + (lie?.sewage ?? 0) + (w.waste?.water[i] ?? 0),
+    air: 0.5 + clamp(w.pop[i] / 60) + 0.3 * (lie?.smoke ?? 0),
+    touch: 0.7 + (lie?.ward ?? 0),
+    // Flies and rats come for the rubbish and stay for the people.
+    bite: 0.2 + 0.8 * (lie?.rubbish ?? 0) * m.temp[i] + 1.2 * m.sick[i] + 0.4 * clamp(w.traffic[i]),
     food: w.boon[i] < 0.8 ? 1.6 : 0.15,
-    crystal: 2.4 * (m.mana?.[i] ?? 0),
+    crystal: 2.4 * (m.mana?.[i] ?? 0) + (m.mana ? (lie?.dregs ?? 0) : 0),
     spore: 0.3 + 0.8 * m.moist[i] * m.trees[i],
   };
   const x = wpick(w, s.all, q => likes[q.way])!;

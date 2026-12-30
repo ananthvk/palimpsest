@@ -60,6 +60,7 @@ import { keeping } from './food/keeping';
 import { scramble } from './food/scramble';
 import { web } from './energy/web';
 import { power } from './energy/power';
+import { waste } from './waste';
 import { metals } from './metals';
 import { art } from './art';
 import { bloodlines } from './bloodline';
@@ -155,6 +156,7 @@ const YEAR: Part[] = [
   index,
   towns,
   ['civics', civics],
+  ['waste', waste],
   ['learning', learning],
   ['metals', metals],
   ['building', building],

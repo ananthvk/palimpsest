@@ -11,6 +11,7 @@ export interface Life {
   crime: number;
   unrest: number;
   sick: number;
+  /** Sewage in the streets. */ filth: number;
   trade: number;
   sea: number;
   river: number;
@@ -197,7 +198,7 @@ export const BUILDINGS: Record<string, Building> = {
     'fever kept coming up from the gutters',
     25,
     'masonry',
-    l => l.sick * 1.1,
+    l => l.sick * 0.7 + l.filth * 0.8,
     { health: 0.6 },
   ),
   healers: b(

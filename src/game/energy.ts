@@ -42,6 +42,7 @@ export function energyPage(w: World): EnergyD | null {
       'Sun and wind',
       matter(w) ? 'Atoms' : TECHS[TK.fusion].name,
       mana ? 'Mana' : '',
+      e.by[7] ? 'Rubbish and its gas' : '',
     ],
     log: e.log,
     now: SOURCES.map((_, k) => (e.need ? e.by[k] / e.need : 0)),

@@ -245,11 +245,11 @@ export function disease(w: World) {
   const m = w.m;
   const lc = m.landCells;
   // Crowded trading towns breed plague.
-  if (chance(w, (0.006 + Math.min(0.012, w.stats.pop / 4e7)) * w.laws[L.calamity] * dial(w.cfg, 'plague'))) {
+  if (chance(w, (0.006 + Math.min(0.012, w.stats.pop / 4e7)) * w.laws[L.calamity] * dial(w.cfg, 'plague') * (w.waste ? 0.72 + 0.7 * w.waste.mean : 1))) {
     const t = wpick(
       w,
       w.cities.slice(1).filter(c => !c.dead),
-      c => c.pop * (1 + c.trade) * (1 - w.immu[c.cell]) * (know(w, c.cell, TK.medicine) ? 0.03 : 1),
+      c => c.pop * (1 + c.trade) * (0.6 + (c.waste?.dirt ?? 0.4)) * (1 - w.immu[c.cell]) * (know(w, c.cell, TK.medicine) ? 0.03 : 1),
     );
     if (t && t.pop > 10) plague(w, t.cell);
   }

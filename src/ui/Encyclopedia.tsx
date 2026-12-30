@@ -642,7 +642,7 @@ const GROUPS: [string, Tab[]][] = [
   ['Land and life', ['world', 'beasts', 'plants', 'monsters', 'matter', 'time', 'beyond']],
   ['People and what they make', ['folk', 'scripts', 'money', 'works', 'building', 'art', 'relics', 'metals']],
   ['Belief and knowledge', ['gods', 'dead', 'magic', 'sky', 'questions', 'learning', 'medicine', 'minds']],
-  ['Troubles and powers', ['alliances', 'outlaws', 'woes', 'energy']],
+  ['Troubles and powers', ['alliances', 'outlaws', 'woes', 'energy', 'waste']],
 ];
 /** Two dozen buttons fill a phone, so there the pages are one grouped list. */
 function TabPicker({ tabs, tab, go }: { tabs: [Tab, string][]; tab: Tab; go: (t: Tab) => void }) {

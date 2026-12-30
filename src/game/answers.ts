@@ -8,6 +8,7 @@ import { mythFor } from './myth/tell';
 import { duesOf, market, moneyMap, moneyPage, moneys } from './moneybook';
 import { bookOf, lawHere, ruleOf, versus } from './lawbook';
 import { cityNow } from './citylife';
+import { townWaste, wastePage } from './waste';
 import { townStory } from './townstory';
 import { goodsMap } from './riches';
 import { beastPage } from './bestiary';
@@ -76,6 +77,8 @@ export const ANSWERS: Record<string, Answer> = {
   skyCourt,
   citynow: cityNow,
   townStory,
+  townWaste,
+  waste: wastePage,
   route,
   host,
   peaks,

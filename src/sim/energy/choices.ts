@@ -9,7 +9,7 @@ import { num } from '../rules';
 import { TK, has } from '../tech';
 import type { Polity, World } from '../types';
 
-export const SOURCES = ['wood', 'streams', 'coal', 'oil', 'sun', 'atoms', 'mana'] as const;
+export const SOURCES = ['wood', 'streams', 'coal', 'oil', 'sun', 'atoms', 'mana', 'waste'] as const;
 export type Source = (typeof SOURCES)[number];
 /** What was counted in the provinces of a realm. */
 export interface Book {
@@ -53,6 +53,8 @@ const knows = (p: Polity, t: number) => has(p.k0, p.k1, t);
 export const OFFERS: Partial<Record<Source, (w: World, p: Polity, b: Book) => Offer | null>> = {
   coal: (w, p, b) => (knows(p, TK.steam) ? dug(w, b.mines[R.Coal], 1, 2) : null),
   oil: (w, p, b) => (knows(p, TK.electric) ? dug(w, b.mines[R.Oil], 1.1, 1.6) : null),
+  // Somebody has to be rid of it anyway. See waste/ways.ts.
+  waste: (_, p) => (p.refuse ? { most: p.refuse, price: 0.8 } : null),
   // The sun is free. Catching it is not, and it is not there at night.
   sun: (w, p, b) =>
     knows(p, TK.computers) || (knows(p, TK.electric) && num(w, 'energy.sun') >= 2)

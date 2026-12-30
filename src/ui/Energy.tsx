@@ -4,7 +4,7 @@ import { useAnswer } from './extra';
 import { Bar, Rich } from './Inspector';
 import './css/energy.css';
 
-const COLOURS = ['#8a6a44', '#4f8fa8', '#3b3f47', '#7a4a2a', '#d9a520', '#8a5aa8', '#5fb8a0'];
+const COLOURS = ['#8a6a44', '#4f8fa8', '#3b3f47', '#7a4a2a', '#d9a520', '#8a5aa8', '#5fb8a0', '#9a8f4a'];
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 /** Every source as a share of what was needed, through the years. White is what nobody had. */

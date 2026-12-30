@@ -174,6 +174,14 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Waste, and eighteen ways to be rid of it
+
+- **What.** `src/sim/waste/`: six kinds (`kinds.ts`: sewage, rubbish, smoke, hospital waste, glowing ash, dregs of used mana) and what towns do with them (`ways.ts`: fields, river, sea, drains, cleaning, gas, heaps, lime, burning, sorting, tall chimneys, filters, paying somebody poorer, pools, vaults, unmaking, offering it to a god). `places.ts` moves the dirt: rivers carry it down to the next town, the sea keeps it, heaps grow, burn, slide and leak.
+- **Why.** The owner asked for the price of development, with sickness, flies, poorer countries that take it, and some of it turned into something useful.
+- **How it joins the rest.** Smoke and ash follow from what a realm burns (`Hearth.mix`). Dirt makes a town smaller, crosser and iller, and decides which sickness comes: flies with rubbish, fever with sewage. Knowing what sickness is makes people mind more. Burned rubbish and gas are a source in the energy table. Magic can unmake it, which wears out the ground and leaves dregs. A god can take it, and loses power and some of its people's zeal.
+- **Measured.** Four worlds to year 1100 are about 12% smaller with it than without. Before the odds were turned down, one world had 1,800 heap disasters in 2,500 years.
+- **Learned.** The cheap way always won until a heap got dearer the larger it was. A limit on the cheap thing did more for variety than any bonus on the others.
+
 ## Playtest, interface pass
 
 Walked through the title page, builder, Pantheon, Oracle, the gods mode, the daily challenge, the panels, the encyclopedia and the four natures, at 1280x800 and at 390x844. No page errors seen. Sound, real touch and speed on a real phone were not tested.

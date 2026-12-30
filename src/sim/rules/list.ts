@@ -68,6 +68,15 @@ export const RULES = {
       atoms: [0, 6, 1, 'How much power there is in atoms, where 1 is usual'],
     },
   },
+  waste: {
+    group: 'Work and trade',
+    name: 'What is left behind',
+    says: 'Towns make sewage, rubbish and smoke, hospitals and atoms make worse, and used mana leaves dregs. It lies in the street until somebody moves it. Then it lies in the river, the sea, a heap or a poorer country, or it is burned, cleaned, used again, unmade or offered to a god, each at a price',
+    nums: {
+      made: [0, 5, 1, 'How much waste people make, where 1 is usual'],
+      harm: [0, 5, 1, 'How much it hurts those who live with it, where 1 is usual'],
+    },
+  },
   seams: {
     group: 'The sky and the ground',
     name: 'What lies deeper',

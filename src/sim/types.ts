@@ -236,6 +236,7 @@ export interface Polity {
   };
   /** What it burns, and how much of its fire is out. See energy/power.ts. */ hearth?: import('./energy/power').Hearth;
   dim?: number;
+  /** Rubbish and gas that its furnaces can burn. See waste/ways.ts. */ refuse?: number;
   /** Its money and its dues. See economy/. */ econ?: import('./economy/types').RealmEconomy;
   /** What its people cannot leave alone. See herbs/habits.ts. */ habit?: import('./herbs/habits').Habit;
 }
@@ -267,6 +268,7 @@ export interface City {
     number,
   ][];
   /** In the sky, under the ground, or somewhere else a city should not be. See heights.ts. */ high?: import('./heights').High;
+  /** What it leaves behind, and what it does with that. See waste/. */ waste?: import('./waste').TownWaste;
   /** What it can get, what it has built and what goes wrong in it. See town/. */ civic?: import('./town').Civic;
   /** What its houses are made of and in which style, now and before. See building/. */ built?: import('./building').Built;
   /** Times it burned by itself. */ fires?: number;
@@ -442,6 +444,7 @@ export interface World {
   /** How each army is fed this year. See food/lines.ts. */ lines?: import('./food/lines').Line[];
   /** Plants, grazers and hunters, and what people burn. See energy/. */ web?: import('./energy/web').Web;
   energy?: import('./energy/power').Energy;
+  /** Dirty water, heaps and who sends what to whom. See waste/. */ waste?: import('./waste').Waste;
   /** Bands, forts and towns that have grown together. See bands.ts, forts.ts, sprawl.ts. */ bands?: import('./bands').Band[];
   bandId?: number;
   forts?: import('./forts').Fort[];

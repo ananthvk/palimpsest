@@ -1,0 +1,21 @@
+.leavings {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.leavings p {
+  margin: 0 0 10px;
+}
+.dirtlines {
+  width: 100%;
+  margin: 8px 0;
+}
+.dirtlines path {
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+.dirtlines text {
+  font-size: 11px;
+  fill: currentColor;
+}

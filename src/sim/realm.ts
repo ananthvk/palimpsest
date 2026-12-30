@@ -1423,6 +1423,7 @@ export function towns(w: World) {
     const p = o ? w.pol[o] : null;
     const goal =
       curb(c.civic) *
+      (1 - 0.14 * Math.min(1.4, c.waste?.dirt ?? 0)) *
       townOf(p) *
       (w.pop[i] * (0.12 + 0.35 * w.dev[i]) * (T ? T.races[kindOf(w, w.cul[i])].town : 1) +
         c.trade * 2.2 * (0.4 + w.dev[i]) +

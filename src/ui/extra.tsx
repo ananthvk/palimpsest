@@ -21,6 +21,7 @@ import { LifePage, LiveHere } from './Lives';
 import { Birth } from './Birth';
 import { ArtOfMagicPage, MagicPage, PeopleMagic, RealmMagic } from './Magic';
 import { FictionPage } from './Fiction';
+import { TownWaste, WastePage } from './Waste';
 import { E, useEngine, type Sel } from './engine';
 import { ClimateHere } from './Climate';
 import { LawHere, Laws } from './Laws';
@@ -102,6 +103,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
     LiveHere,
     Overheard,
     CityLife,
+    TownWaste,
     TownStreets,
     TownBuild,
     TownHands,
@@ -171,6 +173,7 @@ export const TABS: {
   { key: 'metals', name: 'Smiths and alloys', page: MetalPage },
   { key: 'medicine', name: 'Medicine', page: MedicinePage },
   { key: 'energy', name: 'Energy', page: EnergyPage },
+  { key: 'waste', name: 'What is left behind', page: WastePage },
   { key: 'outlaws', name: 'Outside the law', page: OutlawsPage },
   { key: 'woes', name: 'Calamities', page: Woes },
   {

@@ -62,6 +62,7 @@ export interface Ward {
   era: number;
   houses: House[];
   trees: Pt[];
+  /** Lots nobody built on: gardens. */ plots: Pt[][];
   /** Fields that are a wood, or trees in rows. */ wild?: 'wood' | 'orchard';
   wonder?: PlanIn['wonders'][0];
 }
@@ -661,6 +662,7 @@ export function plan(q: PlanIn): Plan {
       era,
       houses: [],
       trees: [],
+      plots: [],
       wonder: special.get(i),
     };
     if (poly.length < 3) return W;
@@ -711,6 +713,7 @@ export function plan(q: PlanIn): Plan {
       for (const s of o) {
         if (R() > keep || !dry(s)) {
           if (R() < 0.35 && dry(s)) W.trees.push(middle(s));
+          if (dry(s)) W.plots.push(s);
           continue;
         }
         W.houses.push({ p: s, tall: tall * (0.7 + R() * 0.6), c: Math.floor(R() * 4) });

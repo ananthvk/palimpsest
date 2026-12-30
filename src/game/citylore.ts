@@ -481,7 +481,7 @@ function seeds(w: World, c: City): Seed[] {
     );
   }
   for (const q of c.wonders) {
-    const n = q.name.replace(` of ${c.name}`, '');
+    const n = q.name.replace(/ of [^ ]+$/, '');
     if (q.gone) {
       add(
         'lostwork',

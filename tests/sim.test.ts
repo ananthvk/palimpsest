@@ -19,6 +19,9 @@ const sig = (w: World) => { let h = 0; for (const i of w.m.landCells) h = (Math.
 describe('the world', () => {
   it('replays the same history from the same seed', () => { expect(sig(run(createWorld(cfg), 600))).toBe(sig(run(createWorld(cfg, map), 600))); });
   it('continues identically from a saved moment, which rewinding depends on', () => { const a = run(createWorld(cfg, map), 400), f = freeze(a); expect(sig(run(thaw(f, map), 300))).toBe(sig(run(a, 300))); });
+  it('bends to changed laws, and keeps them in a saved moment', () => {
+    const a = createWorld(cfg, map), b = createWorld(cfg, map); act(b, { y: 0, k: 'law', c: 60 }); run(a, 300); run(b, 300); expect(b.stats.pop).toBeLessThan(a.stats.pop * 0.6); expect(thaw(freeze(b), map).laws).toEqual(b.laws);
+  });
   it('stays sane for two thousand years', () => {
     const w = run(createWorld(cfg, map), 2000); expect(w.alive.length).toBeGreaterThan(5);
     for (const i of map.landCells) { expect(Number.isFinite(w.pop[i]) && w.pop[i] >= 0).toBe(true); expect(w.mix[i] >= 0 && w.mix[i] <= 0.5001).toBe(true); expect(w.cul[i]).toBeGreaterThan(0); if (w.own[i]) expect(w.pol[w.own[i]].died).toBe(0); }

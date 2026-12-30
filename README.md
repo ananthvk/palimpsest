@@ -7,7 +7,7 @@ Nothing in the world is scripted. Terrain, climate, peoples, languages, faiths, 
 ## Ways to play
 
 - **Pantheon.** Four gods, one world. Choose a people, live on their worship, and win three in five souls before three rival gods do. The rivals spend the same power on the same miracles.
-- **Sandbox.** Watch, or use any of 27 powers at no cost. Drag the timeline to look at the past. Rewind to any year, change something or roll new luck, and compare the new history with the one you undid.
+- **Sandbox.** Watch, or use any of 27 powers at no cost. Turn the world's own laws up or down while it runs: hunger for war, fervour, drift of speech, curiosity, loyalty, calamity, bounty. Drag the timeline to look at the past. Rewind to any year, change something or roll new luck, and compare the new history with the one you undid.
 - **The Oracle.** You speak prophecies about a world that does not know you exist, then spend limited influence making them come true. The odds are real: before each chapter the game plays the future forward many times and counts what happens. Unlikely prophecies pay more.
 
 In any mode you can follow one realm, people or faith. You hear all its news, and when it ends, time stops for its epitaph and you choose whose story comes next.

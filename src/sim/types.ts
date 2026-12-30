@@ -34,5 +34,5 @@ export interface World {
   dx: Float32Array; dy: Float32Array; boon: Float32Array; plag: Float32Array; immu: Float32Array; city: Uint16Array; ruin: Uint8Array; traffic: Float32Array;
   langs: Lang[]; cultures: Culture[]; religions: Religion[]; pol: Polity[]; dyn: Dynasty[]; cities: City[]; wars: War[]; routes: Route[];
   alive: number[]; active: number[]; firsts: Record<string, number>; warm: number; seaLv: number; era: { name: string; from: number; kind: string }; stats: { pop: number; techs: number; wars: number; dead: number; big: number; states: number };
-  out: Ev[]; battles: number[]; pan?: Pan;
+  out: Ev[]; battles: number[]; /** Player-set strength of each law, 1 is natural. See laws.ts. */ laws: number[]; pan?: Pan;
 }

@@ -1,5 +1,6 @@
 // Laws of power: how a crowd becomes a state, how far its orders carry, who inherits it,
 // and what happens in the places that no longer listen.
+import { L } from './laws';
 import { raise } from './wonders';
 import { sq, clamp, dexp, dpow } from './dmath';
 import { rnd, rint, gauss, chance, pick, wpick } from './rng';
@@ -145,9 +146,9 @@ export function collapse(w: World, p: Polity, why: string): number {
 }
 /** Success feeds its own ruin: courts swell, offices are sold, elites multiply faster than posts. */
 function rot(w: World, p: Polity) {
-  p.rot = clamp(p.rot + 0.0032 * (p.cells / (p.cells + 90)) * (1.25 - p.asab) * (1.3 - 0.6 * p.ruler.stew) - (p.cells < 25 ? 0.004 : 0));
+  p.rot = clamp(p.rot + (0.0032 / w.laws[L.loyalty]) * (p.cells / (p.cells + 90)) * (1.25 - p.asab) * (1.3 - 0.6 * p.ruler.stew) - (p.cells < 25 ? 0.004 : 0));
   if (p.rot > 0.45 && p.ruler.stew > 0.7 && w.year - p.ruler.from > 6 && chance(w, 0.03)) { p.rot *= 0.4; p.legit = clamp(p.legit + 0.1); p.ruler.deeds.push('reformed the state'); if (p.cells > 40) ev(w, 'ruler', p.cells > 150 ? 2 : 1, `${p.ruler.name} sweeps the old families from office and remakes ${P(p)}`, p.cap); }
-  if (p.cells > 70 && p.rot > 0.6 && chance(w, 0.02 * (p.rot - 0.5) * (0.4 + 3 * p.unrest) * (1.5 - p.legit) * (1 + p.exhaust * 2) * Math.min(2.2, p.cells / 200))) collapse(w, p, pick(w, has(p.k0, p.k1, TK.enlighten) ? ['The bank runs dry on a Tuesday, and by Friday there are borders.', 'No parliament can agree on what the country is for.', 'The army stays in its barracks and waits to see who wins.', 'Every province holds its own vote, and every vote is to leave.'] : ['The treasury is empty and the governors stop answering letters.', 'Unpaid legions choose their own emperors.', 'The court fights over titles while the provinces stop sending grain.', 'Too many princes, too few thrones.']));
+  if (p.cells > 70 && p.rot > 0.6 && chance(w, (0.02 / w.laws[L.loyalty]) * (p.rot - 0.5) * (0.4 + 3 * p.unrest) * (1.5 - p.legit) * (1 + p.exhaust * 2) * Math.min(2.2, p.cells / 200))) collapse(w, p, pick(w, has(p.k0, p.k1, TK.enlighten) ? ['The bank runs dry on a Tuesday, and by Friday there are borders.', 'No parliament can agree on what the country is for.', 'The army stays in its barracks and waits to see who wins.', 'Every province holds its own vote, and every vote is to leave.'] : ['The treasury is empty and the governors stop answering letters.', 'Unpaid legions choose their own emperors.', 'The court fights over titles while the provinces stop sending grain.', 'Too many princes, too few thrones.']));
 }
 function moveCapital(w: World, p: Polity, cs: Int32Array) {
   let b = cs[0], bs = -1; for (const i of cs) { const c = w.city[i] ? w.cities[w.city[i]].pop * 3 + 5 : 0, s = (c + w.pop[i]) * (w.cul[i] === p.cul ? 2 : 1); if (s > bs && !w.occ[i]) { bs = s; b = i; } }
@@ -210,7 +211,7 @@ export function secede(w: World, p: Polity, g: number[], s: number, how: string)
   for (const i of g) { take(w, n, i, best); w.asab[i] = clamp(w.asab[i] + 0.25, 0, 0.9); w.unrest[i] *= 0.3; w.ctl[i] = 0.6; } w.dist[best] = 0; n.cells = g.length; n.pop = g.reduce((q, i) => q + w.pop[i], 0); n.gold = 6; p.legit = clamp(p.legit - 0.06, 0.02, 1); return n;
 }
 export function revolt(w: World, p: Polity, cs: Int32Array, force = -1) {
-  let s = force; if (s < 0) { for (let k = 0; k < 2 + cs.length / 40; k++) { const i = cs[rint(w, cs.length)]; if (w.unrest[i] > 0.5 && i !== p.cap && w.own[i] === p.id && w.pop[i] > 0.8 && !w.occ[i]) { s = i; break; } } if (s < 0 || !chance(w, (0.045 + (w.unrest[s] - 0.5) * 0.5) * Math.min(1.5, 0.06 + p.rot * p.rot * 1.8 + p.exhaust * 0.6 + (p.legit < 0.3 ? 0.4 : 0)))) return; }
+  let s = force; if (s < 0) { for (let k = 0; k < 2 + cs.length / 40; k++) { const i = cs[rint(w, cs.length)]; if (w.unrest[i] > 0.5 && i !== p.cap && w.own[i] === p.id && w.pop[i] > 0.8 && !w.occ[i]) { s = i; break; } } if (s < 0 || !chance(w, ((0.045 + (w.unrest[s] - 0.5) * 0.5) / w.laws[L.loyalty]) * Math.min(1.5, 0.06 + p.rot * p.rot * 1.8 + p.exhaust * 0.6 + (p.legit < 0.3 ? 0.4 : 0)))) return; }
   const cu = w.cul[s], g = region(w, s, j => w.own[j] === p.id && j !== p.cap && w.unrest[j] > (force >= 0 ? 0.2 : 0.38) && (w.cul[j] === cu || w.core[j] === w.core[s]), Math.max(8, cs.length * 0.5)); if (g.length < Math.max(6, cs.length * 0.05)) { w.unrest[s] *= 0.6; return; }
   const n = secede(w, p, g, s, `Rose against ${p.name}`), back = n.how.startsWith('Restored');
   ev(w, 'war', p.cells > 130 || (back && g.length > 12) ? 2 : 1, back ? `${P(n)} rises again: its people throw off ${P(p)}` : `The ${C(w.cultures[n.cul])} of ${nearCity(w, s)} revolt against ${P(p)} and proclaim ${P(n)}${grievance(w, p, n, s)}`, s); hooks.war(w, n, p, 'independence');

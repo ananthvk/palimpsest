@@ -1,5 +1,6 @@
 // Laws of the land: climate, food, people, disease, knowledge, custom and belief. All of it works
 // cell by cell from what the neighbours are doing. Nothing here knows what an empire is.
+import { L } from './laws';
 import { sq, clamp, dsin, dlog } from './dmath';
 import { rnd, rint, gauss, chance, pick, hash01, wpick } from './rng';
 import { B, R, NL } from './terrain';
@@ -14,11 +15,11 @@ export function climate(w: World) {
   // Long slow swings of warmth, with quicker weather on top.
   const y = w.year, s = w.cfg.seed % 1000;
   w.warm = 0.045 * dsin(y / 143 + s) + 0.03 * dsin(y / 61 + s * 2) + 0.012 * dsin(y / 11 + s * 3);
-  if (chance(w, 0.055)) {
+  if (chance(w, 0.055 * w.laws[L.calamity])) {
     const c = w.m.landCells[rint(w, w.m.landCells.length)], r = 5 + rint(w, 10);
     if (w.pop[c] > 1) { const good = chance(w, 0.35); disk(w, c, r, (i, f) => { w.boon[i] *= good ? 1 + 0.35 * f : 1 - 0.6 * f * (know(w, i, TK.irrigation) ? 0.6 : 1); }); if (!good && w.pop[c] > 15) ev(w, 'nature', 0, `Drought grips the lands around ${nearCity(w, c)}`, c); }
   }
-  if (chance(w, 0.007)) {
+  if (chance(w, 0.007 * w.laws[L.calamity])) {
     const c = w.m.landCells[rint(w, w.m.landCells.length)];
     if (w.m.fault[c] > 0.3) quake(w, c, chance(w, 0.35));
   }
@@ -38,11 +39,11 @@ export function disk(w: World, c: number, r: number, f: (i: number, fall: number
 }
 
 export function people(w: World) {
-  const m = w.m, lc = m.landCells;
+  const m = w.m, lc = m.landCells, rich = Math.sqrt(w.laws[L.bounty]);
   for (const i of lc) {
     const t = m.temp[i] + w.warm, cold = t < 0.3 ? clamp(t / 0.3, 0.05, 1) : t > 0.95 ? 0.85 : 1;
     w.boon[i] += (1 - w.boon[i]) * 0.1;
-    const cap = (w.cap[i] = w.food[i] * cold * w.boon[i] * (1 + 0.7 * w.dev[i]) * (1 - 0.35 * w.unrest[i])), p = w.pop[i];
+    const cap = (w.cap[i] = rich * w.food[i] * cold * w.boon[i] * (1 + 0.7 * w.dev[i]) * (1 - 0.35 * w.unrest[i])), p = w.pop[i];
     const r = p / (cap + 0.01);
     w.pop[i] = Math.max(0.02, p + p * (r < 1 ? LAW.growth * (1 - r) : -Math.min(0.12, 0.06 * (r - 1))));
     if (r > 1.25 && p > 3) w.unrest[i] = clamp(w.unrest[i] + 0.03);
@@ -69,7 +70,7 @@ export function settle(w: World, i: number, j: number, mv: number) {
 export function disease(w: World) {
   const m = w.m, lc = m.landCells;
   // Crowded trading towns breed plague.
-  if (chance(w, 0.0035 + Math.min(0.012, w.stats.pop / 4e7))) {
+  if (chance(w, (0.0035 + Math.min(0.012, w.stats.pop / 4e7)) * w.laws[L.calamity])) {
     const t = wpick(w, w.cities.slice(1).filter(c => !c.dead), c => c.pop * (1 + c.trade) * (1 - w.immu[c.cell]) * (know(w, c.cell, TK.medicine) ? 0.03 : 1));
     if (t && t.pop > 10) plague(w, t.cell);
   }
@@ -91,7 +92,7 @@ export function plague(w: World, c: number) {
 }
 
 export function knowledge(w: World) {
-  const m = w.m, lc = m.landCells;
+  const m = w.m, lc = m.landCells, keen = Math.sqrt(w.laws[L.learning]);
   for (const i of lc) {
     if (rnd(w) > 0.3) continue;
     let j = m.nb[i * 8 + rint(w, 8)];
@@ -100,12 +101,12 @@ export function knowledge(w: World) {
     const a0 = w.k0[j] & ~w.k0[i], a1 = w.k1[j] & ~w.k1[i];
     if (!a0 && !a1) continue;
     const open = w.cultures[w.cul[i]].tr[2], own = holder(w, i) && holder(w, i) === holder(w, j) ? 3.2 : 1;
-    const p = LAW.diffuse * own * (0.4 + open) * (w.cul[i] === w.cul[j] ? 1.4 : 1) * (know(w, j, TK.printing) ? 2.2 : 1) * (know(w, j, TK.telegraph) ? 3 : 1) * (0.5 + Math.min(1.5, w.traffic[i])) * Math.min(1, w.pop[i] / 2 + 0.3);
+    const p = keen * LAW.diffuse * own * (0.4 + open) * (w.cul[i] === w.cul[j] ? 1.4 : 1) * (know(w, j, TK.printing) ? 2.2 : 1) * (know(w, j, TK.telegraph) ? 3 : 1) * (0.5 + Math.min(1.5, w.traffic[i])) * Math.min(1, w.pop[i] / 2 + 0.3);
     if (rnd(w) < p) for (let t = 0; t < NT; t++) if (has(a0, a1, t) && canLearn(w.k0[i], w.k1[i], t)) { if (TECHS[t].era > 3 && rnd(w) < 0.12 * (TECHS[t].era - 3)) break; if (TECHS[t].where === 'coast' && !m.coast[i] && rnd(w) < 0.7) continue; learn(w, i, t); break; }
   }
   // Ideas start where many minds meet.
-  for (let k = 1; k < w.cities.length; k++) { const c = w.cities[k]; if (c.dead) continue; const i = c.cell; invent(w, i, LAW.invent * Math.sqrt(c.pop + 1) * (0.5 + c.trade * 0.14)); }
-  const s = lc[rint(w, lc.length)]; if (w.pop[s] > 1.5) invent(w, s, 0.03);
+  for (let k = 1; k < w.cities.length; k++) { const c = w.cities[k]; if (c.dead) continue; const i = c.cell; invent(w, i, w.laws[L.learning] * LAW.invent * Math.sqrt(c.pop + 1) * (0.5 + c.trade * 0.14)); }
+  const s = lc[rint(w, lc.length)]; if (w.pop[s] > 1.5) invent(w, s, 0.03 * w.laws[L.learning]);
 }
 /** Millions of people alive before an era's ideas become likely. More minds, faster progress. */
 const NEED = [1, 18, 48, 110, 225, 370, 490, 590, 680];
@@ -134,12 +135,13 @@ export function decayKnowledge(w: World) {
 }
 
 export function custom(w: World) {
+  const tongue = w.laws[L.speech], zealous = w.laws[L.faith];
   const m = w.m, lc = m.landCells, yr = w.year;
   for (const i of lc) {
     const o = holder(w, i), pl = o ? w.pol[o] : null;
     // Speech wanders. Realms pull it one way, valleys another, and talk evens it out.
     const ang = o ? hash01(o, 5) * 6.283 + yr * 0.004 : (m.mass[i] * 1.7 + ((i % m.w) >> 4) * 2.1 + (Math.floor(i / m.w) >> 4) * 3.3) + yr * 0.003;
-    w.dx[i] += 0.0016 * dsin(ang) + (rnd(w) - 0.5) * 0.012; w.dx[i] *= 0.999; w.dy[i] *= 0.999; w.dy[i] += 0.0016 * dsin(ang + 1.57) + (rnd(w) - 0.5) * 0.012;
+    w.dx[i] += tongue * (0.0016 * dsin(ang) + (rnd(w) - 0.5) * 0.012); w.dx[i] *= 0.999; w.dy[i] *= 0.999; w.dy[i] += tongue * (0.0016 * dsin(ang + 1.57) + (rnd(w) - 0.5) * 0.012);
     const j = m.nb[i * 8 + rint(w, 8)];
     if (j < 0 || !m.land[j]) continue;
     const together = (holder(w, j) === o ? 0.16 : 0.03) / m.rough[j] * (w.cul[i] === w.cul[j] ? 1 : 0.12);
@@ -151,7 +153,7 @@ export function custom(w: World) {
     if (pl && w.cul[i] !== pl.cul) addCul(w, i, pl.cul, 0.0095 * w.ctl[i] * (0.4 + pl.legit) * (know(w, i, TK.printing) ? 1.4 : 1) * (know(w, i, TK.enlighten) ? 0.35 : 1));
     // Belief passes between neighbours; a zealous faith passes faster.
     const rj = w.rel[j], R1 = w.religions[rj], ri = w.rel[i], R0 = w.religions[ri];
-    if (rj !== ri && !(R1.folk && !R0.folk)) { const z = R1.zeal * (R0.folk ? 1.7 : 0.45 * (1.3 - R0.zeal * 0.7)) * (0.35 + press) * (pl ? (pl.rel === rj ? 2.6 : pl.rel === ri ? 0.55 : 1) : 0.8) * (w.unrest[i] + 0.5); addRel(w, i, rj, 0.11 * z); }
+    if (rj !== ri && !(R1.folk && !R0.folk)) { const z = R1.zeal * (R0.folk ? 1.7 : 0.45 * (1.3 - R0.zeal * 0.7)) * (0.35 + press) * (pl ? (pl.rel === rj ? 2.6 : pl.rel === ri ? 0.55 : 1) : 0.8) * (w.unrest[i] + 0.5); addRel(w, i, rj, Math.min(0.9, 0.11 * z * zealous)); }
     else if (w.rmix[i] > 0) { w.rmix[i] *= 1 - 0.006; if (w.rmix[i] < 0.01) { w.rmix[i] = 0; w.rel2[i] = 0; } }
     if (pl && pl.rel && ri !== pl.rel) { const S = w.religions[pl.rel]; if (!(S.folk && !R0.folk)) addRel(w, i, pl.rel, 0.02 * w.ctl[i] * S.zeal * (1.25 - S.toler)); }
   }
@@ -232,13 +234,13 @@ export function belief(w: World) {
   // A prophet needs crowds, letters and trouble.
   const n = w.religions.filter(r => r && !r.died && !r.folk && r.pop > 100).length;
   for (let k = 1; k < w.cities.length; k++) { const c = w.cities[k]; if (c.dead || c.pop < 6) continue; const i = c.cell; if (!know(w, i, TK.writing)) continue;
-    if (chance(w, 0.0009 * (0.25 + w.unrest[i] * 2.5) * (0.4 + w.cultures[w.cul[i]].tr[1]) * (w.religions[w.rel[i]].folk ? 2.4 : 0.5) * (know(w, i, TK.science) ? 0.15 : 1) / (1 + n * n * 0.05))) prophet(w, i, false); }
+    if (chance(w, w.laws[L.faith] * 0.0009 * (0.25 + w.unrest[i] * 2.5) * (0.4 + w.cultures[w.cul[i]].tr[1]) * (w.religions[w.rel[i]].folk ? 2.4 : 0.5) * (know(w, i, TK.science) ? 0.15 : 1) / (1 + n * n * 0.05))) prophet(w, i, false); }
   const r = w.religions[1 + (w.year % (w.religions.length - 1))];
   if (r && !r.died && !r.folk && r.cells > 60 && w.year - r.born > 90) {
     // A faith spread over rival realms splits along their borders.
     const by = new Map<number, number>(); for (const p of w.alive) { const q = w.pol[p]; if (q.rel === r.id && q.cells > 12) by.set(p, q.pop); }
     const holyIn = holder(w, r.holy), cand = [...by.keys()].filter(p => p !== holyIn && w.pol[p].cul !== r.cul);
-    if (cand.length && chance(w, (0.05 + 0.012 * by.size + (know(w, r.holy, TK.printing) ? 0.12 : 0)) / (1 + n * n * 0.02))) {
+    if (cand.length && chance(w, w.laws[L.faith] * (0.05 + 0.012 * by.size + (know(w, r.holy, TK.printing) ? 0.12 : 0)) / (1 + n * n * 0.02))) {
       const p = w.pol[pick(w, cand)], x = foundFaith(w, p.cap, [r], 'schism'); let c = 0;
       for (const i of m.landCells) if (w.rel[i] === r.id && (holder(w, i) === p.id ? chance(w, 0.8) : w.cul[i] === p.cul && chance(w, 0.35))) { w.rel[i] = x.id; w.rel2[i] = r.id; w.rmix[i] = 0.25; c++; }
       p.rel = x.id; x.how = `Broke from ${r.name} under ${x.founder}`; ev(w, 'faith', 2, `${x.founder} of ${P(p)} breaks with ${F(r)} and founds ${F(x)}`, p.cap); void c;

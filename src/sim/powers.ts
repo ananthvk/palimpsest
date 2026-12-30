@@ -1,6 +1,7 @@
 // What a god can do. Powers bend one law in one place and let the rest of the world react.
 import { clamp, sq } from './dmath';
 import { chance, hash, pick } from './rng';
+import { setLaw } from './laws';
 import { raise } from './wonders';
 import { C, F, P, V, addCul, addRel, cellsOf, ev, index, know, learn } from './core';
 import { disk, invent, nearCity, plague, prophet, quake } from './land';
@@ -42,10 +43,11 @@ export const POWERS: Power[] = [
 ];
 export const PW = Object.fromEntries(POWERS.map(p => [p.key, p])) as Record<PowerKey, Power>;
 /** `luck` is not a power: it makes chance fall differently from that year on. */
-export interface Act { y: number; k: PowerKey | 'luck'; c: number; a?: number; b?: number }
+export interface Act { y: number; k: PowerKey | 'luck' | 'law'; c: number; a?: number; b?: number }
 
 /** Returns an empty string on success, or the reason it could not be done. */
 export function act(w: World, x: Act): string {
+  if (x.k === 'law') return setLaw(w, x.c);
   if (x.k === 'luck') { w.rng = hash(w.rng, x.c) | 0; return ''; }
   index(w); const m = w.m, i = x.c, r = PW[x.k].r ?? 0; if (i >= 0 && !m.land[i] && !x.a) return 'That is open sea. Pick a place on land.';
   const p = x.a ? w.pol[x.a] : i >= 0 && w.own[i] ? w.pol[w.own[i]] : null; if (PW[x.k].target !== 'cell' && (!p || p.died)) return 'No realm rules there. Pick land inside a border.';

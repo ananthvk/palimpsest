@@ -31,7 +31,7 @@ import type { Prophecy } from '../game/prophecy';
 import type { MapMode } from '../render/paint';
 
 export type Sel = {
-  kind: 'polity' | 'culture' | 'religion' | 'city' | 'cell' | 'event' | 'ruler' | 'beast' | 'life';
+  kind: 'polity' | 'culture' | 'religion' | 'city' | 'cell' | 'event' | 'ruler' | 'beast' | 'life' | 'drama';
   id: number;
 };
 export interface Note {

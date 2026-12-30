@@ -1,0 +1,45 @@
+.dramas,
+.dramacast,
+.act ul {
+  display: grid;
+  gap: 8px;
+  padding-left: 0;
+  list-style: none;
+}
+.dramas button {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  padding: 12px 14px;
+  text-align: left;
+}
+.dramas b {
+  font-family: var(--display, inherit);
+  font-size: 1.12em;
+}
+.dramas small,
+.act h3 span {
+  font-weight: 400;
+  opacity: 0.7;
+}
+.dramas span,
+.dramacast b,
+.dramacast span {
+  display: block;
+  font-weight: 400;
+  line-height: 1.45;
+}
+.dramacast b {
+  font-weight: 700;
+}
+.dramaline {
+  font-size: 1.1em;
+  font-style: italic;
+  line-height: 1.5;
+}
+.act ul {
+  gap: 4px;
+  padding-left: 12px;
+  border-left: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+  font-size: 0.94em;
+}

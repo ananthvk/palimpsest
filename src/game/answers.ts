@@ -22,6 +22,7 @@ import { birthOf } from './birth';
 import { artsOf, knownArts } from './arts';
 import { armyOf, civicOf } from './civic';
 import { sacred } from './sacred';
+import { dramas } from './dramas';
 import { callingsAt, lifeOf, livesOf } from './lives';
 import { believed } from './believed';
 import { heavenPage, seatsPage } from './heaven';
@@ -75,6 +76,7 @@ export const ANSWERS: Record<string, Answer> = {
   believed,
   life: lifeOf,
   lives: livesOf,
+  dramas: w => dramas(w),
   callings: callingsAt,
 };
 

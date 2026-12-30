@@ -7,6 +7,10 @@ const give = (b: Blob, name: string) => {
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 };
 const nm = () => `elsewhen-${E.save?.cfg.seed ?? 0}-year-${Math.round(E.year)}`;
+/** Hands over a page of plain text. */
+export function saveText(text: string, name: string) {
+  give(new Blob([text], { type: 'text/markdown' }), `${name}.md`);
+}
 export function savePicture() {
   E.shot = c =>
     c.toBlob(b => {

@@ -1,3 +1,4 @@
+import { openDramas } from './Dramas';
 import { openLives } from './Lives';
 import { contest, payer } from './god';
 import { HeavenPanel } from './Heaven';
@@ -154,6 +155,9 @@ export function App() {
               </button>
               <button className="tabbtn" onClick={() => openLives()}>
                 Lives
+              </button>
+              <button className="tabbtn" onClick={openDramas}>
+                Stories
               </button>
               {!e.f?.game && !contest(e.f) && settled() && (
                 <button

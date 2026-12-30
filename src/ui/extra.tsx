@@ -3,6 +3,7 @@ import type { ComponentType } from 'react';
 import { useEffect, useState } from 'react';
 import { CityNames, PeopleNames, RealmNames } from './Names';
 import { CityMinds, MachinesPage, RealmMinds } from './Machines';
+import { DramaPage } from './Dramas';
 import { LifePage, LiveHere } from './Lives';
 import { Birth } from './Birth';
 import { MagicPage, PeopleMagic, RealmMagic } from './Magic';
@@ -71,6 +72,7 @@ export const PAGES: Partial<Record<Sel['kind'], ComponentType<{ s: Sel }>>> = {
   ruler: RulerPage,
   beast: BeastPage,
   life: LifePage,
+  drama: DramaPage,
 };
 export function More({ s }: { s: Sel }) {
   return (

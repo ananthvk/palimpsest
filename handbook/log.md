@@ -70,6 +70,13 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 - Towns that have been hit may build something against the next time. Faiths tell of the great ones in their stories.
 - Encyclopedia page Calamities. `scripts/woes.ts` counts them.
 
+## Stories in this history, 30 December
+
+- A "Stories" button. It lists up to fourteen dramas that the history holds, best first, and opens each as an outline: who is in it, its turns with their years, the lines of the chronicle that belong to each turn, the question it turns on, and whose eyes to tell it through. The outline can be saved as text.
+- Nine shapes: a return, a fall, a court of knives, two enemies, a belief, a place, a small country, a people without a country, and one life that the player followed.
+- Code in `src/game/dramas/`. `kinds.ts` holds FINDERS. A finder looks for one shape in the records of the world and says how strong it is. A new kind of story is one more entry. Nothing in the simulation knows about stories.
+- Every kind gets a turn before any kind gets a second, and no realm is the subject of two.
+
 ## Follow a life, 30 December
 
 - A "Lives" button beside the others, and one on the page of every town. Pick a place, a calling and whether to begin at birth. The person gets a family, friends, a rival, a pupil, a wish and a secret, and the page tells their life season by season until the last page. Any way to play has it.

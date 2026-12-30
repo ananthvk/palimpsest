@@ -12,6 +12,7 @@ Run each with two or three seeds, and compare with the same command on the commi
 - `npx tsx scripts/history.ts 42 2000 | tail -150`: read it. Look for repeats, contradictions, and quiet stretches.
 - `npx tsx scripts/fuzz.ts 200 2 1200`: must be clean.
 - `npx tsx scripts/pantheon.ts passive 1,2,3` must lose, `smart+` must win around years 530 to 1000. `WISE=1` gives them bred rivals: `smart+` should need until about 740 to 1340, and `smart`, which ignores prayers, should lose more often than not.
+- `npx tsx scripts/worth.ts 1,2,3 8`: worship won per point of power for each miracle. Noise is large, so run twelve seeds before believing a small gap.
 - `npx tsx scripts/playtest.ts passive 1,2,3` should end by chapter 3 or 4, `smart` should reach 5 to 7.
 
 Report numbers before and after. If one seed looks odd, try three more before changing anything.

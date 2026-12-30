@@ -2,6 +2,9 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## What a miracle is worth
+`scripts/worth.ts` branches a game, works one miracle, and compares the share of worship 40 years on with the same world without it. The cheap miracles were fine. The two grandest were duds: a great temple won 0.05 points of worship per point of power and a holy war 0.00, against about 0.2 to 0.3 for Turn hearts and Bless harvest. Causes: gods built temples in their own capital, where everyone believed already, and a holy war was a plain war with a name. Now a temple goes where people half believe, a holy war divides its target from within, and land taken in any holy war hears the faith of whoever took it. Both are near 0.15 to 0.2, and cost a little less. Learned: measure the exciting buttons. They get used rarely, so nobody notices that they do nothing.
+
 ## The Oracle on a phone
 Played at phone size. The chapter, the candles and the button that speaks your prophecies now stay in sight while the list scrolls, and so does Hide. A chapter starts at Slow, because at the old speed 66 years were gone in 17 seconds, before anyone could read the odds and act on them.
 

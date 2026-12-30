@@ -1,5 +1,6 @@
 // Laws of the land: climate, food, people, disease, knowledge, custom and belief. All of it works
 // cell by cell from what the neighbours are doing. Nothing here knows what an empire is.
+import { abandon, yields } from './soil';
 import { L } from './laws';
 import { sq, clamp, dsin, dlog } from './dmath';
 import { rnd, rint, gauss, chance, pick, hash01, wpick } from './rng';
@@ -28,6 +29,7 @@ export function climate(w: World) {
 export function quake(w: World, c: number, volcano: boolean) {
   disk(w, c, volcano ? 6 : 4, (i, f) => { w.pop[i] *= 1 - (volcano ? 0.55 : 0.3) * f; w.dev[i] *= 1 - 0.7 * f; w.unrest[i] = clamp(w.unrest[i] + 0.2 * f); if (volcano) w.boon[i] *= 1 - 0.5 * f; });
   if (volcano) { w.warm -= 0.05; for (const i of w.m.landCells) w.boon[i] *= 0.93; }
+  if (volcano) for (let k = 1; k < w.cities.length; k++) { const t = w.cities[k], i = t.cell; if (!t.dead && w.year - t.founded > 10 && (i === c || w.m.nb.subarray(c * 8, c * 8 + 8).includes(i)) && !(w.own[i] && w.pol[w.own[i]].cap === i)) { abandon(w, t, `${V(t)} is under the ash, with bread still in the ovens`, 2); w.pop[i] *= 0.1; } }
   if (w.pop[c] > 4) ev(w, 'nature', w.pop[c] > 20 ? 2 : 1, volcano ? `A mountain near ${nearCity(w, c)} opens and buries the land in ash` : `The earth shakes ${nearCity(w, c)} to the ground`, c);
 }
 export function nearCity(w: World, c: number): string {
@@ -44,7 +46,7 @@ export function people(w: World) {
   for (const i of lc) {
     const t = m.temp[i] + w.warm, cold = t < 0.3 ? clamp(t / 0.3, 0.05, 1) : t > 0.95 ? 0.85 : 1;
     w.boon[i] += (1 - w.boon[i]) * 0.1;
-    const cap = (w.cap[i] = rich * w.food[i] * cold * w.boon[i] * (1 + 0.7 * w.dev[i]) * (1 - 0.35 * w.unrest[i]) * (home ? home[w.cultures[w.cul[i]].kind ?? 0][m.biome[i]] : 1)), p = w.pop[i];
+    const cap = (w.cap[i] = rich * w.food[i] * cold * w.boon[i] * (w.soil ? yields(w.soil[i]) : 1) * (1 + 0.7 * w.dev[i]) * (1 - 0.35 * w.unrest[i]) * (home ? home[w.cultures[w.cul[i]].kind ?? 0][m.biome[i]] : 1)), p = w.pop[i];
     const r = p / (cap + 0.01);
     w.pop[i] = Math.max(0.02, p + p * (r < 1 ? LAW.growth * (folk ? folk[w.cultures[w.cul[i]].kind ?? 0].breed : 1) * (1 - r) : -Math.min(0.12, 0.06 * (r - 1))));
     if (r > 1.25 && p > 3) w.unrest[i] = clamp(w.unrest[i] + 0.03);
@@ -128,6 +130,8 @@ export function invent(w: World, i: number, p: number): boolean {
   if (!w.firsts[q.key]) { w.firsts[q.key] = w.year; ev(w, 'tech', q.era > 5 || ['writing', 'iron', 'gunpowder', 'printing', 'ocean', 'philosophy'].includes(q.key) ? 3 : 1, `The ${C(cu)} of ${nearCity(w, i)} ${w.late.winter ? `find ${q.name.toLowerCase()} again, in old books and older ruins. ${q.note}` : `are the first to know ${q.name.toLowerCase()}. ${q.note}`}`, i); }
   return true;
 }
+/** Drops the newest skill no other skill here leans on. */
+export function fade(w: World, i: number) { for (let t = NT - 1; t > 3; t--) if (know(w, i, t) && !TECHS.some(q => q.pre.includes(TECHS[t].key) && know(w, i, q.id))) { forget(w, i, t); return; } }
 export function decayKnowledge(w: World) {
   if ((w.cfg.off ?? 0) & OFF.loss) return;
   // Skills with few practitioners are forgotten when a land empties or burns.

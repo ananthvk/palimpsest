@@ -4,4 +4,4 @@ export const BIOMES = ['Ocean', 'Coastal waters', 'Ice cap', 'Tundra', 'Boreal f
 export const enum R { None, Copper, Iron, Gold, Silver, Horses, Salt, Spice, Dyes, Gems, Marble, Furs, Wine, Coal, Oil, Fish }
 export const RESOURCES = ['None', 'Copper', 'Iron', 'Gold', 'Silver', 'Horses', 'Salt', 'Spices', 'Dyes', 'Gems', 'Marble', 'Furs', 'Wine', 'Coal', 'Oil', 'Fisheries'];
 /** What a world can do without: peoples that stand still, knowledge that is lost, and luck in who thinks of what. */
-export const OFF = { still: 1, loss: 2, luck: 4 } as const;
+export const OFF = { still: 1, loss: 2, luck: 4, soil: 8 } as const;

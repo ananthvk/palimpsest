@@ -5,7 +5,7 @@ import { MapGL } from '../render/gl';
 import { drawDetail } from '../render/detail';
 import { paintMap, css } from '../render/paint';
 import { carrier, fig, vessel } from '../render/folk';
-import { lairs, wildlife } from '../render/wild';
+import { lairs, remains, wildlife } from '../render/wild';
 import { buildRivers, drawCities, drawWonders, drawLabels, fitLabels, type Cam, type Label, wide } from '../render/overlay';
 import { cellAt } from '../sim/terrain';
 import { PW } from '../sim/powers';
@@ -39,6 +39,7 @@ export function MapView() {
       g.save(); g.translate(s.W / 2 - cam.x * cam.z, s.H / 2 - cam.y * cam.z); g.scale(cam.z, cam.z); const dark = E.mode === 'night'; g.strokeStyle = dark ? 'rgba(20,36,58,.9)' : 'rgba(62,116,136,.82)'; g.lineCap = 'round'; for (const r of s.rivers) { if (r.w * cam.z < 0.35) continue; g.lineWidth = Math.max(r.w, 0.55 / cam.z); g.stroke(r.p); } g.restore();
       const now2 = E.view === null; if (cam.z >= 12 && E.screen === 'play' && !dark) { const yr = Math.round(E.year); drawDetail(g, m, E.layers()!, [...E.cities.values()].filter(c => c.founded <= yr && (!c.dead || c.dead > yr)), cam, s.W, s.H, d, `${E.mapVer}|${Math.floor(yr / (E.speed > 10 ? 40 : 5))}|${E.view === null}`); }
       if (cam.z > 11 && E.screen === 'play' && !dark) wildlife(g, m, E.layers()!.pop, cam, s.W, s.H, now, calm);
+      if (!dark && E.screen === 'play' && cam.z >= 5) { const yr = Math.round(E.year), live = new Set<number>(); for (const c of E.cities.values()) if (c.founded <= yr && (!c.dead || c.dead > yr)) live.add(c.cell); remains(g, m, E.cities.values(), yr, live, now2 ? E.f.live.soil : undefined, cam, s.W, s.H, SANS, E.mode === 'land'); }
       if (now2 && !dark && (E.mode === 'trade' || cam.z > 6)) routes(g, X, Y, now, calm, s.W, s.H);
       if (now2 && !dark && cam.z > 11 && E.screen === 'play') errands(g, X, Y, now, calm, s.W, s.H);
       if (now2) for (const c of E.f.battles) { const x = X(m.sx[c]), y = Y(m.sy[c]); if (x < 0 || y < 0 || x > s.W || y > s.H) continue; const q = Math.max(2.2, cam.z * 0.2), f = calm ? 0.8 : 0.5 + 0.5 * Math.sin(now / 160 + c); g.strokeStyle = `rgba(150,24,44,${0.35 + 0.5 * f})`; g.lineWidth = Math.max(1.2, q * 0.35); g.beginPath(); g.moveTo(x - q, y - q); g.lineTo(x + q, y + q); g.moveTo(x + q, y - q); g.lineTo(x - q, y + q); g.stroke(); }
@@ -64,7 +65,7 @@ export function MapView() {
   const click = (c: number) => {
     if (c < 0 || !E.m) return; const l = E.layers(); if (!l) return; const own = l.own[c];
     if (E.power) { const p = PW[E.power]; if (E.view !== null) { E.note('You are looking at the past. Return to the present to use powers.', 'bad'); return; } if (p.target === 'cell') E.cast(p.key, c); else if (p.target === 'realm') E.cast(p.key, c, own || undefined); else if (p.target === 'pair') { if (!own) { E.note('No realm rules there. Pick land inside a border.', 'bad'); return; } if (!E.first) { E.first = own; E.bump(); } else { if (E.first === own) { E.note('Pick a different realm for the second one.', 'bad'); return; } E.cast(p.key, c, E.first, own); E.first = null; E.bump(); } } return; }
-    if (!E.m.land[c]) { E.select(null); return; } if (cam.z > 7) { const t = E.f!.cities.find(q => q.cell === c && !q.dead); if (t && cam.z > 11) { E.select({ kind: 'city', id: t.id }); return; } }
+    if (!E.m.land[c]) { E.select(null); return; } if (cam.z > 7) { const t = E.f!.cities.find(q => q.cell === c && !q.dead); if (t && cam.z > 11) { E.select({ kind: 'city', id: t.id }); return; } if (!t && cam.z > 9) { let q = 0, y = 0; for (const x of E.cities.values()) if (x.cell === c && x.dead > y) { q = x.id; y = x.dead; } if (q) { E.select({ kind: 'city', id: q }); return; } } }
     if (E.mode === 'cultures' || E.mode === 'tongues') E.select({ kind: 'culture', id: l.cul[c] }); else if (E.mode === 'faiths') E.select({ kind: 'religion', id: l.rel[c] }); else if (E.mode === 'realms' && own) E.select({ kind: 'polity', id: own }); else E.select({ kind: 'cell', id: c });
   };
   const down = (ev: React.PointerEvent) => { if (E.screen === 'title') return; box.current!.setPointerCapture(ev.pointerId); const s = S.current; s.ptr.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); let brush = 0; if (E.power === 'grant' && E.view === null) { const c = at(ev.clientX, ev.clientY); brush = c >= 0 ? E.f!.live.own[c] : 0; if (!brush) E.note('Start inside the realm that should grow, then drag outward.', 'bad'); } s.drag = { x: ev.clientX, y: ev.clientY, cx: cam.x, cy: cam.y, moved: false, brush, last: -1 }; if (s.ptr.size === 2) { const [a, b] = [...s.ptr.values()]; s.pinch = Math.hypot(a.x - b.x, a.y - b.y); } };

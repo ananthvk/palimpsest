@@ -47,3 +47,9 @@ The nature hangs on the map as `m.nat`, so the page gets it with the map. On Ear
 ## Letters
 
 Writing is hard to think of and easy to borrow. When a quarter of a people live where writing is known, they take letters from their parent people, or the people whose faith they hold, or the neighbour they touch most. Only if none of these can write do they make up their own. The record is `Culture.scr`: a seed, and one number for each time the script passed on. `game/glyphs.ts` grows everything from those: what a sign stands for (sound, syllable, word), the pen, the direction, the shapes. Each passing on swaps some shapes, so related scripts look related. When a people dies and no living script descends from theirs, no one alive can read it.
+
+## Soil and ruins
+
+Every cell has `w.soil`, from 0 (rested) to 1 (spent), then 2 (failed). It rises where a crowd eats close to all the land can give, faster on thin or dry soils and on salted river fields, slower with crop rotation, and not at all with fertiliser. A failed cell gives a tenth of its food and makes its neighbours fail sooner, so whole regions go together. After about 180 years it is good again. Bless harvest restores it. The Land map shows it pale. The switch `OFF.soil` turns it off.
+
+A dead town keeps `k0`, `k1`, `cul` and `rel`: what it knew, whose it was, what it believed. `reads()` in `ruins.ts` decides if anyone can read it. Measure with `npx tsx scripts/ruins.ts <seed> <years>`.

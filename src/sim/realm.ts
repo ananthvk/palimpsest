@@ -1,5 +1,6 @@
 // Laws of power: how a crowd becomes a state, how far its orders carry, who inherits it,
 // and what happens in the places that no longer listen.
+import { settleOver, under } from './ruins';
 import { L } from './laws';
 import { raise } from './wonders';
 import { sq, clamp, dexp, dpow } from './dmath';
@@ -46,7 +47,7 @@ const hints = (w: World, i: number): Concept[] => { const m = w.m, h: Concept[] 
 export function addCity(w: World, i: number, by: number): City {
   const id = w.cities.length, lang = w.cultures[w.cul[i]].lang; let q = placeName(w, w.langs, lang, hints(w, i)); for (let k = 0; k < 8 && w.cities.some(c => c?.name === q.name); k++) q = placeName(w, w.langs, lang, k > 3 ? [] : hints(w, i));
   const c: City = { id, name: q.name, gloss: local(w.m, q.gloss), past: [], cell: i, founded: w.year, by, pop: 0.6, peak: 1, trade: 0, wonders: [], known: [], dead: 0, lang };
-  w.cities.push(c); w.city[i] = id; return c;
+  const old = under(w, i); w.cities.push(c); w.city[i] = id; if (old) settleOver(w, c, w.cities[old]); return c;
 }
 export function blank(w: World, cul: number, rel: number, cap: number, gov: Gov, stem: string, parent: number, how: string): Polity {
   const id = w.pol.length, dynName = personName(w, w.langs, w.cultures[cul].lang, w.cultures[cul].descent === 1), dyn = newDyn(w, cul, id, dynName);
@@ -151,8 +152,8 @@ function rot(w: World, p: Polity) {
   if (p.rot > 0.45 && p.ruler.stew > 0.7 && w.year - p.ruler.from > 6 && chance(w, 0.03)) { p.rot *= 0.4; p.legit = clamp(p.legit + 0.1); p.ruler.deeds.push('reformed the state'); if (p.cells > 40) ev(w, 'ruler', p.cells > 150 ? 2 : 1, `${p.ruler.name} sweeps the old families from office and remakes ${P(p)}`, p.cap); }
   if (p.cells > 70 && p.rot > 0.6 && chance(w, (0.02 / w.laws[L.loyalty]) * (p.rot - 0.5) * (0.4 + 3 * p.unrest) * (1.5 - p.legit) * (1 + p.exhaust * 2) * Math.min(2.2, p.cells / 200))) collapse(w, p, fresh(w, has(p.k0, p.k1, TK.enlighten) ? ['The bank runs dry on a Tuesday, and by Friday there are borders.', 'No parliament can agree on what the country is for.', 'The army stays in its barracks and waits to see who wins.', 'Every province holds its own vote, and every vote is to leave.', 'Seven committees are formed to save it, and they do not recognise each other.', 'People stop believing in it at about the same time, like a song going out of fashion.'] : ['The treasury is empty and the governors stop answering letters.', 'Unpaid legions choose their own emperors.', 'The court fights over titles while the provinces stop sending grain.', 'Too many princes, too few thrones.', 'It had grown so wide that an order and its cancellation arrived together.', 'The road crews are not paid, and after that everything is far away.', 'The old provinces remember their old names, all in one summer.']));
 }
-function moveCapital(w: World, p: Polity, cs: Int32Array) {
-  let b = cs[0], bs = -1; for (const i of cs) { const c = w.city[i] ? w.cities[w.city[i]].pop * 3 + 5 : 0, s = (c + w.pop[i]) * (w.cul[i] === p.cul ? 2 : 1); if (s > bs && !w.occ[i]) { bs = s; b = i; } }
+export function moveCapital(w: World, p: Polity, cs: Int32Array) {
+  if (!cs.length) return; let b = cs[0], bs = -1; for (const i of cs) { const c = w.city[i] ? w.cities[w.city[i]].pop * 3 + 5 : 0, s = (c + w.pop[i]) * (w.cul[i] === p.cul ? 2 : 1); if (s > bs && !w.occ[i]) { bs = s; b = i; } }
   p.cap = b; p.capY = w.year; if (!w.city[b]) addCity(w, b, p.id); if (cs.length > 6) ev(w, 'state', 1, `${P(p)} moves its seat to ${V(w.cities[w.city[b]])}`, b); w.dist[b] = 0;
 }
 export function end(w: World, p: Polity, why: string) {
@@ -263,7 +264,7 @@ export function towns(w: World) {
   for (let k = 1; k < w.cities.length; k++) { const c = w.cities[k]; if (c.dead) continue; const i = c.cell, o = w.own[i], p = o ? w.pol[o] : null; const goal = w.pop[i] * (0.12 + 0.35 * w.dev[i]) + c.trade * 2.2 * (0.4 + w.dev[i]) + (p && p.cap === i ? dpow(p.pop + 1, 0.62) * 0.55 : 0); c.pop += (goal - c.pop) * 0.035; if (w.plag[i]) c.pop *= 0.94; if (c.pop > c.peak) c.peak = c.pop; c.trade *= 0.985;
     if (w.pop[i] < 0.5 && c.pop < 0.7 && w.year - c.founded > 60) { c.dead = w.year; w.city[i] = 0; w.ruin[i] = 1; if (c.peak > 8) ev(w, 'city', 1, `Sand and weeds take ${V(c)}. No one lives there now`, i); } }
   let live = 0; for (const c of w.cities) if (c && !c.dead) live++; const crowd = 9 * (1 + (live * live) / 7000);
-  for (let k = 0; k < 30; k++) { const i = m.landCells[rint(w, m.landCells.length)]; if (w.city[i] || !w.own[i] || w.pop[i] < crowd || !chance(w, 0.12 * Math.min(2.5, w.pop[i] / 14) * (m.coast[i] || m.flux[i] > 14 ? 1.8 : 0.8))) continue; let ok = true; disk(w, i, 4.3, j => { if (w.city[j]) ok = false; }); if (ok && w.cities.length < 60000) addCity(w, i, w.own[i]); }
+  for (let k = 0; k < 30; k++) { const i = m.landCells[rint(w, m.landCells.length)]; if (w.city[i] || !w.own[i] || w.pop[i] < crowd || !chance(w, 0.12 * Math.min(2.5, w.pop[i] / 14) * (m.coast[i] || m.flux[i] > 14 ? 1.8 : 0.8) * (w.ruin[i] ? 6 : 1))) continue; let ok = true; disk(w, i, 4.3, j => { if (w.city[j]) ok = false; }); if (ok && w.cities.length < 60000) addCity(w, i, w.own[i]); }
 }
 export function commerce(w: World) {
   const m = w.m, live = w.cities.filter(c => c && !c.dead && c.pop > 1.5);

@@ -5,7 +5,7 @@ import { hash } from './rng';
 import { TK } from './tech';
 import type { World } from './types';
 
-export interface Script { /** Shapes grow from this number. */ seed: number; /** One number for each time it passed to another people. */ chain: number[]; /** Taught by this people, or 0. */ from: number; how: 'own' | 'parent' | 'faith' | 'neighbour'; y: number; /** The year the last of them forgot how. */ lost?: number }
+export interface Script { /** Shapes grow from this number. */ seed: number; /** One number for each time it passed to another people. */ chain: number[]; /** Taught by this people, or 0. */ from: number; how: 'own' | 'parent' | 'faith' | 'neighbour'; y: number; /** The year the last of them forgot how. */ lost?: number; /** The year scholars worked it out again after its people died. */ read?: number }
 export function letters(w: World) {
   if (w.year % 10 !== 7) return; const m = w.m, n = w.cultures.length, all = new Float64Array(n), can = new Float64Array(n), touch = new Map<number, number>();
   for (const i of m.landCells) { const c = w.cul[i], p = w.pop[i]; all[c] += p; if (know(w, i, TK.writing)) can[c] += p; if (w.cultures[c].scr) continue; const add = (o: number) => { if (o && o !== c && w.cultures[o].scr) touch.set(c * 65536 + o, (touch.get(c * 65536 + o) ?? 0) + 1); }; add(w.cul2[i]); for (let d = 0; d < 8; d++) { const j = m.nb[i * 8 + d]; if (j >= 0 && m.land[j] && w.pop[j] > 0.3) add(w.cul[j]); } }

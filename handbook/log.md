@@ -2,6 +2,9 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## City views for the space ages
+Orbital cities get glass, gardens and a ship leaving. Stellar cities get spires and a road into the sky. Nothing learned except that domes need ribs to read as glass.
+
 ## City maps
 Asked for: a city map with streets and buildings, all generated. `game/plan.ts` lays quarters outward in a fixed order, so the same city can be drawn at any year of its life and the old town is always inside the new one. Real things come from the simulation: the size at each date, the tools of that date (a ruler appears with the Renaissance, factories and rail later), the direction of the sea, the river and each trading partner, the works, the seat, the faith, and the dead town underneath. Learned: record growth when it happens. A plan drawn only from today's size can say nothing about its past.
 

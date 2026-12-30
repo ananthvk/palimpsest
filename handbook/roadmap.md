@@ -11,7 +11,7 @@ Update this with every commit. Top of the list is what to do next.
 - [x] Interface pass with motion and touch guidance
 - [x] Ages to the stars: ten techs after space flight (11 free slots left in the masks), arks that land and write home
 - [x] Peoples that stand still, with a cause, a sign on the Cultures and Knowledge maps, a prayer in Pantheon and a cure
-- [ ] City views for the Orbital and Stellar ages. `skyline.ts` still stops at the Atomic age
+- [x] City views for the Orbital and Stellar ages
 - [x] **Worlds other than Earth**, with magic or from nothing. See [worlds.md](worlds.md)
 - [x] Switches for standing still, lost knowledge and luck in discovery
 - [x] Lairs and wild animals as pictures on the map (`render/wild.ts`)

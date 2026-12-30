@@ -10,6 +10,7 @@ import { chance, hash, pick, range, rint, rnd } from './rng';
 import { disk, nearCity } from './land';
 import { L } from './laws';
 import { asked, dial } from './make';
+import { inHand, slain, swallowed } from './relics';
 import { TK } from './tech';
 import { wordsmith, type Beast } from './life';
 import { personName } from './language';
@@ -505,7 +506,8 @@ function hunt(w: World, q: Lair, x: Beast, p: Polity, royal: boolean) {
   const ways = royal
     ? 0.1 + R.mart * 0.4 + (R.blessed ? 0.3 : 0) + (R.great ? 0.15 : 0) + Math.min(0.15, p.mil * 0.002)
     : range(w, 0, 0.45) + (pupil?.good ?? 0);
-  const odds = clamp(ways + armsOf(w, p) - mo.power * 0.35 - (q.sea ? 0.1 : 0), 0.03, 0.97);
+  const held = inHand(w, p);
+  const odds = clamp((held?.good ?? 0) + ways + armsOf(w, p) - mo.power * 0.35 - (q.sea ? 0.1 : 0), 0.03, 0.97);
   if (rnd(w) >= odds) {
     q.tried++;
     q.mind.wrath = clamp(q.mind.wrath + 0.25);
@@ -513,6 +515,7 @@ function hunt(w: World, q: Lair, x: Beast, p: Polity, royal: boolean) {
     q.foes.push({ y: w.year, who, pol: p.id, why: 'kill', end: royal ? 'fled' : 'died' });
     told(w, q, royal ? `Broke the army that ${who} of ${P(p)} brought` : `Killed ${who}, who had come alone`);
     if (royal) {
+      swallowed(w, q, p);
       p.legit = clamp(p.legit - 0.08);
       p.exhaust = clamp(p.exhaust + 0.08);
     }
@@ -549,6 +552,7 @@ function slay(w: World, q: Lair, x: Beast, p: Polity, who: string, royal: boolea
   q.foes.push({ y: w.year, who, pol: p.id, why: 'kill', end: 'slew' });
   told(w, q, `Was killed by ${bare} of ${P(p)}`);
   p.gold += q.hoard * 0.8;
+  slain(w, q, p, bare);
   if (royal) {
     p.legit = clamp(p.legit + 0.25);
     R.deeds.push(`killed ${q.name}`);

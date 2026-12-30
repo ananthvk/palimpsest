@@ -3,6 +3,8 @@ import { C, P, V } from '../sim/core';
 import { schoolOf, type Piece, type School } from '../sim/art';
 import { BODIES, LINES, SPACES, type Manner } from '../sim/art/manner';
 import { MEDIA, type Medium, type Surface } from '../sim/art/media';
+import type { Script } from '../sim/letters';
+import { read as readRunes, type Read, type SayingKey } from '../sim/relics/runes';
 import { hash, hash01 } from '../sim/rng';
 import { earthPlants, type Beast, type Plant } from '../sim/life';
 import { metalName, metalOf } from '../sim/metals';
@@ -45,6 +47,8 @@ export interface PieceD {
   fame: number;
   gone?: number;
   fate: [number, string][];
+  /** The words cut into the foot of a statue. */ runes?: Read;
+  script?: Script;
   /** What it says about whoever ordered it. */ note: string;
   shown: Shown;
 }
@@ -172,6 +176,23 @@ const card = (w: World, x: Piece, memo: Memo): CardD => ({
   gone: x.gone,
   shown: shownOf(w, x, memo),
 });
+const FOOT: Partial<Record<Piece['topic'], SayingKey>> = {
+  ruler: 'stands',
+  god: 'watch',
+  people: 'folk',
+  beast: 'tame',
+};
+/** The line on the foot of a statue, in the language and letters of those who made it. */
+function foot(w: World, x: Piece): Pick<PieceD, 'runes' | 'script'> {
+  const key = FOOT[x.topic];
+  const c = w.cultures[schoolOf(w, x.school).cul];
+  if (!key || !c?.scr || MEDIA[x.medium].surface !== 'statue') return {};
+  const owner = x.topic === 'ruler' ? x.title.split(',')[0].split(' at ')[0] : undefined;
+  return {
+    runes: readRunes(w, c.lang, { key, maker: x.by, place: w.cities[x.made].name, owner }),
+    script: c.scr,
+  };
+}
 export function piecePage(w: World, id: number): PieceD | null {
   const x = w.canon?.pieces.find(q => q.id === id);
   if (!x) return null;
@@ -190,6 +211,7 @@ export function piecePage(w: World, id: number): PieceD | null {
     gone: x.gone,
     fate: x.fate,
     note: x.city !== x.made && !x.gone ? `${w.cities[x.made].name} would like it back` : '',
+    ...foot(w, x),
     shown: shownOf(w, x),
   };
 }

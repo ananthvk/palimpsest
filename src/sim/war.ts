@@ -11,6 +11,7 @@ import { holdAt, tried } from './forts';
 import { worksAt } from './town';
 import { ask, reckon } from './divine/omens';
 import { eastOf } from './around';
+import { inHand, spoils } from './relics';
 import { takeApart } from './capture';
 import { abandon } from './soil';
 import { shelter } from './heights';
@@ -574,6 +575,7 @@ export function campaigns(w: World) {
         bread *
         (1 + tonic(w, a.cul, 'war')) *
         (edge(w, a.cul) / edge(w, d.cul)) *
+        ((1 + (inHand(w, a)?.good ?? 0) * 0.5) / (1 + (inHand(w, d)?.good ?? 0) * 0.5)) *
         (1 + 0.14 * (hands(w, a.cul) - hands(w, d.cul)));
       const pd =
         (d.mil / fronts.get(d.id)!) *
@@ -770,6 +772,7 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
     X.exhaust *= 0.35;
     X.legit = clamp(X.legit + 0.08);
     L.legit = clamp(L.legit - 0.14);
+    spoils(w, X, L, `the ${W.name}`.replace(/^the the /i, 'the '));
     const left = [...cellsOf(L.id)].filter(i => w.own[i] === L.id);
     if (
       left.length &&

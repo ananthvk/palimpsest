@@ -6,6 +6,7 @@ import { useAnswer } from './extra';
 import { Lines } from './Event';
 import { Rich } from './Inspector';
 import { Plate } from './Plate';
+import { Words } from './Relics';
 import { cap } from './text';
 import './css/art.css';
 
@@ -75,6 +76,12 @@ export function PiecePage({ s }: { s: Sel }) {
       <p>
         <Rich s={d.shows} />. {fame(d.fame)}
       </p>
+      {d.runes && (
+        <section>
+          <h3>What is cut into its foot</h3>
+          <Words r={d.runes} script={d.script} />
+        </section>
+      )}
       <section>
         <h3>What became of it</h3>
         <ul>

@@ -650,6 +650,11 @@ export default function Encyclopedia({ close: shut }: { close: () => void }) {
     E.run(0);
     box.current?.focus();
   }, []);
+  // Whoever follows a link out of the book wants to see where it leads.
+  const came = useRef(E.sel);
+  useEffect(() => {
+    if (E.sel !== came.current) shut();
+  }, [E.sel]);
   const go = (t: Tab, p: number | null = null) => {
     setTab(t);
     setPick(p);

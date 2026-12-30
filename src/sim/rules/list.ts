@@ -289,6 +289,17 @@ export const RULES = {
     },
     needs: 'made up',
   },
+  relics: {
+    group: 'Work and trade',
+    name: 'Legendary things',
+    says: 'A great master makes one thing to be remembered by. It is inherited, stolen, lost and found, and everything that happens to it is written down',
+    nums: {
+      made: [0, 10, 1, 'How often a master makes such a thing'],
+      weight: [0, 4, 1, 'How much it helps whoever has it'],
+      words: [0, 4, 1, 'How much force the words on it have, where the ground hums'],
+    },
+    needs: 'made up',
+  },
   metals: {
     group: 'Work and trade',
     name: 'From ore to metal',

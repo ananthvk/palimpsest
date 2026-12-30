@@ -25,6 +25,7 @@ import { sacred } from './sacred';
 import { energyPage, hearthOf, larderOf, webAt } from './energy';
 import { growsAt, habitOf, medicine, plantPage, sacredOf } from './herbs';
 import { buildingBook, peopleBuild, townBuild } from './building';
+import { relicBook, relicPage, relicsIn } from './relics';
 import { cityArt, gallery, peopleArt, piecePage, rulerArt } from './art';
 import { notable } from './lives';
 import { realmRegions } from './regions';
@@ -82,6 +83,9 @@ export const ANSWERS: Record<string, Answer> = {
   townHands,
   gallery,
   piecePage,
+  relicPage,
+  relicBook,
+  relicsIn,
   cityArt,
   peopleArt,
   rulerArt,

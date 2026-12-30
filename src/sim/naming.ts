@@ -68,6 +68,23 @@ const IDEA = {
   rider: 8136,
   common: 8137,
   union: 8138,
+  me: 8139,
+  made: 8140,
+  gave: 8141,
+  serve: 8142,
+  sleep: 8143,
+  know: 8144,
+  fear: 8145,
+  return: 8146,
+  eat: 8147,
+  drink: 8148,
+  hold: 8149,
+  stand: 8150,
+  fall: 8151,
+  blood: 8152,
+  night: 8153,
+  storm: 8154,
+  truth: 8155,
 } as const;
 export type Idea = keyof typeof IDEA | Concept;
 const isConcept = (x: string): x is Concept => (CONCEPTS as readonly string[]).includes(x);

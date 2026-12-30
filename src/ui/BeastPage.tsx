@@ -7,6 +7,7 @@ import { PastOf } from './Event';
 import { useAnswer } from './extra';
 import { Bar, Rich } from './Inspector';
 import { Plate } from './Plate';
+import { BeastRelics } from './Relics';
 import { E, type Sel } from './engine';
 import { cap } from './text';
 import { nature } from '../game/pages';
@@ -99,6 +100,7 @@ export function BeastPage({ s }: { s: Sel }) {
       ) : (
         <p>Nobody has dared yet.</p>
       )}
+      <BeastRelics id={q.id} />
       <h3>Its life</h3>
       <ul className="lairs">
         {[...q.life].reverse().map((x, i) => (

@@ -108,6 +108,15 @@ A list with gaps came back from a file with nulls in the gaps, and a world opene
 
 **Learned.** Until now a life only read the world. A gift is the one exception, and it is safe because it is recorded as a deed of the player.
 
+### Legendary things, and runes that say something
+
+- **Relics** (`src/sim/relics/`): now and then a great master makes the one thing they will be remembered for. It has a kind (`forms.ts`: sword, crown, bell, mirror and so on), a metal with the place it was dug or fell, sometimes a stone, a reason, and a name in the maker's language. After that it is carried: inherited, taken at the end of a war, sold by a broke court, lost on a field, buried with a town, lain on by a beast, found by somebody digging a well, put behind glass. Every line of its road is written on the day it happens.
+- **It matters a little.** The best weapon in a ruler's hand helps against beasts and on the field, and a crown makes a throne look more rightful. Three numbers on the Laws page.
+- **Runes** (`relics/runes.ts`): the text is a real sentence in the maker's language, in the word order that language has, drawn in that people's own letters, with a word by word reading. Where the ground hums the words have force: an edge, a ward, a way home, quiet, a curse on whoever took it, luck. Statues have a line on the foot, made the same way.
+- Links out of the encyclopedia now close it, because the page they lead to lay behind it.
+
+**Learned.** A long life makes a long list. Runs of the same thing (heirs, wars won) are folded into one line that counts.
+
 ## Bloodlines
 
 What changed: a new law, `bloodlines` (`src/sim/bloodline/`). A family can carry something from one ancestor: they killed an old beast and drank, were its friend, were born where the ground hums, or come from somebody who became a god. `gifts.ts` lists what can be inherited and which body of beast it fits. It thins with each generation, grows when two such families marry, and now and then a child has all of it. Heirs without a throne marry into one, are carried to one, or go up against the next beast. Weak houses sometimes make an ancestor up, and their page says that there is nothing in it.

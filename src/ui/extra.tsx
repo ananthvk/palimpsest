@@ -7,6 +7,7 @@ import { EnergyPage, HearthPart, Larder, LifeHere } from './Energy';
 import { GrowsHere, HabitPart, MedicinePage, PlantPage, SacredPlant } from './Herbs';
 import { BuildingPage, PeopleBuild, TownBuild } from './Building';
 import { ArtPage, CityArt, PeopleArt, PiecePage } from './Art';
+import { RealmRelics, RelicPage, RelicsPage, TownRelics } from './Relics';
 import { LearningPage, MasterPage, PeopleLearn, TownHands } from './Learning';
 import { RealmRegions } from './Regions';
 import { LinePage, RealmBlood } from './Bloodline';
@@ -59,6 +60,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
   polity: [
     RealmNames,
     RealmBlood,
+    RealmRelics,
     RealmRegions,
     RealmDress,
     Rule,
@@ -87,7 +89,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
     PeopleSky,
   ],
   religion: [Sacred, SacredPlant, SeePart],
-  city: [LiveHere, CityLife, TownBuild, TownHands, CityArt, Larder, CityMinds, Market, CityGuards, CityNames],
+  city: [LiveHere, CityLife, TownBuild, TownHands, TownRelics, CityArt, Larder, CityMinds, Market, CityGuards, CityNames],
   cell: [GrowsHere, LifeHere, ClimateHere, LawHere],
 };
 /** Pages of their own for kinds of thing that the inspector does not know by heart. */
@@ -99,6 +101,7 @@ export const PAGES: Partial<Record<Sel['kind'], ComponentType<{ s: Sel }>>> = {
   drama: DramaPage,
   plant: PlantPage,
   piece: PiecePage,
+  relic: RelicPage,
   master: MasterPage,
   line: LinePage,
   stars: StarsPage,
@@ -130,6 +133,7 @@ export const TABS: {
   { key: 'questions', name: 'Great questions', page: Questions },
   { key: 'building', name: 'Ways to build', page: BuildingPage },
   { key: 'learning', name: 'Masters and pupils', when: madeUp, page: LearningPage },
+  { key: 'relics', name: 'Legendary things', when: () => madeUp() && !!E.f?.year, page: RelicsPage },
   { key: 'art', name: 'Art', when: () => madeUp() && !!E.f?.year, page: ArtPage },
   { key: 'metals', name: 'Smiths and alloys', page: MetalPage },
   { key: 'medicine', name: 'Medicine', page: MedicinePage },

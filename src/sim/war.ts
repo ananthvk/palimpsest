@@ -5,7 +5,7 @@ import { L } from './laws';
 import { topple } from './wonders';
 import { clamp, dexp } from './dmath';
 import { rnd, rint, chance, pick, wpick } from './rng';
-import { NL, RESOURCES } from './terrain';
+import { NL, bank, RESOURCES } from './terrain';
 import { TECHS, TK, has } from './tech';
 import { know, addRel, index, F, P, V, cellsOf, ev, fresh, holder, scar, the } from './core';
 import { langDist } from './language';
@@ -532,7 +532,8 @@ export function campaigns(w: World) {
       const pd =
         (d.mil / fronts.get(d.id)!) *
           reachAt(w, d, j) *
-          (0.7 + 0.32 * m.rough[j]) *
+          (0.62 + 0.4 * m.rough[j]) *
+          bank(m, i, j) *
           (w.city[j] ? 1.25 * df * shelter(w, j) : 1 + (df - 1) * 0.35) *
           (w.own[j] === d.id ? 1.1 : 0.85) +
         0.05;

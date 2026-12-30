@@ -161,6 +161,8 @@ export function buildMap(cfg: MapConfig): StaticMap {
   const drawn = cfg.shape === 'drawn' ? drawnBase(cfg.drawn ?? '') : null;
 
   const hm = new Float32Array(hw * hh);
+  /** How much of each height is mountain, and the rest is the slow swell of a continent. */
+  const lift = new Float32Array(hw * hh);
   // Slow fields are computed once per cell corner and interpolated.
   const cw = w + 1;
   const ch = h + 1;
@@ -242,8 +244,11 @@ export function buildMap(cfg: MapConfig): StaticMap {
         const r = lerp(lerp(ridge[k], ridge[k + 1], tx), lerp(ridge[k + cw], ridge[k + cw + 1], tx), ty);
         const f = N1.fbm(fx * 0.055, fy * 0.055, 6);
         let e = c + f * (drawn ? 0.3 : 0.62);
-        if (r > 0) e += r * (0.25 + 0.75 * N2.ridge(fx * 0.11, fy * 0.11, 4)) * 0.75 * mountains;
-        else e += r * 0.12;
+        if (r > 0) {
+          const up = r * (0.25 + 0.75 * N2.ridge(fx * 0.11, fy * 0.11, 4)) * 0.75 * mountains;
+          lift[y * hw + x] = up;
+          e += up;
+        } else e += r * 0.12;
         if (ragged !== 1) e += (ragged - 1) * 0.16 * N1.fbm(fx * 0.23 + 7, fy * 0.23, 3);
         if (rough !== 1) e += (rough - 1) * 0.14 * N2.fbm(fx * 0.4 + 31, fy * 0.4, 3);
         hm[y * hw + x] = e;
@@ -253,7 +258,7 @@ export function buildMap(cfg: MapConfig): StaticMap {
   if (cfg.shape !== 'earth') raise();
   const planet = planetOf(cfg);
   if (cfg.shape === 'earth') earthHeights(hm, hw, hh, dial(cfg, 'sea'), N1);
-  else seaLevel(hm, drawn ? null : cfg.land);
+  else seaLevel(hm, lift, drawn ? null : cfg.land);
   if (cfg.make) {
     if (planet.relief !== 1) {
       for (let i = 0; i < hm.length; i++) if (hm[i] > 0) hm[i] = Math.min(1.15, hm[i] * planet.relief);
@@ -333,16 +338,33 @@ export function buildMap(cfg: MapConfig): StaticMap {
   return m;
 }
 
+/** The shape of dry land. Most of a continent lies low, and only chains where plates meet stand high. */
+const LAND = {
+  /** The most that a plain far from the sea can rise, and how quickly it does. */ swell: 0.42,
+  ease: 0.55,
+  /** Share of the height that mountains add. */ chains: 0.86,
+  /** A chain fades out over this much height above the shore. */ foot: 0.12,
+};
 /** The sea rises until the wanted share of the map is dry. Without a share, zero is the shore. */
-function seaLevel(hm: Float32Array, share: number | null) {
-  const sample = new Float32Array(Math.floor(hm.length / 7));
-  for (let i = 0; i < sample.length; i++) sample[i] = hm[i * 7];
-  sample.sort();
-  const sea = share === null ? 0 : sample[Math.floor(sample.length * (1 - share))];
-  const top = sample[Math.floor(sample.length * 0.9985)];
+function seaLevel(hm: Float32Array, lift: Float32Array, share: number | null) {
+  const nth = (of: Float32Array, part: number) => {
+    const some = new Float32Array(Math.floor(of.length / 7));
+    for (let i = 0; i < some.length; i++) some[i] = of[i * 7];
+    some.sort();
+    return some[Math.floor(some.length * part)];
+  };
+  const sea = share === null ? 0 : nth(hm, 1 - share);
+  const peak = Math.max(0.3, nth(lift, 0.9965));
   for (let i = 0; i < hm.length; i++) {
     const e = hm[i] - sea;
-    hm[i] = e > 0 ? Math.min(1.15, e / (top - sea)) : Math.max(-1, e * 1.1);
+    if (e <= 0) {
+      hm[i] = Math.max(-1, e * 1.1);
+      continue;
+    }
+    const plain = Math.max(0, e - lift[i]);
+    const low = (LAND.swell * plain) / (plain + LAND.ease);
+    const high = (LAND.chains * lift[i]) / peak;
+    hm[i] = Math.min(1.15, 0.0005 + low + high * Math.min(1, e / LAND.foot));
   }
 }
 /** Islands smaller than so many samples go under. The greatest land always stays. */
@@ -376,6 +398,15 @@ function drown(hm: Float32Array, hw: number, least: number) {
 const latitude = (m: StaticMap, y: number) =>
   m.cfg.shape === 'earth' ? latitudeAt((y + 0.5) / m.h) : Math.abs(y / (m.h - 1) - 0.5) * 2;
 
+/** Water that a province must carry before its river is trouble to cross, and before it is as wide as rivers get. */
+const FORD = 12;
+const BROAD = 60;
+/** How much harder it is to take the next province because a river guards it. 1 where there is none, or along one river. */
+export function bank(m: StaticMap, from: number, to: number): number {
+  const river = m.flux[to];
+  if (river < FORD || m.down[from] === to || m.down[to] === from) return 1;
+  return 1.15 + 0.45 * smooth(FORD, BROAD, river);
+}
 /** Mana runs in lines, and pools where lines cross. */
 function leys(m: StaticMap, k: number): Float32Array {
   const A = new Noise(m.cfg.seed + 303);

@@ -400,6 +400,37 @@ const FIG: Record<string, Fig> = {
     poly(g, [-17, -8, -17, -22, -10, -22, -10, -8], '#fffdf2');
     poly(g, [-21, -8, 21, -9, 16, 1, -18, 1], '#2f5563');
   },
+  // Seen from above, nose to the right, so it can be turned to any heading.
+  plane: (g, _f, c) => {
+    g.translate(0, -16);
+    poly(g, [3, -1, -4, -15, -8, -15, -4, 0, -8, 15, -4, 15, 3, 1], '#dfe8ea');
+    poly(g, [-11, 0, -15, -6, -17, -6, -15.5, 0, -17, 6, -15, 6], c);
+    poly(g, [16, 0, 12, -2.2, -13, -1.6, -13, 1.6, 12, 2.2], '#fffdf2');
+    line(g, [-10, 0, 8, 0], c, 1.6);
+  },
+  satellite: (g, _f, c) => {
+    g.translate(0, -16);
+    poly(g, [-17, -4, -6, -4, -6, 4, -17, 4], '#4f7fa0');
+    poly(g, [6, -4, 17, -4, 17, 4, 6, 4], '#4f7fa0');
+    for (const x of [-13.5, -9.6, 9.6, 13.5]) line(g, [x, -4, x, 4], '#cfe0e8', 0.9);
+    line(g, [-6, 0, 6, 0]);
+    poly(g, [-4, -5, 4, -5, 4, 5, -4, 5], '#f0d98c');
+    disc(g, 0, -8, 2.6, c, 1.3);
+  },
+  station: (g, _f, c) => {
+    g.translate(0, -16);
+    g.strokeStyle = INK;
+    g.lineWidth = 6;
+    g.beginPath();
+    g.ellipse(0, 0, 14, 10, 0, 0, 7);
+    g.stroke();
+    g.strokeStyle = '#eef3ef';
+    g.lineWidth = 3.4;
+    g.stroke();
+    line(g, [-13, 0, 13, 0], INK, 2);
+    line(g, [0, -9, 0, 9], INK, 2);
+    disc(g, 0, 0, 4.6, c);
+  },
   spear: (g, f, c) => {
     body(g, 0, c, f);
     line(g, [6, 0, 6, -29], '#6d5232', 1.7);
@@ -468,6 +499,9 @@ export type FigName =
   | 'galleon'
   | 'steamer'
   | 'freighter'
+  | 'plane'
+  | 'satellite'
+  | 'station'
   | 'spear'
   | 'sword'
   | 'rider'
@@ -492,6 +526,32 @@ export const fig = (
     s,
     flip,
   );
+/** The same drawing turned to a heading. For things seen from above. */
+export function turned(g: G, k: FigName, tint: string, x: number, y: number, s: number, turn: number) {
+  const c = make(`f${k}|0|${tint}`, q => FIG[k](q, 0, tint), 1.8);
+  g.save();
+  g.translate(x, y);
+  g.rotate(turn);
+  // Its middle sits 52 pixels down in a box of 96.
+  g.drawImage(c, -s / 2, -s * (52 / N), s, s);
+  g.restore();
+}
+/** What to call each kind of traveller. */
+export const CALLED: Partial<Record<FigName, string>> = {
+  porter: 'Porters',
+  camel: 'Pack train',
+  cart: 'Trade cart',
+  coach: 'Coach',
+  train: 'Goods train',
+  lorry: 'Lorry',
+  pod: 'Freight pod',
+  canoe: 'Trading canoe',
+  sail: 'Sailing ship',
+  galleon: 'Tall ship',
+  steamer: 'Steamship',
+  freighter: 'Freighter',
+  plane: 'Aircraft',
+};
 /** What carries goods where, by how much the land knows. */
 export const carrier = (tech: number, dry: boolean): FigName =>
   tech < 7

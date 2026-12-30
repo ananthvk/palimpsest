@@ -44,6 +44,36 @@ export const SWITCHES = [
     on: { simple: false, normal: true, rich: true },
   },
   {
+    key: 'water',
+    name: 'Moving water',
+    note: 'Rivers that run, small waves at sea and surf on the shore',
+    on: { simple: false, normal: true, rich: true },
+  },
+  {
+    key: 'clouds',
+    name: 'Cloud shadows',
+    note: 'Slow shadows over land and sea',
+    on: { simple: false, normal: false, rich: true },
+  },
+  {
+    key: 'woods',
+    name: 'Detailed trees and houses',
+    note: 'Close up, the plants of each country and the houses of each people',
+    on: { simple: false, normal: false, rich: true },
+  },
+  {
+    key: 'relief',
+    name: 'Fine mountains',
+    note: 'Ridges, valleys and light worked out in detail. For strong graphics cards',
+    on: { simple: false, normal: false, rich: true },
+  },
+  {
+    key: 'grid',
+    name: 'Latitude and longitude',
+    note: 'Lines on the map with their degrees, as in an atlas',
+    on: { simple: false, normal: false, rich: false },
+  },
+  {
     key: 'captions',
     name: 'Event captions',
     note: 'Short notes over the map when something happens',

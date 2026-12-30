@@ -6,7 +6,7 @@ import { fretOf, handy, levyOf, taxOf, townOf } from './economy';
 import { raise } from './wonders';
 import { sq, clamp, dexp, dpow } from './dmath';
 import { rnd, rint, gauss, chance, pick, wpick } from './rng';
-import { B, NL, R, RES_VALUE, RESOURCES } from './terrain';
+import { B, NL, bank, R, RES_VALUE, RESOURCES } from './terrain';
 import { TECHS, TK, has } from './tech';
 import { C, F, P, V, the, cellsOf, ev, fresh, holder, ink, kin, know } from './core';
 import { dial } from './make';
@@ -1214,7 +1214,7 @@ function expand(w: World, p: Polity, cs: Int32Array) {
     if (
       !chance(
         w,
-        want * near * (0.35 + 0.5 * p.ruler.amb) * (sea ? 0.25 + w.cultures[p.cul].tr[5] * 0.5 : 0.8),
+        want * near * (0.35 + 0.5 * p.ruler.amb) * (sea ? 0.25 + w.cultures[p.cul].tr[5] * 0.5 : 1.15 / (bank(m, i, j) * (0.4 + 0.6 * m.rough[j]))),
       )
     ) {
       continue;

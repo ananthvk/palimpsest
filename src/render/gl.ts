@@ -10,7 +10,7 @@ void main(){ gl_Position=vec4(p,0.,1.); vec2 s=(p*.5+.5); s.y=1.-s.y; c=uCam.xy+
 // The land itself never changes, so it can be drawn once into two textures (BAKE) and read back while things move (FAST).
 const HEAD = `precision highp float; precision highp int; precision highp usampler2D;
 in vec2 c;
-uniform vec2 uSize; uniform float uPx, uLine, uFill, uTerr, uGlow, uNight; uniform int uSel; uniform bool uHover; uniform int uHov;
+uniform vec2 uSize; uniform float uPx, uLine, uFill, uTerr, uGlow, uNight, uRelief, uTopo; uniform int uSel; uniform bool uHover; uniform int uHov;
 uniform vec4 uLeaf, uDeep; uniform sampler2D tH, tClim, tCol, tCol2, tSite, tBakeA, tBakeB; uniform usampler2D tId;
 float h1(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y); }
@@ -24,33 +24,71 @@ vec3 sea(float d, float n){
   float w=fract(-d*30.); float band=smoothstep(.26,.0,-d); float ln=smoothstep(.10,.0,abs(w-.5)-.03)*band; k=mix(k,vec3(.27,.47,.53),ln*.34); if(uDeep.a>0.) k=mix(k,dye(k,uDeep.rgb),uDeep.a);
   return k*(1.+.025*(n-.5));
 }
-vec3 ground(float h,vec4 cl,vec2 q){
+float Hs(vec2 q);
+vec3 ground(vec4 r,vec4 cl,vec2 q){ float h=r.x, steep=length(r.yz);
   float t=cl.r+(fb(q*.55)-.5)*.07, m=cl.g+(fb(q*.48+31.)-.5)*.14;
   vec3 des=vec3(.900,.800,.602), ste=vec3(.800,.773,.560), gra=vec3(.655,.725,.470), fo=vec3(.415,.560,.392), jun=vec3(.262,.482,.345), sav=vec3(.775,.730,.450), tun=vec3(.720,.738,.682), tai=vec3(.400,.522,.440), ice=vec3(.945,.962,.965);
   vec3 cold=mix(tun,tai,smoothstep(.22,.42,m)); vec3 tmp=mix(des,ste,smoothstep(.10,.22,m)); tmp=mix(tmp,gra,smoothstep(.24,.36,m)); tmp=mix(tmp,fo,smoothstep(.40,.56,m));
   vec3 hot=mix(des,ste,smoothstep(.14,.25,m)); hot=mix(hot,sav,smoothstep(.25,.42,m)); hot=mix(hot,jun,smoothstep(.54,.72,m));
   vec3 k=mix(cold,tmp,smoothstep(.30,.44,t)); k=mix(k,hot,smoothstep(.60,.76,t)); k=mix(ice,k,smoothstep(.06,.22,t));
   if(uLeaf.a>0.){ float v=clamp((k.g-.5*(k.r+k.b)-.012)*9.,0.,1.); k=mix(k,dye(k,uLeaf.rgb),v*uLeaf.a); }
-  float hh=h+(fb(q*1.1)-.5)*.10; k=mix(k,vec3(.610,.556,.490),smoothstep(.42,.72,hh)*.85); k=mix(k,vec3(.965,.968,.965),smoothstep(.86,1.02,hh+(.5-t)*.35)); float mn=cl.b+(fb(q*2.6)-.5)*.3*step(.05,cl.b); k=mix(k,vec3(.56,.47,.80),smoothstep(.34,.95,mn)*.62); return k;
+  float leafy=smoothstep(.36,.62,m)*smoothstep(.16,.34,t)*(1.-smoothstep(.40,.66,h));
+  float near=smoothstep(4.,14.,1./uPx); k*=1.+leafy*near*(vn(q*17.)*.6+vn(q*37.)*.4-.5)*.30; k*=1.+(fb(q*9.)-.5)*.10*near;
+  float hh=h+(fb(q*1.1)-.5)*.10; float bare=max(smoothstep(.40,.70,hh)*.85,smoothstep(.42,.95,steep)*.75); vec3 stone=mix(vec3(.585,.530,.465),vec3(.700,.655,.590),vn(q*3.3+r.w)); k=mix(k,stone,bare);
+  k=mix(k,vec3(.965,.972,.980),smoothstep(.76,.98,mix(Hs(q),h,.35)+(fb(q*2.4)-.5)*.16+(.5-t)*.38-max(0.,steep-.6)*.25)); float mn=cl.b+(fb(q*2.6)-.5)*.3*step(.05,cl.b); k=mix(k,vec3(.56,.47,.80),smoothstep(.34,.95,mn)*.62); return k;
 }
 `;
-const TERRAIN = `  float fine=(fb(q*2.3)-.5)*.045+(fb(q*7.)-.5)*.016; float h=H(q); float hs=h+fine*(1.-smoothstep(.0,.35,abs(h)));
-  float e=.16; vec2 g=vec2(H(q+vec2(e,0))-H(q-vec2(e,0)),H(q+vec2(0,e))-H(q-vec2(0,e)))/(2.*e); float det=smoothstep(6.,30.,1./uPx); g+=det*.05*vec2(fb(q*5.+vec2(.1,0))-fb(q*5.-vec2(.1,0)),fb(q*5.+vec2(0,.1))-fb(q*5.-vec2(0,.1)))*step(0.,h)*(1.+6.*h);
+// Colours by height alone, the way survey maps are tinted: green lowland, straw, ochre, brown, then snow.
+const TINTS = `
+vec3 tint(float h){
+  if(h<0.){ float t=clamp(-h,0.,1.); vec3 k=mix(vec3(.80,.90,.92),vec3(.60,.77,.84),smoothstep(0.,.18,t)); k=mix(k,vec3(.42,.62,.74),smoothstep(.15,.5,t)); return mix(k,vec3(.28,.47,.63),smoothstep(.45,1.,t)); }
+  vec3 k=mix(vec3(.66,.79,.62),vec3(.80,.86,.67),smoothstep(0.,.14,h)); k=mix(k,vec3(.94,.90,.71),smoothstep(.12,.30,h)); k=mix(k,vec3(.90,.76,.54),smoothstep(.28,.50,h)); k=mix(k,vec3(.78,.60,.43),smoothstep(.48,.70,h)); k=mix(k,vec3(.70,.58,.51),smoothstep(.68,.84,h)); return mix(k,vec3(.97,.97,.96),smoothstep(.84,1.02,h));
+}
+`;
+// Heights are stored a few to a province. Read plainly they show their corners, so they are read through a smooth curve.
+// Then water is let loose on them: grooves that run down the slope, smaller ones into larger ones, as rain would cut them.
+const RELIEF = `
+float Hs(vec2 q){ vec2 n=vec2(textureSize(tH,0)); vec2 p=q/uSize*n-.5; vec2 i=floor(p),f=p-i; vec2 f2=f*f,f3=f2*f;
+  vec2 w0=(1.-f)*(1.-f)*(1.-f)/6., w1=(4.-6.*f2+3.*f3)/6., w3=f3/6., w2=1.-w0-w1-w3; vec2 a=w0+w1,b=w2+w3; vec2 u=(i-.5+w1/a)/n, v=(i+1.5+w3/b)/n;
+  return mix(mix(texture(tH,vec2(v.x,v.y)).r,texture(tH,vec2(u.x,v.y)).r,a.x),mix(texture(tH,vec2(v.x,u.y)).r,texture(tH,vec2(u.x,u.y)).r,a.x),a.y); }
+vec2 h22(vec2 p){ vec3 k=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973)); k+=dot(k,k.yzx+33.33); return fract((k.xx+k.yz)*k.zy); }
+// One size of groove. dir points across the slope. Gives height and its two slopes.
+vec3 groove(vec2 p,vec2 dir){ vec2 ip=floor(p),fp=p-ip; vec3 va=vec3(0); float wt=0.;
+  for(int y=-1;y<=2;y++)for(int x=-1;x<=2;x++){ vec2 o=vec2(x,y); vec2 pp=fp-o+(h22(ip+o)-.5)*.9; float d=dot(pp,pp); float w=exp(-d*2.2); wt+=w; float m=dot(pp,dir); va+=vec3(cos(m),-sin(m)*dir)*w; }
+  return va/wt; }
+// x: height with the grooves in it. yz: slope. w: how much this spot is a crest (1) or a gully (-1).
+vec4 relief(vec2 q,int fine){
+  float e=.14; float h=Hs(q); vec2 g=vec2(Hs(q+vec2(e,0))-Hs(q-vec2(e,0)),Hs(q+vec2(0,e))-Hs(q-vec2(0,e)))/(2.*e);
+  if(h<-.02) return vec4(h,g,0.);
+  float steep=length(g); float rock=smoothstep(.16,.62,h)*.62+smoothstep(.05,.42,steep)*.55+.035; rock*=smoothstep(-.02,.08,h);
+  vec2 wob=vec2(vn(q*1.7)-.5,vn(q*1.7+9.)-.5)*.5; vec2 s=g+wob*.35; vec3 sum=vec3(0); float a=.21*rock, f=.42, crest=0., ca=.55;
+  for(int i=0;i<fine;i++){ vec2 way=s+sum.yz; float l=length(way); vec2 dir=vec2(-way.y,way.x)/max(l,.02)*min(1.,l*9.)*5.2; vec3 k=groove(q*f+wob*.6,dir); sum+=k*vec3(a,a*f,a*f); crest+=k.x*ca; a*=.43; ca*=.62; f*=2.03; }
+  return vec4(h+(sum.x-a*.3)*.9,g+sum.yz,crest*min(1.,rock*1.6));
+}
+// Light from the upper left. Bright on slopes that face it, dark in gullies, and long shade behind high ground.
+float light(vec4 r,vec2 q,float deep){
+  vec3 n=normalize(vec3(-r.yz*1.15,1.)); float d=dot(n,normalize(vec3(-.52,-.64,.72))); float sh=mix(1.,d/.70,1.)+r.w*.10;
+  if(deep>1.&&r.x>0.){ float low=0.; for(int i=1;i<=9;i++){ float t=float(i)*.23; low=max(low,(Hs(q-vec2(.62,.78)*t)-r.x)/t-.16); } sh*=1.-.42*smoothstep(0.,.34,low); }
+  return clamp(sh,.34,1.56);
+}
+`;
+const TERRAIN = `  float px=1./uPx; int fine=px<5.?4:px<12.?5:px<26.?6:7; vec4 rl=relief(q,fine); float h=rl.x;
+  float rag=(fb(q*2.3)-.5)*.045+(fb(q*7.)-.5)*.016; float hs=H(q)+rag*(1.-smoothstep(.0,.35,abs(H(q)))); vec2 g=rl.yz;
   vec4 cl=texture(tClim,q/uSize);
   vec2 wq=q+vec2(fb(q*.9)-.5,fb(q*.9+40.)-.5)*.95+vec2(fb(q*3.1+7.)-.5,fb(q*3.1+70.)-.5)*.32;
 `;
 const BAKE = `#version 300 es
-${HEAD}layout(location=0) out vec4 oA; layout(location=1) out vec4 oB;
+${HEAD}${RELIEF}layout(location=0) out vec4 oA; layout(location=1) out vec4 oB;
 void main(){ vec2 q=c;
 ${TERRAIN}
-  float sh=clamp(1.+dot(g,vec2(.62,.78))*1.55,.55,1.35); oA=vec4(ground(h,cl,q),(sh-.55)/.8); oB=vec4(hs,wq-q,fb(q*.35)); }`;
+  float sh=light(rl,q,2.); oA=vec4(ground(rl,cl,q),(sh-.3)/1.3); oB=vec4(hs,wq-q,fb(q*.35)); }`;
 const body = (fast: boolean) => `#version 300 es
 ${fast ? '#define FAST' : ''}
-${HEAD}out vec4 o;
+${HEAD}${TINTS}${RELIEF}out vec4 o;
 void main(){
   vec2 q=c; if(q.x<0.||q.y<0.||q.x>=uSize.x||q.y>=uSize.y){ vec3 dp=vec3(.372,.576,.639); if(uDeep.a>0.) dp=mix(dp,dye(dp,uDeep.rgb),uDeep.a); o=uNight>.5?vec4(.055,.095,.165,1.):vec4(dp,1.); return; }
 #ifdef FAST
-  vec4 A=texture(tBakeA,q/uSize), B=texture(tBakeB,q/uSize); float hs=B.r, sea01=B.a, sh=A.a*.8+.55; vec2 wq=q+B.gb;
+  vec4 A=texture(tBakeA,q/uSize), B=texture(tBakeB,q/uSize); float hs=B.r, sea01=B.a, sh=A.a*1.3+.3; vec2 wq=q+B.gb;
 #else
 ${TERRAIN}  float sea01=0.;
 #endif
@@ -63,13 +101,13 @@ ${TERRAIN}  float sea01=0.;
 #else
     col=sea(hs,fb(q*.35));
 #endif
-    col=mix(col,vec3(.16,.30,.36),smoothstep(ab*.055+.004,0.,-hs)*.75); }
+    if(uTopo>.5) col=tint(hs); col=mix(col,vec3(.16,.30,.36),smoothstep(ab*.055+.004,0.,-hs)*.75); }
   else {
     
 #ifdef FAST
     vec3 gr=A.rgb;
 #else
-    vec3 gr=ground(h,cl,q); float sh=clamp(1.+dot(g,vec2(.62,.78))*1.55,.55,1.35);
+    vec3 gr=ground(rl,cl,q); float sh=light(rl,q,uRelief);
 #endif
     float own=0.; if(c1.x>=0) own=texelFetch(tCol,c1,0).a; float tr=mix(max(uTerr,.72),uTerr,step(.01,own)); vec3 base=mix(vec3(dot(gr,vec3(.34,.45,.21)))*vec3(1.03,1.02,.97),gr,tr); base=mix(base,vec3(.93,.93,.90),(1.-tr)*.42);
     col=base;
@@ -83,7 +121,7 @@ ${TERRAIN}  float sea01=0.;
       if(uSel>0){ float bw=1.5*uLine+.012; if(int(id)!=uSel) col=mix(col,vec3(dot(col,vec3(.33)))*1.06,.42); col=mix(col,vec3(.998,.985,.88),1.-smoothstep(bw,bw+uPx,bs)); }
       if(uHover){ int ci=c1.y*int(uSize.x)+c1.x; if(ci==uHov) col=mix(col,vec3(1.),.22); }
     }
-    col*=sh; col=mix(col,vec3(.13,.20,.24),smoothstep(ab*.06+.006,0.,hs)*.8);
+    if(uTopo>.5){ col=tint(hs); sh=mix(1.,sh,.62); } float lit=clamp(1.+(sh-1.)*mix(.86,1.12,step(1.01,uRelief)),.34,1.55); col*=lit; col=mix(col,col*vec3(.86,.93,1.14),clamp(1.-lit,0.,.6)); col=mix(col,col*vec3(1.05,1.01,.93),clamp(lit-1.,0.,.5)); col=mix(col,vec3(.13,.20,.24),smoothstep(ab*.06+.006,0.,hs)*.8);
   }
   if(uNight>.5){ float l=dot(col,vec3(.3,.5,.2)); col=mix(vec3(l)*vec3(.17,.25,.38),col*.27,.4)*(isL?1.:.62)+vec3(.0,.012,.035); }
   o=vec4(col,1.);
@@ -97,6 +135,7 @@ export interface Paint {
   terr: number;
   glow: number;
   night?: boolean;
+  /** Coloured by height and nothing else. */ topo?: boolean;
 }
 type Prog = { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> };
 const TEX = ['tH', 'tClim', 'tCol', 'tCol2', 'tSite', 'tId', 'tBakeA', 'tBakeB'];
@@ -193,6 +232,8 @@ export class MapGL {
       'uTerr',
       'uGlow',
       'uNight',
+      'uRelief',
+      'uTopo',
       'uSel',
       'uHover',
       'uHov',
@@ -357,6 +398,7 @@ export class MapGL {
     hov: number,
     fast = false,
     line = dpr,
+    relief = 1,
   ) {
     const gl = this.gl;
     const k = this.paint;
@@ -377,6 +419,8 @@ export class MapGL {
     gl.uniform1f(u.uTerr, k.terr);
     gl.uniform1f(u.uGlow, k.glow);
     gl.uniform1f(u.uNight, k.night ? 1 : 0);
+    gl.uniform1f(u.uRelief, relief);
+    gl.uniform1f(u.uTopo, k.topo ? 1 : 0);
     gl.uniform1i(u.uSel, sel);
     gl.uniform1i(u.uHover, hov >= 0 ? 1 : 0);
     gl.uniform1i(u.uHov, hov);

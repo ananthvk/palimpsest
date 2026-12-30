@@ -14,10 +14,11 @@ export type MapMode =
   | 'land'
   | 'night'
   | 'rule'
-  | 'money';
+  | 'money'
+  | 'heights';
 export const MODES: { key: MapMode; name: string; note: string }[] = [
   { key: 'realms', name: 'Realms', note: 'Who rules. Stripes are land held by an invading army.' },
-  { key: 'cultures', name: 'Cultures', note: 'Who lives here. Stripes show a second people mixed in.' },
+  { key: 'cultures', name: 'Cultures', note: 'Who lives here. Stripes show a second people mixed in. Bare land has nobody in it.' },
   { key: 'tongues', name: 'Languages', note: 'Related languages share a hue.' },
   { key: 'faiths', name: 'Faiths', note: 'What people believe. Stripes show a second faith.' },
   { key: 'knowledge', name: 'Knowledge', note: 'Pale lands know little, dark lands know much.' },
@@ -28,6 +29,11 @@ export const MODES: { key: MapMode; name: string; note: string }[] = [
   { key: 'night', name: 'Night', note: 'The world after dark, lit by the people in it.' },
   { key: 'rule', name: 'Rule', note: 'Who decides in each realm.' },
   { key: 'money', name: 'Money', note: 'What people pay with.' },
+  {
+    key: 'heights',
+    name: 'Heights',
+    note: 'Lines join land of the same height, in metres. Blue ones are depths.',
+  },
 ];
 /** A map layer that a system answers for on its own: a number for each place, and what each number means. */
 export interface Overlay {
@@ -65,6 +71,15 @@ const ANGER: RGB[] = [
   [206, 88, 62],
   [128, 26, 44],
 ];
+/** The same colours as in the shader, for the key. */
+const HEIGHT: RGB[] = [
+  [168, 201, 158],
+  [240, 230, 181],
+  [230, 194, 138],
+  [199, 153, 110],
+  [178, 148, 130],
+  [247, 247, 245],
+];
 const TRADE: RGB[] = [
   [238, 236, 220],
   [228, 208, 150],
@@ -76,6 +91,7 @@ export const LEGEND: Partial<Record<MapMode, { stops: RGB[]; lo: string; hi: str
   people: { stops: PEOPLE, lo: 'Empty', hi: 'Crowded' },
   unrest: { stops: ANGER, lo: 'Content', hi: 'In revolt' },
   trade: { stops: TRADE, lo: 'Quiet', hi: 'Busy' },
+  heights: { stops: HEIGHT, lo: 'Shore', hi: 'Over 5,000 metres' },
 };
 export const hsl = (h: number, s: number, l: number): RGB => {
   const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
@@ -92,6 +108,9 @@ export const tongueColor = (c: CulV): RGB =>
   hsl((c.root * 0.61803 + 0.02) % 1, 0.34 + ((c.lang * 7) % 5) * 0.05, 0.42 + ((c.lang * 37) % 100) / 340);
 export const css = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 
+/** Population as the layers store it, 20 for each doubling: some six hundred souls in a province the size of a small country, and five thousand. */
+const EMPTY = 36;
+const SETTLED = 90;
 export function paintMap(
   m: StaticMap,
   mode: MapMode,
@@ -118,6 +137,8 @@ export function paintMap(
   let fill = 0.92;
   let terr = 0.3;
   let glow = 1;
+  /** How full the land looks: 0 where nobody lives, 1 where people are common. What nobody believes or speaks has no colour. */
+  const lived = (i: number) => Math.max(0, Math.min(1, (l.pop[i] - EMPTY) / (SETTLED - EMPTY)));
   for (const i of m.landCells) {
     if (mode === 'night') {
       const o = l.own[i];
@@ -149,34 +170,36 @@ export function paintMap(
       hex(col, i, tints.get(id[i]) ?? 0xd6d6cc, id[i] ? 235 : 120);
     } else if (mode === 'cultures') {
       const c = l.cul[i];
-      const v = cul.get(c);
-      id[i] = c;
-      if (v) hex(col, i, v.color, 215);
+      const v = lived(i) ? cul.get(c) : undefined;
+      id[i] = v ? c : 0;
+      if (!v) continue;
+      hex(col, i, v.color, 215 * lived(i));
       const c2 = l.cul2?.[i];
       if (c2 && l.mix && l.mix[i] > 26) {
         const q = cul.get(c2);
         if (q) hex(col2, i, q.color, Math.min(255, l.mix[i] * 1.7));
       }
     } else if (mode === 'tongues') {
-      const v = cul.get(l.cul[i]);
+      const v = lived(i) ? cul.get(l.cul[i]) : undefined;
       id[i] = v ? v.lang + 1 : 0;
       if (v) {
         const t = tongueColor(v);
-        put(col, i, t[0], t[1], t[2], 220);
+        put(col, i, t[0], t[1], t[2], 220 * lived(i));
       }
     } else if (mode === 'faiths') {
       const r = l.rel[i];
-      const v = rel.get(r);
-      id[i] = r;
-      if (v) {
-        if (v.folk) hex(col, i, tint(v.color, 0xd6d8cc), 105);
-        else hex(col, i, v.color, 225);
-      }
+      const v = lived(i) ? rel.get(r) : undefined;
+      id[i] = v ? r : 0;
+      if (!v) continue;
+      if (v.folk) hex(col, i, tint(v.color, 0xd6d8cc), 105 * lived(i));
+      else hex(col, i, v.color, 225 * lived(i));
       const r2 = l.rel2?.[i];
       if (r2 && l.rmix && l.rmix[i] > 26) {
         const q = rel.get(r2);
-        if (q && !(q.folk && !v?.folk && l.rmix[i] < 60)) hex(col2, i, q.color, l.rmix[i]);
+        if (q && !(q.folk && !v.folk && l.rmix[i] < 60)) hex(col2, i, q.color, l.rmix[i]);
       }
+    } else if (mode === 'heights') {
+      id[i] = 0;
     } else if (mode === 'land') {
       id[i] = 0;
       const t = l.soil?.[i] ?? 0;
@@ -196,6 +219,9 @@ export function paintMap(
     fill = 0.8;
     terr = 0.8;
     glow = 0.55;
+  } else if (mode === 'heights') {
+    terr = 1;
+    glow = 0;
   } else if (mode === 'land') {
     fill = 0.7;
     terr = 0.85;
@@ -204,7 +230,7 @@ export function paintMap(
     glow = 0.42;
     terr = 0.15;
   }
-  return { id, col, col2, fill, terr, glow, night: mode === 'night' };
+  return { id, col, col2, fill, terr, glow, night: mode === 'night', topo: mode === 'heights' };
 }
 export const tint = (a: number, b: number) => {
   const f = (s: number) => Math.round(((a >> s) & 255) * 0.68 + ((b >> s) & 255) * 0.32);

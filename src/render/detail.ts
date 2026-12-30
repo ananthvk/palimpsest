@@ -3,6 +3,8 @@ import type { StaticMap } from '../sim/terrain';
 import type { CityV } from '../protocol';
 import type { Cam } from './overlay';
 import type { Layers } from '../protocol';
+import { THICK, dwelling, growth } from './woods';
+import { ageOf } from './folk';
 
 const rnd = (i: number, k: number) => {
   let h = Math.imul(i + 1, 0x9e3779b1) ^ Math.imul(k + 7, 0x85ebca6b);
@@ -125,6 +127,20 @@ const place = (g: CanvasRenderingContext2D, c: HTMLCanvasElement, x: number, y: 
 let cache: HTMLCanvasElement | null = null;
 let was = '';
 let at: Cam = { x: 0, y: 0, z: 1 };
+/** Draws one plant or house that was made elsewhere, standing on its place. */
+const stand = (g: CanvasRenderingContext2D, c: HTMLCanvasElement, x: number, y: number, s: number) =>
+  g.drawImage(c, x - s / 2, y - s * 0.92, s, s);
+/** How large plants stand, in provinces, and how many places a province has for them from afar and from near. */
+const WOODS = { size: 0.4, few: 5, many: 9, near: 17 };
+/** Trees keep company. Runs from about 0.2 in a clearing to 1.9 in the thick of a wood. */
+function grove(x: number, y: number): number {
+  const [i, j] = [Math.floor(x * 0.9), Math.floor(y * 0.9)];
+  const [u, v] = [x * 0.9 - i, y * 0.9 - j];
+  const at = (a: number, b: number) => rnd((j + b) * 911 + i + a, 77);
+  const top = at(0, 0) * (1 - u) + at(1, 0) * u;
+  const low = at(0, 1) * (1 - u) + at(1, 1) * u;
+  return 0.2 + 1.7 * (top * (1 - v) + low * v);
+}
 /** Draws into a cached layer, so a still camera costs one copy per frame. */
 export function drawDetail(
   out: CanvasRenderingContext2D,
@@ -136,12 +152,13 @@ export function drawDetail(
   H: number,
   d: number,
   stamp: string,
+  rich: boolean,
 ) {
   if (cam.z < 12) return; // Drawn with a margin, so dragging only slides the picture until the edge comes near.
   const vw = W;
   const vh = H;
   const view = cam;
-  const key = `${cam.z.toFixed(3)}|${W}|${H}|${stamp}`;
+  const key = `${cam.z.toFixed(3)}|${W}|${H}|${rich}|${stamp}`;
   const M = Math.round(Math.min(160, W * 0.3));
   cache ??= document.createElement('canvas');
   let ox = (at.x - cam.x) * cam.z;
@@ -182,6 +199,8 @@ export function drawDetail(
     const x1 = Math.min(m.w - 1, Math.ceil(cam.x + W / 2 / z) + 1);
     const y0 = Math.max(0, Math.floor(cam.y - H / 2 / z) - 1);
     const y1 = Math.min(m.h - 1, Math.ceil(cam.y + H / 2 / z) + 1);
+    const plants: [x: number, y: number, cell: number, k: number][] = [];
+    const most = z < WOODS.near ? WOODS.few : WOODS.many;
     for (let y = y0; y <= y1; y++) {
       for (let x = x0; x <= x1; x++) {
         const i = y * m.w + x;
@@ -204,22 +223,24 @@ export function drawDetail(
             }
           }
         }
-        const f = DENSE[b] ?? 0;
+        const f = (rich ? THICK[b] : DENSE[b]) ?? 0;
         if (f && town < 0.5) {
-          const n = f * (1 - Math.min(0.85, farm * 1.3)) * 1.15;
-          for (let k = 0; k < 4; k++) {
-            if (rnd(i, k + 20) < n - k) {
-              place(
-                g,
-                TREE[b](),
-                X(m.sx[i] + (rnd(i, k + 30) - 0.5) * 0.95),
-                Y(m.sy[i] + (rnd(i, k + 40) - 0.5) * 0.95 + 0.2),
-                z * (0.5 + 0.2 * rnd(i, k + 50)),
-              );
-            }
+          const open = 1 - Math.min(0.85, farm * 1.3);
+          for (let k = 0; k < most; k++) {
+            const u = m.sx[i] + (rnd(i, k + 30) - 0.5) * 1.1;
+            const v = m.sy[i] + (rnd(i, k + 40) - 0.5) * 1.1 + 0.1;
+            if (rnd(i, k + 20) < (f / 2.6) * open * grove(u, v)) plants.push([u, v, i, k]);
           }
         }
       }
+    }
+    plants.sort((p, q) => p[1] - q[1]);
+    for (const [u, v, i, k] of plants) {
+      const b = m.biome[i];
+      const own = rich ? growth(m, b, rnd(i, (k % 4) + 60)) : null;
+      const size = z * WOODS.size * (0.75 + 0.5 * rnd(i, k + 50));
+      if (own) stand(g, own[0], X(u), Y(v), size * own[1] * 1.45);
+      else if (TREE[b]) place(g, TREE[b](), X(u), Y(v), size * 0.85);
     }
     if (z > 14) {
       for (const c of cs) {
@@ -259,7 +280,11 @@ export function drawDetail(
         }
         at.sort((a, b) => a[1] - b[1]);
         for (const [hx, hy, h] of at) {
-          place(g, HOUSE[h](), X(hx), Y(hy) + z * 0.1, z * (h === 3 ? 0.62 : 0.44));
+          if (rich) {
+            const big = h === 3 || (h === 2 && t < 38) || rnd(c.cell, Math.round(hx * 97)) < 0.2;
+            const home = dwelling(ageOf(t), big ? 1 : 0, m.biome[c.cell], l.cul[c.cell]);
+            stand(g, home, X(hx), Y(hy) + z * 0.1, z * 0.58);
+          } else place(g, HOUSE[h](), X(hx), Y(hy) + z * 0.1, z * (h === 3 ? 0.62 : 0.44));
         }
       }
     }

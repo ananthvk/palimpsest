@@ -154,7 +154,9 @@ export interface Frame {
   rels: RelV[];
   cities: CityV[];
   wars: WarV[];
-  routes: { path: number[]; sea: boolean; v: number }[];
+  /** `a` and `b` are the towns at its ends. `fly`: both know how to fly. */
+  routes: { path: number[]; sea: boolean; v: number; a: number; b: number; fly: boolean }[];
+  /** Realms that can send things up, with their cities in orbit. */ space?: { pol: number; cities: number }[];
   battles: number[];
   clash: number[];
   laws: number[];

@@ -28,6 +28,16 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 
 **Learned.** Still things are painted on their own sheets once for each view, and only people are drawn every frame.
 
+## Land that looks like land
+- **Mountains stand in chains.** The old height map lifted most of a continent into one plateau, cut flat at the top. Now mountain building is kept apart from the slow swell of a continent, and each is scaled on its own. Plains are low, ranges are narrow and high.
+- **Ridges and gullies** are worked out in the shader by laying grooves of water down the slope, five sizes deep, with light from one side and long shade behind high ground (`RELIEF` in `render/gl.ts`). The setting "Fine mountains" does it for every pixel. Without it the land is drawn once and kept.
+- **Rivers** (`render/rivers.ts`) wind, widen with each stream that joins, and always end in another river or the sea. A side stream ends on the very point the main river passes through, so they cannot miss.
+- **Rivers and rough ground guard borders.** `bank` in `terrain.ts` makes it harder to take land across a wide river, and claims go round mountains more than before.
+- **Bare land.** Peoples, languages and faiths fade where few live.
+- **Latitude and longitude** are a switch under settings, and the page of a place says where it lies.
+- Animals, fish and birds are about half the size. Trees are smaller, more of them, and stand in groves.
+- Learned: noise on a blocky height map only makes noisy blocks. Look at the raw heights first.
+
 ## An economy that begins with giving
 `src/sim/economy/` divides the land into market regions. Each has goods it can make and goods it needs (`goods.ts`, `market.ts`), prices follow from what is missing, and trade moves the difference. Where swapping fails too often, people settle on whatever keeps, divides and is trusted there (`money.ts`): shells, salt, glass beads, crystals. Coins (`mint.ts`) come when someone has soldiers to pay, and get thinner when there is a war to pay for. Paper and numbers follow. What a realm is owed (`dues.ts`), as gifts, labour, a horseman for a farm, or coin, follows from how much money there is about. It feeds back into income, armies, towns and tempers through four numbers close to 1. The economy has dice of its own, so a mint never changes the weather. `src/ui/Coin.tsx` draws each money from its shape, metal, ruler and thinness. Map layers that need an answer from the simulation go through `src/ui/overlays.ts`. Read a world's money with `scripts/moneys.ts`.
 

@@ -90,15 +90,16 @@ function unpack(text: string, W: number, H: number): Uint8Array {
 }
 
 /** Degrees north for a height on the map, 0 at the top and 1 at the bottom. */
-const north = (y: number) => (2 * datan(TOP - y * (TOP - BOTTOM))) / RAD;
-const east = (x: number) => {
+export const northAt = (y: number) => (2 * datan(TOP - y * (TOP - BOTTOM))) / RAD;
+/** Degrees east for a place across the map, 0 at the left and 1 at the right. */
+export const eastAt = (x: number) => {
   const l = WEST + x * 360;
   return l > 180 ? l - 360 : l;
 };
 const mapX = (lon: number) => ((((lon - WEST) % 360) + 360) % 360) / 360;
 const mapY = (lat: number) => (TOP - dsin(lat * RAD) / (1 + dcos(lat * RAD))) / (TOP - BOTTOM);
 /** 0 at the equator, 1 at a pole. */
-export const latitudeAt = (y: number) => Math.abs(north(y)) / 90;
+export const latitudeAt = (y: number) => Math.abs(northAt(y)) / 90;
 
 /** Metres above the sea for each packed level. The first four are sea, from deep to shore. */
 const METRES = Array.from({ length: 32 }, (_, v) =>
@@ -150,11 +151,11 @@ const MOISTURE = [
 export function earthClimate(m: StaticMap, N: Noise, temp: number, wet: number) {
   const places = groups(CLIMATE);
   for (let y = 0; y < m.h; y++) {
-    const lat = north((y + 0.5) / m.h);
+    const lat = northAt((y + 0.5) / m.h);
     const shrink = dcos(lat * RAD);
     for (let x = 0; x < m.w; x++) {
       const i = y * m.w + x;
-      const lon = east((x + 0.5) / m.w);
+      const lon = eastAt((x + 0.5) / m.w);
       let s = 0;
       let t = 0;
       let r = 0;
@@ -249,8 +250,8 @@ let plates: number[][] | null = null;
 /** How near a place is to where plates meet: 1 on the line. */
 export function earthFault(x: number, y: number): number {
   plates ??= groups(PLATES);
-  const lat = north(y);
-  const lon = east(x);
+  const lat = northAt(y);
+  const lon = eastAt(x);
   const shrink = dcos(lat * RAD);
   let best = 1e9;
   for (const p of plates) {
@@ -296,8 +297,8 @@ export function earthGoods(r: R, x: number, y: number): number {
     }),
   );
   const [least, spots] = famous.get(r)!;
-  const lat = north(y);
-  const lon = east(x);
+  const lat = northAt(y);
+  const lon = eastAt(x);
   const shrink = dcos(lat * RAD);
   let more = least;
   for (const [la, lo, reach, much] of spots) {

@@ -15,6 +15,7 @@ export interface LandPainter {
     hov: number,
     fast?: boolean,
     line?: number,
+    /** Above 1, light and shade are worked out finely. */ relief?: number,
   ): void;
 }
 type Rgb = [number, number, number];

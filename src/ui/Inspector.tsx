@@ -11,6 +11,7 @@ import type { StarsD, CellD, CityD, CultureD, PolityD, ReligionD } from '../prot
 import { Arms, Portrait } from './Heraldry';
 import { cityWords, drawCity, type CityView } from '../render/skyline';
 import { the } from '../sim/core';
+import { position } from '../game/place';
 
 const KIND: Record<string, Sel['kind']> = { p: 'polity', c: 'culture', r: 'religion', t: 'city' };
 export function Rich({ s }: { s: string }) {
@@ -887,6 +888,9 @@ function View({ v, at }: { v: CityView; at?: { id: number; name: string } }) {
     </figure>
   );
 }
+/** The position of a province in degrees, as a sentence. */
+const whereabouts = (cell: number | undefined) =>
+  E.m && cell !== undefined ? `It lies at ${position(E.m, E.m.sx[cell], E.m.sy[cell])}.` : '';
 function City({ s }: { s: Sel }) {
   const d = useDetail<CityD>(s);
   const v = d?.v ?? E.cities.get(s.id);
@@ -900,7 +904,8 @@ function City({ s }: { s: Sel }) {
         sub={
           <>
             {v.gloss ? `“${v.gloss}”. ` : ''}
-            {v.dead ? `Founded ${v.founded}, abandoned ${v.dead}` : `Founded in year ${v.founded}`}.
+            {v.dead ? `Founded ${v.founded}, abandoned ${v.dead}` : `Founded in year ${v.founded}`}.{' '}
+            {whereabouts(E.cities.get(s.id)?.cell)}
           </>
         }
       />
@@ -1085,7 +1090,8 @@ function Land({ s }: { s: Sel }) {
               </>
             ) : (
               'No one rules here.'
-            )}
+            )}{' '}
+            {whereabouts(s.id)}
           </>
         }
       />

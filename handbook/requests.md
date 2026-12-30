@@ -19,8 +19,8 @@ The big list of 30 December, item by item, so none is lost if the work changes h
 | [x] | **Timeline zoom** | Scroll over the timeline to stretch or squeeze it, as in a video editor |
 | [x] | **Speed** | A slider as well as the buttons, much slower speeds than Slow, a box to type a speed such as 0.5 or 1. The default speed stays |
 | [x] | **Settings** | Graphics modes from simple to rich, a switch for each effect, kept in local storage |
-| [ ] | **Fish** | They look still. Make them move where you can see it |
-| [ ] | **Flowing water** | Rivers and sea with a slight movement, on the map and in cities |
+| [x] | **Fish** | They look still. Make them move where you can see it |
+| [x] | **Flowing water** | Rivers and sea with a slight movement, on the map and in cities |
 | [x] | **Living city maps** | People, carts and soldiers in the streets, live while time runs as well as in the past. Detailed trees seen from above. Shops, smiths, transport within the city |
 | [x] | **City lore** | Stories and urban myths about parts of a city, grown from what happened there |
 | [x] | **Calendars** | The year count of the simulation stays. Each people also has its own calendar: solar, lunar, or some basis of its own |
@@ -33,10 +33,10 @@ The big list of 30 December, item by item, so none is lost if the work changes h
 | [x] | **World builder** | One click still makes a world. Behind it, every setting: planet mass, air, water, metals, moons, map generation, rules of one's own |
 | [x] | **Real Earth** | A map with the true coastlines, to see how history might go there |
 | [ ] | **Pantheon sandbox** | Full control as in Sandbox, but with other gods at war and meddling |
-| [ ] | **Crowded icons** | Small icons cover realm names. Gather them into one when zoomed out, and put names on top |
+| [x] | **Crowded icons** | Small icons cover realm names. Gather them into one when zoomed out, and put names on top |
 | [x] | **Names of countries** | Made by each language's own habits. Others call a country something else, there is an agreed name, and an "also known as" line |
-| [ ] | **Click anything** | A ship, building, aircraft, caravan: click it and read about that one |
-| [ ] | **Topographic map** | Contour lines for height |
+| [x] | **Click anything** | A ship, building, aircraft, caravan: click it and read about that one |
+| [x] | **Topographic map** | Contour lines for height |
 | [x] | **Cities under the ground and in the sky** | Where magic allows |
 | [x] | **Writing from its tools** | A script looks as it does because of what it was written on: wedges in clay, straight cuts in wood, serifs from the chisel, round letters on leaves that would split. Land gives the material, the material bends the letters, and both change over time |
 | [x] | **Creation myths** | Generated, not picked from a list, in every kind of world, and settable. They tie in with the gods of the Pantheon, the sky, the land and the peoples, so that it is one connected world |
@@ -57,13 +57,14 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | --- | --- | --- |
 | [ ] | **Magic systems** | Not one kind of magic but many, made by rules in each world: drawn from the air, circles, crystals that power flying machines, magic of the mind, fire, and forms nobody has named. Each with its own source, method, cost and what can be built from it |
 | [ ] | **The very beginning** | Year zero has small bands. They become camps, clans and villages, and only then realms. The way people really started |
-| [ ] | **Rivers** | They look like plain lines. Let them bend and roughen, widen downstream, and always join the river they run into |
-| [ ] | **Trees and small pictures** | Better trees and scenery |
-| [ ] | **Smaller animals** | Pictures of animals and fish on the map are too big |
-| [ ] | **Relief and light** | Real lighting on mountains with height and normal maps, as a setting for strong graphics cards. The present shading looks blocky: it needs fine detail, so that it feels like ground, and mountains need ridges |
+| [x] | **Rivers** | They look like plain lines. Let them bend and roughen, widen downstream, and always join the river they run into |
+| [x] | **Trees and small pictures** | Better trees and scenery |
+| [x] | **Smaller animals** | Pictures of animals and fish on the map are too big |
+| [x] | **Relief and light** | Real lighting on mountains with height and normal maps, as a setting for strong graphics cards. The present shading looks blocky: it needs fine detail, so that it feels like ground, and mountains need ridges |
+| [x] | **Empty land looks empty** | The layers for faiths and languages colour land where nobody lives. Fade them by how many people are there. And let borders follow rivers and ridges more |
 | [ ] | **Farms** | Fields around cities, seen on the map, and gardens and orchards close in |
 | [ ] | **Buildings of many kinds** | Smiths, granaries, baths, schools, harbours and more. On Earth those of its history. Elsewhere they come because they are needed: ships are lost, so someone builds a lighthouse |
-| [ ] | **Latitude and longitude** | Lines on the map with a switch, and the position of a place |
+| [x] | **Latitude and longitude** | Lines on the map with a switch, and the position of a place |
 | [ ] | **Ways of war** | Tactics for arranging and moving troops, cavalry and the rest. Those of Earth on Earth, found by trial elsewhere. Taught in schools and carried to other peoples |
 | [ ] | **Schools** | Knowledge is kept, taught and handed on by schools and universities |
 | [ ] | **Food, water and fuel** | Population held by food. Food spoils, so big cities need granaries, and farms, water and fuel close by. No city alone in the mountains without a reason |
@@ -83,7 +84,12 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [ ] | **Many worlds** | Follow several worlds, each with its own settings, listed on the title page and kept in the browser. Export one to a file and bring it back, with everything the player did to it. Old saves may break: the owner has said that is fine |
 | [ ] | **World events** | Click one for the whole story. And a log of all of them, to scroll through |
 | [ ] | **One faith, one people** | Rulers may allow only one faith or one culture. People of two peoples can leave a realm and found another together |
+| [ ] | **The past can be opened** | Click past rulers, dead cities, ruins and fallen realms and read their whole story |
+| [ ] | **Everything kept** | The state of the simulation itself is kept in the browser, so a world opens ready where it was left, with nothing worked out again |
+| [ ] | **Every kind of calamity** | Floods, eruptions, storms, anything a real world has. Made worlds have kinds of their own, such as magic that blows up |
+| [ ] | **Learning from the enemy** | A weapon or craft used against you can be copied: captured, taken apart, understood |
+| [ ] | **Storms at sea** | Ships can be lost, from the weather and the water they cross |
 
 ## Where the unfinished parts are
 
-Twelve helpers began on 30 December and were stopped halfway. The owner then asked for fewer helpers, so the rest is done one part at a time. Each part waits on its own branch, pushed to GitHub, and is merged when it works: `s/map`, `s/court`, `s/races`, `s/gods`. A branch that is merged is struck from this list.
+Twelve helpers began on 30 December and were stopped halfway. The owner then asked for fewer helpers, so the rest is done one part at a time. Each part waits on its own branch, pushed to GitHub, and is merged when it works: `s/court`, `s/races`, `s/gods`. A branch that is merged is struck from this list.

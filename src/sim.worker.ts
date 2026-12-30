@@ -26,7 +26,7 @@ const techByte = () => { const o = new Uint8Array(m.n); for (const i of m.landCe
 
 const polV = (id: number): PolV => { const p = w.pol[id]; return { id, name: p.name, adj: p.adj, stem: p.stem, color: p.color, cul: p.cul, rel: p.rel, cap: p.cap, born: p.born, died: p.died, gov: p.gov, over: p.over, bond: p.bond, cells: p.cells, pop: p.pop, mil: p.mil, peak: p.peak, parent: p.parent, wars: p.wars, ruler: p.ruler.name, unrest: p.unrest, asab: p.asab, gold: p.gold, legit: p.legit, end: p.end, golden: p.golden ?? 0 }; };
 const root = (l: number) => { while (w.langs[l].parent >= 0) l = w.langs[l].parent; return l; };
-const culV = (id: number): CulV => { const c = w.cultures[id]; return { id, name: c.name, adj: c.adj, color: c.color, parents: c.parents, born: c.born, died: c.died, pop: c.pop, cells: c.cells, lang: c.lang, root: root(c.lang), how: c.how, home: c.home }; };
+const culV = (id: number): CulV => { const c = w.cultures[id]; return { id, name: c.name, adj: c.adj, color: c.color, parents: c.parents, born: c.born, died: c.died, pop: c.pop, cells: c.cells, lang: c.lang, root: root(c.lang), how: c.how, home: c.home, still: c.still ?? 0, why: c.why ?? '' }; };
 const relV = (id: number): RelV => { const r = w.religions[id]; return { id, name: r.name, color: r.color, parents: r.parents, born: r.born, died: r.died, pop: r.pop, cells: r.cells, folk: r.folk, founder: r.founder, holy: r.holy, how: r.how, god: r.god }; };
 const cityV = (id: number): CityV => { const c = w.cities[id]; return { id, name: c.name, cell: c.cell, pop: c.pop, founded: c.founded, dead: c.dead, cap: !!w.own[c.cell] && w.pol[w.own[c.cell]].cap === c.cell, wonders: c.wonders, past: c.past, gloss: c.gloss }; };
 

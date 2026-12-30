@@ -4,7 +4,7 @@ export interface Tech {
   id: number; key: string; name: string; era: number; pre: string[]; w: number;
   food?: number; mil?: number; reach?: number; sail?: number; trade?: number; def?: number; needs?: R; where?: 'coast' | 'river' | 'horse' | 'ore' | 'any'; note: string;
 }
-export const ERAS = ['Stone', 'Bronze', 'Iron', 'Classical', 'Medieval', 'Renaissance', 'Industrial', 'Modern', 'Atomic'];
+export const ERAS = ['Stone', 'Bronze', 'Iron', 'Classical', 'Medieval', 'Renaissance', 'Industrial', 'Modern', 'Atomic', 'Orbital', 'Stellar'];
 const T: Omit<Tech, 'id'>[] = [
   { key: 'farming', name: 'Farming', era: 0, pre: [], w: 1, food: 1.6, note: 'Grain can be stored, taxed and stolen.' },
   { key: 'pottery', name: 'Pottery', era: 0, pre: ['farming'], w: 2, food: 0.25, trade: 0.1, note: 'Surplus survives the winter.' },
@@ -49,6 +49,16 @@ const T: Omit<Tech, 'id'>[] = [
   { key: 'computers', name: 'Computers', era: 8, pre: ['radio', 'flight'], w: 0.25, trade: 0.6, note: 'Thought at the speed of light.' },
   { key: 'atom', name: 'The atom', era: 8, pre: ['flight', 'science'], w: 0.2, mil: 1.2, note: 'The power to end history.' },
   { key: 'space', name: 'Space flight', era: 8, pre: ['computers', 'atom'], w: 0.2, note: 'The first people leave the page.' },
+  { key: 'fusion', name: 'Fusion power', era: 9, pre: ['atom', 'space'], w: 0.25, food: 0.6, trade: 0.5, note: 'A small tame sun in every city.' },
+  { key: 'minds', name: 'Thinking machines', era: 9, pre: ['computers', 'space'], w: 0.25, trade: 0.4, note: 'The tools start asking the questions.' },
+  { key: 'genes', name: 'Written life', era: 9, pre: ['computers', 'medicine'], w: 0.25, food: 1.5, note: 'Grain, plagues and grandchildren can all be edited.' },
+  { key: 'orbit', name: 'Cities in orbit', era: 9, pre: ['fusion'], w: 0.22, trade: 0.5, note: 'New stars that rise on time, with laundry.' },
+  { key: 'shield', name: 'Sky shields', era: 9, pre: ['minds', 'fusion'], w: 0.2, def: 0.8, note: 'The silos are still full. They just matter less.' },
+  { key: 'towers', name: 'Grown food', era: 10, pre: ['genes', 'fusion'], w: 0.2, food: 4, note: 'No one alive has met a farmer.' },
+  { key: 'weather', name: 'Weather craft', era: 10, pre: ['orbit', 'minds'], w: 0.2, food: 1.5, note: 'Rain by appointment.' },
+  { key: 'lift', name: 'The sky ladder', era: 10, pre: ['orbit'], w: 0.2, trade: 0.8, reach: 12, note: 'A rope to heaven, with a timetable.' },
+  { key: 'drives', name: 'Star drives', era: 10, pre: ['lift', 'minds'], w: 0.18, note: 'The nearest star is now a long marriage away.' },
+  { key: 'gate', name: 'The open door', era: 10, pre: ['drives', 'weather'], w: 0.12, trade: 1, note: 'Step through, and the sun is the wrong colour.' },
 ];
 export const TECHS: Tech[] = T.map((t, id) => ({ ...t, id }));
 export const TK: Record<string, number> = Object.fromEntries(TECHS.map(t => [t.key, t.id]));

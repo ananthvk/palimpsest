@@ -8,6 +8,7 @@ import { C, F, P, V, addCul, addRel, cellsOf, ev, index, know, learn, fresh } fr
 import { disk, invent, nearCity, plague, prophet, quake } from './land';
 import { addCity, blank, civilWar, closeReign, crown, life, newRuler, relOf, revolt, take } from './realm';
 import { peace, war } from './war';
+import { wake } from './still';
 import { NT, TECHS, canLearn, has } from './tech';
 import type { World } from './types';
 
@@ -21,7 +22,7 @@ export const POWERS: Power[] = [
   { key: 'meteor', name: 'Falling star', group: 'Land', target: 'cell', cost: 12, r: 4, note: 'Nothing is left. Not a subtle sign.', hint: 'Pick where it falls' },
   { key: 'plague', name: 'Plague', group: 'People', target: 'cell', cost: 6, note: 'Spreads on foot and by ship, wherever people meet.', hint: 'Pick where the first one falls ill' },
   { key: 'heal', name: 'Heal', group: 'People', target: 'cell', cost: 2, r: 8, note: 'Ends sickness here and guards against its return.', hint: 'Pick a land to heal' },
-  { key: 'inspire', name: 'Inspire a genius', group: 'People', target: 'cell', cost: 4, note: 'Someone here learns something new.', hint: 'Pick where the genius is born' },
+  { key: 'inspire', name: 'Inspire a genius', group: 'People', target: 'cell', cost: 4, note: 'Someone here learns something new. A people that stood still starts moving again.', hint: 'Pick where the genius is born' },
   { key: 'prophet', name: 'Send a prophet', group: 'People', target: 'cell', cost: 6, note: 'A new faith begins here, and it is zealous.', hint: 'Pick where the prophet preaches' },
   { key: 'convert', name: 'Turn hearts', group: 'People', target: 'cell', cost: 3, r: 4, note: "The realm's own faith wins over the people here.", hint: 'Pick a land to convert' },
   { key: 'shrine', name: 'Raise a great temple', group: 'People', target: 'cell', cost: 14, r: 6, note: 'Built overnight. It spreads its faith for as long as it stands.', hint: 'Pick a land with a city in it' },
@@ -62,7 +63,8 @@ export function act(w: World, x: Act): string {
     case 'quake': say(`Heaven strikes the ground at ${at}`, i, 1); quake(w, i, false); break;
     case 'volcano': say(`A mountain wakes near ${at}`, i, 1); quake(w, i, true); break;
     case 'meteor': disk(w, i, r, (j, f) => { w.pop[j] *= 1 - 0.95 * f; w.dev[j] *= 1 - f; w.boon[j] *= 1 - 0.8 * f; w.unrest[j] = clamp(w.unrest[j] + 0.3); if (w.city[j]) w.cities[w.city[j]].pop *= 1 - 0.95 * f; }); say(`A star falls on ${at}. The sky burns for three days`, i, 3); break;
-    case 'inspire': { const before = [w.k0[i], w.k1[i]]; for (let k = 0; k < 40 && w.k0[i] === before[0] && w.k1[i] === before[1]; k++) invent(w, i, 9); if (w.k0[i] === before[0] && w.k1[i] === before[1]) { const o: number[] = []; for (let t = 0; t < NT; t++) if (!has(w.k0[i], w.k1[i], t) && canLearn(w.k0[i], w.k1[i], t)) o.push(t); if (!o.length) return 'These people already know everything there is to know.'; learn(w, i, o[0]); }
+    case 'inspire': { const cu = w.cultures[w.cul[i]]; if (cu.still) { const y = w.year - cu.still; wake(w, cu, ''); ev(w, 'god', 3, fresh(w, [`A child of the ${C(cu)} takes the old plough apart to see why it works. After ${y} still years, the whole people starts asking`, `Someone among the ${C(cu)} asks what would happen if they tried it another way. No one had asked in ${y} years`]), i); }
+      const before = [w.k0[i], w.k1[i]]; for (let k = 0; k < 40 && w.k0[i] === before[0] && w.k1[i] === before[1]; k++) invent(w, i, 9); if (w.k0[i] === before[0] && w.k1[i] === before[1]) { const o: number[] = []; for (let t = 0; t < NT; t++) if (!has(w.k0[i], w.k1[i], t) && canLearn(w.k0[i], w.k1[i], t)) o.push(t); if (!o.length) return 'These people already know everything there is to know.'; learn(w, i, o[0]); }
       for (let t = 0; t < NT; t++) if (know(w, i, t) && !has(before[0], before[1], t)) { disk(w, i, 3, j => { if (canLearn(w.k0[j], w.k1[j], t)) learn(w, j, t); }); say(`A genius is born near ${at}, and gives the ${C(w.cultures[w.cul[i]])} ${TECHS[t].name.toLowerCase()}`); } break; }
     case 'prophet': prophet(w, i, true); break;
     case 'convert': { const f = w.pan?.by ? w.pan.gods[w.pan.by - 1].rel : p && !w.religions[p.rel].folk ? p.rel : w.rel2[i] || (p ? p.rel : 0); if (!f) return 'There is no other faith here to turn to.'; disk(w, i, r, (j, q) => addRel(w, j, f, 0.75 * q + 0.1)); say([`The people of ${at} dream the same dream, and wake believing in ${F(w.religions[f])}`, `A voice from an empty well in ${at} speaks for ${F(w.religions[f])}. It knows everyone's name`, `The bells of ${at} ring by themselves, and by evening half the streets follow ${F(w.religions[f])}`, `A child in ${at} recites every prayer of ${F(w.religions[f])}, having heard none of them`, `Bread left out in ${at} is found shaped like the sign of ${F(w.religions[f])}. Some call it the baker. Most do not`, `An old doubter in ${at} falls off a roof, stands up unhurt, and is loud about ${F(w.religions[f])} from then on`, `Travellers bring ${F(w.religions[f])} to ${at}, and for once the locals let them finish`]); break; }

@@ -2,6 +2,9 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Ages to the stars, and peoples that stand still
+Asked for: ages from stone tools to space and beyond, with some peoples stuck so that a god has something to do. Added two eras, a life for the worlds the arks reach, and `still.ts`. First land reaches orbit around 1500 to 1750. Also fixed: long words pushed the detail panel wider than the screen, because a grid column without `minmax(0, 1fr)` grows with its content.
+
 ## Sidebar of world events, and an interface pass
 `Events.tsx` shows level 3 events newest first, grouped by age, with a sign for each kind. There are about 5 to 9 such events a century, which is a good pace for a list. While it is open the pop-up notes show one at a time. Hover styles now need a real pointer, controls answer a press, entrances use `@starting-style`, phone inputs are 16px so the page does not zoom.
 

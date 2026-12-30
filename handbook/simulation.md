@@ -21,6 +21,16 @@ A grid of provinces (176 by 110 on a medium world), one step per year, about 3 t
 
 The player can scale seven of them in the Sandbox (`laws.ts`).
 
+## Standing still (`still.ts`)
+
+A people can stop. Every ten years each people is checked for four causes: almost no contact with others (`alone`), a strict faith and closed minds (`creed`), full stores and quiet streets with an orderly people (`comfort`), or no copper and iron (`metal`). While it lasts they invent nothing and take in 7% of what neighbours know. It ends when its cause ends, when others rule them, by curiosity, or when a god inspires a genius there. A people that wakes learns fast for 80 years.
+
+Expect 5 to 15 peoples to be still at any time, holding 0 to 35% of people, for 150 years at the median and up to a thousand. Measure with `scripts/still.ts`.
+
+## The far end of the tree
+
+Eras 9 (Orbital) and 10 (Stellar) follow space flight. The first land gets there around year 1500 to 1900, and usually has to survive the last war on the way. Sky shields make that war much rarer. Arks become `late.homes`: worlds that are heard from, grow up, and may one day be joined by the open door.
+
 ## Text about events
 
 - `ev(w, kind, level, text, cell)`. Level 3 is history, 2 is news, 1 is local colour. The interface chooses what to show by level and speed.

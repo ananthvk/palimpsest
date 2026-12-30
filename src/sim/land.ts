@@ -4,6 +4,7 @@ import { L } from './laws';
 import { sq, clamp, dsin, dlog } from './dmath';
 import { rnd, rint, gauss, chance, pick, hash01, wpick } from './rng';
 import { B, R, NL } from './terrain';
+import { heed, wide } from './still';
 import { TECHS, NT, TK, canLearn, has, bitcount } from './tech';
 import { P, C, F, V, LAW, addCul, addRel, ev, forget, holder, know, learn, setFood } from './core';
 import { addCulture, traitsFor } from './create';
@@ -101,7 +102,7 @@ export function knowledge(w: World) {
     const a0 = w.k0[j] & ~w.k0[i], a1 = w.k1[j] & ~w.k1[i];
     if (!a0 && !a1) continue;
     const open = w.cultures[w.cul[i]].tr[2], own = holder(w, i) && holder(w, i) === holder(w, j) ? 3.2 : 1;
-    const p = keen * LAW.diffuse * own * (0.4 + open) * (w.cul[i] === w.cul[j] ? 1.4 : 1) * (know(w, j, TK.printing) ? 2.2 : 1) * (know(w, j, TK.telegraph) ? 3 : 1) * (0.5 + Math.min(1.5, w.traffic[i])) * Math.min(1, w.pop[i] / 2 + 0.3);
+    const p = heed(w.cultures[w.cul[i]]) * keen * LAW.diffuse * own * (0.4 + open) * (w.cul[i] === w.cul[j] ? 1.4 : 1) * (know(w, j, TK.printing) ? 2.2 : 1) * (know(w, j, TK.telegraph) ? 3 : 1) * (0.5 + Math.min(1.5, w.traffic[i])) * Math.min(1, w.pop[i] / 2 + 0.3);
     if (rnd(w) < p) for (let t = 0; t < NT; t++) if (has(a0, a1, t) && canLearn(w.k0[i], w.k1[i], t)) { if (TECHS[t].era > 3 && rnd(w) < 0.12 * (TECHS[t].era - 3)) break; if (TECHS[t].where === 'coast' && !m.coast[i] && rnd(w) < 0.7) continue; learn(w, i, t); break; }
   }
   // Ideas start where many minds meet.
@@ -109,11 +110,11 @@ export function knowledge(w: World) {
   const s = lc[rint(w, lc.length)]; if (w.pop[s] > 1.5) invent(w, s, 0.03 * w.laws[L.learning]);
 }
 /** Millions of people alive before an era's ideas become likely. More minds, faster progress. */
-const NEED = [1, 18, 48, 110, 225, 370, 490, 590, 680];
+const NEED = [1, 18, 48, 110, 225, 370, 490, 590, 680, 700, 720];
 export function invent(w: World, i: number, p: number): boolean {
   const m = w.m, k0 = w.k0[i], k1 = w.k1[i], cu = w.cultures[w.cul[i]];
   const crowd = (e: number) => { const q = (w.stats.pop * 7.3) / m.landCells.length / NEED[e], r = q * q; return Math.min(1.2, r * r);  };
-  p *= (0.4 + 1.2 * cu.tr[4]) * (has(k0, k1, TK.writing) ? 1.4 : 1) * (has(k0, k1, TK.philosophy) ? 1.25 : 1) * (has(k0, k1, TK.universities) ? 1.5 : 1) * (has(k0, k1, TK.printing) ? 1.5 : 1) * (has(k0, k1, TK.science) ? 1.7 : 1) * (1 - 0.6 * w.unrest[i]);
+  p *= (p < 1 ? wide(w, cu) : 1) * (0.4 + 1.2 * cu.tr[4]) * (has(k0, k1, TK.writing) ? 1.4 : 1) * (has(k0, k1, TK.philosophy) ? 1.25 : 1) * (has(k0, k1, TK.universities) ? 1.5 : 1) * (has(k0, k1, TK.printing) ? 1.5 : 1) * (has(k0, k1, TK.science) ? 1.7 : 1) * (has(k0, k1, TK.minds) ? 1.8 : 1) * (1 - 0.6 * w.unrest[i]);
   if (rnd(w) >= p) return false;
   const opts: number[] = []; for (let t = 0; t < NT; t++) if (!has(k0, k1, t) && canLearn(k0, k1, t)) opts.push(t);
   const goods = w.own[i] ? w.pol[w.own[i]].goods : 0;

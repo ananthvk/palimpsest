@@ -28,6 +28,8 @@ export const DEEDS: Deed[] = [
   { key: 'heard', name: 'Someone is listening', note: 'Answer fifteen prayers in one game of Pantheon.', hint: 'Keep a little power in hand. Trouble does not wait.', test: e => (e.f!.pan?.answered ?? 0) >= 15 && (e.f!.pan!.gods[0]?.name ?? 'you') },
   { key: 'word', name: 'A god of their word', note: 'Keep a pact with a rival god until it runs out.', hint: 'Agree, then leave their people alone.', test: e => !!said(e, /They part politely/) && (e.f!.pan?.gods[0]?.name ?? 'you') },
   { key: 'defy', name: 'Written, then crossed out', note: 'Save a realm that was gone in every future you saw.', hint: 'Read the stars of small, cornered realms. Then disagree.', test: (e, t) => { for (const [id, y] of t.doomed) { const p = e.pols.get(id); if (!p || p.died || y > e.f!.year) t.doomed.delete(id); else if (e.f!.year >= y + 50) return p.name; } return false; } },
+  { key: 'woke', name: 'What if', note: 'Wake a people that stood still for 200 years.', hint: 'Look for the moon signs on the Cultures map, then inspire a genius there.', test: e => { const s = said(e, /(?:After|in) ([2-9]\d\d|\d{4}) (?:still )?years(?:, the whole people|$)/); return !!s && 'someone with a new question'; } },
+  { key: 'doors', name: 'Another sky', note: 'An ark lands, and its people name a new world.', hint: 'Star drives shorten the wait.', test: e => !!said(e, /has landed\. After/) && 'the people of the ark' },
   { key: 'seer', name: 'It was foretold', note: 'Finish all eight chapters of The Oracle.', hint: 'Speak only what you can afford to make true.', test: e => e.f!.game?.phase === 'won' && 'the eighth chapter' },
 ];
 export interface Done { key: string; year: number; who: string; seed: number }

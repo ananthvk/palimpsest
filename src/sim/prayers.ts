@@ -1,6 +1,6 @@
 // What worshippers ask of the player's god. Every prayer starts from something that is really happening to them.
 import { pick, rint, wpick } from './rng';
-import { F, P, V, addRel, cellsOf, ev, fresh } from './core';
+import { C, F, P, V, addRel, cellsOf, ev, fresh } from './core';
 import { disk, nearCity } from './land';
 import { monarchic } from './realm';
 import { PW, act, type PowerKey } from './powers';
@@ -15,7 +15,7 @@ const near2 = (w: World, a: number, b: number) => (w.m.sx[a] - w.m.sx[b]) * (w.m
 /** Does this trouble still hold? A prayer that time has answered is quietly dropped. */
 function stands(w: World, q: Prayer): boolean {
   const p = w.pol[q.pol]; if (q.pol && (!p || p.died)) return false;
-  switch (q.kind) { case 'plague': { let n = 0; disk(w, q.c, 7, j => { if (w.plag[j] > 0) n++; }); return n > 0; } case 'war': return p.wars > 0; case 'mad': return p.ruler.mad; case 'heir': return p.ruler.kids === 0; default: return true; }
+  switch (q.kind) { case 'plague': { let n = 0; disk(w, q.c, 7, j => { if (w.plag[j] > 0) n++; }); return n > 0; } case 'war': return p.wars > 0; case 'mad': return p.ruler.mad; case 'still': return !!w.cultures[w.cul[q.c]]?.still; case 'heir': return p.ruler.kids === 0; default: return true; }
 }
 function find(w: World, pan: Pan): Omit<Prayer, 'id' | 'y' | 'until'> | null {
   const mine = (i: number) => pan.of[w.rel[i]] === 1, o: [number, Omit<Prayer, 'id' | 'y' | 'until'>][] = [], open = new Set(pan.prayers!.map(q => q.kind)), add = (g: number, kind: string, c: number, pol: number, want: PowerKey[], gift: number, s: string) => { if (!open.has(kind)) o.push([kind === pan.lastKind ? g * 0.25 : g, { kind, c, pol, want, gift, s }]); };
@@ -28,6 +28,7 @@ function find(w: World, pan: Pan): Omit<Prayer, 'id' | 'y' | 'until'> | null {
     if (p.wars && (lost > p.cells * 0.12 || p.exhaust > 0.5)) add(3 * big, 'war', p.cap, id, ['peace', 'anoint'], 8, `Enemy soldiers eat at our tables. Give ${P(p)} peace, or give us a hero`);
     if (p.ruler.mad) add(2.5 * big, 'mad', p.cap, id, ['smite'], 7, `${p.ruler.name} of ${P(p)} has made a general of a goat. Take ${p.ruler.fem ? 'her' : 'him'} from us, gently or otherwise`);
     if (monarchic(p.gov) && !p.ruler.kids && w.year - p.ruler.born > 42) add(1.4 * big, 'heir', p.cap, id, ['heir'], 4, `${p.ruler.name} of ${P(p)} grows old without a child. When the throne is empty, the knives come out`); }
+  for (const c of w.cultures) if (c && !c.died && c.still && w.year - c.still > 40 && c.pop > 400 && mine(c.home)) add(1.2 * Math.sqrt(c.cells), 'still', c.home, 0, ['inspire'], 6, `We are ${C(c)}, and we have done everything the same way for ${w.year - c.still} years. Some of the young would like to know if there is anything else`);
   // Even a god without cities or crowns has someone. The smaller the flock, the more often they call.
   let at = -1; const lc = w.m.landCells; for (let k = 0; k < 300; k++) { const i = lc[rint(w, lc.length)]; if (w.rel2[i] && pan.of[w.rel2[i]] === 1 && !mine(i) && w.rmix[i] > 0.12 && (at < 0 || w.pop[i] > w.pop[at])) at = i; }
   if (at < 0) for (const i of lc) if (mine(i) && (at < 0 || w.pop[i] > w.pop[at])) at = i;

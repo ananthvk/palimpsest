@@ -4,6 +4,7 @@
 //
 // Such a city is an ordinary city with a note on it (`City.high`), so that war, trade and faith treat it as they treat any
 // other. It keeps standing on a province: the one under its shadow, or the one above its roof. Earth has none of this.
+import { OPEN } from './ground';
 import { apart } from './around';
 import { dial } from './make';
 import { C, P, V, ev, fresh, index, know, scar } from './core';
@@ -191,7 +192,7 @@ function plans(w: World, c: City): Plan[] {
     });
   }
   const beast = carrier(w);
-  const open = [B.Steppe, B.Grass, B.Savanna].includes(m.biome[i]);
+  const open = m.graze[i] > OPEN;
   if (beast && open && know(w, i, TK.herding) && era < 6 && c.pop < 25 && p?.cap !== i) {
     o.push({
       kind: 'back',
@@ -712,17 +713,11 @@ function inTrees(w: World, c: City, h: High) {
     );
   }
 }
-const GRASS: Partial<Record<number, number>> = {
-  [B.Steppe]: 1,
-  [B.Grass]: 1,
-  [B.Savanna]: 1,
-  [B.Tundra]: 0.3,
-};
 function onBacks(w: World, c: City, h: High) {
   const i = c.cell;
   if (w.year - (h.moved ?? h.y) > 6 && chance(w, 0.16)) {
     const m = w.m;
-    if (drift(w, c, h, j => (GRASS[m.biome[j]] ?? -2) + w.boon[j] - 0.02 * w.pop[j]) && chance(w, 0.12)) {
+    if (drift(w, c, h, j => (m.land[j] ? 2 * m.graze[j] - m.trees[j] : -2) + w.boon[j] - 0.02 * w.pop[j]) && chance(w, 0.12)) {
       ev(
         w,
         'city',

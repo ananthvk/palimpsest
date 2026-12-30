@@ -1,7 +1,7 @@
 // Two kinds of trouble that our own planet is spared. Where the air holds more oxygen than ours, any lightning can burn a
 // country. Where no shield turns the star's wind away, some years the sky glows and everything with a wire in it dies.
 import { clamp } from './dmath';
-import { B } from './kinds';
+
 import { P, ev, fresh, know, scar } from './core';
 import { disk, nearCity } from './land';
 import { L } from './laws';
@@ -12,8 +12,6 @@ import type { World } from './types';
 
 /** Chances per year, at full strength of the cause. */
 export const SKIES = { fire: 0.12, storm: 0.014 };
-/** How well each kind of country burns, from ice to dry woodland. */
-const TINDER = [0, 0, 0, 0.1, 0.7, 0.8, 0.8, 0.7, 0, 0.9, 0.3, 0.1, 0.1, 1];
 
 export function skies(w: World) {
   if (!w.cfg.make) return;
@@ -24,11 +22,11 @@ export function skies(w: World) {
 function wildfire(w: World, strength: number) {
   const m = w.m;
   const c = m.landCells[rint(w, m.landCells.length)];
-  const dry = TINDER[m.biome[c]] * clamp(1.3 - m.moist[c]);
+  const dry = m.tinder[c] * clamp(1.3 - m.moist[c]);
   if (!chance(w, dry)) return;
   let hurt = 0;
   disk(w, c, 3 + Math.round(3 * strength) + rint(w, 3), (i, f) => {
-    const burn = f * TINDER[m.biome[i]] * Math.min(1, 0.5 + 0.5 * strength);
+    const burn = f * m.tinder[i] * Math.min(1, 0.5 + 0.5 * strength);
     const lost = w.pop[i] * 0.09 * burn;
     w.pop[i] -= lost;
     hurt += lost;
@@ -39,7 +37,7 @@ function wildfire(w: World, strength: number) {
   });
   if (hurt < 0.5) return;
   const at = nearCity(w, c);
-  const tree = m.biome[c] === B.Forest || m.biome[c] === B.Taiga || m.biome[c] === B.Mediterranean;
+  const tree = m.trees[c] > 0.4;
   ev(
     w,
     'nature',

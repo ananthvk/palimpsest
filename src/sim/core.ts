@@ -165,9 +165,7 @@ export function setFood(w: World, i: number) {
     }
   }
   // Pasture depends on grass, not on soil.
-  const herd = has(k0, k1, TK.herding)
-    ? [0, 0, 0, 0.012, 0.01, 0.01, 0.08, 0.1, 0.012, 0.06, 0, 0.012, 0, 0.03][m.biome[i]]
-    : 0;
+  const herd = has(k0, k1, TK.herding) ? 0.12 * m.graze[i] : 0;
   const herds = m.nat?.herd ?? 1;
   const fish = m.coast[i] && has(k0, k1, TK.boats) ? 0.07 * wild : 0;
   w.food[i] = 26 * (m.fert[i] * f + herd * herds + fish + 0.006);

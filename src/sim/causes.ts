@@ -67,8 +67,7 @@ export function ground(w: World, p: Polity, at = p.cap): Ground {
   let near = 0;
   disk(w, at, 4, i => {
     near++;
-    const b = w.m.biome[i];
-    if (b === 4 || b === 5 || b === 10 || b === 13) trees++;
+    if (w.m.trees[i] > 0.4) trees++;
   });
   const town = w.city[at] ? w.cities[w.city[at]].pop : 0;
   const f: Record<string, number> = {

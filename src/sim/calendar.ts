@@ -4,7 +4,7 @@
 import { C, F, V } from './core';
 import { cap, word } from './language';
 import { hash, hash01, pick, type HasRng } from './rng';
-import { B } from './kinds';
+
 import { heavensOf, latOf, roundOf, type Heavens } from './sky';
 import type { Culture, Polity, World } from './types';
 
@@ -163,8 +163,7 @@ export function chooseKind(
   const lat = Math.abs(latOf(m, i));
   // Seasons one can feel: how much the noon sun moves, far from the equator.
   const seasons = Math.min(1, (h.tilt / 23) * (lat / 40));
-  const b = m.biome[i];
-  const open = b === B.Desert || b === B.Steppe || b === B.Savanna || b === B.Tundra;
+  const open = m.trees[i] < 0.3 && m.moist[i] < 0.5;
   const moon = h.moons.length ? 1 : 0;
   const bright = h.wanderers.reduce((a, p, k) => (p.mag < h.wanderers[a].mag ? k : a), 0);
   const river = m.flux[i] > 25;

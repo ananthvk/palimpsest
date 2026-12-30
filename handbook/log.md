@@ -37,6 +37,14 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 - `scripts/court.ts` counts it all, to see that courts are busy but not mad.
 - Learned: measuring distance by hand breaks on a round world. Everything new goes through `apart`.
 
+**What the ground does to you follows from slope, heat and water.**
+
+- `src/sim/ground.ts` replaces seven tables that gave each kind of country a number by hand (harvest, walking, pasture, tired soil, fire, hiding places, and which goods lie where). Trees need water and a summer, grass takes what trees leave, heavy rain in heat washes soil out, standing water in heat breeds fevers. The name of a country (forest, steppe) is now only a name.
+- New in the world: fevers thin out a people until it has medicine and kill armies from healthier lands, building is slow on slopes, mud and frozen ground, and herds sicken where the fevers are.
+- Every place has a section called The ground that shows it.
+- `scripts/ground.ts` prints what the laws make of each kind of country. The old tables came out almost by themselves, which is a good sign for the laws.
+- Rule for later work: no table by biome in `src/sim`. Ask `m.trees`, `m.graze`, `m.sick`, `m.toil` and the rest.
+
 ## A round world, or a flat one
 
 - The east and west edges of the map are now the same meridian. Ships, roads, wars, plagues, winds, currents, rivers and names cross the seam. `src/sim/around.ts` holds the few functions that know about it: use `apart`, `eastOf`, `shorter`, `column` and `unrolled`, and never subtract two `m.sx` by hand.

@@ -114,7 +114,7 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [ ] | **Teachings of faiths** | What a faith asks of people: food, fasts, burial, pictures, war, money, marriage, the life after. Built from the kinds of rules that the faiths of the Earth really have, mixed anew. The rules do something. Real faiths are named only in the real Earth mode, and described fairly |
 | [ ] | **Every people of fantasy** | Blood drinkers, merfolk, giants, fae, undead and the rest of the literature. Each is one entry of data. So are faith rules, kinds of magic and whole presets, because more presets and more story generators will come |
 | [ ] | **Everything from the area** | Buildings, clothes and food all come from the land where a people lives |
-| [ ] | **What the ground does to you** | Terrain and climate decide how hard it is to walk, to build, to stay healthy and to be fed. Rules that are written down by hand become rules that follow from slope, water, heat and soil |
+| [x] | **What the ground does to you** | Terrain and climate decide how hard it is to walk, to build, to stay healthy and to be fed. Rules that are written down by hand become rules that follow from slope, water, heat and soil |
 | [x] | **Winds and currents** | Trade winds, westerlies and sea currents, made by rule in every world and true on Earth. They carry rain and warmth, and ships use them |
 | [x] | **Climate by its proper names** | Rain and warmth through the year, and the Köppen class of each province |
 | [ ] | **Forts and garrisons** | Military places on the map: forts, border walls, bases |

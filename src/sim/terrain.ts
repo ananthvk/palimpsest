@@ -21,6 +21,7 @@ import {
   latitudeAt,
   type Beds,
 } from './earth';
+import { groundOf } from './ground';
 import { drawnBase } from './drawn';
 
 /** 'earth' is the real one, see earth.ts. 'drawn' is the player's own, see drawn.ts. */
@@ -64,7 +65,13 @@ export interface StaticMap {
   flux: Float32Array;
   down: Int32Array;
   fert: Float32Array;
-  rough: Float32Array;
+  /** What the ground does to people. See ground.ts. */ rough: Float32Array;
+  trees: Float32Array;
+  graze: Float32Array;
+  sick: Float32Array;
+  toil: Float32Array;
+  thin: Float32Array;
+  tinder: Float32Array;
   res: Uint8Array;
   coast: Uint8Array;
   nb: Int32Array;
@@ -303,6 +310,12 @@ export function buildMap(cfg: MapConfig): StaticMap {
     down: new Int32Array(n).fill(-1),
     fert: f32(),
     rough: f32(),
+    trees: f32(),
+    graze: f32(),
+    sick: f32(),
+    toil: f32(),
+    thin: f32(),
+    tinder: f32(),
     res: new Uint8Array(n),
     coast: new Uint8Array(n),
     nb: new Int32Array(n * 8).fill(-1),
@@ -581,8 +594,15 @@ function rivers(m: StaticMap, { bed, banked }: Beds) {
   }
 }
 
-/** How well something with teeth can hide in each kind of country. */
-const LURK = [0, 0, 0.3, 0.5, 1, 1, 0.3, 0.4, 0.3, 1, 1.6, 0.8, 1.2, 0.5];
+/** How far the ground tilts, 0 on a plain and 1 in the worst of the mountains. */
+function slopeAt(m: StaticMap, i: number) {
+  let most = 0;
+  for (let d = 0; d < 8; d++) {
+    const j = m.nb[i * 8 + d];
+    if (j >= 0) most = Math.max(most, Math.abs(m.elev[i] - Math.max(0, m.elev[j])));
+  }
+  return clamp(most * 2.2);
+}
 function soils(m: StaticMap, N: Noise, g: { rng: number }, more: number[], planet: Planet) {
   const real = m.cfg.shape === 'earth';
   const rich = dial(m.cfg, 'soil');
@@ -641,18 +661,22 @@ function soils(m: StaticMap, N: Noise, g: { rng: number }, more: number[], plane
                 : B.Desert;
     }
     m.biome[i] = b;
-    const F = [0, 0, 0.005, 0.03, 0.14, 0.62, 0.8, 0.27, 0.035, 0.5, 0.36, 0.09, 0.3, 0.66][b];
+    const g1 = groundOf({ warm: t, wet: mo, river: near[i], high: Math.max(0, e), slope: slopeAt(m, i) });
+    m.trees[i] = g1.trees;
+    m.graze[i] = g1.graze;
+    m.sick[i] = g1.sick;
+    m.toil[i] = g1.toil;
+    m.thin[i] = g1.thin;
+    m.tinder[i] = g1.tinder;
     m.fert[i] = clamp(
-      F * (0.75 + 0.5 * (0.5 + N.at((i % w) * 0.13, Math.floor(i / w) * 0.13))) +
-        near[i] * (t > 0.3 ? 0.55 : 0.1) -
-        e * 0.25,
+      g1.fert * (0.75 + 0.5 * (0.5 + N.at((i % w) * 0.13, Math.floor(i / w) * 0.13))),
       0.004,
       1.3,
     );
     if (rich !== 1) m.fert[i] = clamp(m.fert[i] * rich, 0.004, 1.6);
-    m.rough[i] = 1 + e * 2.4 + [0, 0, 3, 0.8, 0.7, 0.4, 0, 0.1, 1.1, 0.15, 1.2, 1.8, 1, 0.15][b];
+    m.rough[i] = g1.rough;
     if (planet.toil !== 1) m.rough[i] = 1 + (m.rough[i] - 1) * planet.toil;
-    if (fierce) m.rough[i] = Math.max(0.7, m.rough[i] + fierce * LURK[b]);
+    if (fierce) m.rough[i] = Math.max(0.7, m.rough[i] + fierce * (0.3 + g1.trees + 0.5 * g1.mud));
     for (let d = 0; d < 8; d++) {
       const j = m.nb[i * 8 + d];
       if (j >= 0 && !m.land[j]) m.coast[i] = 1;
@@ -660,21 +684,30 @@ function soils(m: StaticMap, N: Noise, g: { rng: number }, more: number[], plane
     rnd(g); // Once used for moisture. The draw stays, or every old map would change.
     const r = rnd(g);
     const M = m.fault[i] > 0.2 || e > 0.35;
+    // Every good has a cause: a cold coat, a long dry summer, an old swamp, a sea that dried up.
+    const cold = clamp((0.42 - t) / 0.08) * clamp((t - 0.08) / 0.06);
+    const hot = clamp((t - 0.62) / 0.12);
+    const mild = clamp((0.8 - t) / 0.12) * clamp((t - 0.3) / 0.1);
+    const parched = clamp((0.2 - mo) / 0.06);
+    const sunny =
+      clamp((t - 0.62) / 0.08) * clamp((0.84 - t) / 0.06) * clamp((mo - 0.24) / 0.05) * clamp((0.46 - mo) / 0.06);
+    const bogs = clamp((mo - 0.3) / 0.12) * clamp((0.7 - t) / 0.06) * clamp((t - 0.2) / 0.08) * clamp(1 - e / 0.4);
+    const basin = parched * clamp((0.4 - e) / 0.2) + 0.55 * cold * (1 - g1.trees);
     const opt: [R, number][] = [
       [R.Copper, M ? 0.05 : 0.006],
       [R.Iron, M ? 0.06 : 0.02],
       [R.Gold, M ? 0.02 : 0.002],
       [R.Silver, M ? 0.022 : 0.001],
-      [R.Gems, M ? 0.012 : b === B.Jungle ? 0.01 : 0],
+      [R.Gems, M ? 0.012 : 0.01 * hot * g1.trees],
       [R.Marble, M ? 0.02 : 0.004],
-      [R.Horses, b === B.Steppe ? 0.16 : b === B.Grass ? 0.07 : 0],
-      [R.Salt, b === B.Desert ? 0.05 : m.coast[i] ? 0.02 : 0.006],
-      [R.Spice, b === B.Jungle ? 0.07 : 0],
-      [R.Dyes, b === B.Savanna || b === B.Jungle ? 0.03 : 0],
-      [R.Furs, b === B.Taiga ? 0.08 : b === B.Tundra ? 0.03 : 0],
-      [R.Wine, b === B.Mediterranean ? 0.11 : 0],
-      [R.Coal, b === B.Forest || b === B.Grass || b === B.Taiga ? 0.028 : 0.006],
-      [R.Oil, b === B.Desert ? 0.05 : b === B.Tundra ? 0.03 : 0.005],
+      [R.Horses, 0.21 * g1.graze * mild],
+      [R.Salt, (m.coast[i] ? 0.02 : 0.006) + 0.045 * parched],
+      [R.Spice, 0.07 * hot * g1.trees],
+      [R.Dyes, 0.03 * hot * (1 - parched)],
+      [R.Furs, 0.03 * cold + 0.09 * cold * g1.trees],
+      [R.Wine, 0.11 * sunny],
+      [R.Coal, 0.006 + 0.024 * bogs],
+      [R.Oil, 0.005 + 0.045 * basin],
       [R.Fish, m.coast[i] ? 0.09 : 0],
     ];
     let acc = 0;

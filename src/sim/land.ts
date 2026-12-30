@@ -5,7 +5,7 @@ import { abandon, yields } from './soil';
 import { L } from './laws';
 import { sq, clamp, dsin, dlog } from './dmath';
 import { rnd, rint, gauss, chance, pick, hash01, wpick } from './rng';
-import { B, OFF, R, NL } from './terrain';
+import { OFF, R, NL } from './terrain';
 import { dial } from './make';
 import { planetOf } from './planet';
 import { heed, spark, wide, weary } from './still';
@@ -141,6 +141,7 @@ export function people(w: World) {
       (1 + 0.7 * w.dev[i]) *
       (1 - 0.35 * w.unrest[i]) *
       (m.ease ? m.ease[i] : 1) *
+      (1 - 0.3 * m.sick[i] * (know(w, i, TK.medicine) ? 0.15 : 1)) *
       (home ? home[w.cultures[w.cul[i]].kind ?? 0][m.biome[i]] : 1));
     const p = w.pop[i];
     const r = p / (cap + 0.01);
@@ -157,7 +158,7 @@ export function people(w: World) {
     const goal = clamp(
       (dlog(1 + p) / 7) * (0.25 + 0.75 * w.ctl[i]) + Math.min(0.35, w.traffic[i] * 0.06) - w.unrest[i] * 0.4,
     );
-    w.dev[i] += (goal - w.dev[i]) * (goal > w.dev[i] ? 0.006 : 0.02);
+    w.dev[i] += (goal - w.dev[i]) * (goal > w.dev[i] ? 0.007 / m.toil[i] : 0.02);
     w.traffic[i] *= 0.97;
     // Move toward room to live.
     const j = m.nb[i * 8 + rint(w, 8)];
@@ -199,7 +200,7 @@ export function disease(w: World) {
     if (w.plag[i] <= 0) continue;
     any = true;
     const med = know(w, i, TK.medicine) ? 0.15 : 1;
-    const sev = 0.055 * med * w.plag[i] * (0.5 + Math.min(1, w.pop[i] / 40));
+    const sev = 0.055 * med * w.plag[i] * (0.5 + Math.min(1, w.pop[i] / 40)) * (0.9 + 0.5 * m.sick[i]);
     w.stats.dead += w.pop[i] * sev;
     w.pop[i] *= 1 - sev;
     // The dying ask their god why. If a second faith already lives among them, some go and ask there instead.
@@ -370,7 +371,7 @@ export function invent(w: World, i: number, p: number): boolean {
     let f = q.w * crowd(q.era);
     if (q.where === 'coast') f *= m.coast[i] ? 1 + cu.tr[5] : 0.02;
     if (q.where === 'river') f *= m.flux[i] > 12 ? 2.5 : 0.15;
-    if (q.where === 'horse') f *= m.biome[i] === B.Steppe || m.biome[i] === B.Grass ? 2 : 0.25;
+    if (q.where === 'horse') f *= 0.25 + 2.6 * m.graze[i];
     if (q.needs) f *= (goods >> q.needs) & 1 || w.res[i] === q.needs ? 1.7 : 0.15;
     if (q.mil) f *= 0.6 + cu.tr[0];
     if (q.mana) f *= 0.35 + 2 * (m.mana?.[i] ?? 0);

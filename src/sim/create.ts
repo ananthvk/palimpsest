@@ -1,3 +1,4 @@
+import { OPEN } from './ground';
 import { apart } from './around';
 import { buildMap, type MapConfig, type StaticMap } from './terrain';
 import { clamp } from './dmath';
@@ -286,7 +287,7 @@ function beginnings(w: World, cfg: MapConfig) {
   if (start > 1) {
     for (const i of m.landCells) {
       learn(w, i, TK.farming);
-      if (m.biome[i] === B.Steppe) learn(w, i, TK.herding);
+      if (m.graze[i] > OPEN && m.fert[i] < 0.4) learn(w, i, TK.herding);
     }
     for (const k of HEADSTART[start]) w.firsts[k] = 1;
   }
@@ -309,6 +310,6 @@ function beginnings(w: World, cfg: MapConfig) {
       }
     }
   }
-  for (const i of m.landCells) if (m.biome[i] === B.Steppe && chance(w, 0.02)) learn(w, i, TK.herding);
+  for (const i of m.landCells) if (m.graze[i] > OPEN && m.fert[i] < 0.4 && chance(w, 0.02)) learn(w, i, TK.herding);
   w.firsts.farming = w.firsts.pottery = w.firsts.herding = 1;
 }

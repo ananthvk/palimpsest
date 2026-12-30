@@ -1,4 +1,5 @@
 import { createWorld } from '../src/sim/create';
+import { ready } from '../src/sim/earth';
 import { step } from '../src/sim/step';
 import { TECHS, bitcount, ERAS, eraOf } from '../src/sim/tech';
 import type { Shape } from '../src/sim/terrain';
@@ -6,7 +7,9 @@ const seed = +(process.argv[2] ?? 42);
 const years = +(process.argv[3] ?? 3000);
 const shape = (process.argv[4] ?? 'continents') as Shape;
 const lv = +(process.argv[5] ?? 3);
-const w = createWorld({ seed, w: 176, h: 110, shape, land: 0.38 });
+const cfg = { seed, w: 176, h: 110, shape, land: 0.38 };
+await ready(cfg);
+const w = createWorld(cfg);
 const t0 = performance.now();
 let slow = 0;
 for (let y = 0; y < years; y++) {

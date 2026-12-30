@@ -10,8 +10,6 @@ import { fade } from './land';
 import { TK } from './tech';
 import type { City, World } from './types';
 
-/** How easily each kind of country wears out, from ice to dry woodland. Deep wet soils hardly do. */
-const THIN = [0, 0, 0, 0.1, 0.12, 0.16, 0.2, 0.7, 1, 0.75, 0.6, 0.55, 0.08, 0.8];
 export const DUST = 2;
 /** What worn soil still gives. Above 1 the land has failed and stays failed until it is nearly rested. */
 export const yields = (t: number) => (t >= DUST ? 0.1 : 1 - 0.3 * t);
@@ -47,7 +45,7 @@ export function soil(w: World) {
       if (s[i] >= DUST + 0.72) s[i] = 0.12;
       continue;
     } // resting: 180 years or so
-    let risk = THIN[m.biome[i]];
+    let risk = m.thin[i];
     if (know(w, i, TK.irrigation) && m.flux[i] > 14 && risk > 0.5) risk += 0.35;
     if (know(w, i, TK.rotation)) risk *= 0.35;
     if (know(w, i, TK.fertiliser)) risk = 0;

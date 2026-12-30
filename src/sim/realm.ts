@@ -1,5 +1,6 @@
 // Laws of power: how a crowd becomes a state, how far its orders carry, who inherits it,
 // and what happens in the places that no longer listen.
+import { OPEN } from './ground';
 import { apart } from './around';
 import { settleOver, under } from './ruins';
 import { L } from './laws';
@@ -136,10 +137,9 @@ const hints = (w: World, i: number): Concept[] => {
   const h: Concept[] = [];
   if (m.flux[i] > 14) h.push('river', 'bridge', 'water');
   if (m.coast[i]) h.push('sea');
-  const b = m.biome[i];
-  if (b === B.Forest || b === B.Taiga || b === B.Jungle) h.push('forest', 'oak');
+  if (m.trees[i] > 0.4) h.push('forest', 'oak');
   if (m.elev[i] > 0.35) h.push('hill', 'stone');
-  if (b === B.Marsh) h.push('water');
+  if (m.rough[i] < 3 && m.toil[i] > 1.9) h.push('water');
   if (w.res[i] === R.Salt) h.push('salt');
   if (w.res[i] === R.Gold) h.push('gold');
   if (!h.length) h.push('valley', 'grain', 'market', 'fort');
@@ -285,7 +285,7 @@ export function stateBirth(w: World) {
     const i = lc[rint(w, lc.length)];
     if (w.own[i]) continue;
     const farm = know(w, i, TK.farming);
-    const herd = know(w, i, TK.riding) && (m.biome[i] === B.Steppe || m.biome[i] === B.Grass);
+    const herd = know(w, i, TK.riding) && m.graze[i] > OPEN;
     if (!(farm && w.pop[i] > 7) && !(herd && w.pop[i] > 1.6)) continue;
     let near = 0;
     for (let d = 0; d < 8; d++) {
@@ -307,7 +307,7 @@ export function stateBirth(w: World) {
       i,
       herd && !farm
         ? 'horde'
-        : herd && m.biome[i] === B.Steppe
+        : herd && m.fert[i] < 0.4
           ? 'horde'
           : chance(w, cu.tr[2] * 0.4)
             ? 'city-state'

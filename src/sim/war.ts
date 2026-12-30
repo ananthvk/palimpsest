@@ -468,6 +468,11 @@ export function war(w: World, a: Polity, d: Polity, why: string): War | null {
 }
 hooks.war = war;
 
+/** Fevers do an army's killing for the locals. Soldiers who grew up with them fare better, and so do those with doctors. */
+const fevers = (w: World, a: Polity, at: number) => {
+  const strange = Math.max(0, w.m.sick[at] - w.m.sick[a.cap]);
+  return 1 - 0.4 * strange * (has(a.k0, a.k1, TK.medicine) ? 0.15 : 1);
+};
 export function campaigns(w: World) {
   w.battles.length = 0;
   w.clash.length = 0;
@@ -542,7 +547,7 @@ export function campaigns(w: World) {
       if ((w.occ[i] || w.own[i]) !== a.id || (w.occ[j] || w.own[j]) !== d.id) continue;
       const far = Math.abs(eastOf(m, i, j)) + Math.abs(m.sy[i] - m.sy[j]) > 3.2;
       const pa =
-        (a.mil / fronts.get(a.id)!) * reachAt(w, a, i) * (far ? 0.35 + 0.4 * w.cultures[a.cul].tr[5] : 1);
+        (a.mil / fronts.get(a.id)!) * reachAt(w, a, i) * (far ? 0.35 + 0.4 * w.cultures[a.cul].tr[5] : 1) * fevers(w, a, j);
       const pd =
         (d.mil / fronts.get(d.id)!) *
           reachAt(w, d, j) *

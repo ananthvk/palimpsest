@@ -1,4 +1,5 @@
 // Laws of enmity: who grows to hate whom, when they fight, how fronts move and how peace is made.
+import { topple } from './wonders';
 import { clamp, dexp } from './dmath';
 import { rnd, rint, chance, pick, wpick } from './rng';
 import { NL } from './terrain';
@@ -73,7 +74,7 @@ export function campaigns(w: World) {
       const s = rint(w, pairs) * 2, i = l[s], j = l[s + 1]; if ((w.occ[i] || w.own[i]) !== a.id || (w.occ[j] || w.own[j]) !== d.id) continue; const far = Math.abs(m.sx[i] - m.sx[j]) + Math.abs(m.sy[i] - m.sy[j]) > 3.2;
       const pa = (a.mil / fronts.get(a.id)!) * reachAt(w, a, i) * (far ? 0.35 + 0.4 * w.cultures[a.cul].tr[5] : 1), pd = (d.mil / fronts.get(d.id)!) * reachAt(w, d, j) * (0.7 + 0.32 * m.rough[j]) * (w.city[j] ? 1.25 * df : 1 + (df - 1) * 0.35) * (w.own[j] === d.id ? 1.1 : 0.85) + 0.05; const r = pa / pd, p = (r * r) / (r * r + 1.3);
       w.battles.push(j); const loss = 0.05 * (1 + 0.5 * (has(a.k0, a.k1, TK.gunpowder) ? 1 : 0)); W.dead += w.pop[j] * loss; w.stats.dead += w.pop[j] * loss; w.pop[j] *= 1 - loss; w.dev[j] *= 0.93; w.unrest[j] = clamp(w.unrest[j] + 0.03); w.asab[j] = clamp(w.asab[j] + 0.012, 0, 0.95);
-      if (rnd(w) < p * 0.62) { w.occ[j] = w.own[j] === a.id || (W.a.includes(w.own[j]) && sideA) || (W.d.includes(w.own[j]) && !sideA) ? 0 : a.id; if (sideA) W.exD += 0.011; else W.exA += 0.011; if (j === d.cap && w.occ[j]) { if (sideA) W.exD += 0.3; else W.exA += 0.3; d.legit = clamp(d.legit - 0.12); if (d.cells > 20) ev(w, 'war', d.cells > 100 ? 2 : 1, `${V(w.cities[w.city[j]] ?? w.cities[1])}, seat of ${P(d)}, falls to ${P(a)}`, j); if (w.city[j]) { const c = w.cities[w.city[j]]; c.pop *= 0.7; if (chance(w, 0.12) && a.gov === 'horde') { c.pop *= 0.2; w.pop[j] *= 0.4; w.dev[j] *= 0.2; ev(w, 'city', 2, `${P(a)} burns ${V(c)}. Its libraries are lost`, j); } } } }
+      if (rnd(w) < p * 0.62) { w.occ[j] = w.own[j] === a.id || (W.a.includes(w.own[j]) && sideA) || (W.d.includes(w.own[j]) && !sideA) ? 0 : a.id; if (sideA) W.exD += 0.011; else W.exA += 0.011; if (j === d.cap && w.occ[j]) { if (sideA) W.exD += 0.3; else W.exA += 0.3; d.legit = clamp(d.legit - 0.12); if (d.cells > 20) ev(w, 'war', d.cells > 100 ? 2 : 1, `${V(w.cities[w.city[j]] ?? w.cities[1])}, seat of ${P(d)}, falls to ${P(a)}`, j); if (w.city[j]) { const c = w.cities[w.city[j]]; c.pop *= 0.7; if (c.wonders.length) topple(w, c, pick(w, ['burned', 'looted and burned', 'thrown down']), 0.05); if (chance(w, 0.12) && a.gov === 'horde') { c.pop *= 0.2; w.pop[j] *= 0.4; w.dev[j] *= 0.2; ev(w, 'city', 2, `${P(a)} burns ${V(c)}. Its libraries are lost`, j); } } } }
       else if (sideA) W.exA += 0.007; else W.exD += 0.007;
     }
     if (has(a.k0, a.k1, TK.atom) && has(d.k0, d.k1, TK.atom) && W.exA + W.exD > 0.7 && chance(w, 0.03)) atomic(w, a, d); else if (has(a.k0, a.k1, TK.atom) && (sideA ? W.exA : W.exD) > 0.55 && chance(w, 0.01)) atomic(w, a, d);

@@ -54,3 +54,4 @@ fieldset { border: 0; padding: 0; margin: 0; display: grid; grid-template-column
 .life { width: 100%; height: 74px; background: #dbe5e1; border-radius: 4px; display: block; cursor: ew-resize; touch-action: none; margin: 6px 0 4px; } .life + .row { font-size: 14.5px; color: var(--soft); margin-bottom: 8px; }
 .tip .cost { color: #f3cf6a; } .tip .dear { color: #ffb3b9; }
 .callout.gold { background: #f7e7b5; }
+.insp p.lost { opacity: .68; }

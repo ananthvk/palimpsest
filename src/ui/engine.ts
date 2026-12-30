@@ -74,6 +74,7 @@ export class Engine {
   cityName(c: CityV, y = this.year): string { for (const p of c.past) if (y < p.y) return p.name; return c.name; }
 }
 export const E = new Engine();
+(window as unknown as { elsewhen: Engine }).elsewhen = E; // for tinkerers with an open console, and for scripts/play.mjs
 export function useEngine(): Engine { useSyncExternalStore(E.sub, () => E.ver); return E; }
 
 export { SHAPES, SIZES, encode, decode } from './link';

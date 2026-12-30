@@ -1,3 +1,4 @@
+import type { Wonder } from './wonders';
 import type { Lang } from './language';
 import type { Pan } from './pantheon';
 import type { StaticMap, MapConfig } from './terrain';
@@ -18,7 +19,7 @@ export interface Polity {
   cells: number; pop: number; man: number; mil: number; asab: number; reach: number; income: number; trade: number; unrest: number; exhaust: number; rot: number;
   peak: number; peakY: number; relto: Map<number, Rel>; reigns: Reign[]; parent: number; how: string; end: string; elect: number; wars: number; capY: number; ncul: number; warsWon: number; drift: number; golden?: number;
 }
-export interface City { id: number; name: string; gloss: string; past: { name: string; y: number }[]; cell: number; founded: number; by: number; pop: number; peak: number; trade: number; wonders: { name: string; y: number }[]; dead: number; lang: number }
+export interface City { id: number; name: string; gloss: string; past: { name: string; y: number }[]; cell: number; founded: number; by: number; pop: number; peak: number; trade: number; wonders: Wonder[]; dead: number; lang: number }
 export interface War { id: number; name: string; a: number[]; d: number[]; from: number; to: number; cause: string; exA: number; exD: number; takenA: number; takenD: number; result: string; dead: number; holy: boolean }
 export interface Route { a: number; b: number; path: number[]; born: number; sea: boolean; v: number }
 /** `s` holds inline references such as [[p12|Kingdom of Vel]]. */

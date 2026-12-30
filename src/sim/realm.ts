@@ -1,5 +1,6 @@
 // Laws of power: how a crowd becomes a state, how far its orders carry, who inherits it,
 // and what happens in the places that no longer listen.
+import { raise } from './wonders';
 import { sq, clamp, dexp, dpow } from './dmath';
 import { rnd, rint, gauss, chance, pick, wpick } from './rng';
 import { B, NL, R, RES_VALUE, RESOURCES } from './terrain';
@@ -239,10 +240,10 @@ function expand(w: World, p: Polity, cs: Int32Array) {
     take(w, p, j, i); if (sea) { w.dist[j] = w.dist[i] + 1 + (sea * 5) / (sr + 4); const mv = w.pop[i] * 0.05; w.pop[i] -= mv; w.pop[j] += mv; if (sea > 9 && m.mass[j] !== m.mass[p.cap] && !w.firsts[`mass${m.mass[j]}-${p.id}`] && m.massSize[m.mass[j]] > 80) { w.firsts[`mass${m.mass[j]}-${p.id}`] = w.year; ev(w, 'trade', 2, `Ships from ${P(p)} make landfall on a far shore and plant a colony`, j); } }
   }
 }
-const WONDER = ['Great Library', 'Colossus', 'Hanging Terraces', 'Sun Temple', 'Hall of a Thousand Pillars', 'Lighthouse', 'Black Pyramid', 'Golden Dome', 'Star Tower', 'Labyrinth', 'Long Bridge', 'Silent Cathedral', 'Bronze Gate', 'Canal of Kings', 'Moon Observatory', 'Garden of Glass'];
 function splendour(w: World, p: Polity) {
-  if (p.gold < 60 || p.wars || !chance(w, 0.012 * (0.5 + p.ruler.amb))) return; const cs = w.cities.filter(c => c && !c.dead && w.own[c.cell] === p.id && c.pop > 8); if (!cs.length) return; const c = wpick(w, cs, x => x.pop)!, used = new Set(w.cities.flatMap(x => (x ? x.wonders.map(q => q.name) : []))); const nm = `${pick(w, WONDER)} of ${c.name}`; if (used.has(nm) || c.wonders.length > 3) return;
-  c.wonders.push({ name: nm, y: w.year }); p.gold *= 0.45; p.legit = clamp(p.legit + 0.1); p.ruler.deeds.push(`built the ${nm}`); ev(w, 'city', 2, `${p.ruler.name} of ${P(p)} completes the ${nm} in ${V(c)}`, c.cell);
+  if (p.gold < 60 || p.wars || !chance(w, 0.007 * (0.5 + p.ruler.amb) * (p.golden ? 3 : 1))) return; const cs = w.cities.filter(c => c && !c.dead && w.own[c.cell] === p.id && c.pop > 8); if (!cs.length) return;
+  const c = wpick(w, cs, x => x.pop)!, nm = raise(w, c, undefined, w.religions[p.rel].folk ? 0 : p.rel); if (!nm) return;
+  p.gold *= 0.45; p.legit = clamp(p.legit + 0.1); p.ruler.deeds.push(`built the ${nm}`); ev(w, 'city', 2, `${p.ruler.name} of ${P(p)} completes the ${nm} in ${V(c)}`, c.cell);
 }
 
 export function towns(w: World) {

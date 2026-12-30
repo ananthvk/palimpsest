@@ -41,6 +41,20 @@ export function drawLabels(g: CanvasRenderingContext2D, ls: Label[], cam: Cam, W
   return boxes;
 }
 
+const ICON: Record<string, (g: CanvasRenderingContext2D) => void> = { // drawn in a box from -5,-10 to 5,0
+  temple: g => { g.moveTo(-5, 0); g.lineTo(-5, -4.5); g.lineTo(0, -10); g.lineTo(5, -4.5); g.lineTo(5, 0); g.lineTo(1.2, 0); g.lineTo(1.2, -3); g.lineTo(-1.2, -3); g.lineTo(-1.2, 0); g.closePath(); },
+  learning: g => { g.moveTo(-2.6, 0); g.lineTo(-2, -7.5); g.lineTo(-3.4, -7.5); g.lineTo(0, -11); g.lineTo(3.4, -7.5); g.lineTo(2, -7.5); g.lineTo(2.6, 0); g.closePath(); },
+  garden: g => { g.moveTo(-5.5, 0); g.lineTo(-5.5, -3); g.lineTo(-3.4, -3); g.lineTo(-3.4, -6); g.lineTo(-1.6, -6); g.lineTo(-1.6, -9); g.lineTo(1.6, -9); g.lineTo(1.6, -6); g.lineTo(3.4, -6); g.lineTo(3.4, -3); g.lineTo(5.5, -3); g.lineTo(5.5, 0); g.closePath(); },
+  harbour: g => { g.moveTo(-3.6, 0); g.lineTo(-1.8, -7); g.lineTo(-3, -7); g.lineTo(-3, -10); g.lineTo(3, -10); g.lineTo(3, -7); g.lineTo(1.8, -7); g.lineTo(3.6, 0); g.closePath(); },
+  glory: g => { g.moveTo(-5, 0); g.lineTo(-5, -8); g.lineTo(5, -8); g.lineTo(5, 0); g.lineTo(2.2, 0); g.lineTo(2.2, -3); g.arc(0, -3, 2.2, 0, Math.PI, true); g.lineTo(-2.2, 0); g.closePath(); },
+};
+/** Great works stand beside their city. A fallen one leaves a broken outline. */
+export function drawWonders(g: CanvasRenderingContext2D, m: StaticMap, cs: CityV[], cam: Cam, W: number, H: number, year: number, tint: (rel: number) => string) {
+  if (cam.z < 6.5) return; const k = Math.min(2, 0.55 + cam.z * 0.055); g.lineJoin = 'round';
+  for (const c of cs) { const here = c.wonders.filter(q => q.y <= year); if (!here.length) continue; const x = (m.sx[c.cell] - cam.x) * cam.z + W / 2, y = (m.sy[c.cell] - cam.y) * cam.z + H / 2; if (x < -30 || y < -30 || x > W + 30 || y > H + 30) continue; const n = here.length;
+    here.forEach((q, i) => { const gone = q.gone > 0 && q.gone <= year; if (gone && cam.z < 12) return; g.save(); g.translate(x + (i - (n - 1) / 2) * 12.5 * k, y - 6 * k); g.scale(k, k); g.beginPath(); ICON[q.kind](g); g.lineWidth = 2.6; g.strokeStyle = 'rgba(246,247,238,.85)'; if (!gone) g.stroke(); g.lineWidth = 1.1; g.strokeStyle = gone ? 'rgba(22,49,59,.55)' : '#16313b'; if (gone) g.setLineDash([1.6, 1.8]); else { g.fillStyle = q.rel ? tint(q.rel) : '#f4dc93'; g.fill('evenodd'); } g.stroke(); g.restore(); }); }
+}
+
 export function drawCities(g: CanvasRenderingContext2D, m: StaticMap, cs: CityV[], cam: Cam, W: number, H: number, font: string, taken: number[][], nameAt: (c: CityV) => string) {
   const show = Math.max(0, 34 - cam.z * 2.6), out: number[][] = []; const sorted = cs.filter(c => (c.cap ? c.pop * 2.5 + 4 : c.pop) > show * 0.9).sort((a, b) => b.pop + (b.cap ? 50 : 0) - a.pop - (a.cap ? 50 : 0)); let names = 0;
   const room = 50 * (cam.z / 6) ** 2.6; let nth = 0; for (const c of sorted) { if (++nth > room && !c.cap) continue; const x = (m.sx[c.cell] - cam.x) * cam.z + W / 2, y = (m.sy[c.cell] - cam.y) * cam.z + H / 2; if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue; const r = Math.min(7, 1.5 + Math.sqrt(c.pop) * 0.16 + (cam.z > 14 ? 1 : 0)); g.beginPath();

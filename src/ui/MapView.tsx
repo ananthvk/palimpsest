@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { MapGL } from '../render/gl';
 import { paintMap, css } from '../render/paint';
-import { buildRivers, drawCities, drawLabels, fitLabels, type Cam, type Label } from '../render/overlay';
+import { buildRivers, drawCities, drawWonders, drawLabels, fitLabels, type Cam, type Label } from '../render/overlay';
 import { cellAt } from '../sim/terrain';
 import { PW } from '../sim/powers';
 import { E, useEngine } from './engine';
@@ -30,7 +30,7 @@ export function MapView() {
       const now2 = E.view === null; if (now2 && (E.mode === 'trade' || cam.z > 9)) routes(g, X, Y, now, calm);
       if (now2) for (const c of E.f.battles) { const x = X(m.sx[c]), y = Y(m.sy[c]); if (x < 0 || y < 0 || x > s.W || y > s.H) continue; const q = Math.max(2.2, cam.z * 0.2), f = calm ? 0.8 : 0.5 + 0.5 * Math.sin(now / 160 + c); g.strokeStyle = `rgba(150,24,44,${0.35 + 0.5 * f})`; g.lineWidth = Math.max(1.2, q * 0.35); g.beginPath(); g.moveTo(x - q, y - q); g.lineTo(x + q, y + q); g.moveTo(x + q, y - q); g.lineTo(x - q, y + q); g.stroke(); }
       const ital = E.mode === 'cultures' || E.mode === 'tongues' || E.mode === 'faiths'; const boxes = drawLabels(g, s.labels, cam, s.W, s.H, SERIF, ital ? '#2b2438' : '#14272f', 'rgba(247,248,240,.72)', !ital);
-      if (E.mode !== 'land' || cam.z > 12) { let cs: CityV[]; if (now2) cs = E.f.cities.filter(c => !c.dead); else { const k = E.ar.index(E.view!), a = E.ar.cities[k]; cs = []; for (let i = 1; i < a.length; i++) if (a[i]) { const c = E.cities.get(i); if (c) cs.push({ ...c, pop: 2 ** ((a[i] - 1) / 18) - 1, cap: false }); } } drawCities(g, m, cs, cam, s.W, s.H, SANS, boxes, c => E.cityName(c)); }
+      if (E.mode !== 'land' || cam.z > 12) { let cs: CityV[]; if (now2) cs = E.f.cities.filter(c => !c.dead); else { const k = E.ar.index(E.view!), a = E.ar.cities[k]; cs = []; for (let i = 1; i < a.length; i++) if (a[i]) { const c = E.cities.get(i); if (c) cs.push({ ...c, pop: 2 ** ((a[i] - 1) / 18) - 1, cap: false }); } } drawCities(g, m, cs, cam, s.W, s.H, SANS, boxes, c => E.cityName(c)); drawWonders(g, m, cs, cam, s.W, s.H, E.year, id => css(E.rels.get(id)?.color ?? 0xf4dc93)); }
       E.pings = E.pings.filter(p => now - p.t < 1900); for (const p of E.pings) { const f = (now - p.t) / 1900, x = X(m.sx[p.c]), y = Y(m.sy[p.c]); g.strokeStyle = `rgba(168,50,74,${(1 - f) * 0.9})`; g.lineWidth = p.big ? 3 : 1.6; g.beginPath(); g.arc(x, y, 4 + f * (p.big ? 46 : 22), 0, 6.3); g.stroke(); }
       if (E.power && s.hov >= 0 && PW[E.power].r) { g.strokeStyle = 'rgba(255,253,242,.95)'; g.lineWidth = 2; g.setLineDash([6, 5]); g.beginPath(); g.arc(X(m.sx[s.hov]), Y(m.sy[s.hov]), PW[E.power].r! * cam.z, 0, 6.3); g.stroke(); g.setLineDash([]); s.dirty = true; }
       if (E.first && s.hov >= 0) { const p = E.pols.get(E.first); if (p) { g.strokeStyle = '#a8324a'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(X(m.sx[p.cap]), Y(m.sy[p.cap])); g.lineTo(X(m.sx[s.hov]), Y(m.sy[s.hov])); g.stroke(); s.dirty = true; } }

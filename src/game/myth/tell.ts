@@ -6,7 +6,7 @@ import { REALMS, familyOf, type Deity } from './family';
 import { memories, type Memory } from './deeds';
 import { BEFORE, DEATH, END, FAMILY, MAKE, PEOPLE, WHY, cap, lands, type Line, type Teller } from './makings';
 import { placeOf } from './place';
-import { MAKINGS, mythOf, type Making, type Tone } from './settings';
+import { MAKINGS, mythOf, type Making, type Tone } from '../../sim/mythsettings';
 
 export interface Myth {
   making: string;

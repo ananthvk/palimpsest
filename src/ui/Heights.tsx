@@ -1,6 +1,6 @@
 // The part of a city's page that says how it stays where it is, with a picture of it.
 import { useEffect, useRef } from 'react';
-import { nature } from '../game/pages';
+import { nature } from '../game/nature';
 import type { HeightD } from '../game/heights';
 import { drawHeight } from '../render/highview';
 import { Rich } from './Inspector';

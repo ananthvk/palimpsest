@@ -3,7 +3,7 @@
 import { column } from '../sim/around';
 import type { StaticMap } from '../sim/terrain';
 import type { Beast } from '../sim/life';
-import { nature } from '../game/pages';
+import { nature } from '../game/nature';
 import { natureKey } from '../sim/nature';
 import { things, type Scene } from '../ui/layers';
 

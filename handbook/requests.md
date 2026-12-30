@@ -194,4 +194,10 @@ Asked to go on without questions: finish the list above, then playtest, steady, 
 | [ ] | **Easy to read** | Cities, cultures and economies legible without more small symbols on the map |
 | [ ] | **Handbook, agent notes and skills up to date** | All pages read again and corrected |
 | [x] | **Gods from anything** | In Pantheon most gods had been trees and plants. They should come from mountains, lightning, the moon, insects, whatever plays best |
-| [ ] | **Too much god** | A god that holds more than it can carry becomes unstable and splits in two, authorities and worshippers divided, some of its divinity lost to the world. Nothing should grow without a bound |
+| [x] | **Too much god** | A god that holds more than it can carry becomes unstable and splits in two, authorities and worshippers divided, some of its divinity lost to the world. Nothing should grow without a bound |
+| [x] | **Which authority beats which** | Strong, weak and neutral between every two authorities, and which can live in one god. In worlds made from nothing the authorities and the table are made from the seed too |
+| [x] | **Letting it out** | An unstable god can lose divinity by causing calamities, which costs it faith. A balance, with limits so that it cannot be done for ever at a large size |
+| [x] | **Simulation apart from drawing** | The simulation knows nothing of the page, so that it can be tested alone or run elsewhere. The linter keeps it so |
+| [ ] | **Divinity against technology** | In worlds with gods and magic the two clash in every way, balanced so that neither always wins |
+| [ ] | **A world locked in one age** | A setting that stops knowledge at any age, while everything else goes on living, as a way to play there |
+| [ ] | **Use more than one processor core** | If it helps: first the slow spots, then whole worlds side by side, then one world split up only where it divides cleanly. The same seed must give the same history on any device. Measured and written down either way |

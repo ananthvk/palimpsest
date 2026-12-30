@@ -2,11 +2,10 @@
 // blank until your people live where the thing lives, and what they have met stays met.
 import { apart } from '../sim/around';
 import { unbound } from '../protocol';
-import type { Engine } from '../ui/engine';
-import { natureOf, type Nature } from '../sim/nature';
-import type { StaticMap } from '../sim/terrain';
+import type { Engine } from './engine';
+import { nature } from '../game/nature';
+import type { Nature } from '../sim/nature';
 
-export const nature = (m: StaticMap): Nature => m.nat ?? natureOf(m.cfg, m);
 export class Pages {
   met = new Set<string>();
   all = true;

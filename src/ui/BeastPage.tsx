@@ -10,7 +10,7 @@ import { Plate } from './Plate';
 import { BeastRelics } from './Relics';
 import { E, type Sel } from './engine';
 import { cap } from './text';
-import { nature } from '../game/pages';
+import { nature } from '../game/nature';
 
 const MIND: [keyof Mind, string][] = [
   ['wrath', 'Anger'],

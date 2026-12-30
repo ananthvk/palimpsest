@@ -1,5 +1,6 @@
 // Those who use the dead. They need souls that nobody is looking after, a place where nobody looks, and a reason. The
 // dead they raise fight without pay. The best of them hide a piece of themselves, and then they are hard to be rid of.
+import { about } from '../divine/authority';
 import { P, V, ev, fresh } from '../core';
 import { clamp } from '../dmath';
 import { nearCity } from '../land';
@@ -224,7 +225,7 @@ export function feast(w: World) {
       q =>
         !q.fell &&
         q.id !== pan.you &&
-        q.auth?.some(h => h.k === 'void' || h.k === 'death' || h.k === 'night' || h.k === 'sickness'),
+        q.auth?.some(h => h.k === 'void' || h.k === 'death' || h.k === 'night' || h.k === 'sickness' || about(h.k, 'dead') || about(h.k, 'dark')),
     ),
     q => 1 + q.power,
   );

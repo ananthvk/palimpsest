@@ -1,7 +1,7 @@
 // Where the dead go. Every faith says something about it. Where its god is real and has answered, the place is there, and
 // looks the way that god and its people would make it. Where nobody ever answered, the dead find an open door and nothing
 // behind it, and most of them stay near home. Each land is put together from the tables below.
-import { AUTHORITIES, type AuthKey } from '../divine/authority';
+import { authority, type AuthKey } from '../divine/authority';
 import { hash } from '../rng';
 import type { Religion, World } from '../types';
 
@@ -149,6 +149,6 @@ export function lookOf(w: World, l: Land): string[] {
     `It is ${place}`,
     `The good end of it is for ${JUDGES[l.look[1]].good}, and ${ENDS[l.look[2]]}`,
     `At the door is ${DOORS[l.look[3]]}`,
-    ...(k ? [`${g!.name} made it, being a god of ${AUTHORITIES[k].name}`] : []),
+    ...(k ? [`${g!.name} made it, being a god of ${authority(k).name}`] : []),
   ];
 }

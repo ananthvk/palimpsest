@@ -12,7 +12,7 @@ import { hash } from '../rng';
 import { HUE, awaken, count, type God, type Pan } from '../pantheon';
 import { hooks } from '../hooks';
 import type { World } from '../types';
-import { AUTHORITIES, titleOf, type AuthKey } from './authority';
+import { authority, titleOf, type AuthKey, here } from './authority';
 import { openCults, peopleAt, type Cult, type Told, type Was } from './cult';
 
 const livingGods = (pan: Pan) => pan.gods.filter(g => !g.fell);
@@ -38,7 +38,7 @@ export function ascend(w: World, pan: Pan, b: Birth): God | null {
   const g = awaken(w, peopleAt(w, b.cell), {
     ear: 0.8,
     name: b.name,
-    temper: AUTHORITIES[b.auth[0]].temper,
+    temper: authority(here(w, b.auth[0])).temper,
     power: b.power,
     mind: !!pan.wise,
     color: freshHue(pan),
@@ -50,7 +50,7 @@ export function ascend(w: World, pan: Pan, b: Birth): God | null {
   if (b.what) g.what = b.what;
   g.root = b.cell;
   g.rank = 0;
-  g.auth = b.auth.map(k => ({ k, y: w.year, how: 'From what it was before' }));
+  g.auth = [...new Set(b.auth.map(k => here(w, k)))].map(k => ({ k, y: w.year, how: 'From what it was before' }));
   g.tale = [
     ...b.tale,
     { y: w.year, s: `${g.name} spoke, and was answered. From that day it was a ${titleOf(g.auth)}` },
@@ -84,6 +84,7 @@ const RISES: Record<Exclude<Was, ThingKey>, (n: string, at: string) => string> =
     `Nobody was there. They prayed to it anyway at ${at}, for generations, and now somebody is: ${n}, a day old, who has only ever heard what people asked for`,
   echo: (n, at) =>
     `${n} had died, and nobody at ${at} would have it. ${n} opens its eyes, and remembers most of it`,
+  part: (n, at) => `There are two of them now, and the one near ${at} is called ${n}`,
   voice: (n, at) => `A voice speaks near ${at}. It says its name is ${n}, and it is listened to`,
 };
 /** How it is told, on the day. */
@@ -291,6 +292,7 @@ export function seats(w: World): Seat[] {
     points: 14,
     souls: near(quiet, 8),
   });
+  for (const s of out) s.auth = [...new Set(s.auth.map(k => here(w, k)))];
   return out;
 }
 /** The player is born. `a` says as what, `b` which of its authorities, one bit each. */
@@ -301,7 +303,7 @@ export function arrive(w: World, pan: Pan, a: number, b: number, name: string): 
   if (!s) return 'That is gone from the world.';
   const auth = s.auth.filter((_, i) => (b >> i) & 1).slice(0, 2);
   if (!auth.length) return 'A god of nothing is not much of a god.';
-  const price = auth.reduce((n, k) => n + AUTHORITIES[k].price, 0);
+  const price = auth.reduce((n, k) => n + authority(k).price, 0);
   const nm = name.trim().slice(0, 18) || s.name || godName(w, w.langs, w.cultures[peopleAt(w, s.cell)].lang);
   const tale =
     s.name && nm !== s.name

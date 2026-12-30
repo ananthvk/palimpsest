@@ -1,11 +1,11 @@
 // Masters, pupils and ways of teaching, told for the pages about them.
+import type { Sitting } from './shapes';
 import { C, V } from '../sim/core';
 import { CRAFTS, CRAFT_KEYS, type CraftKey } from '../sim/learning/crafts';
 import { masterOf, type Master } from '../sim/learning';
 import { PART_KEYS, answer, worth, type Part, type Schooling } from '../sim/learning/ways';
 import type { World } from '../sim/types';
 import { shownPerson } from './people';
-import type { Sitting } from '../render/figure';
 
 export interface SchoolingD {
   id: number;

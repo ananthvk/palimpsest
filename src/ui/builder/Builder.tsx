@@ -19,7 +19,7 @@ import {
   mythSettings,
   type Making,
   type MythSettings,
-} from '../../game/myth/settings';
+} from '../../sim/mythsettings';
 import { ECONOMY, FORMS, SLIDERS, cleanEconomy, type EconomyRules } from '../../sim/economy/rules';
 import '../css/builder.css';
 

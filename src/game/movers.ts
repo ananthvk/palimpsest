@@ -1,4 +1,5 @@
 // What the simulation knows about something that moves on the map: a ship, a cart, an army. And what a mountain is called.
+import type { Told } from './shapes';
 import { gainOf } from '../sim/magic';
 import { know, the, upper, P, V } from '../sim/core';
 import { hash } from '../sim/rng';
@@ -8,7 +9,6 @@ import { cap, wordFor, type Concept } from '../sim/language';
 import { RESOURCES } from '../sim/terrain';
 import { TK } from '../sim/tech';
 import type { World } from '../sim/types';
-import type { Told } from '../ui/layers';
 import { MOST_TRAVELLERS, fromRouteRef } from './refs';
 import { summits } from './summits';
 

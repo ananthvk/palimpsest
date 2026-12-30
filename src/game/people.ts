@@ -1,6 +1,6 @@
 // One of a people as a painter needs to see them: the looks of their kind in the clothes of their country.
+import type { Sitting } from './shapes';
 import type { World } from '../sim/types';
-import type { Sitting } from '../render/figure';
 import { waysOf, type WaysD } from './ways';
 
 export const sitting = (d: WaysD, seed: number, fem: boolean): Sitting => ({

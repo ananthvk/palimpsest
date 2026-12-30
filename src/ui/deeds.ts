@@ -1,6 +1,6 @@
 // Things worth trying to bring about, or worth waiting to see. Kept in the browser, across every world.
 import { contest } from './god';
-import { nature } from '../game/pages';
+import { nature } from '../game/nature';
 import type { Engine } from './engine';
 export interface Deed {
   key: string;

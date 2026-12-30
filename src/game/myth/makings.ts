@@ -1,7 +1,7 @@
 // The ways a world can be made, as tellers tell it. Each takes the country and the family of gods and says what happened.
 // A line is a plain sentence, and may have a tail for tellers who are dry, dark or gentle. Grave tellers leave the tail off.
 import type { Deity } from './family';
-import type { Making, Tone } from './settings';
+import type { Making, Tone } from '../../sim/mythsettings';
 import type { Feature, Place } from './place';
 
 /** Everything a teller knows. */

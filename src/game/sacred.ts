@@ -2,7 +2,7 @@
 // centre. The figures are made by people who never saw the god, out of whatever is lying about, with the parts of
 // whatever animals live nearby. The book says what the faith really teaches, once there are letters to write it in.
 import { F, V, know } from '../sim/core';
-import { AUTHORITIES, type AuthKey } from '../sim/divine/authority';
+import { authority, type AuthKey } from '../sim/divine/authority';
 import { B } from '../sim/kinds';
 import { CONCEPTS, cap, word, type Concept } from '../sim/language';
 import { hash } from '../sim/rng';
@@ -91,7 +91,7 @@ function signOf(w: World, r: Religion): SacredD['sign'] {
     strokes: PICTURES[CONCEPTS.indexOf(c)],
     fold,
     ring: hash(w.cfg.seed, r.id, 612) % 3 === 0,
-    why: `${capital(shows)}${fold > 1 ? `, ${['', '', 'twice', 'three times', 'four times', '', 'six times'][fold]} round one point` : ''}. ${auth && PICTURE_OF[auth] ? `It is there because ${g!.name} is a god of ${AUTHORITIES[auth].name}` : 'It is what the first believers saw from the door'}`,
+    why: `${capital(shows)}${fold > 1 ? `, ${['', '', 'twice', 'three times', 'four times', '', 'six times'][fold]} round one point` : ''}. ${auth && PICTURE_OF[auth] ? `It is there because ${g!.name} is a god of ${authority(auth).name}` : 'It is what the first believers saw from the door'}`,
   };
 }
 /** A god as the people of one place carve it. */

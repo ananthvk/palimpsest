@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { E } from './engine';
-import { nature } from '../game/pages';
+import { nature } from '../game/nature';
 import { DIR, KIND, drawSign, hand, page, pictured, say, spell, type Hand, type Page } from '../game/glyphs';
 import { SHOWS } from '../game/script/pictures';
 import { slate } from '../render/slate';

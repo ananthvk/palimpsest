@@ -20,6 +20,23 @@ const drift = [
   'cbrt',
 ];
 
+/** Who may know about whom. The simulation knows nobody, the game knows the simulation, and only the page knows it all.
+ *  That way the simulation can be tested, or run on a server, without a browser anywhere near it. */
+const keepOut = (...folders) => ({
+  'no-restricted-imports': [
+    'error',
+    {
+      patterns: [
+        {
+          regex: `^(\\.\\./)+(${folders.join('|')})(/|$)|^react`,
+          message: `This layer must not know about ${folders.join(', ')}.`,
+        },
+      ],
+    },
+  ],
+});
+const browser = ['window', 'document', 'localStorage', 'navigator', 'fetch', 'postMessage', 'requestAnimationFrame'];
+
 export default ts.config(
   { ignores: ['dist', 'node_modules', '.claude/worktrees', 'src/sim/minds.ts'] },
   js.configs.recommended,
@@ -55,7 +72,13 @@ export default ts.config(
         'error',
         { name: 'Date', message: 'The simulation knows only w.year.' },
         'performance',
+        ...browser,
       ],
+      ...keepOut('game', 'render', 'ui', 'protocol', 'gate', 'shelf', 'main'),
     },
+  },
+  {
+    files: ['src/game/**/*.ts'],
+    rules: keepOut('render', 'ui', 'main'),
   },
 );

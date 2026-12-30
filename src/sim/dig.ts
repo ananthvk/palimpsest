@@ -82,6 +82,7 @@ export function dig(w: World, cell: number, wide: number, up: boolean): string {
 export function settleGround(w: World) {
   const was = w.m;
   const now = groundOf(was, w.dug);
+  w.laid = w.dug?.map((p): Push => [...p]);
   if (now === was) return;
   w.m = now;
   const sunk: number[] = [];
@@ -128,7 +129,12 @@ function rise(w: World, was: StaticMap, cells: number[]) {
   const drowned = new Map(w.cities.filter(c => c?.dead).map(c => [c.cell, c]));
   for (const i of cells) {
     const from = ashore(was, i, j => !!was.land[j]);
-    if (from < 0) continue;
+    if (from < 0) {
+      // There was no dry land anywhere. Nobody lives here, but the arrays of a world have no holes.
+      w.cul[i] ||= 1;
+      w.rel[i] ||= 1;
+      continue;
+    }
     w.cul[i] ||= w.cul[from];
     w.rel[i] ||= w.rel[from];
     w.k0[i] = w.k0[from];

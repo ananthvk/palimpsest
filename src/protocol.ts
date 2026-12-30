@@ -1,10 +1,10 @@
+import type { CityView } from './game/shapes';
 import type { Wonder } from './sim/wonders';
 import type { MapConfig, StaticMap } from './sim/terrain';
 import type { Act, PowerKey } from './sim/powers';
 import type { Ev, Gov, Reign } from './sim/types';
 import type { Game, Prophecy } from './game/prophecy';
 import type { Glimpse, Ripple } from './game/ripple';
-import type { CityView } from './render/skyline';
 import type { Creed } from './game/creed';
 import type { Lore } from './game/lore';
 import type { Pan } from './sim/pantheon';

@@ -1,6 +1,7 @@
 // Map layers that the simulation is asked for only while someone looks at them. A new one is a line in ASKS, a line in
 // MODES in render/paint.ts, and an answer in game/answers.ts that takes a year.
-import type { MapMode, Overlay } from '../render/paint';
+import type { Overlay } from '../game/shapes';
+import type { MapMode } from '../render/paint';
 import type { StaticMap } from '../sim/terrain';
 import { climateMap } from '../game/climates';
 import { E } from './engine';

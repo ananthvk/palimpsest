@@ -26,7 +26,7 @@ import { gather, type Box, type Mark } from '../../render/marks';
 import { contours, heights, surf } from '../../render/topo';
 import { current, shadows, waves } from '../../render/water';
 import { cracks, sprite, wildlife } from '../../render/wild';
-import { nature } from '../../game/pages';
+import { nature } from '../../game/nature';
 import { METRES, top as topOf } from '../../game/summits';
 import type { Peak } from '../../game/movers';
 import type { Stream } from '../../render/rivers';

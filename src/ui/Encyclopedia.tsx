@@ -10,7 +10,7 @@ import { TABS } from './extra';
 import { Plate } from './Plate';
 import { show } from './Inspector';
 import { E, CLOSE, useEngine } from './engine';
-import { nature } from '../game/pages';
+import { nature } from '../game/nature';
 import { beast, globe, matter, person, plant } from '../render/life';
 import { drawWork } from '../render/works';
 import { drawBeyond } from '../render/beyond';

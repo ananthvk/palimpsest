@@ -1,7 +1,8 @@
 // What a piece of art shows, before anybody worries what it is made of: the subject, set the way its school sets things.
+import type { Sitting } from '../../game/shapes';
 import type { Shown } from '../../game/art';
 import { B } from '../../sim/kinds';
-import { figure, type Sitting } from '../figure';
+import { figure } from '../figure';
 import { idol } from '../idol';
 import { beast, plant } from '../life';
 

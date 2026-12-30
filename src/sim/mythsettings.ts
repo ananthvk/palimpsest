@@ -1,5 +1,5 @@
 // What the maker of a world can choose about its stories. Read from cfg.myth. Anything left out keeps its usual value.
-import type { World } from '../../sim/types';
+import type { World } from './types';
 
 /** The ways a world can be made. Each is a table in makings.ts. */
 export const MAKINGS = {

@@ -1,7 +1,7 @@
 // The divine: what people pray to, what comes of it, and how much any of it is real. In a world where gods are only
 // belief there are still shrines and songs. Where they are more, belief makes gods, and gods make trouble.
 import { asked, dial } from '../make';
-import { chance } from '../rng';
+import { chance, hash } from '../rng';
 import { HEAVEN } from '../heaven';
 import { hasMana } from '../nature';
 import { openPantheon, type Pan } from '../pantheon';
@@ -10,6 +10,7 @@ import type { World } from '../types';
 import { firstPowers, fromCult, fromFaith, silentFaiths, type First } from './ascend';
 import { growCult, newCults, openCults, type Cult } from './cult';
 import type { AuthKey } from './authority';
+import { strain } from './strain';
 import { takeField } from './field';
 import { gather, mortality } from './mortality';
 import { rankGods } from './ranks';
@@ -26,11 +27,19 @@ export interface Divine {
     of: string;
     y: number;
   }[];
+  /** Divinity that fell to the ground when a god came apart, until something wakes in it. */ shards?: {
+    y: number;
+    cell: number;
+    of: string;
+    might: number;
+  }[];
   /** Ideas that have a god of their own already. */ born?: number[];
 }
 const KEEP = 60;
-/** How much gods matter, from 0 (belief and nothing more) to 2. Worlds with mana have real ones unless told otherwise. */
-export const sway = (c: MapConfig) => (asked(c, 'gods') ? dial(c, 'gods') : hasMana(c.nature) ? 1 : 0);
+/** How much gods matter, from 0 (belief and nothing more) to 2. Worlds with mana have real ones unless told otherwise,
+ *  and so do two in three of those made from nothing. */
+export const sway = (c: MapConfig) => 
+  asked(c, 'gods') ? dial(c, 'gods') : hasMana(c.nature) || (c.nature === 'wild' && hash(c.seed, 606) % 3 > 0) ? 1 : 0;
 
 /** Makes room for gods in a world. Nobody is up there yet. `fair` makes the player pay like anyone else. */
 export function openHeaven(w: World, hard: number, wise: boolean, fair: boolean): Pan {
@@ -62,6 +71,7 @@ export function divine(w: World) {
     rankGods(w, pan);
     mortality(w, pan);
   }
+  strain(w, pan);
   gather(w, pan);
   if (w.year % 10 === 0 && w.year > 60) {
     const living = pan.gods.filter(g => !g.fell).length;

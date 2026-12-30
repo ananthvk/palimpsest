@@ -2,7 +2,7 @@
 import { useMemo } from 'react';
 import './css/letters.css';
 import { E } from './engine';
-import { nature } from '../game/pages';
+import { nature } from '../game/nature';
 import { DIR, KIND, page, pictured, say, specimen, telling, type Hand as Pen } from '../game/glyphs';
 import { SHOWS } from '../game/script/pictures';
 import { because, came } from '../game/script/why';

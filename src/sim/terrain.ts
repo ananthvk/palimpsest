@@ -42,8 +42,8 @@ export interface MapConfig {
   /** Switches, see STILL and the others below. Absent means none. */ off?: number;
   /** Settings of the world builder. Absent means everything as usual. See make.ts. */ make?: Make;
   /** The land and sea of a drawn map, packed. See drawn.ts. */ drawn?: string;
-  /** How stories about the beginning are made. See game/myth/settings.ts. */ myth?: Partial<
-    import('../game/myth/settings').MythSettings
+  /** How stories about the beginning are made. See mythsettings.ts. */ myth?: Partial<
+    import('./mythsettings').MythSettings
   >;
 }
 

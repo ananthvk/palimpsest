@@ -2,7 +2,7 @@
 import { E, useEngine } from './engine';
 import { handOf } from './Written';
 import { Specimen } from './Letters';
-import { nature } from '../game/pages';
+import { nature } from '../game/nature';
 import { surfaces } from '../sim/surfaces';
 import { telling } from '../game/glyphs';
 import type { CulV } from '../protocol';

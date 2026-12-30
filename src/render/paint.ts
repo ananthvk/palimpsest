@@ -1,3 +1,4 @@
+import type { Overlay } from '../game/shapes';
 import type { StaticMap } from '../sim/terrain';
 import type { Paint } from './gl';
 import type { CulV, Layers, Live, PolV, RelV } from '../protocol';
@@ -67,10 +68,6 @@ export const MODES: { key: MapMode; name: string; note: string }[] = [
 const GROUND: MapMode[] = ['live', 'land', 'night', 'heights', 'winds'];
 export const isFlat = (mode: MapMode) => !GROUND.includes(mode);
 /** A map layer that a system answers for on its own: a number for each place, and what each number means. */
-export interface Overlay {
-  of: Uint16Array;
-  list: { id: number; name: string; color: number }[];
-}
 type RGB = [number, number, number];
 const ramp = (st: RGB[], t: number): RGB => {
   t = Math.max(0, Math.min(0.9999, t)) * (st.length - 1);

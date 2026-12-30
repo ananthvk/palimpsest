@@ -5,7 +5,7 @@ import type { CoinD } from '../game/moneybook';
 import { css } from '../render/paint';
 import { beast, plant } from '../render/life';
 
-import { nature } from '../game/pages';
+import { nature } from '../game/nature';
 import { E } from './engine';
 import { Arms, Mask, Portrait } from './Heraldry';
 import { Written } from './Written';

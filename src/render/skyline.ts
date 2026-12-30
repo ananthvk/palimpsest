@@ -1,25 +1,6 @@
 // A view of one city, drawn from its real state: the land around it, its size and tools, its people's way with roofs,
+import type { CityView } from '../game/shapes';
 // its wonders, and whatever is happening to it today. The same city always has the same streets.
-export interface CityView {
-  seed: number;
-  biome: number;
-  sea: boolean;
-  river: boolean;
-  hills: boolean;
-  pop: number;
-  style: number;
-  era: number;
-  walls: boolean;
-  sail: number;
-  color: number;
-  faith: number;
-  cap: boolean;
-  siege: boolean;
-  plague: boolean;
-  dead: boolean;
-  golden: boolean;
-  wonders: { kind: string; gone: boolean }[];
-}
 export const VW = 344;
 export const VH = 172;
 const INK = '#16313b';

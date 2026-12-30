@@ -87,3 +87,51 @@
 .heaven .pact {
   color: #3d6b52;
 }
+.heaven .strain {
+  margin: 0.8em 0;
+}
+.heaven .strain .far {
+  margin-bottom: 0.6em;
+}
+.heaven .far.bad i {
+  background: #a33b2a;
+}
+.heaven .table dl {
+  margin: 0.6em 0;
+}
+.heaven .table dt {
+  margin-top: 0.7em;
+  font-weight: 600;
+}
+.heaven .table dd {
+  margin: 0.15em 0 0;
+}
+.heaven .table dd small {
+  opacity: 0.7;
+}
+.heaven .table .grid {
+  display: grid;
+  gap: 1px;
+}
+.heaven .table .grid button {
+  all: unset;
+  aspect-ratio: 1;
+  cursor: pointer;
+  background: rgb(0 0 0 / 0.08);
+}
+.heaven .table .grid .win {
+  background: #2f6b62;
+}
+.heaven .table .grid .lose {
+  background: #e2b87e;
+}
+.heaven .table .grid .now {
+  outline: 1px solid #16313b;
+}
+.heaven .own.mine li {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.heaven .own.mine li > span {
+  flex: 1 0 100%;
+}

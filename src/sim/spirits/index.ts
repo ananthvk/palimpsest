@@ -191,6 +191,18 @@ export const sworn = (w: World, p: Polity): number => {
 export function wakeful(w: World) {
   if (!soulful(w)) return;
   if (w.year % 3 === 0) fromCults(w);
+  const shard = w.divine?.shards?.shift();
+  if (shard) {
+    const name = godName(w, w.langs, w.cultures[w.cul[shard.cell] || 1].lang);
+    wake(
+      w,
+      'echo',
+      name,
+      shard.cell,
+      `Something is awake near ${nearCity(w, shard.cell)} since ${shard.of} came apart. It belongs to neither half. It says that its name is ${name}, after a pause`,
+      shard.might,
+    );
+  }
   wild(w);
   for (const s of spirits(w)) {
     if (!w.m.land[s.cell] && s.kind !== 'water') {

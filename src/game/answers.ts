@@ -35,7 +35,7 @@ import { metalBook, smithy } from './metals';
 import { dramas } from './dramas';
 import { callingsAt, lifeOf, livesOf } from './lives';
 import { believed } from './believed';
-import { heavenPage, seatsPage } from './heaven';
+import { heavenPage, seatsPage, tablePage } from './heaven';
 import { voices } from './voices';
 import { gangPage, shadows, streets, underworld } from './outlaws';
 import { deadBook, hostPage, returnedOf, spiritPage } from './afterlife';
@@ -118,6 +118,7 @@ export const ANSWERS: Record<string, Answer> = {
   ways: waysOf,
   kindred,
   heaven: heavenPage,
+  authorities: tablePage,
   seats: seatsPage,
   sacred,
   civic: civicOf,

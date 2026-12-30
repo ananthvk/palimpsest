@@ -904,7 +904,7 @@ export function useEngine(): Engine {
 
 export { SHAPES, SIZES, encode, decode, measure } from './link';
 import { measure } from './link';
-import { Pages } from '../game/pages';
+import { Pages } from './pages';
 export function makeSave(seed: number, shape: Shape, size: number, mode: Mode, land = 0.38, year = 0): Save {
   return { v: 1, cfg: { seed, shape, ...measure(shape, size), land }, acts: [], year, mode };
 }

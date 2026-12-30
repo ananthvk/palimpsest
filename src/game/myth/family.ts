@@ -5,7 +5,7 @@ import { cap, word } from '../../sim/language';
 import type { Religion, World } from '../../sim/types';
 import type { Temper } from '../../sim/pantheon';
 import type { Place } from './place';
-import type { MythSettings } from './settings';
+import type { MythSettings } from '../../sim/mythsettings';
 
 export type Realm =
   | 'sky'

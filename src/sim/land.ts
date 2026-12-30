@@ -860,7 +860,7 @@ export function foundFaith(
   how: 'prophet' | 'schism' | 'syncretic',
   force = false,
 ): Religion {
-  const cu = w.cultures[w.cul[cell]];
+  const cu = w.cultures[w.cul[cell] || 1];
   const id = w.religions.length;
   const p = parents[0];
   const fem = chance(w, 0.4);

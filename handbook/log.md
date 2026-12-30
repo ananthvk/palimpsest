@@ -174,6 +174,30 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## What beats what, and gods that hold too much
+
+- **Every authority has a nature**: six numbers, for hot or cold, wet or dry, swift or still, living or dead, orderly or wild, bright or dark. Two questions are answered from them and nothing else. Who beats whom, by twenty facts such as "frost stops water". And which two cannot live in one god, because they pull opposite ways. The weights of the facts were searched for so that no authority beats more than about five others above those that beat it (`npx tsx scripts/matchups.ts [seed]`).
+- **Worlds made from nothing have their own.** An authority there is put together from two ends of two scales: "sleeping ice", "counted bones". Which way each fact runs is dealt from the seed, and the weights are set again so that nothing stands above the rest. Two in three of these worlds now have gods that rise.
+- **It counts** in thefts, in wars of heaven and in the blow that ends a god.
+- **A god can carry so much.** What weighs on it: how many people lean on it, faster than their number; unspent points; two authorities that want to be apart; more than two at all; and the fear of those who remember what it did. Above what its rank can carry, strain grows, with signs that people notice. At the end it comes apart into two, and a fifth of what it had falls to the ground, where something may wake later as a spirit.
+- **Ways out**: put an authority down, make a lesser god of it, or let it out as a calamity on its own people. The last is the quickest. Each one is remembered for two generations, and while it is, the next costs more faith and helps less.
+- **Does it pay to do that for ever?** `scripts/vents.ts` plays one god four ways from the same year. Over eight worlds: venting for ever holds no more than doing nothing, one calamity in real need and careful letting go both hold more.
+- Before this one god could reach 58% of all souls and stay. Now the largest holds between 15% and 45%, and loses it again.
+
+### Nothing should grow without a bound
+
+The same shape is used wherever something could run away: what holds a thing up costs more than in proportion to its size, and what it does to stay up leaves a mark that makes the next time dearer. Realms have distance, rot and heirs. Towns have food, filth and water. Gods have strain. Souls are counted. When you add something that can grow, say in the same change what stops it.
+
+### The simulation knows nobody
+
+- `src/sim` imports nothing from outside itself, and is checked against a library with no browser in it (`tsconfig.sim.json`). All it asks of whatever it runs in is `structuredClone` and `atob`. `src/game` may read `src/sim`, and knows nothing of drawing or the page. ESLint refuses the rest.
+- Found on the way: one type taken from `src/game`, and eight from drawing or the page into `src/game`. Shapes that both sides need are in `src/game/shapes.ts`.
+
+### Found by throwing random powers at random worlds
+
+- A world saved after its ground was pushed, and before it had come to rest, opened with the ground already at rest and nobody drowned. It now remembers what it rests on (`laid`).
+- A world with no land at all, or with land that rose out of an empty sea, stopped in five places.
+
 ## Gods come from everything, not mostly from plants
 
 **What.** `src/sim/divine/things.ts` is a table of 22 things that people live with and end up talking to: a mountain, one that smokes, a river, a warm spring, an old wood, the sea, fog, ice, a dune that sings, a hole in a hill, a stone that fell, bees, locusts, spiders, crows, snakes, wolves, herds, a whale, a crossroads, a bell, a furnace. Each says where it is found and what a god out of it would be a god of. Six more ideas are prayed to: the moon, rain, wind, the fire in the kitchen, justice, sleep. Four authorities are new: the moon, the wind, the hearth, all that crawls. Worlds made from nothing use their own creatures, not bees.

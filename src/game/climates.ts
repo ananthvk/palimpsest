@@ -1,7 +1,7 @@
 // The climate of a whole map, for its own layer, and of one place, in words.
+import type { Overlay } from './shapes';
 import { CLIMATES, koppen, monthsAt, type Months } from '../sim/koppen';
 import type { StaticMap } from '../sim/terrain';
-import type { Overlay } from '../render/paint';
 
 const CODES = Object.keys(CLIMATES);
 /** Every province's class, the most common first in the list. */

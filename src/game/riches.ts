@@ -1,8 +1,8 @@
 // The map of what lies in the ground, as people of one year know it.
+import type { Overlay } from './shapes';
 import { RESOURCES, R } from '../sim/kinds';
 import { USE } from '../sim/seams';
 import { know } from '../sim/core';
-import type { Overlay } from '../render/paint';
 import type { World } from '../sim/types';
 
 const COLORS = [

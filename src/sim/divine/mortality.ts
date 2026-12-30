@@ -10,8 +10,9 @@ import { chance, wpick } from '../rng';
 import { num } from '../rules';
 import { count, type God, type Pan } from '../pantheon';
 import type { World } from '../types';
-import { AUTHORITIES, titleOf } from './authority';
+import { authority, titleOf } from './authority';
 import { cultOf, tell, type Cult, type Told } from './cult';
+import { matchup } from './matchup';
 import { might } from './ranks';
 
 /** What is left of one that was prayed to does not go all at once. Somebody goes on sweeping the shrine. */
@@ -71,7 +72,7 @@ export function mortality(w: World, pan: Pan) {
 /** After a war in heaven: does the loser get up? */
 export function lastBlow(w: World, pan: Pan, win: God, lose: God): boolean {
   if (!pan.free || lose.id === pan.you) return false;
-  const weak = might(win) / might(lose) - 0.6 + (lose.power < 6 ? 0.35 : 0) - 1.2 * lose.share;
+  const weak = might(win) / might(lose) - 0.6 + 0.5 * matchup(w, win, lose) + (lose.power < 6 ? 0.35 : 0) - 1.2 * lose.share;
   if (!chance(w, 0.22 * clamp(weak, 0, 2) * num(w, 'godhood.die'))) return false;
   killGod(
     w,
@@ -94,7 +95,7 @@ export function gather(w: World, pan: Pan) {
   const g = wpick(
     w,
     pan.gods.filter(q => !q.fell && (q.auth?.length ?? 0) < 4 && !q.auth?.some(h => h.k === x.k)),
-    q => (AUTHORITIES[x.k].temper === q.temper ? 3 : 1) * might(q),
+    q => (authority(x.k).temper === q.temper ? 3 : 1) * might(q),
   );
   if (!g) return;
   d.loose.shift();
@@ -102,13 +103,13 @@ export function gather(w: World, pan: Pan) {
   tell(
     (g.tale ??= []) && (g as { tale: Told[] }),
     w.year,
-    `Picked up ${AUTHORITIES[x.k].name}, which had belonged to ${x.of}`,
+    `Picked up ${authority(x.k).name}, which had belonged to ${x.of}`,
   );
   ev(
     w,
     'god',
     1,
-    `Since ${x.of} died nobody has looked after ${AUTHORITIES[x.k].name}. ${g.name} is seen trying it on, and keeps it`,
+    `Since ${x.of} died nobody has looked after ${authority(x.k).name}. ${g.name} is seen trying it on, and keeps it`,
     seat(w, pan, g.id),
   );
 }

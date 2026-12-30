@@ -1,6 +1,6 @@
 // The calamities page of the encyclopedia, and what towns have built against them.
 import type { WoesD } from '../game/woes';
-import { nature } from '../game/pages';
+import { nature } from '../game/nature';
 import { useAnswer } from './extra';
 import { Rich } from './Inspector';
 import { E } from './engine';

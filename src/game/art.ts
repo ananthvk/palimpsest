@@ -1,4 +1,5 @@
 // What the pages of the world's art need: each piece with everything a painter must know to draw it, and what became of it.
+import type { Sitting } from './shapes';
 import { C, P, V } from '../sim/core';
 import { schoolOf, type Piece, type School } from '../sim/art';
 import { BODIES, LINES, SPACES, type Manner } from '../sim/art/manner';
@@ -12,7 +13,6 @@ import type { World } from '../sim/types';
 import { sitting } from './people';
 import { idolAt, type Idol } from './sacred';
 import { waysOf, type WaysD } from './ways';
-import type { Sitting } from '../render/figure';
 
 export interface Shown {
   id: number;

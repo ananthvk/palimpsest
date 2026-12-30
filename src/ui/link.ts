@@ -5,7 +5,7 @@ import type { Mode, Save } from '../protocol';
 import { cleanMake } from '../sim/make';
 import { cleanDrawn } from '../sim/drawn';
 import { cleanEconomy } from '../sim/economy/rules';
-import { cleanMyth } from '../game/myth/settings';
+import { cleanMyth } from '../sim/mythsettings';
 import type { MapConfig, Shape } from '../sim/terrain';
 import { PW, type PowerKey } from '../sim/powers';
 export const SHAPES: { key: Shape; name: string }[] = [

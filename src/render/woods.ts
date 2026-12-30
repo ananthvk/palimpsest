@@ -2,7 +2,7 @@
 // people. Everything is drawn once and kept as a small picture.
 import type { StaticMap } from '../sim/terrain';
 import type { Plant } from '../sim/life';
-import { nature } from '../game/pages';
+import { nature } from '../game/nature';
 import { hash } from '../sim/rng';
 import { B } from '../sim/kinds';
 

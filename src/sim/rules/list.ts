@@ -394,18 +394,19 @@ export const RULES = {
   godhood: {
     group: 'Belief',
     name: 'Steps to godhood',
-    says: 'Whoever is prayed to climbs, from a name to a shrine to half a god, and half gods go to war. Gods climb too, from new to true, and any that is not high enough can be killed',
+    says: 'Whoever is prayed to climbs, from a name to a shrine to half a god, and half gods go to war. Gods climb too, from new to true, and any that is not high enough can be killed. One that holds more than it can carry lets it out on its people, or comes apart into two',
     nums: {
       climb: [0, 5, 1, 'How easily gods rise, where 1 is usual'],
       field: [0, 4, 1, 'What half a god is worth in a battle, where 1 is usual'],
       die: [0, 6, 1, 'How easily gods die, where 1 is usual'],
+      strain: [0, 5, 1, 'How fast a god that holds too much comes apart. 0 lets gods grow without a bound'],
     },
     needs: 'made up',
   },
   souls: {
     group: 'Belief',
     name: 'Souls',
-    says: 'What can think leaves a soul when it dies. Souls are not made from nothing: each birth takes one from the quiet, and each goes back there in the end. Gods that have answered make lands for their dead. Whoever finds no way in stays near home, haunts it, is put to work by those who bind the dead, or is eaten',
+    says: 'What can think leaves a soul when it dies. Each goes back into the quiet after a while and is born again, and a new one only grows when nobody is waiting. Gods that have answered make lands for their dead. Whoever finds no way in stays near home, haunts it, is put to work by those who bind the dead, or is eaten',
     nums: {
       haunts: [0, 6, 1, 'How many of the dead stay, where 1 is usual'],
       possess: [0, 8, 1, 'How often the murdered put on a ruler'],

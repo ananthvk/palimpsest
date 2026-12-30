@@ -1,7 +1,8 @@
 // The one moving or standing thing the player has pressed. Its card reads from here, and the camera may follow it.
+import type { Told } from '../../game/shapes';
 import { useSyncExternalStore } from 'react';
 import { E } from '../engine';
-import type { Thing, Told } from '../layers';
+import type { Thing } from '../layers';
 
 export interface Picked {
   id: string;

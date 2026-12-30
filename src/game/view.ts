@@ -1,4 +1,5 @@
 // Collects what the picture of a city needs to know.
+import type { CityView } from './shapes';
 import { eastOf } from '../sim/around';
 import { disk } from '../sim/land';
 import { know } from '../sim/core';
@@ -7,7 +8,6 @@ import { hash } from '../sim/rng';
 import { earthBeasts, earthPlants } from '../sim/life';
 import { outdoors } from './art';
 import { buildIn } from './looks';
-import type { CityView } from '../render/skyline';
 import type { PlanIn } from './plan';
 import type { City, World } from '../sim/types';
 

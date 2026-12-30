@@ -16,7 +16,7 @@ import { THINGS, THING_KEYS, creature, lineOf, type ThingKey } from './things';
 import { fromIdeas, pullOf } from './ideas';
 import type { Lair } from '../beastmind';
 import type { Polity, Ruler, World } from '../types';
-import type { AuthKey } from './authority';
+import { here, type AuthKey } from './authority';
 
 export type Was =
   | 'beast'
@@ -35,7 +35,9 @@ export type Was =
   /** Something with no mind, see ideas.ts. */
   | 'idea'
   /** What is left of one that died. */
-  | 'echo';
+  | 'echo'
+  /** Half of a god that held too much, see strain.ts. */
+  | 'part';
 export interface Told {
   y: number;
   s: string;
@@ -102,6 +104,7 @@ export function cultOf(
   if (openCults(w).length >= CULT.most) return null;
   const c: Cult = {
     ...q,
+    auth: [...new Set(q.auth.map(k => here(w, k)))],
     id: ++d.id,
     cul: peopleAt(w, q.cell),
     y: w.year,

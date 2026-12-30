@@ -48,8 +48,4 @@ export interface Thing {
   /** The page this belongs to, and the words on the button. */ page?: { say: string; sel: Sel };
 }
 /** What came back from the simulation about one thing. */
-export interface Told {
-  name?: string;
-  lines: string[];
-}
 export const things: Thing[] = [];

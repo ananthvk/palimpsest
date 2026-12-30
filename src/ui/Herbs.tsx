@@ -1,5 +1,5 @@
 // Plants up close: what each part does, who found out, and what came of it. And the page of sicknesses and cures.
-import { nature } from '../game/pages';
+import { nature } from '../game/nature';
 import type { HabitD, MedicineD, PlantD } from '../game/herbs';
 import { plant as drawPlant } from '../render/life';
 import { E, type Sel } from './engine';

@@ -1,6 +1,7 @@
 // One of a people, standing: skin, ears, horns, wings, and what they wear. The look comes from sim/race.ts where a kind
 // has one, and the clothes from game/ways/wear.ts. Nothing is a picture file. Every shape is measured in body heights,
 // so a fairy and a giant are drawn by the same lines.
+import type { Sitting } from '../game/shapes';
 import type { Beast } from '../sim/life';
 import type { Look } from '../sim/race';
 import type { Outfit } from '../game/ways/wear';
@@ -19,15 +20,6 @@ const part = (seed: number, k: number) => {
   h = Math.imul(h ^ (h >>> 15), 0x297a2d39);
   return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
 };
-export interface Sitting {
-  look: Look;
-  /** Metres. */ tall: number;
-  fem: boolean;
-  seed: number;
-  outfit?: Outfit;
-  digs?: boolean;
-  /** Where on its people's scale of skin this one falls, from 0 to 1. Left out, anywhere. */ tone?: number;
-}
 
 /** A closed smooth shape through some points. */
 function blob(g: G, p: P[], fill: string, line = 1.6) {

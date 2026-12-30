@@ -694,7 +694,7 @@ function adopt(w: World, x: Watch, c: Culture, g: HasRng, eager: number): boolea
   const over = p && calendarOf(w, w.cultures[p.cul]);
   if (over && p.cul !== c.id) o.push({ cal: over, p: 0.035, how: `by order of ${P(p)}` });
   const r = w.religions[w.rel[c.home]];
-  const holy = r.folk ? undefined : x.cals.find(q => q.faith === r.id);
+  const holy = !r || r.folk ? undefined : x.cals.find(q => q.faith === r.id);
   if (holy) o.push({ cal: holy, p: 0.05 * (0.3 + r.zeal + r.hier), how: `with ${F(r)}` });
   if (knows(w, c.home, TK.railways)) {
     const pop = new Map<number, number>();

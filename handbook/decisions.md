@@ -11,6 +11,9 @@ Newest first within each group. Each one says what else was possible.
 - **The Pantheon is part of the simulation,** not a layer on top, so that a game replays from its link.
 - **Knowledge as bit masks.** Fast to compare and spread, with a ceiling of 64 techs.
 
+- **The simulation knows nobody.** `src/sim` runs without a browser: no page, no drawing, no network. The owner asked for it so that it can be tested alone, or moved to a server one day. The linter and a second type check hold the line.
+- **Every growth has a cost that grows faster.** See "Nothing should grow without a bound" in the log.
+
 ## Game
 
 - **Honest odds and honest consequences.** The Oracle runs the future. "What did my miracle change" compares worlds with and without it. Players notice when a game flatters them.

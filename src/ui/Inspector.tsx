@@ -1,3 +1,4 @@
+import type { CityView } from '../game/shapes';
 import { payer } from './god';
 import { Teachings } from './Teachings';
 import { Myth } from './Myth';
@@ -11,7 +12,7 @@ import { Written } from './Written';
 import { Hand } from './Letters';
 import type { StarsD, CellD, CityD, CultureD, PolityD, ReligionD } from '../protocol';
 import { Arms, Portrait } from './Heraldry';
-import { cityWords, drawCity, type CityView } from '../render/skyline';
+import { cityWords, drawCity } from '../render/skyline';
 import { the } from '../sim/core';
 import { PastOf } from './Event';
 import { rulerId } from './RulerPage';

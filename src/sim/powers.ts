@@ -423,6 +423,21 @@ const heard = (w: World, c: number) => {
 /** Returns an empty string on success, or the reason it could not be done. */
 /** Miracles nobody sees being worked, so nobody tells of them. */
 const UNSUNG = new Set<PowerKey>(['grant', 'settle', 'gold', 'crown', 'marry', 'heir', 'hatred', 'discord']);
+/** Powers that work through people, and so do nothing on a shore where nobody has ever stood. */
+const NEEDS_EARS = new Set([
+  'inspire',
+  'reveal',
+  'prophet',
+  'convert',
+  'settle',
+  'schism',
+  'shrine',
+  'revolt',
+  'crown',
+  'anoint',
+  'discord',
+  'heir',
+]);
 export function act(w: World, x: Act): string {
   if (x.k === 'dig') return push(w, x.c, x.a ?? 3, x.b === 1);
   // Pushes wait for each other. Anything else needs firm ground to stand on.
@@ -463,6 +478,7 @@ export function act(w: World, x: Act): string {
       c,
     );
   };
+  if (NEEDS_EARS.has(x.k) && !w.cultures[w.cul[i]]) return 'Nobody lives there to hear it.';
   const at = i >= 0 ? nearCity(w, i) : '';
   switch (x.k) {
     case 'bless':

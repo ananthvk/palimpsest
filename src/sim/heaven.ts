@@ -2,6 +2,7 @@
 // the world, go to war and make pacts, grow with worship, fade without it, and grow jealous when the player has
 // favourites. The ordinary Pantheon never comes here.
 import { might } from './divine/ranks';
+import { matchup } from './divine/matchup';
 import { lastBlow } from './divine/mortality';
 import { clamp } from './dmath';
 import { chance, rint, wpick } from './rng';
@@ -473,7 +474,7 @@ export function strikeWith(w: World, pan: Pan, g: God, v: God, k: number): strin
 /** Whoever landed more blows and lost fewer worshippers has the better of it, and is paid in power. */
 function settle(w: World, pan: Pan, b: Bond) {
   const [A, B] = [pan.gods[b.a - 1], pan.gods[b.b - 1]];
-  const score = b.hits[0] - b.hits[1] + 25 * (A.share - b.start[0] - (B.share - b.start[1]));
+  const score = b.hits[0] - b.hits[1] + 4 * matchup(w, A, B) + 25 * (A.share - b.start[0] - (B.share - b.start[1]));
   const years = w.year - b.from;
   endWar(w, pan, b);
   if (Math.abs(score) < 1) {

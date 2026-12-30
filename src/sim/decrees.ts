@@ -22,6 +22,7 @@ import {
 import { TEMPER, count, type God, type Pan, type Temper } from './pantheon';
 import { arrive, fromFaith } from './divine/ascend';
 import { tell } from './divine/cult';
+import { letGo, raiseLesser, vent } from './divine/strain';
 import { steal, unmask } from './divine/theft';
 import { chance } from './rng';
 import type { World } from './types';
@@ -45,6 +46,9 @@ export const ORDER = {
   expose: 14,
   lift: 15,
   arrive: 16,
+  /** Ways to carry less, see divine/strain.ts. */ letGo: 17,
+  lesser: 18,
+  vent: 19,
 } as const;
 const FIRST_OWN = ORDER.steal;
 /** Costs, in divine points. Theft has its own in divine/theft.ts, and so has each blow. */
@@ -281,6 +285,21 @@ const lift: Order = (w, pan, a, _b, x) => {
   return '';
 };
 const arrives: Order = (w, pan, a, b, x) => arrive(w, pan, a, b, x.s ?? '');
+const own = (g: God | null, b: number) => g?.auth?.[b - 1]?.k;
+const drops: Order = (w, pan, _a, b, x) => {
+  const g = actor(pan, x);
+  const k = own(g, b);
+  return g && k ? letGo(w, pan, g, k) : GONE;
+};
+const makesLesser: Order = (w, pan, _a, b, x) => {
+  const g = actor(pan, x);
+  const k = own(g, b);
+  return g && k ? raiseLesser(w, pan, g, k) : GONE;
+};
+const vents: Order = (w, pan, _a, _b, x) => {
+  const g = actor(pan, x);
+  return g ? vent(w, pan, g) : GONE;
+};
 const ORDERS: Order[] = [
   give,
   take,
@@ -299,6 +318,9 @@ const ORDERS: Order[] = [
   expose,
   lift,
   arrives,
+  drops,
+  makesLesser,
+  vents,
 ];
 
 export function decree(w: World, x: Act): string {

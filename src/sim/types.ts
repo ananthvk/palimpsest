@@ -433,6 +433,7 @@ export interface World {
   >;
   /** What gods have shown to people and nobody has used yet. See visions.ts. */ visions?: import('./visions').Vision[];
   /** Ground that was raised or sunk by hand. See dig.ts. */ dug?: import('./dig').Push[];
+  /** How much of that the land has already come to rest on. */ laid?: import('./dig').Push[];
   /** People the player follows. See lives/. */ lives?: import('./lives').Life[];
   /** How each army is fed this year. See food/lines.ts. */ lines?: import('./food/lines').Line[];
   /** Plants, grazers and hunters, and what people burn. See energy/. */ web?: import('./energy/web').Web;

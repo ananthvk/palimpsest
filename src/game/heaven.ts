@@ -1,10 +1,13 @@
 // What the panels show about gods: who they are, what they were, how they stand with each other and who may be next.
 import { thingOf, type ThingKey } from '../sim/divine/things';
-import { AUTHORITIES, titleOf, type AuthKey } from '../sim/divine/authority';
+import { authority, titleOf, type AuthKey } from '../sim/divine/authority';
 import { seats } from '../sim/divine/ascend';
 import { CULT, openCults, type Told, type Was } from '../sim/divine/cult';
 import type { First } from '../sim/divine/ascend';
 import { THEFT, odds } from '../sim/divine/theft';
+import { load, relief, weights } from '../sim/divine/strain';
+import { allHere, factsOf, matchup } from '../sim/divine/matchup';
+import { PLAIN, because, edge, pull } from '../sim/divine/nature';
 import { bond, feeling, reason, BECAUSE } from '../sim/heaven';
 import { nearCity } from '../sim/land';
 import { P } from '../sim/core';
@@ -28,6 +31,12 @@ export interface GodD {
   /** How it stands with each living god that it feels something about. */
   ties: { id: number; name: string; state: '' | 'war' | 'pact'; feel: number; why: string }[];
   faiths: { id: number; name: string }[];
+  /** How near it is to coming apart, whether that grows, and what weighs on it. */
+  strain: number;
+  heavier: boolean;
+  weighs: { v: number; why: string }[];
+  /** What letting it out would take off, out of 1. */ relief: number;
+  /** How it stands against the player by what the two are gods of, from -1 to 1. */ edge: number;
 }
 export interface CultD {
   id: number;
@@ -62,6 +71,7 @@ const WAS: Record<Exclude<Was, ThingKey>, string> = {
   hero: 'a person, and still alive',
   idea: 'nothing at all',
   echo: 'what was left of a god',
+  part: 'half of another god',
 };
 const whatWas = (k: Was, what?: string) => what ?? thingOf(k)?.name ?? WAS[k as keyof typeof WAS];
 export const isWas = (k: Was | undefined, what?: string) =>
@@ -89,7 +99,7 @@ export function heavenPage(w: World): HeavenD {
     rank: rankOf(g).name,
     next: ladder(g),
     was: isWas(g.was, g.what),
-    auth: (g.auth ?? []).map(h => ({ key: h.k, name: AUTHORITIES[h.k].name, how: h.how, y: h.y })),
+    auth: (g.auth ?? []).map(h => ({ key: h.k, name: authority(h.k).name, how: h.how, y: h.y })),
     odds: me && me !== g && !me.fell ? odds(me, g, w) : 0,
     tale: g.tale ?? [],
     end: g.end ?? '',
@@ -107,6 +117,11 @@ export function heavenPage(w: World): HeavenD {
       }))
       .filter(t => t.state || Math.abs(t.feel) > 0.12)
       .sort((a, b) => a.feel - b.feel),
+    strain: g.strain ?? 0,
+    heavier: load(g) > 1,
+    weighs: weights(g).sort((a, b) => b.v - a.v),
+    relief: relief(g),
+    edge: me && me !== g ? matchup(w, g, me) : 0,
     faiths: w.religions
       .filter(r => r && !r.died && pan!.of[r.id] === g.id && r.pop > 0)
       .sort((a, b) => b.pop - a.pop)
@@ -127,10 +142,29 @@ export function heavenPage(w: World): HeavenD {
       step: STEP[Math.min(3, c.step)],
       but: ideaOf(c) ? `People pray to ${ideaOf(c)!.name}. ${ideaOf(c)!.but}` : '',
       war: outWith(w, c.id),
-      auth: c.auth.slice(0, 2).map(k => AUTHORITIES[k].name),
+      auth: c.auth.slice(0, 2).map(k => authority(k).name),
       tale: c.tale,
     }));
   return { gods, cults, first: w.divine?.first ?? [], theft: THEFT.cost };
+}
+/** Which authority beats which in this world, and which cannot live in one god. */
+export interface TableD {
+  names: string[];
+  /** For each and each other: 1 where it beats the other, -1 where it is beaten, 0 where they are even. */ beats: number[][];
+  /** Why the first of a pair wins, where it does. */ why: string[][];
+  /** Pairs that pull one god apart. */ apart: boolean[][];
+}
+export function tablePage(w: World): TableD {
+  const all = allHere(w).map(k => authority(k));
+  const facts = factsOf(w);
+  const side = (v: number) => (v > PLAIN ? 1 : v < -PLAIN ? -1 : 0);
+  const beats = all.map(a => all.map(b => side(edge(a.nature, b.nature, facts))));
+  return {
+    names: all.map(a => a.name),
+    beats,
+    why: all.map((a, i) => all.map((b, j) => (beats[i][j] > 0 ? because(a.nature, b.nature, facts) : ''))),
+    apart: all.map(a => all.map(b => a !== b && pull(a.nature, b.nature) > 0.55)),
+  };
 }
 export interface SeatD {
   code: number;
@@ -150,7 +184,7 @@ export const seatsPage = (w: World): SeatD[] =>
     name: s.name,
     cell: s.cell,
     at: nearCity(w, s.cell),
-    auth: s.auth.map(k => ({ name: AUTHORITIES[k].name, price: AUTHORITIES[k].price })),
+    auth: s.auth.map(k => ({ name: authority(k).name, price: authority(k).price })),
     tale: s.tale,
     points: s.points,
     souls: s.souls,

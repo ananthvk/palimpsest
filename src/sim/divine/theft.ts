@@ -8,8 +8,9 @@ import { chance, pick, wpick } from '../rng';
 import { count, type God, type Pan, type Temper } from '../pantheon';
 import { TK } from '../tech';
 import type { World } from '../types';
-import { AUTHORITIES, titleOf, type AuthKey } from './authority';
+import { authority, titleOf, type AuthKey } from './authority';
 import { tell } from './cult';
+import { matchup } from './matchup';
 import { might } from './ranks';
 
 export const THEFT = {
@@ -35,7 +36,7 @@ export function odds(g: God, v: God, w: World): number {
     (g.power + 6 * (g.auth?.length ?? 0)) /
     (g.power + v.power + 6 * ((g.auth?.length ?? 0) + (v.auth?.length ?? 0)) + 1);
   const guile = g.auth?.some(h => h.k === 'void' || h.k === 'dream' || h.k === 'hoard') ? 1.25 : 1;
-  return clamp((0.12 + 0.75 * strong) * wary * guile * (might(g) / might(v)), 0.02, 0.85);
+  return clamp((0.12 + 0.75 * strong) * wary * guile * (might(g) / might(v)) * (1 + 0.45 * matchup(w, g, v)), 0.02, 0.85);
 }
 export function steal(w: World, pan: Pan, g: God, v: God, k: AuthKey): string {
   const held = v.auth?.find(h => h.k === k);
@@ -48,7 +49,7 @@ export function steal(w: World, pan: Pan, g: God, v: God, k: AuthKey): string {
   g.last = 'Theft';
   g.lastY = w.year;
   v.wary = w.year + THEFT.wary;
-  const thing = AUTHORITIES[k].name;
+  const thing = authority(k).name;
   const at = seat(w, pan, v.id);
   if (!chance(w, p)) {
     told(g, w.year, `Tried to take ${thing} from ${v.name}, and was seen`);
@@ -173,12 +174,12 @@ export function spoils(w: World, pan: Pan, win: God, lose: God) {
   if (!win.auth?.some(x => x.k === h.k)) {
     (win.auth ??= []).push({ k: h.k, y: w.year, from: lose.id, how: `Won from ${lose.name} in a war` });
   }
-  told(win, w.year, `Won ${AUTHORITIES[h.k].name} from ${lose.name} in a war`);
-  told(lose, w.year, `Gave up ${AUTHORITIES[h.k].name} to ${win.name} to end a war`);
+  told(win, w.year, `Won ${authority(h.k).name} from ${lose.name} in a war`);
+  told(lose, w.year, `Gave up ${authority(h.k).name} to ${win.name} to end a war`);
   say(
     w,
     2,
-    `The price of peace in heaven is ${AUTHORITIES[h.k].name}. ${lose.name} hands it over, and is now a ${titleOf(lose.auth)}`,
+    `The price of peace in heaven is ${authority(h.k).name}. ${lose.name} hands it over, and is now a ${titleOf(lose.auth)}`,
     seat(w, pan, lose.id),
   );
 }

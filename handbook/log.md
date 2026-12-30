@@ -2,6 +2,18 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## The map draws even when WebGL does not
+
+**What happened.** On the owner's Android phone the game said WebGL 2 was turned off, while a WebGL test page worked in the same browser, and the map had worked that morning. We could not reproduce it here. The likely cause: Chrome and its relatives stop giving WebGL to a site after the graphics card has reset under it, and our land shader asked a phone for a great deal in one piece of work (a picture of 2464 by 1540 points drawn once, and the finest shader on the whole screen whenever the map came to rest).
+
+**What changed.**
+
+- `render/landview.ts` picks who draws the land and changes over without stopping the game. If WebGL is refused it asks again a few times, first with plainer wishes. If the card resets twice, that is remembered and the next visit starts without it.
+- `render/soft.ts` paints the same map without the graphics card. It is softer up close and works in any browser. It can also be chosen in Settings.
+- Phones get lighter work: the land is drawn once at 9 points a province instead of 14, in 24 strips handed over one by one, and the finest shader is used only in the rich look.
+
+**Learned.** A feature that needs the graphics card needs a way to live without it. Test with `getContext` returning null and with `WEBGL_lose_context`.
+
 ## Every country has more than one name
 
 **What.** A country has the name it gives itself, a full style in its own tongue, former names with years, and names that others use for it. The page of a realm says "Also known as", then who says each name, what it means and why. Cities and peoples have a smaller form of the same. `scripts/names.ts <seed> <years> <nature>` prints it all for reading.

@@ -1,9 +1,9 @@
 import { OVER, UNDER, things, type Scene } from './layers';
-import { on, still } from './settings';
+import { look, on, recall, remember, still } from './settings';
 import { drawNight } from '../render/night';
 import { drawHosts, marching, musters } from '../render/armies';
 import { useEffect, useRef, useState } from 'react';
-import { MapGL } from '../render/gl';
+import { LandView } from '../render/landview';
 import { drawDetail } from '../render/detail';
 import { paintMap, css } from '../render/paint';
 import { carrier, fig, vessel } from '../render/folk';
@@ -31,7 +31,7 @@ export function MapView() {
   const gc = useRef<HTMLCanvasElement>(null);
   const oc = useRef<HTMLCanvasElement>(null);
   const box = useRef<HTMLDivElement>(null);
-  const [err, setErr] = useState('');
+  const sc = useRef<HTMLCanvasElement>(null);
   const [tip, setTip] = useState<{ x: number; y: number; c: number } | null>(null);
   const S = useRef({
     hov: -1,
@@ -57,39 +57,22 @@ export function MapView() {
     dirty: true,
   });
   useEffect(() => {
-    let gl: MapGL;
-    try {
-      gl = new MapGL(gc.current!);
-    } catch (x) {
-      setErr(String((x as Error).message));
-      return;
-    }
     const g = oc.current!.getContext('2d')!;
     const s = S.current;
     // Phones take the graphics away from pages in the background. When they come back, everything is uploaded again.
-    let gone = false;
-    const lost = (x: Event) => {
-      x.preventDefault();
-      gone = true;
+    const light = matchMedia('(pointer: coarse)').matches;
+    const again = () => {
+      s.mapVer = -2;
+      s.painted = '';
+      s.dirty = true;
     };
-    const back = () => {
-      try {
-        gl = new MapGL(gc.current!);
-        gone = false;
-        s.mapVer = -1;
-        s.painted = '';
-        s.dirty = true;
-      } catch (x) {
-        setErr(String((x as Error).message));
-      }
-    };
-    const face = gc.current!;
-    face.addEventListener('webglcontextlost', lost);
-    face.addEventListener('webglcontextrestored', back);
+    const without = () => !!recall('plainMap', false);
+    let plain = without();
+    const gl = new LandView(gc.current!, sc.current!, light, again, () => remember('plainMap', true), plain);
     let raf = 0;
     let alive = true;
     // While things move, phones and slow graphics reuse land that was drawn once. If even that is slow, the map gets a little coarser, never the text.
-    let quick = matchMedia('(pointer: coarse)').matches;
+    let quick = light;
     let q = 1;
     let slow = 16;
     let last = 0;
@@ -104,6 +87,7 @@ export function MapView() {
       s.H = r.height;
       for (const [c, k] of [
         [gc.current!, d * K()],
+        [sc.current!, d * K()],
         [oc.current!, d],
       ] as const) {
         c.width = Math.max(1, Math.round(r.width * k));
@@ -134,9 +118,13 @@ export function MapView() {
       last = now;
       drew = false;
       const m = E.m;
-      if (!m || !E.f || gone) return;
+      if (!m || !E.f) return;
+      if (plain !== without()) {
+        plain = !plain;
+        gl.prefer(plain);
+      }
       if (s.mapVer !== E.mapVer) {
-        const fresh = gl.w !== m.w || s.mapVer < 0 || E.f.year < 6;
+        const fresh = gl.w !== m.w || s.mapVer === -1 || E.f.year < 6;
         s.mapVer = E.mapVer;
         gl.setMap(m);
         s.rivers = buildRivers(m);
@@ -254,7 +242,15 @@ export function MapView() {
           ? E.sel.id
           : 0;
       if (moved) drew = true;
-      if (moved) gl.draw(cam, d * K(), sel, E.power ? s.hov : -1, quick && !sharp, d);
+      if (moved)
+        gl.draw(
+          cam,
+          d * K(),
+          sel,
+          E.power ? s.hov : -1,
+          quick && (!sharp || (light && look() !== 'rich')),
+          d,
+        );
       g.setTransform(d, 0, 0, d, 0, 0);
       g.clearRect(0, 0, s.W, s.H);
       const X = (x: number) => (x - cam.x) * cam.z + s.W / 2;
@@ -507,12 +503,12 @@ export function MapView() {
       if (E.film || E.shot) {
         const cv = E.film?.cv ?? document.createElement('canvas');
         if (!E.film) {
-          cv.width = gc.current!.width;
-          cv.height = gc.current!.height;
+          cv.width = gl.face.width;
+          cv.height = gl.face.height;
         }
         const q = cv.getContext('2d')!;
         q.setTransform(1, 0, 0, 1, 0, 0);
-        q.drawImage(gc.current!, 0, 0, cv.width, cv.height);
+        q.drawImage(gl.face, 0, 0, cv.width, cv.height);
         q.drawImage(oc.current!, 0, 0, cv.width, cv.height);
         const u = cv.width / 1280;
         q.font = `800 ${44 * u}px ${SERIF}`;
@@ -542,6 +538,7 @@ export function MapView() {
     });
     return () => {
       alive = false;
+      gl.close();
       cancelAnimationFrame(raf);
       ro.disconnect();
     };
@@ -716,8 +713,8 @@ export function MapView() {
       }}
     >
       <canvas ref={gc} aria-label="World map" />
+      <canvas ref={sc} aria-label="World map" hidden />
       <canvas ref={oc} aria-hidden="true" />
-      {err && <p className="maperr">{err}</p>}
       {tip && <Tip {...tip} W={S.current.W} />}
     </div>
   );

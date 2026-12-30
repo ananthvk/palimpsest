@@ -104,7 +104,7 @@ const TEX = ['tH', 'tClim', 'tCol', 'tCol2', 'tSite', 'tId', 'tBakeA', 'tBakeB']
 const DENSITY = 14;
 export class MapGL {
   gl: WebGL2RenderingContext;
-  full: Prog;
+  private whole: Prog | null = null;
   quick: Prog | null = null;
   bake: Prog | null = null;
   t: Record<string, WebGLTexture> = {};
@@ -115,9 +115,21 @@ export class MapGL {
   private land = new Uint8Array(0);
   private ids = new Uint16Array(0);
   private fbo: WebGLFramebuffer | null = null;
-  constructor(public cv: HTMLCanvasElement) {
-    const gl = cv.getContext('webgl2', { antialias: false, alpha: true, preserveDrawingBuffer: true });
-    if (!gl) throw new Error('This browser has WebGL 2 turned off, and the map needs it.');
+  constructor(
+    public cv: HTMLCanvasElement,
+    private light = false,
+  ) {
+    let why = 'the browser gave no reason';
+    const hear = (e: Event) => {
+      why = (e as WebGLContextEvent).statusMessage || why;
+    };
+    cv.addEventListener('webglcontextcreationerror', hear);
+    // The second, plainer request is for drivers that refuse the first.
+    const gl =
+      cv.getContext('webgl2', { antialias: false, alpha: true, preserveDrawingBuffer: true }) ??
+      cv.getContext('webgl2');
+    cv.removeEventListener('webglcontextcreationerror', hear);
+    if (!gl) throw new Error(`no WebGL 2 (${why})`);
     this.gl = gl;
     const b = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, b);
@@ -126,7 +138,6 @@ export class MapGL {
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     for (const n of TEX) this.t[n] = gl.createTexture()!;
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    this.full = this.program(body(false));
     if (gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')) {
       try {
         this.quick = this.program(body(true));
@@ -135,6 +146,25 @@ export class MapGL {
         this.quick = null;
       }
     }
+    // Drawing the land afresh for every picture is too much for a phone, and a phone that chokes loses WebGL.
+    if (light && !this.quick) throw new Error('this phone cannot keep the land drawn');
+    if (!this.quick) void this.full;
+  }
+  /** Draws everything from nothing for each pixel. Slow and fine. Made only when first needed. */
+  private get full(): Prog {
+    return (this.whole ??= this.program(body(false)));
+  }
+  /** Draws in strips, handing each to the card on its own, so that no single piece of work takes long. */
+  private strips(width: number, height: number, n: number) {
+    const gl = this.gl;
+    gl.enable(gl.SCISSOR_TEST);
+    for (let i = 0; i < n; i++) {
+      const from = Math.floor((i * height) / n);
+      gl.scissor(0, from, width, Math.floor(((i + 1) * height) / n) - from);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.flush();
+    }
+    gl.disable(gl.SCISSOR_TEST);
   }
   private program(fs: string): Prog {
     const gl = this.gl;
@@ -180,7 +210,10 @@ export class MapGL {
     if (!this.quick || !this.bake) return false;
     if (this.baked) return true;
     const gl = this.gl;
-    const D = Math.min(DENSITY, Math.floor(gl.getParameter(gl.MAX_TEXTURE_SIZE) / Math.max(this.w, this.h)));
+    const D = Math.min(
+      this.light ? 9 : DENSITY,
+      Math.floor(gl.getParameter(gl.MAX_TEXTURE_SIZE) / Math.max(this.w, this.h)),
+    );
     const W = this.w * D;
     const H = this.h * D;
     // Unbind first: a texture cannot be read and drawn into at once.
@@ -205,7 +238,7 @@ export class MapGL {
       gl.uniform2f(u.uSize, this.w, this.h);
       gl.uniform1f(u.uPx, 1 / D);
       this.skies(u);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      this.strips(W, H, this.light ? 24 : 8);
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     if (!ok) {
@@ -328,7 +361,8 @@ export class MapGL {
     const gl = this.gl;
     const k = this.paint;
     if (!k || !this.w) return;
-    const { p, u } = fast && this.ready() ? this.quick! : this.full;
+    const ready = fast && this.ready();
+    const { p, u } = ready ? this.quick! : this.full;
     const W = this.cv.width;
     const H = this.cv.height;
     gl.useProgram(p);
@@ -346,6 +380,7 @@ export class MapGL {
     gl.uniform1i(u.uSel, sel);
     gl.uniform1i(u.uHover, hov >= 0 ? 1 : 0);
     gl.uniform1i(u.uHov, hov);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (ready) gl.drawArrays(gl.TRIANGLES, 0, 3);
+    else this.strips(W, H, this.light ? 12 : 4);
   }
 }

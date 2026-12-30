@@ -90,6 +90,24 @@ function Pick<T extends string | number>({
     </section>
   );
 }
+const DRAWN: { v: 'card' | 'plain'; n: string; note: string }[] = [
+  {
+    v: 'card',
+    n: 'Graphics card',
+    note: 'Sharp at any distance. If your browser refuses it, the other way takes over',
+  },
+  { v: 'plain', n: 'Without it', note: 'A painted map. Softer up close, but it works anywhere' },
+];
+function DrawnBy() {
+  return (
+    <Pick
+      name="The map is drawn by"
+      all={DRAWN}
+      value={recall('plainMap', false) ? 'plain' : 'card'}
+      set={v => remember('plainMap', v === 'plain')}
+    />
+  );
+}
 /** The switches under their headings, in the order the headings first appear. */
 function groups(): [string, SwitchLine[]][] {
   const out = new Map<string, SwitchLine[]>();
@@ -211,6 +229,7 @@ function Panel() {
         </header>
         <Pick name="Graphics" all={LOOKS} value={kept.look} set={setLook} />
         <Switches />
+        <DrawnBy />
         <Pick
           name="Movement"
           all={MOTIONS}

@@ -28,6 +28,13 @@ export function ink(w: HasRng, i: number, s0 = 0.34, l0 = 0.56): number {
   const f = (t: number) => { t = (t + 1) % 1; return Math.round(255 * (t < 1 / 6 ? p + (q - p) * 6 * t : t < 0.5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p)); };
   return (f(h + 1 / 3) << 16) | (f(h) << 8) | f(h - 1 / 3);
 }
+const apart = (a: number, b: number) => { const r = ((a >> 16) & 255) - ((b >> 16) & 255), g = ((a >> 8) & 255) - ((b >> 8) & 255), q = (a & 255) - (b & 255); return r * r * 0.7 + g * g * 1.2 + q * q * 0.6; };
+/** Map makers do not paint two great neighbours the same. When it happens, the younger one gets a new colour. */
+export function tints(w: World) {
+  if (w.year % 5) return;
+  for (const id of w.alive) { const p = w.pol[id]; if (p.cells < 40) continue; const nb: Polity[] = []; for (const [q, r] of p.relto) if (r.border > 0 && !w.pol[q].died && w.pol[q].cells > 25) nb.push(w.pol[q]); if (!nb.some(q => (q.born < p.born || (q.born === p.born && q.id < p.id)) && apart(p.color, q.color) < 1900)) continue;
+    let best = p.color, bs = -1; for (let k = 0; k < 14; k++) { const c = ink(w, id + k * 1.31); let d = 1e9; for (const q of nb) d = Math.min(d, apart(c, q.color)); if (d > bs) { bs = d; best = c; } } p.color = best; }
+}
 function mixSlot(a: Uint16Array, b: Uint16Array, m: Float32Array, i: number, c: number, f: number) {
   if (f <= 0 || !c) return;
   if (a[i] === c) { m[i] *= 1 - f; return; }

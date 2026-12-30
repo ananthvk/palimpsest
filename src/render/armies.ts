@@ -3,15 +3,16 @@ import type { StaticMap } from '../sim/terrain';
 import type { Cam } from './overlay';
 import { css } from './paint';
 
-interface Host { x: number; y: number; tx: number; ty: number; seen: number; born: number; color: number; big: number; side: number }
+interface Host { x: number; y: number; tx: number; ty: number; yr: number; seen: number; born: number; color: number; big: number; side: number }
 const hosts = new Map<number, Host>(); let stamp = -1;
 /** `clash` is triples of attacker, defender and place. */
 export function musters(m: StaticMap, year: number, clash: number[], realm: (id: number) => { color: number; cells: number } | undefined, now: number) {
   if (year === stamp) return; if (year < stamp) hosts.clear(); stamp = year; const near = new Map<number, [number, number, number]>();
   for (let k = 0; k < clash.length; k += 3) for (let s = 0; s < 2; s++) { const id = clash[k + s], c = clash[k + 2], h = hosts.get(id), d = h ? Math.abs(m.sx[c] - h.tx) + Math.abs(m.sy[c] - h.ty) : k; const n = near.get(id); if (!n || d < n[0]) near.set(id, [d, c, s ? 1 : -1]); }
-  for (const [id, [d, c, side]] of near) { const p = realm(id); if (!p) continue; const h = hosts.get(id), x = m.sx[c], y = m.sy[c]; if (!h || d > 34) hosts.set(id, { x, y, tx: x, ty: y, seen: now, born: now, color: p.color, big: p.cells, side }); else { h.tx = x; h.ty = y; h.seen = now; h.big = p.cells; h.side = side; h.color = p.color; } }
+  for (const [id, [d, c, side]] of near) { const p = realm(id); if (!p) continue; const h = hosts.get(id), x = m.sx[c], y = m.sy[c]; if (!h || d > 34) hosts.set(id, { x, y, tx: x, ty: y, yr: year, seen: now, born: now, color: p.color, big: p.cells, side }); else { h.tx = x; h.ty = y; h.yr = year; h.seen = now; h.big = p.cells; h.side = side; h.color = p.color; } }
 }
 export function drawHosts(g: CanvasRenderingContext2D, cam: Cam, W: number, H: number, now: number, paused: boolean, calm: boolean) {
+  for (const [id, h] of hosts) if (stamp - h.yr > (paused ? 1 : 14)) hosts.delete(id);
   const all = [...hosts].sort((a, b) => b[1].big - a[1].big).slice(0, cam.z < 9 ? 14 : 40), put: number[] = []; for (const [id, h] of hosts) { if (paused) h.seen = Math.max(h.seen, now - 700); if (now - h.seen > 1600) hosts.delete(id); }
   for (const [, h] of all) { if (cam.z < 9 && h.big < 30) continue; h.x += (h.tx - h.x) * 0.06; h.y += (h.ty - h.y) * 0.06; let x = (h.x - cam.x) * cam.z + W / 2 + h.side * 9; const y = (h.y - cam.y) * cam.z + H / 2; if (x < -20 || y < -30 || x > W + 20 || y > H + 30) continue; for (let i = 0; i < put.length; i += 2) if (Math.abs(put[i] - x) < 15 && Math.abs(put[i + 1] - y) < 18) x = put[i] + 17; put.push(x, y);
     const k = Math.min(1.7, 0.75 + cam.z * 0.04 + Math.sqrt(h.big) * 0.012), a = Math.min(1, (now - h.born) / 350, (1600 - (now - h.seen)) / 500), wave = calm ? 0 : Math.sin(now / 210 + h.big) * 1.3, f = -h.side; g.save(); g.globalAlpha = Math.max(0, a); g.translate(x, y); g.scale(k, k); g.lineJoin = 'round'; g.lineCap = 'round';

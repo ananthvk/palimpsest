@@ -8,6 +8,7 @@ import { MapLoop } from './map/loop';
 import { cam, takeOver, zoomAt } from './map/camera';
 import { find, pick } from './map/pick';
 import { pressLand, townAt } from './map/press';
+import * as spade from './map/spade';
 import { Card } from './map/Card';
 import { LandTip, ThingTip } from './map/Tip';
 
@@ -71,7 +72,7 @@ export function MapView() {
   };
   const thingUnder = (x: number, y: number, finger: boolean): Thing | null => {
     const l = loop.current;
-    if (!l || E.power || E.screen !== 'play') return null;
+    if (!l || E.busy || E.screen !== 'play') return null;
     return find(l.pressable(), ...local(x, y), finger);
   };
   const zoom = (x: number, y: number, k: number) => {
@@ -105,7 +106,13 @@ export function MapView() {
       if (!brush) E.note('Start inside the realm that should grow, then drag outward.', 'bad');
     }
     h.drag = { x: ev.clientX, y: ev.clientY, cx: cam.x, cy: cam.y, moved: false, brush, last: -1 };
-    if (h.fingers.size === 2) h.pinch = spread();
+    if (h.fingers.size === 2) {
+      h.pinch = spread();
+      spade.lift();
+    } else if (E.spade) {
+      if (E.view === null) spade.start(cellUnder(ev.clientX, ev.clientY));
+      else E.note('You are looking at the past. Return to the present to move the ground.', 'bad');
+    }
   };
   const spread = () => {
     const [a, b] = [...hand.current.fingers.values()];
@@ -123,7 +130,10 @@ export function MapView() {
     const dx = ev.clientX - d.x;
     const dy = ev.clientY - d.y;
     if (Math.hypot(dx, dy) > SLOP) d.moved = true;
-    if (d.brush) {
+    if (E.spade) {
+      loop.current!.dirty = true;
+      spade.move(c);
+    } else if (d.brush) {
       if (c >= 0 && c !== d.last && E.m!.land[c]) {
         d.last = c;
         E.cast('grant', c, d.brush);
@@ -144,7 +154,7 @@ export function MapView() {
     if (c !== l.hover) {
       l.hover = c;
       // Only a power in hand marks the land under the pointer.
-      if (E.power) l.dirty = true;
+      if (E.busy) l.dirty = true;
     }
     if (h.fingers.has(ev.pointerId)) h.fingers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     if (h.fingers.size === 2) pinch();
@@ -174,7 +184,8 @@ export function MapView() {
     const d = h.drag;
     h.fingers.delete(ev.pointerId);
     h.pinch = 0;
-    if (ev.type === 'pointerup' && d && !d.moved && h.fingers.size === 0 && !d.brush) press(ev);
+    spade.lift();
+    if (ev.type === 'pointerup' && d && !d.moved && h.fingers.size === 0 && !d.brush && !E.spade) press(ev);
     if (h.fingers.size === 0) {
       h.drag = null;
       if (loop.current) loop.current.held = false;
@@ -185,13 +196,13 @@ export function MapView() {
     const l = loop.current;
     if (!l) return;
     l.hover = -1;
-    if (E.power) l.dirty = true;
+    if (E.busy) l.dirty = true;
   };
   const W = loop.current?.W ?? 0;
   return (
     <div
       ref={box}
-      className={`map ${e.power ? 'armed' : tip?.t ? 'over' : ''}`}
+      className={`map ${e.busy ? 'armed' : tip?.t ? 'over' : ''}`}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}

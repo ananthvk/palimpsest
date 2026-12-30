@@ -95,7 +95,6 @@ const DY = [0, 1, 1, 1, 0, -1, -1, -1];
 
 export function buildMap(cfg: MapConfig): StaticMap {
   const { w, h, seed } = cfg;
-  const n = w * h;
   const hw = w * S;
   const hh = h * S;
   const g = { rng: seed | 0 };
@@ -291,6 +290,29 @@ export function buildMap(cfg: MapConfig): StaticMap {
     if (islands < 1) drown(hm, hw, round, (1 - islands) * hm.length * 0.012);
   }
 
+  const fault = (x: number, y: number) =>
+    cfg.shape === 'earth' ? earthFault(x / w, y / h) : Math.abs(ridge[y * cw + x]);
+  return lay(cfg, hm, fault, g);
+}
+/** The same world with other heights. What lies in the old ground stays where it is, and new ground gets its own. */
+export function reshaped(old: StaticMap, hm: Float32Array, luck: number): StaticMap {
+  return lay(old.cfg, hm, (x, y) => old.fault[y * old.w + x], { rng: luck | 0 }, old);
+}
+/** Everything that follows from the heights: shores, winds, rain, rivers, soils and what lies in them. */
+function lay(
+  cfg: MapConfig,
+  hm: Float32Array,
+  fault: (x: number, y: number) => number,
+  g: { rng: number },
+  old?: StaticMap,
+): StaticMap {
+  const { w, h, seed } = cfg;
+  const n = w * h;
+  const hw = w * S;
+  const hh = h * S;
+  const round = isRound(cfg);
+  const lie = { w, round };
+  const planet = planetOf(cfg);
   const f32 = () => new Float32Array(n);
   const m: StaticMap = {
     w,
@@ -347,7 +369,7 @@ export function buildMap(cfg: MapConfig): StaticMap {
       m.elev[i] = s / c;
       m.land[i] = wet / c > 0.5 ? 1 : 0;
       if (m.land[i]) m.elev[i] = Math.max(0.004, m.elev[i]);
-      m.fault[i] = cfg.shape === 'earth' ? earthFault(x / w, y / h) : Math.abs(ridge[y * cw + x]);
+      m.fault[i] = fault(x, y);
       for (let d = 0; d < 8; d++) {
         const X = column(lie, x + DX[d]);
         const Y = y + DY[d];
@@ -356,14 +378,15 @@ export function buildMap(cfg: MapConfig): StaticMap {
     }
   }
   const sky = skyOf(cfg);
-  climate(m, N3, sky, planet);
+  climate(m, new Noise(seed + 202), sky, planet);
   rivers(m, cfg.shape === 'earth' ? earthRivers(m) : { bed: m.elev });
   const flow = dial(cfg, 'rivers');
   if (flow !== 1) for (const i of m.flux.keys()) m.flux[i] *= flow;
-  soils(m, N2, g, sky.res, planet);
+  soils(m, new Noise(seed + 101), g, sky.res, planet);
+  if (old) for (const i of m.landCells) if (old.land[i]) m.res[i] = old.res[i];
   if (sky.mana) m.mana = leys(m, sky.mana);
   if (cfg.nature || cfg.make) {
-    m.nat = natureOf(cfg, m);
+    m.nat = old?.nat ?? natureOf(cfg, m);
     if (!m.nat.mount) for (const i of m.landCells) if (m.res[i] === R.Horses) m.res[i] = 0;
   }
   seaLinks(m);

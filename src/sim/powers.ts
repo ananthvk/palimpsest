@@ -15,6 +15,7 @@ import { addCity, blank, civilWar, closeReign, crown, life, newRuler, relOf, rev
 import { peace, war } from './war';
 import { lair } from './beasts';
 import { dig } from './ruins';
+import { dig as push, settleGround } from './dig';
 import { wake } from './still';
 import { reachOf, type Held } from './divine/authority';
 import { NT, TECHS, canLearn, has } from './tech';
@@ -345,10 +346,13 @@ export const POWERS: Power[] = [
   },
 ];
 export const PW = Object.fromEntries(POWERS.map(p => [p.key, p])) as Record<PowerKey, Power>;
-/** `luck` is not a power: it makes chance fall differently from that year on. `heaven` is an order to the gods, see decrees.ts. */
+/**
+ * `luck` is not a power: it makes chance fall differently from that year on. `heaven` is an order to the gods, see
+ * decrees.ts. `dig` pushes the ground and `lay` lets it settle, see dig.ts.
+ */
 export interface Act {
   y: number;
-  k: PowerKey | 'luck' | 'law' | 'rule' | 'cheat' | 'pact' | 'heaven' | 'live' | 'turn' | 'follow' | 'gift';
+  k: PowerKey | 'luck' | 'law' | 'rule' | 'cheat' | 'pact' | 'heaven' | 'live' | 'turn' | 'follow' | 'gift' | 'dig' | 'lay';
   c: number;
   a?: number;
   b?: number;
@@ -394,6 +398,10 @@ const heard = (w: World, c: number) => {
 /** Miracles nobody sees being worked, so nobody tells of them. */
 const UNSUNG = new Set<PowerKey>(['grant', 'settle', 'gold', 'crown', 'marry', 'heir', 'hatred', 'discord']);
 export function act(w: World, x: Act): string {
+  if (x.k === 'dig') return push(w, x.c, x.a ?? 3, x.b === 1);
+  // Pushes wait for each other. Anything else needs firm ground to stand on.
+  settleGround(w);
+  if (x.k === 'lay') return '';
   if (x.k === 'law') return setLaw(w, x.c);
   if (x.k === 'rule') return setRule(w, x.s ?? '', x.c);
   if (x.k === 'cheat') {

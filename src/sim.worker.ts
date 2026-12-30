@@ -95,13 +95,13 @@ const u8 = (f: Float32Array, k: number) => {
   return o;
 };
 const popByte = () => {
-  const o = new Uint8Array(m.n);
-  for (const i of m.landCells) o[i] = Math.min(255, Math.round(Math.log2(1 + w.pop[i] * 4) * 20));
+  const o = new Uint8Array(w.m.n);
+  for (const i of w.m.landCells) o[i] = Math.min(255, Math.round(Math.log2(1 + w.pop[i] * 4) * 20));
   return o;
 };
 const techByte = () => {
-  const o = new Uint8Array(m.n);
-  for (const i of m.landCells) o[i] = standing(w.k0[i], w.k1[i]);
+  const o = new Uint8Array(w.m.n);
+  for (const i of w.m.landCells) o[i] = standing(w.k0[i], w.k1[i]);
   return o;
 };
 
@@ -199,7 +199,7 @@ const cityV = (id: number): CityV => {
     pop: c.pop,
     founded: c.founded,
     dead: c.dead,
-    hauls: m.mana ? haulsOf(c.cell) : undefined,
+    hauls: w.m.mana ? haulsOf(c.cell) : undefined,
     cap: !!w.own[c.cell] && w.pol[w.own[c.cell]].cap === c.cell,
     wonders: c.wonders,
     past: c.past,
@@ -228,7 +228,13 @@ function record() {
 }
 let dead: number[] = [];
 let ended = false;
+/** The map that the screen has. When the ground of the world has moved since, by a hand or by rewinding, it gets the new one. */
+let shown: StaticMap;
 function frame() {
+  if (w.m !== shown) {
+    shown = w.m;
+    send({ t: 'ground', m: shown });
+  }
   const live: Live = {
     own: w.own.slice(),
     occ: w.occ.slice(),
@@ -245,7 +251,7 @@ function frame() {
     plag: u8(w.plag, 255),
     traffic: u8(w.traffic, 60),
     res: w.res.slice(),
-    soil: Uint8Array.from({ length: m.n }, (_, i) => {
+    soil: Uint8Array.from({ length: w.m.n }, (_, i) => {
       const t = w.soil?.[i] ?? 0;
       return t >= DUST ? 255 : t * 200;
     }),
@@ -284,7 +290,7 @@ function frame() {
     minds: w.machines?.map(q => q.name),
     foul:
       w.taint &&
-      Array.from(m.landCells).flatMap(i => (w.taint![i] > 0.04 ? [i, Math.round(w.taint![i] * 100)] : [])),
+      Array.from(w.m.landCells).flatMap(i => (w.taint![i] > 0.04 ? [i, Math.round(w.taint![i] * 100)] : [])),
     lines: w.lines?.slice(0, 120).flatMap(l => [l.from, l.at, Math.round(l.fed * 100), l.cut ? 1 : 0]),
     sites: sitesOf(w),
     homes: w.late.homes,
@@ -635,6 +641,7 @@ function obey(d: ToWorker) {
       ripples = [];
       send({ t: 'progress', year: 0, to: 1, what: 'Raising mountains' });
       m = buildMap(save.cfg);
+      shown = m;
       send({ t: 'map', m });
       w = createWorld(save.cfg, m);
       port?.postMessage({ t: 'cfg', cfg: save.cfg });
@@ -734,6 +741,24 @@ function obey(d: ToWorker) {
     case 'marks':
       save.stars = d.list;
       break;
+    case 'dig':
+      if (warming || (bound() && !w.cheats)) break;
+      {
+        const x: Act = { y: w.year, k: 'dig', c: d.c, a: d.wide, b: d.up ? 1 : 2 };
+        const err = doAct(x);
+        if (err) send({ t: 'acted', err, k: 'calm', free: true });
+        else save.acts.push(x);
+      }
+      break;
+    case 'lay': {
+      if (warming || !w.dug || (bound() && !w.cheats)) break;
+      const x: Act = { y: w.year, k: 'lay', c: 0 };
+      doAct(x);
+      save.acts.push(x);
+      send({ t: 'acted', err: '', k: 'calm', free: true });
+      frame();
+      break;
+    }
     case 'follow':
     case 'gift': {
       if (warming) break;
@@ -983,7 +1008,7 @@ function records(): { t: string; s: string }[] {
     return b;
   };
   const y = w.year;
-  const land = m.landCells.length;
+  const land = w.m.landCells.length;
   const p = P;
   const big = top(w.pol, x => x.peak);
   if (big) {
@@ -1181,14 +1206,14 @@ function answer(kind: string, ref: number): unknown {
       wars: w.active
         .filter(x => w.wars[x].a.includes(ref) || w.wars[x].d.includes(ref))
         .map(x => w.wars[x].name),
-      goods: (m.nat?.goods ?? RESOURCES).filter((_, i) => i && (p.goods >> i) & 1),
+      goods: (w.m.nat?.goods ?? RESOURCES).filter((_, i) => i && (p.goods >> i) & 1),
       techs: kn
         .slice(-8)
         .map(t => t.name)
         .reverse(),
       lacks: kn
         .filter(t => t.needs && t.mil && !((p.goods >> t.needs) & 1))
-        .map(t => `${(m.nat?.goods ?? RESOURCES)[t.needs!].toLowerCase()} for ${t.name.toLowerCase()}`),
+        .map(t => `${(w.m.nat?.goods ?? RESOURCES)[t.needs!].toLowerCase()} for ${t.name.toLowerCase()}`),
       rot: p.rot,
       sky: p.sky ?? 0,
       ncul: shares(c, tot, i => w.cultures[i].name),
@@ -1213,7 +1238,7 @@ function answer(kind: string, ref: number): unknown {
       v: culV(ref),
       traits: real ? [] : TRAITS.map((t, i) => [t, c.tr[i]]),
       descent: ['Sons inherit', 'Daughters inherit', 'The eldest inherits'][c.descent],
-      words: real ? [] : W.map(q => [local(m, q), wordFor(w.langs, c.lang, q)]),
+      words: real ? [] : W.map(q => [local(w.m, q), wordFor(w.langs, c.lang, q)]),
       kin: kin.map(k => ({
         id: k.id,
         name: k.name,
@@ -1289,7 +1314,7 @@ function answer(kind: string, ref: number): unknown {
     return w.cultures.filter(c => c && !c.died).map(c => word(w.langs, c.lang, ref));
   }
   const i = ref;
-  if (i < 0 || !m.land[i]) return null;
+  if (i < 0 || !w.m.land[i]) return null;
   const o = w.own[i];
   const p = o ? w.pol[o] : null;
   const why: string[] = [];
@@ -1309,10 +1334,10 @@ function answer(kind: string, ref: number): unknown {
   const rn = (x: number) => w.religions[x].name;
   return {
     i,
-    biome: BIOMES[m.biome[i]],
+    biome: BIOMES[w.m.biome[i]],
     res:
       w.res[i] && (wanted(w, i, w.res[i]) || w.res[i] === R.Coal)
-        ? (m.nat?.goods ?? RESOURCES)[w.res[i]]
+        ? (w.m.nat?.goods ?? RESOURCES)[w.res[i]]
         : '',
     pop: w.pop[i],
     cap: w.cap[i],
@@ -1336,7 +1361,7 @@ function answer(kind: string, ref: number): unknown {
     cohesion: w.asab[i],
     ctl: w.ctl[i],
     core: w.core[i] ? w.pol[w.core[i]].name : '',
-    river: m.flux[i] > 14,
+    river: w.m.flux[i] > 14,
     plague: w.plag[i] > 0,
     of: TECHS.filter(t => !t.off).length,
     worn: w.soil?.[i] ?? 0,

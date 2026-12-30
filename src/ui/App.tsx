@@ -77,7 +77,7 @@ export function App() {
         const at = MODES.findIndex(m => m.key === E.mode) + (ev.key === '.' ? 1 : -1);
         E.setMode(MODES[(at + MODES.length) % MODES.length].key);
       } else if (ev.key === 'Escape') {
-        if (E.power) E.arm(null);
+        if (E.busy) E.arm(null);
         else if (E.sel) E.select(null);
         else setTab('none');
       }

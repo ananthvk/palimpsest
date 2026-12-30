@@ -527,8 +527,8 @@ function pins(s: Scene) {
 /** Circles and lines while a power is in hand. */
 function aims(s: Scene, k: Known) {
   const { g, m, cam, X, Y, now, calm } = s;
-  if (!E.power) return;
-  const p = PW[E.power];
+  if (!E.busy) return;
+  const p: { r?: number } = E.spade ? { r: E.spade.wide } : PW[E.power!];
   if (E.aim >= 0) {
     const r = (calm ? 1 : 1 + 0.12 * Math.sin(now / 240)) * Math.max(16, (p.r ?? 1.5) * cam.z * 0.6);
     for (const [w, c] of [

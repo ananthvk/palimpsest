@@ -31,7 +31,7 @@ function aside(W: number): [number, number] {
   if (!open) return [0, 0];
   const low = innerHeight < 481;
   if (W > 860 || low) return [(low ? Math.min(340, W * 0.48) : 380) / 2 / cam.z, 0];
-  return [0, E.power ? 0 : (innerHeight * 0.2) / cam.z];
+  return [0, E.busy ? 0 : (innerHeight * 0.2) / cam.z];
 }
 const FLIGHT = 1600;
 /** Moves the camera by itself: a flight to a place, a followed traveller, the slow drift of the title. True if it moved. */

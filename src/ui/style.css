@@ -708,6 +708,17 @@ footer {
   align-items: center;
   max-width: min(600px, calc(100% - 24px));
 }
+.armedbar:has(.widths) {
+  max-width: min(820px, calc(100% - 24px));
+}
+.armedbar .widths {
+  display: flex;
+  gap: 4px;
+}
+.armedbar .widths [aria-pressed='true'] {
+  background: var(--ink);
+  color: #f2f6f2;
+}
 .armedbar b {
   font: 700 17px/1.2 var(--serif);
   white-space: nowrap;
@@ -1078,6 +1089,9 @@ label {
   }
   .armedbar span {
     font-size: 14.5px;
+  }
+  .armedbar:has(.widths) {
+    flex-wrap: wrap;
   }
 }
 .book {

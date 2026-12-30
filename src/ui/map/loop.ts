@@ -320,7 +320,7 @@ export class MapLoop {
       cam,
       this.scale(),
       lit ? s.id : 0,
-      E.power ? this.hover : -1,
+      E.busy ? this.hover : -1,
       this.quick && (!this.sharp || (this.finger && look() !== 'rich')),
       deviceScale(),
       on('relief') ? RELIEF : 1,
@@ -361,7 +361,7 @@ export class MapLoop {
     this.known.hover = this.hover;
     if (all) this.sheet(this.pens.low, now, (s, n) => drawLow(s, this.known, deviceScale(), n === 0));
     // The top comes first, because it decides where battles gather. The sheets lie in their own order anyway.
-    if (all || OVER.length || (urgent && E.power)) {
+    if (all || OVER.length || (urgent && E.busy)) {
       things.length = 0;
       this.known.fights = [];
       this.known.taken = [];

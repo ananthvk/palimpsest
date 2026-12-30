@@ -143,6 +143,7 @@ export function Powers({ done }: { done: () => void }) {
               </button>
             );
           })}
+          {q === 'Land' && !pan && !g && <Ground done={done} />}
         </section>
       ))}
     </div>
@@ -150,6 +151,7 @@ export function Powers({ done }: { done: () => void }) {
 }
 export function Armed() {
   const e = useEngine();
+  if (e.spade) return <Spade spade={e.spade} />;
   if (!e.power) return null;
   const p = PW[e.power];
   const f = e.first ? E.pols.get(e.first) : null;
@@ -162,6 +164,60 @@ export function Armed() {
           : `${p.hint}. ${myGod(e.f) && p.key === 'convert' ? 'The people here turn to you.' : p.note}${myGod(e.f) && p.pan ? ` ${p.pan}` : ''}`}
       </span>
       <button onClick={() => E.arm(null)}>Stop</button>
+    </div>
+  );
+}
+
+const HANDS = [
+  { up: true, name: 'Raise the ground', says: 'Hills first, then mountains. In the sea, an island' },
+  { up: false, name: 'Sink the ground', says: 'Valleys first, then the sea. Whoever lives there gets wet' },
+];
+const WIDTHS = [
+  { wide: 2, name: 'Narrow' },
+  { wide: 4, name: 'Middling' },
+  { wide: 8, name: 'Wide' },
+];
+/** Two hands for the land itself. A press is one push, and holding keeps pushing. */
+function Ground({ done }: { done: () => void }) {
+  const e = useEngine();
+  const wide = e.spade?.wide ?? 4;
+  return (
+    <>
+      {HANDS.map(h => (
+        <button
+          key={h.name}
+          title={h.says}
+          aria-pressed={e.spade?.up === h.up}
+          onClick={() => {
+            E.hold(e.spade?.up === h.up ? null : { up: h.up, wide });
+            done();
+          }}
+        >
+          <span>{h.name}</span>
+        </button>
+      ))}
+    </>
+  );
+}
+/** What the hand that moves the ground is doing, and how wide it is. */
+function Spade({ spade }: { spade: { up: boolean; wide: number } }) {
+  const h = HANDS.find(q => q.up === spade.up)!;
+  return (
+    <div className="armedbar" role="status">
+      <b>{h.name}</b>
+      <span>{h.says}. Press, hold or drag</span>
+      <div className="widths" role="group" aria-label="How wide the hand is">
+        {WIDTHS.map(q => (
+          <button
+            key={q.name}
+            aria-pressed={spade.wide === q.wide}
+            onClick={() => E.hold({ ...spade, wide: q.wide })}
+          >
+            {q.name}
+          </button>
+        ))}
+      </div>
+      <button onClick={() => E.hold(null)}>Stop</button>
     </div>
   );
 }

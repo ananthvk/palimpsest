@@ -135,6 +135,19 @@ The map chose carts, soldiers, houses and lamps by how many crafts a country kno
 
 **Learned.** Jokes that are picked one by one do not add up to an idea. Reading about how writers build magic, three things came back every time: the limits matter more than the powers, the price must follow from the source, and the best stories are in the gap between what the characters think and what is so. The third one is easy for a simulation, because it knows both.
 
+### Shaping the ground
+The Sandbox has two new hands under Powers: raise the ground and sink the ground, in three widths. A press is one push,
+holding keeps pushing, dragging leaves a trail.
+- **How it works:** each push is kept on the world as a place, a width and a number (`w.dug`, `src/sim/dig.ts`). The map is laid
+  again from its first heights with every push on it, so shores, winds, rain, rivers, soils and sea lanes follow by themselves.
+  `thaw` does the same, which is why rewinding, the odds and share links still work. `buildMap` was split in two for this:
+  the heights, and everything that follows from them (`lay`).
+- **What people do:** six in ten run uphill if there is an uphill. Towns drown, capitals move, realms with nothing left end.
+  Roads and sea lanes that crossed the changed ground are gone. Land that comes back up brings the ruins of its towns with it.
+- **Learned:** culture and faith of a drowned province must stay written on it, because homes and holy places point there.
+  Pushes of one stroke wait for the deed `lay`, or for the next year, so that a stroke is laid once and replays exactly.
+- **Left out:** looking at the past shows old borders on the new coast.
+
 ## Bloodlines
 
 What changed: a new law, `bloodlines` (`src/sim/bloodline/`). A family can carry something from one ancestor: they killed an old beast and drank, were its friend, were born where the ground hums, or come from somebody who became a god. `gifts.ts` lists what can be inherited and which body of beast it fits. It thins with each generation, grows when two such families marry, and now and then a child has all of it. Heirs without a throne marry into one, are carried to one, or go up against the next beast. Weak houses sometimes make an ancestor up, and their page says that there is nothing in it.

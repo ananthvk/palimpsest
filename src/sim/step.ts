@@ -51,6 +51,7 @@ import { skies } from './skies';
 import { heavens } from './heavens';
 import { annals } from './annals';
 import { dress } from './nature';
+import { settleGround } from './dig';
 import { herbs } from './herbs';
 import { ills } from './ills';
 import { keeping } from './food/keeping';
@@ -159,6 +160,7 @@ const YEAR: Part[] = [
 ];
 /** Lets one year pass. */
 export function step(w: World) {
+  settleGround(w);
   dress(w.cfg, w.m);
   w.year++;
   for (const id of w.alive) w.pol[id].trade *= 0.75;

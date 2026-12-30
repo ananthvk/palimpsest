@@ -194,6 +194,7 @@ export class Engine {
     this.wish = recall('speed', USUAL);
     this.held = 0;
     this.power = null;
+    this.spade = null;
     this.first = null;
     this.notes = [];
     this.order = [];
@@ -329,6 +330,10 @@ export class Engine {
     if (d.t === 'map') this.stale = false;
     switch (d.t) {
       case 'map':
+        this.m = d.m;
+        this.mapVer++;
+        break;
+      case 'ground':
         this.m = d.m;
         this.mapVer++;
         break;
@@ -695,7 +700,27 @@ export class Engine {
   private held = 0;
   /** Where the priests meant, marked while a power is in hand. */
   aim = -1;
+  /** The hand that shapes the ground: upward or downward, and how many provinces wide. */
+  spade: { up: boolean; wide: number } | null = null;
+  /** Something is in hand, so a press on the map is not a question. */
+  get busy() {
+    return !!this.power || !!this.spade;
+  }
+  hold(spade: { up: boolean; wide: number } | null) {
+    this.power = null;
+    this.aim = -1;
+    this.spade = spade;
+    this.bump();
+  }
+  dig(c: number) {
+    if (this.spade) this.post({ t: 'dig', c, ...this.spade });
+  }
+  /** The end of a stroke. The ground comes to rest. */
+  lay() {
+    this.post({ t: 'lay' });
+  }
   arm(k: PowerKey | null) {
+    this.spade = null;
     this.aim = -1;
     this.power = this.power === k ? null : k;
     this.first = null;

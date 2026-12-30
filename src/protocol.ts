@@ -230,11 +230,16 @@ export type ToWorker =
   | { t: 'law'; c: number }
   | { t: 'rule'; path: string; v: number }
   | { t: 'cheat' }
+  /** One push on the ground, and the end of a stroke. */
+  | { t: 'dig'; c: number; wide: number; up: boolean }
+  | { t: 'lay' }
   | { t: 'choose'; cul: number; name: string }
   | { t: 'redeal' }
   | { t: 'save' };
 export type FromWorker =
   | { t: 'map'; m: StaticMap }
+  /** The same world with its ground moved. */
+  | { t: 'ground'; m: StaticMap }
   | Frame
   | { t: 'reply'; id: number; data: unknown }
   | { t: 'progress'; year: number; to: number; what: string }

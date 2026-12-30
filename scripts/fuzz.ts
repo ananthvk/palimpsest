@@ -50,7 +50,7 @@ for (let s = s0; s < s0 + n; s++) {
     now = new Set();
     index(w);
     const cells = new Map<number, number>();
-    for (const i of m.landCells) {
+    for (const i of w.m.landCells) {
       if (!(w.pop[i] >= 0 && w.pop[i] < 1e6)) B('pop');
       if (!(w.unrest[i] >= 0 && w.unrest[i] <= 1.001)) B('unrest');
       if (!(w.dev[i] >= 0 && w.dev[i] <= 1.001)) B('dev');
@@ -106,7 +106,7 @@ for (let s = s0; s < s0 + n; s++) {
           : {
               y: w.year,
               k: p.key,
-              c: p.target === 'cell' || !a ? m.landCells[R(m.landCells.length)] : w.pol[a].cap,
+              c: p.target === 'cell' || !a ? w.m.landCells[R(w.m.landCells.length)] : w.pol[a].cap,
               a,
               b,
             };
@@ -115,6 +115,19 @@ for (let s = s0; s < s0 + n; s++) {
         acts.push(x);
         for (const e of w.out) if (/undefined|NaN/.test(e.s)) B('text: ' + e.s.slice(0, 80));
         w.out.length = 0;
+      }
+      if (R(60) === 0) {
+        const up = 1 + R(2);
+        const c = R(3) ? w.m.landCells[R(w.m.landCells.length)] : R(m.n);
+        for (let k = 0; k < 4; k++) {
+          const x: Act = { y: w.year, k: 'dig', c, a: 2 + R(6), b: up };
+          act(w, x);
+          acts.push(x);
+        }
+        if (R(2)) {
+          act(w, { y: w.year, k: 'lay', c: 0 });
+          acts.push({ y: w.year, k: 'lay', c: 0 });
+        }
       }
       if (w.year === years >> 1) fz = freeze(w);
       if (w.year % 10 < 2) {

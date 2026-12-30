@@ -9,7 +9,7 @@ export const enum T { Martial, Pious, Open, Order, Craft, Sea }
 export interface Culture { id: number; name: string; adj: string; lang: number; color: number; parents: number[]; born: number; died: number; home: number; tr: number[]; descent: 0 | 1 | 2; pop: number; cells: number; peak: number; how: string }
 export interface Religion { id: number; name: string; parents: number[]; born: number; died: number; founder: string; holy: number; color: number; folk: boolean; god: string; kind: string; zeal: number; toler: number; milit: number; hier: number; tenets: string[]; pop: number; cells: number; peak: number; how: string; cul: number }
 export interface Ruler { name: string; fem: boolean; born: number; from: number; dyn: number; cul: number; mart: number; stew: number; dipl: number; piety: number; amb: number; kids: number; won: number; lost: number; mad: boolean; blessed: boolean; great: boolean; at: number; deeds: string[] }
-export interface Reign { name: string; ep: string; from: number; to: number; dyn: number; how: string }
+export interface Reign { name: string; ep: string; from: number; to: number; dyn: number; how: string; crown?: boolean }
 export interface Dynasty { id: number; name: string; cul: number; from: number; to: number; pol: number }
 export interface Rel { op: number; gr: number; truce: number; ally: boolean; tie: boolean; border: number }
 export type Gov = 'tribe' | 'city-state' | 'chiefdom' | 'kingdom' | 'empire' | 'republic' | 'theocracy' | 'horde' | 'nation' | 'union';

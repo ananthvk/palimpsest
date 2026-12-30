@@ -165,7 +165,7 @@ function epithet(w: World, p: Polity): string {
   if (r.piety > 0.75) o.push('the Pious', 'the Saint'); if (r.stew > 0.78) o.push('the Wise', 'the Builder', 'the Just'); if (r.stew < 0.22) o.push('the Spendthrift', 'the Idle'); if (r.dipl > 0.78) o.push('the Peacemaker', 'the Gracious'); if (r.amb > 0.8 && r.mart > 0.5) o.push('the Terrible', 'the Cruel'); if (r.blessed) o.push('the God-touched');
   return o.length && chance(w, 0.75) ? pick(w, o) : '';
 }
-export function closeReign(w: World, p: Polity, how: string) { const r = p.ruler; p.reigns.push({ name: r.name, ep: epithet(w, p), from: r.from, to: w.year, dyn: r.dyn, how }); }
+export function closeReign(w: World, p: Polity, how: string) { const r = p.ruler; p.reigns.push({ name: r.name, ep: epithet(w, p), from: r.from, to: w.year, dyn: r.dyn, how, crown: monarchic(p.gov) }); }
 const ordinal = (p: Polity, n: string) => { const k = p.reigns.filter(r => r.name.split(' ')[0] === n).length; return k ? `${n} ${['II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII'][Math.min(16, k - 1)]}` : n; };
 export function crown(w: World, p: Polity, r: Ruler) { r.name = ordinal(p, r.name); p.ruler = r; p.dyn = r.dyn; greatness(w, p); }
 

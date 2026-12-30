@@ -6,12 +6,12 @@ import { freeze, freezeLight, thaw, type Frozen } from './sim/snapshot';
 import { F, P, cellsOf, index, know, upper } from './sim/core';
 import { PAN_FIRST, choosePeople, miracle, openPantheon } from './sim/pantheon';
 import { nearCity } from './sim/land';
-import { title } from './sim/realm';
+import { monarchic, title } from './sim/realm';
 import { CONCEPTS, godName, langDist, personName, word, wordFor } from './sim/language';
 import { ERAS, TECHS, bitcount, eraOf, has } from './sim/tech';
 import { TRAITS, type Ev, type World } from './sim/types';
 import { FIRST, advance, candidates, deal, handSize, newGame, nextChapter, offer, payFor, priceOf, speak, type Game } from './game/prophecy';
-import type { CellD, CityD, CityV, CulV, CultureD, Frame, FromOracle, FromWorker, Live, PolV, PolityD, Rec, RelV, ReligionD, Save, ToWorker } from './protocol';
+import type { HouseD, CellD, CityD, CityV, CulV, CultureD, Frame, FromOracle, FromWorker, Live, PolV, PolityD, Rec, RelV, ReligionD, Save, ToWorker } from './protocol';
 
 let w: World, m: StaticMap, save: Save, speed = 0, port: MessagePort | null = null, game: Game | null = null, epoch = 0;
 let keys: { f: Frozen; g: Game | null }[] = [], recs: Rec[] = [], evs: Ev[] = [], target = 0, credit = 0, last = 0, lastSent = 0, warming = false; let culSent = 0;
@@ -96,6 +96,13 @@ self.onmessage = (e: MessageEvent<ToWorker>) => {
     case 'ask': index(w); send({ t: 'reply', id: d.id, data: answer(d.kind, d.ref) }); break;
   }
 };
+/** The families that held the most thrones for the longest, and when. */
+function houses(): HouseD[] {
+  const by = new Map<number, HouseD>(); const get = (id: number) => { let h = by.get(id); if (!h) { const d = w.dyn[id]; by.set(id, h = { id, name: d.name, people: w.cultures[d.cul]?.name ?? '', from: 1e9, to: 0, rulers: 0, years: 0, best: '', seats: [], lanes: 1 }); } return h; }; const long = new Map<number, number>();
+  for (const p of w.pol) { if (!p) continue; const rs = p.reigns.filter(r => r.crown).map(r => ({ dyn: r.dyn, from: r.from, to: r.to, name: `${r.name} ${r.ep}`.trim() })); if (!p.died && monarchic(p.gov)) rs.push({ dyn: p.dyn, from: p.ruler.from, to: w.year, name: p.ruler.name });
+    for (const r of rs) { if (!r.dyn || !w.dyn[r.dyn]) continue; const h = get(r.dyn), s = h.seats[h.seats.length - 1]; h.rulers++; h.years += r.to - r.from; h.from = Math.min(h.from, r.from); h.to = Math.max(h.to, r.to); if (r.to - r.from > (long.get(h.id) ?? 0)) { long.set(h.id, r.to - r.from); h.best = `${r.name}, ${r.to - r.from} years`; } if (s && s.pol === p.id && r.from - s.to < 3) s.to = r.to; else h.seats.push({ pol: p.id, name: p.name, from: r.from, to: r.to, color: p.color, lane: 0 }); } }
+  const top = [...by.values()].sort((a, b) => b.years - a.years).slice(0, 30).sort((a, b) => a.from - b.from); for (const h of top) { const end: number[] = []; h.seats.sort((a, b) => a.from - b.from); for (const s of h.seats) { let l = end.findIndex(e => e <= s.from); if (l < 0) { l = end.length; end.push(0); } end[l] = s.to; s.lane = l; } h.lanes = end.length; } return top;
+}
 function records(): { t: string; s: string }[] {
   const R: { t: string; s: string }[] = [], top = <T,>(a: T[], f: (x: T) => number): T | undefined => { let b: T | undefined, v = 0; for (const x of a) if (x) { const q = f(x); if (q > v) { v = q; b = x; } } return b; }; const y = w.year, land = m.landCells.length, p = P;
   const big = top(w.pol, x => x.peak); if (big) R.push({ t: 'Largest realm', s: `${p(big)} ruled ${big.peak} provinces in year ${big.peakY}, ${Math.round((100 * big.peak) / land)}% of all land` });
@@ -122,7 +129,7 @@ function answer(kind: string, ref: number): unknown {
   }
   if (kind === 'religion') { const r = w.religions[ref]; if (!r) return null; return { v: relV(ref), kind: r.kind, tenets: r.tenets, bars: [['Zeal', r.zeal], ['Tolerance', r.toler], ['Militancy', r.milit], ['Hierarchy', r.hier]], realms: w.alive.filter(q => w.pol[q].rel === ref).sort((a, b) => w.pol[b].cells - w.pol[a].cells).slice(0, 12).map(q => ({ id: q, name: w.pol[q].name })), kids: w.religions.filter(k => k?.parents.includes(ref)).map(k => ({ id: k.id, name: k.name })), city: w.city[r.holy] ? w.cities[w.city[r.holy]].name : '' } satisfies ReligionD; }
   if (kind === 'city') { const c = w.cities[ref]; if (!c) return null; const o = w.own[c.cell]; return { v: cityV(ref), owner: o, ownerName: o ? w.pol[o].name : 'No one', wonders: c.wonders.map(q => ({ ...q, relName: q.rel ? w.religions[q.rel].name : '' })), trade: c.trade, partners: w.routes.filter(r => r.a === ref || r.b === ref).map(r => w.cities[r.a === ref ? r.b : r.a].name) } satisfies CityD; }
-  if (kind === 'records') return records();
+  if (kind === 'records') return records(); if (kind === 'houses') return houses();
   if (kind === 'words') { return w.cultures.filter(c => c && !c.died).map(c => word(w.langs, c.lang, ref)); }
   const i = ref; if (i < 0 || !m.land[i]) return null; const o = w.own[i], p = o ? w.pol[o] : null, why: string[] = [];
   if (p) { if (w.ctl[i] < 0.45) why.push('far from the capital'); if (w.cul[i] !== p.cul) why.push('ruled by foreigners'); if (w.rel[i] !== p.rel && !(w.religions[w.rel[i]].folk && w.religions[p.rel].folk)) why.push(`the realm keeps another faith`); if (p.rot > 0.4) why.push('a corrupt court'); if (p.exhaust > 0.4) why.push('tired of war'); if (p.legit < 0.35) why.push('a ruler few respect'); if (w.core[i] && w.core[i] !== o) why.push(`memories of ${w.pol[w.core[i]].name}`); } if (w.pop[i] > w.cap[i] * 1.15) why.push('too many mouths');

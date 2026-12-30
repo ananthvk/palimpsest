@@ -9,7 +9,7 @@ import { LEGEND, MODES } from '../render/paint';
 import { POWERS, PW } from '../sim/powers';
 import { priceOf } from '../game/prophecy';
 import { millions } from './text';
-import { Lineage } from './Lineage';
+import { Houses, Lineage } from './Lineage';
 import { sound } from './sound';
 import { savePicture, saveFilm } from './export';
 import type { Shape } from '../sim/terrain';
@@ -59,9 +59,9 @@ function Powers({ done }: { done: () => void }) { const e = useEngine(), g = e.f
   return <div className="powers">{g && <p>{off ? 'Speak your prophecies first. Then you can act.' : <>You have <b>{g.inf}</b> influence.</>}</p>}{pan && <p>{me ? <>You have <b>{Math.floor(me.power)}</b> power. Miracles cost double where no one worships you.</> : 'Choose your people first.'}</p>}{groups.map(q => <section key={q}><h3>{q}</h3>{POWERS.filter(p => p.group === q).map(p => { const c = pan ? p.cost : priceOf(g, p); return <button key={p.key} disabled={off || (!!g && g.inf < c) || (!!me && me.power < c)} aria-pressed={e.power === p.key} title={p.note} onClick={() => { E.arm(p.key); done(); }}><span>{p.name}</span>{(g || pan) && <em>{c}</em>}</button>; })}</section>)}</div>; }
 function Armed() { const e = useEngine(); if (!e.power) return null; const p = PW[e.power], f = e.first ? E.pols.get(e.first) : null; return <div className="armedbar" role="status"><b>{p.name}</b><span>{f ? `${f.name} chosen. Now pick the second realm.` : `${p.hint}. ${e.f?.pan && p.key === 'convert' ? 'The people here turn to you.' : p.note}`}</span><button onClick={() => E.arm(null)}>Stop</button></div>; }
 function Books({ close }: { close: () => void }) {
-  const [tab, setTab] = useState<'records' | 'faiths' | 'tongues'>('records'), [r, setR] = useState<RecordD[] | null>(null); useEffect(() => { E.run(0); E.ask<RecordD[]>('records', 0).then(setR); }, []);
-  return <div className="veil" onClick={close}><div className="menu book" role="dialog" aria-label="Book of ages" onClickCapture={x => { if ((x.target as HTMLElement).closest('.ref, .twig')) setTimeout(close, 0); }} onClick={x => x.stopPropagation()}><header><h2>Book of ages</h2><button onClick={close}>Close</button></header><div className="rowbtn"><button aria-pressed={tab === 'records'} onClick={() => setTab('records')}>Records</button><button aria-pressed={tab === 'faiths'} onClick={() => setTab('faiths')}>Tree of faiths</button><button aria-pressed={tab === 'tongues'} onClick={() => setTab('tongues')}>Tree of peoples</button></div>
-    {tab === 'records' ? <dl className="records">{r?.map(x => <div key={x.t}><dt>{x.t}</dt><dd><Rich s={x.s} /></dd></div>)}</dl> : <Lineage kind={tab} />}</div></div>;
+  const [tab, setTab] = useState<'records' | 'faiths' | 'tongues' | 'houses'>('records'), [r, setR] = useState<RecordD[] | null>(null); useEffect(() => { E.run(0); E.ask<RecordD[]>('records', 0).then(setR); }, []);
+  return <div className="veil" onClick={close}><div className="menu book" role="dialog" aria-label="Book of ages" onClickCapture={x => { if ((x.target as HTMLElement).closest('.ref, .twig, .seat')) setTimeout(close, 0); }} onClick={x => x.stopPropagation()}><header><h2>Book of ages</h2><button onClick={close}>Close</button></header><div className="rowbtn"><button aria-pressed={tab === 'records'} onClick={() => setTab('records')}>Records</button><button aria-pressed={tab === 'faiths'} onClick={() => setTab('faiths')}>Tree of faiths</button><button aria-pressed={tab === 'tongues'} onClick={() => setTab('tongues')}>Tree of peoples</button><button aria-pressed={tab === 'houses'} onClick={() => setTab('houses')}>Great houses</button></div>
+    {tab === 'records' ? <dl className="records">{r?.map(x => <div key={x.t}><dt>{x.t}</dt><dd><Rich s={x.s} /></dd></div>)}</dl> : tab === 'houses' ? <Houses /> : <Lineage kind={tab} />}</div></div>;
 }
 const HINT = { sandbox: ['Click any land to read about it', 'Drag the timeline at the bottom to see the past', 'Open Powers to meddle. Nothing here costs anything'], pantheon: ['Your faith is the golden one', 'Open Powers and pick Turn hearts, then click where your colour appears as stripes', 'Slow down when something matters'], oracle: ['Pick prophecies on the right', 'Then open Powers and bend history until they come true', 'The bar under each prophecy shows its real odds, year by year'] };
 function Hints() {

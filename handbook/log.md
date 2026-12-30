@@ -13,7 +13,9 @@ Asked for: smarter bots, perhaps with neural networks or genetic algorithms, tra
 
 The winners had learned one trick: Turn hearts, two miracles out of three. That was not a clever mind, it was a hole in the rules, and the player could use it too. So a repeated miracle now costs more, and is forgotten over a generation. One that was prayed for keeps its plain price, so listening beats repeating. Clever gods also answer prayers that the player leaves waiting for 24 years or more.
 
-Learned: a search for the best player is a search for the worst rule. Look at what the winners do before being proud of them.
+They were then bred again under the new rule for 4,200 games. The four that ship take 63 to 66% of the worship from plain rivals and come first in 78 of 96 games, on worlds not used to breed or to choose them. They still like Turn hearts best, about two miracles in three, because it is still the most direct way to win. Making another miracle worth as much is open.
+
+Learned: choose on one set of worlds and measure on another, or the best of eight looks better than it is. Learned: a search for the best player is a search for the worst rule. Look at what the winners do before being proud of them.
 
 ## Causes for the fall of realms, and things to do about them
 A realm that loses a quarter of its fields now says so, rots faster and is often gone within a generation. Worshippers in Pantheon pray for dead fields and for monsters at the door. New power in worlds with magic: Wake a monster. Four new deeds. Learned: a slow law becomes a story only when someone names the moment it bites.

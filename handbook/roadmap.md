@@ -18,7 +18,7 @@ Update this with every commit. Top of the list is what to do next.
 - [x] A power that wakes a monster
 - [x] **Writing** (`sim/letters.ts`, `game/glyphs.ts`). Each language gets a script of its own, drawn by rule, with a sample of the language in it. Daughter languages inherit and bend the script. The page itself stays in English
 - [x] **Ruins** (`sim/soil.ts`, `sim/ruins.ts`). Still open: old roads. What a fallen people leaves behind: towns built on older towns, old roads, things dug up, knowledge found again
-- [x] **Encyclopedia** (`ui/Encyclopedia.tsx`, `render/life.ts`, `game/pages.ts`). Great works have pages too (`render/works.ts`). Still open: a deed for a full book. Every world has pages for its plants, animals, monsters, metals, lands, peoples and works. Every picture is generated: plants by L-system, beasts from a body plan, metals as crystals. Sandbox shows all pages. In the game modes pages start blank and fill in as the player's people meet the thing
+- [x] **Encyclopedia** (`ui/Encyclopedia.tsx`, `render/life.ts`, `game/pages.ts`). Great works have pages too (`render/works.ts`). Every world has pages for its plants, animals, monsters, metals, lands, peoples and works. Every picture is generated: plants by L-system, beasts from a body plan, metals as crystals. Sandbox shows all pages. In the game modes pages start blank and fill in as the player's people meet the thing
 - [x] **City maps** (`game/plan.ts`, `render/plan.ts`, `ui/CityMap.tsx`). A plan of each city from above, grown by algorithm from its history: streets, walls of each age, districts, market, temples, harbour, later grid streets and rail
 
 ## Later
@@ -29,6 +29,7 @@ Update this with every commit. Top of the list is what to do next.
 - Wild animals on the map, from the generated wildlife
 
 - [x] Smarter rival gods, bred offline, with a difficulty setting (`minds.ts`, `scripts/breed.ts`, `scripts/duel.ts`)
+- [ ] Turn hearts is still the strongest miracle. Give a god other ways to win that are worth as much
 - [ ] Open question for the owner: rivals that learn from the player between games. Do not build it yet
 
 ## Known gaps

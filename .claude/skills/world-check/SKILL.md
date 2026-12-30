@@ -11,7 +11,7 @@ Run each with two or three seeds, and compare with the same command on the commi
 - `npx tsx scripts/ages.ts 1,2,3 3000`: when each age arrives, and how far apart leaders and laggards are.
 - `npx tsx scripts/history.ts 42 2000 | tail -150`: read it. Look for repeats, contradictions, and quiet stretches.
 - `npx tsx scripts/fuzz.ts 200 2 1200`: must be clean.
-- `npx tsx scripts/pantheon.ts passive 1,2,3` must lose, `smart+` must win around years 530 to 1000. `WISE=1` gives them bred rivals: `smart+` should need until about 660 to 1240.
+- `npx tsx scripts/pantheon.ts passive 1,2,3` must lose, `smart+` must win around years 530 to 1000. `WISE=1` gives them bred rivals: `smart+` should need until about 740 to 1340, and `smart`, which ignores prayers, should lose more often than not.
 - `npx tsx scripts/playtest.ts passive 1,2,3` should end by chapter 3 or 4, `smart` should reach 5 to 7.
 
 Report numbers before and after. If one seed looks odd, try three more before changing anything.

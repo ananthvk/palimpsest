@@ -440,7 +440,9 @@ export function streamPage(w: World): Page[] {
   const trials = pack.stream.trials;
   const town = (x: { city: number }) => {
     const c: City | undefined = w.cities[x.city];
-    const p = c && !c.dead && w.own[c.cell] ? `, ${P(w.pol[w.own[c.cell]])}` : '';
+    const realm = c && !c.dead && w.own[c.cell] ? w.pol[w.own[c.cell]] : undefined;
+    // A realm named after its only town is not said twice.
+    const p = realm && realm.name !== c!.name ? `, ${P(realm)}` : '';
     return c ? `${V(c)}${p}` : 'nowhere anybody knows';
   };
   return [
@@ -451,7 +453,7 @@ export function streamPage(w: World): Page[] {
         ...s.running.map(r => {
           const t = trials[r.trial];
           const says = `Over ${nearCity(w, r.cell)} until year ${r.until}. ${t.asks}. ${r.who.length} people in it are being watched`;
-          return [`${r.n}. ${t.name}`, says] as [string, string];
+          return [`${r.n}. ${t.name[0].toUpperCase()}${t.name.slice(1)}`, says] as [string, string];
         }),
         [
           'Scenarios so far',

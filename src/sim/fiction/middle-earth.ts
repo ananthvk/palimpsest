@@ -568,7 +568,7 @@ export const MIDDLE_EARTH: Pack = {
         [94, 99, 6],
       ],
       full: 0.8,
-      how: 'The southern half of a kingdom, kept by stewards while the throne stands empty',
+      how: 'The southern half of a kingdom, left to stewards when the throne fell empty',
     },
     {
       stem: 'Rohan',

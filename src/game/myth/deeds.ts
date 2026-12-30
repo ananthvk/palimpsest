@@ -118,7 +118,7 @@ const TOLD: Partial<Record<TaleKind, Told>> = {
   },
   shrine: {
     by: ['sky', 'mountain'],
-    real: 'a temple that was raised in one season',
+    real: 'a temple raised in one season',
     told: [(g, at) => `${g} put up a house in ${at} in one night, and nobody has dared to say that it leaks`],
   },
 };

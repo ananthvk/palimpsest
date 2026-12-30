@@ -182,7 +182,7 @@ function find(w: World, c: Culture, i: number) {
     w,
     'tech',
     first ? 3 : 1,
-    `${first ? 'It has been in the world all along, but nobody could do it twice until now. ' : ''}Near ${nearCity(w, i)} ${a.by} of the ${C(c)} ${fill(from.noticed, l)}. ${inWords(a)}. People call it ${G(a)}`,
+    `${first ? 'It has been in the world all along, but nobody could do it twice until now. ' : ''}Near ${nearCity(w, i)}, ${a.by} of the ${C(c)} ${fill(from.noticed, l)}. ${inWords(a)}. People call it ${G(a)}`,
     i,
   );
 }

@@ -160,7 +160,7 @@ export function HearthPart({ id }: { id: number }) {
           It buys {pct(d.bought)} of what it burns from <Rich s={d.from} />.
         </p>
       )}
-      {d.short > 0.3 && <p>{pct(d.short)} of the fire it needs, it has to do without.</p>}
+      {d.short > 0.3 && <p>It goes without {pct(d.short)} of the fire it needs.</p>}
       {d.craves && (
         <p>
           <Rich s={d.craves} />.

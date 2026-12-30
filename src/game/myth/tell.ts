@@ -60,16 +60,20 @@ export function mythFor(w: World, id: number): Myth | null {
     reasons(t, say).join(' '),
     relatives(t, say).join(' '),
     [say(pick(PEOPLE, 5)(t)), say(pick(DEATH, 6)(t)), say(pick(END, 7)(t))].join(' '),
-  ].filter(Boolean);
+  ]
+    .filter(Boolean)
+    .map(capSentences);
   const tree = kin(w, r0);
   return {
     making: MAKINGS[making],
     gods: gods.map(d => ({ ...d, does: `${cap(d.of)}` })),
     story,
-    memories: set.deeds ? memories(w, r0, gods) : [],
+    memories: set.deeds ? memories(w, r0, gods).map(m => ({ ...m, told: capSentences(m.told) })) : [],
     like: tree,
   };
 }
+/** A god called "the something" still gets a capital at the start of a sentence. */
+const capSentences = (text: string) => text.replace(/(^|[.!?] )([a-z])/g, (_, gap, letter) => gap + letter.toUpperCase());
 /** Two or three things about the country that need explaining. */
 function reasons(t: Teller, say: (l: Line) => string): string[] {
   const things = [...lands(t.p).slice(0, 3), ...t.p.has.filter(f => !lands(t.p).includes(f))];

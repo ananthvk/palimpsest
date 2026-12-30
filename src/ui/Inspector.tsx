@@ -579,23 +579,23 @@ function Realm({ s }: { s: Sel }) {
               .
             </>
           ) : null}{' '}
-          Its rulers speak{' '}
+          Its rulers come from the{' '}
           {c ? (
             <Go k="culture" id={c.id}>
               {c.name}
             </Go>
           ) : (
-            'a lost tongue'
-          )}{' '}
-          and keep the{' '}
+            'forgotten people'
+          )}
+          . Faith of the court:{' '}
           {r ? (
             <Go k="religion" id={r.id}>
               {r.name}
             </Go>
           ) : (
-            'old'
-          )}{' '}
-          faith. Largest at {v.peak} provinces.
+            'an old one'
+          )}
+          . Largest at {v.peak} provinces.
         </p>
       </section>
       {d && d.reigns.length > 0 && (

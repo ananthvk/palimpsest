@@ -45,7 +45,7 @@ export function MoneyPage({ d, brief = false }: { d: MoneyD; brief?: boolean }) 
         </div>
       </div>
       <p>
-        One {d.unit} is {d.ratio} {d.sub}. {d.gloss && <>The word means {d.gloss}. </>}
+        One {d.unit} is {d.ratio} {d.sub}. {d.gloss && d.unit !== 'coin' && <>The word means {d.gloss}. </>}
         {!d.died && <>It pays for {work(d.days)}. </>}
         {d.form === 'coin' && d.fine < 0.93 && (
           <>
@@ -195,7 +195,8 @@ export function Dues({ id }: { id: number }) {
       {d.own ? <MoneyPage d={d.own} brief /> : <p>It strikes no money of its own.</p>}
       {d.also.length > 0 && (
         <div className="purse also">
-          {d.also.map(c => (
+          {/* The same stuff can come from several places. It is shown once. */}
+          {[...new Map(d.also.map(c => [c.name, c])).values()].map(c => (
             <figure key={c.id}>
               <Coin c={c} size={48} />
               <figcaption>{c.name}</figcaption>

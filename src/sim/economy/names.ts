@@ -75,6 +75,9 @@ export function unitNames(w: World, g: HasRng, cul: number, good: Good | null, s
   // On the Earth with real names a coin is a coin. Its true name is not ours to guess.
   if (isReal(w)) return { unit: 'coin', sub: 'small coins', gloss: '' };
   const lang = w.cultures[cul].lang;
+  // A tongue from a book has no made up words either, and "one temple is four winters" helps nobody. Its money is
+  // called coins. The meaning is still picked, so that the same numbers are drawn as before.
+  const bookish = !!w.langs[lang].real;
   const say = (c: Concept) => {
     const s = wordFor(w.langs, lang, c);
     return s.length > 2 ? s : word(w.langs, lang, 1000 + CONCEPTS.indexOf(c), 2);
@@ -84,7 +87,7 @@ export function unitNames(w: World, g: HasRng, cul: number, good: Good | null, s
     w
       .econ!.all.filter(Boolean)
       .slice(-60)
-      .map(c => c.unit),
+      .map(c => (bookish ? c.gloss : c.unit)),
   );
   let mean = about && (!struck || rint(g, 3) === 0) ? pick(g, about) : pick(g, USUAL);
   for (let k = 0; k < 6 && taken.has(say(mean)); k++) mean = pick(g, USUAL);
@@ -92,5 +95,6 @@ export function unitNames(w: World, g: HasRng, cul: number, good: Good | null, s
   let sub = say(pick(g, SMALL));
   for (let k = 0; k < 6 && sub === unit; k++) sub = say(pick(g, SMALL));
   if (sub === unit) sub = `small ${unit}`;
+  if (bookish) return { unit: 'coin', sub: 'small coins', gloss: mean as string };
   return { unit, sub, gloss: mean as string };
 }

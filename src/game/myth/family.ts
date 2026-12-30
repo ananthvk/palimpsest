@@ -197,7 +197,7 @@ export function familyOf(w: World, r: Religion, p: Place, set: MythSettings, see
   const folk = r.folk || r.kind === 'many gods';
   const own = folk ? wanted.shift() : undefined;
   const first: Deity = {
-    name: r.god,
+    name: oneOf(r.god),
     realm: own,
     of: g
       ? ({ war: 'war', harvest: 'the harvest', craft: 'the lamp', shadow: 'shadows' } as const)[g.temper]
@@ -219,7 +219,7 @@ export function familyOf(w: World, r: Religion, p: Place, set: MythSettings, see
   // The old god of the hearth is not thrown out. It is given less to do.
   if (old && old.god !== r.god && !r.god.includes(old.god) && set.gods > 1 && r.kind !== 'philosophy') {
     out.push({
-      ...plain(old.god, wanted.shift() ?? 'dream', beast(101), luck(78) < 0.5),
+      ...plain(oneOf(old.god), wanted.shift() ?? 'dream', beast(101), luck(78) < 0.5),
       tie: r.kind === 'two powers' ? 'rival' : r.kind === 'one god' ? 'servant' : 'elder',
       under: -1,
     });
@@ -245,6 +245,8 @@ const FIRSTS: Record<string, string> = {
   'mother goddess': 'everything living',
   'world spirit': 'nothing, being all of it',
 };
+/** A story needs a god it can call "he" or "she". "The ancestors" are too many, so the first of them is told of. */
+const oneOf = (god: string) => (god === 'the ancestors' ? 'the first ancestor' : god);
 const plain = (name: string, k: Realm, beast: string, she: boolean): Omit<Deity, 'tie' | 'under'> => ({
   name,
   realm: k,

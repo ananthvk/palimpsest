@@ -227,7 +227,7 @@ export const MAKE: Record<Making, (t: Teller) => Line[]> = {
   ],
   seed: t => [
     L(
-      `A ${bird(t)} dropped a seed into it. ${t.a.name} stood over the seed and kept the ${t.p.has.includes('desert') ? 'sun' : 'frost'} off`,
+      `${cap(an(bird(t)))} dropped a seed into it. ${t.a.name} stood over the seed and kept the ${t.p.has.includes('desert') ? 'sun' : 'frost'} off`,
       `, having nothing else to do`,
       ', and watered it with something that was not water',
       ', for as long as it took',
@@ -306,7 +306,7 @@ export const WHY: Partial<Record<Feature, (t: Teller, g: string) => Line[]>> = {
       '. The house was never built, and the stones are the mountains',
     ),
     L(
-      `The mountains are the backs of the ${big(t)}s that were told by ${g} to lie down until called`,
+      `The mountains are the backs of the ${many(big(t))} that were told by ${g} to lie down until called`,
       '. They have been very good about it',
       '. They have stopped sleeping',
     ),
@@ -366,7 +366,7 @@ export const WHY: Partial<Record<Feature, (t: Teller, g: string) => Line[]>> = {
     L(`${g} poured out the days nobody had used, and they are the sand`),
     L(`There is one well in the sand, because ${g} spilled a cup there and was ashamed of it`),
     L(`The sand is what ${g} brushed off after making everything else`, ', and is slowly getting back in'),
-    L(`A ${small(t)} asked ${g} for a place where nobody would trouble it`, ', and has had second thoughts'),
+    L(`${cap(an(small(t)))} asked ${g} for a place where nobody would trouble it`, ', and has had second thoughts'),
   ],
   marsh: (t, g) => [
     L(`The reeds whisper because they saw what ${g} hid there`, '', '. Do not dig'),
@@ -413,7 +413,7 @@ export const PEOPLE: ((t: Teller) => Line)[] = [
   t => L(`People were made from ${t.p.grain} and spit`, ', which is why they rise when it is warm'),
   t => L(`People were cut from ${an(t.p.tree)}. The old ones are bark and the young ones bend`),
   t =>
-    L(`People were made from what the ${bird(t)}s would not eat`, ', and have been trying to live it down'),
+    L(`People were made from what the ${many(bird(t))} would not eat`, ', and have been trying to live it down'),
   () =>
     L(`People were made last, from dust and what was left of the light`, '. There was not much light left'),
   t =>
@@ -438,7 +438,7 @@ export const PEOPLE: ((t: Teller) => Line)[] = [
 export const DEATH: ((t: Teller) => Line)[] = [
   t =>
     L(
-      `They were going to live for ever. A ${small(t)} was sent with the news and stopped on the way`,
+      `They were going to live for ever. ${cap(an(small(t)))} was sent with the news and stopped on the way`,
       ' to eat',
       '. It was paid to stop',
     ),
@@ -474,7 +474,7 @@ export const END: ((t: Teller) => Line)[] = [
     ),
   t =>
     L(
-      `At the end the ${big(t)}s will speak`,
+      `At the end the ${many(big(t))} will speak`,
       ', and it will mostly be complaints',
       ', and we will have to listen',
     ),
@@ -527,7 +527,7 @@ export const FAMILY: Partial<Record<Deity['tie'], (t: Teller, d: Deity, thing: s
     L(`${d.name} asked for ${thing} as a child and was given it to be quiet`, '. It did not help'),
     L(`${d.name} stole ${thing} and was forgiven, which was worse`),
     L(`${d.name} was born holding ${thing} and has never been seen to put it down`),
-    L(`${d.name} was brought up by ${bird(t)}s, and it shows`, ''),
+    L(`${d.name} was brought up by ${many(bird(t))}, and it shows`, ''),
     L(`${d.name} is loved best and trusted least`, `. Hence only ${thing}`),
     L(`${d.name} won ${thing} from ${t.a.name} at a game that is no longer played`),
   ],
@@ -553,6 +553,19 @@ export const FAMILY: Partial<Record<Deity['tie'], (t: Teller, d: Deity, thing: s
   ],
 };
 const an = (s: string) => `${/^[aeiou]/i.test(s) ? 'an' : 'a'} ${s}`;
+const ODD_PLURALS: Record<string, string> = { wolf: 'wolves', mouse: 'mice', goose: 'geese', ox: 'oxen' };
+/** More than one of an animal, going by the last word of its name. */
+function many(name: string): string {
+  // The beasts a teller makes up carry a description after the noun.
+  const [, noun, rest = ''] = /^(.*?)( (?:with|nobody) .*)?$/.exec(name)!;
+  const last = noun.slice(noun.lastIndexOf(' ') + 1);
+  const start = noun.slice(0, noun.length - last.length);
+  if (ODD_PLURALS[last]) return start + ODD_PLURALS[last] + rest;
+  if (/(deer|sheep|fish|bison|elk|moose)$/.test(last)) return noun + rest;
+  if (/(s|x|sh|ch)$/.test(last)) return `${noun}es${rest}`;
+  if (/[^aeiou]y$/.test(last)) return `${noun.slice(0, -1)}ies${rest}`;
+  return `${noun}s${rest}`;
+}
 function cap(s: string) {
   return s ? s[0].toUpperCase() + s.slice(1) : s;
 }

@@ -136,11 +136,13 @@ function greatness(w: World, p: Polity) {
     p.legit = clamp(p.legit + 0.25);
     p.rot *= 0.6;
     for (const i of cellsOf(p.id)) w.asab[i] = clamp(w.asab[i] + 0.2, 0, 0.9);
+    const age = w.year - r.born;
     ev(
       w,
       'ruler',
       p.cells > 40 ? 2 : 1,
-      `${r.name}, ${w.year - r.born} years old, takes the throne of ${P(p)} and swears to see the edge of the world`,
+      // A small child swears nothing that anybody writes down.
+      `${r.name}, ${age} ${age === 1 ? 'year' : 'years'} old, takes the throne of ${P(p)} and ${age < 12 ? 'already wants' : 'swears'} to see the edge of the world`,
       p.cap,
     );
   }

@@ -360,7 +360,9 @@ export function pathsPage(w: World): Page[] {
   if (!s || !d) return [];
   const where = (b: Beyonder) => {
     const c = townOf(w, b);
-    const p = c && w.own[c.cell] ? `, ${P(w.pol[w.own[c.cell]])}` : '';
+    const realm = c && w.own[c.cell] ? w.pol[w.own[c.cell]] : undefined;
+    // A realm named after its only town is not said twice.
+    const p = realm && realm.name !== c!.name ? `, ${P(realm)}` : '';
     return c ? `${V(c)}${p}` : 'nobody knows where';
   };
   const best = [...s.people].sort((a, b) => a.seq - b.seq || a.born - b.born);
@@ -376,7 +378,9 @@ export function pathsPage(w: World): Page[] {
         const on = best.filter(b => b.way === k);
         const free = Math.round((100 * s.loose[k]) / s.whole[k]);
         const high = on.length
-          ? `The highest of ${on.length} is at sequence ${on[0].seq}`
+          ? on.length === 1
+            ? `One person is on it, at sequence ${on[0].seq}`
+            : `${on.length} people are on it. The highest is at sequence ${on[0].seq}`
           : 'Nobody is on it';
         return [
           `${x.name}`,

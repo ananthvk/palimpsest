@@ -4,7 +4,7 @@ import type { Cam } from './overlay';
 import { css } from './paint';
 import { fig, soldier } from './folk';
 
-interface Host {
+export interface Host {
   x: number;
   y: number;
   tx: number;
@@ -16,6 +16,7 @@ interface Host {
   big: number;
   side: number;
   tech: number;
+  foe: number;
 }
 const hosts = new Map<number, Host>();
 let stamp = -1;
@@ -31,7 +32,7 @@ export function musters(
   if (year === stamp) return;
   if (year < stamp) hosts.clear();
   stamp = year;
-  const near = new Map<number, [number, number, number]>();
+  const near = new Map<number, [number, number, number, number]>();
   for (let k = 0; k < clash.length; k += 3) {
     for (let s = 0; s < 2; s++) {
       const id = clash[k + s];
@@ -39,10 +40,10 @@ export function musters(
       const h = hosts.get(id);
       const d = h ? Math.abs(m.sx[c] - h.tx) + Math.abs(m.sy[c] - h.ty) : k;
       const n = near.get(id);
-      if (!n || d < n[0]) near.set(id, [d, c, s ? 1 : -1]);
+      if (!n || d < n[0]) near.set(id, [d, c, s ? 1 : -1, clash[k + 1 - s]]);
     }
   }
-  for (const [id, [d, c, side]] of near) {
+  for (const [id, [d, c, side, foe]] of near) {
     const p = realm(id);
     if (!p) continue;
     const h = hosts.get(id);
@@ -62,6 +63,7 @@ export function musters(
         big: p.cells,
         side,
         tech,
+        foe,
       });
     } else {
       h.tx = x;
@@ -72,6 +74,7 @@ export function musters(
       h.side = side;
       h.color = p.color;
       h.tech = tech;
+      h.foe = foe;
     }
   }
 }
@@ -83,6 +86,7 @@ export function drawHosts(
   now: number,
   paused: boolean,
   calm: boolean,
+  mark: (id: number, h: Host, x: number, y: number) => void,
 ) {
   for (const [id, h] of hosts) if (stamp - h.yr > (paused ? 1 : 14)) hosts.delete(id);
   const all = [...hosts].sort((a, b) => b[1].big - a[1].big).slice(0, cam.z < 9 ? 14 : 40);
@@ -91,7 +95,7 @@ export function drawHosts(
     if (paused) h.seen = Math.max(h.seen, now - 700);
     if (now - h.seen > 1600) hosts.delete(id);
   }
-  for (const [, h] of all) {
+  for (const [id, h] of all) {
     if (cam.z < 9 && h.big < 30) continue;
     h.x += (h.tx - h.x) * 0.06;
     h.y += (h.ty - h.y) * 0.06;
@@ -102,6 +106,7 @@ export function drawHosts(
       if (Math.abs(put[i] - x) < 15 && Math.abs(put[i + 1] - y) < 18) x = put[i] + 17;
     }
     put.push(x, y);
+    mark(id, h, x, y);
     const k = Math.min(1.7, 0.75 + cam.z * 0.04 + Math.sqrt(h.big) * 0.012);
     const a = Math.min(1, (now - h.born) / 350, (1600 - (now - h.seen)) / 500);
     const wave = calm ? 0 : Math.sin(now / 210 + h.big) * 1.3;

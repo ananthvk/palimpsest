@@ -1,4 +1,5 @@
 // The bars around the map: year and numbers above, map layers, and time controls.
+import { useEffect, useRef } from 'react';
 import { settled } from './Trial';
 import { E, useEngine } from './engine';
 import { LEGEND, MODES } from '../render/paint';
@@ -82,11 +83,23 @@ export function Modes() {
   const e = useEngine();
   const m = MODES.find(x => x.key === e.mode)!;
   const L = LEGEND[e.mode];
+  const row = useRef<HTMLDivElement>(null);
+  // The row slides when there are more layers than room. The chosen one is always brought into view.
+  useEffect(() => {
+    row.current
+      ?.querySelector('[aria-pressed="true"]')
+      ?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }, [e.mode]);
   return (
     <nav className="modes" aria-label="Map layers">
-      <div>
-        {MODES.map(x => (
-          <button key={x.key} aria-pressed={x.key === e.mode} onClick={() => E.setMode(x.key)}>
+      <div ref={row}>
+        {MODES.map((x, i) => (
+          <button
+            key={x.key}
+            title={i < 10 ? `Key ${(i + 1) % 10}` : 'Keys , and . step through the layers'}
+            aria-pressed={x.key === e.mode}
+            onClick={() => E.setMode(x.key)}
+          >
             {x.name}
           </button>
         ))}

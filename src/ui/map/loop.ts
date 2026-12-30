@@ -1,0 +1,355 @@
+// Decides, sixty times a second, what has to be drawn again and what can stay. Drawing nothing is the best frame there is.
+import { E } from '../engine';
+import { OVER, UNDER, things, type Scene, type Thing } from '../layers';
+import { look, on } from '../settings';
+import { MapGL } from '../../render/gl';
+import { paintMap } from '../../render/paint';
+import { buildRivers, buildStreams, fitLabels } from '../../render/overlay';
+import { marching } from '../../render/armies';
+import { whenGrown } from '../../render/woods';
+import type { Peak } from '../../game/movers';
+import { cam, frameWorld, hold, steer } from './camera';
+import { caption, drawLow, drawMid, drawTop, lively, regrow, type Known } from './scenes';
+import { current, refresh, track } from './pick';
+
+export interface Sheets {
+  box: HTMLElement;
+  land: HTMLCanvasElement;
+  low: HTMLCanvasElement;
+  mid: HTMLCanvasElement;
+  top: HTMLCanvasElement;
+  /** The open card, moved along with what it tells about. */ card: () => HTMLElement | null;
+}
+/** Milliseconds between drawings when nothing but small things move. */
+const PACE = { mouse: 24, finger: 40, night: 90 };
+/** A still map is drawn once more, finely, this long after the last touch. */
+const REST = 450;
+const RELIEF = 1.55;
+const deviceScale = () => Math.min(2, devicePixelRatio || 1);
+
+export class MapLoop {
+  W = 0;
+  H = 0;
+  /** Everything has to be drawn again. */ dirty = true;
+  hover = -1;
+  /** A finger or a button is down. */ held = false;
+  private gl: MapGL;
+  private pens: Record<'low' | 'mid' | 'top', CanvasRenderingContext2D>;
+  private known: Known = {
+    rivers: [],
+    streams: [],
+    labels: [],
+    peaks: [],
+    fights: [],
+    hover: -1,
+    stamp: '',
+  };
+  private found: { mid: Thing[]; top: Thing[] } = { mid: [], top: [] };
+  private raf = 0;
+  private gone = false;
+  private mapVer = -1;
+  private labelAt = 0;
+  private peaksFor = '';
+  private asked = -1;
+  private litAt = 0;
+  private calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private finger = matchMedia('(pointer: coarse)').matches;
+  // While things move, phones and slow graphics reuse land that was drawn once. If even that is slow, the map gets a little
+  // coarser, never the text.
+  private quick = this.finger;
+  private coarse = 1;
+  private slow = 16;
+  private last = 0;
+  private drew = false;
+  private restAt = 0;
+  /** 0 moving, 1 about to be drawn finely, 2 fine. */ private sharp: 0 | 1 | 2 = 0;
+  private ro: ResizeObserver;
+  /** For tests of speed: how often each sheet was drawn, and the time it took. */
+  count = { land: 0, mid: 0, top: 0, ms: 0, midMs: 0 };
+
+  constructor(
+    private at: Sheets,
+    private fail: (s: string) => void,
+  ) {
+    this.gl = new MapGL(at.land);
+    this.pens = {
+      low: at.low.getContext('2d')!,
+      mid: at.mid.getContext('2d')!,
+      top: at.top.getContext('2d')!,
+    };
+    at.land.addEventListener('webglcontextlost', this.lost);
+    at.land.addEventListener('webglcontextrestored', this.back);
+    this.ro = new ResizeObserver(() => this.size());
+    this.ro.observe(at.box);
+    this.size();
+    whenGrown(() => {
+      regrow();
+      this.dirty = true;
+    });
+    this.raf = requestAnimationFrame(this.frame);
+  }
+  stop() {
+    cancelAnimationFrame(this.raf);
+    this.ro.disconnect();
+    this.at.land.removeEventListener('webglcontextlost', this.lost);
+    this.at.land.removeEventListener('webglcontextrestored', this.back);
+  }
+  /** Everything on the screen that can be pressed, uppermost first. */
+  pressable(): Thing[] {
+    return [...this.found.top, ...this.found.mid];
+  }
+
+  // Phones take the graphics away from pages in the background. When they come back, everything is uploaded again.
+  private lost = (x: Event) => {
+    x.preventDefault();
+    this.gone = true;
+  };
+  private back = () => {
+    try {
+      this.gl = new MapGL(this.at.land);
+      this.gone = false;
+      this.mapVer = -1;
+      this.known.stamp = '';
+      this.dirty = true;
+    } catch (x) {
+      this.fail(String((x as Error).message));
+    }
+  };
+  private scale() {
+    return deviceScale() * (this.sharp ? 1 : this.coarse);
+  }
+  private size() {
+    const r = this.at.box.getBoundingClientRect();
+    const d = deviceScale();
+    this.W = r.width;
+    this.H = r.height;
+    const fit = (c: HTMLCanvasElement, k: number) => {
+      c.width = Math.max(1, Math.round(r.width * k));
+      c.height = Math.max(1, Math.round(r.height * k));
+    };
+    fit(this.at.land, this.scale());
+    for (const c of [this.at.low, this.at.mid, this.at.top]) fit(c, d);
+    this.dirty = true;
+  }
+  /** Falls back to quicker ways of drawing where the device cannot keep up. */
+  private pace(now: number) {
+    if (!this.drew || this.sharp || now - this.last > 1000) return;
+    this.slow += (now - this.last - this.slow) * 0.12;
+    if (this.slow > 45 && !this.quick) {
+      this.quick = true;
+      this.slow = 25;
+    } else if (this.slow > 55 && this.coarse * deviceScale() > 1.02) {
+      this.coarse = Math.max(1 / deviceScale(), this.coarse * 0.8);
+      this.slow = 30;
+      this.size();
+    }
+  }
+  private newMap() {
+    const m = E.m!;
+    if (this.mapVer === E.mapVer) return;
+    const fresh = this.gl.w !== m.w || this.mapVer < 0 || E.f!.year < 6;
+    this.mapVer = E.mapVer;
+    this.gl.setMap(m);
+    this.known.rivers = buildRivers(m);
+    this.known.streams = buildStreams(m);
+    this.known.stamp = '';
+    this.peaksFor = '';
+    if (fresh) frameWorld(m, this.W, this.H);
+  }
+  private repaint(now: number) {
+    const k = this.known;
+    const kinds = `${on('woods')}${on('relief')}${on('figures')}${on('wild')}${on('water')}${on('clouds')}`;
+    const stamp = `${E.mode}|${E.view ?? `n${E.f!.year}`}|${E.ver}|${E.speed > 0}|${kinds}`;
+    if (stamp === k.stamp) return;
+    k.stamp = stamp;
+    const l = E.layers()!;
+    this.gl.setPaint(paintMap(E.m!, E.mode, l, E.pols, E.culs, E.rels));
+    this.dirty = true;
+    if (now - this.labelAt > (E.speed > 40 ? 500 : 220) || !E.speed) {
+      this.labelAt = now;
+      k.labels = this.names();
+    }
+    if (E.mode === 'heights') this.askPeaks();
+    if (E.f!.year !== this.asked) {
+      this.asked = E.f!.year;
+      refresh();
+    }
+  }
+  private names() {
+    const l = E.layers()!;
+    const peoples = E.mode === 'cultures' || E.mode === 'tongues';
+    if (E.mode === 'land' || E.mode === 'heights') return [];
+    if (peoples) return fitLabels(E.m!, l.cul, id => E.culs.get(id)?.name ?? '', 5);
+    if (E.mode === 'faiths') return fitLabels(E.m!, l.rel, id => E.rels.get(id)?.name ?? '', 5);
+    return fitLabels(E.m!, l.own, id => E.polName(id), 5);
+  }
+  /** Mountains are named by the simulation, in the tongue of whoever came first. Asked again as centuries pass. */
+  private askPeaks() {
+    const key = `${E.mapVer}|${Math.floor(E.f!.year / 100)}`;
+    if (key === this.peaksFor) return;
+    this.peaksFor = key;
+    void E.ask<Peak[]>('peaks', 0).then(a => {
+      this.known.peaks = a ?? [];
+      this.dirty = true;
+    });
+  }
+  /** Something has to move now, whatever the player chose: a flash, a power being aimed, a film. */
+  private urgent() {
+    return !!E.shot || !!E.film || E.pings.length > 0 || (E.power !== null && E.aim >= 0);
+  }
+  /** Small things that move by themselves, drawn a little less often. */
+  private ambient(now: number) {
+    if (this.calm || E.screen !== 'play') return false;
+    const extra = look() !== 'simple' && UNDER.length + OVER.length > 0;
+    const war = on('figures') && (marching() || E.f!.battles.length > 0);
+    if (!extra && !war && !lively(cam.z, this.calm)) return false;
+    const gap = E.mode === 'night' ? PACE.night : this.finger ? PACE.finger : PACE.mouse;
+    return now - this.litAt > gap - 4;
+  }
+  private rested(now: number) {
+    return (
+      !this.dirty &&
+      (this.quick || this.coarse < 1) &&
+      !this.sharp &&
+      !E.speed &&
+      !E.playing &&
+      !this.held &&
+      E.screen === 'play' &&
+      now - this.restAt > REST
+    );
+  }
+  private frame = (now: number) => {
+    this.raf = requestAnimationFrame(this.frame);
+    this.pace(now);
+    const dt = now - this.last;
+    this.last = now;
+    this.drew = false;
+    const m = E.m;
+    if (!m || !E.f || this.gone) return;
+    this.newMap();
+    this.repaint(now);
+    if (steer(m, this.W, now, dt, this.calm)) this.dirty = true;
+    if (this.rested(now)) {
+      this.sharp = 1;
+      if (this.coarse < 1) this.size();
+      else this.dirty = true;
+    }
+    const urgent = this.urgent();
+    if (!this.dirty && !urgent && !this.ambient(now)) return;
+    const t0 = performance.now();
+    const all = this.dirty || !!E.shot;
+    this.dirty = false;
+    this.litAt = now;
+    if (all) this.settle(now);
+    hold(m, this.W, this.H);
+    if (all) this.drawLand();
+    this.drawSheets(now, all, urgent);
+    this.count.ms += performance.now() - t0;
+    track(this.pressable(), now);
+    this.placeCard();
+    if (E.film || E.shot) this.capture();
+  };
+  /** Moving again after a fine drawing goes back to the quick way. */
+  private settle(now: number) {
+    this.restAt = now;
+    this.drew = true;
+    if (this.sharp === 1) this.sharp = 2;
+    else if (this.sharp === 2) {
+      this.sharp = 0;
+      if (this.coarse < 1) {
+        this.size();
+        this.dirty = false;
+      }
+    }
+  }
+  private drawLand() {
+    const plain = ['cultures', 'tongues', 'faiths', 'land', 'heights'].includes(E.mode);
+    const s = E.sel;
+    const lit =
+      s &&
+      ((s.kind === 'polity' && !plain) ||
+        (s.kind === 'culture' && E.mode === 'cultures') ||
+        (s.kind === 'religion' && E.mode === 'faiths'));
+    this.gl.draw(
+      cam,
+      this.scale(),
+      lit ? s.id : 0,
+      E.power ? this.hover : -1,
+      this.quick && !this.sharp,
+      deviceScale(),
+      on('relief') ? RELIEF : 1,
+    );
+    this.count.land++;
+  }
+  private scene(g: CanvasRenderingContext2D, now: number): Scene {
+    const { W, H } = this;
+    const d = deviceScale();
+    g.setTransform(d, 0, 0, d, 0, 0);
+    g.globalAlpha = 1;
+    g.clearRect(0, 0, W, H);
+    return {
+      g,
+      m: E.m!,
+      cam,
+      W,
+      H,
+      X: x => (x - cam.x) * cam.z + W / 2,
+      Y: y => (y - cam.y) * cam.z + H / 2,
+      now,
+      calm: this.calm,
+      dark: E.mode === 'night',
+      now2: E.view === null,
+    };
+  }
+  private drawSheets(now: number, all: boolean, urgent: boolean) {
+    this.known.hover = this.hover;
+    if (all) drawLow(this.scene(this.pens.low, now), this.known, deviceScale());
+    // The top comes first, because it decides where battles gather. The sheets lie in their own order anyway.
+    if (all || OVER.length || (urgent && E.power)) {
+      things.length = 0;
+      drawTop(this.scene(this.pens.top, now), this.known);
+      this.found.top = [...things];
+      this.count.top++;
+    }
+    const t = performance.now();
+    things.length = 0;
+    drawMid(this.scene(this.pens.mid, now), this.known);
+    this.found.mid = [...things];
+    this.count.mid++;
+    this.count.midMs += performance.now() - t;
+  }
+  /** Keeps the card beside its traveller, inside the free part of the map. */
+  private placeCard() {
+    const el = this.at.card();
+    const p = current();
+    if (!el || !p) return;
+    const w = el.offsetWidth;
+    const h = el.offsetHeight;
+    const { x, y, r } = p.thing;
+    const beside = x + r + 14 + w < this.W - 8 ? x + r + 14 : x - r - 14 - w;
+    const narrow = this.W < 700;
+    const left = Math.max(8, Math.min(this.W - w - 8, narrow ? x - w / 2 : beside));
+    const above = y - r - h - 14;
+    const wanted = narrow ? (above > 170 ? above : y + r + 14) : y - h / 2;
+    const top = Math.max(narrow ? 170 : 104, Math.min(this.H - h - (narrow ? 70 : 60), wanted));
+    el.style.transform = `translate(${Math.round(left)}px,${Math.round(top)}px)`;
+  }
+  /** One picture for a film or for the player to keep. */
+  private capture() {
+    const { land, low, mid, top } = this.at;
+    const cv = E.film?.cv ?? document.createElement('canvas');
+    if (!E.film) {
+      cv.width = land.width;
+      cv.height = land.height;
+    }
+    const q = cv.getContext('2d')!;
+    q.setTransform(1, 0, 0, 1, 0, 0);
+    for (const c of [land, low, mid, top]) q.drawImage(c, 0, 0, cv.width, cv.height);
+    caption(q, cv.width);
+    if (E.shot) {
+      const f = E.shot;
+      E.shot = null;
+      f(cv);
+    }
+  }
+}

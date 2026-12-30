@@ -10,7 +10,7 @@ void main(){ gl_Position=vec4(p,0.,1.); vec2 s=(p*.5+.5); s.y=1.-s.y; c=uCam.xy+
 // The land itself never changes, so it can be drawn once into two textures (BAKE) and read back while things move (FAST).
 const HEAD = `precision highp float; precision highp int; precision highp usampler2D;
 in vec2 c;
-uniform vec2 uSize; uniform float uPx, uLine, uFill, uTerr, uGlow, uNight; uniform int uSel; uniform bool uHover; uniform int uHov;
+uniform vec2 uSize; uniform float uPx, uLine, uFill, uTerr, uGlow, uNight, uRelief, uTopo; uniform int uSel; uniform bool uHover; uniform int uHov;
 uniform vec4 uLeaf, uDeep; uniform sampler2D tH, tClim, tCol, tCol2, tSite, tBakeA, tBakeB; uniform usampler2D tId;
 float h1(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y); }
@@ -34,6 +34,13 @@ vec3 ground(float h,vec4 cl,vec2 q){
   float hh=h+(fb(q*1.1)-.5)*.10; k=mix(k,vec3(.610,.556,.490),smoothstep(.42,.72,hh)*.85); k=mix(k,vec3(.965,.968,.965),smoothstep(.86,1.02,hh+(.5-t)*.35)); float mn=cl.b+(fb(q*2.6)-.5)*.3*step(.05,cl.b); k=mix(k,vec3(.56,.47,.80),smoothstep(.34,.95,mn)*.62); return k;
 }
 `;
+// Colours by height alone, the way survey maps are tinted: green lowland, straw, ochre, brown, then snow.
+const TINTS = `
+vec3 tint(float h){
+  if(h<0.){ float t=clamp(-h,0.,1.); vec3 k=mix(vec3(.80,.90,.92),vec3(.60,.77,.84),smoothstep(0.,.18,t)); k=mix(k,vec3(.42,.62,.74),smoothstep(.15,.5,t)); return mix(k,vec3(.28,.47,.63),smoothstep(.45,1.,t)); }
+  vec3 k=mix(vec3(.66,.79,.62),vec3(.80,.86,.67),smoothstep(0.,.14,h)); k=mix(k,vec3(.94,.90,.71),smoothstep(.12,.30,h)); k=mix(k,vec3(.90,.76,.54),smoothstep(.28,.50,h)); k=mix(k,vec3(.78,.60,.43),smoothstep(.48,.70,h)); k=mix(k,vec3(.70,.58,.51),smoothstep(.68,.84,h)); return mix(k,vec3(.97,.97,.96),smoothstep(.84,1.02,h));
+}
+`;
 const TERRAIN = `  float fine=(fb(q*2.3)-.5)*.045+(fb(q*7.)-.5)*.016; float h=H(q); float hs=h+fine*(1.-smoothstep(.0,.35,abs(h)));
   float e=.16; vec2 g=vec2(H(q+vec2(e,0))-H(q-vec2(e,0)),H(q+vec2(0,e))-H(q-vec2(0,e)))/(2.*e); float det=smoothstep(6.,30.,1./uPx); g+=det*.05*vec2(fb(q*5.+vec2(.1,0))-fb(q*5.-vec2(.1,0)),fb(q*5.+vec2(0,.1))-fb(q*5.-vec2(0,.1)))*step(0.,h)*(1.+6.*h);
   vec4 cl=texture(tClim,q/uSize);
@@ -46,7 +53,7 @@ ${TERRAIN}
   float sh=clamp(1.+dot(g,vec2(.62,.78))*1.55,.55,1.35); oA=vec4(ground(h,cl,q),(sh-.55)/.8); oB=vec4(hs,wq-q,fb(q*.35)); }`;
 const body = (fast: boolean) => `#version 300 es
 ${fast ? '#define FAST' : ''}
-${HEAD}out vec4 o;
+${HEAD}${TINTS}out vec4 o;
 void main(){
   vec2 q=c; if(q.x<0.||q.y<0.||q.x>=uSize.x||q.y>=uSize.y){ vec3 dp=vec3(.372,.576,.639); if(uDeep.a>0.) dp=mix(dp,dye(dp,uDeep.rgb),uDeep.a); o=uNight>.5?vec4(.055,.095,.165,1.):vec4(dp,1.); return; }
 #ifdef FAST
@@ -63,7 +70,7 @@ ${TERRAIN}  float sea01=0.;
 #else
     col=sea(hs,fb(q*.35));
 #endif
-    col=mix(col,vec3(.16,.30,.36),smoothstep(ab*.055+.004,0.,-hs)*.75); }
+    if(uTopo>.5) col=tint(hs); col=mix(col,vec3(.16,.30,.36),smoothstep(ab*.055+.004,0.,-hs)*.75); }
   else {
     
 #ifdef FAST
@@ -83,7 +90,7 @@ ${TERRAIN}  float sea01=0.;
       if(uSel>0){ float bw=1.5*uLine+.012; if(int(id)!=uSel) col=mix(col,vec3(dot(col,vec3(.33)))*1.06,.42); col=mix(col,vec3(.998,.985,.88),1.-smoothstep(bw,bw+uPx,bs)); }
       if(uHover){ int ci=c1.y*int(uSize.x)+c1.x; if(ci==uHov) col=mix(col,vec3(1.),.22); }
     }
-    col*=sh; col=mix(col,vec3(.13,.20,.24),smoothstep(ab*.06+.006,0.,hs)*.8);
+    if(uTopo>.5){ col=tint(hs); sh=mix(1.,sh,.62); } col*=clamp(1.+(sh-1.)*uRelief,.42,1.5); col=mix(col,vec3(.13,.20,.24),smoothstep(ab*.06+.006,0.,hs)*.8);
   }
   if(uNight>.5){ float l=dot(col,vec3(.3,.5,.2)); col=mix(vec3(l)*vec3(.17,.25,.38),col*.27,.4)*(isL?1.:.62)+vec3(.0,.012,.035); }
   o=vec4(col,1.);
@@ -97,6 +104,7 @@ export interface Paint {
   terr: number;
   glow: number;
   night?: boolean;
+  /** Coloured by height and nothing else. */ topo?: boolean;
 }
 type Prog = { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> };
 const TEX = ['tH', 'tClim', 'tCol', 'tCol2', 'tSite', 'tId', 'tBakeA', 'tBakeB'];
@@ -163,6 +171,8 @@ export class MapGL {
       'uTerr',
       'uGlow',
       'uNight',
+      'uRelief',
+      'uTopo',
       'uSel',
       'uHover',
       'uHov',
@@ -324,6 +334,7 @@ export class MapGL {
     hov: number,
     fast = false,
     line = dpr,
+    relief = 1,
   ) {
     const gl = this.gl;
     const k = this.paint;
@@ -343,6 +354,8 @@ export class MapGL {
     gl.uniform1f(u.uTerr, k.terr);
     gl.uniform1f(u.uGlow, k.glow);
     gl.uniform1f(u.uNight, k.night ? 1 : 0);
+    gl.uniform1f(u.uRelief, relief);
+    gl.uniform1f(u.uTopo, k.topo ? 1 : 0);
     gl.uniform1i(u.uSel, sel);
     gl.uniform1i(u.uHover, hov >= 0 ? 1 : 0);
     gl.uniform1i(u.uHov, hov);

@@ -51,6 +51,10 @@ export function App() {
       } else if (ev.key >= '0' && ev.key <= '9') {
         const m = MODES[(+ev.key + 9) % 10];
         if (m) E.setMode(m.key);
+      } else if (ev.key === ',' || ev.key === '.') {
+        // There are more layers than digits, so these two step through all of them.
+        const at = MODES.findIndex(m => m.key === E.mode) + (ev.key === '.' ? 1 : -1);
+        E.setMode(MODES[(at + MODES.length) % MODES.length].key);
       } else if (ev.key === 'Escape') {
         if (E.power) E.arm(null);
         else if (E.sel) E.select(null);

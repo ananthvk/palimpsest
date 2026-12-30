@@ -31,6 +31,7 @@ import { AFTER, WHAT, glimpse, verdict, type Ripple } from './game/ripple';
 import { cityView, planIn } from './game/view';
 import { creed } from './game/creed';
 import { ANSWERS } from './game/answers';
+import { canFly, inSpace } from './game/movers';
 import { lore } from './game/lore';
 import type {
   HouseD,
@@ -233,7 +234,15 @@ function frame() {
       const W = w.wars[x];
       return { id: W.id, name: W.name, a: W.a, d: W.d, from: W.from };
     }),
-    routes: w.routes.map(r => ({ path: r.path, sea: r.sea, v: r.v })),
+    routes: w.routes.map(r => ({
+      path: r.path,
+      sea: r.sea,
+      v: r.v,
+      a: r.a,
+      b: r.b,
+      fly: canFly(w, r.a, r.b),
+    })),
+    space: inSpace(w),
     clash: w.clash.slice(0, 900),
     battles: w.battles.slice(0, 200),
     laws: w.laws.slice(),

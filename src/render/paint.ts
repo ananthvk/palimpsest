@@ -11,7 +11,8 @@ export type MapMode =
   | 'unrest'
   | 'trade'
   | 'land'
-  | 'night';
+  | 'night'
+  | 'heights';
 export const MODES: { key: MapMode; name: string; note: string }[] = [
   { key: 'realms', name: 'Realms', note: 'Who rules. Stripes are land held by an invading army.' },
   { key: 'cultures', name: 'Cultures', note: 'Who lives here. Stripes show a second people mixed in.' },
@@ -23,6 +24,11 @@ export const MODES: { key: MapMode; name: string; note: string }[] = [
   { key: 'trade', name: 'Trade', note: 'Goods and rumours on the move.' },
   { key: 'land', name: 'Land', note: 'The world with no borders. Pale patches are worn out soil.' },
   { key: 'night', name: 'Night', note: 'The world after dark, lit by the people in it.' },
+  {
+    key: 'heights',
+    name: 'Heights',
+    note: 'Lines join land of the same height, in metres. Blue ones are depths.',
+  },
 ];
 type RGB = [number, number, number];
 const ramp = (st: RGB[], t: number): RGB => {
@@ -55,6 +61,15 @@ const ANGER: RGB[] = [
   [206, 88, 62],
   [128, 26, 44],
 ];
+/** The same colours as in the shader, for the key. */
+const HEIGHT: RGB[] = [
+  [168, 201, 158],
+  [240, 230, 181],
+  [230, 194, 138],
+  [199, 153, 110],
+  [178, 148, 130],
+  [247, 247, 245],
+];
 const TRADE: RGB[] = [
   [238, 236, 220],
   [228, 208, 150],
@@ -66,6 +81,7 @@ export const LEGEND: Partial<Record<MapMode, { stops: RGB[]; lo: string; hi: str
   people: { stops: PEOPLE, lo: 'Empty', hi: 'Crowded' },
   unrest: { stops: ANGER, lo: 'Content', hi: 'In revolt' },
   trade: { stops: TRADE, lo: 'Quiet', hi: 'Busy' },
+  heights: { stops: HEIGHT, lo: 'Shore', hi: 'Over 5,000 metres' },
 };
 export const hsl = (h: number, s: number, l: number): RGB => {
   const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
@@ -159,6 +175,8 @@ export function paintMap(
         const q = rel.get(r2);
         if (q && !(q.folk && !v?.folk && l.rmix[i] < 60)) hex(col2, i, q.color, l.rmix[i]);
       }
+    } else if (mode === 'heights') {
+      id[i] = 0;
     } else if (mode === 'land') {
       id[i] = 0;
       const t = l.soil?.[i] ?? 0;
@@ -178,6 +196,9 @@ export function paintMap(
     fill = 0.8;
     terr = 0.8;
     glow = 0.55;
+  } else if (mode === 'heights') {
+    terr = 1;
+    glow = 0;
   } else if (mode === 'land') {
     fill = 0.7;
     terr = 0.85;
@@ -186,7 +207,7 @@ export function paintMap(
     glow = 0.42;
     terr = 0.15;
   }
-  return { id, col, col2, fill, terr, glow, night: mode === 'night' };
+  return { id, col, col2, fill, terr, glow, night: mode === 'night', topo: mode === 'heights' };
 }
 export const tint = (a: number, b: number) => {
   const f = (s: number) => Math.round(((a >> s) & 255) * 0.68 + ((b >> s) & 255) * 0.32);

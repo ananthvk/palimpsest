@@ -190,7 +190,7 @@ Asked to go on without questions: finish the list above, then playtest, steady, 
 | [x] | **Two peoples side by side** | Buildings, clothes, language, food, customs and beliefs of two neighbours, next to each other |
 | [x] | **A city through time** | Walk through a town at different dates and dig through its layers |
 | [x] | **Lives tied to history** | Rulers, artists, inventors, priests, merchants and ordinary people meet the large events and each other |
-| [ ] | **Speed, on phones too** | Measured over long games, not once |
+| [x] | **Speed, on phones too** | Measured over long games, not once |
 | [x] | **Easy to read** | Cities, cultures and economies legible without more small symbols on the map |
 | [x] | **Handbook, agent notes and skills up to date** | All pages read again and corrected |
 | [x] | **Gods from anything** | In Pantheon most gods had been trees and plants. They should come from mountains, lightning, the moon, insects, whatever plays best |

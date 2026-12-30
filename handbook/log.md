@@ -174,6 +174,12 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Speed in long games, measured
+- **A year late in history** (about 2,400, medium world, this shared machine) takes 41 ms, against 28 ms around year 1,000. No law takes more than a tenth of it. Towns are the largest part, because there are more of them.
+- **On a slowed phone screen** three quarters of the time is drawing by the graphics layer, which here is played by the processor and says little about a real phone. Our own code is about a seventh.
+- **`scripts/speed.mjs` works again.** It opened the game by buttons that have changed. It now starts a world directly, takes a year, and ends after six seconds of dragging.
+- **Not known.** How it runs on a real slow phone.
+
 ## Pages that fold on a phone, and towns with names of their own
 - **Folding.** The page of a large realm was about twenty screens long on a phone. Its sections now fold up to their headings, the first is open, and what somebody opens stays open on every page of that kind (`ui/folding.ts`). The sections themselves know nothing of it, so a new one folds too. On a wide screen nothing changes. The events in the chronicle at the end show ten, and the rest on request.
 - **Two towns, one name.** A language with few sounds ran out of short names. The younger town is now New, Upper, Lower or Little something.

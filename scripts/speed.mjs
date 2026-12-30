@@ -1,6 +1,6 @@
-// Frame times and main-thread hot spots at phone size with a slowed processor. Usage: node scripts/speed.mjs [slowdown] [zoom] [speed]
+// Frame times and main-thread hot spots at phone size with a slowed processor. Usage: node scripts/speed.mjs [slowdown] [zoom] [speed] [year]
 import { chromium } from 'playwright-core';
-const [slow = 4, zoom = 9, speed = 8] = process.argv.slice(2).map(Number);
+const [slow = 4, zoom = 9, speed = 8, year = 1100] = process.argv.slice(2).map(Number);
 const b = await chromium.launch({
   executablePath: process.env.CHROME ?? '/usr/bin/google-chrome',
   args: [
@@ -14,23 +14,21 @@ const b = await chromium.launch({
 const p = await (
   await b.newContext({
     viewport: { width: 390, height: 844 },
-    deviceScaleFactor: 2.6,
+    // Drawing is done by the processor here, so a small screen shows more of the other work. Set DPR=2.6 for a real phone.
+    deviceScaleFactor: +(process.env.DPR ?? 1),
     hasTouch: true,
     isMobile: true,
   })
 ).newPage();
 await p.goto('http://localhost:4173/');
-await p.waitForTimeout(2000);
-await p.getByLabel('Seed').first().fill('77');
-await p
-  .getByRole('button', { name: /Sandbox/ })
-  .first()
-  .click();
+await p.waitForFunction(() => window.elsewhen?.f);
+await p.evaluate(y => {
+  for (const mode of ['sandbox', 'gods']) localStorage.setItem(`elsewhen-hint-${mode}`, '1');
+  const cfg = { seed: 77, w: 132, h: 82, shape: 'continents', land: 0.38 };
+  window.elsewhen.start({ v: 1, cfg, acts: [], year: y, mode: 'sandbox' }, 'play');
+}, year);
+await p.waitForTimeout(500);
 await p.waitForFunction(() => window.elsewhen.f && !window.elsewhen.progress, null, { timeout: 90000 });
-await p.waitForTimeout(1000);
-await p.getByRole('button', { name: 'Got it' }).first().click();
-await p.evaluate(() => window.elsewhen.run(400));
-await p.waitForFunction(() => window.elsewhen.f.year > 1100, null, { timeout: 90000 });
 await p.evaluate(z => {
   const E = window.elsewhen;
   const c = E.f.cities.filter(c => !c.dead).sort((a, b) => b.pop - a.pop)[0];
@@ -57,7 +55,8 @@ await c.send('Profiler.start');
 const T = (type, x, y) =>
   c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
 await T('touchStart', 300, 400);
-for (let i = 0; i < 90; i++) {
+const until = Date.now() + 6000;
+for (let i = 0; Date.now() < until; i++) {
   await T('touchMove', 200 + 90 * Math.cos(i / 12), 400 + 60 * Math.sin(i / 12));
   await p.waitForTimeout(45);
 }

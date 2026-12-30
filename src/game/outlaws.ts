@@ -73,7 +73,7 @@ export type Underworld = ReturnType<typeof underworld>;
 /** Who has a hand in the streets of a town. */
 export const streets = (w: World, city: number) =>
   gangsIn(w, city)
-    .map(g => ({ name: O(g), v: g.towns[city], how: lines(g) }))
+    .map(g => ({ name: O(g), v: g.towns[city], how: livesOff(g) }))
     .sort((a, b) => b.v - a.v);
 /** Who works in a realm, and whom they pay. */
 export const shadows = (w: World, pol: number) =>
@@ -83,5 +83,5 @@ export const shadows = (w: World, pol: number) =>
     .slice(0, 8)
     .map(
       g =>
-        `${O(g)}, a ${sizeOf(g)} of ${people(g)}, ${lines(g)}${g.bought[pol] ? `. They have paid officials here since ${g.bought[pol]}, which nobody at court knows officially` : ''}`,
+        `${O(g)}, a ${sizeOf(g)} of ${people(g)}, ${livesOff(g)}${g.bought[pol] ? `. They have paid officials here since ${g.bought[pol]}, which nobody at court knows officially` : ''}`,
     );

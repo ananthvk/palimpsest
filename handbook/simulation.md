@@ -50,4 +50,6 @@ Change one constant, then measure. Do not tune by feel on one seed.
 | `scripts/playtest.ts <bot> <seeds>` | The same for the Oracle. Passive ends by chapter 3 or 4, smart reaches 5 to 7 |
 | `scripts/powers.ts`, `ripple.ts` | Whether a power does anything. Measured against worlds without it |
 | `scripts/worlds.ts`, `laws.ts` | Whether presets and sliders feel different |
+| `scripts/still.ts` | Which peoples stand still, why, how long |
+| `scripts/profile.ts`, `scripts/speed.mjs` | Where the time goes, in the simulation and on screen |
 | `scripts/fuzz.ts` | Broken states after random powers |

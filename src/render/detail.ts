@@ -24,12 +24,13 @@ const HOUSE = [
 ];
 const place = (g: CanvasRenderingContext2D, c: HTMLCanvasElement, x: number, y: number, s: number) => g.drawImage(c, x - s / 2, y - s * (1 - 4 / S), s, s);
 
-let cache: HTMLCanvasElement | null = null, was = '';
+let cache: HTMLCanvasElement | null = null, was = '', at: Cam = { x: 0, y: 0, z: 1 };
 /** Draws into a cached layer, so a still camera costs one copy per frame. */
 export function drawDetail(out: CanvasRenderingContext2D, m: StaticMap, l: Layers, cs: CityV[], cam: Cam, W: number, H: number, d: number, stamp: string) {
-  if (cam.z < 12) return; const key = `${cam.x.toFixed(3)}|${cam.y.toFixed(3)}|${cam.z.toFixed(3)}|${W}|${H}|${stamp}`; cache ??= document.createElement('canvas');
-  if (key !== was) {
-    was = key; const cw = Math.round(W * d), ch = Math.round(H * d); if (cache.width !== cw || cache.height !== ch) { cache.width = cw; cache.height = ch; } const g = cache.getContext('2d')!; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); const z = cam.z, X = (x: number) => (x - cam.x) * z + W / 2, Y = (y: number) => (y - cam.y) * z + H / 2;
+  if (cam.z < 12) return; // Drawn with a margin, so dragging only slides the picture until the edge comes near.
+  const vw = W, vh = H, view = cam, key = `${cam.z.toFixed(3)}|${W}|${H}|${stamp}`, M = Math.round(Math.min(160, W * 0.3)); cache ??= document.createElement('canvas'); let ox = (at.x - cam.x) * cam.z, oy = (at.y - cam.y) * cam.z;
+  if (key !== was || Math.abs(ox) > M || Math.abs(oy) > M) {
+    was = key; at = { ...view }; ox = oy = 0; W = vw + 2 * M; H = vh + 2 * M; const cw = Math.round(W * d), ch = Math.round(H * d); if (cache.width !== cw || cache.height !== ch) { cache.width = cw; cache.height = ch; } const g = cache.getContext('2d')!; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H); const z = cam.z, X = (x: number) => (x - cam.x) * z + W / 2, Y = (y: number) => (y - cam.y) * z + H / 2;
     const near = new Map<number, number>(); for (const c of cs) { const r = 1 + Math.min(3, Math.sqrt(c.pop) * 0.13); const cx = c.cell % m.w, cy = Math.floor(c.cell / m.w); for (let y = -3; y <= 3; y++) for (let x = -3; x <= 3; x++) { const q = Math.sqrt(x * x + y * y); if (q > r) continue; const i = (cy + y) * m.w + cx + x; if (i >= 0 && i < m.n) near.set(i, Math.max(near.get(i) ?? 0, 1 - q / (r + 0.6))); } }
     const x0 = Math.max(0, Math.floor(cam.x - W / 2 / z) - 1), x1 = Math.min(m.w - 1, Math.ceil(cam.x + W / 2 / z) + 1), y0 = Math.max(0, Math.floor(cam.y - H / 2 / z) - 1), y1 = Math.min(m.h - 1, Math.ceil(cam.y + H / 2 / z) + 1);
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * m.w + x; if (!m.land[i] || m.elev[i] < 0.02) continue; const b = m.biome[i], pop = 2 ** (l.pop[i] / 20) / 4, town = near.get(i) ?? 0, farm = town * 0.75 + Math.min(0.5, pop / 90);
@@ -39,5 +40,5 @@ export function drawDetail(out: CanvasRenderingContext2D, m: StaticMap, l: Layer
       for (let k = 0; k < n; k++) { const a = k * 2.39996 + rnd(c.cell, 60) * 6, r = 0.42 + 0.17 * Math.sqrt(k + 0.5); const hx = m.sx[c.cell] + Math.cos(a) * r * 1.25, hy = m.sy[c.cell] + Math.sin(a) * r * 0.8, cell = Math.round(hy) * m.w + Math.round(hx); if (!m.land[cell]) continue; const u = rnd(c.cell, k + 70); at.push([hx, hy, t < 14 ? 0 : t < 30 ? (u < 0.85 ? 1 : 2) : t < 38 ? (u < 0.5 ? 1 : 2) : k < n * 0.4 && u < 0.75 ? 3 : u < 0.6 ? 2 : 1]); }
       at.sort((a, b) => a[1] - b[1]); for (const [hx, hy, h] of at) place(g, HOUSE[h](), X(hx), Y(hy) + z * 0.1, z * (h === 3 ? 0.62 : 0.44)); }
   }
-  out.save(); out.setTransform(1, 0, 0, 1, 0, 0); out.globalAlpha = Math.min(1, (cam.z - 12) / 4); out.drawImage(cache, 0, 0); out.restore();
+  out.save(); out.setTransform(1, 0, 0, 1, 0, 0); out.globalAlpha = Math.min(1, (cam.z - 12) / 4); out.drawImage(cache, Math.round((ox - M) * d), Math.round((oy - M) * d)); out.restore();
 }

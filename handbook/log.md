@@ -2,6 +2,9 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Speed, measured
+The owner wondered about three.js and Rust. Measured first, kept what we have, and wrote down why in decisions. Close-up scenery is now drawn once with a margin and slid while dragging, text widths are cached, and roads show one traveller to a patch.
+
 ## Ages to the stars, and peoples that stand still
 Asked for: ages from stone tools to space and beyond, with some peoples stuck so that a god has something to do. Added two eras, a life for the worlds the arks reach, and `still.ts`. First land reaches orbit around 1500 to 1750. Also fixed: long words pushed the detail panel wider than the screen, because a grid column without `minmax(0, 1fr)` grows with its content.
 

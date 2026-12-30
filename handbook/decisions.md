@@ -19,7 +19,9 @@ Newest first within each group. Each one says what else was possible.
 
 ## Drawing
 
-- **Raw WebGL, no map or game library.** The map is one shader, and a library would be larger than the game.
+- **Raw WebGL, no three.js.** Suggested by the owner and measured. The map is one triangle with one shader, so there are no meshes, cameras or materials for three.js to manage. It would add about 170 kB compressed, more than twice our whole program, and the same shader would run at the same speed. It would earn its place if the game gained true 3D scenes.
+- **No Rust or WASM for now.** Measured with `scripts/profile.ts`: a year of a medium world takes 3 to 5 ms, in its own thread, so it never holds up the picture. The time is spread over some twenty functions with none above 13%, so there is no hot loop to move out. A rewrite of 200 kB of rules would buy perhaps twice the speed on the fastest setting only, and would cost a second language, a build chain and shared-memory copies. Reconsider if a world grows past about 60,000 provinces, or if the Oracle's futures need ten times more runs.
+- **Where the time really goes** (`scripts/speed.mjs`, phone size, processor slowed four times): almost all of it is filling pixels, under 15% is our script. So the work goes into drawing fewer pixels less often: baked land while moving, cached figures, close-up scenery drawn with a margin and then slid, text widths remembered.
 - **Icons are drawn in code.** No image files, and they can take a realm's colours.
 - **Arms are inherited.** A realm that breaks away keeps its parent's sign on a new field, so families of realms can be seen.
 

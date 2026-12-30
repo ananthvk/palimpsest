@@ -1,5 +1,6 @@
 // The nature of a world: what grows, what walks, what lies under the ground, who can think, and how strong each tool is
 // as a result. A pure function of the settings, so it is never stored. Earth is the case where nothing changes.
+import { aged } from './ages';
 import { clamp } from './dmath';
 import { chance, hash, pick, rint, rnd, type HasRng } from './rng';
 import { B, R, RESOURCES } from './kinds';
@@ -991,14 +992,14 @@ let worn = '';
 let plain: Tech[] | null = null;
 /** Puts this world's tools on the shared tree. Cheap to call every year, because it usually finds the work already done. */
 export function dress(c: MapConfig, m: StaticMap) {
-  const own = !!c.nature || !!c.make;
+  const own = !!c.nature || !!c.make || !!c.age;
   if (!own && !worn) return;
-  const k = own ? natureKey(c) : '';
+  const k = own ? `${natureKey(c)}|${c.age ? JSON.stringify(c.age) : ''}` : '';
   if (k !== worn) {
     plain ??= TECHS.map(t => ({ ...t }));
     TECHS.forEach((t, i) => {
       for (const q of Object.keys(t)) delete (t as unknown as Record<string, unknown>)[q];
-      Object.assign(t, plain![i], m.nat?.tech[plain![i].key] ?? {});
+      Object.assign(t, plain![i], m.nat?.tech[plain![i].key] ?? {}, aged(c, plain![i]));
     });
     worn = k;
   }

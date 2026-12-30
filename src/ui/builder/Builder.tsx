@@ -8,7 +8,7 @@ import { E, SHAPES, SIZES, measure, useEngine } from '../engine';
 import { LAND } from '../link';
 import { recall, remember } from '../settings';
 import { BEGINNINGS, RIVALS, STARTS, anySeed, begin, seedOf, type Choices } from '../starts';
-import { Allow, Choice } from '../Title';
+import { AgePick, Allow, Choice } from '../Title';
 import { Draw } from './Draw';
 import { GROUPS, LINES, fromSlide, say, toSlide } from './groups';
 import { RECIPES, meanings, surprise } from './recipes';
@@ -95,6 +95,7 @@ export default function Builder(p: { first: MapConfig; play: Choices; close: () 
             list={NATURES.map(n => [n.key as string, n.name])}
             set={v => change({ nature: (v || undefined) as MapConfig['nature'] })}
           />
+          <AgePick age={cfg.age} set={age => change({ age })} />
           <Choice
             name="Shape"
             value={cfg.shape}
@@ -415,7 +416,7 @@ function Recipes({ cfg, set }: { cfg: MapConfig; set: (c: MapConfig) => void }) 
             if (!r) return;
             const nature = r.nature === undefined ? cfg.nature : r.nature || undefined;
             const shape = r.shape ?? (cfg.shape === 'earth' ? 'continents' : cfg.shape);
-            set({ ...base, shape, land: r.land ?? 0.38, nature, drawn: cfg.drawn, make: r.make });
+            set({ ...base, shape, land: r.land ?? 0.38, nature, drawn: cfg.drawn, make: r.make, age: r.age, rules: r.rules });
           }}
         >
           <option value="">Choose one</option>

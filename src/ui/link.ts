@@ -2,6 +2,7 @@ import { cleanRules } from '../sim/rules';
 // A world is its seed plus what was done to it, so a whole history fits in a link.
 import type { NatureKind } from '../sim/nature';
 import type { Mode, Save } from '../protocol';
+import { cleanAge } from '../sim/ages';
 import { cleanMake } from '../sim/make';
 import { cleanDrawn } from '../sim/drawn';
 import { cleanEconomy } from '../sim/economy/rules';
@@ -40,6 +41,7 @@ export function measure(shape: Shape, size: number): { w: number; h: number } {
  */
 export const FIELDS: Record<string, (v: unknown) => unknown> = {
   make: cleanMake,
+  age: cleanAge,
   real: v => (v === true ? true : undefined),
   drawn: cleanDrawn,
   economy: cleanEconomy,

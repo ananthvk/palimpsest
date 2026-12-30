@@ -1,6 +1,7 @@
 // What the pages about energy, food and hunger show, read off the world.
 import { P } from '../sim/core';
-import { SOURCES } from '../sim/energy/power';
+import { SOURCES, matter } from '../sim/energy/choices';
+import { TECHS, TK } from '../sim/tech';
 import { growth } from '../sim/energy/web';
 import { KEEPING, rotting } from '../sim/food/keeping';
 import { R } from '../sim/kinds';
@@ -39,7 +40,7 @@ export function energyPage(w: World): EnergyD | null {
       nice(w, R.Coal),
       nice(w, R.Oil),
       'Sun and wind',
-      'Atoms',
+      matter(w) ? 'Atoms' : TECHS[TK.fusion].name,
       mana ? 'Mana' : '',
     ],
     log: e.log,

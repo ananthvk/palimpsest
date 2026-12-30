@@ -68,7 +68,7 @@ function press(m: StaticMap, hm: Float32Array, rough: Noise, [cell, wide, times]
 }
 /** Takes a push down. Nothing moves before the ground settles, so a long stroke is laid only once. */
 export function dig(w: World, cell: number, wide: number, up: boolean): string {
-  if (cell < 0 || cell >= w.m.n) return 'That is beyond the edge of the world.';
+  if (!(cell >= 0 && cell < w.m.n)) return 'That is beyond the edge of the world.';
   const pushes = (w.dug ??= []);
   const size = clamp(Math.round(wide), 1, DIG.widest);
   const by = up ? 1 : -1;

@@ -49,6 +49,10 @@ for (let s = s0; s < s0 + n; s++) {
     old = now;
     now = new Set();
     index(w);
+    // A write to no province at all leaves something that a copy of the world does not have.
+    for (const [k, a] of Object.entries(w)) {
+      if (ArrayBuffer.isView(a) && ('undefined' in a || 'NaN' in a || '-1' in a)) B(`${k} written outside the map`);
+    }
     const cells = new Map<number, number>();
     for (const i of w.m.landCells) {
       if (!(w.pop[i] >= 0 && w.pop[i] < 1e6)) B('pop');
@@ -106,7 +110,7 @@ for (let s = s0; s < s0 + n; s++) {
           : {
               y: w.year,
               k: p.key,
-              c: p.target === 'cell' || !a ? w.m.landCells[R(w.m.landCells.length)] : w.pol[a].cap,
+              c: p.target === 'cell' || !a ? (w.m.landCells[R(w.m.landCells.length)] ?? R(m.n)) : w.pol[a].cap,
               a,
               b,
             };
@@ -118,7 +122,7 @@ for (let s = s0; s < s0 + n; s++) {
       }
       if (R(60) === 0) {
         const up = 1 + R(2);
-        const c = R(3) ? w.m.landCells[R(w.m.landCells.length)] : R(m.n);
+        const c = R(3) ? (w.m.landCells[R(w.m.landCells.length)] ?? R(m.n)) : R(m.n);
         for (let k = 0; k < 4; k++) {
           const x: Act = { y: w.year, k: 'dig', c, a: 2 + R(6), b: up };
           act(w, x);
@@ -144,6 +148,8 @@ for (let s = s0; s < s0 + n; s++) {
           act(v, x);
         }
       }
+      // The check counts the realms again, and the other world did that too.
+      if (v.year % 10 < 2) index(v);
       v.out.length = 0;
     }
     if (sig(v) !== sig(w)) B('REPLAY DIFFERS');

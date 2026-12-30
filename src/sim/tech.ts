@@ -659,7 +659,8 @@ export function standing(k0: number, k1: number): number {
 }
 export const canLearn = (k0: number, k1: number, t: number) => {
   if (TECHS[t].off) return false;
-  for (const p of PRE[t]) if (!has(k0, k1, p)) return false;
+  // What does not exist here cannot be asked for first.
+  for (const p of PRE[t]) if (!has(k0, k1, p) && !TECHS[p].off) return false;
   return true;
 };
 export const mask = (keys: string[]): [number, number] => {

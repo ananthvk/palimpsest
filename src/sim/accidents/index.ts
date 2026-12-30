@@ -85,6 +85,7 @@ export function accidents(w: World) {
       const risk = a.often * has * sloppy(w, c) * (1 - CARE.most * careOf(w, w.cul[c.cell], k));
       if (chance(w, risk * few * rate)) {
         happen(w, c, k, a);
+        if (k === 'reactor' && w.energy) w.energy.burned = { y: w.year, cell: c.cell };
         if (c.dead) break;
       }
     }

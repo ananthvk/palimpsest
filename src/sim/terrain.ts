@@ -41,6 +41,7 @@ export interface MapConfig {
   /** Real peoples, realms, cities and faiths on the real Earth. See real/index.ts. */ real?: boolean;
   /** Switches, see STILL and the others below. Absent means none. */ off?: number;
   /** Settings of the world builder. Absent means everything as usual. See make.ts. */ make?: Make;
+  /** Where knowledge stops, or the road it takes. Absent means neither. See ages.ts. */ age?: import('./ages').Age;
   /** The land and sea of a drawn map, packed. See drawn.ts. */ drawn?: string;
   /** How stories about the beginning are made. See mythsettings.ts. */ myth?: Partial<
     import('./mythsettings').MythSettings

@@ -2,6 +2,7 @@
 import type { NatureKind } from '../../sim/nature';
 import { DIALS, DIAL_KEYS, dial, type Make } from '../../sim/make';
 import { planetOf } from '../../sim/planet';
+import type { Age } from '../../sim/ages';
 import type { MapConfig, Shape } from '../../sim/terrain';
 
 export interface Recipe {
@@ -11,8 +12,30 @@ export interface Recipe {
   shape?: Shape;
   land?: number;
   nature?: '' | NatureKind;
+  age?: Age;
+  rules?: MapConfig['rules'];
 }
 export const RECIPES: Recipe[] = [
+  {
+    name: 'Steam and brass',
+    note: 'Airships, counting engines, and coal smoke over all of it. Nobody ever tames lightning.',
+    make: { coal: 3.5, oil: 0.1, iron: 2, copper: 2, wits: 1.3, start: 3 },
+    age: { road: 'steam' },
+    rules: { 'energy.fields': 3, 'energy.warming': 1.4 },
+  },
+  {
+    name: 'Sun and gardens',
+    note: 'Roofs of sun glass, towns full of trees, and very little to burn. People still manage to disagree.',
+    make: { coal: 0.1, oil: 0, soil: 1.4, plants: 2, temper: 0.6, wits: 1.3, start: 3 },
+    age: { road: 'green' },
+    rules: { 'energy.sun': 2.5, 'energy.need': 0.7 },
+  },
+  {
+    name: 'Castles for ever',
+    note: 'It never stops being the time of knights. Dynasties, faiths and grudges have all the room they want.',
+    make: { start: 3 },
+    age: { until: 4, from: 3 },
+  },
   {
     name: 'Heavy world',
     note: 'Everything weighs more. Nobody climbs.',

@@ -1,9 +1,12 @@
 // The first page: what kind of world, and how to play it. One press starts. Everything finer is in the world builder.
 import { Suspense, lazy, useState } from 'react';
+import { ROADS, type Age, type RoadKey } from '../sim/ages';
 import { NATURES } from '../sim/nature';
+import { ERAS } from '../sim/tech';
+import { RECIPES } from './builder/recipes';
 import { OFF } from '../sim/kinds';
 import { WORLDS } from '../sim/laws';
-import type { Shape } from '../sim/terrain';
+import type { MapConfig, Shape } from '../sim/terrain';
 import { results, today, trialOf } from '../game/trial';
 import { startTrial } from './Trial';
 import { showSettings } from './Settings';
@@ -18,7 +21,7 @@ import './css/title.css';
 const Builder = lazy(() => import('./builder/Builder'));
 
 /** Kinds of world that are one press away: every nature, and the one real place. */
-const KINDS: { key: string; name: string; note: string; nature: string; shape?: Shape; real?: boolean }[] = [
+const KINDS: { key: string; name: string; note: string; nature: string; shape?: Shape; real?: boolean; with?: Partial<MapConfig> }[] = [
   ...NATURES.map(n => ({ ...n, nature: n.key as string })),
   {
     key: 'earth',
@@ -35,6 +38,13 @@ const KINDS: { key: string; name: string; note: string; nature: string; shape?: 
     shape: 'earth',
     real: true,
   },
+  ...RECIPES.filter(r => r.age).map(r => ({
+    key: r.name,
+    name: r.name,
+    note: r.note,
+    nature: '',
+    with: { make: r.make, age: r.age, rules: r.rules },
+  })),
 ];
 /** Ways to play that need no made up gods, for the Earth with its own names. */
 const PLAIN_STARTS = new Set(['sandbox', 'oracle']);
@@ -54,20 +64,24 @@ export function Title() {
   const [play, setPlay] = useState(USUAL);
   const [kind, setKind] = useState(KINDS[0].key);
   const [off, setOff] = useState(0);
+  const [age, setAge] = useState<Age | null>();
   const world = KINDS.find(k => k.key === kind)!;
   const setup = (s = size) => ({
     ...setupOf(seedOf(seed), shape, s, world.nature, off),
     ...(world.real && shape === 'earth' ? { real: true } : {}),
+    ...world.with,
+    ...(age === undefined ? {} : { age: age ?? undefined }),
   });
   const go = (s: Start) => begin(s, setup(s.mode === 'sandbox' ? size : Math.min(1, size)), play);
   const choose = (k: (typeof KINDS)[number]) => {
     const land = k.shape ?? (shape === 'earth' ? 'continents' : shape);
     setKind(k.key);
     setShape(land);
+    setAge(undefined);
     E.start(
       {
         v: 1,
-        cfg: { ...setupOf(seedOf(seed), land, 0, k.nature, 0), ...(k.real ? { real: true } : {}) },
+        cfg: { ...setupOf(seedOf(seed), land, 0, k.nature, 0), ...(k.real ? { real: true } : {}), ...k.with },
         acts: [],
         year: 0,
         mode: 'sandbox',
@@ -154,6 +168,7 @@ export function Title() {
               list={WORLDS.map(q => [q.key, q.name])}
               set={v => setPlay({ ...play, laws: v })}
             />
+            <AgePick age={age === undefined ? world.with?.age : (age ?? undefined)} set={a => setAge(a ?? null)} />
             <Choice
               name="Rival gods"
               value={play.rivals}
@@ -194,6 +209,42 @@ export function Choice(p: {
         ))}
       </select>
     </label>
+  );
+}
+/** Where knowledge stops, and with how much of it everybody begins. */
+export function AgePick({ age, set }: { age: Age | undefined; set: (a: Age | undefined) => void }) {
+  const now = age?.road ?? age?.until ?? '';
+  return (
+    <>
+      <Choice
+        name="Knowledge"
+        value={now}
+        list={[
+          ['', 'Goes on for ever'],
+          ...ERAS.slice(0, -1).map((e, i) => [i, `Stops at the ${e.toLowerCase()} age`] as [number, string]),
+          ...Object.entries(ROADS).map(([k, r]) => [k, `Another road: ${r.name.toLowerCase()}`] as [string, string]),
+        ]}
+        set={v => {
+          if (v === '') set(undefined);
+          else if (typeof v === 'string' && Object.hasOwn(ROADS, v)) set({ road: v as RoadKey });
+          else set({ until: +v, from: Math.max(0, +v - 1) });
+        }}
+      />
+      {age && (
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={age.from !== 0}
+            onChange={() => {
+              const { from: _, ...rest } = age;
+              const early = age.until !== undefined ? { from: Math.max(1, age.until - 1) } : {};
+              set(age.from === 0 ? { ...rest, ...early } : { ...rest, from: 0 });
+            }}
+          />
+          Everybody knows most of it from the first year
+        </label>
+      )}
+    </>
   );
 }
 /** What a world can do without. */

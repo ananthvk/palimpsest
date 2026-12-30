@@ -3,6 +3,7 @@
 import { P, V, know } from '../core';
 import { clamp } from '../dmath';
 import { R } from '../kinds';
+import { matter } from '../energy/choices';
 import { TK } from '../tech';
 import type { City, Polity, World } from '../types';
 
@@ -182,7 +183,7 @@ export const ACCIDENTS: Record<string, Accident> = {
   reactor: {
     name: 'Broken power station',
     often: 0.0012,
-    has: (w, c) => since(w, c, TK.atom, TK.fusion) * size(c, 60),
+    has: (w, c) => matter(w) * since(w, c, TK.atom, TK.fusion) * size(c, 60),
     people: 0.02,
     works: 0.1,
     reach: 1.8,

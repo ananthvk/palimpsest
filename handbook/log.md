@@ -174,6 +174,19 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Worlds that stop at an age, steam and sun, and energy that fits
+
+- **Knowledge can stop.** `cfg.age` (see `src/sim/ages.ts`) holds the last age whose ideas can be had, and how much everybody begins with. Nothing else is held back. It is a setting on the title page and in the builder, off by default.
+- **Or take another road.** A road is one row in `ROADS`: ideas it reaches early, ideas it never has, and what they are called there. "Steam and brass" and "Sun and gardens" are roads with a few changed laws and ores. Nothing that happens in them is written down anywhere. An idea that does not exist in a world is no longer asked for as a step to the next.
+- **Does it go stale?** `scripts/stops.ts` over 2,500 years of a medieval world: 17 to 28 realms, the largest never above 36%, about 110 to 180 new realms, 320 to 400 wars and 5 to 17 new faiths in each five centuries. It keeps living. New ways of saying things do run low after a thousand years, there and everywhere else.
+- **Energy is a choice now** (`src/sim/energy/choices.ts`). Each source has the most it can give and a price, and a realm takes the cheap ones first but leans on none for more than about two fifths if it can help it. Coal and oil get dearer as fields empty, and stay empty after a fall. Sun depends on the sky. Atoms need ore, and nobody wants them after one has burned. Mana comes out of the ground that hums, better for those who know magic, and the ground tires.
+- **Why atoms used to win everywhere:** knowing fusion gave a realm as much as it asked for, for nothing. In magic worlds atoms were a source although the same idea there is a word that unmakes things. Now a magic world runs on a third to two thirds mana, and its other late source is its tame stars. Print any world with `npx tsx scripts/power.ts 2 2500 magic`.
+
+### Lessons
+
+- **Never write to the map from the simulation.** The map is not part of a saved moment. The fall of a god made the ground hum by writing to `m.mana`, and that world stopped replaying.
+- **A province number can be `undefined`.** Writing to a typed array at `undefined` makes a hidden property that is lost when the world is copied, so two copies drift apart. A world without any land had a people with no home, and that is how it was found.
+
 ## What beats what, and gods that hold too much
 
 - **Every authority has a nature**: six numbers, for hot or cold, wet or dry, swift or still, living or dead, orderly or wild, bright or dark. Two questions are answered from them and nothing else. Who beats whom, by twenty facts such as "frost stops water". And which two cannot live in one god, because they pull opposite ways. The weights of the facts were searched for so that no authority beats more than about five others above those that beat it (`npx tsx scripts/matchups.ts [seed]`).

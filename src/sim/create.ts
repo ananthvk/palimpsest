@@ -1,3 +1,4 @@
+import { headstart } from './ages';
 import {
   cradles,
   firstPeoples,
@@ -197,7 +198,7 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
   const want = Math.max(many < 1 ? 1 : 8, Math.round((m.landCells.length / 430) * many));
   const seeds: number[] = [];
   let gap = Math.sqrt(m.landCells.length / want) * 1.15;
-  for (let t = 0; seeds.length < want && t < 6000; t++) {
+  for (let t = 0; m.landCells.length && seeds.length < want && t < 6000; t++) {
     const i = m.landCells[rint(w, m.landCells.length)];
     if (m.fert[i] < 0.12 && !chance(w, 0.04)) continue;
     if (m.massSize[m.mass[i]] < 12) continue;
@@ -205,7 +206,7 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
     if (seeds.every(s => apart(m, s, i) > gap * gap)) seeds.push(i);
   }
   if (!seeds.length) {
-    seeds.push(m.landCells.reduce((a, i) => (m.fert[i] > m.fert[a] ? i : a), m.landCells[0]));
+    seeds.push(m.landCells.reduce((a, i) => (m.fert[i] > m.fert[a] ? i : a), m.landCells[0]) ?? 0);
   }
   const real = realNames(cfg) ? firstPeoples(m) : undefined;
   if (real) seeds.splice(0, seeds.length, ...real.keys());
@@ -384,4 +385,5 @@ function beginnings(w: World, cfg: MapConfig) {
     if (m.graze[i] > OPEN && m.fert[i] < 0.4 && chance(w, 0.02)) learn(w, i, TK.herding);
   }
   w.firsts.farming = w.firsts.pottery = w.firsts.herding = 1;
+  headstart(w);
 }

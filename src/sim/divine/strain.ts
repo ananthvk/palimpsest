@@ -352,10 +352,11 @@ export function comeApart(w: World, pan: Pan, g: God) {
 function fallout(w: World, g: God, home: number, lost: number) {
   remains(w, home, g.name);
   const m = w.m;
+  const used = w.magic?.spent;
   for (const i of m.landCells) {
     const d = apart(m, i, home);
     if (d > 60) continue;
-    if (m.mana) m.mana[i] = clamp(m.mana[i] + 0.012 * lost * (1 - d / 60));
+    if (used) used[i] = clamp(used[i] - 0.05 * lost * (1 - d / 60));
     w.boon[i] = clamp(w.boon[i] * 1.15, 0.2, 1.8);
   }
   // The rest is awake, and does not know whose it is.

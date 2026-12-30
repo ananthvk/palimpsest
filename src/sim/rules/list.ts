@@ -61,6 +61,9 @@ export const RULES = {
       need: [0, 5, 1, 'How much people burn, where 1 is usual'],
       fields: [0.1, 10, 1, 'How much coal and oil the ground holds, where 1 is usual'],
       warming: [0, 5, 1, 'How much the smoke warms the world, where 1 is usual'],
+      hum: [0, 6, 1, 'How much power engines can draw out of ground that hums, where 1 is usual'],
+      sun: [0, 6, 1, 'How much power people can catch from sun and wind, where 1 is usual'],
+      atoms: [0, 6, 1, 'How much power there is in atoms, where 1 is usual'],
     },
   },
   seams: {

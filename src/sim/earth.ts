@@ -233,6 +233,11 @@ export function earthRivers(m: StaticMap): Beds {
           if (sea(was)) mouths.add(i);
         } else if (sea(i) && was >= 0 && m.land[was]) mouths.add(was);
         was = i;
+        // The course ends one step short of the water.
+        const last = (k === 2 && !q) || (k === p.length - 2 && q === n);
+        if (last && m.land[i] && m.elev[i] < 0.12) {
+          for (let d = 0; d < 8; d++) if (sea(m.nb[i * 8 + d])) mouths.add(i);
+        }
       }
     }
   }

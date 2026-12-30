@@ -104,7 +104,14 @@ export class Engine {
   private post(x: ToWorker, tr: Transferable[] = []) {
     this.w.postMessage(x, tr);
   }
-  start(save: Save, screen: 'title' | 'play') {
+  /** Where on the title page the whole map must fit, in screen points. Null lets it fill the page. */ pane: {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+  } | null = null;
+  /** `behind` is how old the world behind the title page is. */
+  start(save: Save, screen: 'title' | 'play', behind = 700) {
     this.f = null;
     this.track = { ...fresh(), graves: this.track.graves };
     this.follow = null;
@@ -124,13 +131,14 @@ export class Engine {
     this.notes = [];
     this.order = [];
     this.m = null;
-    if (screen === 'title') save = { ...save, year: 700 };
+    if (screen === 'title') save = { ...save, year: behind };
+    else this.pane = null;
     this.save = save;
     this.pages.open(this);
     this.screen = screen;
     this.arrived = this.asked = false;
     this.legend = undefined;
-    this.mode = save.mode === 'pantheon' && screen === 'play' ? 'faiths' : 'realms';
+    this.mode = save.mode === 'pantheon' && screen === 'play' ? 'faiths' : this.pane ? 'land' : 'realms';
     this.progress = { year: 0, to: 1, what: 'Raising mountains' };
     this.stale = true;
     const p = this.port;
@@ -655,11 +663,11 @@ export function useEngine(): Engine {
   return E;
 }
 
-export { SHAPES, SIZES, encode, decode } from './link';
-import { SIZES } from './link';
+export { SHAPES, SIZES, encode, decode, measure } from './link';
+import { measure } from './link';
 import { Pages } from '../game/pages';
 export function makeSave(seed: number, shape: Shape, size: number, mode: Mode, land = 0.38, year = 0): Save {
-  return { v: 1, cfg: { seed, shape, w: SIZES[size].w, h: SIZES[size].h, land }, acts: [], year, mode };
+  return { v: 1, cfg: { seed, shape, ...measure(shape, size), land }, acts: [], year, mode };
 }
 export const store = {
   all(): Save[] {

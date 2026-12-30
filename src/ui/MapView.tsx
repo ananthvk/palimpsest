@@ -202,7 +202,12 @@ export function MapView() {
         }
         s.dirty = true;
       }
-      if (E.screen === 'title' && !calm) {
+      if (E.screen === 'title' && E.pane) {
+        const f = E.pane;
+        cam.z = Math.min(f.w / m.w, f.h / m.h);
+        cam.x = m.w / 2 - (f.x + f.w / 2 - s.W / 2) / cam.z;
+        cam.y = m.h / 2 - (f.y + f.h / 2 - s.H / 2) / cam.z;
+      } else if (E.screen === 'title' && !calm) {
         cam.x = m.w / 2 + Math.sin(now / 21000) * m.w * 0.05;
         cam.y = m.h / 2 + Math.cos(now / 26000) * m.h * 0.04;
         s.dirty = true;
@@ -242,10 +247,12 @@ export function MapView() {
       }
       s.dirty = false;
       s.lit = now;
-      const mz = Math.min(s.W / m.w, s.H / m.h) * 0.8;
-      cam.z = Math.max(mz, Math.min(64, cam.z));
-      cam.x = Math.max(0, Math.min(m.w, cam.x));
-      cam.y = Math.max(0, Math.min(m.h, cam.y));
+      if (!E.pane) {
+        const mz = Math.min(s.W / m.w, s.H / m.h) * 0.8;
+        cam.z = Math.max(mz, Math.min(64, cam.z));
+        cam.x = Math.max(0, Math.min(m.w, cam.x));
+        cam.y = Math.max(0, Math.min(m.h, cam.y));
+      }
       const sel =
         E.sel &&
         ((E.sel.kind === 'polity' && !['cultures', 'tongues', 'faiths', 'land'].includes(E.mode)) ||

@@ -40,7 +40,7 @@ export function App() {
     }
   }, []);
   useEffect(() => {
-    if (e.screen === 'title' && e.f && !e.progress && !e.speed) E.run(6);
+    if (e.screen === 'title' && e.f && !e.progress && !e.speed && !e.pane) E.run(6);
   });
   useEffect(() => {
     const k = (ev: KeyboardEvent) => {

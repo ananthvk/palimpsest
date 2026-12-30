@@ -1,6 +1,8 @@
 // A world is its seed plus what was done to it, so a whole history fits in a link.
 import type { Save } from '../protocol';
-import type { Shape } from '../sim/terrain';
+import { cleanMake } from '../sim/make';
+import { cleanDrawn } from '../sim/drawn';
+import type { MapConfig, Shape } from '../sim/terrain';
 import { PW, type PowerKey } from '../sim/powers';
 export const SHAPES: { key: Shape; name: string }[] = [
   { key: 'continents', name: 'Continents' },
@@ -8,12 +10,51 @@ export const SHAPES: { key: Shape; name: string }[] = [
   { key: 'archipelago', name: 'Islands' },
   { key: 'inland sea', name: 'Inland sea' },
   { key: 'two worlds', name: 'Two worlds' },
+  { key: 'earth', name: 'The real Earth' },
+  { key: 'drawn', name: 'Drawn by you' },
 ];
 export const SIZES = [
   { key: 'small', name: 'Small', w: 136, h: 86 },
   { key: 'medium', name: 'Medium', w: 176, h: 110 },
   { key: 'large', name: 'Large', w: 224, h: 140 },
 ];
+/** Least and most share of the map that can be land. */
+export const LAND = [0.06, 0.85];
+/** The real Earth is twice as wide as it is high, with about as many places on it. */
+const EARTH_SIZES = [
+  [152, 76],
+  [196, 98],
+  [250, 125],
+];
+export function measure(shape: Shape, size: number): { w: number; h: number } {
+  const s = SIZES[size];
+  return shape === 'earth' ? { w: EARTH_SIZES[size][0], h: EARTH_SIZES[size][1] } : { w: s.w, h: s.h };
+}
+/**
+ * Optional fields of the map settings that travel in a link: a name, and what makes it safe to read from a stranger.
+ * A system that adds a field to MapConfig adds one line here.
+ */
+export const FIELDS: Record<string, (v: unknown) => unknown> = {
+  make: cleanMake,
+  drawn: cleanDrawn,
+};
+const packFields = (c: MapConfig) => {
+  const from = c as unknown as Record<string, unknown>;
+  const o = Object.fromEntries(
+    Object.keys(FIELDS)
+      .filter(k => from[k] !== undefined)
+      .map(k => [k, from[k]]),
+  );
+  return Object.keys(o).length ? o : 0;
+};
+export const readFields = (x: unknown): Partial<MapConfig> =>
+  x && typeof x === 'object'
+    ? Object.fromEntries(
+        Object.entries(FIELDS)
+          .map(([k, clean]) => [k, clean((x as Record<string, unknown>)[k])] as const)
+          .filter(([, v]) => v !== undefined),
+      )
+    : {};
 const b64 = (s: string) =>
   btoa(unescape(encodeURIComponent(s)))
     .replace(/\+/g, '-')
@@ -45,6 +86,7 @@ export function encode(s: Save): string {
       c.nature === 'magic' ? 1 : c.nature === 'wild' ? 2 : 0,
       c.off ?? 0,
       s.wise ? 1 : 0,
+      packFields(c),
     ]),
   );
 }
@@ -70,9 +112,10 @@ export function decode(t: string): Save | null {
         shape: SHAPES[a[2]].key,
         w: a[3],
         h: a[4],
-        land: Math.min(0.6, Math.max(0.2, a[5] / 100)),
+        land: Math.min(LAND[1], Math.max(LAND[0], a[5] / 100)),
         ...(a[11] === 1 || a[11] === 2 ? { nature: (['magic', 'wild'] as const)[a[11] - 1] } : {}),
         ...(a[12] > 0 && a[12] < 16 ? { off: a[12] | 0 } : {}),
+        ...readFields(a[14]),
       },
       pick: Array.isArray(a[10]) && a[10][0] > 0 ? [a[10][0] | 0, String(a[10][1]).slice(0, 18)] : undefined,
       year: a[7] === 1 ? 0 : Math.max(0, Math.min(20000, a[6] | 0)),

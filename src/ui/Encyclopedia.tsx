@@ -12,7 +12,7 @@ import { PLACE } from '../sim/deeptime';
 import { BIOMES } from '../sim/kinds';
 import type { CityV } from '../protocol';
 import type { Beast, Folk, Matter, Plant } from '../sim/life';
-import type { Nature } from '../sim/nature';
+import { natureKey, type Nature } from '../sim/nature';
 
 type Tab =
   | 'world'
@@ -727,7 +727,7 @@ export default function Encyclopedia({ close: shut }: { close: () => void }) {
         {tab === 'world' && (
           <div className="worldpage">
             <Plate
-              id={`globe${m.cfg.seed}${m.cfg.nature}`}
+              id={`globe${natureKey(m.cfg)}`}
               w={640}
               h={250}
               label={`${n.world} from far away`}
@@ -739,7 +739,9 @@ export default function Encyclopedia({ close: shut }: { close: () => void }) {
                 ? `A world of ${n.pull < 0.85 ? 'light steps' : n.pull > 1.2 ? 'heavy steps' : 'ordinary weight'} under ${n.suns > 1 ? `two suns, the greater one ${n.star.word}` : `a ${n.star.word} sun called ${n.star.name}`}. Its leaves are the colour that light leaves them.`
                 : n.kind === 'magic'
                   ? `Much like the world you know, except that the ground hums in places. Where the violet lines run, there is mana.`
-                  : 'The one you know. Only the people are new.'}
+                  : m.cfg.make
+                    ? 'Close to the one you know, with some of its numbers changed. The people are new.'
+                    : 'The one you know. Only the people are new.'}
             </p>
             <Facts
               a={[

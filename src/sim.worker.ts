@@ -1,5 +1,6 @@
 import { buried, reads } from './sim/ruins';
 import { DUST } from './sim/soil';
+import { inOrder } from './gate';
 import { buildMap, BIOMES, RESOURCES, type StaticMap } from './sim/terrain';
 import { createWorld } from './sim/create';
 import { step } from './sim/step';
@@ -494,8 +495,9 @@ function onOracle(d: FromOracle) {
   }
 }
 
-self.onmessage = (e: MessageEvent<ToWorker>) => {
-  const d = e.data;
+const orders = inOrder<ToWorker>(d => (d.t === 'new' ? d.save.cfg : undefined), obey);
+self.onmessage = (e: MessageEvent<ToWorker>) => orders(e.data);
+function obey(d: ToWorker) {
   switch (d.t) {
     case 'new': {
       if (d.port) {
@@ -705,7 +707,7 @@ self.onmessage = (e: MessageEvent<ToWorker>) => {
       send({ t: 'reply', id: d.id, data: answer(d.kind, d.ref) });
       break;
   }
-};
+}
 /** The families that held the most thrones for the longest, and when. */
 function houses(): HouseD[] {
   const by = new Map<number, HouseD>();

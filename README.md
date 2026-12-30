@@ -7,8 +7,10 @@ Nothing in the world is scripted. Terrain, climate, peoples, languages, faiths, 
 ## Ways to play
 
 - **Pantheon.** Four gods, one world. Choose a people, live on their worship, and win three in five souls before three rival gods do. The rivals spend the same power on the same miracles.
-- **Sandbox.** Watch, or use any of 25 powers at no cost. Drag the timeline to look at the past. Rewind to any year, change something or roll new luck, and compare the new history with the one you undid.
+- **Sandbox.** Watch, or use any of 27 powers at no cost. Drag the timeline to look at the past. Rewind to any year, change something or roll new luck, and compare the new history with the one you undid.
 - **The Oracle.** You speak prophecies about a world that does not know you exist, then spend limited influence making them come true. The odds are real: before each chapter the game plays the future forward many times and counts what happens. Unlikely prophecies pay more.
+
+In any mode you can follow one realm, people or faith. You hear all its news, and when it ends, time stops for its epitaph and you choose whose story comes next.
 
 A world is its seed plus what you did to it, so a whole history fits in a link.
 
@@ -24,6 +26,8 @@ A world is its seed plus what you did to it, so a whole history fits in a link.
 | Reach | A state's orders fade with travel time from its capital. Roads, writing and rail stretch it. |
 | Decay | Success swells the court. Corruption grows with size and age until someone reforms it or it breaks. |
 | Grudges | Every war leaves a memory that makes the next one likelier. Conquered lands remember who they were. |
+| Marvels | Quiet, well-run realms can enter a golden age. Great cities raise great minds. Captains plant colonies. Unhappy minorities sometimes leave. |
+| Wonders | Temples spread faith, libraries ideas, gardens calm, harbours trade. Conquerors rededicate or burn them, and time takes the rest. |
 
 ## Running it
 
@@ -33,6 +37,7 @@ npm run dev        # play locally
 npm test           # laws hold, history replays exactly
 npx tsx scripts/pantheon.ts smart 1,2,3   # and the Pantheon
 npm run history 42 2000   # print a chronicle in the terminal: seed, years
+node scripts/play.mjs http://localhost:4173 .shots 90   # play Pantheon through the real buttons (after npx vite preview --port 4173)
 npm run playtest smart 1,2,3   # let a bot play the Oracle (passive, random, greedy or smart)
 ```
 

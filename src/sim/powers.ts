@@ -49,7 +49,7 @@ export interface Act { y: number; k: PowerKey | 'luck' | 'law'; c: number; a?: n
 export function act(w: World, x: Act): string {
   if (x.k === 'law') return setLaw(w, x.c);
   if (x.k === 'luck') { w.rng = hash(w.rng, x.c) | 0; return ''; }
-  index(w); const m = w.m, i = x.c, r = PW[x.k].r ?? 0; if (i >= 0 && !m.land[i] && !x.a) return 'That is open sea. Pick a place on land.';
+  index(w); const m = w.m, i = x.c, r = PW[x.k].r ?? 0; if (i >= 0 && !m.land[i]) return 'That is open sea. Pick a place on land.';
   const p = x.a ? w.pol[x.a] : i >= 0 && w.own[i] ? w.pol[w.own[i]] : null; if (PW[x.k].target !== 'cell' && (!p || p.died)) return 'No realm rules there. Pick land inside a border.';
   const say = (s: string, c = i, lv = 2) => ev(w, 'god', w.pan && w.pan.by > 1 ? Math.min(2, lv) : lv, w.pan?.by ? `${w.pan.gods[w.pan.by - 1]?.name ?? 'A god'}: ${s}` : s, c); const at = i >= 0 ? nearCity(w, i) : '';
   switch (x.k) {

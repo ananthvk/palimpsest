@@ -78,8 +78,11 @@ export function war(w: World, a: Polity, d: Polity, why: string): War | null {
 hooks.war = war;
 
 export function campaigns(w: World) {
-  w.battles.length = 0; w.stats.wars = w.active.length; if (!w.active.length) return; const m = w.m; cells.clear(); const enemy = new Map<number, War>(); const fronts = new Map<number, number>();
+  w.battles.length = 0; w.stats.wars = w.active.length; const m = w.m; cells.clear(); const enemy = new Map<number, War>(); const fronts = new Map<number, number>();
   for (const x of w.active) { const W = w.wars[x]; for (const a of W.a) for (const d of W.d) { enemy.set(a * 65536 + d, W); enemy.set(d * 65536 + a, W); } for (const q of [...W.a, ...W.d]) fronts.set(q, (fronts.get(q) ?? 0) + 1); }
+  // An army goes home when its realm is gone or its war is over, even if no treaty said so.
+  for (const i of m.landCells) if (w.occ[i] && !enemy.has(w.occ[i] * 65536 + w.own[i])) w.occ[i] = 0;
+  if (!w.active.length) return;
   const add = (h: number, g: number, i: number, j: number) => { const k = h * 65536 + g; if (!enemy.has(k)) return; let l = cells.get(k); if (!l) cells.set(k, (l = [])); l.push(i, j); };
   for (const i of m.landCells) { const h = w.occ[i] || w.own[i]; if (!h || !fronts.has(h)) continue; for (let d = 0; d < 8; d++) { const j = m.nb[i * 8 + d]; if (j < 0) continue; if (m.land[j]) { const g = w.occ[j] || w.own[j]; if (g && g !== h) add(h, g, i, j); } } if (m.coast[i]) { const q = i * NL + ((i + w.year) % NL), j = m.link[q]; if (j >= 0 && m.linkd[q] <= sailRange(w.pol[h].k0, w.pol[h].k1)) { const g = w.occ[j] || w.own[j]; if (g && g !== h) add(h, g, i, j); } } }
   for (const [k, l] of cells) {

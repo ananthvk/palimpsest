@@ -25,6 +25,7 @@ describe('the world', () => {
   it('stays sane for two thousand years', () => {
     const w = run(createWorld(cfg, map), 2000); expect(w.alive.length).toBeGreaterThan(5);
     for (const i of map.landCells) { expect(Number.isFinite(w.pop[i]) && w.pop[i] >= 0).toBe(true); expect(w.mix[i] >= 0 && w.mix[i] <= 0.5001).toBe(true); expect(w.cul[i]).toBeGreaterThan(0); if (w.own[i]) expect(w.pol[w.own[i]].died).toBe(0); }
+    const ghosts = map.landCells.filter(i => w.occ[i] && w.pol[w.occ[i]].died); step(w); for (const i of ghosts) expect(w.occ[i] && w.pol[w.occ[i]].died).toBeFalsy();
     for (const id of w.alive) { const p = w.pol[id]; expect(Number.isFinite(p.mil) && Number.isFinite(p.gold)).toBe(true); if (p.over) expect(w.pol[p.over].died).toBe(0); }
   });
   it('survives every power at every kind of target', () => {
@@ -41,5 +42,9 @@ describe('foundations', () => {
   it('has maths that matches the built-in functions closely', () => { for (const x of [-20, -1.3, 0, 0.4, 3, 15]) { expect(dexp(x) / Math.exp(x)).toBeCloseTo(1, 9); expect(dsin(x)).toBeCloseTo(Math.sin(x), 8); } expect(dlog(37)).toBeCloseTo(Math.log(37), 9); expect(dpow(8, 0.62)).toBeCloseTo(8 ** 0.62, 8); });
   it('keeps browser-dependent maths out of the simulation', () => { for (const f of readdirSync('src/sim')) expect(readFileSync(`src/sim/${f}`, 'utf8').match(/Math\.(sin|cos|tan|exp|pow|log\w*|atan2?|hypot|random)\(| \*\* (?!31)\d/g) ?? [], f).toEqual([]); });
   it('has a technology tree with no loops or gaps', () => { for (const t of TECHS) for (const p of PRE[t.id]) { expect(p).toBeDefined(); expect(TECHS[p].era).toBeLessThanOrEqual(t.era); } });
+  it('drops nonsense acts from a link, and shrugs off nonsense targets', () => {
+    const bad = [{ y: 1, k: 'toString', c: 5 }, { y: 1, k: 'bless', c: 1e7 }, { y: 0.5, k: 'bless', c: 5 }, { y: 1, k: 'bless', c: -4 }, { y: 2, k: 'bless', c: 5 }] as never[]; expect(decode(encode({ v: 1, cfg, acts: bad, year: 10, mode: 'sandbox' }))!.acts).toHaveLength(1);
+    const w = run(createWorld(cfg, map), 300), sea = map.land.findIndex(x => !x); for (const p of POWERS) for (const a of [undefined, 1, 99999]) expect(act(w, { y: w.year, k: p.key, c: sea, a, b: 99999 })).not.toBe('');
+  });
   it('round-trips a world link and rejects junk', () => { const s = { v: 1 as const, cfg, acts: [{ y: 40, k: 'bless' as const, c: 900 }], year: 300, mode: 'sandbox' as const }; const d = decode(encode(s))!; expect(d.cfg).toEqual(cfg); expect(d.acts[0]).toMatchObject({ y: 40, k: 'bless', c: 900 }); const q = decode(encode({ ...s, mode: 'pantheon', hard: 1.5, pick: [3, 'Ōb'] }))!; expect(q).toMatchObject({ mode: 'pantheon', hard: 1.5, pick: [3, 'Ōb'], year: 300 }); expect(q.acts).toHaveLength(1); expect(decode('garbage')).toBeNull(); expect(decode('')).toBeNull(); });
 });

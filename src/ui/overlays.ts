@@ -5,7 +5,7 @@ import type { StaticMap } from '../sim/terrain';
 import { climateMap } from '../game/climates';
 import { E } from './engine';
 
-const ASKS: Partial<Record<MapMode, string>> = { money: 'moneyMap' };
+const ASKS: Partial<Record<MapMode, string>> = { money: 'moneyMap', goods: 'goodsMap' };
 /** Layers that come from the map alone, worked out once for each map. */
 const DRAWN: Partial<Record<MapMode, (m: StaticMap) => Overlay>> = { climate: climateMap };
 let drawn: { m: StaticMap; mode: MapMode; map: Overlay } | null = null;

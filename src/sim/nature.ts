@@ -68,7 +68,7 @@ export interface Nature extends Sky {
   /** Wild food, 1 here. */ forage?: number;
   crop: number;
   mount: Beast | null;
-  /** Names of the sixteen goods. */ goods: string[];
+  /** Names of the  goods. */ goods: string[];
   tech: Partial<Record<string, Partial<Tech>>>;
 }
 export const EARTH_SKY: Sky = {
@@ -127,7 +127,7 @@ function ownSky(c: MapConfig): Sky {
   const g = { rng: hash(c.seed, 4242) | 0 };
   const word = wordsmith(c.seed);
   const wild = c.nature === 'wild';
-  const res = new Array(16).fill(1);
+  const res = new Array(RESOURCES.length).fill(1);
   if (!wild) {
     res[R.Gems] = 3.2;
     res[R.Coal] = 0.6;
@@ -203,6 +203,8 @@ function ownSky(c: MapConfig): Sky {
     stone(R.Marble, 'stone', 4, 0.8, 0.7),
     stone(R.Coal, 'fuel', 2, 1, 0.24),
     stone(R.Oil, 'fuel', 0.5, 0.6, 0.2),
+    metal(R.Heavy, 6, 0.2),
+    metal(R.Rare, 4, 0.3),
   ];
   matter[8].sides = 0;
   if (mana) {

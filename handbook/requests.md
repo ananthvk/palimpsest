@@ -89,14 +89,14 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [ ] | **Every kind of calamity** | Floods, eruptions, storms, anything a real world has. Made worlds have kinds of their own, such as magic that blows up |
 | [x] | **One map, one question** | A map for everything that moves. The others show only their answer and the great cities |
 | [x] | **No realm for ever** | After 3,000 years one country held everything. Find out why and make distance, neighbours and size tell |
-| [ ] | **Oil, coal and buried things** | Oil and other minerals that only later knowledge can find and use, and the changes they bring. True places on the Earth map |
+| [x] | **Oil, coal and buried things** | Oil and other minerals that only later knowledge can find and use, and the changes they bring. True places on the Earth map |
 | [ ] | **New faiths from old thoughts** | Faiths and philosophies that grow from several others joined |
 | [ ] | **Rebels and traitors** | Rebellions with leaders, commanders who change sides, betrayals between allies |
 | [ ] | **After the last war** | Bombs that end an age, poisoned land, shelters, and the long rebuilding among the ruins |
 | [ ] | **Minds that are made** | Machines that think, several of them at once, what peoples do with them, and what they do with peoples. Either side may rebel |
 | [ ] | **Blood and birth** | Every people has inborn traits that mix when peoples do. Children of two kinds, how they are treated, and the countries they found. Poisoned land changes what is born there |
-| [ ] | **Ways to travel change** | From feet and beasts to wheels, sails, rails, engines, wings and what comes after. In late ages the old ways are gone from the map |
-| [ ] | **Learning from the enemy** | A weapon or craft used against you can be copied: captured, taken apart, understood |
+| [x] | **Ways to travel change** | From feet and beasts to wheels, sails, rails, engines, wings and what comes after. In late ages the old ways are gone from the map |
+| [x] | **Learning from the enemy** | A weapon or craft used against you can be copied: captured, taken apart, understood |
 | [ ] | **Storms at sea** | Ships can be lost, from the weather and the water they cross |
 | [ ] | **Follow a person** | Pick anybody, a wizard or a baker, in any way to play, and live beside them for their whole life, slowly, with their family, friends, rivals and secrets |
 | [ ] | **Story finder** | The game finds the best dramas in its own history and writes each up as an outline for a story |
@@ -106,6 +106,12 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [x] | **Rivers that do not crawl** | They looked like worms or snakes. Smoother courses, green banks, and no moving dashes |
 | [x] | **Plain maps** | Maps of cultures, languages, faiths, knowledge and people are flat sheets with no terrain in them |
 | [x] | **Trees where trees grow** | Woods follow rain, warmth, height and rivers |
+| [ ] | **Real Earth with real names** | A mode of its own: the real map with real peoples, realms, cities and tongues in their homelands, as in the well known games of civilization. History is still played out by the rules, but tends towards what happened. The Earth map with made names stays as another choice |
+| [x] | **A round world** | The east and west edges are joined, for ships, trade, wars, winds and the view. The map stays flat to look at |
+| [ ] | **The shape of the world** | People argue about whether the world is flat. Myths, sailors and scholars take sides, somebody sails round it, and what people believe changes. The same for other great turns of thought and industry. In invented worlds the flat earth may be the truth: the shape of the world is a setting, and a flat one has an edge and something holding it up, a beast perhaps |
+| [ ] | **Sins and virtues** | Beasts, and people of power, have the great vices of old stories, pride, greed, lust, envy, gluttony, wrath and sloth, and the virtues against them. They act on them |
+| [ ] | **Teachings of faiths** | What a faith asks of people: food, fasts, burial, pictures, war, money, marriage, the life after. Built from the kinds of rules that the faiths of the Earth really have, mixed anew. The rules do something. Real faiths are named only in the real Earth mode, and described fairly |
+| [ ] | **Every people of fantasy** | Blood drinkers, merfolk, giants, fae, undead and the rest of the literature. Each is one entry of data. So are faith rules, kinds of magic and whole presets, because more presets and more story generators will come |
 | [ ] | **Everything from the area** | Buildings, clothes and food all come from the land where a people lives |
 | [x] | **Winds and currents** | Trade winds, westerlies and sea currents, made by rule in every world and true on Earth. They carry rain and warmth, and ships use them |
 | [x] | **Climate by its proper names** | Rain and warmth through the year, and the Köppen class of each province |

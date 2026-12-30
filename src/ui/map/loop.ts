@@ -10,7 +10,7 @@ import { buildRivers } from '../../render/rivers';
 import { marching } from '../../render/armies';
 import { whenGrown } from '../../render/woods';
 import type { Peak } from '../../game/movers';
-import { cam, frameWorld, hold, steer } from './camera';
+import { cam, cam as at, frameWorld, hold, steer } from './camera';
 import { caption, drawLow, drawMid, drawTop, lively, regrow, type Known } from './scenes';
 import { current, refresh, track } from './pick';
 
@@ -32,6 +32,25 @@ const REST = 450;
 const RELIEF = 1.55;
 const deviceScale = () => Math.min(2, devicePixelRatio || 1);
 
+/** Provinces that names and roads may reach over the seam. */
+const OVERHANG = 14;
+/** Which copies of a round world are in view, the main one first. */
+function turns(m: { w: number; round: boolean }, W: number): number[] {
+  if (!m.round) return [0];
+  const half = W / 2 / cam.z + OVERHANG;
+  return [0, -1, 1].filter(k => !k || (cam.x - half < (k + 1) * m.w && cam.x + half > k * m.w));
+}
+/** One of each thing: the copy nearest to the middle of the view. */
+function nearest(all: Thing[], W: number): Thing[] {
+  const best = new Map<string, Thing>();
+  all.forEach((t, n) => {
+    const key = t.id ?? `${n}`;
+    const had = best.get(key);
+    if (!had || Math.abs(t.x - W / 2) < Math.abs(had.x - W / 2)) best.set(key, t);
+  });
+  return [...best.values()];
+}
+
 export class MapLoop {
   W = 0;
   H = 0;
@@ -47,6 +66,7 @@ export class MapLoop {
     labels: [],
     peaks: [],
     fights: [],
+    taken: [],
     hover: -1,
     stamp: '',
   };
@@ -269,7 +289,9 @@ export class MapLoop {
     }
   }
   private drawLand() {
-    const plain = ['cultures', 'tongues', 'faiths', 'land', 'heights', 'climate', 'winds'].includes(E.mode);
+    const plain = ['cultures', 'tongues', 'faiths', 'land', 'heights', 'climate', 'goods', 'winds'].includes(
+      E.mode,
+    );
     const s = E.sel;
     const lit =
       s &&
@@ -287,12 +309,22 @@ export class MapLoop {
     );
     this.count.land++;
   }
-  private scene(g: CanvasRenderingContext2D, now: number): Scene {
-    const { W, H } = this;
+  /** Draws a sheet once, or once for each side of the seam when a round world is seen across it. */
+  private sheet(g: CanvasRenderingContext2D, now: number, draw: (s: Scene, turn: number) => void) {
     const d = deviceScale();
     g.setTransform(d, 0, 0, d, 0, 0);
     g.globalAlpha = 1;
-    g.clearRect(0, 0, W, H);
+    g.clearRect(0, 0, this.W, this.H);
+    turns(E.m!, this.W).forEach((k, n) => {
+      g.save();
+      draw(this.scene(g, now, k), n);
+      g.restore();
+    });
+  }
+  /** `turn` is how many times round the world this copy of it lies. */
+  private scene(g: CanvasRenderingContext2D, now: number, turn: number): Scene {
+    const { W, H } = this;
+    const cam = { x: at.x - turn * E.m!.w, y: at.y, z: at.z };
     return {
       g,
       m: E.m!,
@@ -309,18 +341,20 @@ export class MapLoop {
   }
   private drawSheets(now: number, all: boolean, urgent: boolean) {
     this.known.hover = this.hover;
-    if (all) drawLow(this.scene(this.pens.low, now), this.known, deviceScale());
+    if (all) this.sheet(this.pens.low, now, (s, n) => drawLow(s, this.known, deviceScale(), n === 0));
     // The top comes first, because it decides where battles gather. The sheets lie in their own order anyway.
     if (all || OVER.length || (urgent && E.power)) {
       things.length = 0;
-      drawTop(this.scene(this.pens.top, now), this.known);
-      this.found.top = [...things];
+      this.known.fights = [];
+      this.known.taken = [];
+      this.sheet(this.pens.top, now, s => drawTop(s, this.known));
+      this.found.top = nearest(things, this.W);
       this.count.top++;
     }
     const t = performance.now();
     things.length = 0;
-    drawMid(this.scene(this.pens.mid, now), this.known);
-    this.found.mid = [...things];
+    this.sheet(this.pens.mid, now, (s, n) => drawMid(s, this.known, n === 0));
+    this.found.mid = nearest(things, this.W);
     this.count.mid++;
     this.count.midMs += performance.now() - t;
   }

@@ -48,6 +48,8 @@ export const enum R {
   Coal,
   Oil,
   Fish,
+  /** What the atom is split from. */ Heavy,
+  /** What thinking machines are made of. */ Rare,
 }
 export const RESOURCES = [
   'None',
@@ -66,6 +68,8 @@ export const RESOURCES = [
   'Coal',
   'Oil',
   'Fisheries',
+  'Uranium',
+  'Rare earths',
 ];
 /** What a world can do without: peoples that stand still, knowledge that is lost, and luck in who thinks of what. */
 export const OFF = { still: 1, loss: 2, luck: 4, soil: 8 } as const;

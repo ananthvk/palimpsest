@@ -309,6 +309,8 @@ export interface World {
   city: Uint16Array;
   ruin: Uint8Array;
   /** How worn the soil is. See soil.ts. */ soil?: Float32Array;
+  /** What can be dug, caught or picked in each province now. Starts as the map has it. */ res: Uint8Array;
+  /** What was found and what ran out. See seams.ts. */ seams?: import('./seams').Seams;
   traffic: Float32Array;
   langs: Lang[];
   cultures: Culture[];

@@ -1,4 +1,5 @@
 // Collects what the picture of a city needs to know.
+import { eastOf } from '../sim/around';
 import { disk } from '../sim/land';
 import { know } from '../sim/core';
 import { TK, eraOf } from '../sim/tech';
@@ -38,7 +39,7 @@ function growing(w: World, t: City): PlanIn['rings'] {
 export function planIn(w: World, t: City, deep = true): PlanIn {
   const m = w.m;
   const i = t.cell;
-  const way = (a: number, b: number) => Math.atan2(m.sy[b] - m.sy[a], m.sx[b] - m.sx[a]);
+  const way = (a: number, b: number) => Math.atan2(m.sy[b] - m.sy[a], eastOf(m, b, a));
   const r = w.religions[t.dead ? (t.rel ?? 0) : w.rel[i]];
   let sx = 0;
   let sy = 0;
@@ -48,7 +49,7 @@ export function planIn(w: World, t: City, deep = true): PlanIn {
     const j = m.nb[i * 8 + d];
     if (j < 0) continue;
     if (!m.land[j]) {
-      sx += m.sx[j] - m.sx[i];
+      sx += eastOf(m, j, i);
       sy += m.sy[j] - m.sy[i];
     } else if (m.down[j] === i && m.flux[j] > uf) {
       uf = m.flux[j];

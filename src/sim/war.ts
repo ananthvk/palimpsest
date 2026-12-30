@@ -1,4 +1,6 @@
 // Laws of enmity: who grows to hate whom, when they fight, how fronts move and how peace is made.
+import { eastOf } from './around';
+import { takeApart } from './capture';
 import { abandon } from './soil';
 import { shelter } from './heights';
 import { L } from './laws';
@@ -538,7 +540,7 @@ export function campaigns(w: World) {
       const i = l[s];
       const j = l[s + 1];
       if ((w.occ[i] || w.own[i]) !== a.id || (w.occ[j] || w.own[j]) !== d.id) continue;
-      const far = Math.abs(m.sx[i] - m.sx[j]) + Math.abs(m.sy[i] - m.sy[j]) > 3.2;
+      const far = Math.abs(eastOf(m, i, j)) + Math.abs(m.sy[i] - m.sy[j]) > 3.2;
       const pa =
         (a.mil / fronts.get(a.id)!) * reachAt(w, a, i) * (far ? 0.35 + 0.4 * w.cultures[a.cul].tr[5] : 1);
       const pd =
@@ -717,6 +719,10 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
       r.gr = clamp(r.gr + 0.12 + (win === 'd' ? 0.3 : 0));
       s.gr = clamp(s.gr + 0.12 + (win === 'a' ? 0.3 : 0));
     }
+  }
+  if (win && !A.died && !D.died) {
+    takeApart(w, L, X, false);
+    takeApart(w, X, L, true);
   }
   let res = note || 'White peace';
   const seen = A.peak + D.peak > 60;

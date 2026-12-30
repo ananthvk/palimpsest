@@ -272,7 +272,7 @@ const PlantPage = ({ p }: { p: Plant }) => (
 );
 function MatterPage({ q, n }: { q: Matter; n: Nature }) {
   const m = E.m!;
-  const cells = m.landCells.filter(i => m.res[i] === q.role);
+  const cells = m.landCells.filter(i => E.f!.live.res[i] === q.role);
   const role: Record<number, string> = {
     1: 'The first metal anyone works here',
     2: 'The metal that arms the many',
@@ -283,6 +283,8 @@ function MatterPage({ q, n }: { q: Matter; n: Nature }) {
     10: 'Temples and palaces',
     13: 'Feeds the engines',
     14: 'Feeds the later engines',
+    16: 'What the atom is split from',
+    17: 'What thinking machines are made of',
   };
   return (
     <article className="entry">

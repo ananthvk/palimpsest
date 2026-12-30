@@ -1,4 +1,5 @@
 import { hue } from '../sim/life';
+import { column } from '../sim/around';
 import type { StaticMap } from '../sim/terrain';
 
 const VS = `#version 300 es
@@ -10,7 +11,7 @@ void main(){ gl_Position=vec4(p,0.,1.); vec2 s=(p*.5+.5); s.y=1.-s.y; c=uCam.xy+
 // The land itself never changes, so it can be drawn once into two textures (BAKE) and read back while things move (FAST).
 const HEAD = `precision highp float; precision highp int; precision highp usampler2D;
 in vec2 c;
-uniform vec2 uSize; uniform float uPx, uLine, uFill, uTerr, uGlow, uNight, uRelief, uTopo, uFlat; uniform int uSel; uniform bool uHover; uniform int uHov;
+uniform vec2 uSize; uniform float uPx, uLine, uFill, uTerr, uGlow, uNight, uRelief, uTopo, uFlat, uRound; uniform int uSel; uniform bool uHover; uniform int uHov;
 uniform vec4 uLeaf, uDeep; uniform sampler2D tH, tClim, tCol, tCol2, tSite, tBakeA, tBakeB; uniform usampler2D tId;
 float h1(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y); }
@@ -72,56 +73,58 @@ float light(vec4 r,vec2 q,float deep){
   return clamp(sh,.34,1.56);
 }
 `;
-const TERRAIN = `  float px=1./uPx; int fine=px<5.?4:px<12.?5:px<26.?6:7; vec4 rl=relief(q,fine); float h=rl.x;
-  float rag=(fb(q*2.3)-.5)*.045+(fb(q*7.)-.5)*.016; float hs=H(q)+rag*(1.-smoothstep(.0,.35,abs(H(q)))); vec2 g=rl.yz;
-  vec4 cl=texture(tClim,q/uSize);
-  vec2 wq=q+vec2(fb(q*.9)-.5,fb(q*.9+40.)-.5)*.95+vec2(fb(q*3.1+7.)-.5,fb(q*3.1+70.)-.5)*.32;
+// Everything about one spot that never changes. Noise does not know that the world is round, so just before the seam the
+// spot is worked out twice, once as the end of the map and once as its beginning, and one fades into the other.
+const TERRAIN = `
+struct Spot{ vec3 gr; float sh, hs, swell; vec2 wo; };
+Spot spot(vec2 q,int fine,float deep){
+  Spot o; vec4 rl=relief(q,fine); float raw=H(q); float rag=(fb(q*2.3)-.5)*.045+(fb(q*7.)-.5)*.016; o.hs=raw+rag*(1.-smoothstep(.0,.35,abs(raw)));
+  o.wo=vec2(fb(q*.9)-.5,fb(q*.9+40.)-.5)*.95+vec2(fb(q*3.1+7.)-.5,fb(q*3.1+70.)-.5)*.32; o.swell=fb(q*.35); o.gr=vec3(.6); o.sh=1.;
+  if(o.hs>-.12){ o.gr=ground(rl,texture(tClim,q/uSize),q); o.sh=light(rl,q,deep); } return o; }
+Spot land(vec2 q,float deep){
+  float px=1./uPx; int fine=px<5.?4:px<12.?5:px<26.?6:7; Spot a=spot(q,fine,deep); if(uRound<.5) return a;
+  float s=smoothstep(uSize.x-3.,uSize.x-.02,q.x); if(s<=0.) return a; Spot b=spot(q-vec2(uSize.x,0.),fine,deep);
+  return Spot(mix(a.gr,b.gr,s),mix(a.sh,b.sh,s),mix(a.hs,b.hs,s),mix(a.swell,b.swell,s),mix(a.wo,b.wo,s)); }
 `;
 const BAKE = `#version 300 es
-${HEAD}${RELIEF}layout(location=0) out vec4 oA; layout(location=1) out vec4 oB;
-void main(){ vec2 q=c;
-${TERRAIN}
-  float sh=light(rl,q,2.); oA=vec4(ground(rl,cl,q),(sh-.3)/1.3); oB=vec4(hs,wq-q,fb(q*.35)); }`;
+${HEAD}${RELIEF}${TERRAIN}layout(location=0) out vec4 oA; layout(location=1) out vec4 oB;
+void main(){ Spot p=land(c,2.); oA=vec4(p.gr,(p.sh-.3)/1.3); oB=vec4(p.hs,p.wo,p.swell); }`;
 const body = (fast: boolean) => `#version 300 es
 ${fast ? '#define FAST' : ''}
-${HEAD}${TINTS}${RELIEF}out vec4 o;
+${HEAD}${TINTS}${RELIEF}${fast ? '' : TERRAIN}out vec4 o;
+// Where a column is kept, and whether there is one at all.
+int col0(int x){ int w=int(uSize.x); return uRound>.5?(x+w*2)%w:x; }
+bool off(ivec2 k){ return k.y<0||k.y>=int(uSize.y)||(uRound<.5&&(k.x<0||k.x>=int(uSize.x))); }
+// Beyond the edge of a flat world the sea falls for a while, and then there is only the dark.
+vec3 beyond(vec2 q){ vec2 far=max(max(-q,q-uSize),0.); float d=max(far.x,far.y); float along=far.x>far.y?q.y:q.x; float streak=vn(vec2(along*5.,d*.7))*.6+vn(vec2(along*17.,d*1.6))*.4;
+  float fall=smoothstep(7.,0.,d); vec3 dark=vec3(.045,.06,.10)+vec3(.5,.55,.6)*step(.9965,h1(floor(q*7.)))*smoothstep(3.,9.,d); vec3 water=mix(vec3(.33,.55,.63),vec3(.86,.94,.95),streak*smoothstep(0.,.8,d)); return mix(dark,water,fall*fall*(.55+.45*streak)); }
 void main(){
-  vec2 q=c; if(q.x<0.||q.y<0.||q.x>=uSize.x||q.y>=uSize.y){ vec3 dp=vec3(.372,.576,.639); if(uDeep.a>0.) dp=mix(dp,dye(dp,uDeep.rgb),uDeep.a); o=uNight>.5?vec4(.055,.095,.165,1.):vec4(dp,1.); return; }
+  vec2 q=c; if(uRound>.5) q.x=mod(q.x,uSize.x); else if(q.x<0.||q.y<0.||q.x>=uSize.x||q.y>=uSize.y){ o=vec4(beyond(q)*(uNight>.5?.6:1.),1.); return; }
+  if(q.x<0.||q.y<0.||q.x>=uSize.x||q.y>=uSize.y){ vec3 dp=vec3(.372,.576,.639); if(uDeep.a>0.) dp=mix(dp,dye(dp,uDeep.rgb),uDeep.a); o=uNight>.5?vec4(.055,.095,.165,1.):vec4(dp,1.); return; }
 #ifdef FAST
-  vec4 A=texture(tBakeA,q/uSize), B=texture(tBakeB,q/uSize); float hs=B.r, sea01=B.a, sh=A.a*1.3+.3; vec2 wq=q+B.gb;
+  vec4 A=texture(tBakeA,q/uSize), B=texture(tBakeB,q/uSize); float hs=B.r, swell=B.a, sh=A.a*1.3+.3; vec2 wq=q+B.gb; vec3 gr=A.rgb;
 #else
-${TERRAIN}  float sea01=0.;
+  Spot p=land(q,uRelief); float hs=p.hs, swell=p.swell, sh=p.sh; vec2 wq=q+p.wo; vec3 gr=p.gr;
 #endif
   ivec2 b=ivec2(floor(wq)); float d1=99.; ivec2 c1=ivec2(-1); vec2 s1=vec2(0); bool isL=hs>0.;
-  if(isL)for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ ivec2 k=b+ivec2(x,y); if(k.x<0||k.y<0||k.x>=int(uSize.x)||k.y>=int(uSize.y))continue; vec4 s=texelFetch(tSite,k,0); if(s.b<.5)continue; vec2 v=vec2(k)+s.rg-wq; float d=dot(v,v); if(d<d1){d1=d;c1=k;s1=v;} }
-  vec3 col; float ab=1.5*uLine;
-  if(!isL){ 
-#ifdef FAST
-    col=sea(hs,sea01);
-#else
-    col=sea(hs,fb(q*.35));
-#endif
+  if(isL)for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ ivec2 k=b+ivec2(x,y); if(off(k))continue; vec4 s=texelFetch(tSite,ivec2(col0(k.x),k.y),0); if(s.b<.5)continue; vec2 v=vec2(k)+s.rg-wq; float d=dot(v,v); if(d<d1){d1=d;c1=k;s1=v;} }
+  vec3 col; bool got=d1<98.; ivec2 at=ivec2(col0(c1.x),c1.y); float ab=1.5*uLine;
+  if(!isL){ col=sea(hs,swell);
     if(uFlat>.5) col=vec3(.62,.735,.765); if(uTopo>.5) col=tint(hs); col=mix(col,vec3(.16,.30,.36),smoothstep(ab*.055+.004,0.,-hs)*.75); }
   else {
-    
-#ifdef FAST
-    vec3 gr=A.rgb;
-#else
-    vec3 gr=ground(rl,cl,q); float sh=light(rl,q,uRelief);
-#endif
-    float own=0.; if(c1.x>=0) own=texelFetch(tCol,c1,0).a; float tr=mix(max(uTerr,.72),uTerr,step(.01,own)); vec3 base=mix(vec3(dot(gr,vec3(.34,.45,.21)))*vec3(1.03,1.02,.97),gr,tr); base=mix(base,vec3(.93,.93,.90),(1.-tr)*.42);
+    float own=0.; if(got) own=texelFetch(tCol,at,0).a; float tr=mix(max(uTerr,.72),uTerr,step(.01,own)); vec3 base=mix(vec3(dot(gr,vec3(.34,.45,.21)))*vec3(1.03,1.02,.97),gr,tr); base=mix(base,vec3(.93,.93,.90),(1.-tr)*.42);
     // A plain sheet: only colours and shores, no ground to read through.
     if(uFlat>.5){ base=vec3(.90,.902,.872); sh=1.; }
     col=base;
-    if(c1.x>=0){
-      uvec2 me=texelFetch(tId,c1,0).rg; uint id=me.r; vec4 f=texelFetch(tCol,c1,0), f2=texelFetch(tCol2,c1,0); float bd=9.; float bs=9.;
+    if(got){
+      uvec2 me=texelFetch(tId,at,0).rg; uint id=me.r; vec4 f=texelFetch(tCol,at,0), f2=texelFetch(tCol2,at,0); float bd=9.; float bs=9.;
       // Inside a realm there is no border to look for.
-      if(me.g>0u)for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){ ivec2 k=c1+ivec2(x,y); if((x==0&&y==0)||k.x<0||k.y<0||k.x>=int(uSize.x)||k.y>=int(uSize.y))continue; vec4 s=texelFetch(tSite,k,0); if(s.b<.5)continue; uint j=texelFetch(tId,k,0).r; vec2 v=vec2(k)+s.rg-wq; vec2 dd=v-s1; float bis=dot(.5*(s1+v),normalize(dd)); if(j!=id)bd=min(bd,bis); bool A=int(id)==uSel,B=int(j)==uSel; if(A!=B)bs=min(bs,bis); }
-      float a=f.a*uFill; float edge=smoothstep(1.15,.0,bd)*uGlow; vec3 fc=f.rgb; if(f2.a>0.){ float st=fract((q.x+q.y)*1.35); float w=clamp(f2.a,.0,.5); float aa=clamp(uPx*1.9,.02,.3); float m=smoothstep(w+aa,w-aa,abs(st-.5)*2.); fc=mix(fc,f2.rgb,m*step(uPx,.4)+(1.-step(uPx,.4))*w); a=max(a,.55*uFill*step(.001,f2.a)); }
+      if(me.g>0u)for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){ ivec2 k=c1+ivec2(x,y); if((x==0&&y==0)||off(k))continue; ivec2 kk=ivec2(col0(k.x),k.y); vec4 s=texelFetch(tSite,kk,0); if(s.b<.5)continue; uint j=texelFetch(tId,kk,0).r; vec2 v=vec2(k)+s.rg-wq; vec2 dd=v-s1; float bis=dot(.5*(s1+v),normalize(dd)); if(j!=id)bd=min(bd,bis); bool A=int(id)==uSel,B=int(j)==uSel; if(A!=B)bs=min(bs,bis); }
+      float a=f.a*uFill; float edge=smoothstep(1.15,.0,bd)*uGlow; vec3 fc=f.rgb; if(f2.a>0.){ float st=fract(q.x*floor(uSize.x*1.35)/uSize.x+q.y*1.35); float w=clamp(f2.a,.0,.5); float aa=clamp(uPx*1.9,.02,.3); float m=smoothstep(w+aa,w-aa,abs(st-.5)*2.); fc=mix(fc,f2.rgb,m*step(uPx,.4)+(1.-step(uPx,.4))*w); a=max(a,.55*uFill*step(.001,f2.a)); }
       col=mix(col,fc*mix(1.,.93,edge),clamp(a*(.62+.5*edge),0.,.97));
       if(f.a>0.||uGlow>.5){ float bw=1.15*uLine+.018; col=mix(col,fc*.36+vec3(.02,.03,.05),smoothstep(bw+uPx,bw-uPx*.4,bd)*.86*uGlow); }
       if(uSel>0){ float bw=1.5*uLine+.012; if(int(id)!=uSel) col=mix(col,vec3(dot(col,vec3(.33)))*1.06,.42); col=mix(col,vec3(.998,.985,.88),1.-smoothstep(bw,bw+uPx,bs)); }
-      if(uHover){ int ci=c1.y*int(uSize.x)+c1.x; if(ci==uHov) col=mix(col,vec3(1.),.22); }
+      if(uHover){ int ci=at.y*int(uSize.x)+at.x; if(ci==uHov) col=mix(col,vec3(1.),.22); }
     }
     if(uTopo>.5){ col=tint(hs); sh=mix(1.,sh,.62); } float lit=clamp(1.+(sh-1.)*mix(.86,1.12,step(1.01,uRelief)),.34,1.55); col*=lit; col=mix(col,col*vec3(.86,.93,1.14),clamp(1.-lit,0.,.6)); col=mix(col,col*vec3(1.05,1.01,.93),clamp(lit-1.,0.,.5)); col=mix(col,vec3(.13,.20,.24),smoothstep(ab*.06+.006,0.,hs)*.8);
   }
@@ -152,6 +155,7 @@ export class MapGL {
   t: Record<string, WebGLTexture> = {};
   w = 0;
   h = 0;
+  round = false;
   paint: Paint | null = null;
   private baked = false;
   private land = new Uint8Array(0);
@@ -238,6 +242,7 @@ export class MapGL {
       'uRelief',
       'uTopo',
       'uFlat',
+      'uRound',
       'uSel',
       'uHover',
       'uHov',
@@ -281,6 +286,7 @@ export class MapGL {
       gl.uniform2f(u.uRes, W, -H);
       gl.uniform3f(u.uCam, this.w / 2, this.h / 2, D);
       gl.uniform2f(u.uSize, this.w, this.h);
+      gl.uniform1f(u.uRound, this.round ? 1 : 0);
       gl.uniform1f(u.uPx, 1 / D);
       this.skies(u);
       this.strips(W, H, this.light ? 24 : 8);
@@ -303,7 +309,7 @@ export class MapGL {
     const f = linear ? gl.LINEAR : gl.NEAREST;
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, this.round ? gl.REPEAT : gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   }
   private leaf = [0, 0, 0, 0];
@@ -320,6 +326,7 @@ export class MapGL {
     const gl = this.gl;
     this.w = m.w;
     this.h = m.h;
+    this.round = m.round;
     this.baked = false;
     this.land = new Uint8Array(m.land);
     this.tex('tH', 0, true);
@@ -380,8 +387,10 @@ export class MapGL {
         let near = 0;
         if (L[i]) {
           for (let v = Math.max(0, y - 2); v <= Math.min(h - 1, y + 2) && !near; v++) {
-            for (let u = Math.max(0, x - 2); u <= Math.min(w - 1, x + 2); u++) {
-              const j = v * w + u;
+            for (let u = x - 2; u <= x + 2; u++) {
+              const col = column(this, u);
+              if (col < 0) continue;
+              const j = v * w + col;
               if (L[j] && id[j] !== id[i]) {
                 near = 1;
                 break;
@@ -426,6 +435,7 @@ export class MapGL {
     gl.uniform1f(u.uRelief, relief);
     gl.uniform1f(u.uTopo, k.topo ? 1 : 0);
     gl.uniform1f(u.uFlat, k.flat ? 1 : 0);
+    gl.uniform1f(u.uRound, this.round ? 1 : 0);
     gl.uniform1i(u.uSel, sel);
     gl.uniform1i(u.uHover, hov >= 0 ? 1 : 0);
     gl.uniform1i(u.uHov, hov);

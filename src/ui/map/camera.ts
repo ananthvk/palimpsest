@@ -1,18 +1,27 @@
 // Where the map looks. Kept outside React, because it changes with every frame.
 import { E } from '../engine';
 import type { Cam } from '../../render/overlay';
+import { shorter } from '../../sim/around';
 import type { StaticMap } from '../../sim/terrain';
 import { current, setFollow } from './pick';
 
 export const cam: Cam = { x: 88, y: 55, z: 6 };
 export const ZOOM = { most: 64, least: 2 };
 
+/** How small the world may get. A round one fills the width before it would be seen twice, unless the window is very wide. */
+const least = (m: StaticMap, W: number, H: number) =>
+  m.round ? Math.min(W / m.w, (H / m.h) * 1.35) : Math.min(W / m.w, H / m.h) * 0.8;
 /** The whole world in view, or filling the screen where that is better. */
 export function frameWorld(m: StaticMap, W: number, H: number) {
   cam.x = m.w / 2;
   cam.y = m.h / 2;
   const fill = Math.max(W / m.w, H / m.h);
-  cam.z = E.screen === 'title' ? fill * 1.15 : W < 700 ? fill : Math.min(W / m.w, H / m.h) * 1.06;
+  cam.z =
+    E.screen === 'title'
+      ? fill * 1.15
+      : W < 700
+        ? fill
+        : Math.max(least(m, W, H), Math.min(fill, Math.min(W / m.w, H / m.h) * 1.06));
 }
 /** A panel hides part of the map. The middle of what is left is a little to the side, or higher up on a phone. */
 function aside(W: number): [number, number] {
@@ -42,7 +51,7 @@ export function steer(m: StaticMap, W: number, H: number, now: number, dt: numbe
   if (E.fly) {
     const [sx, sy] = aside(W);
     const k = calm ? 1 : 1 - Math.pow(0.87, Math.max(1, dt / 16));
-    const tx = E.fly.x + sx;
+    const tx = cam.x + shorter(m, E.fly.x + sx - cam.x);
     const ty = E.fly.y + sy;
     cam.x += (tx - cam.x) * k;
     cam.y += (ty - cam.y) * k;
@@ -56,7 +65,7 @@ export function steer(m: StaticMap, W: number, H: number, now: number, dt: numbe
   if (at) {
     const [sx, sy] = aside(W);
     const k = calm ? 1 : 1 - Math.pow(0.93, Math.max(1, dt / 16));
-    const dx = at[0] + sx - cam.x;
+    const dx = shorter(m, (((at[0] % m.w) + m.w) % m.w) + sx - cam.x);
     const dy = at[1] + sy - cam.y;
     if (Math.abs(dx) + Math.abs(dy) < 0.4 / cam.z) return false;
     cam.x += dx * k;
@@ -67,9 +76,8 @@ export function steer(m: StaticMap, W: number, H: number, now: number, dt: numbe
 }
 export function hold(m: StaticMap, W: number, H: number) {
   if (E.pane) return;
-  const least = Math.min(W / m.w, H / m.h) * 0.8;
-  cam.z = Math.max(least, Math.min(ZOOM.most, cam.z));
-  cam.x = Math.max(0, Math.min(m.w, cam.x));
+  cam.z = Math.max(least(m, W, H), Math.min(ZOOM.most, cam.z));
+  cam.x = m.round ? ((cam.x % m.w) + m.w) % m.w : Math.max(0, Math.min(m.w, cam.x));
   cam.y = Math.max(0, Math.min(m.h, cam.y));
 }
 /** Zooms by `k` and keeps the place under the finger where it is. */

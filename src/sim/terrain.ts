@@ -1,12 +1,13 @@
 import { sq, clamp, dsin, lerp, smooth, dexp } from './dmath';
 import { Noise } from './noise';
+import { closed, column, isRound, shorter } from './around';
 import { natureOf, skyOf, type Nature, type Sky } from './nature';
 import { hash01, rnd, rint, range } from './rng';
 import { B, R } from './kinds';
 export * from './kinds';
 
 /** Value of each resource to trade and to a treasury. */
-export const RES_VALUE = [0, 1, 1.2, 3, 2.2, 1, 1.2, 2.6, 2, 2.6, 1, 1.3, 1.4, 1, 1.5, 0.9];
+export const RES_VALUE = [0, 1, 1.2, 3, 2.2, 1, 1.2, 2.6, 2, 2.6, 1, 1.3, 1.4, 1, 1.5, 0.9, 2, 2.2];
 
 import { asked, dial, type Make } from './make';
 import { PLANET, easeAt, planetOf, type Planet } from './planet';
@@ -49,6 +50,7 @@ export interface StaticMap {
   h: number;
   n: number;
   cfg: MapConfig;
+  /** The east and west edges are the same place. See around.ts. */ round: boolean;
   hm: Float32Array;
   hw: number;
   hh: number;
@@ -88,6 +90,8 @@ export function buildMap(cfg: MapConfig): StaticMap {
   const hw = w * S;
   const hh = h * S;
   const g = { rng: seed | 0 };
+  const round = isRound(cfg);
+  const lie = { w, round };
   const N1 = new Noise(seed);
   const N2 = new Noise(seed + 101);
   const N3 = new Noise(seed + 202);
@@ -160,7 +164,7 @@ export function buildMap(cfg: MapConfig): StaticMap {
   const mountains = dial(cfg, 'mountains');
   const rough = dial(cfg, 'rough');
   const ragged = dial(cfg, 'coast');
-  const drawn = cfg.shape === 'drawn' ? drawnBase(cfg.drawn ?? '') : null;
+  const drawn = cfg.shape === 'drawn' ? drawnBase(cfg.drawn ?? '', round) : null;
 
   const hm = new Float32Array(hw * hh);
   /** How much of each height is mountain, and the rest is the slow swell of a continent. */
@@ -170,17 +174,19 @@ export function buildMap(cfg: MapConfig): StaticMap {
   const ch = h + 1;
   const base = new Float32Array(cw * ch);
   const ridge = new Float32Array(cw * ch);
+  const pushX = closed(lie, (x, y) => N2.fbm(x * 0.045, y * 0.045, 3));
+  const pushY = closed(lie, (x, y) => N3.fbm(x * 0.045, y * 0.045, 3));
   for (let y = 0; y < ch; y++) {
     for (let x = 0; x < cw; x++) {
-      const wx = x + N2.fbm(x * 0.045, y * 0.045, 3) * 14 * ragged;
-      const wy = y + N3.fbm(x * 0.045, y * 0.045, 3) * 14 * ragged;
+      const wx = x + pushX(x, y) * 14 * ragged;
+      const wy = y + pushY(x, y) * 14 * ragged;
       let d1 = 1e9;
       let d2 = 1e9;
       let a = 0;
       let b = 0;
       for (let i = 0; i < np; i++) {
         const p = plates[i];
-        const d = (p.x - wx) * (p.x - wx) + (p.y - wy) * (p.y - wy);
+        const d = sq(shorter(lie, p.x - wx)) + sq(p.y - wy);
         if (d < d1) {
           d2 = d1;
           b = a;
@@ -193,7 +199,7 @@ export function buildMap(cfg: MapConfig): StaticMap {
       }
       const pa = plates[a];
       const pb = plates[b];
-      let ex = pb.x - pa.x;
+      let ex = shorter(lie, pb.x - pa.x);
       let ey = pb.y - pa.y;
       const el = Math.sqrt(ex * ex + ey * ey) || 1;
       ex /= el;
@@ -202,13 +208,14 @@ export function buildMap(cfg: MapConfig): StaticMap {
       const edge = (d2 - d1) / (2 * el);
       let c = -0.35;
       for (const q of blobs) {
-        const d = ((q.x - wx) * (q.x - wx) + (q.y - wy) * (q.y - wy)) / (q.r * q.r);
+        const d = (sq(shorter(lie, q.x - wx)) + sq(q.y - wy)) / (q.r * q.r);
         c += q.a * dexp(-d * 1.6);
       }
       c += (pa.c - 0.5) * 0.12;
       const ed = Math.min(x, w - x) / (w * 0.07);
       const ey2 = Math.min(y, h - y) / (h * 0.07);
-      c -= (1 - smooth(0, 1, ed)) * 1.2 + (1 - smooth(0, 1, ey2)) * 1.0;
+      // A round world likes some sea at the seam, so that the first view of it is not cut in half. A flat one ends in water.
+      c -= (1 - smooth(0, 1, ed)) * (round ? 0.3 : 1.2) + (1 - smooth(0, 1, ey2)) * 1.0;
       base[y * cw + x] = drawn ? drawn((x + 0.5) / cw, (y + 0.5) / ch) : c;
       ridge[y * cw + x] = clamp(conv, -0.6, 1.5) * dexp(-(edge * edge) / 14);
     }
@@ -217,15 +224,18 @@ export function buildMap(cfg: MapConfig): StaticMap {
     for (let p = 0; p < 2; p++) {
       const s = f.slice();
       for (let y = 1; y < ch - 1; y++) {
-        for (let x = 1; x < cw - 1; x++) {
+        for (let x = round ? 0 : 1; x < (round ? cw : cw - 1); x++) {
           const k = y * cw + x;
+          // The first and the last column are the same one on a round world.
+          const o = x ? k - 1 : k + w - 1;
+          const e = x < w ? k + 1 : k - w + 1;
           f[k] =
             (s[k] * 4 +
-              (s[k - 1] + s[k + 1] + s[k - cw] + s[k + cw]) * 2 +
-              s[k - cw - 1] +
-              s[k - cw + 1] +
-              s[k + cw - 1] +
-              s[k + cw + 1]) /
+              (s[o] + s[e] + s[k - cw] + s[k + cw]) * 2 +
+              s[o - cw] +
+              s[e - cw] +
+              s[o + cw] +
+              s[e + cw]) /
             16;
         }
       }
@@ -233,6 +243,10 @@ export function buildMap(cfg: MapConfig): StaticMap {
   }
   /** Slow fields, noise and mountain chains, added up for every sample. */
   const raise = () => {
+    const swell = closed(lie, (x, y) => N1.fbm(x * 0.055, y * 0.055, 6));
+    const chain = closed(lie, (x, y) => N2.ridge(x * 0.11, y * 0.11, 4));
+    const nicks = closed(lie, (x, y) => N1.fbm(x * 0.23 + 7, y * 0.23, 3));
+    const lumps = closed(lie, (x, y) => N2.fbm(x * 0.4 + 31, y * 0.4, 3));
     for (let y = 0; y < hh; y++) {
       const fy = y / S;
       const y0 = Math.floor(fy);
@@ -244,15 +258,15 @@ export function buildMap(cfg: MapConfig): StaticMap {
         const k = y0 * cw + x0;
         const c = lerp(lerp(base[k], base[k + 1], tx), lerp(base[k + cw], base[k + cw + 1], tx), ty);
         const r = lerp(lerp(ridge[k], ridge[k + 1], tx), lerp(ridge[k + cw], ridge[k + cw + 1], tx), ty);
-        const f = N1.fbm(fx * 0.055, fy * 0.055, 6);
+        const f = swell(fx, fy);
         let e = c + f * (drawn ? 0.3 : 0.62);
         if (r > 0) {
-          const up = r * (0.25 + 0.75 * N2.ridge(fx * 0.11, fy * 0.11, 4)) * 0.75 * mountains;
+          const up = r * (0.25 + 0.75 * chain(fx, fy)) * 0.75 * mountains;
           lift[y * hw + x] = up;
           e += up;
         } else e += r * 0.12;
-        if (ragged !== 1) e += (ragged - 1) * 0.16 * N1.fbm(fx * 0.23 + 7, fy * 0.23, 3);
-        if (rough !== 1) e += (rough - 1) * 0.14 * N2.fbm(fx * 0.4 + 31, fy * 0.4, 3);
+        if (ragged !== 1) e += (ragged - 1) * 0.16 * nicks(fx, fy);
+        if (rough !== 1) e += (rough - 1) * 0.14 * lumps(fx, fy);
         hm[y * hw + x] = e;
       }
     }
@@ -265,7 +279,7 @@ export function buildMap(cfg: MapConfig): StaticMap {
     if (planet.relief !== 1) {
       for (let i = 0; i < hm.length; i++) if (hm[i] > 0) hm[i] = Math.min(1.15, hm[i] * planet.relief);
     }
-    if (islands < 1) drown(hm, hw, (1 - islands) * hm.length * 0.012);
+    if (islands < 1) drown(hm, hw, round, (1 - islands) * hm.length * 0.012);
   }
 
   const f32 = () => new Float32Array(n);
@@ -274,6 +288,7 @@ export function buildMap(cfg: MapConfig): StaticMap {
     h,
     n,
     cfg,
+    round,
     hm,
     hw,
     hh,
@@ -319,9 +334,9 @@ export function buildMap(cfg: MapConfig): StaticMap {
       if (m.land[i]) m.elev[i] = Math.max(0.004, m.elev[i]);
       m.fault[i] = cfg.shape === 'earth' ? earthFault(x / w, y / h) : Math.abs(ridge[y * cw + x]);
       for (let d = 0; d < 8; d++) {
-        const X = x + DX[d];
+        const X = column(lie, x + DX[d]);
         const Y = y + DY[d];
-        if (X >= 0 && Y >= 0 && X < w && Y < h) m.nb[i * 8 + d] = Y * w + X;
+        if (X >= 0 && Y >= 0 && Y < h) m.nb[i * 8 + d] = Y * w + X;
       }
     }
   }
@@ -370,7 +385,7 @@ function seaLevel(hm: Float32Array, lift: Float32Array, share: number | null) {
   }
 }
 /** Islands smaller than so many samples go under. The greatest land always stays. */
-function drown(hm: Float32Array, hw: number, least: number) {
+function drown(hm: Float32Array, hw: number, round: boolean, least: number) {
   const seen = new Uint8Array(hm.length);
   const lands: number[][] = [];
   for (let s = 0; s < hm.length; s++) {
@@ -386,8 +401,8 @@ function drown(hm: Float32Array, hw: number, least: number) {
           land.push(j);
         }
       };
-      if (x) go(i - 1);
-      if (x < hw - 1) go(i + 1);
+      if (x || round) go(x ? i - 1 : i + hw - 1);
+      if (x < hw - 1 || round) go(x < hw - 1 ? i + 1 : i - hw + 1);
       go(i - hw);
       go(i + hw);
     }
@@ -414,15 +429,16 @@ function leys(m: StaticMap, k: number): Float32Array {
   const A = new Noise(m.cfg.seed + 303);
   const C = new Noise(m.cfg.seed + 404);
   const o = new Float32Array(m.n);
-  const line = (N: Noise, x: number, y: number) => {
-    const v = Math.abs(N.fbm(x * 0.028, y * 0.028, 2));
-    return clamp(1 - v * 13);
+  const run = (N: Noise, off: number) => {
+    const f = closed(m, (x, y) => N.fbm((x + off) * 0.028, y * 0.028, 2));
+    return (x: number, y: number) => clamp(1 - Math.abs(f(x, y)) * 13);
   };
+  const [first, second] = [run(A, 0), run(C, 90)];
   for (const i of m.landCells) {
     const x = i % m.w;
     const y = Math.floor(i / m.w);
-    const a = line(A, x, y);
-    const b = line(C, x + 90, y);
+    const a = first(x, y);
+    const b = second(x, y);
     o[i] = clamp((Math.max(a, b) * 0.6 + a * b * 1.6 + (m.res[i] === R.Gems ? 0.3 : 0)) * k);
   }
   return o;
@@ -453,17 +469,14 @@ function remake(m: StaticMap, p: Planet) {
 }
 function weather(m: StaticMap, N: Noise, sky: Sky, planet: Planet) {
   const { w, h, n } = m;
+  const warmer = closed(m, (x, y) => N.fbm(x * 0.03, y * 0.03, 3));
+  const wetter = closed(m, (x, y) => N.fbm(x * 0.06 + 50, y * 0.06, 4));
   for (let i = 0; i < n; i++) {
     const y = Math.floor(i / w);
     const x = i % w;
     const lat = Math.abs(y / (h - 1) - 0.5) * 2;
     m.temp[i] = clamp(
-      0.99 -
-        lat * lat * 0.62 -
-        lat * 0.38 +
-        N.fbm(x * 0.03, y * 0.03, 3) * 0.13 -
-        Math.max(0, m.elev[i]) * 0.42 +
-        sky.temp,
+      0.99 - lat * lat * 0.62 - lat * 0.38 + warmer(x, y) * 0.13 - Math.max(0, m.elev[i]) * 0.42 + sky.temp,
     );
   }
   const airs = m.airs!;
@@ -492,9 +505,7 @@ function weather(m: StaticMap, N: Noise, sky: Sky, planet: Planet) {
       lat < 0.2 ? 0.28 * (1 - lat / 0.2) : lat < 0.52 ? -0.2 * (1 - Math.abs(lat - 0.36) / 0.16) : 0.05;
     // Shores washed by warm water are warm and damp. Those washed by cold water are neither.
     m.temp[i] = clamp(m.temp[i] + airs.gift[i] * 0.8);
-    m.moist[i] = clamp(
-      0.07 + a[i] * 0.9 + belt + airs.gift[i] * 1.6 + N.fbm(x * 0.06 + 50, y * 0.06, 4) * 0.4 + sky.wet,
-    );
+    m.moist[i] = clamp(0.07 + a[i] * 0.9 + belt + airs.gift[i] * 1.6 + wetter(x, y) * 0.4 + sky.wet);
   }
 }
 
@@ -723,7 +734,7 @@ function seaLinks(m: StaticMap) {
           stamp[j] = s;
           if (m.land[j]) {
             if (r < 2 || i === s) continue;
-            const dx = (j % w) - x0;
+            const dx = shorter(m, (j % w) - x0);
             const dy = Math.floor(j / w) - y0;
             if (m.mass[j] === m.mass[s] && (Math.abs(dx) + Math.abs(dy) < 4 || r > 8)) continue;
             const k = (dx > 0 ? 1 : 0) | (dy > 0 ? 2 : 0) | (Math.abs(dx) > Math.abs(dy) ? 4 : 0);
@@ -749,9 +760,10 @@ export function cellAt(m: StaticMap, x: number, y: number): number {
   let bd = 1e9;
   for (let j = Y - 1; j <= Y + 1; j++) {
     for (let i = X - 1; i <= X + 1; i++) {
-      if (i < 0 || j < 0 || i >= m.w || j >= m.h) continue;
-      const k = j * m.w + i;
-      const d = sq(m.sx[k] - x) + sq(m.sy[k] - y);
+      const col = column(m, i);
+      if (col < 0 || j < 0 || j >= m.h) continue;
+      const k = j * m.w + col;
+      const d = sq(shorter(m, m.sx[k] - x)) + sq(m.sy[k] - y);
       if (d < bd) {
         bd = d;
         b = k;

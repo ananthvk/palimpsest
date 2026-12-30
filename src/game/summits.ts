@@ -1,4 +1,5 @@
 // The highest points of the land, and what a height is in metres.
+import { apart } from '../sim/around';
 import type { StaticMap } from '../sim/terrain';
 
 /** Metres for one unit of height in `m.hm`. The highest land is a little over one unit. */
@@ -15,7 +16,7 @@ export function summits(m: StaticMap): number[] {
   const out: number[] = [];
   for (const i of high) {
     if (out.length >= MOST) break;
-    if (out.every(j => (m.sx[i] - m.sx[j]) ** 2 + (m.sy[i] - m.sy[j]) ** 2 > APART * APART)) out.push(i);
+    if (out.every(j => apart(m, i, j) > APART * APART)) out.push(i);
   }
   done.set(m, out);
   return out;

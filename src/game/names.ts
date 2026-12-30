@@ -1,5 +1,6 @@
 // What the names on a page mean, and who says something else. Realms keep their names in the world, because they depend
 // on when people met. The names of cities and peoples are worked out here when someone asks.
+import { eastOf } from '../sim/around';
 import { C, V } from '../sim/core';
 import { B } from '../sim/kinds';
 import { cap, type Lang } from '../sim/language';
@@ -173,7 +174,7 @@ function nickname(w: World, id: number, by: number, L: Lang[]): NameLine {
   const likes = habit(L, lang).taste;
   const m = w.m;
   const home = COUNTRY[m.biome[cu.home]];
-  const dx = m.sx[cu.home] - m.sx[w.cultures[by].home];
+  const dx = eastOf(m, cu.home, w.cultures[by].home);
   const dy = m.sy[cu.home] - m.sy[w.cultures[by].home];
   const flat = Math.abs(dx) > Math.abs(dy);
   const side: Idea = flat ? (dx > 0 ? 'sunrise' : 'sunset') : dy > 0 ? 'south' : 'north';

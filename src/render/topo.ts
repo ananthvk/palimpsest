@@ -47,7 +47,7 @@ function cut(m: StaticMap, tx: number, ty: number): Tile {
   const k = m.hw / m.w;
   const x0 = Math.floor(tx * TILE * k);
   const y0 = Math.floor(ty * TILE * k);
-  const x1 = Math.min(m.hw - 1, Math.floor((tx + 1) * TILE * k));
+  const x1 = Math.min(m.round ? m.hw : m.hw - 1, Math.floor((tx + 1) * TILE * k));
   const y1 = Math.min(m.hh - 1, Math.floor((ty + 1) * TILE * k));
   const lines = Object.fromEntries(
     (['bold', 'half', 'fine', 'close', 'sea', 'deep', 'surf', 'swell'] as Kind[]).map(q => [q, new Path2D()]),
@@ -59,9 +59,10 @@ function cut(m: StaticMap, tx: number, ty: number): Tile {
   for (let y = y0; y < y1; y++) {
     for (let x = x0; x < x1; x++) {
       const i = y * hw + x;
+      const e = x + 1 < hw ? i + 1 : i + 1 - hw;
       const a = hm[i];
-      const b = hm[i + 1];
-      const c = hm[i + hw + 1];
+      const b = hm[e];
+      const c = hm[e + hw];
       const d = hm[i + hw];
       const lo = Math.min(a, b, c, d);
       const hi = Math.max(a, b, c, d);

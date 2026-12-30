@@ -25,6 +25,12 @@ const share = (v: number) =>
 const LIGHT = ['Red', 'Orange', 'Yellow', 'White', 'Blue'];
 
 export const LINES: Record<Dial, Line> = {
+  form: {
+    name: 'Shape',
+    note: 'Sail far enough on a round world and you come home. A flat one has an edge',
+    say: v => ['As chance has it', 'Round', 'Flat'][Math.round(v)],
+    whole: true,
+  },
   mass: {
     name: 'Mass',
     note: 'Heavy worlds have low mountains and tired walkers',
@@ -162,7 +168,20 @@ export const GROUPS: { name: string; note: string; dials: Dial[] }[] = [
   {
     name: 'The planet',
     note: 'What it weighs, what it breathes and what it turns around.',
-    dials: ['mass', 'air', 'oxygen', 'warmth', 'tilt', 'day', 'year', 'moons', 'suns', 'star', 'shield'],
+    dials: [
+      'form',
+      'mass',
+      'air',
+      'oxygen',
+      'warmth',
+      'tilt',
+      'day',
+      'year',
+      'moons',
+      'suns',
+      'star',
+      'shield',
+    ],
   },
   {
     name: 'The land',

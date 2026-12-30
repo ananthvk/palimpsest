@@ -4,6 +4,7 @@
 //
 // None of this draws on the world's luck, so worlds without a nature of their own keep their exact history. In those
 // worlds the names are kept but nothing is announced.
+import { eastOf } from './around';
 import { P, C, V, ev, fresh, know, the } from './core';
 import { landName } from './language';
 import { bend, compound, countryName, habit, knows, say, type Idea, type Source } from './naming';
@@ -211,7 +212,7 @@ export function foreignName(w: World, p: Polity, q: Polity): Called | null {
   if (w.year - p.born < 90) {
     offer('founder', bend(L, lang, founder), `Land of ${founder}`, 'after its first ruler', 0.8);
   }
-  const dx = w.m.sx[p.cap] - w.m.sx[q.cap];
+  const dx = eastOf(w.m, p.cap, q.cap);
   const dy = w.m.sy[p.cap] - w.m.sy[q.cap];
   const wide =
     Math.abs(dx) > Math.abs(dy) ? Math.abs(dx) / (Math.abs(dy) + 1) : Math.abs(dy) / (Math.abs(dx) + 1);

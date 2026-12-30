@@ -26,6 +26,7 @@ import { beasts } from './beasts';
 import { letters } from './letters';
 import { soil } from './soil';
 import { ruins } from './ruins';
+import { seams } from './seams';
 import { names } from './names';
 import { heights } from './heights';
 import { skies } from './skies';
@@ -67,6 +68,7 @@ export function step(w: World) {
   campaigns(w);
   index(w);
   towns(w);
+  seams(w);
   commerce(w);
   economy(w);
   marvels(w);

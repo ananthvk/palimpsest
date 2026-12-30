@@ -1,15 +1,17 @@
 // Laws of power: how a crowd becomes a state, how far its orders carry, who inherits it,
 // and what happens in the places that no longer listen.
+import { apart } from './around';
 import { settleOver, under } from './ruins';
 import { L } from './laws';
 import { fretOf, handy, levyOf, taxOf, townOf } from './economy';
 import { raise } from './wonders';
-import { sq, clamp, dexp, dpow } from './dmath';
+import { clamp, dexp, dpow } from './dmath';
 import { rnd, rint, gauss, chance, pick, wpick } from './rng';
 import { B, NL, bank, R, RES_VALUE, RESOURCES } from './terrain';
 import { TECHS, TK, eraOf, has } from './tech';
 import { C, F, P, V, the, cellsOf, ev, fresh, holder, ink, kin, know } from './core';
 import { dial } from './make';
+import { wanted } from './seams';
 import { headway } from './airs';
 import { local } from './nature';
 import { ownName } from './naming';
@@ -138,8 +140,8 @@ const hints = (w: World, i: number): Concept[] => {
   if (b === B.Forest || b === B.Taiga || b === B.Jungle) h.push('forest', 'oak');
   if (m.elev[i] > 0.35) h.push('hill', 'stone');
   if (b === B.Marsh) h.push('water');
-  if (m.res[i] === R.Salt) h.push('salt');
-  if (m.res[i] === R.Gold) h.push('gold');
+  if (w.res[i] === R.Salt) h.push('salt');
+  if (w.res[i] === R.Gold) h.push('gold');
   if (!h.length) h.push('valley', 'grain', 'market', 'fort');
   return h;
 };
@@ -487,7 +489,7 @@ export function realms(w: World) {
       man += pp * k;
       as += w.asab[i] * pp;
       share.set(w.cul[i], (share.get(w.cul[i]) ?? 0) + pp);
-      const rs = m.res[i];
+      const rs = w.res[i] && wanted(w, i, w.res[i]) ? w.res[i] : 0;
       if (rs && !w.occ[i]) goods |= 1 << rs;
       inc += pp * k * (0.5 + w.dev[i]) * 0.01 + (rs ? RES_VALUE[rs] * k * 0.06 : 0);
       let fr = 0;
@@ -612,7 +614,7 @@ export function collapse(w: World, p: Polity, why: string): number {
     );
   const gap = (0.5 * cs.length) / (3 + rnd(w) * 4);
   for (const i of cit) {
-    if (seats.length < 9 && seats.every(s => sq(m.sx[s] - m.sx[i]) + sq(m.sy[s] - m.sy[i]) > gap)) {
+    if (seats.length < 9 && seats.every(s => apart(m, s, i) > gap)) {
       seats.push(i);
     }
   }
@@ -622,10 +624,7 @@ export function collapse(w: World, p: Polity, why: string): number {
     let b = 0;
     let bd = 1e9;
     for (let k = 0; k < seats.length; k++) {
-      const d =
-        (sq(m.sx[seats[k]] - m.sx[i]) + sq(m.sy[seats[k]] - m.sy[i])) *
-        (w.cul[i] === w.cul[seats[k]] ? 0.55 : 1) *
-        (k ? 1 : 0.8);
+      const d = apart(m, seats[k], i) * (w.cul[i] === w.cul[seats[k]] ? 0.55 : 1) * (k ? 1 : 0.8);
       if (d < bd) {
         bd = d;
         b = k;
@@ -970,14 +969,7 @@ export function civilWar(w: World, p: Polity, dead: string) {
   const s = cit.length
     ? wpick(w, cit, i => w.dist[i] * (1.2 - w.ctl[i]) + 0.1)!
     : cs.reduce((a, b) => (w.dist[b] > w.dist[a] ? b : a));
-  const g = region(
-    w,
-    s,
-    j =>
-      w.own[j] === p.id &&
-      sq(w.m.sx[j] - w.m.sx[s]) + sq(w.m.sy[j] - w.m.sy[s]) <
-        sq(w.m.sx[j] - w.m.sx[p.cap]) + sq(w.m.sy[j] - w.m.sy[p.cap]),
-  );
+  const g = region(w, s, j => w.own[j] === p.id && apart(w.m, j, s) < apart(w.m, j, p.cap));
   if (g.length < 6 || g.length > cs.length * 0.8) return;
   const n = secede(w, p, g, s, `Split from ${p.name} in the war over ${dead}'s crown`);
   n.gov = p.gov === 'empire' ? 'kingdom' : p.gov;
@@ -1236,7 +1228,7 @@ function expand(w: World, p: Polity, cs: Int32Array) {
     if (w.own[j]) continue;
     const near = 1.25 - w.dist[i] / p.reach;
     if (near < 0.2) continue;
-    const want = clamp(w.cap[j] / 5, 0.03, 1) + (m.res[j] ? 0.25 : 0) + (sea && sr > 20 ? 0.3 : 0);
+    const want = clamp(w.cap[j] / 5, 0.03, 1) + (w.res[j] ? 0.25 : 0) + (sea && sr > 20 ? 0.3 : 0);
     if (
       !chance(
         w,
@@ -1400,7 +1392,7 @@ export function commerce(w: World) {
     const cand = live.filter(
       b =>
         b !== a &&
-        sq(m.sx[b.cell] - m.sx[a.cell]) + sq(m.sy[b.cell] - m.sy[a.cell]) < rg * rg &&
+        apart(m, b.cell, a.cell) < rg * rg &&
         !foes(w, holder(w, a.cell), holder(w, b.cell)) &&
         !w.routes.some(r => (r.a === a.id && r.b === b.id) || (r.a === b.id && r.b === a.id)),
     );
@@ -1411,10 +1403,7 @@ export function commerce(w: World) {
       const g = (w.own[b.cell] ? w.pol[w.own[b.cell]].goods : 0) & ~goodsA;
       let n = 1;
       for (let x = 1; x < RESOURCES.length; x++) if ((g >> x) & 1) n += RES_VALUE[x];
-      return (
-        (b.pop * n * (paved.has(b.id) ? 3 : 1)) /
-        (6 + sq(m.sx[b.cell] - m.sx[a.cell]) + sq(m.sy[b.cell] - m.sy[a.cell]))
-      );
+      return (b.pop * n * (paved.has(b.id) ? 3 : 1)) / (6 + apart(m, b.cell, a.cell));
     });
     if (!b) continue;
     const old = paved.get(b.id);
@@ -1467,7 +1456,7 @@ function findPath(w: World, a: number, b: number, sr: number, max: number): numb
   gs.c[a] = 0;
   gs.s[a] = st;
   gs.f[a] = -1;
-  const h = (i: number) => 0.45 * Math.sqrt(sq(m.sx[i] - m.sx[b]) + sq(m.sy[i] - m.sy[b]));
+  const h = (i: number) => 0.45 * Math.sqrt(apart(m, i, b));
   hpush(h(a), a);
   let it = 0;
   while (heapD.length && it++ < 4500) {

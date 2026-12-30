@@ -1,5 +1,6 @@
+import { apart } from './around';
 import { buildMap, type MapConfig, type StaticMap } from './terrain';
-import { sq, clamp } from './dmath';
+import { clamp } from './dmath';
 import { dress } from './nature';
 import { dial } from './make';
 import { STRENGTH } from './laws';
@@ -128,6 +129,7 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
     immu: f(),
     city: u(),
     ruin: new Uint8Array(n),
+    res: m.res.slice(),
     traffic: f(),
     langs: [],
     cultures: [null as unknown as Culture],
@@ -162,7 +164,7 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
     if (m.fert[i] < 0.12 && !chance(w, 0.04)) continue;
     if (m.massSize[m.mass[i]] < 12) continue;
     if (t % 700 === 699) gap *= 0.8;
-    if (seeds.every(s => sq(m.sx[s] - m.sx[i]) + sq(m.sy[s] - m.sy[i]) > gap * gap)) seeds.push(i);
+    if (seeds.every(s => apart(m, s, i) > gap * gap)) seeds.push(i);
   }
   if (!seeds.length) {
     seeds.push(m.landCells.reduce((a, i) => (m.fert[i] > m.fert[a] ? i : a), m.landCells[0]));
@@ -254,7 +256,7 @@ function gather(m: StaticMap, seeds: number[], spread: number) {
     used.add(seeds[k]);
   }
 }
-const dist2 = (m: StaticMap, a: number, b: number) => sq(m.sx[a] - m.sx[b]) + sq(m.sy[a] - m.sy[b]);
+const dist2 = (m: StaticMap, a: number, b: number) => apart(m, a, b);
 /** What the first smiths would have to know already, by the setting for how far along the world begins. */
 const HEADSTART = [
   [],
@@ -294,7 +296,7 @@ function beginnings(w: World, cfg: MapConfig) {
   const hs: number[] = [];
   for (const i of hearth) {
     if (hs.length >= 6) break;
-    if (hs.every(s => sq(m.sx[s] - m.sx[i]) + sq(m.sy[s] - m.sy[i]) > 600)) {
+    if (hs.every(s => apart(m, s, i) > 600)) {
       hs.push(i);
       learn(w, i, TK.farming);
       learn(w, i, TK.pottery);

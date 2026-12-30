@@ -1,5 +1,6 @@
 // What kind of climate a place has, by the letters that Wladimir Köppen gave to them: warmth and rain, month by month.
 // The months are worked out from the year's mean, how far the sea is, and which belt of wind the place lies in.
+import { column } from './around';
 import { clamp } from './dmath';
 import { along, planetOf } from './planet';
 import { northAt, RAIN_FOR, WARM_FOR } from './earth';
@@ -51,7 +52,11 @@ const RATIO = flip(RAIN_FOR);
 function openWest(m: StaticMap, i: number): number {
   const reach = Math.round(m.h / 7);
   let land = 0;
-  for (let k = 1; k <= reach && i % m.w >= k; k++) land += m.land[i - k];
+  const x = i % m.w;
+  for (let k = 1; k <= reach; k++) {
+    const west = column(m, x - k);
+    if (west >= 0) land += m.land[i - x + west];
+  }
   return clamp(1.25 - (land / reach) * 2.2);
 }
 /** The year at a place, from what the map keeps about it. */

@@ -121,7 +121,7 @@ function survey(w: World): Survey {
     s.biome[c * 14 + m.biome[i]] += p;
     if (m.flux[i] > 14) s.river[c] += p;
     if (m.mana && m.mana[i] > 0.4) s.mana[c] += p;
-    if (m.res[i]) s.goods[c] |= 1 << m.res[i];
+    if (w.res[i]) s.goods[c] |= 1 << w.res[i];
     if (!know(w, i, TK.writing)) continue;
     s.can[c] += p;
     for (let k = 0; k < USED.length; k++) if (know(w, i, USED[k])) s.knows[c * USED.length + k] += p;

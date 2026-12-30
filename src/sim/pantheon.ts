@@ -1,6 +1,7 @@
 // The Pantheon: four gods live on what people believe. Each year of worship is power, and power is spent on the same
 // miracles the player has. A god is nothing but the faiths that descend from the voice its first people heard.
-import { sq, clamp, dpow } from './dmath';
+import { apart } from './around';
+import { clamp, dpow } from './dmath';
 import { MINDS, worth } from './minds';
 import { hash, rnd, rint, chance, pick, wpick } from './rng';
 import { C, F, P, addRel, ev, index } from './core';
@@ -113,11 +114,7 @@ export function choosePeople(w: World, cul: number, name: string) {
   const tm: Temper[] = ['war', 'harvest', 'craft', 'shadow'];
   // Rivals take peoples of like strength, preferring those who live far from each other.
   const taken = [cul];
-  const far = (a: number, b: number) =>
-    Math.sqrt(
-      sq(m.sx[w.cultures[a].home] - m.sx[w.cultures[b].home]) +
-        sq(m.sy[w.cultures[a].home] - m.sy[w.cultures[b].home]),
-    );
+  const far = (a: number, b: number) => Math.sqrt(apart(m, w.cultures[a].home, w.cultures[b].home));
   const all = w.cultures.filter(c => c && !c.died && c.cells > 14).map(c => c.id);
   while (taken.length < 4) {
     let b = 0;

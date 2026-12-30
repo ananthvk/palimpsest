@@ -1,5 +1,6 @@
 // The laws of the land. A realm keeps one book of laws. Land it takes keeps its old book until someone comes to change it,
 // and a loose union lets its provinces write their own, so the same deed can be a crime on one side of a river only.
+import { apart } from './around';
 import { besides, because, copied, ground, weigh, type Ground } from './causes';
 import { clamp } from './dmath';
 import { P, V, cellsOf, ev, fresh, the } from './core';
@@ -475,8 +476,7 @@ function province(w: World, p: Polity, main: Code, cs: Int32Array, have: number)
   const towns = [...cs].filter(i => w.city[i] && i !== p.cap && w.law![i] === main.id && w.dist[i] > 3);
   if (!towns.length) return;
   const at = pick(w, towns);
-  const near = (a: number, b: number) =>
-    (m.sx[a] - m.sx[b]) * (m.sx[a] - m.sx[b]) + (m.sy[a] - m.sy[b]) * (m.sy[a] - m.sy[b]);
+  const near = (a: number, b: number) => apart(m, a, b);
   const land = [...cs].filter(i => w.law![i] === main.id && near(i, at) < 56 && near(i, at) < near(i, p.cap));
   if (land.length < 5) return;
   const c = newBook(w, p, main, { seat: w.city[at], n: land.length });

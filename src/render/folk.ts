@@ -350,6 +350,28 @@ const FIG: Record<string, Fig> = {
     poly(g, [2, -12 - f * 0.6, 12, -9 - f * 0.6, 2, -8 - f * 0.6], '#8fc7d0', 1.2);
     line(g, [-12, -7 - f * 0.6, 0, -7 - f * 0.6], c, 2.4);
   },
+  // A slab that hangs in the air, with a light under it.
+  glider: (g, f, c) => {
+    const y = -9 - f * 0.8;
+    g.fillStyle = 'rgba(120,220,235,.45)';
+    g.beginPath();
+    g.ellipse(0, -1, 15 - f, 2.6, 0, 0, 7);
+    g.fill();
+    poly(g, [-20, y, 13, y, 20, y - 3, 12, y - 6, -18, y - 6], '#dfe8ea');
+    poly(g, [-15, y - 6, -15, y - 12, -4, y - 12, -4, y - 6], c, 1.3);
+    poly(g, [-2, y - 6, -2, y - 11, 7, y - 11, 7, y - 6], '#cfd6d6', 1.3);
+    line(g, [-17, y - 1.6, 11, y - 1.6], '#6fd0de', 1.4);
+  },
+  // It flies a hand above the water and never lands on it.
+  skimmer: (g, f, c) => {
+    const y = -8 - f * 0.7;
+    line(g, [-15, -0.5, -6, -0.5], '#dff2f4', 1.6);
+    line(g, [2, 0.5, 13, 0.5], '#dff2f4', 1.6);
+    poly(g, [-14, y - 3, -19, y - 13, -14, y - 13, -7, y - 4], c, 1.4);
+    poly(g, [-18, y - 1, 12, y, 20, y - 4, 10, y - 8, -13, y - 6], '#eef3ef');
+    poly(g, [-6, y - 2, 3, y - 2, -1, y + 4, -12, y + 4], '#b9c8cc', 1.3);
+    poly(g, [9, y - 7, 15, y - 5, 10, y - 4], '#5b7d8c', 1);
+  },
   canoe: (g, f, c) => {
     poly(g, [-15, -6, 15, -6, 10, 0, -10, 0], '#8e6240');
     poly(g, [-3, -6, -2, -13, 3, -13, 4, -6], c, 1.4);
@@ -494,11 +516,13 @@ export type FigName =
   | 'train'
   | 'lorry'
   | 'pod'
+  | 'glider'
   | 'canoe'
   | 'sail'
   | 'galleon'
   | 'steamer'
   | 'freighter'
+  | 'skimmer'
   | 'plane'
   | 'satellite'
   | 'station'
@@ -545,32 +569,40 @@ export const CALLED: Partial<Record<FigName, string>> = {
   train: 'Goods train',
   lorry: 'Lorry',
   pod: 'Freight pod',
+  glider: 'Floating barge',
   canoe: 'Trading canoe',
   sail: 'Sailing ship',
   galleon: 'Tall ship',
   steamer: 'Steamship',
   freighter: 'Freighter',
+  skimmer: 'Wing ship',
   plane: 'Aircraft',
 };
-/** What carries goods where, by how much the land knows. */
+/** Ways to carry goods, and how many crafts a country knows when each one takes over. The last that fits is used. */
+const BY_LAND: [number, FigName][] = [
+  [0, 'porter'],
+  [7, 'cart'],
+  [19, 'coach'],
+  [28, 'train'],
+  [35, 'lorry'],
+  [41, 'pod'],
+  [47, 'glider'],
+];
+const BY_SEA: [number, FigName][] = [
+  [0, 'canoe'],
+  [7, 'sail'],
+  [20, 'galleon'],
+  [28, 'steamer'],
+  [35, 'freighter'],
+  [44, 'skimmer'],
+];
+const lastThatFits = (l: [number, FigName][], tech: number) => l.filter(q => q[0] <= tech).pop()![1];
+/** What carries goods over land. Dry country keeps its pack beasts until there are rails. */
 export const carrier = (tech: number, dry: boolean): FigName =>
-  tech < 7
-    ? 'porter'
-    : tech < 19
-      ? dry
-        ? 'camel'
-        : 'cart'
-      : tech < 28
-        ? dry
-          ? 'camel'
-          : 'coach'
-        : tech < 35
-          ? 'train'
-          : tech < 41
-            ? 'lorry'
-            : 'pod';
-export const vessel = (tech: number): FigName =>
-  tech < 7 ? 'canoe' : tech < 20 ? 'sail' : tech < 28 ? 'galleon' : tech < 35 ? 'steamer' : 'freighter';
+  dry && tech >= 7 && tech < 28 ? 'camel' : lastThatFits(BY_LAND, tech);
+export const vessel = (tech: number): FigName => lastThatFits(BY_SEA, tech);
+/** Old engines are sold on. Where anybody builds the newest ones, nobody is left with less than the ones before. */
+export const handedDown = (own: number, best: number) => Math.max(own, best >= 47 ? 41 : best >= 41 ? 35 : 0);
 export const soldier = (tech: number, k: number): FigName =>
   tech < 10
     ? 'spear'

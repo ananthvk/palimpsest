@@ -1,3 +1,5 @@
+import { wanted } from './sim/seams';
+import { R } from './sim/kinds';
 import { buried, reads } from './sim/ruins';
 import { DUST } from './sim/soil';
 import { inOrder } from './gate';
@@ -230,6 +232,7 @@ function frame() {
     dev: u8(w.dev, 255),
     plag: u8(w.plag, 255),
     traffic: u8(w.traffic, 60),
+    res: w.res.slice(),
     soil: Uint8Array.from({ length: m.n }, (_, i) => {
       const t = w.soil?.[i] ?? 0;
       return t >= DUST ? 255 : t * 200;
@@ -1217,7 +1220,10 @@ function answer(kind: string, ref: number): unknown {
   return {
     i,
     biome: BIOMES[m.biome[i]],
-    res: m.res[i] ? (m.nat?.goods ?? RESOURCES)[m.res[i]] : '',
+    res:
+      w.res[i] && (wanted(w, i, w.res[i]) || w.res[i] === R.Coal)
+        ? (m.nat?.goods ?? RESOURCES)[w.res[i]]
+        : '',
     pop: w.pop[i],
     cap: w.cap[i],
     own: o,

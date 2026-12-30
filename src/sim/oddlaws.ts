@@ -345,7 +345,7 @@ const MAKERS: Maker[] = [
       : null;
   },
   g => {
-    const r = g.w.m.res[g.at];
+    const r = g.w.res[g.at];
     const n = r ? g.w.m.nat!.goods[r] : '';
     return n && r <= 4 && g.f['t.bronze']
       ? [

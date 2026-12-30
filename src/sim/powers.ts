@@ -1,6 +1,7 @@
 // What a god can do. Powers bend one law in one place and let the rest of the world react.
+import { apart } from './around';
 import { reply } from './pacts';
-import { clamp, sq } from './dmath';
+import { clamp } from './dmath';
 import { chance, hash, pick } from './rng';
 import { setLaw } from './laws';
 import { raise } from './wonders';
@@ -521,7 +522,7 @@ export function act(w: World, x: Act): string {
       let bd = 50;
       for (const t of w.cities) {
         if (t?.dead && t.peak > 5) {
-          const d = sq(m.sx[t.cell] - m.sx[i]) + sq(m.sy[t.cell] - m.sy[i]);
+          const d = apart(m, t.cell, i);
           if (d < bd) {
             bd = d;
             c = t.id;
@@ -537,7 +538,7 @@ export function act(w: World, x: Act): string {
     case 'rouse': {
       if (!m.nat?.beasts.some(b => b.monster)) return 'Nothing of that kind sleeps under this world.';
       if (w.city[i]) return 'It will not come up through a town. Pick open country.';
-      if (w.lairs?.some(q => !q.gone && sq(m.sx[q.cell] - m.sx[i]) + sq(m.sy[q.cell] - m.sy[i]) < 60)) {
+      if (w.lairs?.some(q => !q.gone && apart(m, q.cell, i) < 60)) {
         return 'One of them already lives here, and they do not share.';
       }
       lair(w, i);
@@ -701,7 +702,7 @@ export function act(w: World, x: Act): string {
       let bd = 40;
       for (const t of w.cities) {
         if (t && !t.dead) {
-          const d = sq(m.sx[t.cell] - m.sx[i]) + sq(m.sy[t.cell] - m.sy[i]);
+          const d = apart(m, t.cell, i);
           if (d < bd) {
             bd = d;
             c = t.id;

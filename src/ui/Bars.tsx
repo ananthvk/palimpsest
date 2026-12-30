@@ -1,11 +1,10 @@
 // The bars around the map: year and numbers above, map layers, and time controls.
+import { SheetKey } from './SheetKey';
 import { useEffect, useRef } from 'react';
 import { settled } from './Trial';
 import { E, useEngine } from './engine';
-import { ClimateKey } from './Climate';
-import { LEGEND, MODES } from '../render/paint';
+import { LEGEND, MODES, type MapMode } from '../render/paint';
 import { RuleKey } from './Rule';
-import { MoneyKey } from './Money';
 import { millions } from './text';
 import { sound } from './sound';
 import { Speed } from './Speed';
@@ -22,6 +21,8 @@ const start = (s: number) => {
   E.pace(s);
   E.run(s);
 };
+/** Layers with a key of named colours, and how many of them are worth listing. */
+const SHEETS: Partial<Record<MapMode, number>> = { money: 6, climate: 5, goods: 8 };
 export function TopBar({ menu }: { menu: () => void }) {
   const e = useEngine();
   const s = e.f?.stats;
@@ -120,8 +121,7 @@ export function Modes() {
       <p>
         {m.note}
         {e.mode === 'rule' && <RuleKey />}
-        {e.mode === 'money' && <MoneyKey />}
-        {e.mode === 'climate' && <ClimateKey />}
+        {SHEETS[e.mode] && <SheetKey most={SHEETS[e.mode]!} />}
         {L && (
           <span className="legend">
             {L.lo}

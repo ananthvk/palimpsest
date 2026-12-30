@@ -1,5 +1,6 @@
 // Which pages of the encyclopedia have been written. In the Sandbox a god knows everything. In the games a page is
 // blank until your people live where the thing lives, and what they have met stays met.
+import { apart } from '../sim/around';
 import type { Engine } from '../ui/engine';
 import { natureOf, type Nature } from '../sim/nature';
 import type { StaticMap } from '../sim/terrain';
@@ -48,7 +49,7 @@ export class Pages {
       mine.push(i);
       live[m.biome[i]]++;
       if (m.coast[i]) coast++;
-      if (m.res[i]) res.add(m.res[i]);
+      if (L.res[i]) res.add(L.res[i]);
       folk.add(kind.get(L.cul[i]) ?? 0);
     }
     if (coast > 4) live[1] = coast;
@@ -73,9 +74,7 @@ export class Pages {
     for (const q of n.matter) if (res.has(q.role)) add(`m${q.role}`, q.name);
     for (const k of folk) add(`f${k}`, '');
     for (const q of f.lairs ?? []) {
-      if (
-        q.gone ? q.by : mine.some(i => (m.sx[i] - m.sx[q.cell]) ** 2 + (m.sy[i] - m.sy[q.cell]) ** 2 < 90)
-      ) {
+      if (q.gone ? q.by : mine.some(i => apart(m, i, q.cell) < 90)) {
         add(`b${q.beast}`, n.beasts[q.beast].name);
       }
     }

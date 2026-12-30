@@ -1,4 +1,5 @@
 // What you see when you lean in: woods, ploughland and rooftops, all placed from the same cells the simulation uses.
+import { column, shorter } from '../sim/around';
 import type { StaticMap } from '../sim/terrain';
 import type { CityV } from '../protocol';
 import type { Cam } from './overlay';
@@ -196,21 +197,25 @@ export function drawDetail(
         for (let x = -3; x <= 3; x++) {
           const q = Math.sqrt(x * x + y * y);
           if (q > r) continue;
-          const i = (cy + y) * m.w + cx + x;
-          if (i >= 0 && i < m.n) near.set(i, Math.max(near.get(i) ?? 0, 1 - q / (r + 0.6)));
+          const col = column(m, cx + x);
+          const i = (cy + y) * m.w + col;
+          if (col >= 0 && i >= 0 && i < m.n) near.set(i, Math.max(near.get(i) ?? 0, 1 - q / (r + 0.6)));
         }
       }
     }
-    const x0 = Math.max(0, Math.floor(cam.x - W / 2 / z) - 1);
-    const x1 = Math.min(m.w - 1, Math.ceil(cam.x + W / 2 / z) + 1);
+    const x0 = Math.floor(cam.x - W / 2 / z) - 1;
+    const x1 = Math.ceil(cam.x + W / 2 / z) + 1;
     const y0 = Math.max(0, Math.floor(cam.y - H / 2 / z) - 1);
     const y1 = Math.min(m.h - 1, Math.ceil(cam.y + H / 2 / z) + 1);
     const plants: [x: number, y: number, cell: number, k: number][] = [];
     const most = z < WOODS.near ? WOODS.few : WOODS.many;
     for (let y = y0; y <= y1; y++) {
       for (let x = x0; x <= x1; x++) {
-        const i = y * m.w + x;
-        if (!m.land[i] || m.elev[i] < 0.02) continue;
+        const col = column(m, x);
+        const i = y * m.w + col;
+        if (col < 0 || !m.land[i] || m.elev[i] < 0.02) continue;
+        // Beyond the seam the same land comes again, a whole world further on.
+        const on = m.sx[i] + x - col;
         const b = m.biome[i];
         const pop = 2 ** (l.pop[i] / 20) / 4;
         const town = near.get(i) ?? 0;
@@ -222,7 +227,7 @@ export function drawDetail(
               place(
                 g,
                 field(Math.floor(rnd(i, k + 5) * 3)),
-                X(m.sx[i] + (rnd(i, k + 9) - 0.5) * 0.8),
+                X(on + (rnd(i, k + 9) - 0.5) * 0.8),
                 Y(m.sy[i] + (rnd(i, k + 13) - 0.3) * 0.8),
                 z * 0.62,
               );
@@ -233,9 +238,11 @@ export function drawDetail(
         if (f > 0.02 && town < 0.5) {
           const open = 1 - Math.min(0.85, farm * 1.3);
           for (let k = 0; k < most; k++) {
-            const u = m.sx[i] + (rnd(i, k + 30) - 0.5) * 1.1;
+            const u = on + (rnd(i, k + 30) - 0.5) * 1.1;
             const v = m.sy[i] + (rnd(i, k + 40) - 0.5) * 1.1 + 0.1;
-            if (rnd(i, k + 20) < (f / 2.6) * open * grove(u, v)) plants.push([u, v, i, k]);
+            if (rnd(i, k + 20) < (f / 2.6) * open * grove(m.round ? (u + m.w) % m.w : u, v)) {
+              plants.push([u, v, i, k]);
+            }
           }
         }
       }
@@ -250,7 +257,7 @@ export function drawDetail(
     }
     if (z > 14) {
       for (const c of cs) {
-        const x = X(m.sx[c.cell]);
+        const x = X(cam.x + shorter(m, m.sx[c.cell] - cam.x));
         const y = Y(m.sy[c.cell]);
         if (x < -90 || y < -90 || x > W + 90 || y > H + 90) continue;
         const t = l.tech[c.cell];

@@ -48,7 +48,7 @@ export function still(w: World) {
       (w.religions[w.rel[i]]?.folk
         ? 0.35
         : w.religions[w.rel[i]].hier * 0.6 + (1 - w.religions[w.rel[i]].toler) * 0.6);
-    if (m.res[i] === 1 || m.res[i] === 2) ore[c] = 1;
+    if (w.res[i] === 1 || w.res[i] === 2) ore[c] = 1;
     const o = holder(w, i);
     if (o && w.pol[o].cul !== c) foreign[c] += p;
     if (o && w.pol[o].goods & 6) ore[c] = 1;

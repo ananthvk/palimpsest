@@ -39,7 +39,7 @@ const SERIF = '"Alegreya Variable", Georgia, serif';
 const SANS = '"Alegreya Sans", "Gill Sans", sans-serif';
 const playing = () => E.screen === 'play';
 /** Modes that show the bare land. Towns and names keep out of the way there. */
-const bare = () => ['land', 'heights', 'climate', 'winds'].includes(E.mode);
+const bare = () => ['land', 'heights', 'climate', 'goods', 'winds'].includes(E.mode);
 
 /** What the map has worked out about the world in view. */
 export interface Known {
@@ -47,6 +47,7 @@ export interface Known {
   labels: Label[];
   peaks: Peak[];
   /** Fights near each other, gathered when the view last changed. */ fights: Fight[];
+  /** Room taken by names on the copies of the world drawn before this one. */ taken: Box[];
   hover: number;
   /** Changes with everything that is painted. */ stamp: string;
 }
@@ -55,10 +56,11 @@ interface Fight extends Mark {
 }
 
 // ---- low
-export function drawLow(s: Scene, k: Known, d: number) {
+/** `once` is true for the first copy of a round world in view. The woods and the clouds see to the others by themselves. */
+export function drawLow(s: Scene, k: Known, d: number, once: boolean) {
   if (E.mode === 'heights') contours(s);
   rivers(s, k);
-  if (s.cam.z >= 12 && playing() && !s.dark && busy()) woods(s, d);
+  if (s.cam.z >= 12 && playing() && !s.dark && busy() && once) woods(s, d);
   if (!playing()) return;
   const soil = s.now2 ? E.f!.live.soil : undefined;
   if (soil && !s.dark && busy()) cracks(s, soil);
@@ -139,7 +141,7 @@ export function lively(z: number, calm: boolean): boolean {
   if (on('figures') && (busy() || E.mode === 'trade') && E.view === null) return true;
   return false;
 }
-export function drawMid(s: Scene, k: Known) {
+export function drawMid(s: Scene, k: Known, once: boolean) {
   if (!playing()) return;
   const { dark, now2, cam, calm } = s;
   const plain = !dark && E.mode !== 'heights' && !isFlat(E.mode);
@@ -162,7 +164,7 @@ export function drawMid(s: Scene, k: Known) {
     aircraft(s);
     satellites(s);
   }
-  if (busy() && on('clouds') && !calm) shadows(s);
+  if (busy() && on('clouds') && !calm && once) shadows(s);
   if (dark) drawNight(s.g, s.m, E.layers()!, townsNow(now2), cam, s.W, s.H, s.now, calm, k.stamp);
   pings(s);
 }
@@ -279,8 +281,8 @@ export function drawTop(s: Scene, k: Known) {
   const names = layNames(g, k.labels, cam, W, H, SERIF, spaced);
   const look: Look = { g, m, cam, W, H, font: SANS, year: E.year, night: dark };
   const signs = playing();
-  const taken: Box[] = names.flatMap(n => n.boxes);
-  taken.push(...pinBoxes(s));
+  k.taken.push(...names.flatMap(n => n.boxes), ...pinBoxes(s));
+  const taken = [...k.taken];
   const crowded = !bare() || cam.z > 12;
   const all = busy() || dark || E.mode === 'trade' || E.mode === 'heights';
   const at = arrange(
@@ -291,7 +293,7 @@ export function drawTop(s: Scene, k: Known) {
     signs && now2 && busy() && (cam.z > 4 || E.mode === 'land') ? (E.f!.lairs ?? []) : [],
     c => E.pols.get(E.layers()!.own[c.cell])?.cells ?? 0,
   );
-  k.fights = now2 ? findFights(s) : [];
+  if (now2) k.fights.push(...findFights(s));
   if (E.mode === 'heights') survey(s, k, at);
   drawTowns(look, at, {
     name: c => E.cityName(c),

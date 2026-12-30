@@ -2,12 +2,9 @@
 import { useState } from 'react';
 import type { CoinD, DuesD, MarketD, MoneyD } from '../game/moneybook';
 import type { Form } from '../sim/economy/rules';
-import { css } from '../render/paint';
 import { Coin } from './Coin';
 import { useAnswer } from './extra';
 import { Rich } from './Inspector';
-import { overlay } from './overlays';
-import { useEngine } from './engine';
 import { millions } from './text';
 
 const FORM: Record<Form, string> = {
@@ -258,17 +255,3 @@ function One({ id }: { id: number }) {
   return d && <MoneyPage d={d} />;
 }
 /** Which colour is which money, for the Money map. */
-export function MoneyKey() {
-  useEngine();
-  const l = overlay()?.list ?? [];
-  return (
-    <span className="rulekey">
-      {l.slice(0, 6).map(q => (
-        <span key={q.id}>
-          <i style={{ background: css(q.color) }} />
-          {q.name}
-        </span>
-      ))}
-    </span>
-  );
-}

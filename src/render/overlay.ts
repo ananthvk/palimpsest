@@ -1,4 +1,5 @@
 // Everything drawn over the painted map: rivers, trade, towns, armies and names.
+import { eastOf } from '../sim/around';
 import { cellAt, type StaticMap } from '../sim/terrain';
 import type { Box } from './marks';
 const widths = new Map<string, number>();
@@ -41,6 +42,8 @@ export function fitLabels(
 ): Label[] {
   const seen = new Uint8Array(m.n);
   const best = new Map<number, number[]>();
+  // How far east each place lies, counted onwards from where its country was first met, also over the seam.
+  const ex = m.sx.slice();
   for (const s of m.landCells) {
     const id = layer[s];
     if (!id || seen[s]) continue;
@@ -51,6 +54,7 @@ export function fitLabels(
         const j = m.nb[g[q] * 8 + d];
         if (j >= 0 && !seen[j] && layer[j] === id) {
           seen[j] = 1;
+          ex[j] = ex[g[q]] + eastOf(m, j, g[q]);
           g.push(j);
         }
       }
@@ -68,7 +72,7 @@ export function fitLabels(
       let mx = 0;
       let my = 0;
       for (const i of g) {
-        mx += m.sx[i];
+        mx += ex[i];
         my += m.sy[i];
       }
       mx /= g.length;
@@ -77,7 +81,7 @@ export function fitLabels(
       let yy = 0;
       let xy = 0;
       for (const i of g) {
-        const a = m.sx[i] - mx;
+        const a = ex[i] - mx;
         const b = m.sy[i] - my;
         xx += a * a;
         yy += b * b;
@@ -99,7 +103,7 @@ export function fitLabels(
       let t1 = 0;
       let t0 = 0;
       for (const i of g) {
-        const a = m.sx[i] - mx;
+        const a = ex[i] - mx;
         const b = m.sy[i] - my;
         const u = a * ca + b * sa;
         const v = -a * sa + b * ca;
@@ -150,7 +154,7 @@ export function fitLabels(
           const from = end - top * 1.2 - 2;
           const to = end + 2;
           const part = g.filter(i => {
-            const u = (m.sx[i] - mx) * ca + (m.sy[i] - my) * sa;
+            const u = (ex[i] - mx) * ca + (m.sy[i] - my) * sa;
             return u >= from && u <= to;
           });
           if (part.length >= min && part.length < g.length) {

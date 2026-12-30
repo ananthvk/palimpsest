@@ -5,6 +5,7 @@ import { clamp, datan, dcos, dpow, dsin, sq } from './dmath';
 import { R } from './kinds';
 import { CLIMATE, GOODS, PLATES } from './earth-facts';
 import { along } from './planet';
+import { closed } from './around';
 import type { Noise } from './noise';
 import type { MapConfig, StaticMap } from './terrain';
 
@@ -108,6 +109,7 @@ const METRES = Array.from({ length: 32 }, (_, v) =>
 export function earthHeights(hm: Float32Array, hw: number, hh: number, sea: number, N: Noise) {
   const { w, h, level } = earth();
   const at = (x: number, y: number) => METRES[level[clamp(y, 0, h - 1) * w + ((x + w) % w)]];
+  const crags = closed({ w: hw, round: true }, (x, y) => N.fbm(x * 0.07, y * 0.07, 3));
   for (let y = 0; y < hh; y++) {
     const fy = ((y + 0.5) / hh) * h - 0.5;
     const y0 = Math.floor(fy);
@@ -120,7 +122,7 @@ export function earthHeights(hm: Float32Array, hw: number, hh: number, sea: numb
         (at(x0, y0) * (1 - tx) + at(x0 + 1, y0) * tx) * (1 - ty) +
         (at(x0, y0 + 1) * (1 - tx) + at(x0 + 1, y0 + 1) * tx) * ty -
         sea;
-      if (m > 0) m *= 1 + 0.3 * N.fbm(x * 0.07, y * 0.07, 3);
+      if (m > 0) m *= 1 + 0.3 * crags(x, y);
       hm[y * hw + x] = m > 0 ? Math.min(1.15, bent(m / PEAK)) : Math.max(-1, m / 1500);
     }
   }
@@ -150,6 +152,8 @@ export const RAIN_FOR = [
 ] as const;
 export function earthClimate(m: StaticMap, N: Noise, temp: number, wet: number) {
   const places = groups(CLIMATE);
+  const warmer = closed(m, (x, y) => N.fbm(x * 0.09, y * 0.09, 2));
+  const wetter = closed(m, (x, y) => N.fbm(x * 0.11 + 50, y * 0.11, 3));
   for (let y = 0; y < m.h; y++) {
     const lat = northAt((y + 0.5) / m.h);
     const shrink = dcos(lat * RAD);
@@ -168,10 +172,10 @@ export function earthClimate(m: StaticMap, N: Noise, temp: number, wet: number) 
         r += k * rain;
       }
       const km = (PEAK / 1000) * dpow(Math.max(0, m.elev[i]), 1 / BEND);
-      const deg = t / s - 5.8 * km + N.fbm(x * 0.09, y * 0.09, 2) * 1.5;
+      const deg = t / s - 5.8 * km + warmer(x, y) * 1.5;
       const thirst = Math.max(150, 20 * deg + 280);
       m.temp[i] = clamp(along(WARM_FOR, deg) + temp);
-      m.moist[i] = clamp(along(RAIN_FOR, r / s / thirst) + N.fbm(x * 0.11 + 50, y * 0.11, 3) * 0.07 + wet);
+      m.moist[i] = clamp(along(RAIN_FOR, r / s / thirst) + wetter(x, y) * 0.07 + wet);
     }
   }
 }
@@ -285,6 +289,8 @@ const KEY: Partial<Record<R, string>> = {
   [R.Wine]: 'wine',
   [R.Coal]: 'coal',
   [R.Oil]: 'oil',
+  [R.Heavy]: 'uranium',
+  [R.Rare]: 'rare',
   [R.Fish]: 'fish',
 };
 let famous: Map<R, [number, number[][]]> | null = null;

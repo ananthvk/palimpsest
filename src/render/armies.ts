@@ -97,7 +97,7 @@ export function drawHosts(
   }
   for (const [id, h] of all) {
     if (cam.z < 9 && h.big < 30) continue;
-    h.x += (h.tx - h.x) * 0.06;
+    h.x += Math.abs(h.tx - h.x) > 80 ? h.tx - h.x : (h.tx - h.x) * 0.06;
     h.y += (h.ty - h.y) * 0.06;
     let x = (h.x - cam.x) * cam.z + W / 2 + h.side * 9;
     const y = (h.y - cam.y) * cam.z + H / 2;

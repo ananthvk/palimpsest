@@ -50,7 +50,9 @@ export function current(s: Scene, streams: Stream[]) {
   });
 }
 const heightAt = (m: StaticMap, x: number, y: number) => {
-  if (x < 0 || y < 0 || x >= m.w || y >= m.h) return -1;
+  // Past the seam the land is drawn again, with its own waves. Past an edge there is no water left.
+  if (x < 0 || x >= m.w || (!m.round && (y < 0 || y >= m.h))) return 1;
+  if (y < 0 || y >= m.h) return -1;
   const k = m.hw / m.w;
   return m.hm[Math.floor(y * k) * m.hw + Math.floor(x * k)];
 };
@@ -124,7 +126,7 @@ export function shadows(s: Scene) {
   g.save();
   g.globalAlpha = s.dark ? 0 : WATER.shade * 2;
   for (let y = -size; y < m.h + size; y += size) {
-    for (let x = -size + drift; x < m.w + size; x += size) {
+    for (let x = -2 * size + drift; x < m.w + 2 * size; x += size) {
       const X = s.X(x);
       const Y = s.Y(y + drift * 0.3);
       const l = size * cam.z;

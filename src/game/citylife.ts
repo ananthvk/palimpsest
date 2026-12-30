@@ -88,7 +88,7 @@ export function cityLife(w: World, c: City): CityLife {
   let foes = 0;
   const goods = new Set<number>();
   disk(w, i, 5, j => {
-    if (w.m.res[j]) goods.add(w.m.res[j]);
+    if (w.res[j]) goods.add(w.res[j]);
     if (p && w.own[j] === p.id && holder(w, j) !== p.id) foes++;
   });
   const biome = w.m.biome[i];

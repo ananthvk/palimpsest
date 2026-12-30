@@ -1,4 +1,5 @@
 // The rare and the personal: people who change things, realms at their best, and whole peoples on the road.
+import { apart } from './around';
 import { L as Law } from './laws';
 import { sq, clamp } from './dmath';
 import { chance, pick, rint, wpick } from './rng';
@@ -107,7 +108,7 @@ function voyage(w: World, i: number, who: string) {
   const reach = 500 + sr * 60;
   for (let h = 0; h < q.length && q.length < reach; h++) {
     const c = q[h];
-    const d = sq(m.sx[c] - m.sx[i]) + sq(m.sy[c] - m.sy[i]);
+    const d = apart(m, c, i);
     if (d > far) {
       far = d;
       at = c;
@@ -132,7 +133,7 @@ function voyage(w: World, i: number, who: string) {
     }
   }
   if (farB < 100) best = -1;
-  const d = Math.sqrt(sq(m.sx[at] - m.sx[i]) + sq(m.sy[at] - m.sy[i]));
+  const d = Math.sqrt(apart(m, at, i));
   if (d < 10) return;
   if (best >= 0 && p && !p.died) {
     const d = Math.sqrt(farB);
@@ -310,7 +311,7 @@ function exodus(w: World) {
     let bs = 0;
     for (let q = 0; q < 60; q++) {
       const j = lc[rint(w, lc.length)];
-      const d = Math.sqrt(sq(m.sx[j] - m.sx[i]) + sq(m.sy[j] - m.sy[i]));
+      const d = Math.sqrt(apart(m, j, i));
       if (d < 12 || d > 48 || m.mass[j] !== m.mass[i] || w.own[j] === o) continue;
       const s =
         (Math.max(0, w.cap[j] - w.pop[j]) * (w.own[j] ? 0.5 : 1.2) * (w.cul[j] === w.cul[i] ? 0.4 : 1)) /

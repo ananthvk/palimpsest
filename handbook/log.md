@@ -28,6 +28,22 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 
 **Learned.** Still things are painted on their own sheets once for each view, and only people are drawn every frame.
 
+## A round world, or a flat one
+
+- The east and west edges of the map are now the same meridian. Ships, roads, wars, plagues, winds, currents, rivers and names cross the seam. `src/sim/around.ts` holds the few functions that know about it: use `apart`, `eastOf`, `shorter`, `column` and `unrolled`, and never subtract two `m.sx` by hand.
+- Noise is closed round the world with `closed`, which fades the end of a field into its beginning. The shader does the same with whole spots (`land` in `gl.ts`).
+- The view pans round for ever. Everything drawn on the map is drawn once for each side of the seam in view (`turns` in `loop.ts`), so a drawing need not know about it, except that lines must be unrolled.
+- A world can also be flat, with an edge the sea falls over. It is a setting (Shape), and in worlds with magic or worlds made from nothing it sometimes happens by itself.
+- Learned: drawing twice with a shifted camera is far simpler than teaching thirty drawings to wrap.
+
+## Buried things, learning from the enemy, late transport
+
+- `src/sim/seams.ts`: under some provinces lies a seam that nobody can see. It waits for science, then electricity, then machines that look from above. Coal, oil, uranium and rare earths count for nothing until a craft needs them. Seams run out, faster under engines, and the land can be angry about it. On the Earth map buried things lie where they really do. `w.res` is what the ground is known to hold now, `m.res` only what showed at the start.
+- `src/sim/capture.ts`: when a war ends, each side may understand one thing the other used against it. The beaten side has the better reason to try.
+- Atoms need uranium and thinking machines need rare earths, so late wars have something to be about.
+- A Riches map, which also works in the past.
+- Goods travel by floating barge and wing ship in the last ages, and old engines are handed down, so carts and steamships leave the map when the world has moved on.
+
 ## Winds, currents, climate and plain maps
 
 - `src/sim/airs.ts` works out winds from belts of rising and sinking air, then the great wheels of the sea from the twist of the wind, friction and the turning world. It is the simplest model that squeezes currents against western shores. On the Earth map it gives the Kuroshio, the Humboldt, the Benguela and the Agulhas without being told about them. Water carries warmth, wind carries rain, and in made worlds both shape the biomes.

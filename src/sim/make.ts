@@ -6,6 +6,7 @@ import type { MapConfig } from './terrain';
 type Range = readonly [min: number, max: number, usual: number];
 export const DIALS = {
   // The planet
+  /** 0 as chance has it, 1 round, 2 flat. See around.ts. */ form: [0, 2, 0],
   mass: [0.1, 6, 1],
   air: [0.1, 6, 1],
   oxygen: [8, 40, 21],

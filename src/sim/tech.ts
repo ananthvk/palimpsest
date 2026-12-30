@@ -429,6 +429,7 @@ const T: Omit<Tech, 'id'>[] = [
     pre: ['radio', 'flight'],
     w: 0.25,
     trade: 0.6,
+    needs: R.Rare,
     note: 'Thought at the speed of light.',
   },
   {
@@ -438,6 +439,7 @@ const T: Omit<Tech, 'id'>[] = [
     pre: ['flight', 'science'],
     w: 0.2,
     mil: 1.2,
+    needs: R.Heavy,
     note: 'The power to end history.',
   },
   {

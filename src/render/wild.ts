@@ -1,5 +1,6 @@
 // What lives where people are few: herds that graze, shoals that turn and scatter, great beasts of the sea that come up to
 // breathe, and birds. Kinds are the ones of this world. Where each one lives is settled by the place, so they do not flicker.
+import { column } from '../sim/around';
 import type { StaticMap } from '../sim/terrain';
 import type { Beast } from '../sim/life';
 import { nature } from '../game/pages';
@@ -80,9 +81,9 @@ function openWater(m: StaticMap, i: number, most: number): number {
     for (let dy = -r; dy <= r; dy++) {
       for (let dx = -r; dx <= r; dx++) {
         if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
-        const X = x + dx;
+        const X = column(m, x + dx);
         const Y = y + dy;
-        if (X < 0 || Y < 0 || X >= m.w || Y >= m.h || m.land[Y * m.w + X]) return r - 1;
+        if (X < 0 || Y < 0 || Y >= m.h || m.land[Y * m.w + X]) return r - 1;
       }
     }
   }

@@ -1,4 +1,5 @@
 // Rivers as they look from above: they wind, they widen with every stream that joins them, and each joins another or the sea.
+import { closed, shorter } from '../sim/around';
 import type { StaticMap } from '../sim/terrain';
 import type { Box } from './marks';
 import { h2 } from './wild';
@@ -84,7 +85,8 @@ function eased(m: StaticMap, all: number[][]): Map<number, Place> {
       // The last province belongs to the river that this one joins, or to the sea.
       for (let k = 1; k < cells.length - 1; k++) {
         const [a, b, c] = [at.get(cells[k - 1])!, at.get(cells[k])!, at.get(cells[k + 1])!];
-        next.set(cells[k], [(a[0] + 2 * b[0] + c[0]) / 4, (a[1] + 2 * b[1] + c[1]) / 4]);
+        const bend = shorter(m, a[0] - b[0]) + shorter(m, c[0] - b[0]);
+        next.set(cells[k], [b[0] + bend / 4, (a[1] + 2 * b[1] + c[1]) / 4]);
       }
     }
     at = next;
@@ -101,28 +103,38 @@ function drift(x: number, y: number, k: number) {
   return top + (at(0, 1) + (at(1, 1) - at(0, 1)) * u - top) * v;
 }
 /** The ground pushes water aside, and the push belongs to the place, not to the river. */
-function pushed(x: number, y: number): Place {
+function pushed(m: StaticMap, x: number, y: number): Place {
   let [px, py] = [x, y];
+  // The same push on both sides of the seam of a round world.
+  const inside = m.round ? ((x % m.w) + m.w) % m.w : x;
   BENDS.forEach(([often, far], k) => {
-    px += drift(x * often, y * often, k * 2) * far;
-    py += drift(x * often, y * often, k * 2 + 1) * far;
+    const side = (n: number) => closed(m, (u, v) => drift(u * often, v * often, n))(inside, y) * far;
+    px += side(k * 2);
+    py += side(k * 2 + 1);
   });
   return [px, py];
 }
 function winding(m: StaticMap, cells: number[], where: Map<number, Place>): Point[] {
   const out: Point[] = [];
   const at = (k: number) => cells[Math.max(0, Math.min(cells.length - 1, k))];
+  // Each place next to the one before it, so that a river over the seam does not turn back across the world.
+  const line: Place[] = [];
+  cells.forEach((i, k) => {
+    const [x, y] = where.get(i)!;
+    line.push([k ? line[k - 1][0] + shorter(m, x - (((line[k - 1][0] % m.w) + m.w) % m.w)) : x, y]);
+  });
+  const place = (k: number) => line[Math.max(0, Math.min(line.length - 1, k))];
   const toSea = !m.land[cells[cells.length - 1]];
   for (let k = 0; k + 1 < cells.length; k++) {
     const [b, c] = [at(k), at(k + 1)];
-    const [A, B, C, D] = [at(k - 1), b, c, at(k + 2)].map(i => where.get(i)!);
+    const [A, B, C, D] = [k - 1, k, k + 1, k + 2].map(place);
     // Side streams come in at their own width, not at that of the river they join.
     const from = k ? widthOf(m.flux[b]) : widthOf(m.flux[b]) * 0.35;
     const last = k + 2 === cells.length;
     const to = last ? from * (toSea ? RIVER.mouth : 1) : widthOf(m.flux[c]);
     for (let s = k ? 1 : 0; s <= RIVER.steps; s++) {
       const t = s / RIVER.steps;
-      const [x, y] = pushed(curve(A[0], B[0], C[0], D[0], t), curve(A[1], B[1], C[1], D[1], t));
+      const [x, y] = pushed(m, curve(A[0], B[0], C[0], D[0], t), curve(A[1], B[1], C[1], D[1], t));
       out.push([x, y, from + (to - from) * t]);
       if (last && toSea && sunk(m, x, y)) return out;
     }
@@ -132,7 +144,7 @@ function winding(m: StaticMap, cells: number[], where: Map<number, Place>): Poin
 function sunk(m: StaticMap, x: number, y: number) {
   const k = m.hw / m.w;
   const row = Math.min(m.hh - 1, Math.max(0, Math.floor(y * k)));
-  return m.hm[row * m.hw + Math.min(m.hw - 1, Math.max(0, Math.floor(x * k)))] < 0;
+  return m.hm[row * m.hw + Math.min(m.hw - 1, Math.max(0, Math.floor((((x % m.w) + m.w) % m.w) * k)))] < 0;
 }
 function draw(at: Point[]): Stream | null {
   if (at.length < 3) return null;

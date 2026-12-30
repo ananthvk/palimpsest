@@ -1,4 +1,5 @@
 // What the panels show about how a realm is ruled and what its laws are. Everything is read off the world.
+import { column } from '../sim/around';
 import { HOW, OWNS, PARTS, WHO, fxOf, type Fx } from '../sim/axes';
 import { cellsOf, index } from '../sim/core';
 import { formOf, meaning } from '../sim/forms';
@@ -229,8 +230,9 @@ export function lawHere(w: World, i: number): HereD | null {
   for (let r = 1; r < 14 && over.length < 2; r++) {
     for (let y = y0 - r; y <= y0 + r && over.length < 2; y++) {
       for (let x = x0 - r; x <= x0 + r; x += Math.abs(y - y0) === r ? 1 : 2 * r) {
-        if (x < 0 || y < 0 || x >= m.w || y >= m.h) continue;
-        const o = codeAt(w, y * m.w + x);
+        const col = column(m, x);
+        if (col < 0 || y < 0 || y >= m.h) continue;
+        const o = codeAt(w, y * m.w + col);
         if (!o || seen.has(o.id)) continue;
         seen.add(o.id);
         const here: string[] = [];

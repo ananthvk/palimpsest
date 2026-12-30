@@ -1,4 +1,5 @@
 // The country a story was first told in: what could be seen from the door, read off the real map.
+import { column } from '../../sim/around';
 import { hash } from '../../sim/rng';
 import { B, R } from '../../sim/kinds';
 import { nearCity } from '../../sim/land';
@@ -65,8 +66,10 @@ function lookAround(w: World, cell: number) {
     n.set(f, o);
   };
   for (let y = Math.max(0, cy - REACH); y <= Math.min(m.h - 1, cy + REACH); y++) {
-    for (let x = Math.max(0, cx - REACH); x <= Math.min(m.w - 1, cx + REACH); x++) {
-      const i = y * m.w + x;
+    for (let x = cx - REACH; x <= cx + REACH; x++) {
+      const col = column(m, x);
+      if (col < 0) continue;
+      const i = y * m.w + col;
       const d = Math.hypot(x - cx, y - cy);
       if (d > REACH) continue;
       if (!m.land[i]) {

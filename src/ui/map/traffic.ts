@@ -3,11 +3,12 @@
 import { E } from '../engine';
 import { things, type Scene, type Thing } from '../layers';
 import { isPicked } from './pick';
-import { CALLED, carrier, fig, turned, vessel, type FigName } from '../../render/folk';
+import { CALLED, carrier, fig, handedDown, turned, vessel, type FigName } from '../../render/folk';
 import { drawHosts, musters, type Host } from '../../render/armies';
 import { css } from '../../render/paint';
 import { MOST_TRAVELLERS, routeRef } from '../../game/refs';
-import type { StaticMap } from '../../sim/terrain';
+import { eastOf, unrolled } from '../../sim/around';
+import { cellAt, type StaticMap } from '../../sim/terrain';
 import type { CityV, Frame } from '../../protocol';
 
 /** How busy the roads look. None of this touches the simulation. */
@@ -27,29 +28,38 @@ const tagT = (c: CityV) => `[[t${c.id}|${E.cityName(c)}]]`;
 const colorOf = (pol: number) => css(E.pols.get(pol)?.color ?? 0x5f93a3);
 const cityAt = (id: number) => E.cities.get(id);
 
+const runs = new WeakMap<number[], number[]>();
+/** How far east each step of a route lies, going on past the seam where the route does. */
+function eastward(m: StaticMap, path: number[]): number[] {
+  let l = runs.get(path);
+  if (!l) runs.set(path, (l = unrolled(m, path)));
+  return l;
+}
 /** The road as it is drawn: straight to the middle of each step, rounded at every place. */
 function trace(s: Scene, path: number[]) {
   const { g, m, X, Y } = s;
   const k = path.length;
+  const ex = eastward(m, path);
   g.beginPath();
-  g.moveTo(X(m.sx[path[0]]), Y(m.sy[path[0]]));
+  g.moveTo(X(ex[0]), Y(m.sy[path[0]]));
   for (let i = 1; i < k - 1; i++) {
     const a = path[i];
     const b = path[i + 1];
-    g.quadraticCurveTo(X(m.sx[a]), Y(m.sy[a]), X((m.sx[a] + m.sx[b]) / 2), Y((m.sy[a] + m.sy[b]) / 2));
+    g.quadraticCurveTo(X(ex[i]), Y(m.sy[a]), X((ex[i] + ex[i + 1]) / 2), Y((m.sy[a] + m.sy[b]) / 2));
   }
-  g.lineTo(X(m.sx[path[k - 1]]), Y(m.sy[path[k - 1]]));
+  g.lineTo(X(ex[k - 1]), Y(m.sy[path[k - 1]]));
 }
 /** A place on that same curve. `f` runs from 0 to the number of steps. Also which way it leads. */
 function along(m: StaticMap, path: number[], f: number): [number, number, number, number] {
   const last = path.length - 1;
   const i = Math.max(0, Math.min(last, Math.round(f)));
   const u = f - i + 0.5; // 0 at the middle of the step before, 1 at the middle of the step after
-  const [px, py] = [m.sx[path[i]], m.sy[path[i]]];
-  const before = path[Math.max(0, i - 1)];
-  const after = path[Math.min(last, i + 1)];
-  const [ax, ay] = [(px + m.sx[before]) / 2, (py + m.sy[before]) / 2];
-  const [bx, by] = [(px + m.sx[after]) / 2, (py + m.sy[after]) / 2];
+  const ex = eastward(m, path);
+  const [px, py] = [ex[i], m.sy[path[i]]];
+  const before = Math.max(0, i - 1);
+  const after = Math.min(last, i + 1);
+  const [ax, ay] = [(px + ex[before]) / 2, (py + m.sy[path[before]]) / 2];
+  const [bx, by] = [(px + ex[after]) / 2, (py + m.sy[path[after]]) / 2];
   const v = 1 - u;
   return [
     v * v * ax + 2 * u * v * px + u * u * bx,
@@ -124,17 +134,19 @@ class Lanes {
 /** Carts, pack trains, ships and trains, there and back again. */
 export function traders(s: Scene) {
   const { m, cam, now, calm } = s;
-  step = Math.min(1, (now - before) / TRAFFIC.fade);
+  // The same moment may be drawn more than once, on either side of the seam.
+  if (now !== before) step = Math.min(1, (now - before) / TRAFFIC.fade);
   before = now;
   const L = E.layers()!;
   const lanes = new Lanes(12 + cam.z * 0.45);
+  const best = E.f!.cities.reduce((t, c) => (c.dead ? t : Math.max(t, L.tech[c.cell])), 0);
   for (const r of byWorth(E.f!)) {
     const steps = r.path.length - 1;
     const n = Math.min(MOST_TRAVELLERS, 1 + Math.floor((steps + 1) / TRAFFIC.apart));
     const ends: [number, number] = [r.path[0], r.path[steps]];
     // It belongs to the realm of its home port, whichever way it is going.
     const owner = L.own[ends[0]];
-    const tech = Math.max(L.tech[ends[0]], L.tech[ends[1]]);
+    const tech = handedDown(Math.max(L.tech[ends[0]], L.tech[ends[1]]), best);
     for (let q = 0; q < n; q++) {
       const id = `r${r.a}.${r.b}.${q}`;
       const t = (now / (TRAFFIC.pace * (steps + 1)) + q / n + ends[0] * 0.37) % 2;
@@ -202,7 +214,8 @@ export function aircraft(s: Scene) {
     if (!r.fly) continue;
     const [a, b] = [cityAt(r.a), cityAt(r.b)];
     if (!a || !b) continue;
-    const [ax, ay, bx, by] = [m.sx[a.cell], m.sy[a.cell], m.sx[b.cell], m.sy[b.cell]];
+    const [ax, ay, by] = [m.sx[a.cell], m.sy[a.cell], m.sy[b.cell]];
+    const bx = ax + eastOf(m, b.cell, a.cell);
     const far = Math.hypot(bx - ax, by - ay);
     if (far < TRAFFIC.flight) continue;
     const id = `a${r.a}.${r.b}`;
@@ -235,10 +248,10 @@ export function satellites(s: Scene) {
     const id = `s${q.pol}`;
     const p = E.pols.get(q.pol);
     if (!p) continue;
-    const wide = m.w + 16;
+    const wide = m.round ? m.w : m.w + 16;
     const lap = 95000 + (q.pol % 7) * 9000;
     const u = (now / lap + q.pol * 0.377) % 1;
-    const mx = u * wide - 8;
+    const mx = m.round ? u * wide : u * wide - 8;
     const tilt = m.h * (0.18 + 0.05 * (q.pol % 5));
     const swing = u * Math.PI * 2 + q.pol;
     const my = m.h / 2 + Math.sin(swing) * tilt;
@@ -282,7 +295,7 @@ export function errands(s: Scene) {
       const r = 0.9 + ((c.cell * 7 + k * 13) % 10) / 9;
       const tx = m.sx[c.cell] + Math.cos(a) * r * 1.3;
       const ty = m.sy[c.cell] + Math.sin(a) * r;
-      if (!m.land[Math.round(ty) * m.w + Math.round(tx)]) continue;
+      if (!m.land[cellAt(m, tx, ty)]) continue;
       let t = calm ? 0.7 : (now / (9000 + r * 3000) + k * 0.31 + c.cell * 0.17) % 2;
       const back = t > 1;
       if (back) t = 2 - t;
@@ -335,7 +348,7 @@ export function settlers(s: Scene) {
     const x = s.X(mx);
     const y = s.Y(my);
     if (!inside(s, x, y) && !isPicked(id)) continue;
-    if (!m.land[Math.round(my) * m.w + Math.round(mx)]) continue;
+    if (!m.land[cellAt(m, mx, my)]) continue;
     const size = Math.min(32, 13 + cam.z * 0.9);
     const p = E.culs.get(L.cul[c.cell]);
     const left = Math.cos(from) > 0;

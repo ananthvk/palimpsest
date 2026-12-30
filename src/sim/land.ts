@@ -1,5 +1,6 @@
 // Laws of the land: climate, food, people, disease, knowledge, custom and belief. All of it works
 // cell by cell from what the neighbours are doing. Nothing here knows what an empire is.
+import { apart, column, shorter } from './around';
 import { abandon, yields } from './soil';
 import { L } from './laws';
 import { sq, clamp, dsin, dlog } from './dmath';
@@ -92,7 +93,7 @@ export function nearCity(w: World, c: number): string {
   for (let k = 1; k < w.cities.length; k++) {
     const t = w.cities[k];
     if (t.dead) continue;
-    const d = sq(w.m.sx[t.cell] - w.m.sx[c]) + sq(w.m.sy[t.cell] - w.m.sy[c]);
+    const d = apart(w.m, t.cell, c);
     if (d < bd) {
       bd = d;
       b = k;
@@ -104,15 +105,16 @@ export function disk(w: World, c: number, r: number, f: (i: number, fall: number
   const m = w.m;
   const x = m.sx[c];
   const y = m.sy[c];
-  const x0 = Math.max(0, Math.floor(x - r));
-  const x1 = Math.min(m.w - 1, Math.floor(x + r));
+  const x0 = Math.floor(x - r);
+  const x1 = Math.floor(Math.min(x + r, x0 + m.w - 1));
   const y0 = Math.max(0, Math.floor(y - r));
   const y1 = Math.min(m.h - 1, Math.floor(y + r));
   for (let b = y0; b <= y1; b++) {
     for (let a = x0; a <= x1; a++) {
-      const i = b * m.w + a;
-      if (!m.land[i]) continue;
-      const d = Math.sqrt(sq(m.sx[i] - x) + sq(m.sy[i] - y));
+      const col = column(m, a);
+      const i = b * m.w + col;
+      if (col < 0 || !m.land[i]) continue;
+      const d = Math.sqrt(sq(shorter(m, m.sx[i] - x)) + sq(m.sy[i] - y));
       if (d <= r) f(i, 1 - sq(d / r));
     }
   }
@@ -369,7 +371,7 @@ export function invent(w: World, i: number, p: number): boolean {
     if (q.where === 'coast') f *= m.coast[i] ? 1 + cu.tr[5] : 0.02;
     if (q.where === 'river') f *= m.flux[i] > 12 ? 2.5 : 0.15;
     if (q.where === 'horse') f *= m.biome[i] === B.Steppe || m.biome[i] === B.Grass ? 2 : 0.25;
-    if (q.needs) f *= (goods >> q.needs) & 1 || m.res[i] === q.needs ? 1.7 : 0.15;
+    if (q.needs) f *= (goods >> q.needs) & 1 || w.res[i] === q.needs ? 1.7 : 0.15;
     if (q.mil) f *= 0.6 + cu.tr[0];
     if (q.mana) f *= 0.35 + 2 * (m.mana?.[i] ?? 0);
     return f;

@@ -17,6 +17,7 @@ export type MapMode =
   | 'rule'
   | 'money'
   | 'heights'
+  | 'goods'
   | 'climate'
   | 'winds';
 export const MODES: { key: MapMode; name: string; note: string }[] = [
@@ -49,6 +50,11 @@ export const MODES: { key: MapMode; name: string; note: string }[] = [
     key: 'heights',
     name: 'Heights',
     note: 'Lines join land of the same height, in metres. Blue ones are depths.',
+  },
+  {
+    key: 'goods',
+    name: 'Riches',
+    note: 'What the ground is known to hold. Seams run out, and later crafts find new ones.',
   },
   { key: 'climate', name: 'Climate', note: 'Warmth and rain through the year, in the classes of Köppen.' },
   {

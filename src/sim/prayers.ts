@@ -1,4 +1,5 @@
 // What worshippers ask of the player's god. Every prayer starts from something that is really happening to them.
+import { apart } from './around';
 import { chance, rint, wpick } from './rng';
 import { C, F, P, V, addRel, cellsOf, ev, fresh, upper } from './core';
 import { disk, nearCity } from './land';
@@ -23,8 +24,7 @@ export interface Prayer {
 }
 export const PRAYER_YEARS = 40;
 export const PATIENCE = 24;
-const near2 = (w: World, a: number, b: number) =>
-  (w.m.sx[a] - w.m.sx[b]) * (w.m.sx[a] - w.m.sx[b]) + (w.m.sy[a] - w.m.sy[b]) * (w.m.sy[a] - w.m.sy[b]);
+const near2 = (w: World, a: number, b: number) => apart(w.m, a, b);
 
 /** Does this trouble still hold? A prayer that time has answered is quietly dropped. */
 function stands(w: World, q: Prayer): boolean {

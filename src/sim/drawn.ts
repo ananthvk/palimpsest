@@ -30,14 +30,15 @@ export const cleanDrawn = (x: unknown) =>
   typeof x === 'string' && x.length < 900 && /^[\w\-.]+$/.test(x) ? x : undefined;
 
 /** Ground above or below the sea for any place on the map, 0 to 1 each way. Inland rises gently, so rivers know where to go. */
-export function drawnBase(text: string): (x: number, y: number) => number {
+export function drawnBase(text: string, round: boolean): (x: number, y: number) => number {
   const grid = unpackDrawn(text);
   let f = Float32Array.from(grid, v => (v ? 1 : -1));
   // Blurred twice: a little for the shore, a lot for the slope of the land behind it.
-  const near = blur(f, 1);
-  for (let k = 0; k < 5; k++) f = blur(f, 1);
+  const near = blur(f, 1, round);
+  for (let k = 0; k < 5; k++) f = blur(f, 1, round);
   const at = (x: number, y: number) => {
-    const i = clamp(y, 0, DRAWN_H - 1) * DRAWN_W + clamp(x, 0, DRAWN_W - 1);
+    const col = round ? (x + DRAWN_W) % DRAWN_W : clamp(x, 0, DRAWN_W - 1);
+    const i = clamp(y, 0, DRAWN_H - 1) * DRAWN_W + col;
     return near[i] * 0.42 + f[i] * 0.3;
   };
   return (x, y) => {
@@ -53,7 +54,7 @@ export function drawnBase(text: string): (x: number, y: number) => number {
     );
   };
 }
-function blur(f: Float32Array, r: number) {
+function blur(f: Float32Array, r: number, round: boolean) {
   const o = new Float32Array(N);
   for (let y = 0; y < DRAWN_H; y++) {
     for (let x = 0; x < DRAWN_W; x++) {
@@ -61,7 +62,7 @@ function blur(f: Float32Array, r: number) {
       let c = 0;
       for (let b = -r; b <= r; b++) {
         for (let a = -r; a <= r; a++) {
-          const X = x + a;
+          const X = round ? (x + a + DRAWN_W) % DRAWN_W : x + a;
           const Y = y + b;
           c++;
           s += X < 0 || Y < 0 || X >= DRAWN_W || Y >= DRAWN_H ? -1 : f[Y * DRAWN_W + X];

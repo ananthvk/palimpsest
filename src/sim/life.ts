@@ -1341,6 +1341,32 @@ export const EARTH_MATTER: Matter[] = [
   ),
   M(R.Coal, 'Coal', 'fuel', 0x2b2b2e, 0.4, 5, 0.3, 2, 0, 1, 'A forest, pressed and put away'),
   M(R.Oil, 'Oil', 'fuel', 0x1d1a1f, 0.9, 0, 0, 0, 0, 0.6, 'Small sea creatures with a second career'),
+  M(
+    R.Heavy,
+    'Uranium',
+    'metal',
+    0x7f8a72,
+    0.5,
+    4,
+    0.5,
+    6,
+    1132,
+    0.2,
+    'Warm to the touch, which should have been a warning',
+  ),
+  M(
+    R.Rare,
+    'Rare earths',
+    'metal',
+    0xa7a39a,
+    0.7,
+    5,
+    0.6,
+    3,
+    1100,
+    0.3,
+    'Not rare, only shy. They turn up a pinch at a time',
+  ),
 ];
 export const earthBeasts = (): Beast[] =>
   EARTH_BEASTS.map(([name, body, biomes, size, diet, herd, wits, temper, tame, ride, life, ways], id) => ({

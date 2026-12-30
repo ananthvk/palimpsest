@@ -43,6 +43,7 @@ export interface Live extends Layers {
   plag: Uint8Array;
   traffic: Uint8Array;
   /** 0 rested, up to 200 worn, 255 failed. */ soil: Uint8Array;
+  /** What each province holds now. */ res: Uint8Array;
 }
 export interface PolV {
   id: number;

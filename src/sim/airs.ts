@@ -2,6 +2,7 @@
 // winds and its westerlies. The winds drag the sea round in great wheels, squeezed against western shores because the world
 // turns. The water carries warmth, the air carries rain, and ships carry whatever pays. Nothing here is drawn by hand: on
 // the map of the Earth the same rules give the same currents that sailors know.
+import { shorter } from './around';
 import { clamp, sq } from './dmath';
 import { along, type Planet } from './planet';
 import { northAt } from './earth';
@@ -57,12 +58,13 @@ const belted = (share: number, belts: number) => {
 };
 /** Reads a field between the cells. */
 export function sample(m: StaticMap, a: Float32Array, x: number, y: number): number {
-  const X = clamp(x, 0, m.w - 1.001);
+  const X = m.round ? ((x % m.w) + m.w) % m.w : clamp(x, 0, m.w - 1.001);
   const Y = clamp(y, 0, m.h - 1.001);
   const [i, j] = [Math.floor(X), Math.floor(Y)];
   const [u, v] = [X - i, Y - j];
   const k = j * m.w + i;
-  return (a[k] * (1 - u) + a[k + 1] * u) * (1 - v) + (a[k + m.w] * (1 - u) + a[k + m.w + 1] * u) * v;
+  const e = i + 1 < m.w ? k + 1 : k + 1 - m.w;
+  return (a[k] * (1 - u) + a[e] * u) * (1 - v) + (a[k + m.w] * (1 - u) + a[e + m.w] * u) * v;
 }
 /** Winds and currents. Needs heights only. */
 export function blow(m: StaticMap, planet: Planet): Airs {
@@ -84,14 +86,21 @@ export function blow(m: StaticMap, planet: Planet): Airs {
   recede(m, a);
   return a;
 }
+/** The places east and west of one. Past the edge of a flat world there is only the edge itself. */
+const beside = (m: StaticMap, x: number, i: number): [east: number, west: number] => [
+  x + 1 < m.w ? i + 1 : m.round ? i + 1 - m.w : i,
+  x ? i - 1 : m.round ? i - 1 + m.w : i,
+];
 /** The great wheels of the sea: what the wind twists, friction and the turning of the world must undo. */
 function wheels(m: StaticMap, a: Airs) {
   const { w, h, n } = m;
+  // A flat world has a wall of nothing round it. A round one only has poles.
+  const side = m.round ? 0 : 1;
   const flow = new Float32Array(n);
   const twist = new Float32Array(n);
   const wet = new Uint8Array(n);
   for (let y = 1; y < h - 1; y++) {
-    for (let x = 1; x < w - 1; x++) {
+    for (let x = side; x < w - side; x++) {
       const i = y * w + x;
       if (m.land[i]) continue;
       wet[i] = 1;
@@ -102,21 +111,23 @@ function wheels(m: StaticMap, a: Airs) {
   const [east, west] = [1 + AIRS.turn, 1 - AIRS.turn];
   for (let round = 0; round < AIRS.rounds; round++) {
     for (let y = 1; y < h - 1; y++) {
-      for (let x = 1; x < w - 1; x++) {
+      for (let x = side; x < w - side; x++) {
         const i = y * w + x;
         if (!wet[i]) continue;
-        const want = (flow[i + 1] * east + flow[i - 1] * west + flow[i + w] + flow[i - w] - twist[i]) / 4;
+        const [e, o] = beside(m, x, i);
+        const want = (flow[e] * east + flow[o] * west + flow[i + w] + flow[i - w] - twist[i]) / 4;
         flow[i] += (want - flow[i]) * AIRS.haste;
       }
     }
   }
   const speeds: number[] = [];
   for (let y = 1; y < h - 1; y++) {
-    for (let x = 1; x < w - 1; x++) {
+    for (let x = side; x < w - side; x++) {
       const i = y * w + x;
       if (!wet[i]) continue;
       a.cx[i] = (flow[i + w] - flow[i - w]) / 2;
-      a.cy[i] = -(flow[i + 1] - flow[i - 1]) / 2;
+      const [e, o] = beside(m, x, i);
+      a.cy[i] = -(flow[e] - flow[o]) / 2;
       speeds.push(Math.sqrt(sq(a.cx[i]) + sq(a.cy[i])));
     }
   }
@@ -145,7 +156,9 @@ function carry(m: StaticMap, a: Airs) {
       for (let x = 0; x < w; x++) {
         const i = y * w + x;
         const [px, py] = [x - a.cx[i], y - a.cy[i]];
-        const from = Math.round(clamp(py, 0, h - 1)) * w + Math.round(clamp(px, 0, w - 1));
+        const from =
+          Math.round(clamp(py, 0, h - 1)) * w +
+          (m.round ? (Math.round(px) + w) % w : Math.round(clamp(px, 0, w - 1)));
         const came = m.land[i] || m.land[from] ? heat[i] : sample(m, heat, px, py);
         next[i] = came + (own[i] - came) * AIRS.forgets;
       }
@@ -204,7 +217,7 @@ export function rains(m: StaticMap, a: Airs): Float32Array {
       const y = Math.floor(i / w);
       const speed = Math.max(0.3, Math.sqrt(sq(a.wx[i]) + sq(a.wy[i])));
       const [px, py] = [x - a.wx[i] / speed, y - a.wy[i] / speed];
-      const q = px < 0 || px > w - 1 ? 0.7 : sample(m, air, px, py);
+      const q = !m.round && (px < 0 || px > w - 1) ? 0.7 : sample(m, air, px, py);
       if (!m.land[i]) {
         // Cold water gives little. That is why some deserts have a view of the sea.
         next[i] = Math.min(1, q + 0.09 * Math.max(0.1, 0.4 + m.temp[i] + a.gift[i] * 6));
@@ -224,7 +237,7 @@ export function rains(m: StaticMap, a: Airs): Float32Array {
 export function headway(m: StaticMap, from: number, to: number): number {
   const a = m.airs;
   if (!a) return 1;
-  const dx = (to % m.w) - (from % m.w);
+  const dx = shorter(m, (to % m.w) - (from % m.w));
   const dy = Math.floor(to / m.w) - Math.floor(from / m.w);
   const long = Math.sqrt(dx * dx + dy * dy) || 1;
   const push = ((a.wx[to] + a.cx[to]) * dx + (a.wy[to] + a.cy[to]) * dy) / long;

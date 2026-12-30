@@ -1,6 +1,7 @@
 // Where the ground hums, some of what lives there is not an animal. A great beast needs an empty country or an open sea.
 // It settles, grows used to its neighbours or tired of them, and stays until somebody brave, lucky or well armed goes to
 // see it. What it does comes from its mind (beastmind.ts). This file is what then happens to the world.
+import { apart, column } from './around';
 import { clamp, sq } from './dmath';
 import { C, P, V, ev, fresh, know, the } from './core';
 import { chance, hash, pick, range, rint, rnd } from './rng';
@@ -41,8 +42,10 @@ function shore(w: World, c: number): number {
   const [cx, cy] = [c % m.w, Math.floor(c / m.w)];
   for (let r = 1; r < 14; r++) {
     for (let y = Math.max(0, cy - r); y <= Math.min(m.h - 1, cy + r); y++) {
-      for (let x = Math.max(0, cx - r); x <= Math.min(m.w - 1, cx + r); x++) {
-        if (Math.max(Math.abs(x - cx), Math.abs(y - cy)) === r && m.land[y * m.w + x]) return y * m.w + x;
+      for (let x = cx - r; x <= cx + r; x++) {
+        const col = column(m, x);
+        if (col < 0 || Math.max(Math.abs(x - cx), Math.abs(y - cy)) !== r) continue;
+        if (m.land[y * m.w + col]) return y * m.w + col;
       }
     }
   }
@@ -117,8 +120,7 @@ function wildness(w: World, i: number, kinds: Beast[]): number {
 }
 function arrive(w: World, live: Lair[], kinds: Beast[]) {
   const m = w.m;
-  const free = (i: number) =>
-    live.every(q => sq(m.sx[q.cell] - m.sx[i]) + sq(m.sy[q.cell] - m.sy[i]) > LAIR.apart);
+  const free = (i: number) => live.every(q => apart(m, q.cell, i) > LAIR.apart);
   const swims = kinds.some(x => x.sea);
   // A beast of the sea is only met where there are ships to meet it.
   const lanes = swims ? w.routes.filter(r => r.sea) : [];
@@ -431,8 +433,7 @@ function raid(w: World, q: Lair, x: Beast, p: Polity | null) {
 /** Ships that pass too near do not arrive. */
 function wreck(w: World, q: Lair) {
   const m = w.m;
-  const near = (i: number) =>
-    !m.land[i] && sq(m.sx[i] - m.sx[q.cell]) + sq(m.sy[i] - m.sy[q.cell]) < sq(LAIR.reachSea);
+  const near = (i: number) => !m.land[i] && apart(m, i, q.cell) < sq(LAIR.reachSea);
   const hit = w.routes.filter(r => r.sea && r.path.some(near));
   if (!hit.length) return;
   const r = pick(w, hit);
@@ -625,14 +626,8 @@ function quarrel(w: World, live: Lair[]) {
   if (a.gone || a.stance === 'sleeps' || a.mind.pride < 0.5) return;
   const b = live
     .filter(q => q !== a && !q.gone && q.sea === a.sea)
-    .sort(
-      (p, q) =>
-        sq(m.sx[p.cell] - m.sx[a.cell]) +
-        sq(m.sy[p.cell] - m.sy[a.cell]) -
-        sq(m.sx[q.cell] - m.sx[a.cell]) -
-        sq(m.sy[q.cell] - m.sy[a.cell]),
-    )[0];
-  if (!b || sq(m.sx[b.cell] - m.sx[a.cell]) + sq(m.sy[b.cell] - m.sy[a.cell]) > 1600) return;
+    .sort((p, q) => apart(m, p.cell, a.cell) - apart(m, q.cell, a.cell))[0];
+  if (!b || apart(m, b.cell, a.cell) > 1600) return;
   const might = (q: Lair) => w.m.nat!.beasts[q.beast].monster!.power * (0.5 + rnd(w));
   const [win, lose] = might(a) > might(b) ? [a, b] : [b, a];
   lose.gone = w.year;

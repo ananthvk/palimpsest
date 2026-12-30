@@ -1,8 +1,9 @@
 // What is left when a town empties, and what the next people make of it. Old stones are good building stone, so towns are
 // founded where towns stood. Under the floors lies what the old ones knew. Craft can be copied by looking at it.
 // Ideas have to be read, so who still knows the letters decides what comes back.
+import { apart } from './around';
 import { C, F, P, addRel, V, ev, fresh, know, learn } from './core';
-import { clamp, sq } from './dmath';
+import { clamp } from './dmath';
 import { disk } from './land';
 import { chance, pick } from './rng';
 import { TECHS, TK, canLearn, eraOf, has } from './tech';
@@ -211,14 +212,7 @@ export function ruins(w: World) {
         const s = w.cities.filter(c => c && !c.dead && c.pop > 60 && know(w, c.cell, TK.science));
         if (!t.length || !s.length || !chance(w, 0.03)) continue;
         const a = pick(w, t);
-        const b = s.reduce(
-          (x, y) =>
-            sq(w.m.sx[y.cell] - w.m.sx[a.cell]) + sq(w.m.sy[y.cell] - w.m.sy[a.cell]) <
-            sq(w.m.sx[x.cell] - w.m.sx[a.cell]) + sq(w.m.sy[x.cell] - w.m.sy[a.cell])
-              ? y
-              : x,
-          s[0],
-        );
+        const b = s.reduce((x, y) => (apart(w.m, y.cell, a.cell) < apart(w.m, x.cell, a.cell) ? y : x), s[0]);
         o.scr.read = w.year;
         ev(
           w,

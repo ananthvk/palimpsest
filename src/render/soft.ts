@@ -1,5 +1,6 @@
 // The map without the graphics card. Some phones and browsers refuse WebGL, and a world nobody can see is no use.
 // The land is painted once into a picture, province by province, and the picture is then moved and stretched.
+import { column, shorter } from '../sim/around';
 import type { StaticMap } from '../sim/terrain';
 import type { Paint } from './gl';
 
@@ -81,6 +82,7 @@ function ground(h: number, warm: number, wet: number, mana: number): Rgb {
 export class MapSoft implements LandPainter {
   w = 0;
   private h = 0;
+  private round = false;
   /** Picture points to a province. Phones get fewer. */
   private grain: number;
   private pic = document.createElement('canvas');
@@ -99,6 +101,7 @@ export class MapSoft implements LandPainter {
   setMap(m: StaticMap) {
     this.w = m.w;
     this.h = m.h;
+    this.round = m.round;
     const k = this.grain;
     const W = m.w * k;
     const H = m.h * k;
@@ -110,12 +113,15 @@ export class MapSoft implements LandPainter {
     const wave = (x: number, y: number) =>
       this.noise[(Math.floor(y) & (NOISE - 1)) * NOISE + (Math.floor(x) & (NOISE - 1))] - 0.5;
     const height = (x: number, y: number) => {
-      const fx = Math.max(0, Math.min(m.hw - 1.001, (x / m.w) * m.hw - 0.5));
+      const across = (x / m.w) * m.hw - 0.5;
+      const fx = m.round ? (across + m.hw) % m.hw : Math.max(0, Math.min(m.hw - 1.001, across));
       const fy = Math.max(0, Math.min(m.hh - 1.001, (y / m.h) * m.hh - 0.5));
-      const i = Math.floor(fy) * m.hw + Math.floor(fx);
+      const row = Math.floor(fy) * m.hw;
+      const i = row + Math.floor(fx);
+      const e = row + (Math.floor(fx + 1) % m.hw);
       const u = fx % 1;
-      const top = m.hm[i] + (m.hm[i + 1] - m.hm[i]) * u;
-      const low = m.hm[i + m.hw] + (m.hm[i + m.hw + 1] - m.hm[i + m.hw]) * u;
+      const top = m.hm[i] + (m.hm[e] - m.hm[i]) * u;
+      const low = m.hm[i + m.hw] + (m.hm[e + m.hw] - m.hm[i + m.hw]) * u;
       return top + (low - top) * (fy % 1);
     };
     for (let py = 0; py < H; py++) {
@@ -154,10 +160,11 @@ export class MapSoft implements LandPainter {
     let best = 99;
     let got = -1;
     for (let v = Math.max(0, by - 1); v <= Math.min(m.h - 1, by + 1); v++) {
-      for (let u = Math.max(0, bx - 1); u <= Math.min(m.w - 1, bx + 1); u++) {
-        const i = v * m.w + u;
-        if (!m.land[i]) continue;
-        const d = (m.sx[i] - x) ** 2 + (m.sy[i] - y) ** 2;
+      for (let u = bx - 1; u <= bx + 1; u++) {
+        const col = column(m, u);
+        const i = v * m.w + col;
+        if (col < 0 || !m.land[i]) continue;
+        const d = shorter(m, m.sx[i] - x) ** 2 + (m.sy[i] - y) ** 2;
         if (d < best) {
           best = d;
           got = i;
@@ -240,11 +247,15 @@ export class MapSoft implements LandPainter {
     const z = cam.z * dpr;
     const left = this.cv.width / 2 - cam.x * z;
     const top = this.cv.height / 2 - cam.y * z;
-    g.fillStyle = this.paint.night ? '#0e182a' : `rgb(${SEA.join()})`;
+    g.fillStyle = this.paint.night || !this.round ? '#0e182a' : `rgb(${SEA.join()})`;
     g.fillRect(0, 0, this.cv.width, this.cv.height);
     g.imageSmoothingEnabled = true;
     g.imageSmoothingQuality = 'high';
-    g.drawImage(this.pic, left, top, this.w * z, this.h * z);
+    const wide = this.w * z;
+    for (const k of this.round ? [-1, 0, 1] : [0]) {
+      const x = left + k * wide;
+      if (x < this.cv.width && x + wide > 0) g.drawImage(this.pic, x, top, wide + 0.5, this.h * z);
+    }
     if (hov < 0) return;
     g.strokeStyle = 'rgba(255,255,255,.8)';
     g.lineWidth = 1.5 * dpr;

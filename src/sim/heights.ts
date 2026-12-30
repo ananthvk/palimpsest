@@ -4,10 +4,11 @@
 //
 // Such a city is an ordinary city with a note on it (`City.high`), so that war, trade and faith treat it as they treat any
 // other. It keeps standing on a province: the one under its shadow, or the one above its roof. Earth has none of this.
+import { apart } from './around';
 import { dial } from './make';
 import { C, P, V, ev, fresh, index, know, scar } from './core';
 import { addCulture, traitsFor } from './create';
-import { clamp, sq } from './dmath';
+import { clamp } from './dmath';
 import { lair } from './beasts';
 import { B, R } from './kinds';
 import { disk } from './land';
@@ -122,9 +123,7 @@ function fear(w: World, c: City): Reason | '' {
   if (s && w.year - s[0] < 25 && /took|burned|war|sack/.test(s[2])) return 'raids';
   if (w.plag[c.cell] > 0) return 'plague';
   const m = w.m;
-  const near = w.lairs?.some(
-    q => !q.gone && q.raids > 1 && sq(m.sx[q.cell] - m.sx[c.cell]) + sq(m.sy[q.cell] - m.sy[c.cell]) < 50,
-  );
+  const near = w.lairs?.some(q => !q.gone && q.raids > 1 && apart(m, q.cell, c.cell) < 50);
   return near ? 'monster' : '';
 }
 const rocky = (w: World, i: number) => {

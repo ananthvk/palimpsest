@@ -30,6 +30,7 @@ import {
 import { AFTER, WHAT, glimpse, verdict, type Ripple } from './game/ripple';
 import { cityView, planIn } from './game/view';
 import { creed } from './game/creed';
+import { highOf } from './sim/heights';
 import { ANSWERS } from './game/answers';
 import { lore } from './game/lore';
 import type {
@@ -170,6 +171,7 @@ const relV = (id: number): RelV => {
 };
 const cityV = (id: number): CityV => {
   const c = w.cities[id];
+  const h = highOf(c);
   return {
     id,
     name: c.name,
@@ -181,6 +183,7 @@ const cityV = (id: number): CityV => {
     wonders: c.wonders,
     past: c.past,
     gloss: c.gloss,
+    high: h ? { kind: h.kind, deep: h.deep, shut: !!h.shut } : undefined,
   };
 };
 

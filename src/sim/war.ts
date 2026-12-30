@@ -1,5 +1,6 @@
 // Laws of enmity: who grows to hate whom, when they fight, how fronts move and how peace is made.
 import { abandon } from './soil';
+import { shelter } from './heights';
 import { L } from './laws';
 import { topple } from './wonders';
 import { clamp, dexp } from './dmath';
@@ -532,7 +533,7 @@ export function campaigns(w: World) {
         (d.mil / fronts.get(d.id)!) *
           reachAt(w, d, j) *
           (0.7 + 0.32 * m.rough[j]) *
-          (w.city[j] ? 1.25 * df : 1 + (df - 1) * 0.35) *
+          (w.city[j] ? 1.25 * df * shelter(w, j) : 1 + (df - 1) * 0.35) *
           (w.own[j] === d.id ? 1.1 : 0.85) +
         0.05;
       const r = pa / pd;

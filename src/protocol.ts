@@ -109,6 +109,8 @@ export interface RelV {
   god: string;
 }
 export interface CityV {
+  /** Not on the ground: how it stands, how many levels it has, and whether its doors are shut. */
+  high?: { kind: import('./sim/heights').HighKind; deep: number; shut: boolean };
   id: number;
   name: string;
   cell: number;

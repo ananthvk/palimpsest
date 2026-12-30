@@ -24,6 +24,13 @@ export const SWITCHES = [
     on: { simple: false, normal: true, rich: true },
   },
   {
+    key: 'float',
+    name: 'Cities that sway',
+    note: 'Floating islands and walking towns move a little',
+    group: 'On the map',
+    on: { simple: false, normal: true, rich: true },
+  },
+  {
     key: 'wild',
     name: 'Animals and fish',
     note: 'Seen when you look closely',

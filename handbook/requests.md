@@ -33,10 +33,10 @@ The big list of 30 December, item by item, so none is lost if the work changes h
 | [ ] | **Real Earth** | A map with the true coastlines, to see how history might go there |
 | [ ] | **Pantheon sandbox** | Full control as in Sandbox, but with other gods at war and meddling |
 | [ ] | **Crowded icons** | Small icons cover realm names. Gather them into one when zoomed out, and put names on top |
-| [ ] | **Names of countries** | Made by each language's own habits. Others call a country something else, there is an agreed name, and an "also known as" line |
+| [x] | **Names of countries** | Made by each language's own habits. Others call a country something else, there is an agreed name, and an "also known as" line |
 | [ ] | **Click anything** | A ship, building, aircraft, caravan: click it and read about that one |
 | [ ] | **Topographic map** | Contour lines for height |
-| [ ] | **Cities under the ground and in the sky** | Where magic allows |
+| [x] | **Cities under the ground and in the sky** | Where magic allows |
 | [ ] | **Writing from its tools** | A script looks as it does because of what it was written on: wedges in clay, straight cuts in wood, serifs from the chisel, round letters on leaves that would split. Land gives the material, the material bends the letters, and both change over time |
 | [ ] | **Creation myths** | Generated, not picked from a list, in every kind of world, and settable. They tie in with the gods of the Pantheon, the sky, the land and the peoples, so that it is one connected world |
 | [ ] | **Money** | Coins and currency for realms and cities, generated: what serves as money, who strikes it, what is on it, debasement, trade between moneys. Feudal dues perhaps |
@@ -50,4 +50,4 @@ The big list of 30 December, item by item, so none is lost if the work changes h
 
 ## Where the unfinished parts are
 
-Twelve helpers began on 30 December and were stopped halfway. The owner then asked for fewer helpers, so the rest is done one part at a time. Each part waits on its own branch, pushed to GitHub, and is merged when it works: `s/city`, `s/map`, `s/sky`, `s/law`, `s/court`, `s/races`, `s/world`, `s/gods`, `s/names`, `s/script`, `s/money`. A branch that is merged is struck from this list.
+Twelve helpers began on 30 December and were stopped halfway. The owner then asked for fewer helpers, so the rest is done one part at a time. Each part waits on its own branch, pushed to GitHub, and is merged when it works: `s/city`, `s/map`, `s/sky`, `s/law`, `s/court`, `s/races`, `s/world`, `s/gods`, `s/script`, `s/money`. A branch that is merged is struck from this list.

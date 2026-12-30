@@ -1,6 +1,7 @@
 // Extra sections for the inspector and the encyclopedia. Each system keeps its own file and adds one line here.
 import type { ComponentType } from 'react';
 import { useEffect, useState } from 'react';
+import { CityNames, PeopleNames, RealmNames } from './Names';
 import { E, useEngine, type Sel } from './engine';
 
 /** Asks the simulation, and again as years pass. Pair it with a line in game/answers.ts. */
@@ -23,10 +24,10 @@ export function useAnswer<T>(kind: string, ref: number, every = 1): T | null {
 type Section = ComponentType<{ id: number }>;
 /** Sections shown on each kind of page, in this order, before the history at the end. */
 export const SECTIONS: Record<Sel['kind'], Section[]> = {
-  polity: [],
-  culture: [],
+  polity: [RealmNames],
+  culture: [PeopleNames],
   religion: [],
-  city: [],
+  city: [CityNames],
   cell: [],
 };
 export function More({ s }: { s: Sel }) {

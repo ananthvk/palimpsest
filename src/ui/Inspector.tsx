@@ -1,3 +1,4 @@
+import { Heights } from './Heights';
 import { More } from './extra';
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { E, useEngine, type Sel } from './engine';
@@ -974,7 +975,7 @@ function City({ s }: { s: Sel }) {
           </>
         }
       />
-      {d && <View v={d.view} />}
+      {v.high ? <Heights id={s.id} /> : d && <View v={d.view} />}
       {d && d.plan.rings.length > 0 && (
         <div className="rowbtn">
           <button

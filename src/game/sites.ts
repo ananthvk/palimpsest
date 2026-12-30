@@ -3,7 +3,7 @@
 import { STAGES } from '../sim/bands';
 import { CHOKE_NAME, FORT_NAME } from '../sim/forts';
 import { gangs, sizeOf } from '../sim/outlaws';
-import { LINES } from '../sim/outlaws/lines';
+import { livesOff } from './outlaws';
 import { bodyOf, demigods, sideOf } from '../sim/divine/field';
 import type { Cult, Was } from '../sim/divine/cult';
 import { nearCity } from '../sim/land';
@@ -148,7 +148,7 @@ export const SITES: ((w: World) => Site[])[] = [
         cell: g.cell,
         color: 0x2b2f36,
         lines: [
-          `[[o${g.id}|${g.name}]], a ${sizeOf(g)} of about ${Math.max(20, Math.round(g.men * 20) * 5)}, living off ${g.lines.map(k => LINES[k].name).join(', ')}`,
+          `[[o${g.id}|${g.name}]], a ${sizeOf(g)} of about ${Math.max(20, Math.round(g.men * 20) * 5)}, living off ${livesOff(g)}`,
           `${g.boss.name}, called ${g.alias}, runs it`,
         ],
       })),

@@ -11,7 +11,11 @@ const people = (g: Gang) => {
   const n = Math.max(4, Math.round(g.men * 100));
   return n > 100 ? `about ${(Math.round(n / 50) * 50).toLocaleString('en')} people` : `${n} people`;
 };
-const lines = (g: Gang) => g.lines.map(k => LINES[k].name).join(', ');
+/** What they live off, as it would be said: the last two joined by "and". */
+export const livesOff = (g: Gang) => {
+  const all = g.lines.map(k => LINES[k].name);
+  return all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all[all.length - 1]}` : (all[0] ?? '');
+};
 export interface GangCard {
   id: number;
   name: string;
@@ -22,7 +26,7 @@ export interface GangCard {
 const card = (w: World, g: Gang): GangCard => ({
   id: g.id,
   name: g.name,
-  what: `${g.died ? 'Was' : 'Now'} a ${sizeOf(g)} living off ${lines(g)}`,
+  what: `${g.died ? 'Was' : 'Now'} a ${sizeOf(g)} living off ${livesOff(g)}`,
   lives: g.died
     ? `${g.born} to ${g.died}. ${g.how}`
     : `They are ${people(g)}, near ${nearCity(w, g.cell)}, since ${g.born}. ${g.boss.name}, called ${g.alias}, runs it`,

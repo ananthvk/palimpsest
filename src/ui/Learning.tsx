@@ -1,5 +1,6 @@
 // Who can do what, who taught them, and what died with whom.
 import type { CraftsD, HandD, LearningD, MasterD, SchoolingD } from '../game/learning';
+import type { Ev } from '../sim/types';
 import { figure } from '../render/figure';
 import { useEngine, type Sel } from './engine';
 import { useAnswer } from './extra';
@@ -54,11 +55,25 @@ function Teaching({ d, users }: { d: SchoolingD; users?: boolean }) {
     </article>
   );
 }
+/** Old masters drop out of the records. What the chronicle said about them is still there to read. */
+function Forgotten({ id, told }: { id: number; told: Ev[] }) {
+  const name = new RegExp(`\\[\\[m${id}\\|([^\\]]+)`).exec(told[0]?.s ?? '')?.[1];
+  if (!name) return <p>Nothing is written down about this master.</p>;
+  return (
+    <div className="masterpage">
+      <header>
+        <h2>{name}</h2>
+        <p>Little is kept about this master now. This is what the chronicle says.</p>
+      </header>
+      <Lines list={told} />
+    </div>
+  );
+}
 export function MasterPage({ s }: { s: Sel }) {
   const e = useEngine();
   const d = useAnswer<MasterD>('masterPage', s.id, 5);
-  if (!d) return <p>Nobody remembers this name any more, or not yet.</p>;
   const told = e.evs.filter(x => x.s.includes(`[[m${s.id}|`));
+  if (!d) return <Forgotten id={s.id} told={told} />;
   const name = /\|([^\]]+)/.exec(d.name)![1];
   return (
     <div className="masterpage">

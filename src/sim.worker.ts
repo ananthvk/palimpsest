@@ -708,6 +708,19 @@ function obey(d: ToWorker) {
         frame();
       }
       break;
+    case 'live':
+    case 'turn': {
+      if (warming) break;
+      const x: Act =
+        d.t === 'live'
+          ? { y: w.year, k: 'live', c: d.c, s: d.s, b: d.grown ? 1 : undefined }
+          : { y: w.year, k: 'turn', c: d.id, a: d.yes ? 1 : 0 };
+      const err = doAct(x);
+      if (!err) save.acts.push(x);
+      send({ t: 'acted', err, k: 'calm', free: true });
+      frame();
+      break;
+    }
     case 'heaven': {
       if (warming || !w.pan?.free) break;
       const x: Act = { y: w.year, k: 'heaven', c: d.c, a: d.a || undefined, b: d.b || undefined };

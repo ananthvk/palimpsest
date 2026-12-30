@@ -3,6 +3,7 @@ import type { ComponentType } from 'react';
 import { useEffect, useState } from 'react';
 import { CityNames, PeopleNames, RealmNames } from './Names';
 import { CityMinds, MachinesPage, RealmMinds } from './Machines';
+import { LifePage, LiveHere } from './Lives';
 import { Birth } from './Birth';
 import { MagicPage, PeopleMagic, RealmMagic } from './Magic';
 import { E, useEngine, type Sel } from './engine';
@@ -38,7 +39,7 @@ export function useAnswer<T>(kind: string, ref: number, every = 1): T | null {
     return () => {
       live = false;
     };
-  }, [k, y]);
+  }, [k, y, E.deeds]);
   return d.k === k ? d.v : null;
 }
 type Section = ComponentType<{ id: number }>;
@@ -61,7 +62,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
   ],
   culture: [Ways, Birth, PeopleMagic, PeopleNames, PeopleSky],
   religion: [Sacred, SeePart],
-  city: [CityLife, CityMinds, Market, CityGuards, CityNames],
+  city: [LiveHere, CityLife, CityMinds, Market, CityGuards, CityNames],
   cell: [ClimateHere, LawHere],
 };
 /** Pages of their own for kinds of thing that the inspector does not know by heart. */
@@ -69,6 +70,7 @@ export const PAGES: Partial<Record<Sel['kind'], ComponentType<{ s: Sel }>>> = {
   event: EventPage,
   ruler: RulerPage,
   beast: BeastPage,
+  life: LifePage,
 };
 export function More({ s }: { s: Sel }) {
   return (

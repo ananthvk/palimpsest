@@ -70,6 +70,16 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 - Towns that have been hit may build something against the next time. Faiths tell of the great ones in their stories.
 - Encyclopedia page Calamities. `scripts/woes.ts` counts them.
 
+## Follow a life, 30 December
+
+- A "Lives" button beside the others, and one on the page of every town. Pick a place, a calling and whether to begin at birth. The person gets a family, friends, a rival, a pupil, a wish and a secret, and the page tells their life season by season until the last page. Any way to play has it.
+- Code in `src/sim/lives/`. `laws.ts` is the list of what can happen to a person, with its chance and what follows. `callings.ts` is what people do all day. `kinds.ts` has wishes and secrets. To add to any of them, add an entry.
+- A life reads the world and never writes to it. It has its own stream of chance, so history is the same with or without it. A test holds this.
+- What happens around the person is real: wars of their realm, fights and sickness within reach, bad harvests, new rulers, new tools, and lines of the chronicle from nearby.
+- Now and then there is a choice. Time stops, and the player can whisper an answer or let the person decide by their own nature. Starting a life and answering are deeds in the save, so links and rewinding work.
+- Learned: hunger measured as people against food was always on, because the land is always nearly full. It is measured against what the same land usually gives.
+- Learned: a line that comes twice kills the spell. Every everyday line is told once in a life, and a quiet year is left blank.
+
 ## Our own past, 30 December
 
 - A new kind of world on the title page: the real Earth with real peoples, realms, cities and faiths in their homelands. "The real Earth" with invented names stays as it was.

@@ -12,6 +12,7 @@ import {
   people,
 } from './land';
 import { isReal } from './real';
+import { lives } from './lives';
 import { poison } from './after/poison';
 import { shelters } from './after/shelters';
 import { machines } from './machines';
@@ -126,4 +127,5 @@ export function step(w: World) {
   eras(w);
   if (!isReal(w)) divine(w);
   pantheon(w);
+  lives(w);
 }

@@ -115,8 +115,9 @@ function courts(w: World) {
       !faith ||
       kept < all * BELIEF.courtShare ||
       !chance(w, BELIEF.court * 7 * (w.religions[faith].outreach ?? 1))
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     p.rel = faith;
     ev(
       w,

@@ -1,4 +1,5 @@
 // What a god can do. Powers bend one law in one place and let the rest of the world react.
+import { beginLife, whisper } from './lives';
 import { apart } from './around';
 import { reply, self } from './pacts';
 import { decree } from './decrees';
@@ -345,7 +346,7 @@ export const PW = Object.fromEntries(POWERS.map(p => [p.key, p])) as Record<Powe
 /** `luck` is not a power: it makes chance fall differently from that year on. `heaven` is an order to the gods, see decrees.ts. */
 export interface Act {
   y: number;
-  k: PowerKey | 'luck' | 'law' | 'pact' | 'heaven';
+  k: PowerKey | 'luck' | 'law' | 'pact' | 'heaven' | 'live' | 'turn';
   c: number;
   a?: number;
   b?: number;
@@ -392,6 +393,8 @@ const heard = (w: World, c: number) => {
 const UNSUNG = new Set<PowerKey>(['grant', 'settle', 'gold', 'crown', 'marry', 'heir', 'hatred', 'discord']);
 export function act(w: World, x: Act): string {
   if (x.k === 'law') return setLaw(w, x.c);
+  if (x.k === 'live') return beginLife(w, x.c, x.s ?? '', x.b === 1);
+  if (x.k === 'turn') return whisper(w, x.c, x.a === 1);
   if (x.k === 'pact') return reply(w, x.c);
   if (x.k === 'heaven') return decree(w, x);
   if (x.k === 'luck') {

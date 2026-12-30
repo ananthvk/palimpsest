@@ -610,8 +610,9 @@ export function custom(w: World) {
     }
     if (pl && pl.rel && ri !== pl.rel) {
       const S = w.religions[pl.rel];
-      if (!(S.folk && !R0.folk))
-        {addRel(w, i, pl.rel, 0.02 * w.ctl[i] * S.zeal * (S.outreach ?? 1) * (1.25 - S.toler));}
+      if (!(S.folk && !R0.folk)) {
+        addRel(w, i, pl.rel, 0.02 * w.ctl[i] * S.zeal * (S.outreach ?? 1) * (1.25 - S.toler));
+      }
     }
   }
 }
@@ -694,8 +695,9 @@ export function census(w: World) {
     if (r && !r.died) {
       // A faith that has books and schools does not fade merely because it is small.
       if (r.real) r.zeal = Math.max(0.5, r.zeal * 0.9995);
-      else if (!r.folk)
-        {r.zeal = Math.max(0.12, r.zeal * (r.cells < 45 && w.year - r.born > 100 ? 0.982 : 0.9991));}
+      else if (!r.folk) {
+        r.zeal = Math.max(0.12, r.zeal * (r.cells < 45 && w.year - r.born > 100 ? 0.982 : 0.9991));
+      }
       if (r.pop > r.peak) r.peak = r.pop;
       if (r.cells === 0 && w.year > r.born + 5 && r.pop < Math.max(1, r.peak * 0.03)) {
         r.died = w.year;

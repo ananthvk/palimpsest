@@ -31,7 +31,7 @@ import type { Prophecy } from '../game/prophecy';
 import type { MapMode } from '../render/paint';
 
 export type Sel = {
-  kind: 'polity' | 'culture' | 'religion' | 'city' | 'cell' | 'event' | 'ruler' | 'beast';
+  kind: 'polity' | 'culture' | 'religion' | 'city' | 'cell' | 'event' | 'ruler' | 'beast' | 'life';
   id: number;
 };
 export interface Note {
@@ -306,8 +306,9 @@ export class Engine {
         this.asks.delete(d.id);
         return;
       case 'acted':
+        this.deeds++;
         if (d.err) this.note(d.err, 'bad');
-        else if (this.save?.trial && !settled()) this.save.trial.used++;
+        else if (!d.free && this.save?.trial && !settled()) this.save.trial.used++;
         break;
       case 'fate':
         this.fate(d.p, d.ok);
@@ -678,6 +679,14 @@ export class Engine {
   choose(cul: number, name: string) {
     this.post({ t: 'choose', cul, name });
     this.run(Math.min(2, this.wish));
+  }
+  /** Counts what the player did, so that open pages know to ask again. */ deeds = 0;
+  /** The place that was chosen for a new life, or -1. */ lifeAt = -1;
+  beginLife(cell: number, wish: string, grown: boolean) {
+    this.post({ t: 'live', c: cell, s: wish, grown });
+  }
+  whisper(id: number, yes: boolean) {
+    this.post({ t: 'turn', id, yes });
   }
   answer(g: number, yes: boolean) {
     this.post({ t: 'pact', c: g * 2 + (yes ? 1 : 0) });

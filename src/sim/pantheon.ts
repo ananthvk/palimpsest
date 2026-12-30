@@ -345,10 +345,11 @@ export function touched(w: World, k: PowerKey, c: number, a?: number, b?: number
   if (k === 'hatred') return pan.of[realm(b ?? 0)] ?? 0;
   return pan.of[PW[k].target === 'cell' ? w.rel[c] : realm(a || w.own[c])] ?? 0;
 }
+const isPower = (x: Act): x is Act & { k: PowerKey } => x.k in PW;
 /** Anything the player does to the world, by the rules of the game being played. */
 export function perform(w: World, x: Act): string {
   const pan = w.pan;
-  if (!pan || x.k === 'luck' || x.k === 'law' || x.k === 'pact' || x.k === 'heaven') return act(w, x);
+  if (!pan || !isPower(x)) return act(w, x);
   if (pan.phase === 'choose') return 'Choose your people first.';
   const me = x.g ?? self(pan);
   const god = pan.gods[me - 1];

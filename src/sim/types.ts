@@ -379,6 +379,7 @@ export interface World {
   /** What people are born with. See blood/. */ blood?: import('./blood').Blood;
   /** Machines that think. See machines/. */ machines?: import('./machines').Mind[];
   /** Kinds of magic and who can do them. See magic/. */ magic?: import('./magic').Magic;
+  /** People the player follows. See lives/. */ lives?: import('./lives').Life[];
   /** Bands, forts and towns that have grown together. See bands.ts, forts.ts, sprawl.ts. */ bands?: import('./bands').Band[];
   bandId?: number;
   forts?: import('./forts').Fort[];

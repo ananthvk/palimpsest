@@ -102,7 +102,7 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [x] | **Ways to travel change** | From feet and beasts to wheels, sails, rails, engines, wings and what comes after. In late ages the old ways are gone from the map |
 | [x] | **Learning from the enemy** | A weapon or craft used against you can be copied: captured, taken apart, understood |
 | [x] | **Storms at sea** | Ships can be lost, from the weather and the water they cross |
-| [ ] | **Follow a person** | Pick anybody, a wizard or a baker, in any way to play, and live beside them for their whole life, slowly, with their family, friends, rivals and secrets |
+| [x] | **Follow a person** | Pick anybody, a wizard or a baker, in any way to play, and live beside them for their whole life, slowly, with their family, friends, rivals and secrets |
 | [ ] | **Story finder** | The game finds the best dramas in its own history and writes each up as an outline for a story |
 | [x] | **Worship of machines** | People may pray to the minds they have made. What can happen depends on the world |
 | [x] | **People gather by water** | The crowded places are where rivers, coasts and good soil are |

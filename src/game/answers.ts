@@ -22,6 +22,7 @@ import { birthOf } from './birth';
 import { artsOf, knownArts } from './arts';
 import { armyOf, civicOf } from './civic';
 import { sacred } from './sacred';
+import { callingsAt, lifeOf, livesOf } from './lives';
 import { believed } from './believed';
 import { heavenPage, seatsPage } from './heaven';
 export type Answer = (w: World, ref: number) => unknown;
@@ -72,6 +73,9 @@ export const ANSWERS: Record<string, Answer> = {
   artsOf: knownArts,
   army: armyOf,
   believed,
+  life: lifeOf,
+  lives: livesOf,
+  callings: callingsAt,
 };
 
 /**

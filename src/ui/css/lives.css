@@ -1,0 +1,92 @@
+.lifepick {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0;
+}
+.lifepick label {
+  display: grid;
+  gap: 4px;
+}
+.lifepick select {
+  min-height: 42px;
+  font: inherit;
+}
+.lifepick .go {
+  min-height: 46px;
+  font-weight: 700;
+}
+.known {
+  padding-left: 0;
+  list-style: none;
+}
+.paces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+.fork {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--paper);
+}
+.fork button {
+  padding: 10px 12px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+}
+.fork .own {
+  background: transparent;
+  color: inherit;
+}
+.want {
+  margin: 6px 0;
+  font-style: italic;
+}
+.lifestory .lifeyear {
+  display: grid;
+  gap: 4px;
+  padding: 8px 0;
+}
+.lifestory h4 {
+  margin: 0;
+}
+.lifestory h4 span {
+  font-weight: 400;
+  opacity: 0.7;
+}
+.lifestory p {
+  margin: 0;
+}
+.lifestory p i {
+  opacity: 0.7;
+}
+.lifestory p.mark {
+  font-weight: 600;
+}
+.lifestory p.newline {
+  animation: written 0.7s ease-out both;
+}
+@keyframes written {
+  from {
+    opacity: 0;
+  }
+}
+.lifecast {
+  display: grid;
+  gap: 6px;
+  padding-left: 0;
+  list-style: none;
+}
+.lifecast span {
+  display: block;
+  opacity: 0.75;
+}
+.lifecast .gone {
+  opacity: 0.55;
+}

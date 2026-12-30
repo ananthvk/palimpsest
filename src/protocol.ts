@@ -198,6 +198,8 @@ export type ToWorker =
   | { t: 'act'; k: PowerKey; c: number; a?: number; b?: number }
   | { t: 'branch'; year: number; luck?: number }
   | { t: 'pact'; c: number }
+  | { t: 'live'; c: number; s: string; grown: boolean }
+  | { t: 'turn'; id: number; yes: boolean }
   | { t: 'heaven'; c: number; a: number; b: number; s?: string }
   | { t: 'stars'; id: number; pol: number }
   | {
@@ -218,7 +220,7 @@ export type FromWorker =
   | Frame
   | { t: 'reply'; id: number; data: unknown }
   | { t: 'progress'; year: number; to: number; what: string }
-  | { t: 'acted'; err: string; k: string }
+  | { t: 'acted'; free?: boolean; err: string; k: string }
   | { t: 'fate'; p: Prophecy; ok: boolean }
   | { t: 'cut'; year: number }
   | { t: 'save'; save: Save }

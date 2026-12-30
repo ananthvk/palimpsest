@@ -139,6 +139,9 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [ ] | **What makes people ill, and who finds out** | Each world has its own causes of disease: germs, bad water, or crystals of mana that make some people sick. Nobody knows at first. People guess, try things, keep notes, wash their hands or do not, and medicine grows from that |
 | [ ] | **Healing plants and alchemy** | Plants, minerals and mixtures with real effects in that world, found by trying. Sciences grow out of the craft |
 | [ ] | **Revelations** | In the modes with gods the player can show people a piece of knowledge or drop a hint, such as black powder that burns. Somebody clever has to see it and make something of it, and what they make follows from what they already know |
+| [ ] | **Plants with parts that do things** | Plants are grown by rule, as the encyclopedia already draws them. Root, shoot, leaf, flower, fruit and bark each may feed, heal, poison, dye, build or wake something. Some plants are sacred. Pressing a plant on the map opens its page |
+| [ ] | **Plants that wake** | A plant that is prayed to for long enough can begin to think, and rise like anything else |
+| [ ] | **Levels of godhood** | Gods are not all of one rank. Each ascent makes one stronger, step by step, up to a true god |
 
 ## Where the unfinished parts are
 

@@ -78,6 +78,7 @@ export class Engine {
   arm(k: PowerKey | null) { this.power = this.power === k ? null : k; this.first = null; if (this.power && this.speed > 2) { const s = this.speed, w = this.wish; this.run(2); this.held = s; this.wish = w; } else if (!this.power && this.held) { const s = this.held; this.held = 0; if (this.speed) this.run(s); } this.bump(); }
   cast(k: PowerKey, c: number, a?: number, b?: number) { this.post({ t: 'act', k, c, a, b }); }
   choose(cul: number, name: string) { this.speed = 2; this.wish = 2; this.post({ t: 'choose', cul, name }); }
+  answer(g: number, yes: boolean) { this.post({ t: 'pact', c: g * 2 + (yes ? 1 : 0) }); }
   law(k: number, level: number) { this.post({ t: 'law', c: k * 10 + level }); }
   speak(ids: number[]) { this.speed = 4; this.wish = 4; this.post({ t: 'speak', ids }); } boon(key: string) { this.post({ t: 'boon', key }); } endless() { this.post({ t: 'endless' }); } redeal() { this.post({ t: 'redeal' }); }
   private saved: ((s: Save) => void) | null = null; getSave(): Promise<Save> { return new Promise(r => { this.saved = r; this.post({ t: 'save' }); }); }

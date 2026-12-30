@@ -46,7 +46,7 @@ function tick() {
   if (game) { for (const n of advance(game, w)) { send({ t: 'fate', p: n.p, ok: n.ok }); } if (game.phase !== 'live' && speed) { speed = 0; frame(); } else if (game.phase === 'live' && w.year % 10 === 0) live(); }
   if (w.pan && w.pan.phase !== 'live' && !ended) { ended = true; speed = 0; frame(); }
 }
-function doAct(x: Act): string { const before = w.alive; index(w); const e = w.pan && x.k !== 'luck' && x.k !== 'law' ? (w.pan.phase === 'choose' ? 'Choose your people first.' : miracle(w, 1, x.k, x.c, x.a, x.b)) : act(w, x); for (const id of before) if (w.pol[id].died) dead.push(id); drain(); return e; }
+function doAct(x: Act): string { const before = w.alive; index(w); const e = w.pan && x.k !== 'luck' && x.k !== 'law' && x.k !== 'pact' ? (w.pan.phase === 'choose' ? 'Choose your people first.' : miracle(w, 1, x.k, x.c, x.a, x.b)) : act(w, x); for (const id of before) if (w.pol[id].died) dead.push(id); drain(); return e; }
 const redo = (y: number) => { for (const x of save.acts) if (x.y === y) doAct(x); };
 
 /** Run quietly to a year, letting the screen follow along. */
@@ -81,6 +81,7 @@ self.onmessage = (e: MessageEvent<ToWorker>) => {
     }
     case 'run': speed = (game && game.phase !== 'live') || w.pan?.phase === 'choose' ? 0 : d.speed; credit = 1; if (!warming) frame(); break;
     case 'law': if (warming || game || w.pan) break; { const x: Act = { y: w.year, k: 'law', c: d.c }, n = save.acts.findIndex(a => a.k === 'law' && a.y === w.year && Math.floor(a.c / 10) === Math.floor(d.c / 10)); if (!doAct(x)) { if (n >= 0) save.acts.splice(n, 1); save.acts.push(x); } frame(); break; }
+    case 'pact': if (!warming && w.pan?.phase === 'live') { const x: Act = { y: w.year, k: 'pact', c: d.c }, err = doAct(x); if (!err) save.acts.push(x); else send({ t: 'acted', err, k: 'calm' }); frame(); } break;
     case 'act': {
       if (warming) break; const pw = PW[d.k], cost = priceOf(game, pw); if (game && (game.phase !== 'live' || game.inf < cost)) { send({ t: 'acted', err: game.phase !== 'live' ? 'Speak your prophecies first.' : `That costs ${cost} influence. You have ${game.inf}.`, k: d.k }); break; }
       const x: Act = { y: w.year, k: d.k, c: d.c, a: d.a, b: d.b }, err = doAct(x); if (!err) { save.acts.push(x); if (game) { game.inf -= cost; live(); } } send({ t: 'acted', err, k: d.k }); frame(); break;

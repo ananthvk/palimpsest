@@ -1,0 +1,40 @@
+// Gods bargain too. Weak ones pay to be left alone, frightened ones look for friends, strong ones make threats.
+import { pick, rint } from './rng';
+import { ev } from './core';
+import type { PowerKey } from './powers';
+import type { God, Pan } from './pantheon';
+import type { World } from './types';
+
+export interface Offer { g: number; kind: 'pact' | 'tribute' | 'threat'; pay: number; years: number; until: number; s: string }
+/** Miracles that hurt, or that take souls. Using one on a friend ends the friendship. */
+export const HARM = new Set<PowerKey>(['drought', 'quake', 'volcano', 'meteor', 'plague', 'discord', 'smite', 'madden', 'schism', 'revolt', 'hatred', 'holywar', 'convert']);
+export const friends = (w: World, pan: Pan, g: number) => (pan.pacts?.[g] ?? 0) > w.year;
+export const angry = (w: World, pan: Pan, g: number) => (pan.grudge?.[g] ?? 0) > w.year;
+
+/** Now and then a rival has something to say. */
+export function bargain(w: World, pan: Pan) {
+  pan.pacts ??= []; pan.grudge ??= []; pan.nextOffer ??= w.year + 55; const me = pan.gods[0], o = pan.offer;
+  if (o && (w.year >= o.until || pan.gods[o.g - 1].fell)) { pan.offer = undefined; if (!pan.gods[o.g - 1].fell) settle(w, pan, o, false); }
+  for (const g of pan.gods.slice(1)) if (pan.pacts[g.id] === w.year && !g.fell) ev(w, 'god', 1, `The pact between ${me.name} and ${g.name} runs out. They part politely and start counting`, -1);
+  if (pan.offer || w.year < pan.nextOffer) return; pan.nextOffer = w.year + 45 + rint(w, 50);
+  const free = pan.gods.slice(1).filter(g => !g.fell && !friends(w, pan, g.id) && !angry(w, pan, g.id)); if (!free.length) return; const g = pick(w, free), top = pan.gods.filter(x => x !== g && x !== me && !x.fell).sort((a, b) => b.share - a.share)[0], years = 60 + 10 * rint(w, 4); let kind: Offer['kind'], pay = 0, s = '';
+  if (top && top.share > 0.26 && top.share > me.share * 1.1 && top.share > g.share * 1.1) { kind = 'pact'; s = `${top.name} is eating us both. Keep your miracles off my people for ${years} years, and I will keep mine off yours`; }
+  else if (me.share > g.share * 1.25) { kind = 'tribute'; pay = Math.min(12, 5 + Math.round(me.share * 14)); s = pick(w, [`You are large and I am tired. Take ${pay} power, and look elsewhere for ${years} years`, `My priests have had enough of your miracles. ${pay} power for ${years} years of peace`]); }
+  else if (g.share > me.share * 1.3) { kind = 'threat'; pay = Math.max(3, Math.min(9, Math.round(me.power * 0.4))); s = pick(w, [`Small gods should pay for the sky they use. ${pay} power, or you will feel my full attention`, `I have plagues to spare. ${pay} power buys you ${years} years without them`]); }
+  else { kind = 'pact'; s = `We could waste a century on each other. Or we could not, for ${years} years`; }
+  pan.offer = { g: g.id, kind, pay, years, until: w.year + 40, s }; ev(w, 'god', 1, `${g.name} speaks to ${me.name}: ${s}`, -1);
+}
+function settle(w: World, pan: Pan, o: Offer, yes: boolean) {
+  const me = pan.gods[0], g = pan.gods[o.g - 1];
+  if (yes) { if (o.kind === 'tribute') { me.power = Math.min(40, me.power + o.pay); g.power = Math.max(0, g.power - o.pay); } if (o.kind === 'threat') { me.power -= o.pay; g.power = Math.min(40, g.power + o.pay); } pan.pacts![g.id] = w.year + o.years; ev(w, 'god', 2, `${me.name} and ${g.name} make a pact for ${o.years} years`, -1); }
+  else if (o.kind === 'threat') { pan.grudge![g.id] = w.year + 40; ev(w, 'god', 1, `${me.name} does not pay. ${g.name} remembers it`, -1); }
+}
+/** The player's answer: `c` is the god times two, plus one for yes. */
+export function reply(w: World, c: number): string {
+  const pan = w.pan, o = pan?.offer; if (!pan || !o || o.g !== c >> 1) return 'That offer has passed.'; if (c & 1 && o.kind === 'threat' && pan.gods[0].power < o.pay) return `You do not have ${o.pay} power to give.`; pan.offer = undefined; settle(w, pan, o, !!(c & 1)); return '';
+}
+/** A miracle against a friend is a broken word, and the friend has a long memory. */
+export function betray(w: World, pan: Pan, victim: God) {
+  pan.pacts![victim.id] = 0; pan.grudge![victim.id] = w.year + 90; for (const g of pan.gods.slice(1)) if (friends(w, pan, g.id)) pan.pacts![g.id] = Math.min(pan.pacts![g.id], w.year + 15);
+  ev(w, 'god', 3, `${pan.gods[0].name} breaks a sworn pact with ${victim.name}. The other gods take note`, -1);
+}

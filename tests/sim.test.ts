@@ -45,6 +45,13 @@ describe('prayers', () => {
     expect(heard).toBeGreaterThan(4); expect(paid).toBeGreaterThan(1);
   });
 });
+describe('pacts', () => {
+  it('are offered, bind both sides, and cost a betrayer', () => {
+    const w = run(createWorld({ ...cfg, seed: 13 }), PAN_FIRST); openPantheon(w, 1.1); index(w); choosePeople(w, w.pan!.cands[0], 'Ob'); const pan = w.pan!; for (let y = 0; y < 200 && !pan.offer; y++) run(w, 1); const o = pan.offer!; expect(o).toBeTruthy(); pan.gods[0].power = 40;
+    expect(act(w, { y: w.year, k: 'pact', c: 99 })).not.toBe(''); expect(act(w, { y: w.year, k: 'pact', c: o.g * 2 + 1 })).toBe(''); expect(pan.offer).toBeUndefined(); expect(pan.pacts![o.g]).toBe(w.year + o.years);
+    const home = [...w.m.landCells].find(i => pan.of[w.rel[i]] === o.g)!; pan.gods[0].power = 40; expect(miracle(w, 1, 'bless', home)).toBe(''); expect(pan.pacts![o.g]).toBeGreaterThan(w.year); expect(miracle(w, 1, 'drought', home)).toBe(''); expect(pan.pacts![o.g]).toBe(0); expect(pan.grudge![o.g]).toBeGreaterThan(w.year + 50);
+  });
+});
 describe('foundations', () => {
   it('has maths that matches the built-in functions closely', () => { for (const x of [-20, -1.3, 0, 0.4, 3, 15]) { expect(dexp(x) / Math.exp(x)).toBeCloseTo(1, 9); expect(dsin(x)).toBeCloseTo(Math.sin(x), 8); } expect(dlog(37)).toBeCloseTo(Math.log(37), 9); expect(dpow(8, 0.62)).toBeCloseTo(8 ** 0.62, 8); });
   it('keeps browser-dependent maths out of the simulation', () => { for (const f of readdirSync('src/sim')) expect(readFileSync(`src/sim/${f}`, 'utf8').match(/Math\.(sin|cos|tan|exp|pow|log\w*|atan2?|hypot|random)\(| \*\* (?!31)\d/g) ?? [], f).toEqual([]); });

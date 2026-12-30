@@ -99,6 +99,15 @@ A click on a town, a person, an event or a creature flies near enough to see it 
 
 A list with gaps came back from a file with nulls in the gaps, and a world opened from a file could stop. Gaps are now written as gaps (`bundle.ts`).
 
+### Follow anybody, favourites, gifts and curses
+
+- **Anybody in a story can be turned to.** Mothers, rivals and pupils have a Follow button. Two lives that know each other share one truth: who dies in one is dead in the other, and children of one marriage are born once (`lives/follow.ts`).
+- **People of the history too.** Rulers and masters can be followed from their own page or from a list on the Lives page. The history decides what happens to them and when they die. The life only tells it from nearby. One more kind of person is one entry in `lives/ties.ts`. When a ruler dies, the page offers the next one.
+- **Favourites.** Every page has a button that marks it. The marks are kept in the save, so they are there after leaving and in an exported file, also when everybody on them is dead.
+- **Gifts and curses** (`lives/gifts.ts`), in the sandbox or with cheats: a brilliant mind, coins, a revelation, a stone from the sky, long years, a golden tongue; a sickness, bad luck, voices, being forgotten, no more lies. Each is one entry with what it does at once and the laws that follow. They are real: a genius works out a skill that the town did not have, a revelation is believed, laughed at or punished, a golden tongue may found a faith, and a sickness spreads. They are deeds like powers, so links and rewinding replay them.
+
+**Learned.** Until now a life only read the world. A gift is the one exception, and it is safe because it is recorded as a deed of the player.
+
 ## Bloodlines
 
 What changed: a new law, `bloodlines` (`src/sim/bloodline/`). A family can carry something from one ancestor: they killed an old beast and drank, were its friend, were born where the ground hums, or come from somebody who became a god. `gifts.ts` lists what can be inherited and which body of beast it fits. It thins with each generation, grows when two such families marry, and now and then a child has all of it. Heirs without a throne marry into one, are carried to one, or go up against the next beast. Weak houses sometimes make an ancestor up, and their page says that there is nothing in it.

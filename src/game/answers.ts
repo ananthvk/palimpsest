@@ -26,6 +26,7 @@ import { energyPage, hearthOf, larderOf, webAt } from './energy';
 import { growsAt, habitOf, medicine, plantPage, sacredOf } from './herbs';
 import { buildingBook, peopleBuild, townBuild } from './building';
 import { cityArt, gallery, peopleArt, piecePage, rulerArt } from './art';
+import { notable } from './lives';
 import { realmRegions } from './regions';
 import { linePage, realmBlood } from './bloodline';
 import { craftsOf, learningBook, masterPage, townHands } from './learning';
@@ -74,6 +75,7 @@ export const ANSWERS: Record<string, Answer> = {
   linePage,
   realmBlood,
   realmRegions,
+  notable: w => notable(w),
   learningBook,
   masterPage,
   craftsOf,

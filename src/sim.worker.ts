@@ -581,6 +581,7 @@ async function wake(id: string) {
   // Anything the game has learned to remember since the world was kept begins empty.
   w = { ...createWorld(save.cfg, m), ...thaw(s.now, m) };
   save.acts = s.save.acts;
+  save.stars = s.save.stars;
   keys = s.marks.map(y => ({ y }));
   if (!keys.length) keys.push({ y: w.year, f: freeze(w), g: null });
   game = s.game;
@@ -725,6 +726,24 @@ function obey(d: ToWorker) {
         frame();
       }
       break;
+    case 'marks':
+      save.stars = d.list;
+      break;
+    case 'follow':
+    case 'gift': {
+      if (warming) break;
+      const free = !bound() || !!w.cheats;
+      const x: Act =
+        d.t === 'follow'
+          ? { y: w.year, k: 'follow', c: 0, s: d.who }
+          : { y: w.year, k: 'gift', c: d.id, s: d.key };
+      const err =
+        d.t === 'gift' && !free ? 'Gifts are for the sandbox, or for worlds with cheats.' : doAct(x);
+      if (!err) save.acts.push(x);
+      send({ t: 'acted', err, k: 'calm', free: true });
+      frame();
+      break;
+    }
     case 'live':
     case 'turn': {
       if (warming) break;

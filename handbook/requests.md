@@ -167,9 +167,9 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [ ] | **Weather by magic** | In worlds with magic the climate need not follow the latitudes. Rulers buy rain, and it is missing somewhere else. Weather can be stolen or made |
 | [ ] | **Accidents** | In every world: mines, ships, dams, stores of powder, chemical works, reactors. With magic: a working that goes wrong can turn a town to ice, and worse |
 | [ ] | **What people say, less generic** | Talk of the locals, proverbs, songs, prayers and rumours read alike. Build each line from who speaks and what happened there, with a voice for each people and many more shapes of sentence |
-| [ ] | **Follow anybody** | In Lives, press a relation to follow them in turn. Choose whom to follow: a ruler, a master, a hero, not only somebody born at random |
-| [ ] | **Favourites** | A button to keep a person, so that they can be found again after closing the game and after their death, with their story to read |
-| [ ] | **Gifts and curses for the one you follow** | In the Sandbox, touch the person you follow: make them a genius, shower them with coins, hand them a rare material, send them a revelation, or curse them. Each has a price or a consequence in their life |
+| [x] | **Follow anybody** | In Lives, press a relation to follow them in turn. Choose whom to follow: a ruler, a master, a hero, not only somebody born at random |
+| [x] | **Favourites** | A button to keep a person, so that they can be found again after closing the game and after their death, with their story to read |
+| [x] | **Gifts and curses for the one you follow** | In the Sandbox, touch the person you follow: make them a genius, shower them with coins, hand them a rare material, send them a revelation, or curse them. Each has a price or a consequence in their life |
 | [x] | **Right names in the towns of the real Earth** | Quarters were called Hill and schools Wolf school. They are named by where they lie and what they are for |
 
 ## Where the unfinished parts are

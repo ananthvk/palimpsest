@@ -6,6 +6,7 @@ import { useAnswer } from './extra';
 import { Lines } from './Event';
 import { Bar, Rich } from './Inspector';
 import { Plate } from './Plate';
+import { FollowButton } from './Lives';
 import { cap } from './text';
 import './css/learning.css';
 
@@ -75,6 +76,7 @@ export function MasterPage({ s }: { s: Sel }) {
       {d.sitter && (
         <Plate id={`m${s.id}`} w={180} h={200} label={name} draw={g => figure(g, d.sitter!, 90, 188, 150)} />
       )}
+      {!d.died && <FollowButton who={`master:${s.id}`} name={name} />}
       <Bar n="Skill" v={d.skill / 1.4} />
       <p>
         {cap(rank(d.skill))}, and {d.way}.

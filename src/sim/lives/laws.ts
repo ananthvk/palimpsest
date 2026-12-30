@@ -359,7 +359,8 @@ const HEART: LifeLaw[] = [
     key: 'child',
     odds: x => {
       const p = kin(x, 'spouse')[0];
-      if (!p) return 0;
+      // Two people who are both followed have their children once.
+      if (!p || (p.life && p.life < x.l.id)) return 0;
       const mother = x.l.fem ? x.age : p.fem ? ageOf(x, p) : 99;
       return mother < 43 && x.l.fem !== p.fem ? 0.24 / (1 + 0.3 * kin(x, 'child').length) : 0;
     },

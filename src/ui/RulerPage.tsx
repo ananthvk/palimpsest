@@ -5,6 +5,7 @@ import { Lines } from './Event';
 import { RulerArt } from './Art';
 import { Portrait } from './Heraldry';
 import { Bar, Rich, useDetail } from './Inspector';
+import { FollowButton } from './Lives';
 import { E, useEngine, type Sel } from './engine';
 import { cap, millions, nature, vice } from './text';
 
@@ -105,6 +106,7 @@ export function RulerPage({ s }: { s: Sel }) {
         {!now && past.how && <p>The end: {past.how}.</p>}
         {told.length > 0 && <Lines list={told} />}
       </section>
+      {now && <FollowButton who={`ruler:${pol}`} name={bare} />}
       <RulerArt id={s.id} />
       <div className="rowbtn">
         {before && <Next pol={pol} nth={nth - 1} say={`Before: ${before.name}`} />}

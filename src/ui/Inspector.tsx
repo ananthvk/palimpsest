@@ -167,6 +167,15 @@ export function Inspector() {
             {same(e.follow, s) ? 'Following' : 'Follow'}
           </button>
         )}
+        {s.kind !== 'stars' && !(s.kind === 'life' && !s.id) && (
+          <button
+            aria-pressed={E.starred(s)}
+            title="Keep this page among your favourites"
+            onClick={() => E.star(s, top.current?.querySelector('h2')?.textContent ?? E.nameOf(s))}
+          >
+            {E.starred(s) ? 'Favourite' : 'Add to favourites'}
+          </button>
+        )}
         <button onClick={() => E.select(null)}>Close</button>
       </div>
       {Own ? (

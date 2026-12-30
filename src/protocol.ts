@@ -14,6 +14,13 @@ import type { Frozen } from './sim/snapshot';
 export type Mode = 'sandbox' | 'oracle' | 'pantheon' | 'gods';
 /** Ways to play in which every power is free and time can be turned back. */
 export const unbound = (m: Mode | undefined) => m === 'sandbox' || m === 'gods';
+/** A page the player marked, to find it again. */
+export interface Star {
+  /** The kind of page, and which one. */ k: string;
+  id: number;
+  name: string;
+  /** The year it was marked. */ y: number;
+}
 export interface Save {
   v: 1;
   cfg: MapConfig;
@@ -28,6 +35,7 @@ export interface Save {
   pick?: [number, string];
   game?: Game;
   trial?: import('./ui/Trial').Trial;
+  stars?: Star[];
 }
 export interface Layers {
   own: Uint16Array;
@@ -203,6 +211,10 @@ export type ToWorker =
   | { t: 'pact'; c: number }
   | { t: 'live'; c: number; s: string; grown: boolean }
   | { t: 'turn'; id: number; yes: boolean }
+  /** Turns to somebody who is already there, see followSomebody in sim/lives. */
+  | { t: 'follow'; who: string }
+  | { t: 'gift'; id: number; key: string }
+  | { t: 'marks'; list: Star[] }
   | { t: 'heaven'; c: number; a: number; b: number; s?: string }
   | { t: 'stars'; id: number; pol: number }
   | {

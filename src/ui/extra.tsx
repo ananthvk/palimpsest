@@ -32,6 +32,7 @@ import { RealmDress, Ways } from './Ways';
 import { Believed, Sacred } from './Sacred';
 import { Army, CityLife } from './Civic';
 import { Gods } from './Heaven';
+import { StarsPage } from './Stars';
 import { Alliances } from './Alliances';
 
 /** Asks the simulation, and again as years pass. Pair it with a line in game/answers.ts. */
@@ -100,6 +101,7 @@ export const PAGES: Partial<Record<Sel['kind'], ComponentType<{ s: Sel }>>> = {
   piece: PiecePage,
   master: MasterPage,
   line: LinePage,
+  stars: StarsPage,
 };
 export function More({ s }: { s: Sel }) {
   return (

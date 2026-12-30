@@ -15,6 +15,7 @@ export function openCallings(w: World, cell: number, toolsOnly = false) {
   const town = w.city[cell] > 0 && !w.cities[w.city[cell]].dead;
   const open = Object.keys(CALLINGS).filter(k => {
     const c = CALLINGS[k];
+    if (c.where === 'history') return false;
     if (!c.needs.every(t => tools.has(t)) || c.until?.some(t => tools.has(t))) return false;
     if (c.where === 'coast') return w.m.coast[cell] > 0;
     if (c.where === 'open') return w.m.graze[cell] > OPEN;

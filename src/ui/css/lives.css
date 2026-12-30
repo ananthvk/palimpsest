@@ -90,3 +90,17 @@
 .lifecast .gone {
   opacity: 0.55;
 }
+.turn {
+  min-height: 0;
+  margin-left: 8px;
+  padding: 3px 9px;
+  font-size: 0.85em;
+}
+.gifts .rowbtn {
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.gifts .curse {
+  background: #4a2433;
+  color: #f8eef0;
+}

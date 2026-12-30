@@ -45,7 +45,8 @@ export type Sel = {
     | 'plant'
     | 'piece'
     | 'master'
-    | 'line';
+    | 'line'
+    | 'stars';
   id: number;
 };
 export interface Note {
@@ -722,6 +723,24 @@ export class Engine {
   whisper(id: number, yes: boolean) {
     this.post({ t: 'turn', id, yes });
   }
+  /** Turns to somebody who is already there: `ruler:12`, `master:3` or `person:life:number`. */
+  followSomebody(who: string) {
+    this.post({ t: 'follow', who });
+  }
+  gift(id: number, key: string) {
+    this.post({ t: 'gift', id, key });
+  }
+  /** Marks a page to find it again, or takes the mark away. The marks are kept with the world. */
+  star(s: Sel, name: string) {
+    if (!this.save) return;
+    const list = this.save.stars ?? [];
+    const left = list.filter(x => x.k !== s.kind || x.id !== s.id);
+    this.save.stars =
+      left.length < list.length ? left : [{ k: s.kind, id: s.id, name, y: this.f?.year ?? 0 }, ...list];
+    this.post({ t: 'marks', list: this.save.stars });
+    this.bump();
+  }
+  starred = (s: Sel) => !!this.save?.stars?.some(x => x.k === s.kind && x.id === s.id);
   answer(g: number, yes: boolean) {
     this.post({ t: 'pact', c: g * 2 + (yes ? 1 : 0) });
   }

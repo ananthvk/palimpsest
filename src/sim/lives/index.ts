@@ -1,5 +1,6 @@
 // Lives that the player follows, from the first cry to the last word. A life is grown beside the world: it has a stream
-// of chance of its own and only reads what happens around it, so the history is the same whether anybody is watched.
+// of chance of its own and only reads what happens around it, so the history is the same whether anybody is watched. The
+// one exception is a gift from the player, see gifts.ts.
 import { chance, gauss, hash, pick, rint, rnd } from '../rng';
 import { clamp } from '../dmath';
 import { personName } from '../language';
@@ -8,25 +9,35 @@ import { paceOf } from '../race';
 import type { World } from '../types';
 import { CALLINGS } from './callings';
 import { SECRETS, WANTS, type Life } from './kinds';
-import { ANSWERS, LAWS, LEANS, lose, meet } from './laws';
+import { ANSWERS, LAWS as DAILY, LEANS, lose, meet } from './laws';
 import { ageOf, look, tell, words, type Scene } from './scene';
 import { openCallings, takeUp } from './work';
+import { agree, followKnown, followRelation } from './follow';
+import { GIFT_LAWS, bestow, fate } from './gifts';
+import { NOT_RULER, NOT_TIED, tieOf, type TieKind } from './ties';
 
 export { openCallings } from './work';
 export type { Life } from './kinds';
+export { GIFTS } from './gifts';
+export { TIES } from './ties';
 /** Set how many lives a world remembers, and how hard the years are. */
-const LIVES = { most: 12, hard: 0.00006, steep: 0.095, usual: 0.004 };
+const LIVES = { most: 30, together: 5, hard: 0.00006, steep: 0.095, usual: 0.004 };
 
-/** Somebody is born, or is met grown up. Returns an error, or nothing. */
-export function beginLife(w: World, cell: number, wish: string, grown: boolean): string {
-  if (!w.m.land[cell] || w.pop[cell] < 0.2) return 'Nobody lives there.';
+/** Says why nobody else can be followed now, or nothing. */
+export const room = (w: World) =>
+  (w.lives ?? []).filter(l => !l.died).length >= LIVES.together
+    ? `${LIVES.together} lives at a time is as many as one can follow.`
+    : '';
+/** A new page in the book: somebody of whom only the name and the place are known. */
+export function fresh(
+  w: World,
+  who: { name?: string; fem?: boolean; born: number; cell: number; cul: number },
+): Life {
   const lives = (w.lives ??= []);
-  if (lives.filter(l => !l.died).length > 2) return 'Three lives at a time is as many as one can follow.';
   const id = (lives[lives.length - 1]?.id ?? 0) + 1;
-  const cul = w.cul[cell];
+  const { cell, cul } = who;
   const g = { rng: hash(hash(w.cfg.seed, w.year, cell), id, 4177) | 0 };
-  const fem = chance(g, 0.5);
-  const age = grown ? 18 + rint(g, 6) : 0;
+  const fem = who.fem ?? chance(g, 0.5);
   const { tools } = openCallings(w, cell, true);
   // Where everybody can read, nobody dreams of it.
   const lettersMatter = tools.has('writing') && !tools.has('enlighten');
@@ -36,9 +47,9 @@ export function beginLife(w: World, cell: number, wish: string, grown: boolean):
   const l: Life = {
     id,
     rng: g.rng,
-    name: personName(g, w.langs, w.cultures[cul].lang, fem),
+    name: who.name ?? personName(g, w.langs, w.cultures[cul].lang, fem),
     fem,
-    born: w.year - Math.round(age * paceOf(w, cul)),
+    born: who.born,
     died: 0,
     how: '',
     cell,
@@ -66,13 +77,37 @@ export function beginLife(w: World, cell: number, wish: string, grown: boolean):
     people: [],
     fork: null,
     answer: 0,
-    last: wish ? { wish: Object.keys(CALLINGS).indexOf(wish) } : {},
+    last: {},
     pages: [],
     told: [],
     works: 0,
   };
   lives.push(l);
-  while (lives.length > LIVES.most) lives.splice(0, 1);
+  while (lives.length > LIVES.most) {
+    const old = lives.findIndex(q => q.died);
+    lives.splice(Math.max(0, old), 1);
+  }
+  return l;
+}
+/** Turns to somebody who is already there: `person:life:number`, or a kind of person from the history, as `ruler:12`. */
+export function followSomebody(w: World, who: string): string {
+  const [kind, a, b] = who.split(':');
+  return kind === 'person' ? followRelation(w, +a, +b) : followKnown(w, kind as TieKind, +a);
+}
+/** The player gives somebody something, good or bad. */
+export function gift(w: World, id: number, key: string): string {
+  const l = w.lives?.find(q => q.id === id);
+  return l ? bestow(look(w, l), key) : 'Nobody by that name is known.';
+}
+/** Somebody is born, or is met grown up. Returns an error, or nothing. */
+export function beginLife(w: World, cell: number, wish: string, grown: boolean): string {
+  if (!w.m.land[cell] || w.pop[cell] < 0.2) return 'Nobody lives there.';
+  const full = room(w);
+  if (full) return full;
+  const cul = w.cul[cell];
+  const age = grown ? 18 + (hash(w.cfg.seed, w.year, cell) % 6) : 0;
+  const l = fresh(w, { born: w.year - Math.round(age * paceOf(w, cul)), cell, cul });
+  if (wish) l.last.wish = Object.keys(CALLINGS).indexOf(wish);
   const x = look(w, l);
   const mother = meet(x, 'mother', 'mother', age + 18 + rnd(l) * 16, 0.8, true);
   const father = meet(x, 'father', 'father', age + 20 + rnd(l) * 18, 0.6, false);
@@ -178,7 +213,7 @@ function years(x: Scene) {
   const pace = paceOf(x.w, l.cul);
   const safe = 1 / pace;
   for (const p of l.people) {
-    if (p.died) continue;
+    if (p.died || p.life || p.of || p.tie) continue;
     const old = ageOf(x, p);
     const risk = hazard(old) * safe * (x.plague > 0.03 ? 2.5 : 1) * (x.hunger > 1.2 ? 1.6 : 1);
     if (!chance(l, risk)) continue;
@@ -197,7 +232,16 @@ function years(x: Scene) {
   const c = CALLINGS[l.calling];
   const pay = c ? c.pay * (0.5 + 0.7 * l.skill) : 0.25;
   l.money = clamp(l.money + (pay - l.money) * 0.08 * safe - (x.hunger > 1.1 ? 0.03 : 0));
-  if (c) l.skill = clamp(l.skill + (0.95 - l.skill) * 0.045 * safe * (0.6 + 0.7 * l.nature[3]));
+  if (c) {
+    l.skill = clamp(
+      l.skill +
+        (0.95 - l.skill) *
+          0.045 *
+          safe *
+          (0.6 + 0.7 * l.nature[3]) *
+          (l.gifts?.some(g => g.k === 'genius') ? 3 : 1),
+    );
+  }
   l.health = clamp(l.health + (0.95 - Math.max(0, x.age - 40) * 0.012 - l.health) * 0.18);
   l.joy = clamp(
     l.joy + (0.5 + 0.1 * l.people.filter(p => !p.died && p.near && p.warm > 0.3).length - 0.2 - l.joy) * 0.12,
@@ -217,13 +261,18 @@ function end(x: Scene, how: string) {
       p.warm > 0.3 &&
       ['spouse', 'child', 'friend', 'pupil', 'sibling', 'mother', 'father'].includes(p.role),
   );
-  const there = close.length
-    ? `. ${list(close.slice(0, 3).map(p => p.name))} ${close.length > 1 ? 'are' : 'is'} there`
-    : '. Nobody is there';
+  const ruled = l.tie?.[0] === 'ruler';
+  const there = ruled
+    ? ''
+    : close.length
+      ? `. ${list(close.slice(0, 3).map(p => p.name))} ${close.length > 1 ? 'are' : 'is'} there`
+      : '. Nobody is there';
   tell(
     x,
     rint(l, 4),
-    `{n} dies of ${how}, ${age ? `aged ${age}` : 'before the first birthday'}${there}`,
+    l.tie
+      ? `{n}, {work}, is dead at ${age}. The chronicle says: ${how}${there}`
+      : `{n} dies of ${how}, ${age ? `aged ${age}` : 'before the first birthday'}${there}`,
     undefined,
     true,
   );
@@ -232,7 +281,12 @@ function end(x: Scene, how: string) {
   const best = l.works
     ? `, and ${l.works === 1 ? 'one thing' : `${l.works} things`} people still talk about`
     : '';
-  tell(x, 3, `{He} leaves ${kids ? (kids === 1 ? 'one child' : `${kids} children`) : 'no children'}${best}`);
+  if (!ruled)
+    tell(
+      x,
+      3,
+      `{He} leaves ${kids ? (kids === 1 ? 'one child' : `${kids} children`) : 'no children'}${best}`,
+    );
   tell(
     x,
     3,
@@ -251,7 +305,7 @@ function mortal(x: Scene): string {
   if (l.health < 0.04) {
     return x.plague > 0.03 ? 'the sickness' : x.hunger > 1.2 ? 'hunger' : x.battle ? 'wounds' : 'an illness';
   }
-  const weak = 1 + (1 - l.health) * 2.2;
+  const weak = (1 + (1 - l.health) * 2.2) * fate(l);
   if (x.plague > 0.03 && chance(l, x.plague * 0.12 * weak)) return 'the sickness';
   if (x.hunger > 1.3 && chance(l, 0.02 * weak)) return 'hunger';
   if (!chance(l, hazard(x.age) * weak * safe)) return '';
@@ -261,6 +315,7 @@ function mortal(x: Scene): string {
       ? 'a fever'
       : pick(l, ['a fever', 'the lungs', 'a fall', 'the heart']);
 }
+const LAWS = [...DAILY, ...GIFT_LAWS];
 /** One year of every life that is followed. Called last, when the year has happened. */
 export function lives(w: World) {
   for (const l of w.lives ?? []) {
@@ -270,10 +325,14 @@ export function lives(w: World) {
       l.last.want = w.year;
       tell(x, 0, `More than anything, {n} wants ${wantOf(x)}. {He} tells nobody`, undefined, true);
     }
-    overhead(x);
+    agree(x);
+    const tie = tieOf(l);
+    // Whoever is in the history lives and dies there.
+    const fated = tie?.year(x, l.tie![1]) ?? '';
+    if (!l.tie || l.tie[0] !== 'ruler') overhead(x);
     years(x);
     decide(x);
-    const how = mortal(x);
+    const how = l.tie ? fated : mortal(x);
     if (how) {
       end(x, how);
       continue;
@@ -285,6 +344,7 @@ export function lives(w: World) {
       const last = l.last[law.key];
       if (last !== undefined && (law.rest === undefined || w.year - last < law.rest)) continue;
       if (l.fork && FORKS.has(law.key)) continue;
+      if (l.tie && (NOT_TIED.has(law.key) || (l.tie[0] === 'ruler' && NOT_RULER.has(law.key)))) continue;
       if (!chance(l, Math.min(1, law.odds(x)))) continue;
       l.last[law.key] = w.year;
       law.does(x);

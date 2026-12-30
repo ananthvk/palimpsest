@@ -11,6 +11,12 @@ export interface Person {
   /** From -1, hate, to 1, love. */ warm: number;
   /** What to know about them, in a few words. */ note: string;
   /** False once they moved away or stopped speaking. */ near: boolean;
+  /** The life in which this person is the one who is followed. */ life?: number;
+  /** Where the record of this person is kept when two lives share them: a life, and a person in it. */ of?: [
+    number,
+    number,
+  ];
+  /** Somebody whom the history itself knows. See ties.ts. */ tie?: [import('./ties').TieKind, number];
 }
 /** One line of the story. `q` is the season, 0 to 3. */
 export interface Page {
@@ -65,6 +71,12 @@ export interface Life {
   pages: Page[];
   /** Marks of the lines already used, so that no line comes twice. */ told: number[];
   /** Counts for the end. */ works: number;
+  /** Somebody from the history itself: what kind, and which one. See ties.ts. */ tie?: [
+    import('./ties').TieKind,
+    number,
+  ];
+  /** What to call their work, when it is not one of the callings. */ title?: string;
+  /** What gods have given them, good and bad. See gifts.ts. */ gifts?: { k: string; y: number }[];
 }
 export const NATURE = ['Bold', 'Warm', 'Curious', 'Steady', 'Sly'];
 

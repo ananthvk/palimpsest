@@ -1,6 +1,6 @@
 // What a god can do. Powers bend one law in one place and let the rest of the world react.
 import { starfall } from './metals';
-import { beginLife, whisper } from './lives';
+import { beginLife, followSomebody, gift, whisper } from './lives';
 import { apart } from './around';
 import { reply, self } from './pacts';
 import { decree } from './decrees';
@@ -348,7 +348,7 @@ export const PW = Object.fromEntries(POWERS.map(p => [p.key, p])) as Record<Powe
 /** `luck` is not a power: it makes chance fall differently from that year on. `heaven` is an order to the gods, see decrees.ts. */
 export interface Act {
   y: number;
-  k: PowerKey | 'luck' | 'law' | 'rule' | 'cheat' | 'pact' | 'heaven' | 'live' | 'turn';
+  k: PowerKey | 'luck' | 'law' | 'rule' | 'cheat' | 'pact' | 'heaven' | 'live' | 'turn' | 'follow' | 'gift';
   c: number;
   a?: number;
   b?: number;
@@ -401,6 +401,8 @@ export function act(w: World, x: Act): string {
     return '';
   }
   if (x.k === 'live') return beginLife(w, x.c, x.s ?? '', x.b === 1);
+  if (x.k === 'follow') return followSomebody(w, x.s ?? '');
+  if (x.k === 'gift') return gift(w, x.c, x.s ?? '');
   if (x.k === 'turn') return whisper(w, x.c, x.a === 1);
   if (x.k === 'pact') return reply(w, x.c);
   if (x.k === 'heaven') return decree(w, x);

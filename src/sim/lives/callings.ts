@@ -4,7 +4,8 @@ export interface Calling {
   name: string;
   /** Every one of these must be known in the place. */ needs: string[];
   /** Any one of these ends it. */ until?: string[];
-  where?: 'coast' | 'city' | 'open' | 'magic';
+  /** `history` is for people the world already knows by name, see ties.ts. */ where?:
+    'coast' | 'city' | 'open' | 'magic' | 'history';
   /** How common it is. */ many: number;
   /** What a good year brings in, 0 to 1. */ pay: number;
   /** How often it kills or hurts, 1 is usual. */ risk?: number;
@@ -447,5 +448,71 @@ export const CALLINGS: Record<string, Calling> = {
       '{n} does with {art} what {his} teacher said could not be done. It lasts for as long as a held breath, and nobody who was there agrees on what it looked like',
     ],
     bad: ['{art} goes wrong in {his} hands. {n} pays for it, and will go on paying for some time'],
+  },
+  ruler: {
+    name: 'ruler',
+    needs: [],
+    where: 'history',
+    many: 0,
+    pay: 0.95,
+    risk: 0.6,
+    days: [
+      'There are forty people in the hall and all of them want one thing. It is a different thing each time',
+      '{n} signs papers until the light goes. One of them was about ducks',
+      '{n} walks in the garden with six people who are walking there by accident',
+      '{n} tastes the soup after somebody else has tasted the soup',
+      'The painter asks {n} to look into the distance. {He} looks at the clock, which is in the distance',
+      '{n} asks what a loaf costs. Nobody in the room knows. It is the best question of the year',
+      '{n} cannot sleep, and finds out that the palace is never quite empty at night',
+      'Two lords bow to {n} at the same moment, and both of them see it. That will be trouble',
+    ],
+    best: [
+      'For one whole day everything in {r} works as it was drawn. {n} does not tell anyone, so as not to wake it',
+      '{n} forgives somebody in public. The hall is so quiet that a page can be heard thinking',
+    ],
+    bad: [
+      'A knife is found in the kitchen that does not belong to the kitchen. {n} eats eggs for a month',
+      '{n} gives an order in anger. It is carried out, which is the trouble with orders',
+      'A crowd stands outside the gate and does not shout. {n} would have preferred shouting',
+    ],
+  },
+  pretender: {
+    name: 'ruler of nothing',
+    needs: [],
+    where: 'history',
+    many: 0,
+    pay: 0.4,
+    days: [
+      '{n} still wakes at the hour of the council',
+      'A shopkeeper asks {n} for a name, and has to have it spelled',
+      '{n} writes about what really happened. It is getting longer than what really happened',
+      'Someone kneels to {n} at the well, by habit. They both look round',
+    ],
+    best: [
+      '{n} is asked for advice by a young minister, in secret, and gives it. It works, and nobody ever learns whose it was',
+    ],
+    bad: ['Two polite men come from {r} and ask {n} whether {he} has any plans'],
+  },
+  master: {
+    name: 'master',
+    needs: [],
+    where: 'history',
+    many: 0,
+    pay: 0.6,
+    days: [
+      '{n} sends back a piece that everybody else thought was finished',
+      'A pupil asks {n} how {he} knows when it is right. {n} thinks about it for two days and says “when it stops”',
+      '{n} walks through {t} and looks at the work of others with both hands in {his} pockets',
+      'A buyer wants it faster. {n} explains that it is already as fast as it is going to be',
+      '{n} teaches the first lesson again. {He} learns something from it, and is annoyed',
+    ],
+    best: [
+      '{n} makes the one that all the others were practice for. {He} knows it before it is done, and slows down',
+      'Somebody comes to {t} from very far away only to watch the hands of {n}',
+    ],
+    bad: [
+      'The hands of {n} do something {he} did not tell them to. {He} looks at them for a while',
+      'A pupil of {n} sells what was not to be sold. {n} hears of it from a customer',
+    ],
   },
 };

@@ -104,6 +104,7 @@ function Pick() {
           </button>
         </div>
       )}
+      <Known />
       {known.length > 0 && (
         <section>
           <h3>Lives you have followed</h3>
@@ -120,6 +121,73 @@ function Pick() {
         </section>
       )}
     </>
+  );
+}
+/** People the history already has a name for. */
+function Known() {
+  const list = useAnswer<{ who: string; name: string; what: string }[]>('notable', 0, 10) ?? [];
+  const [who, setWho] = useState('');
+  if (!list.length) return null;
+  const at = list.some(x => x.who === who) ? who : list[0].who;
+  return (
+    <div className="lifepick">
+      <label>
+        Or somebody the chronicle knows
+        <select value={at} onChange={x => setWho(x.target.value)}>
+          {list.map(x => (
+            <option key={x.who} value={x.who}>
+              {x.name}, {x.what}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button className="go" onClick={() => followThem(at)}>
+        Follow them
+      </button>
+    </div>
+  );
+}
+/** Turns to somebody who is already there, and opens their page once it is written. */
+export function followThem(who: string) {
+  const newest = async () => (await E.ask<LifeLine[]>('lives', 0))?.[0];
+  const before = newest();
+  E.followSomebody(who);
+  void Promise.all([before, newest()]).then(([was, l]) => {
+    // When nobody new is there, a note has said why.
+    if (!l || l.id === was?.id) return;
+    E.select({ kind: 'life', id: l.id });
+    E.run(PACES[0][1]);
+  });
+}
+/** A button for the pages of people the chronicle knows. */
+export const FollowButton = ({ who, name }: { who: string; name: string }) => (
+  <button onClick={() => followThem(who)}>Follow the life of {name}</button>
+);
+/** What a god can press into somebody's hand. */
+function Gifts({ d }: { d: LifeD }) {
+  const free = E.save?.mode === 'sandbox' || !!E.f?.cheats;
+  const line = d.gifts.map(g => `${g.name.toLowerCase()} in ${g.y}`).join(', ');
+  return (
+    <section className="gifts">
+      <h3>Gifts and curses</h3>
+      {line && <p>From you: {line}.</p>}
+      {free && !d.died && (
+        <>
+          {[false, true].map(bad => (
+            <div className="rowbtn" key={`${bad}`}>
+              {d.offer
+                .filter(o => o[3] === bad)
+                .map(([k, name, says]) => (
+                  <button key={k} title={says} className={bad ? 'curse' : ''} onClick={() => E.gift(d.id, k)}>
+                    {name}
+                  </button>
+                ))}
+            </div>
+          ))}
+          <small>These are real. What {d.name} does with one changes the history around them.</small>
+        </>
+      )}
+    </section>
   );
 }
 function Story({ id }: { id: number }) {
@@ -162,7 +230,7 @@ function Story({ id }: { id: number }) {
             people: shown.cul,
             fem: shown.fem,
             age,
-            gov: 'commoner',
+            gov: shown.crowned ? shown.gov : 'commoner',
             era: 0,
             color: shown.color,
             mad: false,
@@ -176,6 +244,7 @@ function Story({ id }: { id: number }) {
           ))}
         </div>
       </div>
+      {over && shown.next && <FollowButton {...shown.next} />}
       {!over && (
         <div className="paces" role="group" aria-label="How fast to live">
           {PACES.map(([n, v]) => (
@@ -209,6 +278,7 @@ function Story({ id }: { id: number }) {
           {shown.secret}.
         </p>
       )}
+      <Gifts d={shown} />
       <Pages d={shown} pace={pace} />
       <Cast d={shown} />
     </>
@@ -255,7 +325,19 @@ function Cast({ d }: { d: LifeD }) {
       <ul className="lifecast">
         {d.cast.map(p => (
           <li key={p.id} className={p.died ? 'gone' : ''}>
-            <b>{p.name}</b> {p.role}
+            {p.life ? (
+              <button className="link" onClick={() => E.select({ kind: 'life', id: p.life! })}>
+                {p.name}
+              </button>
+            ) : (
+              <b>{p.name}</b>
+            )}{' '}
+            {p.role}
+            {!p.died && !p.life && !d.died && (
+              <button className="turn" onClick={() => followThem(`person:${d.id}:${p.id}`)}>
+                Follow
+              </button>
+            )}
             <span>
               {p.died
                 ? `died in ${p.died}, at ${p.age}`

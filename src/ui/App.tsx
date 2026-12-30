@@ -157,6 +157,11 @@ export function App() {
               <button className="tabbtn" onClick={() => openLives()}>
                 Lives
               </button>
+              {!!e.save?.stars?.length && (
+                <button className="tabbtn" onClick={() => E.select({ kind: 'stars', id: 0 })}>
+                  Favourites
+                </button>
+              )}
               <button className="tabbtn" onClick={openDramas}>
                 Stories
               </button>

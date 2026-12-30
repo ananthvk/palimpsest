@@ -101,7 +101,7 @@ export function words(x: Scene, line: string, about?: Person): string {
     t: x.city ? V(x.city) : 'the village',
     r: x.realm ? P(x.realm) : 'nobody',
     foe: x.foe ? P(x.foe) : 'the other side',
-    work: CALLINGS[l.calling] ? CALLINGS[l.calling].name : 'nobody in particular',
+    work: l.title || (CALLINGS[l.calling] ? CALLINGS[l.calling].name : 'nobody in particular'),
     art: l.art ? (x.w.magic?.arts[l.art - 1]?.name ?? 'the old art') : 'the old art',
     rival: rival?.name ?? 'an old enemy',
     a: about?.name ?? 'someone',

@@ -370,6 +370,7 @@ export interface World {
   late: Late;
   /** What fell on places, for the stories told later. See tales.ts. */ tales?: import('./tales').Tale[];
   pan?: Pan;
+  /** Kinds of magic and who can do them. See magic/. */ magic?: import('./magic').Magic;
   /** Bands, forts and towns that have grown together. See bands.ts, forts.ts, sprawl.ts. */ bands?: import('./bands').Band[];
   bandId?: number;
   forts?: import('./forts').Fort[];

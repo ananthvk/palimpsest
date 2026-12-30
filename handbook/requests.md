@@ -59,7 +59,7 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 
 | | Item | Notes |
 | --- | --- | --- |
-| [ ] | **Magic systems** | Not one kind of magic but many, made by rules in each world: drawn from the air, circles, crystals that power flying machines, magic of the mind, fire, and forms nobody has named. Each with its own source, method, cost and what can be built from it |
+| [x] | **Magic systems** | Not one kind of magic but many, made by rules in each world: drawn from the air, circles, crystals that power flying machines, magic of the mind, fire, and forms nobody has named. Each with its own source, method, cost and what can be built from it |
 | [x] | **The very beginning** | Year zero has small bands. They become camps, clans and villages, and only then realms. The way people really started |
 | [x] | **Rivers** | They look like plain lines. Let them bend and roughen, widen downstream, and always join the river they run into |
 | [x] | **Trees and small pictures** | Better trees and scenery |

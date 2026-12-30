@@ -160,8 +160,8 @@ export interface Frame {
   rels: RelV[];
   cities: CityV[];
   wars: WarV[];
-  /** `a` and `b` are the towns at its ends. `fly`: both know how to fly. */
-  routes: { path: number[]; sea: boolean; v: number; a: number; b: number; fly: boolean }[];
+  /** `a` and `b` are the towns at its ends. `fly`: both know how to fly. `lifted`: by magic rather than engines. */
+  routes: { path: number[]; sea: boolean; v: number; a: number; b: number; fly: boolean; lifted: boolean }[];
   /** Realms that can send things up, with their cities in orbit. */ space?: {
     pol: number;
     cities: number;

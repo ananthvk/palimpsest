@@ -2,6 +2,7 @@
 import { ev, fresh, know, P, V } from '../core';
 import { clamp, dlog } from '../dmath';
 import { disk } from '../land';
+import { gainOf } from '../magic';
 import { chance } from '../rng';
 import { eraOf, TK } from '../tech';
 import type { City, World } from '../types';
@@ -96,8 +97,9 @@ function build(w: World, c: City, s: Civic, l: Life) {
   if (
     have >= TOWN.slots + 2.4 * dlog(1 + c.pop) + 1.7 * Math.max(0, l.era - 2) ||
     !chance(w, TOWN.build * (0.5 + 0.8 * l.rich))
-  )
-    {return;}
+  ) {
+    return;
+  }
   let best = '';
   let v = 0.32;
   for (const [k, q] of Object.entries(BUILDINGS)) {
@@ -186,8 +188,10 @@ export function civics(w: World) {
       (clamp(0.02 + crowd + 0.45 * l.unrest + 0.35 * l.hunger + 0.12 * l.trade - 0.5 * s.has.order) -
         s.crime) *
       0.35;
-    w.unrest[c.cell] = clamp(w.unrest[c.cell] + 0.02 * s.crime - 0.03 * s.has.calm);
-    c.trade *= 1 + 0.03 * s.has.trade - 0.04 * s.crime;
+    w.unrest[c.cell] = clamp(
+      w.unrest[c.cell] + 0.02 * s.crime - 0.03 * (s.has.calm + gainOf(w, w.cul[c.cell], 'calm')),
+    );
+    c.trade *= 1 + 0.03 * (s.has.trade + gainOf(w, w.cul[c.cell], 'trade')) - 0.04 * s.crime;
     if (w.plag[c.cell] && s.has.health > 0.5 && chance(w, 0.3 * s.has.health)) w.plag[c.cell] = 0;
     build(w, c, s, l);
     crimes(w, c, s, l);

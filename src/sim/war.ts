@@ -1,5 +1,6 @@
 // Laws of enmity: who grows to hate whom, when they fight, how fronts move and how peace is made.
 import { clashOf } from './tactics';
+import { gainOf } from './magic';
 import { holdAt, tried } from './forts';
 import { worksAt } from './town';
 import { ask, reckon } from './divine/omens';
@@ -571,7 +572,7 @@ export function campaigns(w: World) {
           (w.city[j] ? 1.25 * df * shelter(w, j) : 1 + (df - 1) * 0.35) *
           (w.own[j] === d.id ? 1.1 : 0.85) *
           holdAt(w, j, has(a.k0, a.k1, TK.gunpowder)) *
-          (1 + 0.3 * worksAt(w, j, 'hold')) +
+          (1 + 0.3 * worksAt(w, j, 'hold') + gainOf(w, d.cul, 'hold')) +
         0.05;
       const r = T ? pa / (pd * T.guard[kindOf(w, d.cul)]) : pa / pd;
       const p = (r * r) / (r * r + 1.3);

@@ -233,12 +233,13 @@ export function aircraft(s: Scene) {
     const turn = Math.atan2(by - ay, bx - ax) + (back ? Math.PI : 0);
     const size = Math.min(34, 17 + cam.z * 0.7) * (0.6 + 0.4 * high);
     const owner = L.own[a.cell];
+    const craft = r.lifted ? 'airship' : 'plane';
     s.g.globalAlpha = 0.16 * high;
-    turned(s.g, 'plane', '#16313b', x + 7 * high, y + 20 * high, size * 0.9, turn);
+    turned(s.g, craft, '#16313b', x + 7 * high, y + 20 * high, size * 0.9, turn);
     s.g.globalAlpha = Math.min(1, high * 2);
-    turned(s.g, 'plane', colorOf(owner), x, y, size, turn);
+    turned(s.g, craft, colorOf(owner), x, y, size, turn);
     s.g.globalAlpha = 1;
-    things.push(trader(r, MOST_TRAVELLERS, id, 'plane', owner, back, [x, y], size * 0.5, [mx, my]));
+    things.push(trader(r, MOST_TRAVELLERS, id, craft, owner, back, [x, y], size * 0.5, [mx, my]));
   }
 }
 /** One slow star for each realm that can put things up there. */

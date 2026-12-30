@@ -70,6 +70,14 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 - Towns that have been hit may build something against the next time. Faiths tell of the great ones in their stories.
 - Encyclopedia page Calamities. `scripts/woes.ts` counts them.
 
+## Kinds of magic
+
+What: `src/sim/magic/`. A kind of magic is an answer to four questions: where the power comes from, how it is held, what it does and what it takes. `parts.ts` holds the answers as tables, so a new source or price is one entry. A gifted people that can feel the mana finds a kind that suits its country: crystals in the rock, long winters, hunger, war, sickness. It practises, builds something with it, teaches neighbours who pay, mixes two kinds into a third, sees a jealous faith forbid it, and now and then loses hold of it. What it gains and loses is worked out from the tables: battle, walls, harvest, health, calm, trade, learning, and ships in the air long before engines.
+
+Seen in the encyclopedia under Magic, each with the sign its students draw, and on the pages of peoples and realms.
+
+Learned: magic with only gains spreads until everyone has all of it. The price is what makes a people choose.
+
 ## Bands, towns, forts and ways of war (Dec 30)
 
 **What.** Ten laws, each its own file.

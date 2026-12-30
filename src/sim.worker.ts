@@ -39,7 +39,7 @@ import { cityView, planIn } from './game/view';
 import { creed } from './game/creed';
 import { highOf } from './sim/heights';
 import { ANSWERS } from './game/answers';
-import { canFly, inSpace } from './game/movers';
+import { canFly, isLifted, inSpace } from './game/movers';
 import { lore } from './game/lore';
 import { unbound } from './protocol';
 import type {
@@ -261,6 +261,7 @@ function frame() {
       a: r.a,
       b: r.b,
       fly: canFly(w, r.a, r.b),
+      lifted: isLifted(w, r.a),
     })),
     space: inSpace(w),
     clash: w.clash.slice(0, 900),

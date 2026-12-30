@@ -17,6 +17,7 @@ import { dial } from './make';
 import { wanted } from './seams';
 import { headway } from './airs';
 import { local } from './nature';
+import { gainOf } from './magic';
 import { inherit } from './tactics';
 import { curb } from './town/supply';
 import { ownName } from './naming';
@@ -597,6 +598,7 @@ export function realms(w: World) {
       (p.gold < 0 ? 0.7 : (p.hired ?? 0) > w.year ? 1.45 : 1) *
       (1 - 0.45 * p.exhaust) *
       (1 + 0.05 * (p.sky ?? 0));
+    p.mil *= 1 + gainOf(w, p.cul, 'war');
     if (T && has(p.k0, p.k1, TK.battle)) p.mil *= 1 + 0.25 * Math.max(0, T.magic[ruling]);
     rot(w, p, fx.rot);
     p.exhaust = Math.max(0, p.exhaust - (p.ruler.great ? 0.05 : p.wars ? 0.004 : 0.03));

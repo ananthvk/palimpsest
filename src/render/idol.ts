@@ -119,15 +119,16 @@ export function idol(g: G, d: Idol, W: number, H: number) {
       g.beginPath();
       const down = d.horn === 'tusk';
       g.moveTo(x + s * r * 0.5, y + (down ? r * 0.5 : -r * 0.7));
-      if (d.horn === 'curl')
-        {g.bezierCurveTo(x + s * r * 2.2, y - r * 1.8, x + s * r * 2.3, y + r * 0.3, x + s * r * 1.5, y);}
-      else
-        {g.quadraticCurveTo(
+      if (d.horn === 'curl') {
+        g.bezierCurveTo(x + s * r * 2.2, y - r * 1.8, x + s * r * 2.3, y + r * 0.3, x + s * r * 1.5, y);
+      } else {
+        g.quadraticCurveTo(
           x + s * r * 1.5,
           y + (down ? r : -r * 1),
           x + s * r * 1.3,
           y + (down ? r * 0.1 : -r * 2.1),
-        );}
+        );
+      }
       if (d.horn === 'branch') {
         g.moveTo(x + s * r * 1.18, y - r * 1.1);
         g.lineTo(x + s * r * 2, y - r * 1.6);

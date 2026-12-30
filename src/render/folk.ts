@@ -430,6 +430,16 @@ const FIG: Record<string, Fig> = {
     poly(g, [16, 0, 12, -2.2, -13, -1.6, -13, 1.6, 12, 2.2], '#fffdf2');
     line(g, [-10, 0, 8, 0], c, 1.6);
   },
+  // A ship that somebody holds up. From above, with its glowing thing in the middle.
+  airship: (g, _f, c) => {
+    g.translate(0, -16);
+    poly(g, [-4, -5, -13, -15, -2, -14, 5, -5], c);
+    poly(g, [-4, 5, -13, 15, -2, 14, 5, 5], c);
+    poly(g, [17, 0, 9, -5, -11, -5, -15, -2, -15, 2, -11, 5, 9, 5], '#a9794a');
+    line(g, [-11, 0, 13, 0], '#7c5432', 1.2);
+    disc(g, 0, 0, 4.4, '#8fe6dc', 1.3);
+    disc(g, 0, 0, 1.8, '#ffffff', 0.5);
+  },
   satellite: (g, _f, c) => {
     g.translate(0, -16);
     poly(g, [-17, -4, -6, -4, -6, 4, -17, 4], '#4f7fa0');
@@ -524,6 +534,7 @@ export type FigName =
   | 'freighter'
   | 'skimmer'
   | 'plane'
+  | 'airship'
   | 'satellite'
   | 'station'
   | 'spear'
@@ -577,6 +588,7 @@ export const CALLED: Partial<Record<FigName, string>> = {
   freighter: 'Freighter',
   skimmer: 'Wing ship',
   plane: 'Aircraft',
+  airship: 'Ship held up by magic',
 };
 /** Ways to carry goods, and how many crafts a country knows when each one takes over. The last that fits is used. */
 const BY_LAND: [number, FigName][] = [

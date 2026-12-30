@@ -1,0 +1,49 @@
+.arts {
+  display: grid;
+  gap: 22px;
+}
+.art {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.art h3 {
+  margin: 0 0 6px;
+}
+.art p {
+  margin: 6px 0 0;
+}
+.art dl {
+  margin: 0;
+}
+.art dl div {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+}
+.art dt {
+  opacity: 0.65;
+}
+.art dd {
+  margin: 0;
+}
+.art.small {
+  grid-template-columns: 52px 1fr;
+  gap: 12px;
+  margin-top: 10px;
+}
+.sigil {
+  width: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+.sigil .full {
+  fill: currentColor;
+  fill-opacity: 0.35;
+}
+@media (max-width: 600px) {
+  .art {
+    grid-template-columns: 64px 1fr;
+  }
+}

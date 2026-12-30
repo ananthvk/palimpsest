@@ -1,4 +1,5 @@
 // What the simulation knows about something that moves on the map: a ship, a cart, an army. And what a mountain is called.
+import { gainOf } from '../sim/magic';
 import { know, the, upper, P, V } from '../sim/core';
 import { hash } from '../sim/rng';
 import { monarchic, title } from '../sim/realm';
@@ -98,8 +99,11 @@ export const inSpace = (w: World) =>
     .map(id => ({ pol: id, cities: w.pol[id].sky ?? 0 }))
     .sort((a, b) => b.cities - a.cities || w.pol[b.pol].pop - w.pol[a.pol].pop)
     .slice(0, 8);
+export const isLifted = (w: World, a: number) => !know(w, w.cities[a].cell, TK.flight);
+/** With engines, or because somebody there can lift a ship with magic. */
+const flies = (w: World, i: number) => know(w, i, TK.flight) || gainOf(w, w.cul[i], 'fly') > 0.45;
 export const canFly = (w: World, a: number, b: number) =>
-  know(w, w.cities[a].cell, TK.flight) && know(w, w.cities[b].cell, TK.flight);
+  flies(w, w.cities[a].cell) && flies(w, w.cities[b].cell);
 
 export interface Peak {
   cell: number;

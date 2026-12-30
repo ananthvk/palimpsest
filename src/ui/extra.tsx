@@ -2,6 +2,7 @@
 import type { ComponentType } from 'react';
 import { useEffect, useState } from 'react';
 import { CityNames, PeopleNames, RealmNames } from './Names';
+import { MagicPage, PeopleMagic, RealmMagic } from './Magic';
 import { E, useEngine, type Sel } from './engine';
 import { ClimateHere } from './Climate';
 import { LawHere, Laws } from './Laws';
@@ -52,9 +53,10 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
     FriendsPart,
     TemplePart,
     Army,
+    RealmMagic,
     Believed,
   ],
-  culture: [Ways, PeopleNames, PeopleSky],
+  culture: [Ways, PeopleMagic, PeopleNames, PeopleSky],
   religion: [Sacred, SeePart],
   city: [CityLife, Market, CityGuards, CityNames],
   cell: [ClimateHere, LawHere],
@@ -85,6 +87,7 @@ export const TABS: {
   { key: 'money', name: 'Money', page: Cabinet },
   { key: 'sky', name: 'The sky', page: SkyTab },
   { key: 'gods', name: 'Gods', page: Gods },
+  { key: 'magic', name: 'Magic', when: () => !!E.m?.mana, page: MagicPage },
   { key: 'questions', name: 'Great questions', page: Questions },
   { key: 'woes', name: 'Calamities', page: Woes },
   {

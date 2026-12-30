@@ -3,6 +3,7 @@
 import { quarrel, reread, teach, works } from './teachings';
 import { view } from './thought/questions';
 import { apart, column, shorter } from './around';
+import { gainOf } from './magic';
 import { drink } from './town/supply';
 import { abandon, yields } from './soil';
 import { L } from './laws';
@@ -173,7 +174,10 @@ export function people(w: World) {
       (1 - 0.35 * w.unrest[i]) *
       wells[i] *
       (m.ease ? m.ease[i] : 1) *
-      (1 + works(w.religions[w.rel[i]], 'food')) *
+      (1 +
+        works(w.religions[w.rel[i]], 'food') +
+        gainOf(w, w.cul[i], 'food') +
+        0.12 * gainOf(w, w.cul[i], 'health')) *
       (1 - 0.3 * m.sick[i] * (know(w, i, TK.medicine) ? 0.15 : 1)) *
       (home ? home[w.cultures[w.cul[i]].kind ?? 0][m.biome[i]] : 1));
     const p = w.pop[i];
@@ -391,7 +395,8 @@ export function knowledge(w: World) {
         Math.sqrt(c.pop + 1) *
         (0.5 + c.trade * 0.14) *
         (1 + 2 * works(w.religions[w.rel[i]], 'learning')) *
-        (0.75 + 0.45 * (c.civic?.has.learn ?? 0)),
+        (0.75 + 0.45 * (c.civic?.has.learn ?? 0)) *
+        (1 + gainOf(w, w.cul[i], 'learn')),
     );
   }
   const s = lc[rint(w, lc.length)];

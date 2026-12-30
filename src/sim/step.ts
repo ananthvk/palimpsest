@@ -11,6 +11,7 @@ import {
   knowledge,
   people,
 } from './land';
+import { magic } from './magic';
 import { bands } from './bands';
 import { banners } from './banners';
 import { forts } from './forts';
@@ -106,6 +107,7 @@ export function step(w: World) {
   heights(w);
   heavens(w);
   thought(w);
+  magic(w);
   peoples(w);
   index(w);
   tints(w);

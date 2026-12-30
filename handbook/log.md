@@ -2,6 +2,9 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Worlds beyond live on
+Reading a wild world from 1700 to 2900: once arks landed nothing followed. Three worlds were called Ghody and ten doors opened on the same man asking the price of cheese. Now each world has its own name, a kind (garden, ocean, dust, ice) that sets how many it feeds, and real numbers that grow. Such a world can stop taking orders, take in people from crowded cities, send plans through its door, and shut the door when there are ten wars here. A last war closes every door, since no one here can run one. If a world out there has close to a million people, its descendants may land within 400 years and bring back the books, once per last war. All in `beyond` in `late.ts`. The encyclopedia has a page, Other worlds, drawn by `src/render/beyond.ts`: the kind is real, coasts come from a hash, and night lights follow the population.
+
 ## Daily goals set again
 Many law changes had moved the daily challenge. Over 12 worlds a simple helper never broke the world into 62 realms and rarely made one realm rule 12%. Goals are now 10%, 4% for the underdog, a city of 900,000 and 50 realms. The helper manages each in a third to a half of worlds, and the world does it alone in at most a quarter. Island worlds never get the 50 realms goal. After any law change that moves realm sizes, run `scripts/trial.ts`.
 

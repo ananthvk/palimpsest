@@ -25,7 +25,7 @@ MapView: WebGL land + 2D canvas           sends frames and answers           for
 | `src/sim/land.ts` | Climate, food, people, disease, knowledge, custom, belief |
 | `src/sim/realm.ts`, `war.ts`, `politics.ts` | States, succession, towns, trade; wars and peace; leagues and revolutions |
 | `src/sim/tech.ts` | The tree. Knowledge is two 32-bit masks per cell, so at most 64 techs |
-| `src/sim/late.ts` | Councils, the last war, recovery, arks |
+| `src/sim/late.ts` | Councils, the last war, recovery, arks and the worlds they reach |
 | `src/sim/marvels.ts`, `wonders.ts` | Golden ages, great minds, colonies; great works |
 | `src/sim/powers.ts` | What a god can do |
 | `src/sim/pantheon.ts`, `prayers.ts`, `pacts.ts`, `plots.ts` | The Pantheon game, inside the simulation so that it replays |

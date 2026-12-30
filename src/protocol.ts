@@ -21,7 +21,7 @@ export interface CityV { id: number; name: string; cell: number; pop: number; fo
 export interface WarV { id: number; name: string; a: number[]; d: number[]; from: number }
 export interface Stats { pop: number; techs: number; wars: number; dead: number; states: number; warm: number }
 export interface Rec { year: number; l: Layers; cities: Uint8Array; pols: Float32Array }
-export interface Frame { t: 'frame'; year: number; live: Live; pols: PolV[]; culs: CulV[]; rels: RelV[]; cities: CityV[]; wars: WarV[]; routes: { path: number[]; sea: boolean; v: number }[]; battles: number[]; clash: number[]; laws: number[]; ev: Ev[]; recs: Rec[]; stats: Stats; era: string; game: Game | null; pan: Pan | null; cards: PeopleCard[]; running: number; lairs?: import('./sim/beasts').Lair[] }
+export interface Frame { t: 'frame'; year: number; live: Live; pols: PolV[]; culs: CulV[]; rels: RelV[]; cities: CityV[]; wars: WarV[]; routes: { path: number[]; sea: boolean; v: number }[]; battles: number[]; clash: number[]; laws: number[]; ev: Ev[]; recs: Rec[]; stats: Stats; era: string; game: Game | null; pan: Pan | null; cards: PeopleCard[]; running: number; lairs?: import('./sim/beasts').Lair[]; homes?: import('./sim/late').Home[] }
 export type ToWorker =
   | { t: 'new'; save: Save; port?: MessagePort } | { t: 'run'; speed: number } | { t: 'act'; k: PowerKey; c: number; a?: number; b?: number } | { t: 'branch'; year: number; luck?: number }
   | { t: 'pact'; c: number } | { t: 'stars'; id: number; pol: number }

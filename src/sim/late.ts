@@ -1,16 +1,16 @@
 // The late age. When there is nothing left to invent, the question becomes whether anyone can stop.
 import { clamp } from './dmath';
-import { chance, hash, pick, rint, wpick } from './rng';
-import { P, V, scar, cellsOf, ev, index, setFood } from './core';
-import { disk } from './land';
+import { chance, hash, pick, rint, rnd, wpick } from './rng';
+import { P, V, scar, cellsOf, ev, fresh, index, learn, setFood } from './core';
+import { disk, invent } from './land';
 import { NT, TECHS, TK, has } from './tech';
 import { peace } from './war';
 import { wordFor } from './language';
 import type { World } from './types';
 
-export interface Late { council: { name: string; from: number; seat: number; broken: number } | null; quiet: number; winter: number; arks: number; ark: number; star: string; homes?: Home[] }
+export interface Late { council: { name: string; from: number; seat: number; broken: number } | null; quiet: number; winter: number; arks: number; ark: number; star: string; /** The last war whose loss was made good from beyond. */ saved?: number; homes?: Home[] }
 /** A world settled by people who left. `state` counts what has been heard from it. */
-export interface Home { name: string; from: string; left: number; land: number; state: number; n: number }
+export interface Home { name: string; from: string; left: number; land: number; state: number; /** Garden, ocean, dust or ice. */ kind: number; /** Thousands of people. */ n: number; cul?: number; /** Years when it stopped taking orders, when its door opened, and when it shut that door on us. 0 or absent: not so. */ free?: number; open?: number; shut?: number }
 
 export function late(w: World) {
   if (!w.firsts.atom && !w.late.winter) return; council(w); lastWar(w); arks(w);
@@ -48,20 +48,33 @@ function ruin(w: World, a: number, d: number) {
 const VOICES = ['They ask if we are still fighting', 'They have a king now. They ask if that is normal', 'They have forgotten our word for rain', 'They say the soil is good and the sunsets last a week', 'They want to know who won'];
 /** Some people look at all this and leave. */
 function arks(w: World) {
-  const l = w.late; if (!w.firsts.space) return; beyond(w);
+  const l = w.late; beyond(w); if (!w.firsts.space) return;
   if (l.star && w.year - l.ark > 60 && chance(w, 0.01)) { ev(w, 'culture', 2, `A faint voice reaches us from ${l.star}. ${pick(w, VOICES)}`, w.pol[w.stats.big]?.cap ?? -1); l.star = ''; }
   if (w.year - l.ark < 70 || !chance(w, 0.02)) return; const p = wpick(w, w.alive.map(q => w.pol[q]).filter(q => has(q.k0, q.k1, TK.space) && q.legit > 0.45 && q.gold > 0 && !q.over && w.city[q.cap]), q => q.pop); if (!p) return;
   const n = 2 + rint(w, 9), c = w.cities[w.city[p.cap]], star = w.religions[p.rel].god || w.cultures[p.cul].name; l.arks++; l.ark = w.year; l.star = `${star}'s star`; w.pop[p.cap] = Math.max(1, w.pop[p.cap] - n);
-  const fast = has(p.k0, p.k1, TK.drives); (l.homes ??= []).push({ name: wordFor(w.langs, w.cultures[p.cul].lang, pick(w, ['sun', 'river', 'mother', 'new', 'island'] as const)).replace(/^./, x => x.toUpperCase()), from: w.cultures[p.cul].name, left: w.year, land: w.year + (fast ? 25 + rint(w, 30) : 140 + rint(w, 220)), state: 0, n });
+  const fast = has(p.k0, p.k1, TK.drives); let name = ''; for (let k = 0; k < 12 && (!name || (l.homes ?? []).some(h => h.name === name)); k++) name = wordFor(w.langs, w.cultures[p.cul].lang, pick(w, ['sun', 'river', 'mother', 'new', 'island', 'valley', 'forest', 'star', 'great', 'white', 'red', 'wind'] as const)).replace(/^./, x => x.toUpperCase());
+  (l.homes ??= []).push({ name, cul: p.cul, from: w.cultures[p.cul].name, left: w.year, kind: rint(w, 4), land: w.year + (fast ? 25 + rint(w, 30) : 140 + rint(w, 220)), state: 0, n });
   ev(w, 'tech', l.arks === 1 ? 3 : 2, `${l.arks === 1 ? 'The first ark' : `Ark number ${l.arks}`} rises from ${V(c)} with ${n},000 people aboard, bound for a light they have named after ${star}. ${pick(w, ['No one now living will see it arrive', 'The whole city stands on its roofs', 'They took seeds, songs and one very old tree'])}`, p.cap);
 }
-/** What is heard from the worlds the arks reached. Slow at first, because the news has to travel too. */
+/** How many thousands each kind of world can feed. */
+const ROOM = [4e5, 1.6e5, 6e4, 3e4];
+const many = (n: number) => (n > 999 ? `${n > 9999 ? Math.round(n / 1000) : (n / 1000).toFixed(1)} million` : `${Math.max(1, Math.round(n))},000`);
+/** The worlds the arks reached. They grow, change their minds about us, and remember what we forget. News is slow until there is a door. */
 function beyond(w: World) {
-  const l = w.late; if (!l.homes?.length) return; const at = w.pol[w.stats.big]?.cap ?? -1, door = !!w.firsts.gate;
+  const l = w.late; if (!l.homes?.length) return; const at = w.pol[w.stats.big]?.cap ?? -1, gate = !!w.firsts.gate, wars = w.active.length;
   for (const h of l.homes) { if (w.year < h.land || h.state < 0) continue; const age = w.year - h.land;
-    if (h.state === 0) { if (chance(w, 0.12)) { h.state = 5; ev(w, 'tech', 2, `The ark of the ${h.from} should have arrived by now. Every dish on the planet listens, and hears the ordinary noise of stars`, at); h.state = -1; } else { h.state = 1; ev(w, 'tech', 3, `The ark of the ${h.from} has landed. After ${w.year - h.left} years, ${h.n},000 people have a new sky. They call the place ${h.name}`, at); } }
-    else if (h.state === 1 && age > 60 && chance(w, 0.01)) { h.state = 2; h.n *= 40; ev(w, 'culture', 2, `Children born on ${h.name} send a drawing of home. It is not here`, at); }
-    else if (h.state === 2 && age > 140 && chance(w, 0.008)) { h.state = 3; h.n *= 8; ev(w, 'state', 3, `${h.name} stops answering orders, and then writes to say it was never taking them`, at); }
-    else if (h.state >= 1 && h.state < 4 && door) { h.state = 4; ev(w, 'trade', 3, `The door to ${h.name} opens. ${h.n > 900 ? `${(h.n / 1000).toFixed(1)} million` : `${h.n},000`} people live on the other side, and the first thing through is a man asking the price of cheese`, at); } }
+    if (h.state === 0) { if (chance(w, 0.12)) { h.state = -1; ev(w, 'tech', 2, `The ark of the ${h.from} should have arrived by now. Every dish on the planet listens, and hears the ordinary noise of stars`, at); } else { h.state = 1; ev(w, 'tech', 3, `The ark of the ${h.from} has landed. After ${w.year - h.left} years, ${h.n},000 people have a new sky. They call the place ${h.name}. ${['There is grass on it, or something that has agreed to be grass', 'It is nearly all sea', 'It is dry from pole to pole', 'It is white, and it stays white'][h.kind]}`, at); } continue; }
+    h.n += h.n * 0.022 * (1 - h.n / ROOM[h.kind]);
+    if (h.open && !gate) { h.open = 0; ev(w, 'tech', 2, `The door to ${h.name} goes dark. ${many(h.n)} people on the other side can only wonder what happened here`, at); }
+    if (!h.open && gate && !h.shut && chance(w, 0.2)) { h.open = w.year; ev(w, 'trade', 3, `The door to ${h.name} opens. ${many(h.n)} people live on the other side. ${fresh(w, ['The first thing through is a man asking the price of cheese', 'Both sides had prepared a speech, and neither can follow the other', 'They have kept our old songs, and the tunes are all wrong', 'A child walks through first, because no one thought to stop her', 'The customs office opens the same afternoon'])}`, at); }
+    if (h.state === 1 && age > 60 && !h.open && chance(w, 0.01)) { h.state = 2; ev(w, 'culture', 2, `Children born on ${h.name} send a drawing of home. It is not here`, at); }
+    if (!h.free && age > 140 && chance(w, 0.008)) { h.free = w.year; ev(w, 'state', 3, `${h.name} ${fresh(w, ['stops answering orders, and then writes to say it was never taking them', 'elects its own government, and sends us the bill for the hall', `takes our flag down after ${age} years. It is posted back, washed and folded`])}`, at); }
+    // Those who left keep the books. When everyone here has lost them, someone may come back.
+    if (l.winter && l.saved !== l.winter && w.year - l.winter > 40 && w.year - l.winter < 400 && h.n > 800 && !gate && chance(w, 0.012)) { const own = w.cities.filter(c => c && !c.dead && w.cul[c.cell] === h.cul), to = (own.length ? own : w.cities.filter(c => c && !c.dead)).reduce((x, c) => (!x || c.pop > x.pop ? c : x), null as (typeof w.cities)[0] | null);
+      if (to) { l.saved = l.winter; disk(w, to.cell, 5, j => { for (let t = 0; t < NT; t++) if (TECHS[t].era < 7) learn(w, j, t); }); for (const t of TECHS) if (t.era < 7) w.firsts[t.key] ||= w.year; if (w.own[to.cell]) w.pol[w.own[to.cell]].legit = 0.9; ev(w, 'tech', 3, `A ship from ${h.name} comes down at ${V(to)}, ${w.year - l.winter} years after the last war. The descendants of the ${h.from} have brought back the books`, to.cell); } }
+    if (!h.open) { if (h.shut && w.year - h.shut > 20 && wars < 5 && chance(w, 0.05)) { ev(w, 'trade', 2, `${h.name} opens its door again after ${w.year - h.shut} years. The first note through asks whether we are quite finished`, at); h.shut = 0; if (gate) h.open = w.year; } continue; }
+    if (h.free && wars > 9 && chance(w, 0.012)) { h.shut = w.year; h.open = 0; ev(w, 'trade', 3, `${h.name} closes its door. ${wars} wars on this side, says the note, is enough`, at); continue; }
+    if (chance(w, 0.007)) { const c = wpick(w, w.cities.filter(c => c && !c.dead && c.pop > 60), c => c.pop); if (c) { const n = Math.min(400, w.pop[c.cell] * (0.1 + rnd(w) * 0.15)); if (n >= 1) { w.pop[c.cell] -= n; w.unrest[c.cell] *= 0.6; h.n += n; ev(w, 'culture', 1, fresh(w, [`${many(n)} people of ${V(c)} pack up and walk to ${h.name}. It takes them an afternoon`, `The queue for ${h.name} goes twice round ${V(c)}. ${many(n)} go through`, `${many(n)} leave ${V(c)} for ${h.name}, where there is said to be room`]), c.cell); } } }
+    if (h.n > 9000 && chance(w, 0.005)) { const c = wpick(w, w.cities.filter(c => c && !c.dead && c.pop > 40), c => c.pop); if (c && invent(w, c.cell, 2)) ev(w, 'tech', 2, `The plans came to ${V(c)} through the door from ${h.name}`, c.cell); } }
   if (l.homes.length > 24) l.homes.splice(0, 1);
 }

@@ -10,6 +10,7 @@ Update this with every commit. Top of the list is what to do next.
 - [x] Sidebar of world events on wide screens (`src/ui/Events.tsx`)
 - [x] Interface pass with motion and touch guidance
 - [x] Ages to the stars: ten techs after space flight (11 free slots left in the masks), arks that land and write home
+- [x] Worlds beyond grow, break free, shut their doors, take emigrants and bring the books back (`beyond` in `late.ts`)
 - [x] Peoples that stand still, with a cause, a sign on the Cultures and Knowledge maps, a prayer in Pantheon and a cure
 - [x] City views for the Orbital and Stellar ages
 - [x] **Worlds other than Earth**, with magic or from nothing. See [worlds.md](worlds.md)

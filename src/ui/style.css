@@ -152,3 +152,5 @@ button { transition: transform .14s var(--ease), background-color .15s ease, bor
 .powers em.dear { background: var(--madder); color: #fff; }
 /* The oracle's head and its promise stay in sight while the list between them moves. */
 .oracle > header { position: sticky; top: -14px; z-index: 2; background: var(--paper); margin: -14px -18px 0; padding: 14px 92px 6px 18px !important; } .vow { position: sticky; bottom: -24px; background: var(--paper); margin: 0 -18px -24px; padding: 10px 18px 14px; box-shadow: 0 -1px 0 #d3dfdb; } .vow .warn { flex-basis: 100%; } .vow button { flex: 0 1 auto; }
+.beyond { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 22px 28px; margin: 14px 0; } .beyond article { display: grid; grid-template-columns: 180px 1fr; gap: 16px; align-items: start; } .beyond canvas { border-radius: 6px; } .beyond h3 { font-size: 21px; } .beyond p { margin: 6px 0 0; }
+@media (max-width: 480px) { .beyond article { grid-template-columns: 116px 1fr; gap: 12px; } }

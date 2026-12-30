@@ -1,4 +1,5 @@
 import { openDramas } from './Dramas';
+import { RulesPage } from './Rules';
 import { openLives } from './Lives';
 import { contest, payer } from './god';
 import { HeavenPanel } from './Heaven';
@@ -38,9 +39,9 @@ const finished = () =>
 const KEEP_EVERY = 25000;
 export function App() {
   const e = useEngine();
-  const [tab, setTab] = useState<'none' | 'powers' | 'laws' | 'chronicle' | 'menu' | 'books' | 'ency'>(
-    'none',
-  );
+  const [tab, setTab] = useState<
+    'none' | 'powers' | 'laws' | 'chronicle' | 'menu' | 'books' | 'ency' | 'rules'
+  >('none');
   const [fold, setFold] = useState(false);
   useEffect(() => {
     const h = decode(location.hash.slice(1));
@@ -159,6 +160,11 @@ export function App() {
               <button className="tabbtn" onClick={openDramas}>
                 Stories
               </button>
+              {(e.f?.game || contest(e.f) || !settled()) && (
+                <button className="tabbtn" onClick={() => setTab('rules')}>
+                  Laws
+                </button>
+              )}
               {!e.f?.game && !contest(e.f) && settled() && (
                 <button
                   className={`tabbtn ${tab === 'laws' ? 'on' : ''}`}
@@ -169,7 +175,9 @@ export function App() {
                 </button>
               )}
             </div>
-            {tab === 'laws' && !e.f?.game && !contest(e.f) && settled() && <Laws />}
+            {tab === 'laws' && !e.f?.game && !contest(e.f) && settled() && (
+              <Laws all={() => setTab('rules')} />
+            )}
             {tab === 'powers' && (
               <Powers
                 done={() => {
@@ -237,6 +245,7 @@ export function App() {
               />
             </Suspense>
           )}
+          {tab === 'rules' && <RulesPage close={() => setTab('none')} />}
           {tab === 'books' && <Books close={() => setTab('none')} />}
           {tab === 'menu' && <Menu close={() => setTab('none')} />}
           {e.progress && <Loading />}

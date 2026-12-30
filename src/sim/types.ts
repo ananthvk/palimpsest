@@ -368,6 +368,8 @@ export interface World {
   out: Ev[];
   battles: number[];
   /** This year's fights: attacker, defender, place. */ clash: number[];
+  /** Laws that were changed. Absent means all are as usual. See rules/. */ rules?: Record<string, number>;
+  /** Somebody asked to be allowed everything in a game. */ cheats?: boolean;
   /** Player-set strength of each law, 1 is natural. See laws.ts. */ laws: number[];
   colonies: Colony[];
   /** War reasons used lately, so they are not repeated. */ said: string[];

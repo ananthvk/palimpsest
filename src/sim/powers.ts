@@ -5,6 +5,7 @@ import { reply, self } from './pacts';
 import { decree } from './decrees';
 import { clamp } from './dmath';
 import { chance, hash, pick } from './rng';
+import { setRule } from './rules';
 import { setLaw } from './laws';
 import { raise } from './wonders';
 import { C, F, P, V, addCul, addRel, cellsOf, ev, index, know, learn, fresh, scar } from './core';
@@ -346,7 +347,7 @@ export const PW = Object.fromEntries(POWERS.map(p => [p.key, p])) as Record<Powe
 /** `luck` is not a power: it makes chance fall differently from that year on. `heaven` is an order to the gods, see decrees.ts. */
 export interface Act {
   y: number;
-  k: PowerKey | 'luck' | 'law' | 'pact' | 'heaven' | 'live' | 'turn';
+  k: PowerKey | 'luck' | 'law' | 'rule' | 'cheat' | 'pact' | 'heaven' | 'live' | 'turn';
   c: number;
   a?: number;
   b?: number;
@@ -393,6 +394,11 @@ const heard = (w: World, c: number) => {
 const UNSUNG = new Set<PowerKey>(['grant', 'settle', 'gold', 'crown', 'marry', 'heir', 'hatred', 'discord']);
 export function act(w: World, x: Act): string {
   if (x.k === 'law') return setLaw(w, x.c);
+  if (x.k === 'rule') return setRule(w, x.s ?? '', x.c);
+  if (x.k === 'cheat') {
+    w.cheats = true;
+    return '';
+  }
   if (x.k === 'live') return beginLife(w, x.c, x.s ?? '', x.b === 1);
   if (x.k === 'turn') return whisper(w, x.c, x.a === 1);
   if (x.k === 'pact') return reply(w, x.c);

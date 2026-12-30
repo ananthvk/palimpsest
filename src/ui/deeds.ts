@@ -307,7 +307,7 @@ export const done = (): Done[] => {
 /** Looks at the newest frame and returns any deed that has just come true. */
 export function watch(e: Engine, t: Track): { d: Deed; who: string }[] {
   const f = e.f!;
-  if (f.year < 50 || !e.m) return [];
+  if (f.year < 50 || !e.m || f.cheats) return [];
   if (f.stats.wars > 0) t.calm = 0;
   else t.calm += Math.max(0, Math.min(5, f.year - t.year));
   t.year = f.year;

@@ -272,6 +272,8 @@ function frame() {
     clash: w.clash.slice(0, 900),
     battles: w.battles.slice(0, 200),
     laws: w.laws.slice(),
+    rules: w.rules && { ...w.rules },
+    cheats: w.cheats,
     // Their long memories are asked for when somebody opens their page.
     lairs: w.lairs?.map(q => ({ ...q, life: [], foes: [] })),
     minds: w.machines?.map(q => q.name),
@@ -699,6 +701,20 @@ function obey(d: ToWorker) {
         frame();
         break;
       }
+    case 'cheat':
+    case 'rule': {
+      if (warming || (d.t === 'rule' && bound() && !w.cheats)) break;
+      const x: Act =
+        d.t === 'rule' ? { y: w.year, k: 'rule', c: d.v, s: d.path } : { y: w.year, k: 'cheat', c: 0 };
+      if (!doAct(x)) {
+        // Dragging a slider leaves one deed behind, not twenty.
+        const before = save.acts.findIndex(a => a.k === x.k && a.y === x.y && a.s === x.s);
+        if (before >= 0) save.acts.splice(before, 1);
+        save.acts.push(x);
+      }
+      frame();
+      break;
+    }
     case 'pact':
       if (!warming && w.pan?.phase === 'live') {
         const x: Act = { y: w.year, k: 'pact', c: d.c };

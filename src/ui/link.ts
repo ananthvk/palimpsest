@@ -1,3 +1,4 @@
+import { cleanRules } from '../sim/rules';
 // A world is its seed plus what was done to it, so a whole history fits in a link.
 import type { NatureKind } from '../sim/nature';
 import type { Mode, Save } from '../protocol';
@@ -42,6 +43,7 @@ export const FIELDS: Record<string, (v: unknown) => unknown> = {
   real: v => (v === true ? true : undefined),
   drawn: cleanDrawn,
   economy: cleanEconomy,
+  rules: cleanRules,
   myth: cleanMyth,
 };
 const packFields = (c: MapConfig) => {
@@ -64,7 +66,7 @@ export const readFields = (x: unknown): Partial<MapConfig> =>
 /** By number in a link, so the order never changes. */
 const MODES: Mode[] = ['sandbox', 'oracle', 'pantheon', 'gods'];
 /** Acts that are not powers. */
-const OTHER = new Set<string>(['luck', 'law', 'pact', 'heaven', 'live', 'turn']);
+const OTHER = new Set<string>(['luck', 'law', 'rule', 'cheat', 'pact', 'heaven', 'live', 'turn']);
 const b64 = (s: string) =>
   btoa(unescape(encodeURIComponent(s)))
     .replace(/\+/g, '-')

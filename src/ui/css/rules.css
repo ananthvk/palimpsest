@@ -1,0 +1,57 @@
+.lawsheet .ruletools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lawsheet .ruletools input {
+  flex: 1 1 160px;
+  min-height: 42px;
+}
+.lawsheet section {
+  display: grid;
+  gap: 4px;
+}
+.lawsheet .ruling {
+  padding: 10px 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+}
+.lawsheet .ruling.off p,
+.lawsheet .ruling.off b {
+  opacity: 0.5;
+}
+.lawsheet .lawname {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 32px;
+}
+.lawsheet .lawname input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--ink);
+}
+.lawsheet .ruling p {
+  margin: 2px 0 6px 30px;
+}
+.lawsheet .ruling details {
+  margin-left: 30px;
+}
+.lawsheet .num {
+  display: grid;
+  gap: 2px;
+  padding: 6px 0;
+}
+.lawsheet .num span {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.lawsheet .num input {
+  width: 100%;
+}
+.lawsheet .cheat {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}

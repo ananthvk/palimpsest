@@ -29,6 +29,7 @@ export function OraclePanel() {
   const key = g.hand.map(p => `${p.id}`).join();
   useEffect(() => setPick([]), [key, g.chapter]);
   useEffect(() => {
+    if (E.f?.cheats) return;
     if (g.phase === 'over' || g.phase === 'won') store.setBest(g.renown);
   }, [g.phase, g.renown]);
   const sum = g.hand.filter(p => pick.includes(p.id)).reduce((a, p) => a + p.pay, 0);

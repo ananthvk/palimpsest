@@ -68,7 +68,7 @@ export function judge(t: Trial, f: Frame) {
   t.id = r.id;
   if (r.v >= goal.need) {
     t.done = f.year;
-    keep(t.day, t.used);
+    if (!f.cheats) keep(t.day, t.used);
     E.run(0);
     E.note(`Done in year ${f.year}, with ${t.used} ${t.used === 1 ? 'miracle' : 'miracles'}`, 'good');
   } else if (f.year >= FROM + goal.years) {

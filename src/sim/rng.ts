@@ -10,7 +10,12 @@ export function rnd(w: HasRng): number {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 }
 export const rint = (w: HasRng, n: number) => Math.floor(rnd(w) * n);
-export const chance = (w: HasRng, p: number) => rnd(w) < p;
+/** How likely chance is made by the law that is running. See rules/index.ts. */
+export const chances = { by: 1 };
+/** Only what is rare gets rarer or likelier. A coin that has to land somewhere stays a fair coin. */
+const RARE = 0.4;
+export const chance = (w: HasRng, p: number) =>
+  rnd(w) < (chances.by === 1 || p > RARE ? p : Math.min(0.9, p * chances.by));
 export const pick = <T>(w: HasRng, a: readonly T[]): T => a[Math.floor(rnd(w) * a.length)];
 export const range = (w: HasRng, a: number, b: number) => a + (b - a) * rnd(w);
 /** Roughly normal, mean 0, sd 1. */

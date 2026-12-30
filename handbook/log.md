@@ -70,6 +70,16 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 - Towns that have been hit may build something against the next time. Faiths tell of the great ones in their stories.
 - Encyclopedia page Calamities. `scripts/woes.ts` counts them.
 
+## Every law on one page, 30 December
+
+- `src/sim/rules/list.ts` is the table of all laws. A law is a system that runs once a year. Each entry has a name, a sentence, a group, and numbers of its own if it has any. `src/sim/step.ts` is now a list of parts, and a part with a name is a law of that table.
+- Every law has a switch, except the few that the world cannot do without, and a slider for its chances. While a law runs, `chance()` in `rng.ts` multiplies rare odds by that slider, so no law needed changes for it. Odds above 0.4 are left alone, because those are coins that have to land somewhere.
+- To add a law: one entry in the table, one line in `step.ts`. Read its numbers with `num(w, 'key.name')`. The page builds itself.
+- Changes are deeds, so they rewind and travel in links. "New world with these laws" puts them in the settings of the world (`cfg.rules`), which is also how a preset can bring its own laws.
+- In the games the page can be read but not touched, until the player allows cheats for that game. Then it brings no deeds and no records.
+- Checked: twelve worlds with 15 laws switched and 15 sliders thrown at random, no crash and no broken province.
+- Learned: the class names `.law` and `.rules` were taken by other sheets. A new page should have a name of its own around everything.
+
 ## Stories in this history, 30 December
 
 - A "Stories" button. It lists up to fourteen dramas that the history holds, best first, and opens each as an outline: who is in it, its turns with their years, the lines of the chronicle that belong to each turn, the question it turns on, and whose eyes to tell it through. The outline can be saved as text.

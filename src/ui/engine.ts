@@ -695,6 +695,13 @@ export class Engine {
   bid(c: number, a = 0, b = 0, s?: string) {
     this.post({ t: 'heaven', c, a, b, s });
   }
+  /** Sets one law or one of its numbers from this year on. */
+  rule(path: string, v: number) {
+    this.post({ t: 'rule', path, v: Math.round(v * 1000) });
+  }
+  allowCheats() {
+    this.post({ t: 'cheat' });
+  }
   law(k: number, level: number) {
     this.post({ t: 'law', c: k * 10 + level });
   }

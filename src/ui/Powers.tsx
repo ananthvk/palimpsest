@@ -7,7 +7,7 @@ import { priceOf } from '../game/prophecy';
 import { KNOBS, LEVELS, STRENGTH, WORLDS } from '../sim/laws';
 
 /** The world's own laws, on sliders. Changes are part of history, so they rewind and travel in links. */
-export function Laws() {
+export function Laws({ all }: { all: () => void }) {
   const e = useEngine();
   const now = e.f?.laws ?? [];
   const [drag, setDrag] = useState<Record<number, number>>({});
@@ -23,6 +23,7 @@ export function Laws() {
   return (
     <div className="powers laws">
       <p>Change how the world works, from this year on.</p>
+      <button onClick={all}>Every law, with its numbers</button>
       <label>
         <span>
           <b>Start from</b>

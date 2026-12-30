@@ -55,77 +55,89 @@ import { economy } from './economy';
 import { intrigue } from './intrigue';
 import { vices } from './vices';
 import { thought } from './thought';
+import { under } from './rules';
+import type { RuleKey } from './rules/list';
 import type { World } from './types';
-/** One year. The order matters: weather, then hunger, then talk, then power. */
+/** What only happens in worlds that are made up. Real peoples are not given skies, bloodlines or gods that walk about. */
+const MADE_UP = new Set<RuleKey>(['heavens', 'blood', 'divine']);
+type Part = ((w: World) => void) | [RuleKey, (w: World) => void];
+/** A year, in order: weather, then hunger, then talk, then power. A part with a name is a law of the table in rules/list.ts. */
+const YEAR: Part[] = [
+  climate,
+  ['skies', skies],
+  ['calamities', calamities],
+  ['soil', soil],
+  ['poison', poison],
+  ['people', people],
+  ['disease', disease],
+  ['knowledge', knowledge],
+  ['decayKnowledge', decayKnowledge],
+  ['still', still],
+  ['custom', custom],
+  census,
+  ['letters', letters],
+  ['ruins', ruins],
+  annals,
+  ['ethnogenesis', ethnogenesis],
+  ['belief', belief],
+  fading,
+  index,
+  realms,
+  ['bands', bands],
+  ['stateBirth', stateBirth],
+  index,
+  ['machines', machines],
+  index,
+  ['diplomacy', diplomacy],
+  ['leagues', leagues],
+  ['rule', rule],
+  ['statutes', statutes],
+  index,
+  ['intrigue', intrigue],
+  ['vices', vices],
+  index,
+  ['unity', unity],
+  index,
+  campaigns,
+  ['raids', raids],
+  ['tactics', tactics],
+  ['forts', forts],
+  index,
+  towns,
+  ['civics', civics],
+  ['sprawl', sprawl],
+  ['banners', banners],
+  ['seams', seams],
+  ['commerce', commerce],
+  ['economy', economy],
+  ['marvels', marvels],
+  ['wonders', wonders],
+  index,
+  ['late', late],
+  ['shelters', shelters],
+  ['beasts', beasts],
+  ['heights', heights],
+  ['heavens', heavens],
+  ['thought', thought],
+  ['magic', magic],
+  ['blood', blood],
+  ['peoples', peoples],
+  index,
+  tints,
+  names,
+  eras,
+  ['divine', divine],
+  pantheon,
+  lives,
+];
+/** Lets one year pass. */
 export function step(w: World) {
   dress(w.cfg, w.m);
   w.year++;
   for (const id of w.alive) w.pol[id].trade *= 0.75;
-  climate(w);
-  skies(w);
-  calamities(w);
-  soil(w);
-  poison(w);
-  people(w);
-  disease(w);
-  knowledge(w);
-  decayKnowledge(w);
-  still(w);
-  custom(w);
-  census(w);
-  letters(w);
-  ruins(w);
-  annals(w);
-  ethnogenesis(w);
-  belief(w);
-  fading(w);
-  index(w);
-  realms(w);
-  bands(w);
-  stateBirth(w);
-  index(w);
-  machines(w);
-  index(w);
-  diplomacy(w);
-  leagues(w);
-  rule(w);
-  statutes(w);
-  index(w);
-  intrigue(w);
-  vices(w);
-  index(w);
-  unity(w);
-  index(w);
-  campaigns(w);
-  raids(w);
-  tactics(w);
-  forts(w);
-  index(w);
-  towns(w);
-  civics(w);
-  sprawl(w);
-  banners(w);
-  seams(w);
-  commerce(w);
-  economy(w);
-  marvels(w);
-  wonders(w);
-  index(w);
-  late(w);
-  shelters(w);
-  beasts(w);
-  heights(w);
-  if (!isReal(w)) heavens(w);
-  thought(w);
-  magic(w);
-  // Real peoples are not given made up skies, bloodlines or gods that walk about.
-  if (!isReal(w)) blood(w);
-  peoples(w);
-  index(w);
-  tints(w);
-  names(w);
-  eras(w);
-  if (!isReal(w)) divine(w);
-  pantheon(w);
-  lives(w);
+  const real = isReal(w);
+  for (const part of YEAR) {
+    if (typeof part === 'function') part(w);
+    else if (!real || !MADE_UP.has(part[0])) under(w, part[0], part[1]);
+  }
 }

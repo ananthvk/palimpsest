@@ -142,7 +142,7 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [ ] | **Plants with parts that do things** | Plants are grown by rule, as the encyclopedia already draws them. Root, shoot, leaf, flower, fruit and bark each may feed, heal, poison, dye, build or wake something. Some plants are sacred. Pressing a plant on the map opens its page |
 | [ ] | **Plants that wake** | A plant that is prayed to for long enough can begin to think, and rise like anything else |
 | [ ] | **Levels of godhood** | Gods are not all of one rank. Each ascent makes one stronger, step by step, up to a true god |
-| [ ] | **A page of every law** | One page lists every law of the world, with its own switch and its own numbers to set. In the game modes it stays shut unless the player chooses to allow cheats. So each new law is registered in one list with a switch and its settings, never buried in code |
+| [x] | **A page of every law** | One page lists every law of the world, with its own switch and its own numbers to set. In the game modes it stays shut unless the player chooses to allow cheats. So each new law is registered in one list with a switch and its settings, never buried in code |
 | [ ] | **Wars over what grows and what is dug** | A spice, a drug plant or any other good that is rare enough is worth fighting for, between tribes, kingdoms and continents. Trade in it can make or ruin a country |
 | [ ] | **Plants that change the mind** | Some plants bring visions, calm or craving, by which part is used. Shamans and priests use some of them. Some countries forbid them, and then a hidden market grows |
 | [ ] | **Drugs made by craft** | Later ages make new ones. In worlds with powers, some raise strength or mana, at a price |

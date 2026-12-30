@@ -186,6 +186,7 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
     out: [],
     battles: [],
     clash: [],
+    rules: cfg.rules && { ...cfg.rules },
     laws: cfg.make?.laws?.map(v => STRENGTH[v]) ?? [1, 1, 1, 1, 1, 1, 1],
     colonies: [],
     said: [],

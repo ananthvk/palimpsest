@@ -169,6 +169,8 @@ export interface Frame {
   battles: number[];
   clash: number[];
   laws: number[];
+  rules?: Record<string, number>;
+  cheats?: boolean;
   ev: Ev[];
   recs: Rec[];
   stats: Stats;
@@ -212,6 +214,8 @@ export type ToWorker =
   | { t: 'boon'; key: string }
   | { t: 'endless' }
   | { t: 'law'; c: number }
+  | { t: 'rule'; path: string; v: number }
+  | { t: 'cheat' }
   | { t: 'choose'; cul: number; name: string }
   | { t: 'redeal' }
   | { t: 'save' };

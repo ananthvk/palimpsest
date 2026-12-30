@@ -15,7 +15,7 @@ Update this with every commit. Top of the list is what to do next.
 - [x] **Worlds other than Earth**, with magic or from nothing. See [worlds.md](worlds.md)
 - [x] Switches for standing still, lost knowledge and luck in discovery
 - [x] Lairs and wild animals as pictures on the map (`render/wild.ts`)
-- [ ] A power that wakes a monster
+- [x] A power that wakes a monster
 - [x] **Writing** (`sim/letters.ts`, `game/glyphs.ts`). Each language gets a script of its own, drawn by rule, with a sample of the language in it. Daughter languages inherit and bend the script. The page itself stays in English
 - [x] **Ruins** (`sim/soil.ts`, `sim/ruins.ts`). Still open: old roads. What a fallen people leaves behind: towns built on older towns, old roads, things dug up, knowledge found again
 - [x] **Encyclopedia** (`ui/Encyclopedia.tsx`, `render/life.ts`, `game/pages.ts`). Still open: pages for wonders and works, a deed for a full book. Every world has pages for its plants, animals, monsters, metals, lands, peoples and works. Every picture is generated: plants by L-system, beasts from a body plan, metals as crystals. Sandbox shows all pages. In the game modes pages start blank and fill in as the player's people meet the thing

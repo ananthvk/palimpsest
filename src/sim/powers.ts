@@ -8,12 +8,13 @@ import { C, F, P, V, addCul, addRel, cellsOf, ev, index, know, learn, fresh } fr
 import { disk, invent, nearCity, plague, prophet, quake } from './land';
 import { addCity, blank, civilWar, closeReign, crown, life, newRuler, relOf, revolt, take } from './realm';
 import { peace, war } from './war';
+import { lair } from './beasts';
 import { dig } from './ruins';
 import { wake } from './still';
 import { NT, TECHS, canLearn, has } from './tech';
 import type { World } from './types';
 
-export type PowerKey = 'bless' | 'drought' | 'plague' | 'heal' | 'quake' | 'volcano' | 'meteor' | 'inspire' | 'prophet' | 'convert' | 'settle' | 'calm' | 'discord' | 'revolt' | 'smite' | 'anoint' | 'madden' | 'heir' | 'hatred' | 'peace' | 'marry' | 'crown' | 'grant' | 'gold' | 'schism' | 'shrine' | 'holywar' | 'unearth';
+export type PowerKey = 'bless' | 'drought' | 'plague' | 'heal' | 'quake' | 'volcano' | 'meteor' | 'inspire' | 'prophet' | 'convert' | 'settle' | 'calm' | 'discord' | 'revolt' | 'smite' | 'anoint' | 'madden' | 'heir' | 'hatred' | 'peace' | 'marry' | 'crown' | 'grant' | 'gold' | 'schism' | 'shrine' | 'holywar' | 'unearth' | 'rouse';
 export interface Power { key: PowerKey; name: string; group: 'Land' | 'People' | 'Rulers' | 'Realms'; target: 'cell' | 'realm' | 'pair' | 'brush'; cost: number; r?: number; note: string; hint: string }
 export const POWERS: Power[] = [
   { key: 'bless', name: 'Bless harvest', group: 'Land', target: 'cell', cost: 2, r: 6, note: 'Fat years. More food, more people, less anger. Worn soil comes back to life.', hint: 'Pick a land to bless' },
@@ -44,6 +45,7 @@ export const POWERS: Power[] = [
   { key: 'crown', name: 'Found a realm', group: 'Realms', target: 'cell', cost: 5, note: 'A new state appears here, on wild or owned land.', hint: 'Pick a place for the capital' },
   { key: 'grant', name: 'Redraw borders', group: 'Realms', target: 'brush', cost: 6, r: 2.4, note: 'Paint land for the realm you started from.', hint: 'Press inside a realm and drag outward' },
   { key: 'unearth', name: 'Open a ruin', group: 'People', target: 'cell', cost: 5, note: 'The ground gives way over a dead town. What it knew can be learned again, if anyone can read it.', hint: 'Pick a place near a ruin' },
+  { key: 'rouse', name: 'Wake a monster', group: 'Land', target: 'cell', cost: 9, note: 'Something old climbs out of the ground and does not go back. A great ruler may end it, and be loved for it.', hint: 'Pick wild country, near someone you dislike' },
 ];
 export const PW = Object.fromEntries(POWERS.map(p => [p.key, p])) as Record<PowerKey, Power>;
 /** `luck` is not a power: it makes chance fall differently from that year on. */
@@ -69,6 +71,7 @@ export function act(w: World, x: Act): string {
       const before = [w.k0[i], w.k1[i]]; for (let k = 0; k < 40 && w.k0[i] === before[0] && w.k1[i] === before[1]; k++) invent(w, i, 9); if (w.k0[i] === before[0] && w.k1[i] === before[1]) { const o: number[] = []; for (let t = 0; t < NT; t++) if (!has(w.k0[i], w.k1[i], t) && canLearn(w.k0[i], w.k1[i], t)) o.push(t); if (!o.length) return 'These people already know everything there is to know.'; learn(w, i, o[0]); }
       for (let t = 0; t < NT; t++) if (know(w, i, t) && !has(before[0], before[1], t)) { disk(w, i, 3, j => { if (canLearn(w.k0[j], w.k1[j], t)) learn(w, j, t); }); say(`A genius is born near ${at}, and gives the ${C(w.cultures[w.cul[i]])} ${TECHS[t].name.toLowerCase()}`); } break; }
     case 'unearth': { let c = 0, bd = 50; for (const t of w.cities) if (t?.dead && t.peak > 5) { const d = sq(m.sx[t.cell] - m.sx[i]) + sq(m.sy[t.cell] - m.sy[i]); if (d < bd) { bd = d; c = t.id; } } if (!c) return 'No dead town lies near here. Look for broken columns on the map.'; const t = w.cities[c]; if (w.pop[t.cell] < 0.3) return 'No one lives near enough to find it.'; if (!dig(w, t, true)) return `There is nothing left under ${t.name} that these people do not have.`; break; }
+    case 'rouse': { if (!m.nat?.beasts.some(b => b.monster)) return 'Nothing of that kind sleeps under this world.'; if (w.city[i]) return 'It will not come up through a town. Pick open country.'; if (w.lairs?.some(q => !q.gone && sq(m.sx[q.cell] - m.sx[i]) + sq(m.sy[q.cell] - m.sy[i]) < 60)) return 'One of them already lives here, and they do not share.'; lair(w, i); break; }
     case 'prophet': prophet(w, i, true); break;
     case 'convert': { const f = w.pan?.by ? w.pan.gods[w.pan.by - 1].rel : p && !w.religions[p.rel].folk ? p.rel : w.rel2[i] || (p ? p.rel : 0); if (!f) return 'There is no other faith here to turn to.'; disk(w, i, r, (j, q) => addRel(w, j, f, 0.75 * q + 0.1)); say([`The people of ${at} dream the same dream, and wake believing in ${F(w.religions[f])}`, `A voice from an empty well in ${at} speaks for ${F(w.religions[f])}. It knows everyone's name`, `The bells of ${at} ring by themselves, and by evening half the streets follow ${F(w.religions[f])}`, `A child in ${at} recites every prayer of ${F(w.religions[f])}, having heard none of them`, `Bread left out in ${at} is found shaped like the sign of ${F(w.religions[f])}. Some call it the baker. Most do not`, `An old doubter in ${at} falls off a roof, stands up unhurt, and is loud about ${F(w.religions[f])} from then on`, `Travellers bring ${F(w.religions[f])} to ${at}, and for once the locals let them finish`]); break; }
     case 'settle': disk(w, i, r, (j, f) => { if (w.cul[j] === w.cul[i]) w.pop[j] *= 1 + 1.2 * f; else addCul(w, j, w.cul[i], 0.4 * f); }); say([`The ${C(w.cultures[w.cul[i]])} multiply and set out from ${at}`, `Every cradle near ${at} is full, and the young ${C(w.cultures[w.cul[i]])} pack for the road`, `The ${C(w.cultures[w.cul[i]])} of ${at} run out of land and start walking`, `A star moves over ${at}, and the ${C(w.cultures[w.cul[i]])} load their carts to follow it`]); break;

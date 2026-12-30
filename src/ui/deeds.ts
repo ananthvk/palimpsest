@@ -1,4 +1,5 @@
 // Things worth trying to bring about, or worth waiting to see. Kept in the browser, across every world.
+import { nature } from '../game/pages';
 import type { Engine } from './engine';
 export interface Deed { key: string; name: string; note: string; hint: string; test: (e: Engine, t: Track) => string | false }
 /** Small running memory for deeds that need more than one moment. */
@@ -30,6 +31,10 @@ export const DEEDS: Deed[] = [
   { key: 'defy', name: 'Written, then crossed out', note: 'Save a realm that was gone in every future you saw.', hint: 'Read the stars of small, cornered realms. Then disagree.', test: (e, t) => { for (const [id, y] of t.doomed) { const p = e.pols.get(id); if (!p || p.died || y > e.f!.year) t.doomed.delete(id); else if (e.f!.year >= y + 50) return p.name; } return false; } },
   { key: 'woke', name: 'What if', note: 'Wake a people that stood still for 200 years.', hint: 'Look for the moon signs on the Cultures map, then inspire a genius there.', test: e => { const s = said(e, /(?:After|in) ([2-9]\d\d|\d{4}) (?:still )?years(?:, the whole people|$)/); return !!s && 'someone with a new question'; } },
   { key: 'doors', name: 'Another sky', note: 'An ark lands, and its people name a new world.', hint: 'Star drives shorten the wait.', test: e => !!said(e, /has landed\. After/) && 'the people of the ark' },
+  { key: 'slayer', name: 'Up the mountain alone', note: 'A ruler kills a monster that raided for a century.', hint: 'Worlds with magic have them. Anoint the ruler next door.', test: e => { const q = e.f!.lairs?.find(q => q.gone && q.by && q.gone - q.since >= 100); return !!q && q.by; } },
+  { key: 'readers', name: 'The roof of a library', note: 'A people digs up what an older one knew, and can still read it.', hint: 'Open a ruin where the letters are related.', test: e => !!said(e, /The letters can still be read|enough old letters to read them/) && 'a shepherd with a sore back' },
+  { key: 'goneback', name: 'The god under the floor', note: 'A dead faith is found in a ruin, and lives again.', hint: 'Look for ruins older than the last temple.', test: e => !!said(e, /By winter some of them mean it|has believers again/) && 'someone who read the wall aloud' },
+  { key: 'pages', name: 'Every living thing', note: 'Write nine in ten pages of the encyclopedia in one game.', hint: 'Pantheon or The Oracle. Spread across every kind of country.', test: e => { if (e.pages.all || !e.m) return false; const [a, b] = e.pages.count(nature(e.m)); return b > 0 && a >= b * 0.9 && 'whoever held the pen'; } },
   { key: 'seer', name: 'It was foretold', note: 'Finish all eight chapters of The Oracle.', hint: 'Speak only what you can afford to make true.', test: e => e.f!.game?.phase === 'won' && 'the eighth chapter' },
 ];
 export interface Done { key: string; year: number; who: string; seed: number }

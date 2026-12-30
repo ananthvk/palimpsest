@@ -15,12 +15,13 @@ const near2 = (w: World, a: number, b: number) => (w.m.sx[a] - w.m.sx[b]) * (w.m
 /** Does this trouble still hold? A prayer that time has answered is quietly dropped. */
 function stands(w: World, q: Prayer): boolean {
   const p = w.pol[q.pol]; if (q.pol && (!p || p.died)) return false;
-  switch (q.kind) { case 'plague': { let n = 0; disk(w, q.c, 7, j => { if (w.plag[j] > 0) n++; }); return n > 0; } case 'war': return p.wars > 0; case 'mad': return p.ruler.mad; case 'still': return !!w.cultures[w.cul[q.c]]?.still; case 'heir': return p.ruler.kids === 0; default: return true; }
+  switch (q.kind) { case 'plague': { let n = 0; disk(w, q.c, 7, j => { if (w.plag[j] > 0) n++; }); return n > 0; } case 'war': return p.wars > 0; case 'soil': return (w.soil?.[q.c] ?? 0) >= 2 && w.city[q.c] > 0; case 'lair': return !!w.lairs?.some(l => !l.gone && l.cell === q.c); case 'mad': return p.ruler.mad; case 'still': return !!w.cultures[w.cul[q.c]]?.still; case 'heir': return p.ruler.kids === 0; default: return true; }
 }
 function find(w: World, pan: Pan): Omit<Prayer, 'id' | 'y' | 'until'> | null {
   const mine = (i: number) => pan.of[w.rel[i]] === 1, o: [number, Omit<Prayer, 'id' | 'y' | 'until'>][] = [], open = new Set(pan.prayers!.map(q => q.kind)), add = (g: number, kind: string, c: number, pol: number, want: PowerKey[], gift: number, s: string) => { if (!open.has(kind)) o.push([kind === pan.lastKind ? g * 0.25 : g, { kind, c, pol, want, gift, s }]); };
   for (const t of w.cities) { if (!t || t.dead || !mine(t.cell)) continue; const i = t.cell, p = w.own[i] ? w.pol[w.own[i]] : null, big = Math.sqrt(t.pop);
     if (w.plag[i] > 0) add(6 * big, 'plague', i, 0, ['heal'], 5, `${V(t)} is burying its children. Make the sickness stop`);
+    else if (w.soil && w.soil[i] >= 2) add(3.4 * big, 'soil', i, 0, ['bless'], 6, `The fields of ${V(t)} are dead, and we are packing the carts. Give the ground back to us and we will stay`);
     else if (w.pop[i] > w.cap[i] * 1.12 || w.boon[i] < 0.75) add(2.4 * big, 'hunger', i, 0, ['bless'], 5, `The storehouses of ${V(t)} are empty. Send us a harvest`);
     if (p && pan.of[p.rel] !== 1 && w.unrest[i] > 0.35 && p.cap !== i) { let kin = 0; disk(w, i, 5, j => { if (w.own[j] === p.id && w.cul[j] === w.cul[i]) kin++; }); add(1.6 * big, 'yoke', i, p.id, kin > 24 ? ['revolt', 'calm'] : ['calm'], kin > 24 ? 9 : 5, `${P(p)} rules ${V(t)} and spits on our altars. ${kin > 24 ? 'Set us free, or give us patience' : 'Give us patience'}`); }
     if (p && p.cap === i && pan.of[p.rel] === 1 && t.pop > 25 && !t.wonders.some(q => !q.gone && q.kind === 'temple')) add(0.6 * big, 'temple', i, p.id, ['shrine'], 13, `${V(t)} is a great city now, and it still prays in a barn. Let us build you a house`); }
@@ -28,6 +29,7 @@ function find(w: World, pan: Pan): Omit<Prayer, 'id' | 'y' | 'until'> | null {
     if (p.wars && (lost > p.cells * 0.12 || p.exhaust > 0.5)) add(3 * big, 'war', p.cap, id, ['peace', 'anoint'], 8, `Enemy soldiers eat at our tables. Give ${P(p)} peace, or give us a hero`);
     if (p.ruler.mad) add(2.5 * big, 'mad', p.cap, id, ['smite'], 7, `${p.ruler.name} of ${P(p)} has made a general of a goat. Take ${p.ruler.fem ? 'her' : 'him'} from us, gently or otherwise`);
     if (monarchic(p.gov) && !p.ruler.kids && w.year - p.ruler.born > 42) add(1.4 * big, 'heir', p.cap, id, ['heir'], 4, `${p.ruler.name} of ${P(p)} grows old without a child. When the throne is empty, the knives come out`); }
+  for (const l of w.lairs ?? []) if (!l.gone && l.raids > 1) { let best = 0, n = 0; disk(w, l.cell, 8, j => { if (mine(j) && w.own[j]) { n++; best = w.own[j]; } }); if (n > 8 && pan.of[w.pol[best].rel] === 1) add(5 * Math.sqrt(l.raids), 'lair', l.cell, best, ['anoint'], 9, `${l.name} has come down ${l.raids} times now. ${P(w.pol[best])} needs a hero, and we do not mind which one`); }
   for (const c of w.cultures) if (c && !c.died && c.still && w.year - c.still > 40 && c.pop > 400 && mine(c.home)) add(1.2 * Math.sqrt(c.cells), 'still', c.home, 0, ['inspire'], 6, `We are ${C(c)}, and we have done everything the same way for ${w.year - c.still} years. Some of the young would like to know if there is anything else`);
   // Even a god without cities or crowns has someone. The smaller the flock, the more often they call.
   let at = -1; const lc = w.m.landCells; for (let k = 0; k < 300; k++) { const i = lc[rint(w, lc.length)]; if (w.rel2[i] && pan.of[w.rel2[i]] === 1 && !mine(i) && w.rmix[i] > 0.12 && (at < 0 || w.pop[i] > w.pop[at])) at = i; }

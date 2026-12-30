@@ -2,6 +2,9 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Causes for the fall of realms, and things to do about them
+A realm that loses a quarter of its fields now says so, rots faster and is often gone within a generation. Worshippers in Pantheon pray for dead fields and for monsters at the door. New power in worlds with magic: Wake a monster. Four new deeds. Learned: a slow law becomes a story only when someone names the moment it bites.
+
 ## City views for the space ages
 Orbital cities get glass, gardens and a ship leaving. Stellar cities get spires and a road into the sky. Nothing learned except that domes need ribs to read as glass.
 

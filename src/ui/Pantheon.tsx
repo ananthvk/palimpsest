@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { upper } from '../sim/core';
+import { useEffect, useRef, useState } from 'react';
 import { E, useEngine } from './engine';
 import { css } from '../render/paint';
 import { Mask } from './Heraldry';
@@ -18,6 +19,11 @@ function Choose() {
   const [id, setId] = useState(0);
   const [name, setName] = useState('');
   const c = cs.find(x => x.id === id);
+  const speak = useRef<HTMLButtonElement>(null);
+  // On a small screen the button waits below the list, so a choice brings it into view.
+  useEffect(() => {
+    if (id) speak.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [id]);
   return (
     <div className="oracle">
       <header>
@@ -65,6 +71,7 @@ function Choose() {
         </label>
       )}
       <button
+        ref={speak}
         className="strong"
         disabled={!c}
         onClick={() => {
@@ -148,7 +155,7 @@ function Live({ pan }: { pan: Pan }) {
         </div>
       ) : (
         <p>
-          {pc(me.share)} of all people pray to you. That gives {me.income.toFixed(2)} power a year. Win{' '}
+          {upper(pc(me.share))} of all people pray to you. That gives {me.income.toFixed(2)} power a year. Win{' '}
           {Math.round(pan.goal * 100)}% of all souls, or lead when the age of gods closes in year {pan.end}.
         </p>
       )}

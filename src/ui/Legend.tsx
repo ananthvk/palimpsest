@@ -239,7 +239,7 @@ export function Legend() {
           ))}
           <li>
             <time>{pan.when}</time>
-            <span>{upper(pan.why)}.</span>
+            <span>The age of gods is over.</span>
           </li>
         </ol>
         <dl className="tally">

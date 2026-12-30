@@ -192,7 +192,7 @@ const Recap = ({ a }: { a: Prophecy[] }) => (
     {a.map((p, i) => (
       <li key={i} className={p.state}>
         <span>
-          <Plain s={p.s} />
+          <Plain s={say(p)} />
         </span>
         <b>{p.state === 'kept' ? `Kept, ${p.pay}` : p.state === 'broken' ? 'Broken' : 'Unfulfilled'}</b>
       </li>
@@ -202,6 +202,8 @@ const Recap = ({ a }: { a: Prophecy[] }) => (
 const RUIN = ['fall', 'shrink', 'lose', 'split'];
 const GLORY = ['grow', 'outgrow', 'capture', 'crown', 'kneel'];
 /** What the scribes will say about you, judged only by what you said and what came of it. */
+/** A prophecy without the numbers of the day it was dealt, which are stale once it is spoken. */
+const say = (p: Prophecy) => p.s.replace(/ \((now )?\d+( provinces)?\)/g, '');
 function Tale({ past }: { past: Prophecy[] }) {
   const kept = past.filter(p => p.state === 'kept');
   const lost = past.filter(p => p.state !== 'kept');
@@ -222,7 +224,6 @@ function Tale({ past }: { past: Prophecy[] }) {
               : 'the Interpreter, for reasons no two scholars agree on';
   const best = [...kept].sort((a, b) => a.odds - b.odds)[0];
   const worst = [...lost].sort((a, b) => b.odds - a.odds)[0];
-  const say = (p: Prophecy) => p.s.replace(/ \((now )?\d+( provinces)?\)/g, '');
   return (
     <div className="taleof">
       <p>They remember you as {who}.</p>
@@ -248,15 +249,16 @@ function helps(p: Prophecy): Help[] {
   const A = E.pols.get(p.a);
   const B = E.pols.get(p.b);
   const on = (k: PowerKey, q?: { id: number; cap: number }): Help[] => (q ? [[k, q.cap, q.id]] : []);
-  const fight = (q?: { id: number; cap: number }, r?: { id: number }): Help[] =>
-    q && r && q.id !== r.id ? [['hatred', q.cap, q.id, r.id]] : [];
+  const fight = (q?: { id: number; cap: number; cells: number }, r?: { id: number; cells: number }): Help[] =>
+    // War is only a help to the side that would win it.
+    q && r && q.id !== r.id && q.cells > r.cells ? [['hatred', q.cap, q.id, r.id]] : [];
   switch (p.kind) {
     case 'fall':
     case 'shrink':
     case 'split':
       return [...on('schism', A), ...on('madden', A)];
     case 'stand':
-      return [...on('peace', A), ...on('anoint', A)];
+      return [...(A?.wars ? on('peace', A) : []), ...on('anoint', A)];
     case 'grow':
       return [...on('anoint', A), ...on('gold', A)];
     case 'capture': {
@@ -332,7 +334,7 @@ function Said({ p, y }: { p: Prophecy; y: number }) {
   return (
     <li className={`said ${p.state}`} onClick={() => E.go(p.c)}>
       <span className="say">
-        <Rich s={p.s.replace(/ \((now )?\d+( provinces)?\)/g, '')} />
+        <Rich s={say(p)} />
       </span>
       {p.state === 'open' ? (
         <>

@@ -242,7 +242,7 @@ export function MapView() {
           ? E.sel.id
           : 0;
       if (moved) drew = true;
-      if (moved)
+      if (moved) {
         gl.draw(
           cam,
           d * K(),
@@ -251,6 +251,7 @@ export function MapView() {
           quick && (!sharp || (light && look() !== 'rich')),
           d,
         );
+      }
       g.setTransform(d, 0, 0, d, 0, 0);
       g.clearRect(0, 0, s.W, s.H);
       const X = (x: number) => (x - cam.x) * cam.z + s.W / 2;

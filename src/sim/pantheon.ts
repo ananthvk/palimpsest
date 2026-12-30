@@ -183,7 +183,10 @@ export function choosePeople(w: World, cul: number, name: string) {
     if (pan.of[r]) p.rel = r;
   }
   count(w);
+  for (const g of pan.gods) g.income = worship(pan, g);
 }
+/** The power a year that worship alone gives a god. */
+const worship = (pan: Pan, g: God) => 0.05 + 0.92 * dpow(g.share, 0.62) * (g.id === 1 ? 1 : pan.hard);
 function count(w: World) {
   const pan = w.pan!;
   const m = w.m;
@@ -485,7 +488,7 @@ export function pantheon(w: World) {
     !!pan.league && pan.league.g !== g.id && !(pan.league.g === 1 && friends(w, pan, g.id));
   for (const g of G) {
     if (g.fell) continue;
-    g.income = (0.05 + 0.92 * dpow(g.share, 0.62) * (g.id === 1 ? 1 : pan.hard)) * (sworn(g) ? 1.4 : 1);
+    g.income = worship(pan, g) * (sworn(g) ? 1.4 : 1);
     g.power = Math.min(PAN_CAP, g.power + g.income);
     if (g.worn) {
       for (const k in g.worn) {

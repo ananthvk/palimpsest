@@ -168,7 +168,7 @@ function voyage(w: World, i: number, who: string) {
       w,
       'trade',
       2,
-      `${who} sails from ${nearCity(w, i)} for ${Math.max(1, Math.round(d / 9))} years and plants the flag of ${P(p)} on a far shore. The settlers call it ${name}`,
+      `${who} sails from ${nearCity(w, i)} and after ${Math.max(3, Math.round(d / 9))} weeks at sea plants the flag of ${P(p)} on a far shore. The settlers call it ${name}`,
       best,
     );
   } else {

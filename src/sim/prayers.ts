@@ -1,6 +1,6 @@
 // What worshippers ask of the player's god. Every prayer starts from something that is really happening to them.
 import { chance, rint, wpick } from './rng';
-import { C, F, P, V, addRel, cellsOf, ev, fresh } from './core';
+import { C, F, P, V, addRel, cellsOf, ev, fresh, upper } from './core';
 import { disk, nearCity } from './land';
 import { monarchic } from './realm';
 import { PW, act, type PowerKey } from './powers';
@@ -67,7 +67,9 @@ function find(w: World, pan: Pan): Omit<Prayer, 'id' | 'y' | 'until'> | null {
     gift: number,
     s: string,
   ) => {
-    if (!open.has(kind)) o.push([kind === pan.lastKind ? g * 0.25 : g, { kind, c, pol, want, gift, s }]);
+    if (!open.has(kind)) {
+      o.push([kind === pan.lastKind ? g * 0.25 : g, { kind, c, pol, want, gift, s: upper(s) }]);
+    }
   };
   for (const t of w.cities) {
     if (!t || t.dead || !mine(t.cell)) continue;

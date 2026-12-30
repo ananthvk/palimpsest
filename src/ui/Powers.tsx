@@ -107,7 +107,7 @@ export function Powers({ done }: { done: () => void }) {
               and more when you repeat them.
             </>
           ) : (
-            'Choose your people first.'
+            <button onClick={done}>Choose your people first</button>
           )}
         </p>
       )}

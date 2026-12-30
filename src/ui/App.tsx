@@ -23,6 +23,12 @@ const Encyclopedia = lazy(() => import('./Encyclopedia'));
 /** Keys belong to whatever is being typed in. A slider wants only its arrows, so Space still plays and pauses. */
 const typing = (t: HTMLElement) =>
   /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName) && (t as HTMLInputElement).type !== 'range';
+/** A game that is lost or won is not offered again on the title page. */
+const finished = () =>
+  E.f?.game?.phase === 'over' ||
+  E.f?.game?.phase === 'won' ||
+  E.f?.pan?.phase === 'won' ||
+  E.f?.pan?.phase === 'lost';
 export function App() {
   const e = useEngine();
   const [tab, setTab] = useState<'none' | 'powers' | 'laws' | 'chronicle' | 'menu' | 'books' | 'ency'>(
@@ -44,6 +50,8 @@ export function App() {
       );
     }
   }, []);
+  // A new world begins with a clear table. An open book would hide the first question the game asks.
+  useEffect(() => setTab('none'), [e.save, e.screen]);
   useEffect(() => {
     if (e.screen === 'title' && e.f && !e.progress && !e.speed) E.run(6);
   });
@@ -73,9 +81,11 @@ export function App() {
         !E.progress &&
         E.f.year > 0 &&
         E.f.pan?.phase !== 'choose' &&
-        E.f.game?.phase !== 'over'
+        !finished()
       ) {
         void E.getSave().then(s => store.keep(s));
+      } else if (E.screen === 'play' && finished()) {
+        store.forget(E.save);
       }
     };
     const t = setInterval(keep, 15000);

@@ -907,6 +907,8 @@ export function belief(w: World) {
     const a = w.religions[w.rel[i]];
     const b = w.religions[w.rel2[i]];
     if ((a.folk && b.folk) || a.parents.includes(b.id) || b.parents.includes(a.id)) continue;
+    // Two faiths join once. While that child lives, their shrines have somewhere to go.
+    if (w.religions.some(r => r && !r.died && r.parents.includes(a.id) && r.parents.includes(b.id))) continue;
     if (!chance(w, (0.5 * (a.toler + b.toler)) / (1 + n * n * 0.03))) continue;
     const g = region(
       w,

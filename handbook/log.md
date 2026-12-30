@@ -2,6 +2,9 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Fixes from a long playtest
+Another agent played nine games and wrote a report. What was fixed: a new world closes any open book, so the choice of a people is never hidden; the Powers panel has a button that leads to it. Fast time eases to the usual speed for twelve years when a prayer, an offer or a plot arrives (a setting, on by default), then resumes. Finished games are no longer offered under Continue. The Oracle asks a little less from the fourth chapter on, drops stale numbers from spoken prophecies, offers peace only to realms at war, and offers hatred only to the side that is larger. A god's income is known from its first year. Two faiths join only once while their child lives. Voyages last weeks, not years. The row of maps fades at the edge on phones. Left alone: repeated chronicle lines, which the laws, courts and money now being merged should vary by giving them more true things to say.
+
 ## The map draws even when WebGL does not
 
 **What happened.** On the owner's Android phone the game said WebGL 2 was turned off, while a WebGL test page worked in the same browser, and the map had worked that morning. We could not reproduce it here. The likely cause: Chrome and its relatives stop giving WebGL to a site after the graphics card has reset under it, and our land shader asked a phone for a great deal in one piece of work (a picture of 2464 by 1540 points drawn once, and the finest shader on the whole screen whenever the map came to rest).

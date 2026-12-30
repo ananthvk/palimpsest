@@ -90,3 +90,9 @@
 .modes p {
   zoom: var(--text, 1);
 }
+/* On a phone the row of maps runs off the edge. A fade says there is more. */
+@media (max-width: 700px) {
+  .modes div {
+    mask-image: linear-gradient(90deg, #000 calc(100% - 36px), #0000);
+  }
+}

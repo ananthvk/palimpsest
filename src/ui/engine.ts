@@ -1,5 +1,5 @@
 import { on, recall, remember } from './settings';
-import { USUAL, clampSpeed } from './pace';
+import { PATIENT, USUAL, clampSpeed } from './pace';
 import { scene, judge, settled } from './Trial';
 import { useSyncExternalStore } from 'react';
 import { Archive } from './archive';
@@ -310,6 +310,7 @@ export class Engine {
     for (const c of d.culs) this.culs.set(c.id, c);
     for (const c of d.rels) this.rels.set(c.id, c);
     for (const c of d.cities) this.cities.set(c.id, c);
+    this.heed(d);
     if (d.pan?.phase === 'choose' && !this.asked && !this.progress) {
       this.asked = true;
       this.mode = 'cultures';
@@ -503,15 +504,39 @@ export class Engine {
     });
   }
   private runs = 0;
+  /** The year fast time may resume, after it eased for someone who asked. 0 when it is not eased. */
+  private eased = 0;
+  private lastAsk = '';
+  /** Prayers live for a few decades, which at high speed is a blink. So a new one slows time for a while. */
+  private heed(d: Frame) {
+    const pan = d.pan?.phase === 'live' ? d.pan : null;
+    const newest = pan
+      ? `${Math.max(0, ...(pan.prayers ?? []).map(p => p.id))} ${pan.offer?.until ?? 0}`
+      : '';
+    const waiting = !!pan && ((pan.prayers?.length ?? 0) > 0 || !!pan.offer);
+    if (this.eased && this.speed && (d.year >= this.eased || !waiting)) {
+      this.eased = 0;
+      this.drive(this.wish);
+    }
+    if (newest !== this.lastAsk && waiting && this.speed > USUAL && on('heed')) {
+      this.eased = d.year + PATIENT;
+      this.drive(USUAL);
+    }
+    this.lastAsk = newest;
+  }
+  private drive(s: number) {
+    this.speed = s;
+    this.post({ t: 'run', speed: s, n: ++this.runs });
+  }
   run(s: number) {
+    this.eased = 0;
     this.playing = 0;
     this.held = 0;
     if (s) {
       this.wish = s;
       if (this.view !== null) this.view = null;
     }
-    this.speed = s;
-    this.post({ t: 'run', speed: s, n: ++this.runs });
+    this.drive(s);
     this.bump();
   }
   /** The player picks a speed. It is kept for the next visit, and does not start time if it was stopped. */
@@ -710,6 +735,13 @@ export const store = {
       localStorage.setItem('elsewhen-last', JSON.stringify(s));
     } catch {
       /* private window */
+    }
+  },
+  /** Drops the kept game if it is this world, played to its end. */
+  forget(s: Save | null) {
+    const kept = this.last();
+    if (kept && s && kept.mode === s.mode && kept.cfg.seed === s.cfg.seed) {
+      localStorage.removeItem('elsewhen-last');
     }
   },
   last(): Save | null {

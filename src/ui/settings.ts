@@ -57,6 +57,13 @@ export const SWITCHES = [
     on: { simple: true, normal: true, rich: true },
   },
   {
+    key: 'heed',
+    group: 'Beside the map',
+    name: 'Slow down when asked',
+    note: 'Fast time eases for a while when a prayer, an offer or a plot reaches you',
+    on: { simple: true, normal: true, rich: true },
+  },
+  {
     key: 'marks',
     group: 'Beside the map',
     name: 'Events on the timeline',

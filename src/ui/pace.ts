@@ -3,6 +3,8 @@ export const SLOWEST = 0.1;
 export const QUICKEST = 1000;
 /** The speed of a first visit. */
 export const USUAL = 8;
+/** Years that fast time stays eased after a prayer. */
+export const PATIENT = 12;
 /** Common choices, offered beside the box. */
 export const CHOICES = [0.1, 0.2, 0.25, 0.5, 1, 2, 4, 8, 15, 30, 60, 100, 300, 1000];
 

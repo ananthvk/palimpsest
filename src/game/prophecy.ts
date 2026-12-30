@@ -104,7 +104,7 @@ export interface Game {
 export const SPAN = 70;
 export const CHAPTERS = 8;
 export const FIRST = 520;
-export const TARGET = (c: number) => Math.round(14 + 8.5 * (c - 1) + 1.6 * (c - 1) * (c - 1));
+export const TARGET = (c: number) => Math.round(14 + 7.5 * (c - 1) + 0.9 * (c - 1) * (c - 1));
 export const newGame = (seed: number, year: number): Game => ({
   on: true,
   chapter: 1,

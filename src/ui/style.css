@@ -81,3 +81,12 @@ fieldset { border: 0; padding: 0; margin: 0; display: grid; grid-template-column
 .omens { display: flex; gap: 6px; margin: 4px 0 8px; } .omens i { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--ink); opacity: .45; } .omens i.on { background: var(--saffron); opacity: 1; }
 .insp .inspnav { position: static; float: none; margin: 0; justify-content: flex-end; }
 .trialtips { display: grid; gap: 8px; justify-items: start; } .omens { scroll-margin-top: 44px; }
+/* Hints stay above the controls they talk about, and can always be dismissed. */
+.hints { z-index: 6; max-height: calc(100% - 160px); overflow: auto; }
+@media (max-width: 860px) and (max-height: 620px) { .hints, .right ~ .hints { top: 8px; font-size: 15px; } }
+/* A phone on its side: a shorter timeline, and panels beside the map instead of under it. */
+@media (max-height: 480px) {
+  .timeline { height: 84px; } .play .map { bottom: 84px; } .modes p { display: none; }
+  .right { top: 0; left: auto; right: 0; bottom: 84px; width: min(340px, 48vw); height: auto; border-radius: 0; z-index: 4; }
+  .hints, .right ~ .hints { top: 6px; max-height: calc(100% - 100px); } .hints li { margin: 2px 0; }
+}

@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+    <script>/* Some browsers refuse storage. The game then keeps things in memory for the visit. */ try { localStorage.length } catch { const m = new Map(); Object.defineProperty(window, "localStorage", { configurable: true, value: { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => { m.set(k, String(v)); }, removeItem: k => { m.delete(k); } } }); }</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Elsewhen: a world that writes its own history</title>
 <meta name="description" content="A god game in the browser. Peoples, languages, faiths and empires rise from a few simple laws. Watch, meddle, or play the Oracle.">

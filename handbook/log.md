@@ -2,6 +2,9 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Clever gods stop repeating themselves
+Bred minds were trained again for 125 generations under the new rules. On 24 unseen worlds they took 59 to 62% of worship against plain gods, the same as the ones already in the game, so those stay. This way of thinking has reached its ceiling. What was wrong was not strength but dullness: a bred harvest god turned hearts 89 times in 113. Raising the price of repeats changed nothing. Now a bred god never works the same miracle three times running. Turn hearts fell from 79% to 65% of a harvest god's work, and the gods got a little stronger, 60 to 66%. Strength is not the same as a good opponent, so watch what they do as well as who wins.
+
 ## Music that belongs to the world
 Every world played the same eight chords, round and round every 42 seconds. Chords now come from the seed and the name of the current age, and the largest realm has a short tune of its own that plays about twice a minute, so a change at the top can be heard. A limiter keeps the last war from clipping. Measured by recording the game in Chrome for 30 seconds: typical level -25 dB, peak -10 dB. Still nobody has listened to it.
 

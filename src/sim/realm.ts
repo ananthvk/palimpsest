@@ -101,7 +101,7 @@ export function realms(w: World) {
   const m = w.m;
   for (const id of [...w.alive]) {
     const p = w.pol[id], cs = cellsOf(id);
-    if (!cs.length) { end(w, p, p.end || 'Lost its last land'); continue; }
+    if (!cs.length) { end(w, p, p.end || (w.own[p.cap] && !w.pol[w.own[p.cap]].died ? `Its last land went to ${P(w.pol[w.own[p.cap]])}` : 'Its last land was left to no one')); continue; }
     if (w.own[p.cap] !== id) moveCapital(w, p, cs);
     p.k0 = w.k0[p.cap]; p.k1 = w.k1[p.cap];
     if ((w.year + id) % 6 === 0) survey(w, p);

@@ -6,7 +6,7 @@ import { clamp, dexp } from './dmath';
 import { rnd, rint, chance, pick, wpick } from './rng';
 import { NL, RESOURCES } from './terrain';
 import { TECHS, TK, has } from './tech';
-import { addRel, index, F, P, V, cellsOf, ev, fresh, holder, scar, the } from './core';
+import { know, addRel, index, F, P, V, cellsOf, ev, fresh, holder, scar, the } from './core';
 import { langDist } from './language';
 import { GOV, end, foes, hooks, monarchic, newRuler, relOf, sailRange, take, title, crown, closeReign } from './realm';
 import { nearCity } from './land';
@@ -57,10 +57,10 @@ const ORD = ['', 'Second ', 'Third ', 'Fourth ', 'Fifth ', 'Sixth ', 'Seventh ',
 /** Pick a line that has not been heard lately. */
 /** The last line of a realm's story. Old, brief and once great realms go differently. */
 function ending(w: World, X: Polity, L: Polity): string {
-  const age = w.year - L.born, x = X.ruler.name, l = L.ruler.name, h = `${P(X)} conquers ${P(L)}`;
-  const o = age < 25 ? [`It lasted ${Math.max(age, 1)} year${age > 1 ? 's' : ''}`, `Its first coins are still shiny`, `Few had learned to spell it`]
-    : age > 250 ? [`After ${age} years, no one alive can imagine the map without it`, `${age} years of records are carted away to ${w.cities[w.city[X.cap]] ? V(w.cities[w.city[X.cap]]) : 'the capital'}`, `It was older than most of the gods in it, at ${age} years`, `The bells ring once for each of its ${age} years, and it takes all night`]
-    : [`It stood for ${age} years`, `${x} now rules its people`, `${l} is given a small house and a guard`, `${l} is never seen again`, `The clerks keep their desks and learn a new seal`, `Its banner hangs in the hall of ${x}, upside down`, `The tax is the same, but the coins have ${x} on them`];
+  const age = w.year - L.born, gods = w.religions.filter(r => r && !r.folk && !r.died), x = X.ruler.name, l = L.ruler.name, h = `${P(X)} conquers ${P(L)}`;
+  const o = age < 25 ? [`It lasted ${Math.max(age, 1)} year${age > 1 ? 's' : ''}`, ...(know(w, L.cap, TK.coinage) ? [`Its first coins are still shiny`] : []), `Few had learned to spell it`]
+    : age > 250 ? [`After ${age} years, no one alive can imagine the map without it`, ...(know(w, L.cap, TK.writing) ? [`${age} years of records are carted away to ${w.cities[w.city[X.cap]] ? V(w.cities[w.city[X.cap]]) : 'the capital'}`] : []), ...(gods.length > 2 && gods.filter(r => r.born > L.born).length > gods.length / 2 ? [`At ${age} years, it was older than most of the faiths in the world`] : []), `${l} is the last name on a list ${age} years long`, `The bells ring once for each of its ${age} years, and it takes all night`]
+    : [`It stood for ${age} years`, `${x} now rules its people`, `${l} is given a small house and a guard`, `${l} is never seen again`, `The clerks keep their desks and learn a new seal`, `Its banner hangs in the hall of ${x}, upside down`, `The tax is the same, but it goes to ${x} now`];
   if (L.peak > X.cells) o.push(`Once it was the larger of the two`);
   return `${h}. ${fresh(w, o)}`;
 }

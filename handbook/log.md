@@ -2,6 +2,13 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Reading one chronicle to the end
+Read seed 77 from year 0 to 2200, main events only. Three faults.
+- "It was older than most of the gods in it" was said of any realm past 250 years, whether true or not. It now checks the founding years of the living faiths. Lines about carted records and shiny coins check that the realm could write or strike coins.
+- Dead fields were 17 of 130 headlines, and new realms were blamed for land that failed before they existed. Only fields that died in the last 60 years count now, and only for a realm at least 60 years old.
+- "Lost its last land" now names who took it. Faiths have nine ways to begin instead of five.
+Lesson: a line with a claim in it needs a condition next to it.
+
 ## A plague tests a faith
 Plague used to win a god nothing: 0.00 points of worship per point of power, over 12 worlds. Disasters never touched belief at all. Now where a second faith already lives among the sick, some of the living move to it, and a city changes its mind at most once per sickness. This holds in every mode. The law alone is even handed, so it nets out near zero, and pushing it harder (0.12, 0.35) did not help. What helped was that a plague a god sends also carries that god's name, so fear sows and doubt reaps. It is now worth about 0.10, a little under turning hearts. Heal gains a purpose: it stops the leaving.
 Still poor value: smite, schism, hatred, discord, inspire. They are tools for a moment, not for worship.

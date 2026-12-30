@@ -723,8 +723,9 @@ function altered(c: MapConfig, m: StaticMap, n: Nature): Nature {
   const kinds = dial(c, 'beasts');
   if (n.kind !== 'wild') {
     // Our own list of life cannot be redrawn, but it can be cut short, or be joined by things that never were.
-    if (kinds < 1)
+    if (kinds < 1) {
       n.beasts = n.beasts.filter((x, i) => x.monster || i < Math.max(4, n.beasts.length * kinds));
+    }
     if (plants < 1) n.plants = n.plants.slice(0, Math.max(5, Math.round(n.plants.length * plants)));
     if (plants > 1) {
       const more = flora(c, m, n).slice(0, Math.round((plants - 1) * 12));
@@ -761,15 +762,18 @@ function suited(c: MapConfig, n: Nature, p: ReturnType<typeof planetOf>): Nature
   if (n.mana && !n.kind) Object.assign(t, tools({ ...n, kind: 'magic' }, n.mount, n.plants, n.herd, n.crop));
   if (!n.mount) for (const k of ['riding', 'stirrup']) t[k] = { ...t[k], off: true };
   if (n.kind !== 'wild' && n.crop !== 1) change('farming', q => ({ food: q.food! * n.crop }));
-  if (p.forge !== 1)
+  if (p.forge !== 1) {
     for (const k of ['bronze', 'iron', 'steel', 'steam', 'gunpowder']) change(k, q => ({ w: q.w * p.forge }));
+  }
   if (asked(c, 'mass', 'air')) {
     change('flight', q => ({ w: q.w * clamp(Math.sqrt(dial(c, 'air') / n.pull), 0.15, 3) }));
     change('space', q => ({ w: q.w * clamp(1 / (n.pull * n.pull), 0.1, 4) }));
   }
-  if (p.storms)
-    for (const k of ['telegraph', 'electric', 'radio', 'computers'])
+  if (p.storms) {
+    for (const k of ['telegraph', 'electric', 'radio', 'computers']) {
       change(k, q => ({ w: q.w / (1 + p.storms) }));
+    }
+  }
   return t;
 }
 const TECHS_AS_WRITTEN = new Map(TECHS.map(t => [t.key, { ...t }]));

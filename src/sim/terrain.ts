@@ -10,7 +10,15 @@ export const RES_VALUE = [0, 1, 1.2, 3, 2.2, 1, 1.2, 2.6, 2, 2.6, 1, 1.3, 1.4, 1
 
 import { asked, dial, type Make } from './make';
 import { PLANET, easeAt, planetOf, type Planet } from './planet';
-import { earthClimate, earthFault, earthGoods, earthHeights, earthRivers, latitudeAt } from './earth';
+import {
+  earthClimate,
+  earthFault,
+  earthGoods,
+  earthHeights,
+  earthRivers,
+  latitudeAt,
+  type Beds,
+} from './earth';
 import { drawnBase } from './drawn';
 
 /** 'earth' is the real one, see earth.ts. 'drawn' is the player's own, see drawn.ts. */
@@ -306,7 +314,7 @@ export function buildMap(cfg: MapConfig): StaticMap {
   }
   const sky = skyOf(cfg);
   climate(m, N3, sky, planet);
-  rivers(m, cfg.shape === 'earth' ? earthRivers(m) : m.elev);
+  rivers(m, cfg.shape === 'earth' ? earthRivers(m) : { bed: m.elev });
   const flow = dial(cfg, 'rivers');
   if (flow !== 1) for (const i of m.flux.keys()) m.flux[i] *= flow;
   soils(m, N2, g, sky.res, planet);
@@ -466,8 +474,8 @@ function weather(m: StaticMap, N: Noise, sky: Sky, planet: Planet) {
   }
 }
 
-/** `bed` is the height water sees. On the real Earth the great rivers have their beds cut for them. */
-function rivers(m: StaticMap, bed: Float32Array) {
+/** On the real Earth the great rivers have their beds cut for them. */
+function rivers(m: StaticMap, { bed, banked }: Beds) {
   // Fill hollows from the sea inward, so that every drop has a way down.
   const { n } = m;
   const fill = new Float32Array(n).fill(9);
@@ -523,7 +531,7 @@ function rivers(m: StaticMap, bed: Float32Array) {
     order.push(i);
     for (let d = 0; d < 8; d++) {
       const j = m.nb[i * 8 + d];
-      if (j < 0 || done[j]) continue;
+      if (j < 0 || done[j] || (banked?.[j] && !m.land[i])) continue;
       done[j] = 1;
       fill[j] = Math.max(bed[j], fill[i] + 1e-5);
       m.down[j] = i;

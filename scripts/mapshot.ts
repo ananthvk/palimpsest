@@ -23,8 +23,9 @@ for (const s of specs.length ? specs : ['{}']) {
       const i = Math.floor(y / Z) * m.w + Math.floor(x / Z);
       const e = m.hm[Math.floor((y / Z) * 6) * m.hw + Math.floor((x / Z) * 6)];
       let c = e > 0 ? COLOR[m.land[i] ? m.biome[i] : 6] : COLOR[e > -0.12 ? 1 : 0];
-      if (m.land[i] && m.flux[i] > 12 && x % Z < 1 + m.flux[i] / 30 && y % Z < 1 + m.flux[i] / 30)
+      if (m.land[i] && m.flux[i] > 12 && x % Z < 1 + m.flux[i] / 30 && y % Z < 1 + m.flux[i] / 30) {
         c = 0x2050a0;
+      }
       if (process.env.GOODS && m.res[i] && x % Z > 1 && y % Z > 1) c = ORE[m.res[i]] ?? 0x000000;
       const l = e > 0 ? 1 - 0.35 * e : 1;
       const k = (y * m.w * Z + x) * 3;

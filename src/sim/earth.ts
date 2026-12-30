@@ -175,9 +175,43 @@ export function earthClimate(m: StaticMap, N: Noise, temp: number, wet: number) 
   }
 }
 
-/** The land with the beds of the great rivers cut down to the sea, so that water finds the way it really takes. */
-export function earthRivers(m: StaticMap): Float32Array {
+/** Water too small to be a sea. Rivers run through it, not into it. The Caspian is the smallest that keeps what it gets. */
+function lakes(m: StaticMap): Uint8Array {
+  const lake = new Uint8Array(m.n);
+  const seen = new Uint8Array(m.n);
+  const least = (m.n / 31250) * 13;
+  for (let s = 0; s < m.n; s++) {
+    if (m.land[s] || seen[s]) continue;
+    const water = [s];
+    seen[s] = 1;
+    for (let q = 0; q < water.length; q++) {
+      for (let d = 0; d < 8; d++) {
+        const j = m.nb[water[q] * 8 + d];
+        if (j >= 0 && !m.land[j] && !seen[j]) {
+          seen[j] = 1;
+          water.push(j);
+        }
+      }
+    }
+    if (water.length < least) for (const i of water) lake[i] = 1;
+  }
+  return lake;
+}
+/** The heights that water sees, and the places that may not drain into the sea next to them. */
+export interface Beds {
+  bed: Float32Array;
+  banked?: Uint8Array;
+}
+/**
+ * The land with the beds of the great rivers cut down to the sea, so that water finds the way it really takes. A river that
+ * passes close to a coast on its way to another one, as the Nile does, is banked there.
+ */
+export function earthRivers(m: StaticMap): Beds {
   const bed = m.elev.slice();
+  const banked = new Uint8Array(m.n);
+  const mouths = new Set<number>();
+  const lake = lakes(m);
+  const sea = (i: number) => i >= 0 && !m.land[i] && !lake[i];
   for (const line of earth().rivers.split(';')) {
     const p = line.split(',').map(Number);
     for (let k = 2; k < p.length; k += 2) {
@@ -187,16 +221,23 @@ export function earthRivers(m: StaticMap): Float32Array {
       const y1 = mapY(p[k + 1] / 10) * m.h;
       const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 3) + 1;
       if (n > m.w) continue;
+      let was = -1;
       for (let q = 0; q <= n; q++) {
         const x = Math.floor(x0 + ((x1 - x0) * q) / n);
         const y = Math.floor(y0 + ((y1 - y0) * q) / n);
         if (x < 0 || y < 0 || x >= m.w || y >= m.h) continue;
         const i = y * m.w + x;
-        if (m.land[i]) bed[i] = Math.min(bed[i], 0.002);
+        if (m.land[i]) {
+          bed[i] = Math.min(bed[i], 0.002);
+          banked[i] = 1;
+          if (sea(was)) mouths.add(i);
+        } else if (sea(i) && was >= 0 && m.land[was]) mouths.add(was);
+        was = i;
       }
     }
   }
-  return bed;
+  for (const i of mouths) banked[i] = 0;
+  return { bed, banked };
 }
 
 let plates: number[][] | null = null;

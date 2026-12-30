@@ -84,8 +84,9 @@ export function cleanMake(x: unknown): Make | undefined {
     if (typeof v === 'number' && Number.isFinite(v)) out[k] = Math.min(hi, Math.max(lo, v));
   }
   const l = from.laws;
-  if (Array.isArray(l) && l.length === 7 && l.every(v => Number.isInteger(v) && v >= 0 && v <= 6))
+  if (Array.isArray(l) && l.length === 7 && l.every(v => Number.isInteger(v) && v >= 0 && v <= 6)) {
     out.laws = [...l];
+  }
   return Object.keys(out).length ? out : undefined;
 }
 /** The same text for the same settings, whatever order they were set in. */

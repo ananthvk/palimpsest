@@ -18,13 +18,15 @@ NORTH, SOUTH, WEST = 75.0, -56.0, -169.3
 LAKES = {"Lake Superior", "Lake Michigan", "Lake Huron", "Lake Erie", "Lake Ontario", "Lake Victoria", "Lake Baikal",
          "Lake Tanganyika", "Great Bear Lake", "Great Slave Lake", "Lake Winnipeg", "Lake Ladoga", "Aral Sea", "North Aral Sea", "South Aral Sea",
          "Lake Malawi", "Lake Nyasa", "Caspian Sea", "Lago Titicaca", "Lake Onega"}
-RIVERS = ["Nile", "Blue Nile", "White Nile", "Amazonas", "Negro", "Madeira", "Mississippi", "Missouri", "Ohio", "Yangtze",
-          "Chang Jiang", "Huang", "Huang He", "Yellow", "Indus", "Ganges", "Brahmaputra", "Mekong", "Salween", "Ayeyarwady",
-          "Irrawaddy", "Danube", "Volga", "Rhine", "Rhein", "Elbe", "Congo", "Lualaba", "Ubangi", "Niger", "Benue", "Zambezi",
-          "Orange", "Orinoco", "Paraná", "Paraguay", "São Francisco", "Murray", "Darling", "Tigris", "Euphrates", "Ob", "Irtysh",
-          "Yenisey", "Angara", "Lena", "Amur", "Kolyma", "Mackenzie", "Yukon", "St. Lawrence", "Colorado", "Rio Grande",
-          "Dnieper", "Don", "Columbia", "Amu Darya", "Syr Darya", "Senegal", "Dniepr", "Donau", "Songhua", "Xi", "Godavari",
-          "Ural", "Wisla", "Loire", "Rhône", "Po", "Tagus", "Tejo"]
+RIVERS = ["Nile", "Rosetta Branch", "Victoria Nile", "Albert Nile", "Bahr el Jebel", "El Bahr el Abyad", "El Bahr el Azraq",
+          "Abay", "Amazonas", "Braco Menor", "Ucayali", "Negro", "Madeira", "Tocantins", "Mississippi", "Missouri", "Ohio",
+          "Chang Jiang", "Yangtze", "Jinsha", "Huang", "Indus", "Ganges", "Brahmaputra", "Dihang", "Yarlung", "Mekong",
+          "Lancang", "Salween", "Nu", "Ayeyarwady", "Irrawaddy Delta", "Danube", "Donau", "Borcea", "Bratul Chillia", "Volga",
+          "Rhine", "Rhein", "Rhin", "Waal", "Elbe", "Congo", "Lualaba", "Ubangi", "Niger", "Benue", "Zambezi", "Orange",
+          "Orinoco", "Magdalena", "Paraná", "São  Francisco", "Murray", "Darling", "Tigris", "Dicle", "Euphrates", "Firat",
+          "Al Furat", "Shatt al Arab", "Ob", "Irtysh", "Ertis", "Yenisey", "Verkhniy Yenisey", "Angara", "Lena",
+          "Bykovskaya Protoka", "Amur", "Heilong Jiang", "Mackenzie", "Slave", "Yukon", "St. Lawrence", "Colorado", "Rio Grande",
+          "Dnipro", "Dnepre", "Don", "Columbia", "Sénégal", "Xi", "Ural", "Rhône", "Po", "Tejo"]
 
 gall = lambda lat: math.tan(math.radians(lat) / 2)
 TOP, BOTTOM = gall(NORTH), gall(SOUTH)
@@ -149,21 +151,56 @@ def simplify(p, e):
     return [p[0], p[-1]] if ds[k] < e else simplify(p[:k + 1], e)[:-1] + simplify(p[k:], e)
 
 
-def rivers(path):
+def join(lines, level):
+    """Closes the gaps where the source breaks a river at a lake or stops short of the sea."""
+    links = []
+    for n, l in enumerate(lines):
+        for x, y in (l[0], l[-1]):
+            near = min(((math.hypot((a - x) * math.cos(math.radians(y)), b - y), a, b)
+                        for k, o in enumerate(lines) if k != n for a, b in o), default=(9, 0, 0))
+            if near[0] < 0.05:
+                continue
+            high = metres[min(H - 1, max(0, int(py(y) * H))), int(px(x) * W) % W] > 700  # sources, which must stay apart
+            if near[0] < 1.3 and not high and not (-70 < x < -60 and 0 < y < 5):  # the Orinoco and the Negro do nearly meet
+                links.append([(x, y), near[1:]])
+                continue
+            cx, cy = int(px(x) * W), int(py(y) * H)
+            if not (0 <= cy < H) or metres[cy, cx] > 90:
+                continue
+            best = None
+            for dy in range(-9, 10):
+                for dx in range(-9, 10):
+                    yy, xx = cy + dy, (cx + dx) % W
+                    if 0 <= yy < H and level[yy, xx] < 4 and (best is None or dx * dx + dy * dy < best[0]):
+                        best = (dx * dx + dy * dy, xx, yy)
+            if best:
+                lon = (best[1] + 0.5) / W * 360 + WEST
+                lat = math.degrees(2 * math.atan(TOP - (best[2] + 0.5) / H * (TOP - BOTTOM)))
+                links.append([(x, y), (lon - 360 if lon > 180 else lon, lat)])
+    return links
+
+
+def rivers(path, level):
     out, seen = [], set()
     for f in json.load(open(path))["features"]:
         a = f["properties"]
         names = {a.get("name"), a.get("name_en")}
-        if not (names & set(RIVERS)) or not f["geometry"]:
+        lake = a.get("featurecla") == "Lake Centerline" and a.get("scalerank", 9) < 4
+        if not (names & set(RIVERS) or lake) or not f["geometry"]:
             continue
         g = f["geometry"]
         for l in g["coordinates"] if g["type"] == "MultiLineString" else [g["coordinates"]]:
-            if len(l) > 1 and -56 < l[0][1] < 75:
+            mid = l[len(l) // 2]
+            under = level[min(H - 1, max(0, int(py(mid[1]) * H))), int(px(mid[0]) * W) % W] < 4
+            if len(l) > 1 and -56 < l[0][1] < 75 and not (lake and under):
                 seen |= names
-                s = simplify([(x, y) for x, y in l], 0.35)
-                out.append(",".join(f"{round(x * 10)},{round(y * 10)}" for x, y in s))
+                out.append(simplify([(x, y) for x, y in l], 0.4))
     print("no such river:", [r for r in RIVERS if r not in seen])
-    return out
+    joined = join(out, level)
+    # The Amazon spreads over its delta, so its last stretch is given here.
+    joined.append([(-52.1, -1.5), (-51.0, -0.5), (-50.0, 0.3), (-49.0, 0.8)])
+    print("gaps closed", len(joined))
+    return [",".join(f"{round(x * 10)},{round(y * 10)}" for x, y in l) for l in out + joined]
 
 
 tiles, ne = sys.argv[1:3]
@@ -174,8 +211,7 @@ q = np.where(dry, 4 + np.clip(np.sqrt(np.clip(metres, 0, 5800) / 5800) * 27, 0, 
              np.select([metres < -3000, metres < -900, metres < -140], [0, 1, 2], 3)).astype(int)
 data = pack(q)
 text = base64.b64encode(data).decode()
-lines = rivers(f"{ne}/ne_50m_rivers_lake_centerlines.json")
-Image.fromarray((q * 8).astype(np.uint8)).save("/tmp/world/earth.png")
+lines = rivers(f"{ne}/ne_50m_rivers_lake_centerlines.json", q)
 with open("src/sim/earth-data.ts", "w") as f:
     f.write("// Made by scripts/earth.py from Natural Earth and the open Terrain Tiles. Do not edit by hand.\n")
     f.write(f"export const EARTH_W = {W};\nexport const EARTH_H = {H};\n")

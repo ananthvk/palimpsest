@@ -164,8 +164,9 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
     if (t % 700 === 699) gap *= 0.8;
     if (seeds.every(s => sq(m.sx[s] - m.sx[i]) + sq(m.sy[s] - m.sy[i]) > gap * gap)) seeds.push(i);
   }
-  if (!seeds.length)
+  if (!seeds.length) {
     seeds.push(m.landCells.reduce((a, i) => (m.fert[i] > m.fert[a] ? i : a), m.landCells[0]));
+  }
   const spread = dial(cfg, 'spread');
   if (spread < 1) gather(m, seeds, spread);
   const nudge = [(dial(cfg, 'temper') - 1) * 0.35, 0, 0, 0, (dial(cfg, 'wits') - 1) * 0.35, 0];

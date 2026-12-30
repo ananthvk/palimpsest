@@ -10,6 +10,7 @@ import { TK } from '../tech';
 import type { World } from '../types';
 import { AUTHORITIES, titleOf, type AuthKey } from './authority';
 import { tell } from './cult';
+import { might } from './ranks';
 
 export const THEFT = {
   cost: 10,
@@ -34,7 +35,7 @@ export function odds(g: God, v: God, w: World): number {
     (g.power + 6 * (g.auth?.length ?? 0)) /
     (g.power + v.power + 6 * ((g.auth?.length ?? 0) + (v.auth?.length ?? 0)) + 1);
   const guile = g.auth?.some(h => h.k === 'void' || h.k === 'dream' || h.k === 'hoard') ? 1.25 : 1;
-  return clamp((0.12 + 0.75 * strong) * wary * guile, 0.05, 0.85);
+  return clamp((0.12 + 0.75 * strong) * wary * guile * (might(g) / might(v)), 0.02, 0.85);
 }
 export function steal(w: World, pan: Pan, g: God, v: God, k: AuthKey): string {
   const held = v.auth?.find(h => h.k === k);

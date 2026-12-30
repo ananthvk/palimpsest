@@ -4,11 +4,13 @@ import { STAGES } from '../sim/bands';
 import { CHOKE_NAME, FORT_NAME } from '../sim/forts';
 import { gangs, sizeOf } from '../sim/outlaws';
 import { LINES } from '../sim/outlaws/lines';
+import { BODY, demigods, sideOf } from '../sim/divine/field';
+import type { Cult, Was } from '../sim/divine/cult';
 import { P } from '../sim/core';
 import { SPOILED, marksOf } from '../sim/accidents/marks';
 import type { World } from '../sim/types';
 
-export type SiteKind = 'den' | 'spoiled' | 'camp' | 'fort' | 'mega' | 'door';
+export type SiteKind = 'den' | 'half' | 'spoiled' | 'camp' | 'fort' | 'mega' | 'door';
 export interface Site {
   id: string;
   kind: SiteKind;
@@ -21,6 +23,16 @@ export interface Site {
 }
 const LOOK = { camp: 0, fort: 1, castle: 2, star: 3, base: 4 };
 const times = (n: number) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
+const LOOKS: Was[] = ['hero', 'mortal', 'beast', 'grove', 'plant', 'machine', 'outsider', 'woe'];
+/** At home, or wherever its side is fighting. */
+function whereIs(w: World, c: Cult): number {
+  const p = sideOf(w, c);
+  if (!p || w.divine?.field?.[p.id]?.cult !== c.id) return c.cell;
+  for (let k = 0; k < w.clash.length; k += 3) {
+    if (w.clash[k] === p.id || w.clash[k + 1] === p.id) return w.clash[k + 2];
+  }
+  return c.cell;
+}
 export const SITES: ((w: World) => Site[])[] = [
   w =>
     (w.bands ?? [])
@@ -104,6 +116,22 @@ export const SITES: ((w: World) => Site[])[] = [
                 : 'It is empty, swept and stocked with tins',
         ],
       })),
+  w =>
+    demigods(w).map(c => {
+      const at = whereIs(w, c);
+      return {
+        id: `half${c.id}`,
+        kind: 'half' as const,
+        look: LOOKS.indexOf(c.was),
+        name: c.name,
+        cell: at,
+        color: 0xf4dc93,
+        lines: [
+          `${c.name}, ${BODY[c.was]!.name}, half a god`,
+          at === c.cell ? 'It is at home, and people bring it things' : 'It is out with an army',
+        ],
+      };
+    }),
   w =>
     gangs(w)
       .filter(g => g.men > 0.8)

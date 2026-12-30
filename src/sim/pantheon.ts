@@ -57,6 +57,8 @@ export interface God {
   /** Its latest miracles, so that it does not repeat itself. */ did?: string[];
   /** The bred mind it thinks with, if any. See minds.ts. */ mind?: number[];
   /** What it means to do next. Only in the Pantheon sandbox, where it can be seen and stopped. */ aim?: Plan;
+  /** Its step in heaven, see divine/ranks.ts. */ rank?: number;
+  /** The province it came from, for those that came from one. */ root?: number;
   /** The year it woke, if later than the others. */ born?: number;
   /** What it was before it was a god, what it is a god of, and the story so far. See divine/. */ was?: Was;
   auth?: Held[];

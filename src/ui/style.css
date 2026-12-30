@@ -1191,10 +1191,10 @@ label {
   align-self: center;
   margin: 0 4px 0 -4px;
 }
-.gods button > :not(.mask) {
+.gods > li > button > :not(.mask) {
   grid-column: 2;
 }
-.gods button {
+.gods > li > button {
   width: 100%;
   text-align: left;
   display: grid;

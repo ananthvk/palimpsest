@@ -9,6 +9,7 @@ import { nearCity } from '../land';
 import { godName } from '../language';
 import { hash } from '../rng';
 import { HUE, awaken, count, type God, type Pan } from '../pantheon';
+import { hooks } from '../hooks';
 import type { World } from '../types';
 import { AUTHORITIES, titleOf, type AuthKey } from './authority';
 import { openCults, peopleAt, type Cult, type Told, type Was } from './cult';
@@ -44,6 +45,8 @@ export function ascend(w: World, pan: Pan, b: Birth): God | null {
   });
   g.born = w.year;
   g.was = b.was;
+  g.root = b.cell;
+  g.rank = 0;
   g.auth = b.auth.map(k => ({ k, y: w.year, how: 'From what it was before' }));
   g.tale = [
     ...b.tale,
@@ -78,6 +81,12 @@ const RISES: Record<Was, (n: string, at: string) => string> = {
   faith: (n, at) => `They have prayed to ${n} at ${at} for generations. Today ${n} answers`,
   outsider: (n, at) =>
     `Something comes through at ${at}. It was told its name was ${n}, and it has decided to like it`,
+  hero: (n, at) =>
+    `${n} is seen in ${at} and in the camp and in both places at the same hour, and is not surprised. There is a throne standing empty, and a new voice in the sky`,
+  idea: (n, at) =>
+    `Nobody was there. They prayed to it anyway at ${at}, for generations, and now somebody is: ${n}, a day old, who has only ever heard what people asked for`,
+  echo: (n, at) =>
+    `${n} had died, and nobody at ${at} would have it. ${n} opens its eyes, and remembers most of it`,
   voice: (n, at) => `A voice speaks near ${at}. It says its name is ${n}, and it is listened to`,
 };
 export function fromCult(w: World, pan: Pan, c: Cult): boolean {
@@ -93,6 +102,10 @@ export function fromCult(w: World, pan: Pan, c: Cult): boolean {
   });
   if (!g) return false;
   c.rose = w.year;
+  if (c.was === 'idea') (w.divine!.born ??= []).push(c.ref);
+  // A ruler who became a god has stopped being a ruler.
+  const p = c.was === 'hero' ? w.pol[c.ref] : null;
+  if (p && !p.died && p.ruler.name === c.name) hooks.life(w, p, 'became a god');
   return true;
 }
 
@@ -185,8 +198,11 @@ const KIND: Was[] = [
   'outsider',
   'voice',
   'plant',
+  'hero',
+  'idea',
+  'echo',
 ];
-const code = (was: Was, ref: number) => ref * 16 + KIND.indexOf(was);
+const code = (was: Was, ref: number) => ref * 32 + KIND.indexOf(was);
 /** Everything in the world today that a god could turn out to have been. Read off the world, so it differs every year. */
 export function seats(w: World): Seat[] {
   const pan = w.pan;

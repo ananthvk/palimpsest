@@ -167,7 +167,9 @@ function Sky({ d }: { d: HeavenD }) {
                 <button aria-expanded={cult === c.id} onClick={() => setCult(cult === c.id ? 0 : c.id)}>
                   <span className="gn">
                     <b>{c.name}</b>
-                    <span>{c.was}</span>
+                    <span>
+                      {c.was}, {c.step}
+                    </span>
                     <em>{millions(c.souls)}</em>
                   </span>
                   {pan && (
@@ -213,6 +215,12 @@ function Shrine({ c }: { c: CultD }) {
         Near <Rich s={c.at} />. {pan ? 'With enough belief it would be' : 'People say it looks after'}{' '}
         {pan ? `a god of ${c.auth.join(' and ')}` : c.auth.join(' and ')}.
       </p>
+      {c.but && <p>{c.but}.</p>}
+      {c.war && (
+        <p>
+          <Rich s={c.war} />.
+        </p>
+      )}
       <Tale t={c.tale} />
       <div className="rowbtn">
         <button onClick={() => E.go(c.cell, CLOSE.thing)}>Look</button>
@@ -245,8 +253,9 @@ function One({ g, d, theft }: { g: God; d: GodD; theft: number }) {
   return (
     <div className="godmore">
       <p>
-        {g.fell ? 'It was' : 'It is'} {g.fell && !d.auth.length ? 'a god' : `a ${d.title}`}. Before that it
-        was {d.was}.{g.last ? ` Its last act was ${g.last.toLowerCase()}, in ${g.lastY}.` : ''}
+        {g.fell ? 'It was' : 'It is'} a {d.rank}
+        {d.auth.length ? `, a ${d.title}` : ''}.{!g.fell && ` ${d.next}.`} Before that it was {d.was}.
+        {g.last ? ` Its last act was ${g.last.toLowerCase()}, in ${g.lastY}.` : ''}
         {d.end ? ` ${d.end}.` : ''}
       </p>
       {d.ties.length > 0 && (

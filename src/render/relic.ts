@@ -125,8 +125,8 @@ const DRAW: Record<FormKey, (b: Brush) => void> = {
         ]),
       ),
     );
-    if (b.r() < 0.5)
-      {shape(
+    if (b.r() < 0.5) {
+      shape(
         b,
         poly(
           both([
@@ -137,7 +137,8 @@ const DRAW: Record<FormKey, (b: Brush) => void> = {
           ]),
         ),
         b.dark,
-      );}
+      );
+    }
     signs(b, 0, -118 + long * 0.42, 0, 7, 4, 6);
     stone(b, 0, -46, 5);
   },
@@ -155,8 +156,8 @@ const DRAW: Record<FormKey, (b: Brush) => void> = {
       });
     blade(1);
     if (twin) blade(-1);
-    else
-      {shape(
+    else {
+      shape(
         b,
         poly([
           [-4, -72],
@@ -164,7 +165,8 @@ const DRAW: Record<FormKey, (b: Brush) => void> = {
           [-4, -54],
         ]),
         b.dark,
-      );}
+      );
+    }
     signs(b, reach * 0.62, -84, 0, 11, 5, 8);
     stone(b, 0, -62, 6);
   },
@@ -212,8 +214,8 @@ const DRAW: Record<FormKey, (b: Brush) => void> = {
     shape(b, g => g.rect(-53, -14, 106, 9), b.dark, 1);
     signs(b, -44, -10, 10, 0, 10, 6);
     stone(b, 0, -28, 7);
-    if (horn > 0.75)
-      {shape(
+    if (horn > 0.75) {
+      shape(
         b,
         g => {
           g.moveTo(-6, -tall * 0.72);
@@ -222,7 +224,8 @@ const DRAW: Record<FormKey, (b: Brush) => void> = {
           g.closePath();
         },
         b.grip,
-      );}
+      );
+    }
   },
   shield(b) {
     const round = b.r() < 0.5;

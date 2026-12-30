@@ -389,6 +389,17 @@ export const RULES = {
     says: 'What enough people pray to begins to answer. Gods rise, quarrel, fade and are forgotten',
     needs: 'made up',
   },
+  godhood: {
+    group: 'Belief',
+    name: 'Steps to godhood',
+    says: 'Whoever is prayed to climbs, from a name to a shrine to half a god, and half gods go to war. Gods climb too, from new to true, and any that is not high enough can be killed',
+    nums: {
+      climb: [0, 5, 1, 'How easily gods rise, where 1 is usual'],
+      field: [0, 4, 1, 'What half a god is worth in a battle, where 1 is usual'],
+      die: [0, 6, 1, 'How easily gods die, where 1 is usual'],
+    },
+    needs: 'made up',
+  },
   machines: {
     group: 'Stranger things',
     name: 'Machines that think',

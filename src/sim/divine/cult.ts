@@ -12,6 +12,7 @@ import { JOBS } from '../machines/kinds';
 import { doseOf } from '../herbs';
 import { plantOf } from '../herbs/parts';
 import { TK } from '../tech';
+import { fromIdeas, pullOf } from './ideas';
 import type { Lair } from '../beastmind';
 import type { Polity, Ruler, World } from '../types';
 import type { AuthKey } from './authority';
@@ -29,7 +30,13 @@ export type Was =
   | 'machine'
   | 'faith'
   | 'outsider'
-  | 'voice';
+  | 'voice'
+  /** Somebody who is still alive. */
+  | 'hero'
+  /** Something with no mind, see ideas.ts. */
+  | 'idea'
+  /** What is left of one that died. */
+  | 'echo';
 export interface Told {
   y: number;
   s: string;
@@ -90,7 +97,7 @@ export function cultOf(
     return null;
   }
   // A name that already belongs to a god is not free to be prayed to as anything else.
-  if (w.pan?.gods.some(g => g.name === q.name)) return null;
+  if (w.pan?.gods.some(g => !g.fell && g.name === q.name)) return null;
   if (openCults(w).length >= CULT.most) return null;
   const c: Cult = {
     ...q,
@@ -166,6 +173,23 @@ export function mourn(w: World, p: Polity, r: Ruler) {
       `Bread is left on the grave of ${r.name} at ${nearCity(w, at)}, and by morning somebody has asked it for something`,
       at,
     );
+  }
+}
+/** Somebody who has done too much for one person. People begin to touch the coat. */
+function fromHeroes(w: World) {
+  for (const id of w.alive) {
+    const p = w.pol[id];
+    const r = p.ruler;
+    if (r.beast !== undefined || r.mind || r.won < 3 || w.year - r.from < 8) continue;
+    const luck = 0.03 * r.won + (r.great ? 0.12 : 0) + (r.blessed ? 0.15 : 0) + 0.1 * r.mart;
+    if (!chance(w, luck * 0.35)) continue;
+    cultOf(
+      w,
+      { was: 'hero', ref: id, name: r.name, cell: p.cap, auth: mortalAuth(r) },
+      `${r.name} of ${P(p)} has won ${r.won} wars. Mothers hold up their children to be touched, and a cut on the hand of ${r.name} closed while people were looking`,
+      14,
+    );
+    return;
   }
 }
 function fromBeasts(w: World) {
@@ -341,12 +365,26 @@ function deeds(w: World, c: Cult): number {
     return 0.7 + 0.12 * Math.min(6, q.raids) + (q.ward ? 0.8 : 0) + (q.pact ? 0.4 : 0);
   }
   if (c.was === 'mortal') return 0.55 + 0.9 * dying(w, c) + 0.5 * w.unrest[c.cell];
+  if (c.was === 'hero') return heroic(w, c);
+  if (c.was === 'idea') return 0.35 + 0.9 * pullOf(w, c) + 0.3 * w.unrest[c.cell];
+  // An echo fades unless things go badly, when people try every name they know.
+  if (c.was === 'echo') return 0.3 + 0.9 * w.unrest[c.cell];
   if (c.was === 'outsider') return 0.4 + 2.2 * w.unrest[c.cell];
   if (c.was === 'machine') return 1.1;
   // It lives, it is old, and it is asked something every day.
   if (c.was === 'plant') return 0.55 + (c.step > 1 ? 0.2 : 0);
   const hit = w.woes?.worst.some(x => x.y > w.year - 6 && apart(w.m, x.c, c.cell) < 120) ? 1.3 : 0;
   return (c.was === 'woe' ? 0.3 : 0.62) + hit + 0.35 * (w.boon[c.cell] - 1);
+}
+/** A living hero is prayed to while winning, and becomes a dead one like anybody else. */
+function heroic(w: World, c: Cult): number {
+  const p = w.pol[c.ref];
+  if (p.died || p.ruler.name !== c.name) {
+    c.was = 'mortal';
+    tell(c, w.year, `Died, as people do. The prayers did not stop, and nobody told them to`);
+    return 1;
+  }
+  return 1 + 0.12 * p.ruler.won - 0.25 * p.ruler.lost + (p.ruler.great ? 0.4 : 0);
 }
 /** A king is missed most when the realm is going down. */
 const dying = (w: World, c: Cult) => {
@@ -438,4 +476,6 @@ export function newCults(w: World) {
   fromWoes(w);
   fromMachines(w);
   fromOutside(w);
+  fromHeroes(w);
+  fromIdeas(w);
 }

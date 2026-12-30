@@ -9,12 +9,24 @@ import type { MapConfig } from '../terrain';
 import type { World } from '../types';
 import { firstPowers, fromCult, fromFaith, silentFaiths, type First } from './ascend';
 import { growCult, newCults, openCults, type Cult } from './cult';
+import type { AuthKey } from './authority';
+import { takeField } from './field';
+import { gather, mortality } from './mortality';
+import { rankGods } from './ranks';
 import { thieves } from './theft';
 
 export interface Divine {
   id: number;
   cults: Cult[];
   first: First[];
+  /** Which half gods are out with which army this year. See field.ts. */
+  field?: Record<number, { cult: number; good: number; war: number }>;
+  /** What dead gods were gods of, until somebody picks it up. */ loose?: {
+    k: AuthKey;
+    of: string;
+    y: number;
+  }[];
+  /** Ideas that have a god of their own already. */ born?: number[];
 }
 const KEEP = 60;
 /** How much gods matter, from 0 (belief and nothing more) to 2. Worlds with mana have real ones unless told otherwise. */
@@ -45,6 +57,12 @@ export function divine(w: World) {
     if (d.cults.length > KEEP) d.cults = d.cults.filter(c => !c.gone).slice(-KEEP);
   }
   if (!pan) return;
+  takeField(w);
+  if (w.year % 5 === 0) {
+    rankGods(w, pan);
+    mortality(w, pan);
+  }
+  gather(w, pan);
   if (w.year % 10 === 0 && w.year > 60) {
     const living = pan.gods.filter(g => !g.fell).length;
     const r = living < HEAVEN.most ? silentFaiths(w, pan, 0.03)[0] : undefined;

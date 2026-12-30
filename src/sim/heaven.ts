@@ -1,6 +1,8 @@
 // The Pantheon sandbox: gods with a life of their own. They like and dislike each other for reasons that can be read off
 // the world, go to war and make pacts, grow with worship, fade without it, and grow jealous when the player has
 // favourites. The ordinary Pantheon never comes here.
+import { might } from './divine/ranks';
+import { lastBlow } from './divine/mortality';
 import { clamp } from './dmath';
 import { chance, rint, wpick } from './rng';
 import { ev, fresh } from './core';
@@ -421,7 +423,7 @@ function fight(w: World, pan: Pan, b: Bond) {
   const B = pan.gods[b.b - 1];
   if (w.year >= b.next) {
     b.next = w.year + 3 + rint(w, 5);
-    const g = wpick(w, [A, B], x => (x.id === self(pan) ? 0 : 1 + x.power));
+    const g = wpick(w, [A, B], x => (x.id === self(pan) ? 0 : (1 + x.power) * might(x)));
     if (g && strikeAt(w, pan, g, g === A ? B : A)) b.hits[g === A ? 0 : 1]++;
   }
   const age = w.year - b.from;
@@ -484,6 +486,7 @@ function settle(w: World, pan: Pan, b: Bond) {
   }
   const [win, lose] = score > 0 ? [A, B] : [B, A];
   spoils(w, pan, win, lose);
+  if (lastBlow(w, pan, win, lose)) return;
   const pay = Math.floor(lose.power * 0.4);
   lose.power -= pay;
   win.power = Math.min(HEAVEN.full, win.power + pay);

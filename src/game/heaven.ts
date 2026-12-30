@@ -6,11 +6,17 @@ import type { First } from '../sim/divine/ascend';
 import { THEFT, odds } from '../sim/divine/theft';
 import { bond, feeling, reason, BECAUSE } from '../sim/heaven';
 import { nearCity } from '../sim/land';
+import { P } from '../sim/core';
+import { ideaOf } from '../sim/divine/ideas';
+import { nextRank, rankOf } from '../sim/divine/ranks';
+import type { God } from '../sim/pantheon';
 import type { World } from '../sim/types';
 
 export interface GodD {
   id: number;
   title: string;
+  rank: string;
+  /** What the next step asks for. */ next: string;
   was: string;
   /** In the order they are kept, so an order can name one by its place. `odds` is the chance to take it. */
   auth: { key: AuthKey; name: string; how: string; y: number }[];
@@ -30,6 +36,9 @@ export interface CultD {
   at: string;
   souls: number;
   /** How far it is towards godhood. */ far: number;
+  step: string;
+  /** For ideas: what it could never touch. */ but: string;
+  /** The war it is out in. */ war: string;
   auth: string[];
   tale: Told[];
 }
@@ -53,15 +62,33 @@ const WAS: Record<Was, string> = {
   faith: 'a name in a prayer',
   outsider: 'something from outside',
   voice: 'a voice that nobody had heard before',
+  hero: 'a person, and still alive',
+  idea: 'nothing at all',
+  echo: 'what was left of a god',
 };
 export const isWas = (k: Was | undefined) => (k ? WAS[k] : 'always there, by its own account');
 
+const pc = (n: number) => `${Math.round(n * 100)} in a hundred`;
+function ladder(g: God): string {
+  const n = nextRank(g);
+  if (!n) return 'There is nothing above it';
+  return `To be a ${n.name} it would need ${pc(n.share)} of all people, ${n.years} years and ${n.auth} ${n.auth === 1 ? 'authority' : 'authorities'}`;
+}
+function outWith(w: World, cult: number): string {
+  for (const [p, x] of Object.entries(w.divine?.field ?? {})) {
+    if (x.cult === cult) return `It is out with the army of ${P(w.pol[+p])}, in the ${w.wars[x.war].name}`;
+  }
+  return '';
+}
+const STEP = ['a name', 'a name in songs', 'one with a shrine', 'half a god'];
 export function heavenPage(w: World): HeavenD {
   const pan = w.pan;
   const me = pan?.gods[(pan.free ? (pan.you ?? 0) : 1) - 1];
   const gods = (pan?.gods ?? []).map(g => ({
     id: g.id,
     title: titleOf(g.auth),
+    rank: rankOf(g).name,
+    next: ladder(g),
     was: isWas(g.was),
     auth: (g.auth ?? []).map(h => ({ key: h.k, name: AUTHORITIES[h.k].name, how: h.how, y: h.y })),
     odds: me && me !== g && !me.fell ? odds(me, g, w) : 0,
@@ -98,6 +125,9 @@ export function heavenPage(w: World): HeavenD {
       at: nearCity(w, c.cell),
       souls: c.souls,
       far: Math.min(1, c.heat / top),
+      step: STEP[Math.min(3, c.step)],
+      but: ideaOf(c) ? `People pray to ${ideaOf(c)!.name}. ${ideaOf(c)!.but}` : '',
+      war: outWith(w, c.id),
       auth: c.auth.slice(0, 2).map(k => AUTHORITIES[k].name),
       tale: c.tale,
     }));

@@ -42,6 +42,9 @@ export const AUTHORITIES = {
   hoard: a('gold', 'shadow', 3, 'gold', 'madden', 'grant'),
   mana: a('the lines in the ground', 'craft', 4, 'inspire', 'rouse', 'shrine'),
   thought: a('thinking metal', 'craft', 4, 'inspire', 'discord', 'convert'),
+  sun: a('daylight', 'harvest', 4, 'bless', 'drought', 'heal'),
+  night: a('the night', 'shadow', 3, 'madden', 'calm', 'prophet'),
+  luck: a('luck', 'craft', 3, 'gold', 'heir', 'discord'),
   void: a('what is outside', 'shadow', 6, 'madden', 'discord', 'meteor', 'rouse'),
   making: a('the making of things', 'craft', 9, 'bless', 'heal', 'quake', 'volcano', 'settle', 'meteor'),
 } satisfies Record<string, Authority>;

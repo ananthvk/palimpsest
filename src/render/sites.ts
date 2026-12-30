@@ -93,7 +93,7 @@ function fort(g: G, x: number, y: number, s: number, look: number, flag: string)
   path(g, [x, top - s, x + s * 0.8, top - s * 0.75, x, top - s * 0.5]);
 }
 /** Which are worth showing at this distance. Camps are few, so they show at once. */
-const least = { den: 7, spoiled: 0, camp: 0, fort: 9, mega: 3, door: 5 };
+const least = { half: 0, den: 7, spoiled: 0, camp: 0, fort: 9, mega: 3, door: 5 };
 export function sites(s: Scene) {
   if (!s.now2 || !busy() || E.screen === 'title' || !E.f!.sites?.length) return;
   const { g, m, cam, W, H, X, Y } = s;
@@ -111,6 +111,7 @@ export function sites(s: Scene) {
     if (q.kind === 'fort') wall(g, x, y, ends, cam.z);
     if (q.kind === 'camp') camp(g, x, y, r, q.look, css(q.color));
     else if (q.kind === 'fort') fort(g, x, y, r * 0.8, q.look, css(q.color));
+    else if (q.kind === 'half') halfGod(g, x, y - r, r * 1.1, q.look);
     else if (q.kind === 'den') den(g, x + r * 1.5, y, r * 0.8, q.look);
     else if (q.kind === 'spoiled') spoiled(g, x, y, r, q.look);
     else if (q.kind === 'door') door(g, x, y, r * 0.8, q.look);
@@ -127,6 +128,70 @@ export function sites(s: Scene) {
   }
   g.restore();
 }
+/** Half a god: something taller than anything near it, with light behind it. */
+function halfGod(g: G, x: number, y: number, s: number, look: number) {
+  const glow = g.createRadialGradient(x, y - s, 0, x, y - s, s * 2.4);
+  glow.addColorStop(0, 'rgba(255, 233, 160, .85)');
+  glow.addColorStop(1, 'rgba(255, 233, 160, 0)');
+  g.fillStyle = glow;
+  g.beginPath();
+  g.arc(x, y - s, s * 2.4, 0, 7);
+  g.fill();
+  if (look === 3 || look === 4) {
+    // A tree on two roots.
+    g.fillStyle = '#4c6b3a';
+    g.beginPath();
+    g.arc(x, y - s * 1.9, s * 0.95, 0, 7);
+    g.fill();
+    g.stroke();
+    g.fillStyle = '#7b5a3a';
+    path(g, [
+      x - s * 0.2,
+      y - s * 1.1,
+      x + s * 0.2,
+      y - s * 1.1,
+      x + s * 0.55,
+      y,
+      x,
+      y - s * 0.45,
+      x - s * 0.55,
+      y,
+    ]);
+    return;
+  }
+  if (look === 2) {
+    // Shoulders, horns and a good deal of neck.
+    g.fillStyle = '#7d3b46';
+    path(g, [
+      x - s * 1.1,
+      y,
+      x - s * 0.8,
+      y - s * 1.1,
+      x - s * 0.2,
+      y - s * 1.5,
+      x - s * 0.35,
+      y - s * 2.3,
+      x,
+      y - s * 1.9,
+      x + s * 0.35,
+      y - s * 2.3,
+      x + s * 0.2,
+      y - s * 1.5,
+      x + s * 0.8,
+      y - s * 1.1,
+      x + s * 1.1,
+      y,
+    ]);
+    return;
+  }
+  // Somebody in a long coat, or something that has put one on.
+  g.fillStyle = look > 5 ? '#3d3452' : look === 5 ? '#8fa3a8' : '#f3ead2';
+  path(g, [x - s * 0.7, y, x - s * 0.35, y - s * 1.6, x + s * 0.35, y - s * 1.6, x + s * 0.7, y]);
+  g.beginPath();
+  g.arc(x, y - s * 1.95, s * 0.38, 0, 7);
+  g.fill();
+  g.stroke();
+}
 /** A black flag on a crooked pole, with a wave under it for those who live off ships. */
 function den(g: G, x: number, y: number, s: number, sea: number) {
   g.beginPath();
@@ -134,7 +199,18 @@ function den(g: G, x: number, y: number, s: number, sea: number) {
   g.lineTo(x + s * 0.2, y - s * 1.9);
   g.stroke();
   g.fillStyle = '#2b2f36';
-  path(g, [x + s * 0.2, y - s * 1.9, x + s * 1.5, y - s * 1.6, x + s * 1.1, y - s * 1.3, x + s * 1.4, y - s, x + s * 0.1, y - s * 1.1]);
+  path(g, [
+    x + s * 0.2,
+    y - s * 1.9,
+    x + s * 1.5,
+    y - s * 1.6,
+    x + s * 1.1,
+    y - s * 1.3,
+    x + s * 1.4,
+    y - s,
+    x + s * 0.1,
+    y - s * 1.1,
+  ]);
   g.fillStyle = '#eef3ef';
   g.beginPath();
   g.arc(x + s * 0.65, y - s * 1.45, s * 0.2, 0, 7);

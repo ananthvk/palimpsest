@@ -1,5 +1,6 @@
 // Laws of the land: climate, food, people, disease, knowledge, custom and belief. All of it works
 // cell by cell from what the neighbours are doing. Nothing here knows what an empire is.
+import { hook } from './hooks';
 import { skill } from './learning';
 import { isReal } from './real';
 import { realBelief } from './real/belief';
@@ -948,7 +949,7 @@ export function foundFaith(
   return r;
 }
 /** Filled in by the Pantheon, which decides whose faith this is. */
-export const hook = { claim: (_w: World, _id: number, _p: number[], _how: string) => {} };
+export { hook };
 export function belief(w: World) {
   if (isReal(w)) {
     realBelief(w);

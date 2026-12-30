@@ -174,6 +174,14 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Steps to godhood
+
+**What.** Heaven has an order now, all of it in tables under `src/sim/divine/`. `ranks.ts`: new god, settled god, high god, true god. Each step asks for people, years and authorities, gives strength against other gods, and can be lost. `field.ts`: whoever is prayed to enough to be half a god walks about. Half gods (heroes still alive, dead rulers, beasts, walking woods, machines, things from outside) go to war with the realm that holds their place, make its army stronger, fight each other, and are now and then brought down. `ideas.ts`: people pray to the sun, to thunder, to luck. Nothing hears them, and in the end a god is born out of the belief alone, with a hand in what they prayed about and none on the thing itself. `mortality.ts`: gods die when their river dries, when their wood is cut, or in a war they lose badly. Their bones are a metal, what they were god of lies loose until another god picks it up, and an echo of them may stand about in the evening, which can be prayed back into a god.
+
+**Shown.** On the page of gods (rank, what the next step asks, what an idea could never touch, which army a half god is out with) and on the map, where half gods stand taller than anything else.
+
+**Learned.** Importing the metals from the gods closed a circle of files and nothing loaded. Calls that go against the order of files belong in `hooks.ts`, and `hook` moved there from `land.ts`.
+
 ## What people say
 
 **What.** Three things. `src/game/weave.ts` puts most town stories together from parts: something left behind that fits the place, whose it was (read off the event the story grew from), what it does that it should not, and the rule people keep about it. `src/game/voices.ts` lets people in every town talk about what is on their minds today: about thirty topics, each with a test that it is true there now, said with a temper, by somebody with a trade that exists, in the manner of their people. That manner (what they swear by, compare with, begin and end with) is made from the animals, plants and weather of their home and from their own language, so two peoples do not sound alike. `src/sim/tellings.ts` holds several ways of telling the events that happen most.

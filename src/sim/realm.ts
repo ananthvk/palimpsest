@@ -1615,3 +1615,5 @@ export function relOf(p: Polity, q: number): Rel {
   return r;
 }
 void dexp;
+
+hooks.life = life;

@@ -28,6 +28,10 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 
 **Learned.** Still things are painted on their own sheets once for each view, and only people are drawn every frame.
 
+## One map, one question
+- A new first map, **World**, shows everything at once: armies, carts, ships, herds, ruins. Realms is now a plain political map.
+- Every other map shows its answer and the great cities only (`ui/map/busy.ts` says which maps are full). Trade keeps its roads, sea lanes and travellers.
+
 ## Land that looks like land
 - **Mountains stand in chains.** The old height map lifted most of a continent into one plateau, cut flat at the top. Now mountain building is kept apart from the slow swell of a continent, and each is scaled on its own. Plains are low, ranges are narrow and high.
 - **Ridges and gullies** are worked out in the shader by laying grooves of water down the slope, five sizes deep, with light from one side and long shade behind high ground (`RELIEF` in `render/gl.ts`). The setting "Fine mountains" does it for every pixel. Without it the land is drawn once and kept.

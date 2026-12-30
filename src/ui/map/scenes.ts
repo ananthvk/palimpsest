@@ -4,6 +4,7 @@
 //   mid:  water, animals, travellers, armies, battles, the lights of the night
 //   top:  towns, ruins, lairs, names, and marks the player must see
 import { E } from '../engine';
+import { busy } from './busy';
 import { OVER, UNDER, things, type Scene, type Thing } from '../layers';
 import { on } from '../settings';
 import { PW } from '../../sim/powers';
@@ -54,13 +55,15 @@ interface Fight extends Mark {
 export function drawLow(s: Scene, k: Known, d: number) {
   if (E.mode === 'heights') contours(s);
   rivers(s, k);
-  if (s.cam.z >= 12 && playing() && !s.dark && E.mode !== 'heights') woods(s, d);
+  if (s.cam.z >= 12 && playing() && !s.dark && busy()) woods(s, d);
   if (!playing()) return;
   const soil = s.now2 ? E.f!.live.soil : undefined;
-  if (soil && !s.dark && E.mode !== 'heights') cracks(s, soil);
+  if (soil && !s.dark && busy()) cracks(s, soil);
   if (!s.now2 || s.dark || E.mode === 'heights') return;
-  if (E.f!.roads && (E.mode === 'trade' || E.mode === 'land' || s.cam.z > 6)) oldRoads(s);
-  if (E.mode === 'trade' || s.cam.z > 6) routeLines(s);
+  const trade = E.mode === 'trade';
+  if (!trade && !busy()) return;
+  if (E.f!.roads && (trade || E.mode === 'land' || s.cam.z > 6)) oldRoads(s);
+  if (trade || s.cam.z > 6) routeLines(s);
 }
 function rivers(s: Scene, k: Known) {
   const { g, cam, W, H } = s;
@@ -116,8 +119,8 @@ export function lively(z: number, calm: boolean): boolean {
   if (calm || !playing() || !E.f) return false;
   if (E.mode === 'night') return true;
   if (on('water') || on('clouds')) return true;
-  if (on('wild') && z > 6.5) return true;
-  if (on('figures') && E.view === null) return true;
+  if (on('wild') && busy() && z > 6.5) return true;
+  if (on('figures') && (busy() || E.mode === 'trade') && E.view === null) return true;
   return false;
 }
 export function drawMid(s: Scene, k: Known) {
@@ -130,19 +133,20 @@ export function drawMid(s: Scene, k: Known) {
     current(s, k.rivers);
   }
   for (const f of UNDER) f(s);
-  if (plain && on('wild')) wildlife(s, E.layers()!.pop);
-  if (plain && now2 && on('figures')) {
+  if (busy() && on('wild')) wildlife(s, E.layers()!.pop);
+  const trade = E.mode === 'trade';
+  if ((busy() || trade) && now2 && on('figures')) {
     if (E.mode === 'trade' || cam.z > 6) traders(s);
-    if (cam.z > 7) settlers(s);
-    if (cam.z > 11) errands(s);
+    if (busy() && cam.z > 7) settlers(s);
+    if (busy() && cam.z > 11) errands(s);
   }
-  if (now2 && E.mode !== 'heights') battles(s, k);
-  if (now2 && !dark && E.mode === 'realms' && on('figures')) armies(s);
-  if (plain && now2 && on('figures') && cam.z > 4.5) {
+  if (now2 && (busy() || E.mode === 'realms')) battles(s, k);
+  if (now2 && !dark && E.mode === 'live' && on('figures')) armies(s);
+  if (busy() && now2 && on('figures') && cam.z > 4.5) {
     aircraft(s);
     satellites(s);
   }
-  if (plain && on('clouds') && !calm) shadows(s);
+  if (busy() && on('clouds') && !calm) shadows(s);
   if (dark) drawNight(s.g, s.m, E.layers()!, townsNow(now2), cam, s.W, s.H, s.now, calm, k.stamp);
   pings(s);
 }
@@ -247,6 +251,11 @@ function townsNow(now2: boolean): CityV[] {
   }
   return out;
 }
+/** The cities that matter most, more of them the nearer the view. A capital counts for more than its size. */
+function great(all: CityV[], z: number): CityV[] {
+  const weight = (c: CityV) => c.pop * (c.cap ? 3 : 1);
+  return all.sort((a, b) => weight(b) - weight(a)).slice(0, Math.round(16 * Math.max(1, z / 8) ** 1.6));
+}
 const italic = () => E.mode === 'cultures' || E.mode === 'tongues' || E.mode === 'faiths';
 export function drawTop(s: Scene, k: Known) {
   const { g, m, cam, W, H, dark, now2 } = s;
@@ -257,12 +266,13 @@ export function drawTop(s: Scene, k: Known) {
   const taken: Box[] = names.flatMap(n => n.boxes);
   taken.push(...pinBoxes(s));
   const crowded = !bare() || cam.z > 12;
+  const all = busy() || dark || E.mode === 'trade' || E.mode === 'heights';
   const at = arrange(
     look,
     taken,
-    crowded && (!dark || cam.z > 9) ? townsNow(now2) : [],
-    signs && !dark && E.mode !== 'heights' && cam.z >= (bare() ? 5 : 7) ? E.cities.values() : [],
-    signs && now2 && !dark && (cam.z > 4 || E.mode === 'land') ? (E.f!.lairs ?? []) : [],
+    crowded && (!dark || cam.z > 9) ? (all ? townsNow(now2) : great(townsNow(now2), cam.z)) : [],
+    signs && !dark && busy() && cam.z >= (bare() ? 5 : 7) ? E.cities.values() : [],
+    signs && now2 && busy() && (cam.z > 4 || E.mode === 'land') ? (E.f!.lairs ?? []) : [],
     c => E.pols.get(E.layers()!.own[c.cell])?.cells ?? 0,
   );
   k.fights = now2 ? findFights(s) : [];
@@ -273,14 +283,14 @@ export function drawTop(s: Scene, k: Known) {
     flag: c => css(E.pols.get(E.layers()!.own[c.cell])?.color ?? 0xa8324a),
     faith: id => css(E.rels.get(id)?.color ?? 0xf4dc93),
   });
-  if (signs && !dark) markWorks(look, at);
+  if (signs && busy()) markWorks(look, at);
   drawLairs(look, at, q => sprite(m, nature(m).beasts[q.beast]));
   for (const l of at.lairs) if (l.p > 0.5) things.push(lairThing(s, l));
   if (signs) drawRuins(look, at);
   drawNames(g, names, SERIF, dark ? 'rgba(222,231,241,.78)' : spaced ? '#14272f' : '#2b2438', a =>
     dark ? `rgba(8,16,30,${a})` : `rgba(248,249,241,${a})`,
   );
-  if (now2 && !dark && (E.mode === 'cultures' || E.mode === 'knowledge')) standingStill(s);
+  if (now2 && E.mode === 'knowledge') standingStill(s);
   if (signs) for (const f of OVER) f(s);
   pins(s);
   aims(s, k);

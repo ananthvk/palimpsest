@@ -50,7 +50,7 @@ export class Engine {
   cities = new Map<number, CityV>();
   evs: Ev[] = [];
   eras: { y: number; n: string }[] = [];
-  mode: MapMode = 'realms';
+  mode: MapMode = 'live';
   sel: Sel | null = null;
   trail: Sel[] = [];
   view: number | null = null;
@@ -141,7 +141,7 @@ export class Engine {
     this.screen = screen;
     this.arrived = this.asked = false;
     this.legend = undefined;
-    this.mode = save.mode === 'pantheon' && screen === 'play' ? 'faiths' : this.pane ? 'land' : 'realms';
+    this.mode = save.mode === 'pantheon' && screen === 'play' ? 'faiths' : this.pane ? 'land' : 'live';
     this.progress = { year: 0, to: 1, what: 'Raising mountains' };
     this.stale = true;
     const p = this.port;

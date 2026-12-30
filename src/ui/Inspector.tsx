@@ -41,7 +41,7 @@ export function Rich({ s }: { s: string }) {
 export function show(s: Sel) {
   E.select(s);
   if (s.kind === 'polity') {
-    if (!['realms', 'unrest', 'people', 'knowledge', 'trade'].includes(E.mode)) E.setMode('realms');
+    if (!['live', 'realms', 'unrest', 'people', 'knowledge', 'trade'].includes(E.mode)) E.setMode('realms');
     const p = E.pols.get(s.id);
     if (p && !p.died) E.go(p.cap);
   } else if (s.kind === 'culture') {

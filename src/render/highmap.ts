@@ -1,5 +1,6 @@
 // Cities that are not on the ground, drawn on the map beside their town picture and open to a press.
 import { E } from '../ui/engine';
+import { busy } from '../ui/map/busy';
 import { things, type Scene } from '../ui/layers';
 import { on } from '../ui/settings';
 import type { HighKind } from '../sim/heights';
@@ -93,7 +94,7 @@ const SIGN: Record<HighKind, (g: G, colour: string) => void> = {
 };
 
 export function highCities(s: Scene) {
-  if (!s.now2 || !E.f || s.cam.z < 3.4) return;
+  if (!busy() || !s.now2 || !E.f || s.cam.z < 3.4) return;
   const { g, m } = s;
   for (const c of E.f.cities) {
     if (!c.high || (c.dead && !c.high.shut)) continue;

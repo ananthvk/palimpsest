@@ -87,6 +87,7 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [ ] | **The past can be opened** | Click past rulers, dead cities, ruins and fallen realms and read their whole story |
 | [ ] | **Everything kept** | The state of the simulation itself is kept in the browser, so a world opens ready where it was left, with nothing worked out again |
 | [ ] | **Every kind of calamity** | Floods, eruptions, storms, anything a real world has. Made worlds have kinds of their own, such as magic that blows up |
+| [x] | **One map, one question** | A map for everything that moves. The others show only their answer and the great cities |
 | [ ] | **Learning from the enemy** | A weapon or craft used against you can be copied: captured, taken apart, understood |
 | [ ] | **Storms at sea** | Ships can be lost, from the weather and the water they cross |
 

@@ -63,9 +63,9 @@ export function routeLines(s: Scene) {
   for (const r of E.f!.routes) {
     if (r.path.length < 2) continue;
     trace(s, r.path);
-    g.strokeStyle = r.sea ? 'rgba(24,62,84,.5)' : 'rgba(110,62,24,.6)';
+    g.strokeStyle = r.sea ? 'rgba(14,52,86,.85)' : 'rgba(110,62,24,.6)';
     g.lineWidth = Math.min(3, 0.8 + r.v * 0.25);
-    g.setLineDash(r.sea ? [2, 5] : [6, 4]);
+    g.setLineDash(r.sea ? [4, 5] : [6, 4]);
     g.stroke();
   }
   g.setLineDash([]);

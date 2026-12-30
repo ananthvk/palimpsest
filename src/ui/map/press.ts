@@ -56,6 +56,6 @@ export function pressLand(c: number) {
   if (town) E.select({ kind: 'city', id: town });
   else if (E.mode === 'cultures' || E.mode === 'tongues') E.select({ kind: 'culture', id: l.cul[c] });
   else if (E.mode === 'faiths') E.select({ kind: 'religion', id: l.rel[c] });
-  else if (E.mode === 'realms' && own) E.select({ kind: 'polity', id: own });
+  else if ((E.mode === 'realms' || E.mode === 'live') && own) E.select({ kind: 'polity', id: own });
   else E.select({ kind: 'cell', id: c });
 }

@@ -3,6 +3,7 @@ import type { Paint } from './gl';
 import type { CulV, Layers, Live, PolV, RelV } from '../protocol';
 import { RULERS } from './rulers';
 export type MapMode =
+  | 'live'
   | 'realms'
   | 'cultures'
   | 'tongues'
@@ -17,6 +18,11 @@ export type MapMode =
   | 'money'
   | 'heights';
 export const MODES: { key: MapMode; name: string; note: string }[] = [
+  {
+    key: 'live',
+    name: 'World',
+    note: 'Everything at once: realms, armies, carts, ships, herds and ruins. The other maps show one thing each.',
+  },
   { key: 'realms', name: 'Realms', note: 'Who rules. Stripes are land held by an invading army.' },
   { key: 'cultures', name: 'Cultures', note: 'Who lives here. Stripes show a second people mixed in. Bare land has nobody in it.' },
   { key: 'tongues', name: 'Languages', note: 'Related languages share a hue.' },
@@ -24,7 +30,7 @@ export const MODES: { key: MapMode; name: string; note: string }[] = [
   { key: 'knowledge', name: 'Knowledge', note: 'Pale lands know little, dark lands know much.' },
   { key: 'people', name: 'People', note: 'How many live here.' },
   { key: 'unrest', name: 'Unrest', note: 'Red lands are close to revolt.' },
-  { key: 'trade', name: 'Trade', note: 'Goods and rumours on the move.' },
+  { key: 'trade', name: 'Trade', note: 'Blue lines are sea lanes, brown ones are roads. The thicker the line, the more goes along it.' },
   { key: 'land', name: 'Land', note: 'The world with no borders. Pale patches are worn out soil.' },
   { key: 'night', name: 'Night', note: 'The world after dark, lit by the people in it.' },
   { key: 'rule', name: 'Rule', note: 'Who decides in each realm.' },
@@ -145,7 +151,7 @@ export function paintMap(
       const p = pol.get(o);
       id[i] = o;
       if (p) hex(col, i, p.color, 120);
-    } else if (mode === 'realms') {
+    } else if (mode === 'realms' || mode === 'live') {
       const o = l.own[i];
       const p = pol.get(o);
       id[i] = o;
@@ -219,6 +225,9 @@ export function paintMap(
     fill = 0.8;
     terr = 0.8;
     glow = 0.55;
+  } else if (mode === 'live') {
+    fill = 0.7;
+    terr = 0.62;
   } else if (mode === 'heights') {
     terr = 1;
     glow = 0;

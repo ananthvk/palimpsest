@@ -19,7 +19,7 @@ export function paintMap(m: StaticMap, mode: MapMode, l: Layers & Partial<Live>,
   let fill = 0.92, terr = 0.3, glow = 1;
   for (const i of m.landCells) {
     if (mode === 'realms') { const o = l.own[i], p = pol.get(o); id[i] = o; if (p) { let c = p.color; if (l.occ && p.over && p.bond) { const q = pol.get(p.over); if (q) c = tint(q.color, p.color); } hex(col, i, c, 235); } const oc = l.occ?.[i]; if (oc) { const q = pol.get(oc); if (q) hex(col2, i, q.color, 128); } }
-    else if (mode === 'cultures') { const c = l.cul[i], v = cul.get(c); id[i] = c; if (v) hex(col, i, v.color, 215); const c2 = l.cul2?.[i]; if (c2 && l.mix && l.mix[i] > 26) { const q = cul.get(c2); if (q) hex(col2, i, q.color, l.mix[i]); } }
+    else if (mode === 'cultures') { const c = l.cul[i], v = cul.get(c); id[i] = c; if (v) hex(col, i, v.color, 215); const c2 = l.cul2?.[i]; if (c2 && l.mix && l.mix[i] > 26) { const q = cul.get(c2); if (q) hex(col2, i, q.color, Math.min(255, l.mix[i] * 1.7)); } }
     else if (mode === 'tongues') { const v = cul.get(l.cul[i]); id[i] = v ? v.lang + 1 : 0; if (v) { const t = tongueColor(v); put(col, i, t[0], t[1], t[2], 220); } }
     else if (mode === 'faiths') { const r = l.rel[i], v = rel.get(r); id[i] = r; if (v) { if (v.folk) hex(col, i, tint(v.color, 0xd6d8cc), 105); else hex(col, i, v.color, 225); } const r2 = l.rel2?.[i]; if (r2 && l.rmix && l.rmix[i] > 26) { const q = rel.get(r2); if (q && !(q.folk && !v?.folk && l.rmix[i] < 60)) hex(col2, i, q.color, l.rmix[i]); } }
     else if (mode === 'land') { id[i] = 0; }

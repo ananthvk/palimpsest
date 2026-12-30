@@ -3,7 +3,7 @@ import { clamp, dexp } from './dmath';
 import { rnd, rint, chance, pick, wpick } from './rng';
 import { NL } from './terrain';
 import { TECHS, TK, has } from './tech';
-import { F, P, V, cellsOf, ev, holder } from './core';
+import { index, F, P, V, cellsOf, ev, holder } from './core';
 import { langDist } from './language';
 import { GOV, end, foes, hooks, monarchic, newRuler, relOf, sailRange, take, title, crown, closeReign } from './realm';
 import { nearCity } from './land';
@@ -94,7 +94,7 @@ function settleWar(w: World, W: War) {
   if (x >= 1 || (yrs > 2 && chance(w, x * x * 0.28)) || yrs > 40) peace(w, W, ta > td * 1.2 && ta > 0 ? 'a' : td > ta * 1.2 ? 'd' : '', '');
 }
 export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
-  W.to = w.year; w.active = w.active.filter(x => x !== W.id); const all = [...W.a, ...W.d]; for (const q of all) { const p = w.pol[q]; p.wars = w.active.filter(x => w.wars[x].a.includes(q) || w.wars[x].d.includes(q)).length; }
+  index(w); W.to = w.year; w.active = w.active.filter(x => x !== W.id); const all = [...W.a, ...W.d]; for (const q of all) { const p = w.pol[q]; p.wars = w.active.filter(x => w.wars[x].a.includes(q) || w.wars[x].d.includes(q)).length; }
   const A = w.pol[W.a[0]], D = w.pol[W.d[0]]; const [ws, ls] = win === 'd' ? [W.d, W.a] : [W.a, W.d]; const X = w.pol[ws[0]], L = w.pol[ls[0]]; let got = 0; const total = L.died ? 0 : cellsOf(L.id).length;
   const fell = !L.died && ws.includes(w.occ[L.cap]);
   for (const q of all) for (const i of [...cellsOf(q)]) { const o = w.occ[i]; if (!o || !all.includes(o)) continue; const winner = win && ws.includes(o) && !w.pol[o].died; if (winner && w.own[i] === q && ls.includes(q)) { const to = w.pol[o]; let from: number | undefined; for (let e = 0; e < 8; e++) { const j = w.m.nb[i * 8 + e]; if (j >= 0 && w.own[j] === to.id) from = j; } take(w, to, i, from); w.unrest[i] = clamp(w.unrest[i] + 0.1); got++; } else w.occ[i] = 0; }

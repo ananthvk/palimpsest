@@ -1,6 +1,6 @@
 // Laws of the land: climate, food, people, disease, knowledge, custom and belief. All of it works
 // cell by cell from what the neighbours are doing. Nothing here knows what an empire is.
-import { clamp, dsin, dlog } from './dmath';
+import { sq, clamp, dsin, dlog } from './dmath';
 import { rnd, rint, gauss, chance, pick, hash01, wpick } from './rng';
 import { B, R, NL } from './terrain';
 import { TECHS, NT, TK, canLearn, has, bitcount } from './tech';
@@ -29,12 +29,12 @@ export function quake(w: World, c: number, volcano: boolean) {
   if (w.pop[c] > 4) ev(w, 'nature', w.pop[c] > 20 ? 2 : 1, volcano ? `A mountain near ${nearCity(w, c)} opens and buries the land in ash` : `The earth shakes ${nearCity(w, c)} to the ground`, c);
 }
 export function nearCity(w: World, c: number): string {
-  let b = 0, bd = 150; for (let k = 1; k < w.cities.length; k++) { const t = w.cities[k]; if (t.dead) continue; const d = (w.m.sx[t.cell] - w.m.sx[c]) ** 2 + (w.m.sy[t.cell] - w.m.sy[c]) ** 2; if (d < bd) { bd = d; b = k; } }
+  let b = 0, bd = 150; for (let k = 1; k < w.cities.length; k++) { const t = w.cities[k]; if (t.dead) continue; const d = sq(w.m.sx[t.cell] - w.m.sx[c]) + sq(w.m.sy[t.cell] - w.m.sy[c]); if (d < bd) { bd = d; b = k; } }
   return b ? V(w.cities[b]) : `the ${w.cultures[w.cul[c]]?.adj ?? 'empty'} country`;
 }
 export function disk(w: World, c: number, r: number, f: (i: number, fall: number) => void) {
   const m = w.m, x = m.sx[c], y = m.sy[c], x0 = Math.max(0, Math.floor(x - r)), x1 = Math.min(m.w - 1, Math.floor(x + r)), y0 = Math.max(0, Math.floor(y - r)), y1 = Math.min(m.h - 1, Math.floor(y + r));
-  for (let b = y0; b <= y1; b++) for (let a = x0; a <= x1; a++) { const i = b * m.w + a; if (!m.land[i]) continue; const d = Math.sqrt((m.sx[i] - x) ** 2 + (m.sy[i] - y) ** 2); if (d <= r) f(i, 1 - (d / r) ** 2); }
+  for (let b = y0; b <= y1; b++) for (let a = x0; a <= x1; a++) { const i = b * m.w + a; if (!m.land[i]) continue; const d = Math.sqrt(sq(m.sx[i] - x) + sq(m.sy[i] - y)); if (d <= r) f(i, 1 - sq(d / r)); }
 }
 
 export function people(w: World) {
@@ -188,12 +188,12 @@ export function ethnogenesis(w: World) {
   if (c) {
     let sx = 0, sy = 0, sp = 0; const cs: number[] = [];
     for (const i of m.landCells) if (w.cul[i] === c.id) { const p = w.pop[i] + 0.1; sx += w.dx[i] * p; sy += w.dy[i] * p; sp += p; cs.push(i); }
-    sx /= sp; sy /= sp; const thr = 0.27 + 30 / (cs.length + 60) + 0.0003 * live.length * live.length, far = (i: number) => w.cul[i] === c.id && (w.dx[i] - sx) ** 2 + (w.dy[i] - sy) ** 2 > thr * thr;
+    sx /= sp; sy /= sp; const thr = 0.27 + 30 / (cs.length + 60) + 0.0003 * live.length * live.length, far = (i: number) => w.cul[i] === c.id && sq(w.dx[i] - sx) + sq(w.dy[i] - sy) > thr * thr;
     const seeds = cs.filter(far);
     if (seeds.length > 14) { const g = region(w, pick(w, seeds), far); if (g.length > 14 && g.length < cs.length * 0.7) {
       const home = g.reduce((a, b) => (w.pop[b] > w.pop[a] ? b : a)); w.langs.push(daughter(w, w.langs[c.lang], w.langs.length, w.year));
       const n = addCulture(w, { lang: w.langs.length - 1, home, parents: [c.id], how: `Grew apart from the ${c.name}`, tr: traitsFor(w, home, c.tr.map(t => clamp(t + gauss(w) * 0.12, 0.05, 0.95))), descent: chance(w, 0.12) ? (rint(w, 3) as 0 | 1 | 2) : c.descent });
-      for (const i of g) w.cul[i] = n.id; ev(w, 'culture', 1, `The speech of ${nearCity(w, home)} has drifted so far that its people are now called ${C(n)}, no longer ${C(c)}`, home);
+      for (const i of g) w.cul[i] = n.id; ev(w, 'culture', 1, pick(w, [`The speech of ${nearCity(w, home)} has drifted so far that its people are now called ${C(n)}, no longer ${C(c)}`, `Traders from ${nearCity(w, home)} need an interpreter to talk to other ${C(c)}. They call themselves ${C(n)} now`, `Cut off from the other ${C(c)}, the people of ${nearCity(w, home)} have become ${C(n)}`, `In ${nearCity(w, home)}, children no longer understand the old ${c.name} songs. They are ${C(n)}`]), home);
     } }
   }
   for (let k = 0; k < 14; k++) {
@@ -244,8 +244,8 @@ export function belief(w: World) {
       p.rel = x.id; x.how = `Broke from ${r.name} under ${x.founder}`; ev(w, 'faith', 2, `${x.founder} of ${P(p)} breaks with ${F(r)} and founds ${F(x)}`, p.cap); void c;
     }
   }
-  for (let k = 0; k < 6; k++) { const i = m.landCells[rint(w, m.landCells.length)]; if (w.rmix[i] < 0.34 || w.pop[i] < 4 || !w.rel2[i]) continue; const a = w.religions[w.rel[i]], b = w.religions[w.rel2[i]]; if ((a.folk && b.folk) || a.parents.includes(b.id) || b.parents.includes(a.id)) continue;
-    if (!chance(w, 0.07 * (a.toler + b.toler) / (1 + n * n * 0.03))) continue; const g = region(w, i, j => w.rmix[j] > 0.2 && (w.rel[j] === a.id || w.rel[j] === b.id) && (w.rel2[j] === a.id || w.rel2[j] === b.id), 60); if (g.length < 7) continue;
+  for (let k = 0; k < 22; k++) { const i = m.landCells[rint(w, m.landCells.length)]; if (w.rmix[i] < 0.3 || w.pop[i] < 4 || !w.rel2[i]) continue; const a = w.religions[w.rel[i]], b = w.religions[w.rel2[i]]; if ((a.folk && b.folk) || a.parents.includes(b.id) || b.parents.includes(a.id)) continue;
+    if (!chance(w, 0.5 * (a.toler + b.toler) / (1 + n * n * 0.03))) continue; const g = region(w, i, j => w.rmix[j] > 0.12 && (w.rel[j] === a.id || w.rel[j] === b.id) && (w.rel2[j] === a.id || w.rel2[j] === b.id), 60); if (g.length < 6) continue;
     const x = foundFaith(w, i, [a, b], 'syncretic'); x.how = `Grew where ${a.name} and ${b.name} shared shrines`; for (const j of g) { w.rel[j] = x.id; w.rel2[j] = 0; w.rmix[j] = 0; } ev(w, 'faith', 2, `Shrines shared by ${F(a)} and ${F(b)} give rise to a joined faith, ${F(x)}`, i); break; }
 }
 export function prophet(w: World, i: number, force: boolean): Religion {

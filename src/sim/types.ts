@@ -16,7 +16,7 @@ export interface Polity {
   id: number; stem: string; name: string; adj: string; color: number; cul: number; rel: number; cap: number; born: number; died: number; gov: Gov; ruler: Ruler; dyn: number;
   gold: number; legit: number; over: number; bond: '' | 'vassal' | 'union'; bondY: number; k0: number; k1: number; goods: number;
   cells: number; pop: number; man: number; mil: number; asab: number; reach: number; income: number; trade: number; unrest: number; exhaust: number; rot: number;
-  peak: number; peakY: number; relto: Map<number, Rel>; reigns: Reign[]; parent: number; how: string; end: string; elect: number; wars: number; capY: number; ncul: number; warsWon: number; drift: number;
+  peak: number; peakY: number; relto: Map<number, Rel>; reigns: Reign[]; parent: number; how: string; end: string; elect: number; wars: number; capY: number; ncul: number; warsWon: number; drift: number; golden?: number;
 }
 export interface City { id: number; name: string; gloss: string; past: { name: string; y: number }[]; cell: number; founded: number; by: number; pop: number; peak: number; trade: number; wonders: { name: string; y: number }[]; dead: number; lang: number }
 export interface War { id: number; name: string; a: number[]; d: number[]; from: number; to: number; cause: string; exA: number; exD: number; takenA: number; takenD: number; result: string; dead: number; holy: boolean }

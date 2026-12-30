@@ -53,7 +53,7 @@ export const idx = { start: new Int32Array(1), list: new Int32Array(1) };
 export function index(w: World) {
   const np = w.pol.length, lc = w.m.landCells;
   if (idx.start.length < np + 2) idx.start = new Int32Array(np * 2 + 64);
-  if (idx.list.length < lc.length) idx.list = new Int32Array(lc.length);
+  idx.list = new Int32Array(lc.length); // fresh, so a list someone is still walking never shifts under them
   const st = idx.start; st.fill(0);
   for (const i of lc) st[w.own[i] + 1]++;
   for (let k = 0; k <= np; k++) st[k + 1] += st[k];

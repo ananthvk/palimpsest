@@ -40,3 +40,5 @@ export const dcos = (x: number) => dsin(x + PI / 2);
 export const clamp = (x: number, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+/** Squares by multiplying: the power operator may round differently from one browser to the next. */
+export const sq = (x: number) => x * x;

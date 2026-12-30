@@ -36,7 +36,7 @@ describe('the world', () => {
 });
 describe('foundations', () => {
   it('has maths that matches the built-in functions closely', () => { for (const x of [-20, -1.3, 0, 0.4, 3, 15]) { expect(dexp(x) / Math.exp(x)).toBeCloseTo(1, 9); expect(dsin(x)).toBeCloseTo(Math.sin(x), 8); } expect(dlog(37)).toBeCloseTo(Math.log(37), 9); expect(dpow(8, 0.62)).toBeCloseTo(8 ** 0.62, 8); });
-  it('keeps browser-dependent maths out of the simulation', () => { for (const f of readdirSync('src/sim')) expect(readFileSync(`src/sim/${f}`, 'utf8').match(/Math\.(sin|cos|tan|exp|pow|log\w*|atan2?|hypot|random)\(/g) ?? [], f).toEqual([]); });
+  it('keeps browser-dependent maths out of the simulation', () => { for (const f of readdirSync('src/sim')) expect(readFileSync(`src/sim/${f}`, 'utf8').match(/Math\.(sin|cos|tan|exp|pow|log\w*|atan2?|hypot|random)\(| \*\* (?!31)\d/g) ?? [], f).toEqual([]); });
   it('has a technology tree with no loops or gaps', () => { for (const t of TECHS) for (const p of PRE[t.id]) { expect(p).toBeDefined(); expect(TECHS[p].era).toBeLessThanOrEqual(t.era); } });
   it('round-trips a world link and rejects junk', () => { const s = { v: 1 as const, cfg, acts: [{ y: 40, k: 'bless' as const, c: 900 }], year: 300, mode: 'sandbox' as const }; const d = decode(encode(s))!; expect(d.cfg).toEqual(cfg); expect(d.acts[0]).toMatchObject({ y: 40, k: 'bless', c: 900 }); const q = decode(encode({ ...s, mode: 'pantheon', hard: 1.5, pick: [3, 'Ōb'] }))!; expect(q).toMatchObject({ mode: 'pantheon', hard: 1.5, pick: [3, 'Ōb'], year: 300 }); expect(q.acts).toHaveLength(1); expect(decode('garbage')).toBeNull(); expect(decode('')).toBeNull(); });
 });

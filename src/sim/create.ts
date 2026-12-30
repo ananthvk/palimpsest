@@ -1,5 +1,5 @@
 import { buildMap, type MapConfig } from './terrain';
-import { clamp } from './dmath';
+import { sq, clamp } from './dmath';
 import { rnd, rint, gauss, hash, pick, chance } from './rng';
 import { newLang, peopleName, adjective, godName } from './language';
 import { TK, NT } from './tech';
@@ -39,7 +39,7 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
   for (let t = 0; seeds.length < want && t < 6000; t++) {
     const i = m.landCells[rint(w, m.landCells.length)]; if (m.fert[i] < 0.12 && !chance(w, 0.04)) continue; if (m.massSize[m.mass[i]] < 12) continue;
     if (t % 700 === 699) gap *= 0.8;
-    if (seeds.every(s => (m.sx[s] - m.sx[i]) ** 2 + (m.sy[s] - m.sy[i]) ** 2 > gap * gap)) seeds.push(i);
+    if (seeds.every(s => sq(m.sx[s] - m.sx[i]) + sq(m.sy[s] - m.sy[i]) > gap * gap)) seeds.push(i);
   }
   const best = f().fill(1e9), buckets: number[][] = [];
   const put = (i: number, d: number) => { best[i] = d; (buckets[Math.floor(d)] ||= []).push(i); };
@@ -53,7 +53,7 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
   for (const i of m.landCells) { if (!w.cul[i]) { w.cul[i] = 1; w.rel[i] = 1; } setFood(w, i); w.pop[i] = w.food[i] * (0.4 + rnd(w) * 0.5); w.dx[i] = gauss(w) * 0.1; w.dy[i] = gauss(w) * 0.1; }
   // Farming begins on its own in a few river valleys, never in just one.
   const hearth = [...m.landCells].filter(i => m.fert[i] > 0.75).sort((a, b) => m.fert[b] + Math.min(1, m.flux[b] / 60) - m.fert[a] - Math.min(1, m.flux[a] / 60)), hs: number[] = [];
-  for (const i of hearth) { if (hs.length >= 6) break; if (hs.every(s => (m.sx[s] - m.sx[i]) ** 2 + (m.sy[s] - m.sy[i]) ** 2 > 600)) { hs.push(i); learn(w, i, TK.farming); learn(w, i, TK.pottery); for (let d = 0; d < 8; d++) { const j = m.nb[i * 8 + d]; if (j >= 0 && m.land[j]) learn(w, j, TK.farming); } } }
+  for (const i of hearth) { if (hs.length >= 6) break; if (hs.every(s => sq(m.sx[s] - m.sx[i]) + sq(m.sy[s] - m.sy[i]) > 600)) { hs.push(i); learn(w, i, TK.farming); learn(w, i, TK.pottery); for (let d = 0; d < 8; d++) { const j = m.nb[i * 8 + d]; if (j >= 0 && m.land[j]) learn(w, j, TK.farming); } } }
   for (const i of m.landCells) if (m.biome[i] === B.Steppe && chance(w, 0.02)) learn(w, i, TK.herding);
   w.firsts.farming = w.firsts.pottery = w.firsts.herding = 1; void NT; return w;
 }

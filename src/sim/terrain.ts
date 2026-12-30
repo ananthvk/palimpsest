@@ -1,4 +1,4 @@
-import { clamp, dsin, lerp, smooth, dexp } from './dmath';
+import { sq, clamp, dsin, lerp, smooth, dexp } from './dmath';
 import { Noise } from './noise';
 import { hash01, rnd, rint, range } from './rng';
 
@@ -206,6 +206,6 @@ function seaLinks(m: StaticMap) {
 }
 export function cellAt(m: StaticMap, x: number, y: number): number {
   const X = Math.floor(x), Y = Math.floor(y); let b = -1, bd = 1e9;
-  for (let j = Y - 1; j <= Y + 1; j++) for (let i = X - 1; i <= X + 1; i++) { if (i < 0 || j < 0 || i >= m.w || j >= m.h) continue; const k = j * m.w + i, d = (m.sx[k] - x) ** 2 + (m.sy[k] - y) ** 2; if (d < bd) { bd = d; b = k; } }
+  for (let j = Y - 1; j <= Y + 1; j++) for (let i = X - 1; i <= X + 1; i++) { if (i < 0 || j < 0 || i >= m.w || j >= m.h) continue; const k = j * m.w + i, d = sq(m.sx[k] - x) + sq(m.sy[k] - y); if (d < bd) { bd = d; b = k; } }
   return b;
 }

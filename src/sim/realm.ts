@@ -1,6 +1,6 @@
 // Laws of power: how a crowd becomes a state, how far its orders carry, who inherits it,
 // and what happens in the places that no longer listen.
-import { clamp, dexp, dpow } from './dmath';
+import { sq, clamp, dexp, dpow } from './dmath';
 import { rnd, rint, gauss, chance, pick, wpick } from './rng';
 import { B, NL, R, RES_VALUE, RESOURCES } from './terrain';
 import { TECHS, TK, has } from './tech';
@@ -137,8 +137,8 @@ export function realms(w: World) {
 export function collapse(w: World, p: Polity, why: string): number {
   const cs = [...cellsOf(p.id)].filter(i => w.own[i] === p.id); if (cs.length < 40) return 0; const m = w.m; const seats: number[] = [p.cap];
   const cit = cs.filter(i => w.city[i] && i !== p.cap).sort((a, b) => w.cities[w.city[b]].pop * (0.5 + w.unrest[b]) - w.cities[w.city[a]].pop * (0.5 + w.unrest[a])), gap = 0.5 * cs.length / (3 + rnd(w) * 4);
-  for (const i of cit) if (seats.length < 9 && seats.every(s => (m.sx[s] - m.sx[i]) ** 2 + (m.sy[s] - m.sy[i]) ** 2 > gap)) seats.push(i); if (seats.length < 3) return 0;
-  const g: number[][] = seats.map(() => []); for (const i of cs) { let b = 0, bd = 1e9; for (let k = 0; k < seats.length; k++) { const d = ((m.sx[seats[k]] - m.sx[i]) ** 2 + (m.sy[seats[k]] - m.sy[i]) ** 2) * (w.cul[i] === w.cul[seats[k]] ? 0.55 : 1) * (k ? 1 : 0.8); if (d < bd) { bd = d; b = k; } } g[b].push(i); }
+  for (const i of cit) if (seats.length < 9 && seats.every(s => sq(m.sx[s] - m.sx[i]) + sq(m.sy[s] - m.sy[i]) > gap)) seats.push(i); if (seats.length < 3) return 0;
+  const g: number[][] = seats.map(() => []); for (const i of cs) { let b = 0, bd = 1e9; for (let k = 0; k < seats.length; k++) { const d = (sq(m.sx[seats[k]] - m.sx[i]) + sq(m.sy[seats[k]] - m.sy[i])) * (w.cul[i] === w.cul[seats[k]] ? 0.55 : 1) * (k ? 1 : 0.8); if (d < bd) { bd = d; b = k; } } g[b].push(i); }
   const old = p.name, born: string[] = []; for (let k = 1; k < seats.length; k++) if (g[k].length >= 5) { const n = secede(w, p, g[k], seats[k], `One of the realms that ${the(old)} broke into`); n.asab = 0.55; born.push(P(n)); }
   p.rot = 0.15; p.legit = 0.3; p.exhaust = 0.4; for (const x of p.relto.values()) x.truce = Math.max(x.truce, w.year + 4); ev(w, 'state', cs.length > 160 ? 3 : 2, `${P(p)} falls apart. ${why} ${born.length} new realms divide it: ${born.slice(0, 4).join(', ')}${born.length > 4 ? ' and others' : ''}`, p.cap); return born.length;
 }
@@ -192,7 +192,7 @@ export function life(w: World, p: Polity, forced = false) {
 export function civilWar(w: World, p: Polity, dead: string) {
   const cs = [...cellsOf(p.id)].filter(i => w.own[i] === p.id); if (cs.length < 14) return;
   const cit = cs.filter(i => w.city[i] && i !== p.cap && w.dist[i] > 3); const s = cit.length ? wpick(w, cit, i => w.dist[i] * (1.2 - w.ctl[i]) + 0.1)! : cs.reduce((a, b) => (w.dist[b] > w.dist[a] ? b : a));
-  const g = region(w, s, j => w.own[j] === p.id && (w.m.sx[j] - w.m.sx[s]) ** 2 + (w.m.sy[j] - w.m.sy[s]) ** 2 < (w.m.sx[j] - w.m.sx[p.cap]) ** 2 + (w.m.sy[j] - w.m.sy[p.cap]) ** 2); if (g.length < 6 || g.length > cs.length * 0.8) return;
+  const g = region(w, s, j => w.own[j] === p.id && sq(w.m.sx[j] - w.m.sx[s]) + sq(w.m.sy[j] - w.m.sy[s]) < sq(w.m.sx[j] - w.m.sx[p.cap]) + sq(w.m.sy[j] - w.m.sy[p.cap])); if (g.length < 6 || g.length > cs.length * 0.8) return;
   const n = secede(w, p, g, s, `Split from ${p.name} in the war over ${dead}'s crown`); n.gov = p.gov === 'empire' ? 'kingdom' : p.gov; n.asab = 0.6; rename(w, n); ev(w, 'war', cs.length > 50 ? 2 : 1, `Civil war: ${n.ruler.name} raises a rival crown at ${nearCity(w, s)} and ${P(n)} breaks from ${P(p)}`, s);
   hooks.war(w, n, p, 'succession');
 }
@@ -257,12 +257,12 @@ export function commerce(w: World) {
   for (let i = w.routes.length - 1; i >= 0; i--) { const r = w.routes[i], a = w.cities[r.a], b = w.cities[r.b], ha = holder(w, a.cell), hb = holder(w, b.cell); if (a.dead || b.dead || w.year - r.born > 45 || foes(w, ha, hb)) { w.routes.splice(i, 1); continue; } const v = r.v * (1 - w.unrest[a.cell] * 0.4); a.trade += v * 0.015; b.trade += v * 0.015; if (ha) w.pol[ha].trade += v * 0.5; if (hb) w.pol[hb].trade += v * 0.5; if ((w.year + i) % 4 === 0) for (const c of r.path) if (m.land[c]) w.traffic[c] = Math.min(6, w.traffic[c] + v * 0.035); }
   if (live.length < 2) return; const tries = Math.min(3, 1 + Math.floor(live.length / 60));
   for (let t = 0; t < tries && w.routes.length < 150; t++) { const a = wpick(w, live, c => c.pop)!; const ka = w.k0[a.cell], kb = w.k1[a.cell]; let rg = 11; for (const q of TECHS) if (q.trade && has(ka, kb, q.id)) rg += q.trade * 14; const sr = sailRange(ka, kb); rg += sr;
-    const goodsA = w.own[a.cell] ? w.pol[w.own[a.cell]].goods : 0, cand = live.filter(b => b !== a && (m.sx[b.cell] - m.sx[a.cell]) ** 2 + (m.sy[b.cell] - m.sy[a.cell]) ** 2 < rg * rg && !foes(w, holder(w, a.cell), holder(w, b.cell)) && !w.routes.some(r => (r.a === a.id && r.b === b.id) || (r.a === b.id && r.b === a.id))); const b = wpick(w, cand, b => { const g = (w.own[b.cell] ? w.pol[w.own[b.cell]].goods : 0) & ~goodsA; let n = 1; for (let x = 1; x < RESOURCES.length; x++) if ((g >> x) & 1) n += RES_VALUE[x]; return (b.pop * n) / (6 + (m.sx[b.cell] - m.sx[a.cell]) ** 2 + (m.sy[b.cell] - m.sy[a.cell]) ** 2); }); if (!b) continue;
+    const goodsA = w.own[a.cell] ? w.pol[w.own[a.cell]].goods : 0, cand = live.filter(b => b !== a && sq(m.sx[b.cell] - m.sx[a.cell]) + sq(m.sy[b.cell] - m.sy[a.cell]) < rg * rg && !foes(w, holder(w, a.cell), holder(w, b.cell)) && !w.routes.some(r => (r.a === a.id && r.b === b.id) || (r.a === b.id && r.b === a.id))); const b = wpick(w, cand, b => { const g = (w.own[b.cell] ? w.pol[w.own[b.cell]].goods : 0) & ~goodsA; let n = 1; for (let x = 1; x < RESOURCES.length; x++) if ((g >> x) & 1) n += RES_VALUE[x]; return (b.pop * n) / (6 + sq(m.sx[b.cell] - m.sx[a.cell]) + sq(m.sy[b.cell] - m.sy[a.cell])); }); if (!b) continue;
     const path = findPath(w, a.cell, b.cell, sr, rg * 2.4); if (!path) continue; const sea = path.some(i => !m.land[i]), v = Math.sqrt(a.pop * b.pop) * 0.12 * (sea ? 1.4 : 1); w.routes.push({ a: a.id, b: b.id, path, born: w.year, sea, v: Math.min(12, v) }); }
 }
 const gs = { c: new Float32Array(0), f: new Int32Array(0), s: new Int32Array(0), n: 0 };
 function findPath(w: World, a: number, b: number, sr: number, max: number): number[] | null {
-  const m = w.m; if (gs.c.length !== m.n) { gs.c = new Float32Array(m.n); gs.f = new Int32Array(m.n); gs.s = new Int32Array(m.n); gs.n = 0; } const st = ++gs.n; heapD.length = 0; heapI.length = 0; gs.c[a] = 0; gs.s[a] = st; gs.f[a] = -1; const h = (i: number) => 0.45 * Math.sqrt((m.sx[i] - m.sx[b]) ** 2 + (m.sy[i] - m.sy[b]) ** 2); hpush(h(a), a); let it = 0;
+  const m = w.m; if (gs.c.length !== m.n) { gs.c = new Float32Array(m.n); gs.f = new Int32Array(m.n); gs.s = new Int32Array(m.n); gs.n = 0; } const st = ++gs.n; heapD.length = 0; heapI.length = 0; gs.c[a] = 0; gs.s[a] = st; gs.f[a] = -1; const h = (i: number) => 0.45 * Math.sqrt(sq(m.sx[i] - m.sx[b]) + sq(m.sy[i] - m.sy[b])); hpush(h(a), a); let it = 0;
   while (heapD.length && it++ < 4500) { const i = hpop(); if (i === b) { const p = [b]; let c = b; while (gs.f[c] >= 0) { c = gs.f[c]; p.push(c); } return p.reverse(); } const d = gs.c[i];
     for (let q = 0; q < 8; q++) { const j = m.nb[i * 8 + q]; if (j < 0) continue; let c: number; if (m.land[j]) c = m.rough[j] * (1 - 0.4 * w.dev[j]) + (m.land[i] ? 0 : 0.8); else { if (!sr || (sr < 9 && m.biome[j] === B.Ocean)) continue; c = 0.5 + 2 / (sr + 1) + (m.land[i] ? 0.8 : 0); } if (q & 1) c *= 1.35; const e = d + c; if (e > max) continue; if (gs.s[j] !== st || e < gs.c[j] - 1e-6) { gs.s[j] = st; gs.c[j] = e; gs.f[j] = i; hpush(e + h(j), j); } } }
   return null;

@@ -199,45 +199,146 @@ Guarani|Guarani|-24.5|-55.0|tupi|1|tupi
 Mapuche|Mapuche|-38.5|-72.0|mapuche|0|mapuche
 Tehuelche|Tehuelche|-46.0|-69.5|mapuche|1|mapuche
 `;
-export const PEOPLES: RealPeople[] = TABLE.trim()
-  .split('\n')
-  .map(l => {
-    const [name, adj, lat, lon, family, age, pool] = l.split('|');
-    return { name, adj, lat: +lat, lon: +lon, family, age: +age, pool };
-  });
+/** Peoples who come from settlers far from home. Any people may become one of these. */
+const SETTLED = `
+Americans|American|39.0|-80.0|new|5|english
+Quebecois|Quebecois|47.0|-72.0|new|5|french
+Canadians|Canadian|45.5|-79.5|new|5|english
+Mexicans|Mexican|21.0|-101.0|new|5|spanish
+Texans|Texan|31.0|-98.0|new|5|english
+Californians|Californian|37.0|-120.5|new|5|english
+Cubans|Cuban|22.0|-79.5|new|5|spanish
+Haitians|Haitian|19.0|-72.4|new|5|french
+Jamaicans|Jamaican|18.1|-77.3|new|5|english
+Guatemalans|Guatemalan|14.8|-90.5|new|5|spanish
+Colombians|Colombian|5.5|-74.5|new|5|spanish
+Venezuelans|Venezuelan|9.0|-67.0|new|5|spanish
+Peruvians|Peruvian|-11.0|-76.0|new|5|spanish
+Bolivians|Bolivian|-17.5|-65.5|new|5|spanish
+Brazilians|Brazilian|-18.0|-44.5|new|5|portuguese
+Paraguayans|Paraguayan|-25.0|-57.0|new|5|spanish
+Argentines|Argentine|-34.5|-61.0|new|5|spanish
+Uruguayans|Uruguayan|-33.0|-56.0|new|5|spanish
+Chileans|Chilean|-34.0|-71.0|new|5|spanish
+Afrikaners|Afrikaner|-29.5|25.0|new|5|dutch
+Mauritians|Mauritian|-20.2|57.5|new|5|french
+Siberians|Siberian|57.0|85.0|new|4|russian
+Australians|Australian|-34.0|149.0|new|5|english
+Queenslanders|Queensland|-25.0|150.0|new|5|english
+New Zealanders|New Zealand|-42.0|172.5|new|5|english
+`;
+const read = (table: string): RealPeople[] =>
+  table
+    .trim()
+    .split('\n')
+    .map(l => {
+      const [name, adj, lat, lon, family, age, pool] = l.split('|');
+      return { name, adj, lat: +lat, lon: +lon, family, age: +age, pool };
+    });
+export const PEOPLES = read(TABLE);
+export const SETTLERS = read(SETTLED);
 /** First names, men and then women, by the peoples who use them. */
 export const FIRST_NAMES: Record<string, [string, string]> = {
-  sumer: ['Gudea Urnammu Shulgi Enlil Lugal Dudu Ennatum Mesilim', 'Kubaba Baranamtarra Ninbanda Shiptu Geme Nintur'],
-  akkad: ['Sargon Naram Rimush Ashur Nabu Hammurabi Shamash Adad Zimri', 'Enheduanna Tashlultum Sammuramat Zakutu Iltani Belit'],
-  canaan: ['Hiram Hanno Hamilcar Mago Hannibal Ahiram Bomilcar Adon', 'Elissa Sophonisba Arishat Jezebel Batnoam Yamma'],
-  hebrew: ['David Solomon Josiah Jonathan Judah Eleazar Simon Ezra Asa', 'Miriam Deborah Hannah Salome Judith Abigail Ruth'],
-  arab: ['Khalid Umar Harun Yusuf Hassan Tariq Salim Mansur Idris Faisal', 'Zaynab Layla Khawla Shajar Lubna Arwa Safiya Mariam'],
-  ethiop: ['Ezana Kaleb Lalibela Yekuno Amda Zara Fasil Tewodros Menelik', 'Makeda Gudit Mentewab Taytu Zewditu Eleni'],
-  egypt: ['Khufu Djoser Ahmose Thutmose Seti Ramesses Amenhotep Pepi Senusret', 'Hatshepsut Nefertari Tiye Merneith Sobekneferu Ahhotep Isetnofret'],
-  nubia: ['Piye Taharqa Shabaka Alara Kashta Arkamani Natakamani', 'Amanirenas Amanitore Shanakdakhete Amanishakheto Abar'],
-  berber: ['Massinissa Jugurtha Juba Koceila Yusuf Tashfin Izem Ziri', 'Dihya Tinhinan Tanit Kahina Zaynab Lalla'],
-  hittite: ['Hattusili Mursili Suppiluliuma Tudhaliya Muwatalli Telipinu Arnuwanda', 'Puduhepa Asmunikal Harapsili Kammani Nikalmati'],
-  greek: ['Alexandros Leonidas Perikles Solon Philippos Demetrios Kimon Lysandros Nikias', 'Aspasia Olympias Berenike Kleopatra Helene Gorgo Phile'],
-  latin: ['Marcus Lucius Gaius Quintus Publius Titus Aulus Decimus Servius', 'Livia Julia Cornelia Octavia Fulvia Claudia Aurelia'],
+  sumer: [
+    'Gudea Urnammu Shulgi Enlil Lugal Dudu Ennatum Mesilim',
+    'Kubaba Baranamtarra Ninbanda Shiptu Geme Nintur',
+  ],
+  akkad: [
+    'Sargon Naram Rimush Ashur Nabu Hammurabi Shamash Adad Zimri',
+    'Enheduanna Tashlultum Sammuramat Zakutu Iltani Belit',
+  ],
+  canaan: [
+    'Hiram Hanno Hamilcar Mago Hannibal Ahiram Bomilcar Adon',
+    'Elissa Sophonisba Arishat Jezebel Batnoam Yamma',
+  ],
+  hebrew: [
+    'David Solomon Josiah Jonathan Judah Eleazar Simon Ezra Asa',
+    'Miriam Deborah Hannah Salome Judith Abigail Ruth',
+  ],
+  arab: [
+    'Khalid Umar Harun Yusuf Hassan Tariq Salim Mansur Idris Faisal',
+    'Zaynab Layla Khawla Shajar Lubna Arwa Safiya Mariam',
+  ],
+  ethiop: [
+    'Ezana Kaleb Lalibela Yekuno Amda Zara Fasil Tewodros Menelik',
+    'Makeda Gudit Mentewab Taytu Zewditu Eleni',
+  ],
+  egypt: [
+    'Khufu Djoser Ahmose Thutmose Seti Ramesses Amenhotep Pepi Senusret',
+    'Hatshepsut Nefertari Tiye Merneith Sobekneferu Ahhotep Isetnofret',
+  ],
+  nubia: [
+    'Piye Taharqa Shabaka Alara Kashta Arkamani Natakamani',
+    'Amanirenas Amanitore Shanakdakhete Amanishakheto Abar',
+  ],
+  berber: [
+    'Massinissa Jugurtha Juba Koceila Yusuf Tashfin Izem Ziri',
+    'Dihya Tinhinan Tanit Kahina Zaynab Lalla',
+  ],
+  hittite: [
+    'Hattusili Mursili Suppiluliuma Tudhaliya Muwatalli Telipinu Arnuwanda',
+    'Puduhepa Asmunikal Harapsili Kammani Nikalmati',
+  ],
+  greek: [
+    'Alexandros Leonidas Perikles Solon Philippos Demetrios Kimon Lysandros Nikias',
+    'Aspasia Olympias Berenike Kleopatra Helene Gorgo Phile',
+  ],
+  latin: [
+    'Marcus Lucius Gaius Quintus Publius Titus Aulus Decimus Servius',
+    'Livia Julia Cornelia Octavia Fulvia Claudia Aurelia',
+  ],
   etruscan: ['Lars Aule Larth Vel Arruns Thefarie Caile', 'Tanaquil Ramtha Larthia Velia Thania'],
   iberia: ['Indibil Mandonio Orison Culchas Edecon Besadino', 'Himilce Imilce Neitin Tannepaeser'],
   basque: ['Eneko Antso Garcia Xabier Iker Peio', 'Amaia Oneka Toda Maite Ainhoa Nerea'],
-  celt: ['Vercingetorix Brennus Ambiorix Cassivellaunus Caratacus Dumnorix Bellovesus', 'Boudica Cartimandua Onomaris Chiomara Brigita'],
-  irish: ['Brian Niall Cormac Conall Diarmait Aedan Fergus Malcolm Donnchad', 'Maeve Grainne Aoife Gormlaith Deirdre Sorcha'],
+  celt: [
+    'Vercingetorix Brennus Ambiorix Cassivellaunus Caratacus Dumnorix Bellovesus',
+    'Boudica Cartimandua Onomaris Chiomara Brigita',
+  ],
+  irish: [
+    'Brian Niall Cormac Conall Diarmait Aedan Fergus Malcolm Donnchad',
+    'Maeve Grainne Aoife Gormlaith Deirdre Sorcha',
+  ],
   welsh: ['Llywelyn Owain Rhodri Hywel Gruffudd Rhys Maredudd', 'Gwenllian Nest Angharad Siwan Branwen'],
-  german: ['Otto Heinrich Friedrich Konrad Alaric Ludwig Clovis Theodoric Karl', 'Adelheid Mathilde Hildegard Gisela Kunigunde Amalia'],
-  norse: ['Harald Erik Olaf Sven Knut Sigurd Magnus Leif Ragnar', 'Astrid Ingrid Freydis Sigrid Gunnhild Ragnhild Margrete'],
-  english: ['Alfred Edward Henry William John Richard Thomas George Edmund', 'Elizabeth Anne Mary Victoria Matilda Eleanor Jane'],
-  dutch: ['Willem Maurits Johan Pieter Cornelis Hendrik Adriaan', 'Wilhelmina Johanna Beatrix Saskia Kenau Emma'],
-  french: ['Louis Philippe Charles Henri Jean Robert Hugues Napoléon', 'Jeanne Catherine Aliénor Blanche Isabelle Marguerite'],
-  spanish: ['Fernando Alfonso Felipe Carlos Rodrigo Sancho Diego Pedro', 'Isabel Urraca Juana Teresa Leonor Inés'],
+  german: [
+    'Otto Heinrich Friedrich Konrad Alaric Ludwig Clovis Theodoric Karl',
+    'Adelheid Mathilde Hildegard Gisela Kunigunde Amalia',
+  ],
+  norse: [
+    'Harald Erik Olaf Sven Knut Sigurd Magnus Leif Ragnar',
+    'Astrid Ingrid Freydis Sigrid Gunnhild Ragnhild Margrete',
+  ],
+  english: [
+    'Alfred Edward Henry William John Richard Thomas George Edmund',
+    'Elizabeth Anne Mary Victoria Matilda Eleanor Jane',
+  ],
+  dutch: [
+    'Willem Maurits Johan Pieter Cornelis Hendrik Adriaan',
+    'Wilhelmina Johanna Beatrix Saskia Kenau Emma',
+  ],
+  french: [
+    'Louis Philippe Charles Henri Jean Robert Hugues Napoléon',
+    'Jeanne Catherine Aliénor Blanche Isabelle Marguerite',
+  ],
+  spanish: [
+    'Fernando Alfonso Felipe Carlos Rodrigo Sancho Diego Pedro',
+    'Isabel Urraca Juana Teresa Leonor Inés',
+  ],
   portuguese: ['Afonso João Manuel Henrique Dinis Vasco Pedro', 'Inês Filipa Leonor Maria Teresa Beatriz'],
-  italian: ['Lorenzo Cosimo Giovanni Francesco Galeazzo Vittorio Ludovico Enrico', 'Caterina Lucrezia Bianca Isabella Matilde Giovanna'],
+  italian: [
+    'Lorenzo Cosimo Giovanni Francesco Galeazzo Vittorio Ludovico Enrico',
+    'Caterina Lucrezia Bianca Isabella Matilde Giovanna',
+  ],
   romanian: ['Mircea Stefan Mihai Radu Basarab Alexandru Iancu', 'Maria Elena Ruxandra Ana Domnica'],
   slav: ['Samo Rurik Mal Boz Dragomir Milos Borislav', 'Libuse Olga Milena Slava Rada'],
-  polish: ['Kazimierz Mieszko Bolesław Władysław Zygmunt Jan Stanisław', 'Jadwiga Anna Barbara Emilia Dobrawa'],
+  polish: [
+    'Kazimierz Mieszko Bolesław Władysław Zygmunt Jan Stanisław',
+    'Jadwiga Anna Barbara Emilia Dobrawa',
+  ],
   czech: ['Václav Karel Otakar Jan Jiří Zikmund', 'Ludmila Eliška Anežka Libuše Božena'],
-  russian: ['Ivan Vladimir Yaroslav Dmitri Pyotr Mikhail Alexei Boris', 'Olga Yekaterina Sofia Anna Yelena Natalia'],
+  russian: [
+    'Ivan Vladimir Yaroslav Dmitri Pyotr Mikhail Alexei Boris',
+    'Olga Yekaterina Sofia Anna Yelena Natalia',
+  ],
   serb: ['Stefan Dušan Lazar Simeon Tomislav Boris Ivan', 'Milica Jelena Mara Simonida Teodora'],
   balt: ['Mindaugas Gediminas Algirdas Vytautas Jogaila Kęstutis', 'Birutė Morta Ona Aldona Barbora'],
   finn: ['Lalli Väinö Kaarle Matti Eero Lembitu Olli', 'Aino Kaija Helka Maarit Linda Inkeri'],
@@ -245,9 +346,18 @@ export const FIRST_NAMES: Record<string, [string, string]> = {
   siberia: ['Tygyn Bolot Nyurgun Ailek Dugar Sebyan', 'Udagan Aiyyna Tuyara Nyurguyana Kyunney'],
   georgia: ['Bagrat Davit Giorgi Vakhtang Erekle Pharnavaz', 'Tamar Rusudan Ketevan Nino Mariam'],
   armenia: ['Tigran Artashes Ashot Gagik Trdat Levon Vardan', 'Zabel Parandzem Ani Erato Khosrovanush'],
-  persia: ['Kurush Darayavaush Khosrow Ardashir Shapur Mehrdad Abbas Karim Nader', 'Atossa Purandokht Azarmidokht Shirin Parisa Amastri'],
-  dravida: ['Rajaraja Rajendra Karikala Krishna Pulakeshin Harihara Bukka Vikrama', 'Rudrama Mangammal Velu Kundavai Chennamma Abbakka'],
-  india: ['Chandragupta Ashoka Samudra Harsha Bhoja Prithviraj Shivaji Pratap Akbar', 'Lakshmi Ahilya Durgavati Prabhavati Tarabai Raziya'],
+  persia: [
+    'Kurush Darayavaush Khosrow Ardashir Shapur Mehrdad Abbas Karim Nader',
+    'Atossa Purandokht Azarmidokht Shirin Parisa Amastri',
+  ],
+  dravida: [
+    'Rajaraja Rajendra Karikala Krishna Pulakeshin Harihara Bukka Vikrama',
+    'Rudrama Mangammal Velu Kundavai Chennamma Abbakka',
+  ],
+  india: [
+    'Chandragupta Ashoka Samudra Harsha Bhoja Prithviraj Shivaji Pratap Akbar',
+    'Lakshmi Ahilya Durgavati Prabhavati Tarabai Raziya',
+  ],
   bengal: ['Gopala Dharmapala Lakshman Ganesha Isa Siraj', 'Rani Bhavashankari Rashmoni Chandrabati Khana'],
   punjab: ['Ranjit Hari Jassa Porus Baba Sukha', 'Jind Sada Bhago Sahib Mehtab'],
   lanka: ['Vijaya Parakramabahu Dutugemunu Kassapa Devanampiya', 'Anula Lilavati Sivali Dona Kalyanavati'],
@@ -255,10 +365,16 @@ export const FIRST_NAMES: Record<string, [string, string]> = {
   burma: ['Anawrahta Kyansittha Bayinnaung Alaungpaya Mindon', 'Shin Supayalat Pwa Mibaya Thiri'],
   china: ['Wen Zheng Bang Shimin Kuangyin Yuanzhang Jing Che Yan', 'Zhao Cixi Ban Lü Xian Yifu'],
   mongol: ['Temujin Ogedei Kublai Mongke Batu Dayan Altan', 'Sorghaghtani Mandukhai Khutulun Börte Töregene'],
-  turk: ['Osman Mehmed Suleiman Alp Bumin Timur Selim Tughril Bayezid', 'Roxelana Kösem Tomyris Nurbanu Turhan Saray'],
+  turk: [
+    'Osman Mehmed Suleiman Alp Bumin Timur Selim Tughril Bayezid',
+    'Roxelana Kösem Tomyris Nurbanu Turhan Saray',
+  ],
   manchu: ['Nurhaci Hong Aguda Dorgon Wanyan Fulin', 'Bumbutai Abahai Yehe Hoifa'],
   korea: ['Gwanggaeto Jangsu Wang Seong Sejong Taejo Munmu', 'Seondeok Jindeok Hwanghu Shin Soheon'],
-  japan: ['Yoritomo Takauji Nobunaga Ieyasu Hideyoshi Kiyomori Michinaga', 'Himiko Suiko Masako Jitō Murasaki Nene'],
+  japan: [
+    'Yoritomo Takauji Nobunaga Ieyasu Hideyoshi Kiyomori Michinaga',
+    'Himiko Suiko Masako Jitō Murasaki Nene',
+  ],
   ainu: ['Shakushain Koshamain Onibishi Tekemari', 'Imekanu Chiri Rera Nupuri'],
   viet: ['Bo Linh Loi Hue Quang Hoan Thai', 'Trac Nhi Trieu Lan Ngoc Mai'],
   khmer: ['Jayavarman Suryavarman Yasovarman Indravarman Rajendravarman', 'Jayadevi Indradevi Soma Kanitha'],
@@ -267,7 +383,10 @@ export const FIRST_NAMES: Record<string, [string, string]> = {
   java: ['Hayam Gajah Airlangga Ken Senopati Agung', 'Tribhuwana Gayatri Shima Kartini Dedes'],
   philip: ['Lakandula Rajah Humabon Soliman Lapu Datu', 'Urduja Gabriela Maria Dayang Tandang'],
   malagasy: ['Andriana Radama Ralambo Andrianampoinimerina', 'Ranavalona Rasoherina Rafohy Rangita'],
-  poly: ['Kamehameha Tamatoa Umi Hongi Tawhiao Pomare Malietoa', 'Salamasina Liliuokalani Kaahumanu Hinemoa Moana'],
+  poly: [
+    'Kamehameha Tamatoa Umi Hongi Tawhiao Pomare Malietoa',
+    'Salamasina Liliuokalani Kaahumanu Hinemoa Moana',
+  ],
   papua: ['Kombe Wamp Tiki Ongka Mek', 'Yagl Kuma Nori Wena'],
   austral: ['Yagan Pemulwuy Windradyne Bennelong Wonga', 'Barangaroo Mirrin Kirra Alinta Lowanna'],
   mande: ['Sundiata Musa Sakura Uli Samori Lat Biton', 'Kassi Nana Sogolon Aline Ndate'],
@@ -286,10 +405,16 @@ export const FIRST_NAMES: Record<string, [string, string]> = {
   dene: ['Akaitcho Manuelito Cochise Thanadelthur Mangas', 'Lozen Asdzaa Dahteste Haseya'],
   coast: ['Sealth Koyah Cunnyha Tomol Kitsap', 'Kikisoblu Weetamoo Solita Ilchee'],
   algic: ['Tecumseh Pontiac Tamanend Poundmaker Metacom', 'Weetamoo Nokomis Nanye Oshki'],
-  iroquois: ['Hiawatha Deganawida Sequoyah Tadodaho Oconostota Dragging', 'Jigonsaseh Nanyehi Ahyoka Wilma Degonwadonti'],
+  iroquois: [
+    'Hiawatha Deganawida Sequoyah Tadodaho Oconostota Dragging',
+    'Jigonsaseh Nanyehi Ahyoka Wilma Degonwadonti',
+  ],
   lakota: ['Tatanka Mahpiya Tasunke Sinte Gall Cahokia', 'Winyan Wastewin Zintkala Hanwi'],
   pueblo: ['Popé Catiti Tupatu Naranjo', 'Kaya Povi Tsankawi Nampeyo'],
-  nahua: ['Itzcoatl Moctezuma Ahuitzotl Axayacatl Nezahualcoyotl Tlacaelel Cuauhtemoc', 'Atotoztli Xochitl Malinalxochitl Papantzin Citlali'],
+  nahua: [
+    'Itzcoatl Moctezuma Ahuitzotl Axayacatl Nezahualcoyotl Tlacaelel Cuauhtemoc',
+    'Atotoztli Xochitl Malinalxochitl Papantzin Citlali',
+  ],
   zapotec: ['Cosijoeza Cosijopi Zaachila Dzahui Ocho', 'Donaji Xunashi Seis Tres'],
   maya: ['Pakal Kinich Yax Sihyaj Jasaw Kawil Hunac', 'Kabel Sak Yohl Wak Chanil Ixchel'],
   taino: ['Caonabo Guarionex Hatuey Agueybana Tamanaco', 'Anacaona Higuanama Yuiza Loiza'],

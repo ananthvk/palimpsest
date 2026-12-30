@@ -73,7 +73,7 @@ export type Idea = keyof typeof IDEA | Concept;
 const isConcept = (x: string): x is Concept => (CONCEPTS as readonly string[]).includes(x);
 /** The word for an idea in a tongue. Cousin tongues have cousin words. */
 export const say = (L: Lang[], id: number, x: Idea, syllables?: number): string =>
-  isConcept(x) ? wordFor(L, id, x) : word(L, id, IDEA[x], syllables);
+  L[id].real ? x : isConcept(x) ? wordFor(L, id, x) : word(L, id, IDEA[x], syllables);
 export const knows = (x: string): x is Idea => isConcept(x) || x in IDEA;
 
 const born = (l: Lang): Habit => {
@@ -120,6 +120,7 @@ export function compound(L: Lang[], id: number, describe: string, thing: string)
 }
 /** The name of a country, made out of what it is named after. */
 export function countryName(L: Lang[], id: number, stem: string): string {
+  if (L[id].real) return stem;
   const h = habit(L, id);
   const low = stem.toLowerCase();
   const land = say(L, id, 'land', 1);
@@ -133,6 +134,7 @@ export function countryName(L: Lang[], id: number, stem: string): string {
 }
 /** The name of a people, made out of what they are named after. */
 export const folkName = (L: Lang[], id: number, stem: string): string => {
+  if (L[id].real) return stem;
   const tail = L[id].suf.people || say(L, id, 'people', 1);
   return cap(join(stem.toLowerCase().replace(/[aeiouy]+$/, ''), tail));
 };
@@ -186,6 +188,7 @@ const vowels = (a: string, b: string) =>
 const UNIT = /tz|ts|tl|sh|ch|th|kh|gh|ph|ng|qu|[aeiou]+|y(?=[aeiou])|[bcdfghjklmnpqrstvwxz]|y/g;
 /** A foreign name in the mouths of the speakers of another tongue. */
 export function bend(L: Lang[], id: number, name: string): string {
+  if (L[id].real) return name;
   const l = L[id];
   const shifted = (a: string[]) => a.map(x => apply(x, l.shifts)).filter(x => x);
   const starts = shifted(l.ons).filter(x => SOUND[x]);

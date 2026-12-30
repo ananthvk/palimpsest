@@ -2,6 +2,7 @@
 import { view } from './thought/questions';
 import { apart } from './around';
 import { L as Law } from './laws';
+import { isReal, realAdjective, realmName } from './real';
 import { sq, clamp } from './dmath';
 import { chance, pick, rint, wpick } from './rng';
 import { C, P, V, addCul, addRel, cellsOf, ev, fresh, index, know, setFood } from './core';
@@ -166,6 +167,7 @@ function voyage(w: World, i: number, who: string) {
         ),
       );
     }
+    if (isReal(w)) name = realmName(w, best, w.cul[i], 900) ?? `New ${w.cities[w.city[p.cap]].name}`;
     w.colonies.push({ name, cell: best, by: w.cul[i], pol: p.id, y: w.year, founder: who, done: 0 });
     ev(
       w,
@@ -224,7 +226,7 @@ function colonies(w: World) {
     const n = secede(w, p, g, c.cell, `Settled by ${c.founder} in year ${c.y} as a colony of ${p.name}`);
     if (!w.alive.some(q => w.pol[q].stem === c.name)) {
       n.stem = c.name;
-      n.adj = adjective(c.name);
+      n.adj = realAdjective(w, c.name) ?? adjective(c.name);
       rename(w, n);
     }
     ev(

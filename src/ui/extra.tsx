@@ -79,6 +79,8 @@ export function More({ s }: { s: Sel }) {
     </>
   );
 }
+/** Pages of tales, skies and letters that the game makes up. On the Earth with real names they would be untrue. */
+const madeUp = () => !E.save?.cfg.real;
 /** Extra tabs of the encyclopedia. `when` hides a tab that has nothing to show yet. */
 export const TABS: {
   key: string;
@@ -86,10 +88,10 @@ export const TABS: {
   when?: () => boolean;
   page: ComponentType<{ close: () => void }>;
 }[] = [
-  { key: 'scripts', name: 'Writing', page: Scripts },
+  { key: 'scripts', name: 'Writing', when: madeUp, page: Scripts },
   { key: 'money', name: 'Money', page: Cabinet },
-  { key: 'sky', name: 'The sky', page: SkyTab },
-  { key: 'gods', name: 'Gods', page: Gods },
+  { key: 'sky', name: 'The sky', when: madeUp, page: SkyTab },
+  { key: 'gods', name: 'Gods', when: madeUp, page: Gods },
   { key: 'magic', name: 'Magic', when: () => !!E.m?.mana, page: MagicPage },
   { key: 'minds', name: 'Machines that think', when: () => !!E.f?.minds, page: MachinesPage },
   { key: 'questions', name: 'Great questions', page: Questions },

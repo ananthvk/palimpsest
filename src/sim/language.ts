@@ -2,6 +2,8 @@
 // and a daughter language replays the same roots through its own sound changes, so related
 // peoples end up with recognisably related names.
 import { hash, hash01, rnd, rint, pick, chance, type HasRng } from './rng';
+import { FIRST_NAMES } from './real/peoples';
+import { TOWN_ENDINGS } from './real/cities';
 
 export interface Lang {
   id: number;
@@ -18,6 +20,7 @@ export interface Lang {
   syl: number;
   shifts: [string, string][];
   suf: Partial<Record<Suffix, string>>;
+  /** Which list of real first names its speakers use. Only where names are real. */ real?: string;
 }
 export type Suffix = 'land' | 'city' | 'people' | 'faith' | 'fem' | 'masc';
 
@@ -242,7 +245,8 @@ export const CONCEPTS = [
   'eagle',
 ] as const;
 export type Concept = (typeof CONCEPTS)[number];
-export const wordFor = (langs: Lang[], id: number, c: Concept) => word(langs, id, 1000 + CONCEPTS.indexOf(c));
+export const wordFor = (langs: Lang[], id: number, c: Concept): string =>
+  langs[id].real ? c : word(langs, id, 1000 + CONCEPTS.indexOf(c));
 const fresh = (w: HasRng) => 5000 + rint(w, 1e6);
 const nice = (gen: () => string, lo = 4, hi = 10): string => {
   let s = gen();
@@ -250,7 +254,14 @@ const nice = (gen: () => string, lo = 4, hi = 10): string => {
   return cap(s);
 };
 
+/** A real first name, from the list of the people who speak this tongue. */
+function realName(w: HasRng, pool: string, fem: boolean): string {
+  const [men, women] = FIRST_NAMES[pool];
+  return pick(w, (fem ? women : men).split(' '));
+}
 export function personName(w: HasRng, L: Lang[], id: number, fem: boolean): string {
+  const real = L[id].real;
+  if (real) return realName(w, real, fem);
   // Most people are named from a small common stock, so names recur within a people.
   return nice(
     () =>
@@ -268,6 +279,12 @@ export function placeName(
   id: number,
   hints: Concept[],
 ): { name: string; gloss: string } {
+  const real = L[id].real;
+  if (real) {
+    const who = realName(w, real, false);
+    const end = TOWN_ENDINGS[real];
+    return { name: end ? join(who, end) : `${who} Town`, gloss: '' };
+  }
   if (hints.length && chance(w, 0.6)) {
     const adj = pick(w, [
       'new',
@@ -294,7 +311,7 @@ export function placeName(
 }
 export const peopleName = (w: HasRng, L: Lang[], id: number) => nice(() => word(L, id, fresh(w), 2), 4, 8);
 export const landName = (L: Lang[], id: number, stem: string) =>
-  cap(join(stem.toLowerCase().replace(/[aeiouy]+$/, ''), L[id].suf.land || 'a'));
+  L[id].real ? stem : cap(join(stem.toLowerCase().replace(/[aeiouy]+$/, ''), L[id].suf.land || 'a'));
 export const adjective = (s: string) => {
   const b = s.replace(/[aeiouy]+$/i, '');
   return (
@@ -304,11 +321,12 @@ export const adjective = (s: string) => {
 };
 /** How a foreign name sounds after it passes into this language. */
 export function borrow(L: Lang[], id: number, name: string): string {
+  if (L[id].real) return name;
   const s = tidy(apply(name.toLowerCase(), L[id].shifts.slice(-3)));
   return cap(s.length < 3 ? name.toLowerCase() : s);
 }
 export const godName = (w: HasRng, L: Lang[], id: number) =>
-  nice(() => word(L, id, 3000 + rint(w, 400), 2), 3, 8);
+  L[id].real ? 'the ancestors' : nice(() => word(L, id, 3000 + rint(w, 400), 2), 3, 8);
 export const faithName = (w: HasRng, L: Lang[], id: number, stem: string) =>
   cap(join(stem.toLowerCase(), L[id].suf.faith ?? 'ism'));
 /** Distance between two tongues, 0 for the same and 1 for unrelated. */

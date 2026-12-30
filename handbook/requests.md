@@ -110,7 +110,7 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [x] | **Rivers that do not crawl** | They looked like worms or snakes. Smoother courses, green banks, and no moving dashes |
 | [x] | **Plain maps** | Maps of cultures, languages, faiths, knowledge and people are flat sheets with no terrain in them |
 | [x] | **Trees where trees grow** | Woods follow rain, warmth, height and rivers |
-| [ ] | **Real Earth with real names** | A mode of its own: the real map with real peoples, realms, cities and tongues in their homelands. History is still played out by the rules, but tends towards what happened. The Earth map with made names stays as another choice |
+| [x] | **Real Earth with real names** | A mode of its own: the real map with real peoples, realms, cities and tongues in their homelands. History is still played out by the rules, but tends towards what happened. The Earth map with made names stays as another choice |
 | [x] | **A round world** | The east and west edges are joined, for ships, trade, wars, winds and the view. The map stays flat to look at |
 | [x] | **The shape of the world** | People argue about whether the world is flat. Myths, sailors and scholars take sides, somebody sails round it, and what people believe changes. The same for other great turns of thought and industry. In invented worlds the flat earth may be the truth: the shape of the world is a setting, and a flat one has an edge and something holding it up, a beast perhaps |
 | [x] | **Sins and virtues** | Beasts, and people of power, have the great vices of old stories, pride, greed, lust, envy, gluttony, wrath and sloth, and the virtues against them. They act on them |
@@ -142,6 +142,11 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [ ] | **Plants with parts that do things** | Plants are grown by rule, as the encyclopedia already draws them. Root, shoot, leaf, flower, fruit and bark each may feed, heal, poison, dye, build or wake something. Some plants are sacred. Pressing a plant on the map opens its page |
 | [ ] | **Plants that wake** | A plant that is prayed to for long enough can begin to think, and rise like anything else |
 | [ ] | **Levels of godhood** | Gods are not all of one rank. Each ascent makes one stronger, step by step, up to a true god |
+| [ ] | **A page of every law** | One page lists every law of the world, with its own switch and its own numbers to set. In the game modes it stays shut unless the player chooses to allow cheats. So each new law is registered in one list with a switch and its settings, never buried in code |
+| [ ] | **Wars over what grows and what is dug** | A spice, a drug plant or any other good that is rare enough is worth fighting for, between tribes, kingdoms and continents. Trade in it can make or ruin a country |
+| [ ] | **Plants that change the mind** | Some plants bring visions, calm or craving, by which part is used. Shamans and priests use some of them. Some countries forbid them, and then a hidden market grows |
+| [ ] | **Drugs made by craft** | Later ages make new ones. In worlds with powers, some raise strength or mana, at a price |
+| [ ] | **More than one power side by side** | A world may hold mana, divine power and others at once, each with its own rules, and people who can use one, both or neither |
 
 ## Where the unfinished parts are
 

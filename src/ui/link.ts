@@ -39,6 +39,7 @@ export function measure(shape: Shape, size: number): { w: number; h: number } {
  */
 export const FIELDS: Record<string, (v: unknown) => unknown> = {
   make: cleanMake,
+  real: v => (v === true ? true : undefined),
   drawn: cleanDrawn,
   economy: cleanEconomy,
   myth: cleanMyth,

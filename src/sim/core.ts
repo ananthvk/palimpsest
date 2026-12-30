@@ -4,6 +4,8 @@ import { TECHS, has, TK } from './tech';
 import { STATE_WORDS } from './styles';
 import { raceOf } from './race';
 import { fit } from './voice';
+import { isReal } from './real';
+import { fair } from './real/belief';
 import type { Ev, EvKind, Polity, World, City, Culture, Religion } from './types';
 
 export const LAW = {
@@ -17,6 +19,7 @@ export const LAW = {
   claim: 1,
 };
 export function ev(w: World, k: EvKind, i: number, s: string, c = -1) {
+  if (isReal(w) && !fair(w, s)) return;
   const race = w.m.nat?.folk[0].race && c >= 0 ? raceOf(w, w.cul[c]) : undefined;
   if (race) s = fit(w.m, race.words, s);
   w.out.push({ y: w.year, k, i, s: upper(agree(s)), c } satisfies Ev);

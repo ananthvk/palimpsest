@@ -11,6 +11,7 @@ import {
   knowledge,
   people,
 } from './land';
+import { isReal } from './real';
 import { poison } from './after/poison';
 import { shelters } from './after/shelters';
 import { machines } from './machines';
@@ -113,15 +114,16 @@ export function step(w: World) {
   shelters(w);
   beasts(w);
   heights(w);
-  heavens(w);
+  if (!isReal(w)) heavens(w);
   thought(w);
   magic(w);
-  blood(w);
+  // Real peoples are not given made up skies, bloodlines or gods that walk about.
+  if (!isReal(w)) blood(w);
   peoples(w);
   index(w);
   tints(w);
   names(w);
   eras(w);
-  divine(w);
+  if (!isReal(w)) divine(w);
   pantheon(w);
 }

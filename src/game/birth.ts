@@ -20,8 +20,9 @@ export function birthOf(w: World, id: number): BirthD | null {
   const held = new Map<number, number>();
   if (why) {
     for (const i of w.m.landCells) {
-      if (w.cul[i] === id && w.own[i] && w.pol[w.own[i]].cul !== id)
-        {held.set(w.own[i], (held.get(w.own[i]) ?? 0) + 1);}
+      if (w.cul[i] === id && w.own[i] && w.pol[w.own[i]].cul !== id) {
+        held.set(w.own[i], (held.get(w.own[i]) ?? 0) + 1);
+      }
     }
   }
   const home = homelands(w, id)[0];

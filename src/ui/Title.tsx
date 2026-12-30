@@ -18,7 +18,7 @@ import './css/title.css';
 const Builder = lazy(() => import('./builder/Builder'));
 
 /** Kinds of world that are one press away: every nature, and the one real place. */
-const KINDS: { key: string; name: string; note: string; nature: string; shape?: Shape }[] = [
+const KINDS: { key: string; name: string; note: string; nature: string; shape?: Shape; real?: boolean }[] = [
   ...NATURES.map(n => ({ ...n, nature: n.key as string })),
   {
     key: 'earth',
@@ -27,7 +27,17 @@ const KINDS: { key: string; name: string; note: string; nature: string; shape?: 
     nature: '',
     shape: 'earth',
   },
+  {
+    key: 'history',
+    name: 'Our own past',
+    note: 'The peoples, realms, cities and faiths of our own past, each in its homeland. What they do next is up to the laws of the world, with a pull towards what happened.',
+    nature: '',
+    shape: 'earth',
+    real: true,
+  },
 ];
+/** Ways to play that need no made up gods, for the Earth with its own names. */
+const PLAIN_STARTS = new Set(['sandbox', 'oracle']);
 export const SWITCHES_OF_FATE = [
   [OFF.still, 'Some peoples stand still', 'Off, everyone keeps moving'],
   [OFF.loss, 'Knowledge can be lost', 'Off, nothing learned is forgotten'],
@@ -45,14 +55,23 @@ export function Title() {
   const [kind, setKind] = useState(KINDS[0].key);
   const [off, setOff] = useState(0);
   const world = KINDS.find(k => k.key === kind)!;
-  const setup = (s = size) => setupOf(seedOf(seed), shape, s, world.nature, off);
+  const setup = (s = size) => ({
+    ...setupOf(seedOf(seed), shape, s, world.nature, off),
+    ...(world.real && shape === 'earth' ? { real: true } : {}),
+  });
   const go = (s: Start) => begin(s, setup(s.mode === 'sandbox' ? size : Math.min(1, size)), play);
   const choose = (k: (typeof KINDS)[number]) => {
     const land = k.shape ?? (shape === 'earth' ? 'continents' : shape);
     setKind(k.key);
     setShape(land);
     E.start(
-      { v: 1, cfg: setupOf(seedOf(seed), land, 0, k.nature, 0), acts: [], year: 0, mode: 'sandbox' },
+      {
+        v: 1,
+        cfg: { ...setupOf(seedOf(seed), land, 0, k.nature, 0), ...(k.real ? { real: true } : {}) },
+        acts: [],
+        year: 0,
+        mode: 'sandbox',
+      },
       'title',
     );
   };
@@ -89,7 +108,7 @@ export function Title() {
           <p>{world.note}</p>
         </div>
         <div className="starts">
-          {STARTS.map(s => (
+          {STARTS.filter(s => !world.real || PLAIN_STARTS.has(s.key)).map(s => (
             <button key={s.key} className={`big ${s.look ?? ''}`} onClick={() => go(s)}>
               <b>{s.name}</b>
               <span>{s.note()}</span>

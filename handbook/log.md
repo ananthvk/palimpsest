@@ -70,6 +70,17 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 - Towns that have been hit may build something against the next time. Faiths tell of the great ones in their stories.
 - Encyclopedia page Calamities. `scripts/woes.ts` counts them.
 
+## Our own past, 30 December
+
+- A new kind of world on the title page: the real Earth with real peoples, realms, cities and faiths in their homelands. "The real Earth" with invented names stays as it was.
+- Code in `src/sim/real/`. Four tables (`peoples.ts`, `realms.ts`, `cities.ts`, `faiths.ts`) and two files of rules (`index.ts`, `belief.ts`). It is on when `cfg.real` is set, the shape is `earth` and there is no other nature. To add a name, add a line.
+- Nothing is scripted. A new city takes the name of the nearest unused real one of about its age. A new realm takes the nearest fitting name for its age and its people. A people that splits becomes a real cousin, or settlers of the land they went to.
+- History leans to what happened by causes: farming starts where it truly did, four valleys begin with bronze, and a realm that was great in truth reaches a little further while its age lasts. The dial `lean` sets how much.
+- Faiths begin near their true homes, once people there can write and the faiths they grew from exist. All have the same numbers except `outreach`, which says how far each was carried to strangers. The game shows a short true description and says nothing else. `fair` in `belief.ts` drops any event line that would make something up about them.
+- Learned: with peoples of the first age only, Europe stayed empty of names for 1,500 years, because every tongue there comes from one family. All peoples of the first two ages now stand there from the start.
+- Learned: small faiths fade in 100 years by the usual law. One with books does not, so theirs has a floor.
+- Not done: the years are counted from the first fields, not as BC and AD, because the world does not keep step with our calendar.
+
 ## Blood
 
 What: `src/sim/blood/`. Every people carries inborn traits, each in some share of its families. `genes.ts` is the table: what a trait is, where it pays and what it gives. The land picks among them, mixed provinces blend them, small peoples lose them to luck, daughters inherit them. Poisoned ground and mana add traits that exist nowhere else. Where the ground stays bad, those born there are counted as a people of their own.

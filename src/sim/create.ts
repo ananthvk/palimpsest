@@ -1,3 +1,15 @@
+import {
+  cradles,
+  firstPeoples,
+  isReal,
+  kmApart,
+  realNames,
+  placeAt,
+  newPeople,
+  oldGod,
+  rootOf,
+} from './real';
+import type { RealPeople } from './real/peoples';
 import { ashes } from './after/ashes';
 import { teach } from './teachings';
 import { OPEN } from './ground';
@@ -33,15 +45,20 @@ export function traitsFor(w: World, cell: number, base?: number[]): number[] {
 export function addCulture(
   w: World,
   o: Partial<Culture> & { lang: number; home: number; parents: number[]; how: string; tr: number[] },
+  given?: RealPeople,
 ): Culture {
-  let name = peopleName(w, w.langs, o.lang);
-  for (let i = 0; i < 8 && w.cultures.some(c => c?.name === name); i++) name = peopleName(w, w.langs, o.lang);
+  const real = isReal(w) ? (given ?? newPeople(w, o.home, o.parents)) : undefined;
+  if (real) w.langs[o.lang].real = real.pool;
+  let name = real?.name ?? peopleName(w, w.langs, o.lang);
+  for (let i = 0; !real && i < 8 && w.cultures.some(c => c?.name === name); i++) {
+    name = peopleName(w, w.langs, o.lang);
+  }
   const id = w.cultures.length;
   const kind = o.parents[0] ? w.cultures[o.parents[0]].kind : undefined;
   const c: Culture = {
     id,
     name,
-    adj: adjective(name),
+    adj: real?.adj ?? adjective(name),
     color: ink(w, id),
     born: w.year,
     died: 0,
@@ -52,14 +69,15 @@ export function addCulture(
     ...o,
   };
   if (kind) c.kind = kind;
+  if (real) c.root = rootOf(name, w.cultures[o.parents[0]]);
   w.cultures.push(c);
-  w.langs[c.lang].name ||= name;
+  w.langs[c.lang].name ||= real?.adj ?? name;
   return c;
 }
 const FOLK = ['Ways', 'Spirits', 'Rites', 'Ancestors', 'Fires', 'Totems'];
 export function folkFaith(w: World, c: Culture): Religion {
   const id = w.religions.length;
-  const god = godName(w, w.langs, c.lang);
+  const god = isReal(w) ? oldGod(c) : godName(w, w.langs, c.lang);
   const r: Religion = {
     id,
     name: `${c.adj} ${pick(w, FOLK)}`,
@@ -188,6 +206,8 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
   if (!seeds.length) {
     seeds.push(m.landCells.reduce((a, i) => (m.fert[i] > m.fert[a] ? i : a), m.landCells[0]));
   }
+  const real = realNames(cfg) ? firstPeoples(m) : undefined;
+  if (real) seeds.splice(0, seeds.length, ...real.keys());
   const spread = dial(cfg, 'spread');
   if (spread < 1) gather(m, seeds, spread);
   const nudge = [(dial(cfg, 'temper') - 1) * 0.35, 0, 0, 0, (dial(cfg, 'wits') - 1) * 0.35, 0];
@@ -201,13 +221,17 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
   const homes = T ? firstHomes(w, T, seeds) : null;
   for (const s of seeds) {
     w.langs.push(newLang(w, w.langs.length, 0));
-    const c = addCulture(w, {
-      lang: w.langs.length - 1,
-      home: s,
-      parents: [],
-      how: 'One of the first peoples',
-      tr: traitsFor(w, s),
-    });
+    const c = addCulture(
+      w,
+      {
+        lang: w.langs.length - 1,
+        home: s,
+        parents: [],
+        how: 'One of the first peoples',
+        tr: traitsFor(w, s),
+      },
+      real?.get(s),
+    );
     if (nat && homes) {
       c.kind = homes.get(s)!;
       c.how = `One of the first peoples of the ${nat.folk[c.kind].many}`;
@@ -302,12 +326,33 @@ const HEADSTART = [
     'plough',
   ],
 ];
+/** On the real Earth farming starts where it truly did, and four of those valleys already work bronze. */
+function fromCradles(w: World) {
+  const m = w.m;
+  const crafts = HEADSTART[2].map(k => TK[k]);
+  const reach = 700;
+  for (const { cell, early } of cradles(m)) {
+    for (const j of m.landCells) {
+      const km = kmApart(placeAt(m, j), placeAt(m, cell));
+      if (km > reach) continue;
+      learn(w, j, TK.farming);
+      if (km < reach / 2) learn(w, j, TK.pottery);
+      if (early) for (const t of crafts) learn(w, j, t);
+    }
+  }
+  for (const i of m.landCells) if (m.graze[i] > OPEN && chance(w, 0.02)) learn(w, i, TK.herding);
+}
 /** Who knows what in year one. Farming begins on its own in a few river valleys, never in just one. */
 function beginnings(w: World, cfg: MapConfig) {
   const m = w.m;
   const start = Math.round(dial(cfg, 'start'));
   if (!start) return;
   const lore = HEADSTART[start].map(k => TK[k]);
+  if (realNames(cfg)) {
+    fromCradles(w);
+    w.firsts.farming = w.firsts.pottery = w.firsts.herding = 1;
+    return;
+  }
   if (start > 1) {
     for (const i of m.landCells) {
       learn(w, i, TK.farming);

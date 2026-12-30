@@ -64,6 +64,9 @@ export const DIALS = {
   luck: [0, 2.5, 1],
   heights: [0, 5, 1],
   /** What was here before: 0 nothing. See after/ashes.ts. */ ashes: [0, 3, 0],
+  /** On the Earth with real names, how far history leans to what happened. See real/index.ts. */ lean: [
+    0, 3, 1,
+  ],
   // How people are ruled
   reform: [0, 4, 1],
   bite: [0, 3, 1],

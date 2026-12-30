@@ -316,6 +316,7 @@ export interface ReligionD {
   v: RelV;
   kind: string;
   tenets: string[];
+  /** What it is, in plain words. Only for the faiths of the Earth. */ about: string;
   bars: [string, number][];
   realms: { id: number; name: string }[];
   kids: { id: number; name: string }[];

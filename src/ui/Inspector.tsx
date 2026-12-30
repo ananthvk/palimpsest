@@ -677,7 +677,7 @@ function Culture({ s }: { s: Sel }) {
       {d && (
         <>
           <section>
-            <h3>Character</h3>
+            <h3>{d.traits.length ? 'Character' : 'Customs'}</h3>
             <div className="bars">
               {d.traits.map(([n, x]) => (
                 <Bar key={n} n={n} v={x} />
@@ -721,42 +721,46 @@ function Culture({ s }: { s: Sel }) {
               <p className="soft">{d.lore.song.order}.</p>
             </section>
           )}
-          <section>
-            <h3>Language</h3>
-            <table className="words">
-              <thead>
-                <tr>
-                  <th>English</th>
-                  <th>{v.name}</th>
-                  {d.kin.map(k => (
-                    <th key={k.id}>
-                      <Go k="culture" id={k.id}>
-                        {k.name}
-                      </Go>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {d.words.map(([a, b], i) => (
-                  <tr key={a}>
-                    <td>{a}</td>
-                    <td>{b}</td>
-                    {d.kin.map(k => (
-                      <td key={k.id}>{k.words[i]}</td>
+          {d.words.length > 0 && (
+            <>
+              <section>
+                <h3>Language</h3>
+                <table className="words">
+                  <thead>
+                    <tr>
+                      <th>English</th>
+                      <th>{v.name}</th>
+                      {d.kin.map(k => (
+                        <th key={k.id}>
+                          <Go k="culture" id={k.id}>
+                            {k.name}
+                          </Go>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {d.words.map(([a, b], i) => (
+                      <tr key={a}>
+                        <td>{a}</td>
+                        <td>{b}</td>
+                        {d.kin.map(k => (
+                          <td key={k.id}>{k.words[i]}</td>
+                        ))}
+                      </tr>
                     ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {d.kin.length > 0 && (
-              <p>Related tongues change by regular sound shifts, so the same root shows through.</p>
-            )}
-          </section>
-          <section className="script">
-            <h3>Writing</h3>
-            <Hand v={v} d={d} />
-          </section>
+                  </tbody>
+                </table>
+                {d.kin.length > 0 && (
+                  <p>Related tongues change by regular sound shifts, so the same root shows through.</p>
+                )}
+              </section>
+              <section className="script">
+                <h3>Writing</h3>
+                <Hand v={v} d={d} />
+              </section>
+            </>
+          )}
           {d.realms.length > 0 && (
             <section>
               <h3>Realms they rule</h3>
@@ -800,9 +804,11 @@ function Faith({ s }: { s: Sel }) {
         <>
           <section>
             <p>
-              {v.folk
-                ? `Customs of the hearth, honouring ${v.god}.`
-                : `${cap(d.kind)}, centred on ${v.god}.${d.city ? ` Its holy city is ${d.city}.` : ''}`}
+              {d.about
+                ? `${d.about}.`
+                : v.folk
+                  ? `Customs of the hearth, honouring ${v.god}.`
+                  : `${cap(d.kind)}, centred on ${v.god}.${d.city ? ` Its holy city is ${d.city}.` : ''}`}
             </p>
             <div className="bars">
               {d.bars.map(([n, x]) => (
@@ -810,6 +816,13 @@ function Faith({ s }: { s: Sel }) {
               ))}
             </div>
           </section>
+          {d.about && (
+            <ul>
+              {d.tenets.map(t => (
+                <li key={t}>{t}.</li>
+              ))}
+            </ul>
+          )}
           <Teachings id={v.id} />
           <Myth id={v.id} />
           {d.creed && (

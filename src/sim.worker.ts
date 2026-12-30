@@ -39,7 +39,8 @@ import { AFTER, WHAT, glimpse, verdict, type Ripple } from './game/ripple';
 import { cityView, planIn } from './game/view';
 import { creed } from './game/creed';
 import { highOf } from './sim/heights';
-import { ANSWERS } from './game/answers';
+import { faithOf, isReal } from './sim/real';
+import { ANSWERS, INVENTED } from './game/answers';
 import { canFly, isLifted, inSpace } from './game/movers';
 import { lore } from './game/lore';
 import { unbound } from './protocol';
@@ -162,7 +163,8 @@ const culV = (id: number): CulV => {
     made: c.made ?? 0,
     lead: w.torch?.c === id && w.torch.n > 2 ? w.torch.y : 0,
     kind: c.kind,
-    scr: c.scr,
+    // The signs are drawn by the game, so they are not shown as the letters of a real people.
+    scr: isReal(w) ? undefined : c.scr,
   };
 };
 const relV = (id: number): RelV => {
@@ -1060,6 +1062,7 @@ function readers(c: number): CultureD['script'] {
   };
 }
 function answer(kind: string, ref: number): unknown {
+  if (isReal(w) && INVENTED.has(kind)) return null;
   if (ANSWERS[kind]) return ANSWERS[kind](w, ref);
   if (kind === 'polity') {
     const p = w.pol[ref];
@@ -1150,11 +1153,13 @@ function answer(kind: string, ref: number): unknown {
       .sort((a, b) => langDist(w.langs, a.lang, c.lang) - langDist(w.langs, b.lang, c.lang))
       .slice(0, 4);
     const g = { rng: ref * 77 };
+    // What is made up about invented peoples is not said of real ones.
+    const real = isReal(w);
     return {
       v: culV(ref),
-      traits: TRAITS.map((t, i) => [t, c.tr[i]]),
+      traits: real ? [] : TRAITS.map((t, i) => [t, c.tr[i]]),
       descent: ['Sons inherit', 'Daughters inherit', 'The eldest inherits'][c.descent],
-      words: W.map(q => [local(m, q), wordFor(w.langs, c.lang, q)]),
+      words: real ? [] : W.map(q => [local(m, q), wordFor(w.langs, c.lang, q)]),
       kin: kin.map(k => ({
         id: k.id,
         name: k.name,
@@ -1167,7 +1172,7 @@ function answer(kind: string, ref: number): unknown {
         .slice(0, 12)
         .map(q => ({ id: q, name: w.pol[q].name })),
       kids: w.cultures.filter(k => k?.parents.includes(ref)).map(k => ({ id: k.id, name: k.name })),
-      lore: lore(w, ref),
+      lore: real ? { sayings: [], song: null } : lore(w, ref),
       script: readers(ref),
       names: [0, 1, 0, 1, 0, 1].map(x => personName(g, w.langs, c.lang, !!x)),
     } satisfies CultureD;
@@ -1179,12 +1184,15 @@ function answer(kind: string, ref: number): unknown {
       v: relV(ref),
       kind: r.kind,
       tenets: r.tenets,
-      bars: [
-        ['Zeal', r.zeal],
-        ['Tolerance', r.toler],
-        ['Militancy', r.milit],
-        ['Hierarchy', r.hier],
-      ],
+      about: faithOf(r)?.about ?? '',
+      bars: isReal(w)
+        ? []
+        : [
+            ['Zeal', r.zeal],
+            ['Tolerance', r.toler],
+            ['Militancy', r.milit],
+            ['Hierarchy', r.hier],
+          ],
       realms: w.alive
         .filter(q => w.pol[q].rel === ref)
         .sort((a, b) => w.pol[b].cells - w.pol[a].cells)
@@ -1192,7 +1200,7 @@ function answer(kind: string, ref: number): unknown {
         .map(q => ({ id: q, name: w.pol[q].name })),
       kids: w.religions.filter(k => k?.parents.includes(ref)).map(k => ({ id: k.id, name: k.name })),
       city: w.city[r.holy] ? w.cities[w.city[r.holy]].name : '',
-      creed: creed(w, r),
+      creed: isReal(w) ? null : creed(w, r),
     } satisfies ReligionD;
   }
   if (kind === 'city') {

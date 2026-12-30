@@ -17,6 +17,7 @@ export const enum T {
 
 export interface Culture {
   id: number;
+  /** The real people they come from, where names are real. See real/index.ts. */ root?: string;
   name: string;
   adj: string;
   lang: number;
@@ -61,6 +62,8 @@ export interface Religion {
   milit: number;
   hier: number;
   tenets: string[];
+  /** Which faith of the Earth it is, or is a branch of. See real/faiths.ts. */ real?: string;
+  /** How much it seeks converts, 1 when nothing is given. */ outreach?: number;
   /** Its rules by key, and what keeping them does. See teachings.ts. */ teach?: string[];
   works?: import('./teachings').Works;
   pop: number;

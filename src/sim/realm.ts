@@ -1,5 +1,6 @@
 // Laws of power: how a crowd becomes a state, how far its orders carry, who inherits it,
 // and what happens in the places that no longer listen.
+import { cityName, isReal, lean, realAdjective, newStem, renamedCity } from './real';
 import { calledFor } from './vices';
 import { works } from './teachings';
 import { OPEN } from './ground';
@@ -160,7 +161,8 @@ const hints = (w: World, i: number): Concept[] => {
 export function addCity(w: World, i: number, by: number): City {
   const id = w.cities.length;
   const lang = w.cultures[w.cul[i]].lang;
-  let q = placeName(w, w.langs, lang, hints(w, i));
+  const real = isReal(w) ? cityName(w, i, lang) : undefined;
+  let q = real ? { name: real, gloss: '' } : placeName(w, w.langs, lang, hints(w, i));
   for (let k = 0; k < 8 && w.cities.some(c => c?.name === q.name); k++) {
     q = placeName(w, w.langs, lang, k > 3 ? [] : hints(w, i));
   }
@@ -203,7 +205,7 @@ export function blank(
     id,
     stem,
     name: '',
-    adj: adjective(stem),
+    adj: realAdjective(w, stem) ?? adjective(stem),
     color: ink(w, id),
     cul,
     rel,
@@ -263,9 +265,15 @@ export function take(w: World, p: Polity, i: number, from?: number) {
 function adopt(w: World, p: Polity, c: City) {
   const L = w.cultures[p.cul].lang;
   if (L === c.lang || c.dead) return;
+  const real = isReal(w) ? renamedCity(w, c, L) : undefined;
+  if (isReal(w) && !real) return;
   const d = langDist(w.langs, L, c.lang);
   if (!chance(w, 0.25 + d * 0.35)) return;
-  let n = chance(w, 0.55) ? borrow(w.langs, L, c.name) : placeName(w, w.langs, L, hints(w, c.cell)).name;
+  let n = real
+    ? real
+    : chance(w, 0.55)
+      ? borrow(w.langs, L, c.name)
+      : placeName(w, w.langs, L, hints(w, c.cell)).name;
   if (n === c.name || w.cities.some(q => q?.name === n)) {
     n = placeName(w, w.langs, L, []).name;
   }
@@ -310,11 +318,14 @@ export function stateBirth(w: World) {
     if (!chance(w, (near ? 0.13 : 0.06) * Math.min(3, w.pop[i] / few / 9 + (herd ? 0.8 : 0)))) continue;
     const c = addCity(w, i, w.pol.length);
     const cu = w.cultures[w.cul[i]];
-    const stem = chance(w, 0.45)
-      ? c.name
-      : chance(w, 0.5)
-        ? ownName(w, cu.lang, cu.name)
-        : ownName(w, cu.lang, c.name);
+    const real = isReal(w) ? newStem(w, i, cu.id, c.name) : '';
+    const stem = real
+      ? real
+      : chance(w, 0.45)
+        ? c.name
+        : chance(w, 0.5)
+          ? ownName(w, cu.lang, cu.name)
+          : ownName(w, cu.lang, c.name);
     const p = blank(
       w,
       cu.id,
@@ -484,6 +495,7 @@ export function realms(w: World) {
       (0.6 + 0.95 * p.asab) *
       (1 - 0.45 * p.rot) *
       (p.ruler.great ? 1.6 : 1);
+    if (isReal(w)) p.reach *= lean(w, p);
     const ruling = kindOf(w, p.cul);
     if (T) p.reach *= T.races[ruling].order;
     const nat = (has(p.k0, p.k1, TK.enlighten) ? 2.1 : 1) * (0.5 + 1.1 * p.rot);
@@ -1068,6 +1080,7 @@ export function secede(w: World, p: Polity, g: number[], s: number, how: string)
   if (!w.city[best]) addCity(w, best, p.id);
   const ct = w.cities[w.city[best]];
   let stem = dead ? dead.stem : cul !== p.cul && chance(w, 0.6) ? ownName(w, cu.lang, cu.name) : ct.name;
+  if (isReal(w) && !dead) stem = newStem(w, best, cul, ct.name);
   if (w.alive.some(q => w.pol[q].stem === stem)) stem = ct.name;
   const mod = has(w.k0[best], w.k1[best], TK.enlighten);
   const gov: Gov = mod

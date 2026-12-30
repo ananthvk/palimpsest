@@ -5,6 +5,7 @@
 // None of this draws on the world's luck, so worlds without a nature of their own keep their exact history. In those
 // worlds the names are kept but nothing is announced.
 import { eastOf } from './around';
+import { isReal, outdated, realAdjective, realmName } from './real';
 import { P, C, V, ev, fresh, know, the } from './core';
 import { landName } from './language';
 import { bend, compound, countryName, habit, knows, say, type Idea, type Source } from './naming';
@@ -84,6 +85,7 @@ const roll = (w: World, a: number, b: number, salt: number) => hash01(hash(w.cfg
 const speaks = (w: World) => !!w.cfg.nature;
 
 function ownMeaning(w: World, p: Polity): string {
+  if (isReal(w)) return '';
   const cu = w.cultures[p.cul];
   const seat = w.cities[w.city[p.cap]];
   const colony = w.colonies.find(c => c.name === p.stem);
@@ -102,7 +104,7 @@ function ownMeaning(w: World, p: Polity): string {
 
 /** The realm has a new name or title. A revolution may go further and take the old name down with the statues. */
 function restyle(w: World, p: Polity, n: RealmNames, last?: Style) {
-  const fell = last && monarchic(last.gov) && !monarchic(p.gov);
+  const fell = last && monarchic(last.gov) && !monarchic(p.gov) && !isReal(w);
   if (fell && speaks(w) && last.stem === p.stem && roll(w, p.id, w.year, 71) < NAMES.renames) {
     const cu = w.cultures[p.cul];
     const fromPeople = countryName(w.langs, cu.lang, cu.name);
@@ -130,8 +132,20 @@ function restyle(w: World, p: Polity, n: RealmNames, last?: Style) {
       );
     }
   }
+  if (isReal(w) && last) renew(w, p);
   n.styles.push({ n: p.name, stem: p.stem, gov: p.gov, y: last ? w.year : p.born });
   if (n.styles.length > 12) n.styles.splice(1, 1);
+}
+
+/** On the real Earth, a country whose name belongs to an older time takes a newer one when its order changes. */
+function renew(w: World, p: Polity) {
+  const stem = outdated(w, p) ? realmName(w, p.cap, p.cul) : undefined;
+  if (!stem) return;
+  const old = the(p.name);
+  p.stem = stem;
+  p.adj = realAdjective(w, stem) ?? adjective(stem);
+  rename(w, p);
+  ev(w, 'state', p.cells > 80 ? 2 : 1, `From this year ${old} is called ${P(p)}`, p.cap);
 }
 
 /** Peoples across a border, or at the far end of a trade route, need something to call it. */
@@ -193,6 +207,7 @@ interface Option {
 }
 /** What the people of realm `q` would call realm `p`, given what they know of it today. */
 export function foreignName(w: World, p: Polity, q: Polity): Called | null {
+  if (isReal(w)) return null;
   const L = w.langs;
   const lang = w.cultures[q.cul].lang;
   const taste = habit(L, lang).taste;

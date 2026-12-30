@@ -225,7 +225,7 @@ Ajuran|Ajuran|3.0|45.0|4|5|0
 Somalia|Somali|4.5|45.5|7|9|0
 Turkey|Turkish|39.5|32.8|7|9|0
 Rum|Seljuk|38.5|33.0|4|4|0
-Ottoman|Ottoman|40.2|29.1|5|7|3
+Anatolia|Ottoman|40.2|29.1|5|7|3
 Baghdad|Baghdadi|33.3|44.4|3|5|2
 Iraq|Iraqi|33.0|44.0|7|9|0
 Syria|Syrian|35.0|38.0|3|9|0
@@ -252,7 +252,7 @@ Lakota|Lakota|44.0|-101.5|2|6|0
 Comancheria|Comanche|33.8|-100.5|4|6|0
 Chaco|Chacoan|36.1|-107.9|1|4|0
 Canada|Canadian|46.0|-76.5|6|9|1
-United States|American|39.5|-77.0|6|9|3
+America|American|39.5|-77.0|6|9|3
 Texas|Texan|31.0|-97.5|6|6|0
 California|Californian|37.5|-121.0|6|7|0
 Norte Chico|Norte Chico|-10.9|-77.5|0|1|1

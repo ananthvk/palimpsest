@@ -1,5 +1,7 @@
 // Laws of the land: climate, food, people, disease, knowledge, custom and belief. All of it works
 // cell by cell from what the neighbours are doing. Nothing here knows what an empire is.
+import { isReal } from './real';
+import { realBelief } from './real/belief';
 import { quarrel, reread, teach, works } from './teachings';
 import { view } from './thought/questions';
 import { apart, column, shorter } from './around';
@@ -593,6 +595,7 @@ export function custom(w: World) {
     if (rj !== ri && !(R1.folk && !R0.folk)) {
       const z =
         R1.zeal *
+        (R1.outreach ?? 1) *
         (R0.folk ? 1.7 : 0.45 * (1.3 - R0.zeal * 0.7)) *
         (0.35 + press) *
         (pl ? (pl.rel === rj ? 2.6 : pl.rel === ri ? 0.55 : 1) : 0.8) *
@@ -607,7 +610,8 @@ export function custom(w: World) {
     }
     if (pl && pl.rel && ri !== pl.rel) {
       const S = w.religions[pl.rel];
-      if (!(S.folk && !R0.folk)) addRel(w, i, pl.rel, 0.02 * w.ctl[i] * S.zeal * (1.25 - S.toler));
+      if (!(S.folk && !R0.folk))
+        {addRel(w, i, pl.rel, 0.02 * w.ctl[i] * S.zeal * (S.outreach ?? 1) * (1.25 - S.toler));}
     }
   }
 }
@@ -688,7 +692,10 @@ export function census(w: World) {
   // Fervour cools with age, and faiths reduced to a few valleys struggle to keep their children.
   for (const r of w.religions) {
     if (r && !r.died) {
-      if (!r.folk) r.zeal = Math.max(0.12, r.zeal * (r.cells < 45 && w.year - r.born > 100 ? 0.982 : 0.9991));
+      // A faith that has books and schools does not fade merely because it is small.
+      if (r.real) r.zeal = Math.max(0.5, r.zeal * 0.9995);
+      else if (!r.folk)
+        {r.zeal = Math.max(0.12, r.zeal * (r.cells < 45 && w.year - r.born > 100 ? 0.982 : 0.9991));}
       if (r.pop > r.peak) r.peak = r.pop;
       if (r.cells === 0 && w.year > r.born + 5 && r.pop < Math.max(1, r.peak * 0.03)) {
         r.died = w.year;
@@ -928,6 +935,10 @@ export function foundFaith(
 /** Filled in by the Pantheon, which decides whose faith this is. */
 export const hook = { claim: (_w: World, _id: number, _p: number[], _how: string) => {} };
 export function belief(w: World) {
+  if (isReal(w)) {
+    realBelief(w);
+    return;
+  }
   const m = w.m;
   // A prophet needs crowds, letters and trouble.
   const n = w.religions.filter(r => r && !r.died && !r.folk && r.pop > 100).length;

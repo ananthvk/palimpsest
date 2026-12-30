@@ -31,6 +31,11 @@ export const LINES: Record<Dial, Line> = {
     say: v =>
       v === 0 ? 'Nobody was here' : v < 1.2 ? 'It ended' : v < 2.2 ? 'It was crowded' : 'It was everywhere',
   },
+  lean: {
+    name: 'The pull of history',
+    note: 'On the Earth with real names, how far things lean to what truly happened. At nothing, only the land decides',
+    say: v => (v === 0 ? 'None' : v < 1.5 ? 'A little' : v < 2.4 ? 'Strong' : 'Very strong'),
+  },
   form: {
     name: 'Shape',
     note: 'Sail far enough on a round world and you come home. A flat one has an edge',
@@ -218,7 +223,7 @@ export const GROUPS: { name: string; note: string; dials: Dial[] }[] = [
   {
     name: 'Fate',
     note: 'What nobody asked for.',
-    dials: ['disasters', 'plague', 'volcanoes', 'luck', 'heights', 'ashes'],
+    dials: ['disasters', 'plague', 'volcanoes', 'luck', 'heights', 'ashes', 'lean'],
   },
 ];
 

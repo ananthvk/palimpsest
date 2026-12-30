@@ -37,6 +37,7 @@ export interface MapConfig {
     import('./economy/rules').EconomyRules
   >;
   /** Absent means Earth. See nature.ts. */ nature?: NatureKind;
+  /** Real peoples, realms, cities and faiths on the real Earth. See real/index.ts. */ real?: boolean;
   /** Switches, see STILL and the others below. Absent means none. */ off?: number;
   /** Settings of the world builder. Absent means everything as usual. See make.ts. */ make?: Make;
   /** The land and sea of a drawn map, packed. See drawn.ts. */ drawn?: string;

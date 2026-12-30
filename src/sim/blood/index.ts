@@ -54,8 +54,9 @@ function begin(w: World, c: Culture) {
     } else if (free(GENES[k], w) && chance(w, 0.75)) out[k] = 0.01 + 0.14 * rnd(w) * rnd(w);
   }
   b.of[c.id] = out;
-  if (c.parents.length === 2 && b.low[c.id] === undefined && chance(w, strangers(w, c)))
-    {b.low[c.id] = 'mixed';}
+  if (c.parents.length === 2 && b.low[c.id] === undefined && chance(w, strangers(w, c))) {
+    b.low[c.id] = 'mixed';
+  }
 }
 function sampleOf(w: World) {
   const at: Record<number, number[]> = {};

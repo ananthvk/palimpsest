@@ -73,3 +73,25 @@ export const ANSWERS: Record<string, Answer> = {
   army: armyOf,
   believed,
 };
+
+/**
+ * Pages that make things up about a people or a faith: tales, holy days, dress, dishes and the like. They are fine for
+ * peoples that never were. On the Earth with real names they stay shut, because real people would be meant.
+ */
+export const INVENTED = new Set([
+  'myth',
+  'sky',
+  'skyPeoples',
+  'skyCourt',
+  'temple',
+  'see',
+  'teachings',
+  'sacred',
+  'birth',
+  'believed',
+  'ways',
+  'peopleNames',
+  'cityNames',
+  'heaven',
+  'seats',
+]);

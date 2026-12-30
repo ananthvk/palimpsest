@@ -2,6 +2,7 @@
 // between realms, then the spies who carry it all home.
 import { index } from './core';
 import { courts } from './court';
+import { isReal } from './real';
 import { clergy } from './clergy';
 import { blocs } from './blocs';
 import { spies } from './spies';
@@ -10,7 +11,7 @@ import type { World } from './types';
 export function intrigue(w: World) {
   courts(w);
   index(w);
-  clergy(w);
+  if (!isReal(w)) clergy(w);
   blocs(w);
   spies(w);
 }

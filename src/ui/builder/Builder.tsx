@@ -185,6 +185,7 @@ export default function Builder(p: { first: MapConfig; play: Choices; close: () 
 function tidy(c: MapConfig): MapConfig {
   const o = Object.fromEntries(Object.entries(c).filter(([, v]) => v !== undefined)) as unknown as MapConfig;
   if (o.shape !== 'drawn') delete o.drawn;
+  if (o.shape !== 'earth' || o.nature) delete o.real;
   return o;
 }
 /** Keeps the map behind the page inside the empty part of it. */

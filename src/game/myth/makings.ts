@@ -366,7 +366,10 @@ export const WHY: Partial<Record<Feature, (t: Teller, g: string) => Line[]>> = {
     L(`${g} poured out the days nobody had used, and they are the sand`),
     L(`There is one well in the sand, because ${g} spilled a cup there and was ashamed of it`),
     L(`The sand is what ${g} brushed off after making everything else`, ', and is slowly getting back in'),
-    L(`${cap(an(small(t)))} asked ${g} for a place where nobody would trouble it`, ', and has had second thoughts'),
+    L(
+      `${cap(an(small(t)))} asked ${g} for a place where nobody would trouble it`,
+      ', and has had second thoughts',
+    ),
   ],
   marsh: (t, g) => [
     L(`The reeds whisper because they saw what ${g} hid there`, '', '. Do not dig'),
@@ -413,7 +416,10 @@ export const PEOPLE: ((t: Teller) => Line)[] = [
   t => L(`People were made from ${t.p.grain} and spit`, ', which is why they rise when it is warm'),
   t => L(`People were cut from ${an(t.p.tree)}. The old ones are bark and the young ones bend`),
   t =>
-    L(`People were made from what the ${many(bird(t))} would not eat`, ', and have been trying to live it down'),
+    L(
+      `People were made from what the ${many(bird(t))} would not eat`,
+      ', and have been trying to live it down',
+    ),
   () =>
     L(`People were made last, from dust and what was left of the light`, '. There was not much light left'),
   t =>

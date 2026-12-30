@@ -1247,12 +1247,14 @@ function answer(kind: string, ref: number): unknown {
       descent: ['Sons inherit', 'Daughters inherit', 'The eldest inherits'][c.descent],
       // A tongue with real names has no made up words to show.
       words: real || w.langs[c.lang].real ? [] : W.map(q => [local(w.m, q), wordFor(w.langs, c.lang, q)]),
-      kin: kin.filter(k => !w.langs[k.lang].real).map(k => ({
-        id: k.id,
-        name: k.name,
-        color: k.color,
-        words: W.map(q => wordFor(w.langs, k.lang, q)),
-      })),
+      kin: kin
+        .filter(k => !w.langs[k.lang].real)
+        .map(k => ({
+          id: k.id,
+          name: k.name,
+          color: k.color,
+          words: W.map(q => wordFor(w.langs, k.lang, q)),
+        })),
       realms: w.alive
         .filter(q => w.pol[q].cul === ref)
         .sort((a, b) => w.pol[b].cells - w.pol[a].cells)

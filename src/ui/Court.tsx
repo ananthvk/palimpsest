@@ -246,8 +246,8 @@ export function Pact({ b, plain }: { b: PactD; plain?: boolean }) {
 type RingD = FriendsD['abroad'][number];
 const Ring = ({ r, home }: { r: RingD; home: boolean }) => (
   <p>
-    <b>{r.name}</b>, {r.cover}, {home ? 'has worked for' : 'has lived in'} <Rich s={r.other} /> since year {r.from}.{' '}
-    {r.jobs ? `${r.jobs} ${r.jobs > 1 ? 'jobs' : 'job'} done.` : 'Nothing done yet.'}
+    <b>{r.name}</b>, {r.cover}, {home ? 'has worked for' : 'has lived in'} <Rich s={r.other} /> since year{' '}
+    {r.from}. {r.jobs ? `${r.jobs} ${r.jobs > 1 ? 'jobs' : 'job'} done.` : 'Nothing done yet.'}
     {r.turned > 0 && (
       <b className="secret">
         {' '}

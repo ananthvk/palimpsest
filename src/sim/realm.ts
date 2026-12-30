@@ -17,7 +17,7 @@ import { B, NL, bank, R, RES_VALUE, RESOURCES } from './terrain';
 import { TECHS, TK, eraOf, has } from './tech';
 import { C, F, P, V, the, cellsOf, ev, fresh, holder, ink, kin, know } from './core';
 import { because, decay, grudges } from './reasons';
-import { newSeat } from './tellings';
+import { breaksAway, newSeat } from './tellings';
 import { dial } from './make';
 import { wanted } from './seams';
 import { headway } from './airs';
@@ -1222,7 +1222,7 @@ export function revolt(w: World, p: Polity, cs: Int32Array, force = -1) {
           `The old flag of ${P(n)} comes out from under the floorboards, and the soldiers of ${P(p)} go home`,
           `Songs kept ${P(n)} alive. Now it has an army again, and ${P(p)} has one province fewer than it thought`,
         ])
-      : `${fresh(w, [`The ${C(w.cultures[n.cul])} of ${nearCity(w, s)} revolt against ${P(p)} and proclaim ${P(n)}`, `In ${nearCity(w, s)} the ${C(w.cultures[n.cul])} lock the governor in his own cellar. ${P(p)} has lost them to ${P(n)}`, `Someone rings the wrong bell in ${nearCity(w, s)}, and by evening the ${C(w.cultures[n.cul])} have left ${P(p)} and named themselves ${P(n)}`, `The ${C(w.cultures[n.cul])} of ${nearCity(w, s)} stop paying ${P(p)}, then stop answering. They are ${P(n)} now`])}${grievance(w, p, n, s)}`,
+      : `${fresh(w, breaksAway(`The ${C(w.cultures[n.cul])}`, nearCity(w, s), P(p), P(n)))}${grievance(w, p, n, s)}`,
     s,
   );
   because(told, why);

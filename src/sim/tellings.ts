@@ -6,32 +6,121 @@ import type { World } from './types';
 export const capitalFalls = (city: string, d: string, a: string, w: World, since: number) => {
   const years = w.year - since;
   return [
-    `${city}, seat of ${d}, falls to ${a}`,
-    `${a} takes ${city}. The court of ${d} leaves by one gate as the army comes in by another`,
-    `Somebody opens a small door in the wall of ${city}, and by noon the seat of ${d} belongs to ${a}`,
-    `${city} is taken. Clerks of ${a} sit down at the desks of ${d} and ask where the ink is kept`,
-    ...(years > 40
-      ? [`After ${years} years as the seat of ${d}, ${city} hears the drums of ${a} inside the walls`]
-      : []),
-    `The bells of ${city} ring until somebody from ${a} climbs up and asks them to stop. ${d} has lost its capital`,
+    [
+      `${city}, seat of ${d}, falls to ${a}`,
+      `${a} takes ${city}, the seat of ${d}`,
+      `Somebody opens a small door in the wall of ${city}, and by noon the seat of ${d} belongs to ${a}`,
+      `The ladders of ${a} are long enough this time. ${d} has lost ${city}, its capital`,
+      `${city} gives up on a quiet morning, and ${a} walks into the seat of ${d}`,
+      `By morning ${a} is inside ${city}, and ${d} has no capital`,
+      ...(years > 40
+        ? [
+            `After ${years} years as the seat of ${d}, ${city} hears the drums of ${a} inside the walls`,
+            `${city} has been the seat of ${d} for ${years} years. ${a} ends that in an afternoon`,
+          ]
+        : []),
+    ],
+    [
+      '',
+      '. The court leaves by one gate as the army comes in by another',
+      '. New clerks sit down at the old desks and ask where the ink is kept',
+      '. The bells ring until somebody climbs up and asks them to stop',
+      '. The cooks of the palace are told that dinner is still at eight',
+      '. In the archive people are burning paper as fast as it will burn',
+      '. A child sells the soldiers water, and is paid',
+      '. The keys are handed over on a cushion, and the cushion is stolen',
+      '. By evening every house has found that it always admired the winners',
+      '. The statues are left standing until somebody reads the names on them',
+    ],
   ];
 };
 export const lastTaken = (x: string, l: string) => [
-  `${x} swallows the last of ${l}`,
-  `The last province of ${l} goes to ${x}, along with a chest of flags`,
-  `${l} was down to one valley. Now the valley belongs to ${x}`,
-  `A clerk of ${x} crosses out ${l} on the map, and blows on the ink`,
+  [
+    `${x} swallows the last of ${l}`,
+    `The last province of ${l} goes to ${x}`,
+    `${l} was down to one valley. Now the valley belongs to ${x}`,
+    `There is no ${l} any more. What was left of it belongs to ${x}`,
+    `${l} ends, and the end has a date and a signature from ${x}`,
+    `The last garrison of ${l} opens its gate to ${x}`,
+  ],
+  [
+    '',
+    ', along with a chest of flags',
+    '. A clerk draws a line through the name on the map, and blows on the ink',
+    '. The coins stay in use for another generation, because a coin is a coin',
+    '. People go on giving it as their address',
+    '. The last to hear of it are its ambassadors',
+    '. Its laws are read through once, for anything useful',
+    '. Some of its officers are offered work, and take it',
+    '. The border posts are pulled up and make good firewood',
+  ],
 ];
 export const bends = (o: string, p: string) => [
-  `${o} bends the knee to ${p} without a battle`,
-  `The council of ${o} counts the soldiers of ${p}, counts its own, and sends gifts`,
-  `${o} will pay tribute to ${p}. The word they use at home for it is friendship`,
-  `Envoys of ${p} arrive in ${o} with a treaty and an army, and only need the treaty`,
+  [
+    `${o} bends the knee to ${p} without a battle`,
+    `The council of ${o} counts the soldiers of ${p}, and then its own`,
+    `${o} will pay tribute to ${p}`,
+    `Envoys of ${p} arrive in ${o} with a treaty and an army, and only need the treaty`,
+    `${o} and ${p} sign a paper that only one of them has read out loud`,
+    `The army of ${p} camps in sight of ${o} for a week, singing, until ${o} agrees to pay`,
+  ],
+  [
+    '',
+    '. At home the word for it is friendship',
+    '. The first payment is counted twice, by both sides',
+    '. The poets of the smaller court are asked to leave this one out',
+    '. A carpet is added to the silver, out of politeness',
+    '. It is cheaper than a wall, says the treasurer, and nobody thanks him',
+    '. For the farmers there is now one more tax with a foreign name',
+    '. Everybody calls it wise, and nobody looks at anybody',
+  ],
 ];
 export const paysNoMore = (p: string, o: string) => [
-  `${p} stops paying tribute to ${o}, and no army comes`,
-  `The cart with the tribute of ${p} does not arrive in ${o}. ${o} writes a letter about it`,
-  `${p} sends ${o} an empty chest, very well packed. Nothing happens`,
+  [
+    `${p} stops paying tribute to ${o}`,
+    `The cart with the tribute of ${p} does not arrive in ${o}`,
+    `${p} sends ${o} an empty chest, very well packed`,
+    `This year ${p} forgets the tribute to ${o}, and does not look forgetful`,
+    `${p} keeps its silver at home, and tells ${o} that the roads are bad`,
+  ],
+  [
+    ', and no army comes',
+    '. A stern letter is written about it, and then another',
+    '. Nothing happens, and the whole region takes note',
+    '. The man who used to count it is given other work',
+    '. There is dancing about it in the smaller of the two countries',
+    '. It turns out that nobody at the larger court wants to be the one to march',
+  ],
+];
+/** People leave the realm they were in. `who` lives round `town`, `from` loses them, `now` is what they call themselves. */
+export const breaksAway = (who: string, town: string, from: string, now: string) => [
+  `${who} of ${town} revolt against ${from} and proclaim ${now}`,
+  `In ${town} ${who.replace(/^The /, 'the ')} lock the governor in his own cellar. ${from} has lost them to ${now}`,
+  `Someone rings the wrong bell in ${town}, and by evening ${from} is one country smaller, and there is ${now}`,
+  `${who} of ${town} stop paying ${from}, then stop answering. They are ${now} now`,
+  `A tax collector of ${from} is sent home from ${town} on foot and without his trousers. ${who} there call themselves ${now}`,
+  `In ${town} the soldiers of ${from} are asked to choose, and most of them were born there. So begins ${now}`,
+  `The letter that makes ${now} is read from a cart in ${town}. The reader’s voice shakes, and then ${from} is not mentioned again`,
+  `${from} sends ${town} a new governor. ${who} there have one already, and an army, and a name: ${now}`,
+];
+/** What sickness does to an old faith. */
+export const burials = (town: string, old: string, god: string, faith: string) => [
+  [
+    `The sick of ${town} prayed to ${old} and died anyway. The living try ${god}`,
+    `After the burials ${town} goes over to ${faith}`,
+    `The followers of ${god} nurse the sick of ${town}, and stay when others leave`,
+    `Half the benches before ${old} are empty in ${town} when the sickness ends, and not only from the dying. People are praying to ${god}`,
+    `In ${town} those who prayed to ${god} seem to have died less. ${faith} has the town by winter`,
+  ],
+  [
+    '',
+    '. The old priests cannot say why it happened',
+    '. The city does not forget who came to its doors',
+    '. Nobody makes a speech about it',
+    '. The old altar is kept, in case',
+    '. The new hymns are sung a little too loudly',
+    '. Families are divided over it, mostly at table',
+  ],
 ];
 /** Why a war of faith is fought. `theirs` is the other side's faith, when it has another. */
 export const holyReasons = (ours: string, theirs: string | null) => [
@@ -186,11 +275,51 @@ export const learntByDefeat = (p: string, way: string, what: string) => [
   ],
 ];
 export const hungryArmy = (a: string, d: string, place: string) => [
-  `The army of ${a} has marched further than its bread can. Near ${place} it begins to eat its horses`,
-  `The flour that reaches the army of ${a} near ${place} is green. More soldiers fall to it than to ${d}`,
-  `Near ${place} a loaf costs a sword in the camp of ${a}, and then two`,
-  `The soldiers of ${a} have eaten everything near ${place}, and the people who lived there have nothing left to sell them or to steal`,
-  `The generals of ${a} plan the next battle near ${place}. The cooks ask to say a word first, and it is a short one`,
+  [
+    `The army of ${a} has marched further than its bread can, and stands near ${place}`,
+    `The flour that reaches the army of ${a} near ${place} is green`,
+    `Near ${place} a loaf costs a sword in the camp of ${a}, and then two`,
+    `The soldiers of ${a} have eaten everything near ${place}`,
+    `The generals of ${a} plan the next battle near ${place}, and the cooks ask to say a word first`,
+    `The road that should feed the army of ${a} near ${place} is a week too long`,
+    `Near ${place} the army of ${a} has more arrows than turnips`,
+  ],
+  [
+    '. It begins to eat its horses',
+    `. More soldiers fall to hunger than to ${d}`,
+    '. The people who live there have nothing left to sell or to be robbed of',
+    '. The drummers boil a drum',
+    '. Every night the camp is a little smaller, and nobody is asked where the others went',
+    '. Officers no longer eat where the men can see them',
+    '. They dig for roots in good order, by company',
+    `. ${d} only has to wait`,
+  ],
+];
+/** A raid that went well for those who came. `herds` where there are beasts worth stealing. */
+export const raidWon = (p: string, q: string, place: string, n: string, herds: boolean) => [
+  [
+    ...(herds
+      ? [
+          `Men from ${p} drive off the herds of ${place} by night`,
+          `In the morning the cattle of ${place} are in ${p}, and seem content there`,
+        ]
+      : [
+          `A mill near ${place} burns. ${p} says it was lightning`,
+          `Two villages near ${place} wake up without tools, doors or seed`,
+        ]),
+    `The boundary stones near ${place} have moved again, and this time in daylight. Riders from ${p} stand next to them`,
+    `Raiders from ${p} spend a week near ${place} taking whatever has a handle`,
+    `Riders from ${p} are in ${place} before the dogs are`,
+    `A party from ${p} asks the way near ${place}, and comes back at night knowing it`,
+  ],
+  [
+    `. ${n} of ${q} die trying to follow`,
+    `. ${n} die`,
+    `. ${n} are dead before ${q} has its boots on`,
+    `. It costs ${q} ${n} lives and a winter’s sleep`,
+    `. ${q} buries ${n} and begins to sharpen things`,
+    `. They leave ${n} dead, and a song about it that ${q} will not like`,
+  ],
 ];
 export const RIOTS = {
   start: {
@@ -243,4 +372,22 @@ export const SPLITS = [
   'fell out over a horse, which has died',
   'married against each other’s advice',
   'both still use the good name',
+];
+/** A great beast falls on an army that came too near. */
+export const campFalls = (army: string, place: string, beast: string) => [
+  [
+    `The army of ${army} makes camp near ${place}, in country that ${beast} thinks of as its own`,
+    `The road of ${army} to the war goes past ${place}, and past ${beast}`,
+    `Scouts of ${army} report that ${beast} lives near ${place}. The general says that there is no time to go round`,
+    `The drums of ${army} near ${place} wake ${beast}`,
+    `Soldiers of ${army} light their fires near ${place}, and ${beast} sees them from a long way off`,
+  ],
+  [
+    '. In the morning there is no camp',
+    '. The next army to come this way finds the tent pegs',
+    '. The war is forgotten for that night, by those who live through it',
+    '. The horses knew first, and were right to leave',
+    '. Those who come home do not agree on how large it was',
+    '. It takes as long as it takes to say',
+  ],
 ];

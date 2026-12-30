@@ -174,6 +174,21 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## A chronicle that repeats itself far less
+- **What.** Sieges, ends of realms, tribute, revolts, burials, hungry armies, raids, declared wars, weddings and quarrels at court, vices and virtues of rulers, crimes in towns and the reasons for buildings are told in many more ways. Most are now two parts that are put together, so a handful of old lines became several hundred.
+- **Measured.** In a chronicle of 1,400 years the most used sentence of a court came 83 times and the most used one now comes about 54 times. In a chronicle from year 200 to 1,400 the most used sentence fell from 44 to about 25 in 1,200 years. The number of different shapes of sentence rose from 4,379 to over 5,500.
+- **A town keeps its reason.** Why a town built its wall is chosen once from the town and the building (`town/whys.ts`), so the chronicle and the page of the town agree.
+- **Third playtest.** About forty faults in text and layout were found and fixed, see the entry beside this one.
+- **Learned.** Look for the event that happens most, not for the line that reads worst.
+
+## Third playtest
+
+- What: played the three worlds of fiction, a magic world at year 2400 and an Earth at 2600, at desktop and phone size, and looked back with the timeline. Fixed small faults in the text: myth grammar, lines that began with a small letter, words like "temple" used as money in worlds of fiction, repeated rows, and a few sentences that did not parse.
+- What: a part of the game fetched late (encyclopedia, town plan, builder) now says so if it cannot be fetched. Before, the screen went blank, which a new version would do to any page left open.
+- What: the buttons for leaving the past no longer cover the list of world events. A made up word that is rude gets one more vowel.
+- Learned: `scripts/hash.ts` folds the text of events, so any change of wording changes it. Folding only year and kind showed that 500 years of nine worlds run as before.
+- Learned: rebuilding under an open page is a quick way to find what a deploy does to a player.
+
 ## The handbook read again and put right
 - **What.** Architecture now lists all systems and where they live, simulation says how they hang together, worlds, modes, interface and the roadmap were behind and are true again. The skills for adding a law and checking worlds name the newer tools.
 - **New.** `handbook/laws.md` lists all laws with their numbers. A script writes it from the same table as the page of laws in the game, and a test fails when it is out of date.

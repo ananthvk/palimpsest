@@ -25,7 +25,7 @@ import { clamp, dexp } from './dmath';
 import { rnd, rint, chance, pick, wpick } from './rng';
 import { NL, bank, RESOURCES } from './terrain';
 import { TECHS, TK, has } from './tech';
-import { know, addRel, index, F, P, V, cellsOf, ev, fresh, holder, scar, the } from './core';
+import { know, addRel, index, F, P, V, cellsOf, ev, fresh, holder, scar, the, woven } from './core';
 import { langDist } from './language';
 import { RACES, kindOf, paceOf, regard, tables } from './race';
 import {
@@ -192,7 +192,7 @@ export function diplomacy(w: World) {
       o.over = id;
       o.bond = 'vassal';
       o.bondY = w.year;
-      ev(w, 'state', 1, fresh(w, bends(P(o), P(p))), o.cap);
+      ev(w, 'state', 1, woven(w, ...bends(P(o), P(p))), o.cap);
       continue;
     }
     war(
@@ -288,7 +288,7 @@ function vassal(w: World, p: Polity) {
     p.over = 0;
     p.bond = '';
     if (o.wars || o.mil < p.mil * 0.8 || !chance(w, 0.7)) {
-      ev(w, 'state', 1, fresh(w, paysNoMore(P(p), P(o))), p.cap);
+      ev(w, 'state', 1, woven(w, ...paysNoMore(P(p), P(o))), p.cap);
     } else war(w, p, o, 'independence');
   }
 }
@@ -302,7 +302,13 @@ function ending(w: World, X: Polity, L: Polity): string {
   const gods = w.religions.filter(r => r && !r.folk && !r.died);
   const x = X.ruler.name;
   const l = L.ruler.name;
-  const h = `${P(X)} conquers ${P(L)}`;
+  const h = fresh(w, [
+    `${P(X)} conquers ${P(L)}`,
+    `${P(L)} falls to ${P(X)}`,
+    `${P(X)} takes all of ${P(L)}`,
+    `${P(L)} is beaten, and belongs to ${P(X)}`,
+    `${P(L)} loses its last army to ${P(X)}`,
+  ]);
   const o =
     age < 25
       ? [
@@ -339,6 +345,11 @@ function ending(w: World, X: Polity, L: Polity): string {
             `The clerks keep their desks and learn a new seal`,
             `Its banner hangs in the hall of ${x}, upside down`,
             `The tax is the same, but it goes to ${x} now`,
+            `Children in school learn a new list of kings, and the old one keeps coming out`,
+            `Some of its soldiers walk home, and some change their coats and stay`,
+            `${l} signs, and asks for the pen back`,
+            `The last order of ${l} is to feed the horses`,
+            `A good many streets are given new names, and go on being called by the old ones`,
           ];
   if (L.peak > X.cells) o.push(`Once it was the larger of the two`);
   return `${h}. ${fresh(w, o)}`;
@@ -489,7 +500,7 @@ export function war(w: World, a: Polity, d: Polity, why: string, causes?: Why): 
       w,
       'war',
       big ? 2 : 1,
-      `${P(a)} marches on ${P(d)}: ${{ reclaim: fresh(w, ['it wants lost land back', 'the old maps still show it larger', 'its people across the border are waiting', 'its grandmothers still name the lost villages']), faith: fresh(w, holyReasons(F(w.religions[a.rel]), a.rel !== d.rel ? F(w.religions[d.rel]) : null)), revenge: fresh(w, ['old wounds have not healed', 'every child there knows what was done', 'the last peace was only a rest']), riches: riches(w, a, d), land: greed(w, a, d), curse: 'heaven has put hatred in their hearts', omen: 'the sky has promised it' }[why] ?? 'no one remembers why'}`,
+      `${fresh(w, [`${P(a)} marches on ${P(d)}`, `It is war between ${P(a)} and ${P(d)}`, `${P(a)} attacks ${P(d)}`, `The army of ${P(a)} crosses into ${P(d)}`, `${P(a)} declares war on ${P(d)}`])}: ${{ reclaim: fresh(w, ['it wants lost land back', 'the old maps still show it larger', 'its people across the border are waiting', 'its grandmothers still name the lost villages', 'the lost province still sends letters', 'a border drawn by the other side is not a border', 'schoolchildren there draw the country with a piece missing', 'somebody is still paying rent for a farm on the wrong side']), faith: fresh(w, holyReasons(F(w.religions[a.rel]), a.rel !== d.rel ? F(w.religions[d.rel]) : null)), revenge: fresh(w, ['old wounds have not healed', 'every child there knows what was done', 'the last peace was only a rest', 'there are too many empty chairs from last time', 'the list of the dead is read out every spring', 'nobody has forgotten who burned what', 'the veterans have sons now', 'it signed the last peace with its teeth shut']), riches: riches(w, a, d), land: greed(w, a, d), curse: 'heaven has put hatred in their hearts', omen: 'the sky has promised it' }[why] ?? 'no one remembers why'}`,
       d.cap,
     );
     because(told, causes);
@@ -644,7 +655,7 @@ export function campaigns(w: World) {
               w,
               'war',
               d.cells > 170 ? 2 : 1,
-              fresh(w, capitalFalls(V(w.cities[w.city[j]] ?? w.cities[1]), P(d), P(a), w, d.capY ?? w.year)),
+              woven(w, ...capitalFalls(V(w.cities[w.city[j]] ?? w.cities[1]), P(d), P(a), w, d.capY ?? w.year)),
               j,
             );
           }
@@ -820,7 +831,7 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
       end(w, L, `Conquered by ${X.name}`);
     } else if (!left.length) {
       res = `${X.name} conquers ${L.name}`;
-      told = ev(w, 'war', L.peak > 150 ? 3 : L.peak > 70 ? 2 : 1, fresh(w, lastTaken(P(X), P(L))), L.cap);
+      told = ev(w, 'war', L.peak > 150 ? 3 : L.peak > 70 ? 2 : 1, woven(w, ...lastTaken(P(X), P(L))), L.cap);
       end(w, L, `Conquered by ${X.name}`);
     } else if (W.cause === 'independence' && win === 'a') {
       res = `${X.name} wins its independence`;

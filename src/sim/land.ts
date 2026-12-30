@@ -26,7 +26,8 @@ import { P, C, F, V, LAW, addCul, addRel, ev, forget, holder, kin, know, learn, 
 import { addCulture, traitsFor } from './create';
 import { creole, daughter, faithName, godName, langDist, personName, landName } from './language';
 import type { Culture, Religion, World } from './types';
-import { fresh, ink, the } from './core';
+import { fresh, ink, the, woven } from './core';
+import { burials } from './tellings';
 import { because, breeding, dawn } from './reasons';
 import { dimmed } from './energy/power';
 import { table } from './energy/web';
@@ -312,11 +313,7 @@ export function disease(w: World) {
           w,
           'faith',
           1,
-          fresh(w, [
-            `The sick of ${V(t)} prayed to ${w.religions[f1].god} and died anyway. The living try ${w.religions[f2].god}`,
-            `After the burials ${V(t)} goes over to ${F(w.religions[f2])}. The old priests could not say why it happened`,
-            `The followers of ${w.religions[f2].god} nurse the sick of ${V(t)}, and the city does not forget who came`,
-          ]),
+          woven(w, ...burials(V(t), w.religions[f1].god, w.religions[f2].god, F(w.religions[f2]))),
           i,
         );
       }

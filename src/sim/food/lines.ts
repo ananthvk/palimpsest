@@ -1,7 +1,7 @@
 // An army eats every day. What it cannot take from the fields it stands on has to be carried to it, and spoils on the way.
 // Whoever burns the wagons does not have to win the battle.
 import { breadCut, hungryArmy } from '../tellings';
-import { P, V, ev, fresh, woven } from '../core';
+import { P, V, ev, woven } from '../core';
 import { clamp } from '../dmath';
 import { chance, hash01 } from '../rng';
 import { isOn, num } from '../rules';
@@ -77,7 +77,7 @@ function starve(w: World, a: Polity, d: Polity, W: War, at: number, cut: boolean
       ? woven(w, ...breadCut(P(a), P(d)))
       : winter
         ? `Snow closes the road behind the army of ${P(a)}, near ${place}. First they eat the mules, then they talk about home`
-        : fresh(w, hungryArmy(P(a), P(d), place)),
+        : woven(w, ...hungryArmy(P(a), P(d), place)),
     at,
   );
 }

@@ -6,7 +6,8 @@ import { I } from '../sim/relics';
 import { ERAS } from '../sim/tech';
 import type { City, Polity, World } from '../sim/types';
 import { HAUNTS } from '../sim/souls/haunts';
-import { BUILDINGS } from '../sim/town/buildings';
+import { BUILDINGS, type BuildingKey } from '../sim/town/buildings';
+import { whyBuilt } from '../sim/town/whys';
 
 export interface Chapter {
   title: string;
@@ -88,7 +89,7 @@ function lines(w: World, c: City): Line[] {
     if (q.gone) add(q.gone, `${q.name} is ${q.fate}`);
   }
   for (const [k, y] of Object.entries(c.civic?.built ?? {})) {
-    if (BUILDINGS[k]) add(y, `It builds ${BUILDINGS[k].name}, because ${BUILDINGS[k].why}`);
+    if (BUILDINGS[k]) add(y, `It builds ${BUILDINGS[k].name}, because ${whyBuilt(c, k as BuildingKey)}`);
   }
   for (const q of c.known) add(q.y, `${q.name}, ${q.what}, is remembered here`);
   let age = -1;

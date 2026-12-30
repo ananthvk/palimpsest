@@ -1,5 +1,6 @@
 // The seven great vices and the virtues that answer them, in people who rule. Each comes out of the nature somebody was born
 // with, and each does something to the realm. Beasts have the same ones, see beastmind.ts.
+import { alsoShown } from './habits-told';
 import { clamp } from './dmath';
 import { chance, rnd, wpick } from './rng';
 import { P, V, cellsOf, ev, fresh } from './core';
@@ -31,6 +32,9 @@ const stirUp = (w: World, p: Polity, by: number) => {
   for (const i of cellsOf(p.id)) w.unrest[i] = clamp(w.unrest[i] + by);
 };
 
+const more = (habit: Vice | Virtue, w: World, p: Polity, o?: Polity) =>
+  alsoShown(habit, { r: p.ruler.name, p: P(p), t: seat(w, p), o: o && P(o) });
+
 export const VICES: Record<Vice, Habit> = {
   pride: {
     name: 'Pride',
@@ -45,6 +49,7 @@ export const VICES: Record<Vice, Habit> = {
         `${r} of ${P(p)} has the envoys of ${P(o)} wait outside for nine days, so that they understand the size of the door`,
         `${r} of ${P(p)} orders a statue taller than anything in ${P(o)}, facing ${P(o)}`,
         `${r} of ${P(p)} adds four words to an already long title. One of them is the name of a province of ${P(o)}`,
+        ...more('pride', w, p, o),
       ];
     },
     called: ['the Proud', 'the Splendid', 'the Taller'],
@@ -60,6 +65,7 @@ export const VICES: Record<Vice, Habit> = {
         `${r} of ${P(p)} puts a tax on windows. Then on doors, when people use them instead`,
         `${r} of ${P(p)} counts the treasury in person, every evening, and asks for another candle`,
         `The bridges of ${P(p)} now cost money in both directions. ${r} thinks of it as listening to the public`,
+        ...more('greed', w, p),
       ];
     },
     called: ['the Grasping', 'the Tight', 'Moneybags'],
@@ -75,6 +81,7 @@ export const VICES: Record<Vice, Habit> = {
         `A child is born in ${seat(w, p)} with the chin of ${r.name}. Nobody at court knows where to look`,
         `${r.name} of ${P(p)} falls in love again. The last one is given a castle and told that it is an honour`,
         `Three people in ${seat(w, p)} discover that ${r.name} promised each of them the same garden`,
+        ...more('lust', w, p),
       ];
     },
     called: ['the Fond', 'the Often Married', 'the Welcome Guest'],
@@ -91,6 +98,7 @@ export const VICES: Record<Vice, Habit> = {
         `${r} of ${P(p)} is told about the markets of ${P(o)}, asks for details, and does not sleep`,
         `${r} of ${P(p)} cannot enjoy a dinner since tasting one in ${P(o)}. The generals are asked to look at a map`,
         `${r} of ${P(p)} buys the same coach as the ruler of ${P(o)}, a size larger, and still minds`,
+        ...more('envy', w, p, o),
       ];
     },
     called: ['the Sour', 'the Sidelong'],
@@ -109,6 +117,7 @@ export const VICES: Record<Vice, Habit> = {
             `${r} of ${P(p)} gives a dinner that begins in one month and ends in the next`,
             `The kitchen of ${r} in ${seat(w, p)} now has more staff than the army has officers`,
             `${r} of ${P(p)} has a chair rebuilt for the third time, in oak`,
+            ...more('gluttony', w, p),
           ];
     },
     called: ['the Stout', 'the Well Fed', 'the Second Helping'],
@@ -135,6 +144,7 @@ export const VICES: Record<Vice, Habit> = {
         : [
             `${r} of ${P(p)} has a messenger whipped for the weather`,
             `${r} of ${P(p)} hits the table so hard that the council votes yes`,
+            ...more('wrath', w, p),
           ];
     },
     called: ['the Furious', 'Ironfist', 'the Loud'],
@@ -149,6 +159,7 @@ export const VICES: Record<Vice, Habit> = {
         `${r} of ${P(p)} will look at the letters tomorrow. There are two rooms of them now`,
         `The council of ${P(p)} meets without ${r}, who is resting. It votes itself a raise`,
         `${r} of ${P(p)} signs whatever is on top. The clerks learn to put things on top`,
+        ...more('sloth', w, p),
       ];
     },
     called: ['the Idle', 'the Horizontal', 'the Late'],
@@ -167,6 +178,7 @@ export const VIRTUES: Record<Virtue, Habit> = {
         `${r} of ${P(p)} has the statues of ${r} taken down, and asks what else the bronze would be good for`,
         `A farmer calls ${r} of ${P(p)} a fool to ${r}’s face, not knowing who it is. ${r} asks for the reasons, and writes down two of them`,
         `${r} of ${P(p)} walks home from ${seat(w, p)} in the rain, because the carriage was lent to somebody who was having a baby`,
+        ...more('humility', w, p),
       ];
     },
     called: ['the Plain', 'the Listener'],
@@ -182,6 +194,7 @@ export const VIRTUES: Record<Virtue, Habit> = {
       return [
         `${r} opens the granaries of ${P(p)} before anyone has to ask`,
         `${r} of ${P(p)} pays off the debts of ${seat(w, p)} and would rather that it was not mentioned`,
+        ...more('charity', w, p),
       ];
     },
     called: ['the Openhanded', 'the Good'],
@@ -195,6 +208,7 @@ export const VIRTUES: Record<Virtue, Habit> = {
       relOf(o, p.id).op = clamp(relOf(o, p.id).op + 0.12, -1, 1);
       return [
         `${p.ruler.name} of ${P(p)} keeps a promise to ${P(o)} that had become expensive. People travel to look at it`,
+        ...more('faithfulness', w, p, o),
       ];
     },
     called: ['the True', 'the Kept Word'],
@@ -210,6 +224,7 @@ export const VIRTUES: Record<Virtue, Habit> = {
       b.gr *= 0.7;
       return [
         `${p.ruler.name} of ${P(p)} writes to ${P(o)} to congratulate it on its harvest, and means it. The reply takes a year of careful thought`,
+        ...more('gratitude', w, p, o),
       ];
     },
     called: ['the Glad', 'the Neighbour'],
@@ -217,11 +232,12 @@ export const VIRTUES: Record<Virtue, Habit> = {
   temperance: {
     name: 'Temperance',
     pull: r => 0.6 * r.stew + 0.3 * r.piety,
-    act(_w, p) {
+    act(w, p) {
       p.gold += p.income * 0.6;
       return [
         `${p.ruler.name} of ${P(p)} eats soup, owns two coats and balances the accounts. The court is in despair`,
         `${p.ruler.name} sells the gold plates of ${P(p)} and buys a road`,
+        ...more('temperance', w, p),
       ];
     },
     called: ['the Sober', 'the Two Coats'],
@@ -235,6 +251,7 @@ export const VIRTUES: Record<Virtue, Habit> = {
       relOf(p, o.id).gr *= 0.6;
       return [
         `An insult arrives from ${P(o)}. ${p.ruler.name} of ${P(p)} reads it, folds it, and goes for a walk. There is no war`,
+        ...more('patience', w, p, o),
       ];
     },
     called: ['the Patient', 'the Unhurried'],
@@ -242,11 +259,12 @@ export const VIRTUES: Record<Virtue, Habit> = {
   diligence: {
     name: 'Diligence',
     pull: r => 1.1 * r.stew,
-    act(_w, p) {
+    act(w, p) {
       mend(p, 0.15);
       return [
         `${p.ruler.name} of ${P(p)} reads every letter and finds the one about the missing bridge money`,
         `The lamp of ${p.ruler.name} is the last one lit in ${P(p)}. Clerks who had been stealing begin to feel watched`,
+        ...more('diligence', w, p),
       ];
     },
     called: ['the Tireless', 'the Early Riser'],

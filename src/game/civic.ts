@@ -3,7 +3,8 @@ import { P, V } from '../sim/core';
 import { FORT_NAME } from '../sim/forts';
 import { WHY, refuses } from '../sim/banners';
 import { WAYS } from '../sim/tactics';
-import { BUILDINGS } from '../sim/town/buildings';
+import { BUILDINGS, type BuildingKey } from '../sim/town/buildings';
+import { whyBuilt } from '../sim/town/whys';
 import type { World } from '../sim/types';
 
 export interface CivicD {
@@ -48,7 +49,7 @@ export function civicOf(w: World, id: number): CivicD | null {
             ? 'It is about as honest as anywhere'
             : 'People leave their doors open, and mention it to visitors',
     built: Object.entries(s.built)
-      .map(([k, y]) => ({ name: BUILDINGS[k].name, why: BUILDINGS[k].why, y }))
+      .map(([k, y]) => ({ name: BUILDINGS[k].name, why: whyBuilt(c, k as BuildingKey), y }))
       .sort((a, b) => a.y - b.y),
     mega: mega
       ? `It has grown together with ${mega.cities

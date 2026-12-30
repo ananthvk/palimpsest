@@ -1,7 +1,7 @@
 // Small fights between neighbours, short of war: cattle taken by night, a mill burned, a boundary stone moved by hand. They
 // are cheap, they are answered, and every so often one of them is the reason for a real war.
-import { raidLost } from './tellings';
-import { P, cellsOf, ev, fresh, woven } from './core';
+import { raidLost, raidWon } from './tellings';
+import { P, cellsOf, ev, woven } from './core';
 import { clamp } from './dmath';
 import { nearCity } from './land';
 import { foes, relOf } from './realm';
@@ -70,13 +70,7 @@ export function raids(w: World) {
       past % 12 === 0
         ? `Riders from ${P(p)} cross into ${P(q)} again. It is the ${past}th time that anyone has counted, and nobody remembers which side began`
         : won
-          ? fresh(w, [
-              herd > 0.45
-                ? `Men from ${P(p)} drive off the herds of ${place} by night. ${n} of ${P(q)} die trying to follow`
-                : `A mill near ${place} burns. ${P(p)} says it was lightning. ${n} died of it`,
-              `The boundary stones near ${place} have moved again, and this time in daylight. ${n} die before ${P(p)} goes home`,
-              `Raiders from ${P(p)} spend a week near ${place} taking whatever has a handle. ${n} die`,
-            ])
+          ? woven(w, ...raidWon(P(p), P(q), place, n, herd > 0.45))
           : woven(w, ...raidLost(P(p), place, n)),
       j,
     );

@@ -5,7 +5,8 @@ import { champion } from './bloodline';
 import { sent } from './learning';
 import { apart, column } from './around';
 import { clamp, sq } from './dmath';
-import { C, P, V, ev, fresh, know, the } from './core';
+import { C, P, V, ev, fresh, know, the, woven } from './core';
+import { campFalls } from './tellings';
 import { chance, hash, pick, range, rint, rnd } from './rng';
 import { disk, nearCity } from './land';
 import { L } from './laws';
@@ -384,7 +385,7 @@ function guard(w: World, q: Lair) {
       w,
       'nature',
       2,
-      `The army of ${P(a)} makes camp near ${nearCity(w, cell)}, in country that ${Q(q)} thinks of as its own. In the morning there is no camp`,
+      woven(w, ...campFalls(P(a), nearCity(w, cell), Q(q))),
       cell,
     );
   }

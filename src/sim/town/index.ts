@@ -1,6 +1,7 @@
 // Towns as places people live in: what they can get, what they have built because of it, and what goes wrong at night.
 import { ev, know, P, V, woven } from '../core';
 import { lastYearsBread } from '../tellings';
+import { whyBuilt } from './whys';
 import { clamp, dlog } from '../dmath';
 import { fresher } from '../food/keeping';
 import { disk } from '../land';
@@ -143,8 +144,8 @@ function build(w: World, c: City, s: Civic, l: Life) {
     'city',
     first && (c.pop > 12 || q.from > 25) ? 1 : 0,
     first
-      ? `${V(c)} builds ${q.name}, the first anywhere, because ${q.why}`
-      : `${V(c)} builds ${q.name}, because ${q.why}`,
+      ? `${V(c)} builds ${q.name}, the first anywhere, because ${whyBuilt(c, best)}`
+      : `${V(c)} builds ${q.name}, because ${whyBuilt(c, best)}`,
     c.cell,
   );
 }

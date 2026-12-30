@@ -1,7 +1,7 @@
 // Ways of war. How soldiers are arranged and moved is an invention like any other: someone tries it, it works on some
 // ground against some enemies, the losers copy it, and a school of war teaches it to people who were never there. Every
 // way has something that beats it, so no realm stays clever for long.
-import { P, ev, woven } from './core';
+import { P, ev, fresh, woven } from './core';
 import { learntByDefeat } from './tellings';
 import { clamp } from './dmath';
 import { ownName } from './naming';
@@ -426,7 +426,7 @@ export function tactics(w: World) {
         w,
         'war',
         first && p.cells > 30 ? 1 : 0,
-        `${p.ruler.name} of ${P(p)} tries something new against ${P(q)}: ${WAYS[k].what.charAt(0).toLowerCase() + WAYS[k].what.slice(1)}. ${first ? 'Nobody has fought like that before' : 'It has been done elsewhere, but nobody here had heard'}. People call it ${x.name}`,
+        `${fresh(w, [`${p.ruler.name} of ${P(p)} tries something new against ${P(q)}`, `${P(q)} expects the usual, and ${p.ruler.name} of ${P(p)} has had an idea`, `The army of ${P(p)} does not behave as ${P(q)} remembers`, `${p.ruler.name} of ${P(p)} draws in the sand before meeting ${P(q)}`, `Against ${P(q)} the captains of ${P(p)} do it differently`])}: ${WAYS[k].what.charAt(0).toLowerCase() + WAYS[k].what.slice(1)}. ${first ? 'Nobody has fought like that before' : fresh(w, ['It has been done elsewhere, but nobody here had heard', 'Others knew it long ago, and had not said', 'It turns out not to be the first time anywhere, only here'])}. People call it ${x.name}`,
         p.cap,
       );
     }

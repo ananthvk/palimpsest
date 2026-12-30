@@ -1,13 +1,14 @@
 // Who stands behind the throne. A realm of any size has great houses with seats in real cities, and parties that grow out
 // of what the realm is: trade makes merchants, war makes captains, hunger makes a party of the poor. Each wants something
 // that its own condition makes it want. They ask, are bought, marry in, plot and rebel, and the realm feels it.
+import { feudEnds, marriesIn, refused, splits } from './court-told';
 import { undying } from './fiction/shadow';
 import { SPLITS } from './tellings';
 import { hooks } from './hooks';
 import { apart } from './around';
 import { chance, pick, rint, rnd, wpick } from './rng';
 import { clamp } from './dmath';
-import { P, V, cellsOf, ev, fresh, the } from './core';
+import { P, V, cellsOf, ev, fresh, woven, the } from './core';
 import { TK, has } from './tech';
 import { B, R, RESOURCES } from './terrain';
 import { cap as upperFirst, wordFor, type Concept } from './language';
@@ -714,10 +715,7 @@ function ask(x: Sight, f: Party) {
       x,
       f.power > 0.2 ? 1 : 0,
       f.kin === w.year
-        ? fresh(w, [
-            `A child of ${r.name} of ${P(p)} marries into ${kinName(f)}. The seating plan takes a year`,
-            `${headOf(f)} becomes family to ${r.name} of ${P(p)}, and starts to use the front door`,
-          ])
+        ? woven(w, ...marriesIn(headOf(f), kinName(f), r.name, P(p)))
         : fresh(w, [
             `${headOf(f)} asks ${r.name} of ${P(p)} for ${what}, and gets it`,
             `${r.name} of ${P(p)} gives ${kinName(f)} ${what}. It seemed cheaper than refusing`,
@@ -750,11 +748,7 @@ function ask(x: Sight, f: Party) {
   tell(
     x,
     0,
-    fresh(w, [
-      `${headOf(f)} asks ${r.name} of ${P(p)} for ${what}. The answer is no`,
-      `${r.name} of ${P(p)} lets ${kinName(f)} wait three days, then refuses ${what}`,
-      `${upFirst(kinName(f))} wants ${what}. ${r.name} of ${P(p)} changes the subject`,
-    ]),
+    upFirst(woven(w, ...refused(headOf(f), kinName(f), r.name, P(p), what))),
   );
 }
 function startPlot(x: Sight, f: Party) {
@@ -829,13 +823,7 @@ function split(x: Sight, f: Party) {
   tell(
     x,
     1,
-    fresh(w, [
-      `${upFirst(kinName(f))} has grown so large in ${P(p)} that it quarrels with itself. ${rival.name} walks out and founds ${kinName(n)}`,
-      `There is no longer one table big enough for ${kinName(f)} in ${P(p)}. ${rival.name} sets another, and calls it ${kinName(n)}`,
-      `Two people sign as head of ${kinName(f)} in ${P(p)} in the same week. ${rival.name} gives way, takes half the furniture, and becomes ${kinName(n)}`,
-      `A wedding of ${kinName(f)} in ${P(p)} ends with two tables on their sides. ${rival.name} goes home as the head of ${kinName(n)}`,
-      `${rival.name} and ${f.head.name} of ${P(p)} no longer agree on what ${kinName(f)} is for. ${rival.name} leaves, and ${kinName(n)} begins`,
-    ]),
+    upFirst(woven(w, ...splits(kinName(f), kinName(n), rival.name, f.head.name, P(p)))),
   );
   if (f.kind === 'house') feud(x, f, n, `they were one family until ${w.year}, and ${pick(w, SPLITS)}`);
 }
@@ -969,10 +957,7 @@ function feuds(x: Sight) {
       tell(
         x,
         q.dead > 1 ? 1 : 0,
-        fresh(w, [
-          `A wedding ends the feud between ${kinName(a)} and ${kinName(b)} in ${P(p)}. It lasted ${w.year - q.y} years${q.dead ? ` and cost ${q.dead} ${q.dead > 1 ? 'lives' : 'life'}` : ''}`,
-          `${upFirst(kinName(a))} and ${kinName(b)} of ${P(p)} make peace after ${w.year - q.y} years. Both claim to have won`,
-        ]),
+        upFirst(woven(w, ...feudEnds(kinName(a), kinName(b), P(p), w.year - q.y, q.dead))),
       );
       return false;
     }

@@ -41,5 +41,13 @@ The big list of 30 December, item by item, so none is lost if the work changes h
 | [ ] | **Creation myths** | Generated, not picked from a list, in every kind of world, and settable. They tie in with the gods of the Pantheon, the sky, the land and the peoples, so that it is one connected world |
 | [ ] | **Money** | Coins and currency for realms and cities, generated: what serves as money, who strikes it, what is on it, debasement, trade between moneys. Feudal dues perhaps |
 | [ ] | **Economy from first principles** | It begins with give and take: gifts, barter, debts. Money emerges where trade needs it, from whatever is durable, scarce and wanted there, and can change over time. Mana crystals may be money in a magic world. Earth like Earth, all of it settable |
+| [ ] | **Gods rise and fall** | In invented worlds gods have ranks, gain and lose power, fall, and new ones come. Some were mortals once, people or other minds who ascended and lost what made them so |
+| [ ] | **How much gods matter** | A setting, from none at all (an Earth simulation) to worlds run by them. Divine power is configurable too |
+| [ ] | **Misread prophecy** | People misunderstand their gods. A prophecy can be read wrongly, and acted on |
+| [ ] | **Believed history** | What people think happened may be false, by honest mistake or on purpose. The player sees the true history and can also read what each people believes, and can meddle with it |
 | [x] | **Readable code** | Prettier, ESLint, a hook, comments, modules |
 | [ ] | **Refine** | Play every mode, improve the interface, repeat |
+
+## Where the unfinished parts are
+
+Twelve helpers began on 30 December and were stopped halfway. The owner then asked for fewer helpers, so the rest is done one part at a time. Each part waits on its own branch, pushed to GitHub, and is merged when it works: `s/time`, `s/city`, `s/map`, `s/sky`, `s/law`, `s/court`, `s/races`, `s/world`, `s/gods`, `s/names`, `s/script`, `s/money`. A branch that is merged is struck from this list.

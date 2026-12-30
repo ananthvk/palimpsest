@@ -128,12 +128,12 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 
 | | What | Meaning |
 | --- | --- | --- |
-| [ ] | **Nothing from nothing** | Energy and matter are never made, only moved and changed. Sun, food, fuel, stored power in crystals and in the ground: every craft and every magic draws on something that runs down, and nothing grows without a bound |
+| [x] | **Nothing from nothing** | Energy and matter are never made, only moved and changed. Sun, food, fuel, stored power in crystals and in the ground: every craft and every magic draws on something that runs down, and nothing grows without a bound |
 | [ ] | **Magic with a budget** | Turning one metal into another, or stepping through a door, takes power from somewhere, by rule. Each kind of magic has its own limits |
 | [ ] | **Physics that has to be found** | Each world has physical properties, also the made ones. Peoples find them one by one and build on them. Electricity, or whatever does its work in that world, comes out of such principles and not out of a list |
-| [ ] | **An energy budget for life** | Plants live on light and water, beasts on plants, hunters on beasts. A country carries only so many of each |
-| [ ] | **Food that spoils** | Carried food decays. A city can only be as large as its fields, carts, ships, granaries and ways of keeping food allow |
-| [ ] | **War on supply lines** | Armies need food brought to them, and raiding those lines is a way to win |
+| [x] | **An energy budget for life** | Plants live on light and water, beasts on plants, hunters on beasts. A country carries only so many of each |
+| [x] | **Food that spoils** | Carried food decays. A city can only be as large as its fields, carts, ships, granaries and ways of keeping food allow |
+| [x] | **War on supply lines** | Armies need food brought to them, and raiding those lines is a way to win |
 | [ ] | **Architecture from the place** | Each region builds in its own way, from what it has: domes, courts, timber halls, brick. Buildings of wood do not last as long as those of stone, and people pick what they can afford. Styles spread, mix at borders, come into fashion, go out and die |
 | [ ] | **Cities seen at an angle** | A switch in the city view between the plan from above and an isometric view, with every building drawn in the style and materials of the place |
 | [ ] | **What makes people ill, and who finds out** | Each world has its own causes of disease: germs, bad water, or crystals of mana that make some people sick. Nobody knows at first. People guess, try things, keep notes, wash their hands or do not, and medicine grows from that |
@@ -143,7 +143,7 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [ ] | **Plants that wake** | A plant that is prayed to for long enough can begin to think, and rise like anything else |
 | [ ] | **Levels of godhood** | Gods are not all of one rank. Each ascent makes one stronger, step by step, up to a true god |
 | [x] | **A page of every law** | One page lists every law of the world, with its own switch and its own numbers to set. In the game modes it stays shut unless the player chooses to allow cheats. So each new law is registered in one list with a switch and its settings, never buried in code |
-| [ ] | **Wars over what grows and what is dug** | A spice, a drug plant or any other good that is rare enough is worth fighting for, between tribes, kingdoms and continents. Trade in it can make or ruin a country |
+| [x] | **Wars over what grows and what is dug** | A spice, a drug plant or any other good that is rare enough is worth fighting for, between tribes, kingdoms and continents. Trade in it can make or ruin a country |
 | [ ] | **Plants that change the mind** | Some plants bring visions, calm or craving, by which part is used. Shamans and priests use some of them. Some countries forbid them, and then a hidden market grows |
 | [ ] | **Drugs made by craft** | Later ages make new ones. In worlds with powers, some raise strength or mana, at a price |
 | [ ] | **More than one power side by side** | A world may hold mana, divine power and others at once, each with its own rules, and people who can use one, both or neither |

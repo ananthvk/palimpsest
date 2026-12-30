@@ -58,8 +58,8 @@ export function setRule(w: World, path: string, v: number): string {
   else rules[path] = ok;
   w.rules = Object.keys(rules).length ? rules : undefined;
   const r = ruleOf(path);
-  if (r)
-    {ev(
+  if (r) {
+    ev(
       w,
       'god',
       1,
@@ -67,6 +67,7 @@ export function setRule(w: World, path: string, v: number): string {
         ? `A law of the world is back: ${r.name.toLowerCase()}`
         : `A law of the world is lifted: ${r.name.toLowerCase()}`,
       -1,
-    );}
+    );
+  }
   return '';
 }

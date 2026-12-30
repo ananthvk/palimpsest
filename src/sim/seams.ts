@@ -5,6 +5,7 @@ import { rint, rnd, chance, hash } from './rng';
 import { B, R, RESOURCES } from './kinds';
 import { earthGoods } from './earth';
 import { C, P, ev, fresh, know } from './core';
+import { isOn } from './rules';
 import { TK } from './tech';
 import { nearCity } from './land';
 import type { StaticMap } from './terrain';
@@ -105,12 +106,17 @@ export function seams(w: World) {
 function dig(w: World, i: number, r: R) {
   const lasts = LASTS[r];
   if (!lasts || !wanted(w, i, r)) return;
+  // Coal and oil are counted cart by cart in energy/power.ts, where that law runs.
+  if ((r === R.Coal || r === R.Oil) && isOn(w, 'energy')) return;
   const pace = (1 + 0.5 * view(w, 'age', w.cul[i])) * (0.15 + w.dev[i]) * (know(w, i, TK.steam) ? 4 : 1);
   // Each province is looked at once in this many years.
   const seldom = 1000 / SEAMS.looks;
-  if (!chance(w, (pace * seldom) / lasts)) return;
+  if (chance(w, (pace * seldom) / lasts)) exhaust(w, i, r);
+}
+/** The end of a seam. */
+export function exhaust(w: World, i: number, r: R) {
   w.res[i] = 0;
-  w.seams!.spent.push({ c: i, r, y: w.year });
+  (w.seams ??= { found: [], spent: [] }).spent.push({ c: i, r, y: w.year });
   const good = goodName(w, r);
   const at = nearCity(w, i);
   w.unrest[i] = Math.min(1, w.unrest[i] + 0.1);

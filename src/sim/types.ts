@@ -44,6 +44,7 @@ export interface Culture {
   /** World firsts, ever. */ made?: number;
   /** The figures it sees in the stars and what it knows of them. See figures.ts. */ stars?: import('./figures').Lore;
   /** The calendar it keeps, in w.heavens.cals. */ cal?: number;
+  /** Ways of keeping food, and since when. See food/keeping.ts. */ keeps?: Record<string, number>;
 }
 export interface Religion {
   id: number;
@@ -207,6 +208,13 @@ export interface Polity {
   dust?: number;
   golden?: number;
   /** What it is called, by whom and why. See names.ts. */ names?: import('./names').RealmNames;
+  /** What it lacks most, and who has it. See food/scramble.ts. */ craves?: {
+    good: number;
+    from: number;
+    thirst: number;
+  };
+  /** What it burns, and how much of its fire is out. See energy/power.ts. */ hearth?: import('./energy/power').Hearth;
+  dim?: number;
   /** Its money and its dues. See economy/. */ econ?: import('./economy/types').RealmEconomy;
 }
 export interface City {
@@ -266,6 +274,8 @@ export interface War {
   result: string;
   dead: number;
   holy: boolean;
+  /** What it was fought over, if it was a thing. */ good?: string;
+  /** The last year its soldiers were said to starve. */ hungry?: number;
   /** What was foretold before it began. See divine/omens.ts. */ omen?: {
     k: number;
     by: string;
@@ -382,6 +392,9 @@ export interface World {
   /** Machines that think. See machines/. */ machines?: import('./machines').Mind[];
   /** Kinds of magic and who can do them. See magic/. */ magic?: import('./magic').Magic;
   /** People the player follows. See lives/. */ lives?: import('./lives').Life[];
+  /** How each army is fed this year. See food/lines.ts. */ lines?: import('./food/lines').Line[];
+  /** Plants, grazers and hunters, and what people burn. See energy/. */ web?: import('./energy/web').Web;
+  energy?: import('./energy/power').Energy;
   /** Bands, forts and towns that have grown together. See bands.ts, forts.ts, sprawl.ts. */ bands?: import('./bands').Band[];
   bandId?: number;
   forts?: import('./forts').Fort[];

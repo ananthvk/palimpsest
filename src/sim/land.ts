@@ -24,6 +24,8 @@ import { addCulture, traitsFor } from './create';
 import { creole, daughter, faithName, godName, langDist, personName, landName } from './language';
 import type { Culture, Religion, World } from './types';
 import { fresh, ink } from './core';
+import { dimmed } from './energy/power';
+import { table } from './energy/web';
 import { remember } from './tales';
 
 export function climate(w: World) {
@@ -173,9 +175,10 @@ export function people(w: World) {
       w.food[i] *
       cold *
       w.boon[i] *
+      table(w, i) *
       (w.soil ? yields(w.soil[i]) : 1) *
       (w.taint ? spoiled(w.taint[i]) : 1) *
-      (1 + 0.7 * w.dev[i]) *
+      (1 + 0.7 * w.dev[i] * (1 - 0.5 * dimmed(w, i))) *
       (1 - 0.35 * w.unrest[i]) *
       wells[i] *
       (m.ease ? m.ease[i] : 1) *

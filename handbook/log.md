@@ -70,6 +70,16 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 - Towns that have been hit may build something against the next time. Faiths tell of the great ones in their stories.
 - Encyclopedia page Calamities. `scripts/woes.ts` counts them.
 
+## Nothing from nothing, food that spoils, bread for armies, wars over goods, 30 December
+
+- `src/sim/energy/web.ts`, law "Who eats whom": light and water make plants, plants feed grazers, grazers feed hunters, about a tenth at each step. People hunt, plough and clear. Those who do not farm go hungry when they have emptied their country.
+- `src/sim/energy/power.ts`, law "Nothing from nothing": every province needs warmth and work. Woods come first and grow back slowly. Coal and oil are counted cart by cart and end. A realm that lacks fire buys it, or goes dark and poor. The smoke stays in the air and warms the world. The encyclopedia has a page with where the power came from through history.
+- `src/sim/food/keeping.ts`, law "Food that spoils": a load rots by weather and by days on the road. Nine ways to keep food, found where the land suggests them and carried along the roads. How large a town can be follows from it.
+- `src/sim/food/lines.ts`, law "Bread for armies": soldiers eat what they stand on and what reaches them. Riders burn wagons. A hungry army loses a war without a battle. The lines are drawn on the map while a war is on.
+- `src/sim/food/scramble.ts`, law "Wars over goods": what is dear at home and lies in the ground of somebody else, next door or over the sea.
+- Balance on seeds 4, 5 and 6: wood gives way to coal, coal to oil, oil to atoms, as it should. About one war in forty is over a good. Cities hold 300 thousand by 1500 on a slow world and over a million on a quick one.
+- Learned: hungry armies are so common that telling each would drown the chronicle. Now a war tells it once, and only large ones reach the main list.
+
 ## Every law on one page, 30 December
 
 - `src/sim/rules/list.ts` is the table of all laws. A law is a system that runs once a year. Each entry has a name, a sentence, a group, and numbers of its own if it has any. `src/sim/step.ts` is now a list of parts, and a part with a name is a law of that table.

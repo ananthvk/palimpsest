@@ -2,6 +2,7 @@
 // cart, a boat or a train can bring them. The scarcest one decides how big the town may grow.
 import { know } from '../core';
 import { clamp } from '../dmath';
+import { daysPer, fresher } from '../food/keeping';
 import { disk } from '../land';
 import { R } from '../kinds';
 import { TK } from '../tech';
@@ -31,9 +32,12 @@ export function measure(w: World, c: City, s: Civic) {
   let wood = 0;
   let coal = 0;
   let river = 0;
-  disk(w, i, cartsFrom(w, i), (j, f) => {
+  const far = cartsFrom(w, i);
+  const days = daysPer(w, i);
+  disk(w, i, far, (j, f) => {
     const near = 0.35 + 0.65 * f;
-    bread += Math.min(w.pop[j], w.cap[j]) * spare * near + (m.coast[j] ? 0.5 * near : 0);
+    const ripe = fresher(w, i, far * Math.sqrt(1 - f) * days);
+    bread += Math.min(w.pop[j], w.cap[j]) * spare * ripe + (m.coast[j] ? 0.5 * ripe : 0);
     wood += (m.trees[j] * 3.2 + 0.25) * near;
     if (w.res[j] === R.Coal) coal += 30 * near;
     if (m.flux[j] > 14) river = Math.max(river, near * Math.min(1, 0.5 + m.flux[j] / 120));

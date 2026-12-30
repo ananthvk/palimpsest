@@ -1,4 +1,5 @@
 // Laws of enmity: who grows to hate whom, when they fight, how fronts move and how peace is made.
+import { clearLines, rations } from './food/lines';
 import { clashOf } from './tactics';
 import { gainOf } from './magic';
 import { foul } from './after/poison';
@@ -466,7 +467,7 @@ export function war(w: World, a: Polity, d: Polity, why: string): War | null {
     w.pol[d.over].wars++;
   }
   const big = a.cells + d.cells > 380 || W.a.length + W.d.length > 4;
-  if (why !== 'independence' && why !== 'succession' && why !== 'league') {
+  if (why !== 'independence' && why !== 'succession' && why !== 'league' && why !== 'goods') {
     ev(
       w,
       'war',
@@ -487,6 +488,7 @@ const fevers = (w: World, a: Polity, at: number) => {
 };
 export function campaigns(w: World) {
   w.battles.length = 0;
+  clearLines(w);
   w.clash.length = 0;
   w.stats.wars = w.active.length;
   const m = w.m;
@@ -553,6 +555,7 @@ export function campaigns(w: World) {
     let df = 1;
     for (const t of TECHS) if (t.def && has(d.k0, d.k1, t.id)) df += t.def;
     if (has(a.k0, a.k1, TK.gunpowder)) df = 1 + (df - 1) * 0.35;
+    const bread = rations(w, a, d, W, l[(w.year % pairs) * 2 + 1]);
     for (let q = 0; q < n; q++) {
       const s = rint(w, pairs) * 2;
       const i = l[s];
@@ -564,7 +567,8 @@ export function campaigns(w: World) {
         reachAt(w, a, i) *
         (far ? 0.35 + 0.4 * w.cultures[a.cul].tr[5] : 1) *
         fevers(w, a, j) *
-        clashOf(w, a, d, j);
+        clashOf(w, a, d, j) *
+        bread;
       const pd =
         (d.mil / fronts.get(d.id)!) *
           reachAt(w, d, j) *

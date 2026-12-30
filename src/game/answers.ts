@@ -22,6 +22,7 @@ import { birthOf } from './birth';
 import { artsOf, knownArts } from './arts';
 import { armyOf, civicOf } from './civic';
 import { sacred } from './sacred';
+import { energyPage, hearthOf, larderOf, webAt } from './energy';
 import { dramas } from './dramas';
 import { callingsAt, lifeOf, livesOf } from './lives';
 import { believed } from './believed';
@@ -58,6 +59,10 @@ export const ANSWERS: Record<string, Answer> = {
   web,
   thought: thoughtPage,
   woes: woesPage,
+  energy: energyPage,
+  lifeHere: webAt,
+  larder: larderOf,
+  hearth: hearthOf,
   guards: guardsOf,
   teachings: teachingsOf,
   ways: waysOf,

@@ -42,6 +42,16 @@ export const RULES = {
     name: 'Poisoned ground',
     says: 'What the worst weapons leave behind drifts with the wind, sinks into rivers and fades slowly',
   },
+  energy: {
+    group: 'The sky and the ground',
+    name: 'Nothing from nothing',
+    says: 'All warmth and all work take energy from somewhere. Woods grow back slowly, coal and oil never, and the smoke stays in the air',
+    nums: {
+      need: [0, 5, 1, 'How much people burn, where 1 is usual'],
+      fields: [0.1, 10, 1, 'How much coal and oil the ground holds, where 1 is usual'],
+      warming: [0, 5, 1, 'How much the smoke warms the world, where 1 is usual'],
+    },
+  },
   seams: {
     group: 'The sky and the ground',
     name: 'What lies deeper',
@@ -53,6 +63,24 @@ export const RULES = {
     says: 'People are born where there is food, die where there is not, and walk towards better land',
     core: true,
     sure: true,
+  },
+  web: {
+    group: 'Life',
+    name: 'Who eats whom',
+    says: 'Plants live on light and water, grazers on plants, hunters on grazers. A country can be hunted empty',
+    nums: {
+      passes: [2, 20, 10, 'Part of the energy that reaches the next level, in hundredths'],
+      hunting: [0, 5, 1, 'How hard people hunt, where 1 is usual'],
+    },
+  },
+  keeping: {
+    group: 'Life',
+    name: 'Food that spoils',
+    says: 'Food rots on the road and in the store. Peoples find ways to keep it, and only then can towns grow large',
+    nums: {
+      rot: [0, 12, 2.4, 'Hundredths of a load that rot in a day, before anybody does anything about it'],
+      wits: [0, 8, 1, 'How quickly people find ways to keep it, where 1 is usual'],
+    },
   },
   disease: {
     group: 'Life',
@@ -169,6 +197,21 @@ export const RULES = {
     group: 'War',
     name: 'Ways of war',
     says: 'Somebody tries a new way to fight. It works, and the losers copy it',
+  },
+  lines: {
+    group: 'War',
+    name: 'Bread for armies',
+    says: 'An army eats what it finds and what is carried to it. Far from home it goes hungry, and wagons can be burned',
+    nums: {
+      raiders: [0, 5, 1, 'How often raiders find the wagons, where 1 is usual'],
+      forage: [0, 1, 0.45, 'How well an army can live off the land'],
+    },
+  },
+  scramble: {
+    group: 'War',
+    name: 'Wars over goods',
+    says: 'What is dear at home and lies in the ground of somebody else is worth a war, even across a sea',
+    nums: { will: [0, 8, 1, 'How ready realms are to fight for goods, where 1 is usual'] },
   },
   forts: { group: 'War', name: 'Forts', says: 'Strong places are built where armies have to pass' },
   late: {

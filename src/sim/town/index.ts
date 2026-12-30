@@ -1,6 +1,7 @@
 // Towns as places people live in: what they can get, what they have built because of it, and what goes wrong at night.
 import { ev, fresh, know, P, V } from '../core';
 import { clamp, dlog } from '../dmath';
+import { fresher } from '../food/keeping';
 import { disk } from '../land';
 import { gainOf } from '../magic';
 import { chance } from '../rng';
@@ -137,6 +138,8 @@ function build(w: World, c: City, s: Civic, l: Life) {
 function lean(w: World, c: City, s: Civic) {
   const i = c.cell;
   const bad = w.boon[i] < 0.72;
+  // Mice, damp and time. What is put by is less every year.
+  s.grain *= fresher(w, i, 8);
   if (!bad) {
     s.grain = Math.min(1.5, s.grain + s.has.store * 0.12 * clamp(s.food));
     return;

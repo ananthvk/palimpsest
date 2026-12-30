@@ -280,6 +280,7 @@ function frame() {
     foul:
       w.taint &&
       Array.from(m.landCells).flatMap(i => (w.taint![i] > 0.04 ? [i, Math.round(w.taint![i] * 100)] : [])),
+    lines: w.lines?.slice(0, 120).flatMap(l => [l.from, l.at, Math.round(l.fed * 100), l.cut ? 1 : 0]),
     sites: sitesOf(w),
     homes: w.late.homes,
     roads: w.roads?.filter(q => w.year - q.used > 20),

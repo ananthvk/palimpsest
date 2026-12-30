@@ -51,6 +51,10 @@ import { skies } from './skies';
 import { heavens } from './heavens';
 import { annals } from './annals';
 import { dress } from './nature';
+import { keeping } from './food/keeping';
+import { scramble } from './food/scramble';
+import { web } from './energy/web';
+import { power } from './energy/power';
 import { economy } from './economy';
 import { intrigue } from './intrigue';
 import { vices } from './vices';
@@ -67,8 +71,11 @@ const YEAR: Part[] = [
   ['skies', skies],
   ['calamities', calamities],
   ['soil', soil],
+  ['web', web],
+  ['energy', power],
   ['poison', poison],
   ['people', people],
+  ['keeping', keeping],
   ['disease', disease],
   ['knowledge', knowledge],
   ['decayKnowledge', decayKnowledge],
@@ -98,6 +105,7 @@ const YEAR: Part[] = [
   index,
   ['unity', unity],
   index,
+  ['scramble', scramble],
   campaigns,
   ['raids', raids],
   ['tactics', tactics],

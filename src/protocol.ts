@@ -184,6 +184,7 @@ export interface Frame {
   lairs?: import('./sim/beasts').Lair[];
   /** Names of the machines that think. */ minds?: string[];
   /** Poisoned ground: a province and how bad it is out of 100, in turn. */ foul?: number[];
+  /** Roads that feed armies: from, to, how well out of 100, and 1 if cut. */ lines?: number[];
   /** Camps, forts and the like. */ sites?: import('./game/sites').Site[];
   homes?: import('./sim/late').Home[];
   /** Roads nobody keeps up any more. */ roads?: import('./sim/types').Road[];

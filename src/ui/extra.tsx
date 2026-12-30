@@ -3,6 +3,7 @@ import type { ComponentType } from 'react';
 import { useEffect, useState } from 'react';
 import { CityNames, PeopleNames, RealmNames } from './Names';
 import { CityMinds, MachinesPage, RealmMinds } from './Machines';
+import { EnergyPage, HearthPart, Larder, LifeHere } from './Energy';
 import { DramaPage } from './Dramas';
 import { LifePage, LiveHere } from './Lives';
 import { Birth } from './Birth';
@@ -57,14 +58,15 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
     FriendsPart,
     TemplePart,
     Army,
+    HearthPart,
     RealmMinds,
     RealmMagic,
     Believed,
   ],
   culture: [Ways, Birth, PeopleMagic, PeopleNames, PeopleSky],
   religion: [Sacred, SeePart],
-  city: [LiveHere, CityLife, CityMinds, Market, CityGuards, CityNames],
-  cell: [ClimateHere, LawHere],
+  city: [LiveHere, CityLife, Larder, CityMinds, Market, CityGuards, CityNames],
+  cell: [LifeHere, ClimateHere, LawHere],
 };
 /** Pages of their own for kinds of thing that the inspector does not know by heart. */
 export const PAGES: Partial<Record<Sel['kind'], ComponentType<{ s: Sel }>>> = {
@@ -99,6 +101,7 @@ export const TABS: {
   { key: 'magic', name: 'Magic', when: () => !!E.m?.mana, page: MagicPage },
   { key: 'minds', name: 'Machines that think', when: () => !!E.f?.minds, page: MachinesPage },
   { key: 'questions', name: 'Great questions', page: Questions },
+  { key: 'energy', name: 'Energy', page: EnergyPage },
   { key: 'woes', name: 'Calamities', page: Woes },
   {
     key: 'alliances',

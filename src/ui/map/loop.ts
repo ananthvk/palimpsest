@@ -179,7 +179,7 @@ export class MapLoop {
     const over = overlay();
     if (over) return fitLabels(E.m!, over.of, id => over.list.find(q => q.id === id)?.name ?? '', 5);
     const peoples = E.mode === 'cultures' || E.mode === 'tongues';
-    if (E.mode === 'land' || E.mode === 'heights') return [];
+    if (['land', 'heights', 'winds'].includes(E.mode)) return [];
     if (peoples) return fitLabels(E.m!, l.cul, id => E.culs.get(id)?.name ?? '', 5);
     if (E.mode === 'faiths') return fitLabels(E.m!, l.rel, id => E.rels.get(id)?.name ?? '', 5);
     return fitLabels(E.m!, l.own, id => E.polName(id), 5);
@@ -269,7 +269,7 @@ export class MapLoop {
     }
   }
   private drawLand() {
-    const plain = ['cultures', 'tongues', 'faiths', 'land', 'heights'].includes(E.mode);
+    const plain = ['cultures', 'tongues', 'faiths', 'land', 'heights', 'climate', 'winds'].includes(E.mode);
     const s = E.sel;
     const lit =
       s &&

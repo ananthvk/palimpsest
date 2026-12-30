@@ -30,6 +30,7 @@ import { METRES, top as topOf } from '../../game/summits';
 import type { Peak } from '../../game/movers';
 import type { Stream } from '../../render/rivers';
 import { aircraft, armies, errands, oldRoads, routeLines, satellites, settlers, traders } from './traffic';
+import { isFlat } from '../../render/paint';
 import { STANCE } from '../../game/bestiary';
 import { character } from '../../sim/beastmind';
 import type { CityV } from '../../protocol';
@@ -38,7 +39,7 @@ const SERIF = '"Alegreya Variable", Georgia, serif';
 const SANS = '"Alegreya Sans", "Gill Sans", sans-serif';
 const playing = () => E.screen === 'play';
 /** Modes that show the bare land. Towns and names keep out of the way there. */
-const bare = () => E.mode === 'land' || E.mode === 'heights';
+const bare = () => ['land', 'heights', 'climate', 'winds'].includes(E.mode);
 
 /** What the map has worked out about the world in view. */
 export interface Known {
@@ -77,8 +78,8 @@ function rivers(s: Scene, k: Known) {
   g.save();
   g.translate(W / 2 - cam.x * cam.z, H / 2 - cam.y * cam.z);
   g.scale(cam.z, cam.z);
-  const ink = s.dark ? '#14243a' : E.mode === 'heights' ? '#4c86a8' : '#5c98a8';
-  const banks = !s.dark && E.mode !== 'heights' && E.mode !== 'night';
+  const ink = s.dark ? '#14243a' : E.mode === 'heights' ? '#4c86a8' : isFlat(E.mode) ? '#8fb2bd' : '#5c98a8';
+  const banks = !s.dark && E.mode !== 'heights' && !isFlat(E.mode);
   const [x0, x1] = [cam.x - W / 2 / cam.z, cam.x + W / 2 / cam.z];
   const [y0, y1] = [cam.y - H / 2 / cam.z, cam.y + H / 2 / cam.z];
   g.fillStyle = ink;
@@ -132,7 +133,8 @@ export const regrow = () => {
 export function lively(z: number, calm: boolean): boolean {
   if (calm || !playing() || !E.f) return false;
   if (E.mode === 'night') return true;
-  if (on('water') || on('clouds')) return true;
+  if (E.mode === 'winds') return true;
+  if (!isFlat(E.mode) && (on('water') || on('clouds'))) return true;
   if (on('wild') && busy() && z > 6.5) return true;
   if (on('figures') && (busy() || E.mode === 'trade') && E.view === null) return true;
   return false;
@@ -140,7 +142,7 @@ export function lively(z: number, calm: boolean): boolean {
 export function drawMid(s: Scene, k: Known) {
   if (!playing()) return;
   const { dark, now2, cam, calm } = s;
-  const plain = !dark && E.mode !== 'heights';
+  const plain = !dark && E.mode !== 'heights' && !isFlat(E.mode);
   if (plain && on('water') && !calm) {
     waves(s);
     surf(s);

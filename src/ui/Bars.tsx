@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { settled } from './Trial';
 import { E, useEngine } from './engine';
+import { ClimateKey } from './Climate';
 import { LEGEND, MODES } from '../render/paint';
 import { RuleKey } from './Rule';
 import { MoneyKey } from './Money';
@@ -120,6 +121,7 @@ export function Modes() {
         {m.note}
         {e.mode === 'rule' && <RuleKey />}
         {e.mode === 'money' && <MoneyKey />}
+        {e.mode === 'climate' && <ClimateKey />}
         {L && (
           <span className="legend">
             {L.lo}

@@ -156,7 +156,10 @@ export interface Frame {
   wars: WarV[];
   /** `a` and `b` are the towns at its ends. `fly`: both know how to fly. */
   routes: { path: number[]; sea: boolean; v: number; a: number; b: number; fly: boolean }[];
-  /** Realms that can send things up, with their cities in orbit. */ space?: { pol: number; cities: number }[];
+  /** Realms that can send things up, with their cities in orbit. */ space?: {
+    pol: number;
+    cities: number;
+  }[];
   battles: number[];
   clash: number[];
   laws: number[];
@@ -175,7 +178,12 @@ export interface Frame {
   /** Roads nobody keeps up any more. */ roads?: import('./sim/types').Road[];
 }
 export type ToWorker =
-  | { t: 'new'; save: Save; port?: MessagePort; /** Wake this kept world instead of making a new one. */ wake?: string }
+  | {
+      t: 'new';
+      save: Save;
+      port?: MessagePort;
+      /** Wake this kept world instead of making a new one. */ wake?: string;
+    }
   | { t: 'sleep'; id: string }
   | { t: 'run'; speed: number; n?: number }
   | { t: 'act'; k: PowerKey; c: number; a?: number; b?: number }

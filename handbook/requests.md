@@ -102,10 +102,13 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [ ] | **Story finder** | The game finds the best dramas in its own history and writes each up as an outline for a story |
 | [ ] | **Worship of machines** | People may pray to the minds they have made. What can happen depends on the world |
 | [ ] | **People gather by water** | The crowded places are where rivers, coasts and good soil are |
-| [ ] | **Earth as it is** | On the Earth map the biomes, rivers and mountain chains are Earth's own, not only the coasts |
+| [x] | **Earth as it is** | On the Earth map the biomes, rivers and mountain chains are Earth's own, not only the coasts |
 | [x] | **Rivers that do not crawl** | They looked like worms or snakes. Smoother courses, green banks, and no moving dashes |
-| [ ] | **Winds and currents** | Trade winds, westerlies and sea currents, made by rule in every world and true on Earth. They carry rain and warmth, and ships use them |
-| [ ] | **Climate by its proper names** | Rain and warmth through the year, and the Köppen class of each province |
+| [x] | **Plain maps** | Maps of cultures, languages, faiths, knowledge and people are flat sheets with no terrain in them |
+| [x] | **Trees where trees grow** | Woods follow rain, warmth, height and rivers |
+| [ ] | **Everything from the area** | Buildings, clothes and food all come from the land where a people lives |
+| [x] | **Winds and currents** | Trade winds, westerlies and sea currents, made by rule in every world and true on Earth. They carry rain and warmth, and ships use them |
+| [x] | **Climate by its proper names** | Rain and warmth through the year, and the Köppen class of each province |
 | [ ] | **Forts and garrisons** | Military places on the map: forts, border walls, bases |
 | [ ] | **Cities that grow together** | Neighbouring cities join into one great built up country of their own |
 | [ ] | **The end of a kind** | A whole kind can die out, humans too, from hunger, plague, war or beasts, and something else may take its place. The world goes on |

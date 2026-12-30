@@ -16,7 +16,9 @@ export type MapMode =
   | 'night'
   | 'rule'
   | 'money'
-  | 'heights';
+  | 'heights'
+  | 'climate'
+  | 'winds';
 export const MODES: { key: MapMode; name: string; note: string }[] = [
   {
     key: 'live',
@@ -48,7 +50,16 @@ export const MODES: { key: MapMode; name: string; note: string }[] = [
     name: 'Heights',
     note: 'Lines join land of the same height, in metres. Blue ones are depths.',
   },
+  { key: 'climate', name: 'Climate', note: 'Warmth and rain through the year, in the classes of Köppen.' },
+  {
+    key: 'winds',
+    name: 'Winds',
+    note: 'White is wind. At sea, red water comes from warmer places and blue water from colder ones.',
+  },
 ];
+/** Maps that show the land itself. All the others are plain coloured sheets, so that one thing can be read at a glance. */
+const GROUND: MapMode[] = ['live', 'land', 'night', 'heights', 'winds'];
+export const isFlat = (mode: MapMode) => !GROUND.includes(mode);
 /** A map layer that a system answers for on its own: a number for each place, and what each number means. */
 export interface Overlay {
   of: Uint16Array;
@@ -212,7 +223,7 @@ export function paintMap(
         const q = rel.get(r2);
         if (q && !(q.folk && !v.folk && l.rmix[i] < 60)) hex(col2, i, q.color, l.rmix[i]);
       }
-    } else if (mode === 'heights') {
+    } else if (mode === 'heights' || mode === 'winds') {
       id[i] = 0;
     } else if (mode === 'land') {
       id[i] = 0;
@@ -239,6 +250,13 @@ export function paintMap(
   } else if (mode === 'heights') {
     terr = 1;
     glow = 0;
+  } else if (mode === 'winds') {
+    terr = 0.75;
+    glow = 0;
+  } else if (mode === 'climate') {
+    fill = 0.88;
+    terr = 0.35;
+    glow = 0;
   } else if (mode === 'land') {
     fill = 0.7;
     terr = 0.85;
@@ -247,7 +265,17 @@ export function paintMap(
     glow = 0.42;
     terr = 0.15;
   }
-  return { id, col, col2, fill, terr, glow, night: mode === 'night', topo: mode === 'heights' };
+  return {
+    id,
+    col,
+    col2,
+    fill: isFlat(mode) ? Math.max(fill, 0.95) : fill,
+    terr,
+    glow,
+    night: mode === 'night',
+    topo: mode === 'heights',
+    flat: isFlat(mode),
+  };
 }
 export const tint = (a: number, b: number) => {
   const f = (s: number) => Math.round(((a >> s) & 255) * 0.68 + ((b >> s) & 255) * 0.32);

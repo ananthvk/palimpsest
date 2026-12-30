@@ -3,6 +3,7 @@ import type { ComponentType } from 'react';
 import { useEffect, useState } from 'react';
 import { CityNames, PeopleNames, RealmNames } from './Names';
 import { E, useEngine, type Sel } from './engine';
+import { ClimateHere } from './Climate';
 import { LawHere, Laws } from './Laws';
 import { BeastPage } from './BeastPage';
 import { EventPage } from './Event';
@@ -36,7 +37,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
   culture: [PeopleNames, PeopleSky],
   religion: [],
   city: [Market, CityNames],
-  cell: [LawHere],
+  cell: [ClimateHere, LawHere],
 };
 /** Pages of their own for kinds of thing that the inspector does not know by heart. */
 export const PAGES: Partial<Record<Sel['kind'], ComponentType<{ s: Sel }>>> = {

@@ -10,7 +10,7 @@ void main(){ gl_Position=vec4(p,0.,1.); vec2 s=(p*.5+.5); s.y=1.-s.y; c=uCam.xy+
 // The land itself never changes, so it can be drawn once into two textures (BAKE) and read back while things move (FAST).
 const HEAD = `precision highp float; precision highp int; precision highp usampler2D;
 in vec2 c;
-uniform vec2 uSize; uniform float uPx, uLine, uFill, uTerr, uGlow, uNight, uRelief, uTopo; uniform int uSel; uniform bool uHover; uniform int uHov;
+uniform vec2 uSize; uniform float uPx, uLine, uFill, uTerr, uGlow, uNight, uRelief, uTopo, uFlat; uniform int uSel; uniform bool uHover; uniform int uHov;
 uniform vec4 uLeaf, uDeep; uniform sampler2D tH, tClim, tCol, tCol2, tSite, tBakeA, tBakeB; uniform usampler2D tId;
 float h1(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y); }
@@ -101,7 +101,7 @@ ${TERRAIN}  float sea01=0.;
 #else
     col=sea(hs,fb(q*.35));
 #endif
-    if(uTopo>.5) col=tint(hs); col=mix(col,vec3(.16,.30,.36),smoothstep(ab*.055+.004,0.,-hs)*.75); }
+    if(uFlat>.5) col=vec3(.62,.735,.765); if(uTopo>.5) col=tint(hs); col=mix(col,vec3(.16,.30,.36),smoothstep(ab*.055+.004,0.,-hs)*.75); }
   else {
     
 #ifdef FAST
@@ -110,6 +110,8 @@ ${TERRAIN}  float sea01=0.;
     vec3 gr=ground(rl,cl,q); float sh=light(rl,q,uRelief);
 #endif
     float own=0.; if(c1.x>=0) own=texelFetch(tCol,c1,0).a; float tr=mix(max(uTerr,.72),uTerr,step(.01,own)); vec3 base=mix(vec3(dot(gr,vec3(.34,.45,.21)))*vec3(1.03,1.02,.97),gr,tr); base=mix(base,vec3(.93,.93,.90),(1.-tr)*.42);
+    // A plain sheet: only colours and shores, no ground to read through.
+    if(uFlat>.5){ base=vec3(.90,.902,.872); sh=1.; }
     col=base;
     if(c1.x>=0){
       uvec2 me=texelFetch(tId,c1,0).rg; uint id=me.r; vec4 f=texelFetch(tCol,c1,0), f2=texelFetch(tCol2,c1,0); float bd=9.; float bs=9.;
@@ -136,6 +138,7 @@ export interface Paint {
   glow: number;
   night?: boolean;
   /** Coloured by height and nothing else. */ topo?: boolean;
+  /** Colours on a plain sheet, without the ground showing through. */ flat?: boolean;
 }
 type Prog = { p: WebGLProgram; u: Record<string, WebGLUniformLocation | null> };
 const TEX = ['tH', 'tClim', 'tCol', 'tCol2', 'tSite', 'tId', 'tBakeA', 'tBakeB'];
@@ -234,6 +237,7 @@ export class MapGL {
       'uNight',
       'uRelief',
       'uTopo',
+      'uFlat',
       'uSel',
       'uHover',
       'uHov',
@@ -421,6 +425,7 @@ export class MapGL {
     gl.uniform1f(u.uNight, k.night ? 1 : 0);
     gl.uniform1f(u.uRelief, relief);
     gl.uniform1f(u.uTopo, k.topo ? 1 : 0);
+    gl.uniform1f(u.uFlat, k.flat ? 1 : 0);
     gl.uniform1i(u.uSel, sel);
     gl.uniform1i(u.uHover, hov >= 0 ? 1 : 0);
     gl.uniform1i(u.uHov, hov);

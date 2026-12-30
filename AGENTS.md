@@ -17,6 +17,7 @@ npm test               # laws hold, history replays exactly
 npx vite build && npx vite preview --port 4173   # the build the browser scripts expect
 npx tsx scripts/history.ts 42 2000               # read a history in the terminal
 npx tsx scripts/fuzz.ts 100 2 1200               # random powers and laws, checks nothing breaks
+npx tsx scripts/climate.ts                      # does the climate of the Earth map agree with the Earth
 ```
 
 Pushing to `main` deploys to the live site in about a minute. There is no staging, so run `check`, `lint`, `test` and `build` first.

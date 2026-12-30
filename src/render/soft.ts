@@ -185,6 +185,7 @@ export class MapSoft implements LandPainter {
       let r = land[o * 3];
       let v = land[o * 3 + 1];
       let b = land[o * 3 + 2];
+      if (p.flat) [r, v, b] = i >= 0 ? [230, 230, 222] : [158, 187, 195];
       if (i >= 0) {
         const strength = p.col[i * 4 + 3] / 255;
         const own = p.id[i];
@@ -209,7 +210,7 @@ export class MapSoft implements LandPainter {
           v += (grey - v) * 0.42;
           b += (grey - b) * 0.42;
         }
-        const dark = edge ? 0.42 : shade[o];
+        const dark = edge ? 0.42 : p.flat ? 1 : shade[o];
         r *= dark;
         v *= dark;
         b *= dark;

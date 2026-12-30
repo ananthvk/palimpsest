@@ -10,6 +10,7 @@ import { B, NL, bank, R, RES_VALUE, RESOURCES } from './terrain';
 import { TECHS, TK, eraOf, has } from './tech';
 import { C, F, P, V, the, cellsOf, ev, fresh, holder, ink, kin, know } from './core';
 import { dial } from './make';
+import { headway } from './airs';
 import { local } from './nature';
 import { ownName } from './naming';
 import { borrow, personName, placeName, type Concept, adjective, langDist } from './language';
@@ -591,7 +592,8 @@ export function realms(w: World) {
 const HOLD = { base: 110, perReach: 4, strain: 0.075, most: 0.45, rot: 0.3 };
 /** How many times over a realm has more provinces than its court can mind. */
 function overstretch(p: Polity, cells: number): number {
-  const minds = (HOLD.base + HOLD.perReach * p.reach) * (0.7 + 0.6 * p.ruler.stew) * (p.ruler.great ? 1.6 : 1);
+  const minds =
+    (HOLD.base + HOLD.perReach * p.reach) * (0.7 + 0.6 * p.ruler.stew) * (p.ruler.great ? 1.6 : 1);
   return Math.max(0, cells / minds - 1);
 }
 const spread = (w: World, p: Polity, cells: number) =>
@@ -1458,6 +1460,8 @@ function findPath(w: World, a: number, b: number, sr: number, max: number): numb
     gs.n = 0;
   }
   const st = ++gs.n;
+  // Oars and engines go where they are pointed. Sails go where the wind lets them.
+  const sails = !know(w, a, TK.steam);
   heapD.length = 0;
   heapI.length = 0;
   gs.c[a] = 0;
@@ -1485,7 +1489,7 @@ function findPath(w: World, a: number, b: number, sr: number, max: number): numb
       if (m.land[j]) c = m.rough[j] * (1 - 0.4 * w.dev[j]) + (m.land[i] ? 0 : 0.8);
       else {
         if (!sr || (sr < 9 && m.biome[j] === B.Ocean)) continue;
-        c = 0.5 + 2 / (sr + 1) + (m.land[i] ? 0.8 : 0);
+        c = (0.5 + 2 / (sr + 1)) * (sails ? headway(m, i, j) : 1) + (m.land[i] ? 0.8 : 0);
       }
       if (q & 1) c *= 1.35;
       const e = d + c;

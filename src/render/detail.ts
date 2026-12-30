@@ -132,14 +132,20 @@ const stand = (g: CanvasRenderingContext2D, c: HTMLCanvasElement, x: number, y: 
   g.drawImage(c, x - s / 2, y - s * 0.92, s, s);
 /** How large plants stand, in provinces, and how many places a province has for them from afar and from near. */
 const WOODS = { size: 0.4, few: 5, many: 9, near: 17 };
-/** Trees keep company. Runs from about 0.2 in a clearing to 1.9 in the thick of a wood. */
+const rise = (a: number, b: number, x: number) => Math.max(0, Math.min(1, (x - a) / (b - a)));
+/** What the climate allows: no trees without rain or a river, few where it is bitterly cold or high up. */
+function allowed(m: StaticMap, i: number): number {
+  const water = Math.max(rise(0.16, 0.66, m.moist[i]), 0.55 * rise(6, 40, m.flux[i]));
+  return water * rise(0.17, 0.36, m.temp[i]) * (1 - rise(0.35, 0.8, m.elev[i]));
+}
+/** Trees keep company. Runs from nothing in a clearing to about 1.9 in the thick of a wood. */
 function grove(x: number, y: number): number {
   const [i, j] = [Math.floor(x * 0.9), Math.floor(y * 0.9)];
   const [u, v] = [x * 0.9 - i, y * 0.9 - j];
   const at = (a: number, b: number) => rnd((j + b) * 911 + i + a, 77);
   const top = at(0, 0) * (1 - u) + at(1, 0) * u;
   const low = at(0, 1) * (1 - u) + at(1, 1) * u;
-  return 0.2 + 1.7 * (top * (1 - v) + low * v);
+  return 1.9 * rise(0.3, 0.75, top * (1 - v) + low * v);
 }
 /** Draws into a cached layer, so a still camera costs one copy per frame. */
 export function drawDetail(
@@ -223,8 +229,8 @@ export function drawDetail(
             }
           }
         }
-        const f = (rich ? THICK[b] : DENSE[b]) ?? 0;
-        if (f && town < 0.5) {
+        const f = ((rich ? THICK[b] : DENSE[b]) ?? 0) * allowed(m, i);
+        if (f > 0.02 && town < 0.5) {
           const open = 1 - Math.min(0.85, farm * 1.3);
           for (let k = 0; k < most; k++) {
             const u = m.sx[i] + (rnd(i, k + 30) - 0.5) * 1.1;

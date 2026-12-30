@@ -28,6 +28,16 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 
 **Learned.** Still things are painted on their own sheets once for each view, and only people are drawn every frame.
 
+## Winds, currents, climate and plain maps
+
+- `src/sim/airs.ts` works out winds from belts of rising and sinking air, then the great wheels of the sea from the twist of the wind, friction and the turning world. It is the simplest model that squeezes currents against western shores. On the Earth map it gives the Kuroshio, the Humboldt, the Benguela and the Agulhas without being told about them. Water carries warmth, wind carries rain, and in made worlds both shape the biomes.
+- Sails follow wind and current (`headway`), so sea lanes bend. Steam goes straight.
+- `src/sim/koppen.ts` gives every province its warmest and coldest month, its rain, when the rain falls and its Köppen class. `npx tsx scripts/climate.ts` compares 22 places on Earth with the class they really have: 14 agree and the rest are neighbours. For made worlds it prints how common each class is.
+- Two new maps: Climate and Winds. A Climate section on the page of every province.
+- Maps that show one thing are now plain sheets with no ground shining through (`isFlat` in `src/render/paint.ts`). World, Land, Night, Heights and Winds keep the ground.
+- Trees grow by rain, rivers, warmth and height, with real clearings, and not everywhere that the biome has a name with wood in it.
+- Learned: the bold currents must be measured against the quick few percent of the sea and not against the single quickest place, or every ocean looks still.
+
 ## Rivers that look like rivers, empires that end
 
 - The owner said the rivers looked like worms. Three reasons: they followed the grid of provinces, their bends were random at each province, and white dashes crawled along them. The course is now eased, and all bends come from one gentle push that belongs to the ground, so streams still meet (`src/render/rivers.ts`). Nothing crawls: light catches the water here and there and fades. Big rivers have green banks.

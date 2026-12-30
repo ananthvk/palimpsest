@@ -10,6 +10,7 @@ export const RES_VALUE = [0, 1, 1.2, 3, 2.2, 1, 1.2, 2.6, 2, 2.6, 1, 1.3, 1.4, 1
 
 import { asked, dial, type Make } from './make';
 import { PLANET, easeAt, planetOf, type Planet } from './planet';
+import { blow, rains, type Airs } from './airs';
 import {
   earthClimate,
   earthFault,
@@ -72,6 +73,7 @@ export interface StaticMap {
   landCells: Int32Array;
   fault: Float32Array;
   /** How well people can live here apart from the soil. Only with planet settings. */ ease?: Float32Array;
+  /** Winds and currents. See airs.ts. */ airs?: Airs;
   /** Strength of the magic in the ground, where there is any. */ mana?: Float32Array;
   /** What lives and lies here. Absent on Earth, where the tables in life.ts hold. */ nat?: Nature;
 }
@@ -427,6 +429,7 @@ function leys(m: StaticMap, k: number): Float32Array {
 }
 /** Warmth, rain and what the planet makes of them. */
 function climate(m: StaticMap, N: Noise, sky: Sky, planet: Planet) {
+  m.airs = blow(m, planet);
   if (m.cfg.shape === 'earth') earthClimate(m, N, sky.temp, sky.wet);
   else weather(m, N, sky, planet);
   if (m.cfg.make) remake(m, planet);
@@ -463,28 +466,8 @@ function weather(m: StaticMap, N: Noise, sky: Sky, planet: Planet) {
         sky.temp,
     );
   }
-  // Air crosses the map with the wind, drinks from the sea and rains on what rises.
-  const wet = new Float32Array(n);
-  for (let y = 0; y < h; y++) {
-    const lat = Math.abs(y / (h - 1) - 0.5) * 2 * planet.belts;
-    const west = lat < 0.33 || lat > 0.78; // trade winds blow from the east, mid latitudes from the west
-    let q = 0.7;
-    for (let k = 0; k < w; k++) {
-      const x = west ? w - 1 - k : k;
-      const i = y * w + x;
-      const px = west ? x + 1 : x - 1;
-      if (!m.land[i]) {
-        q = Math.min(1, q + 0.09 * (0.4 + m.temp[i]));
-        wet[i] = 1;
-        continue;
-      }
-      const up = Math.max(0, m.elev[i] - (k ? Math.max(0, m.elev[y * w + px]) : 0));
-      const rain = clamp(q * (0.055 + up * 2.6), 0, q);
-      q = Math.min(1, q - rain + 0.022);
-      wet[i] = rain * 9;
-    }
-  }
-  let a = wet;
+  const airs = m.airs!;
+  let a = rains(m, airs);
   for (let p = 0; p < 5; p++) {
     const b = new Float32Array(n);
     for (let i = 0; i < n; i++) {
@@ -507,7 +490,11 @@ function weather(m: StaticMap, N: Noise, sky: Sky, planet: Planet) {
     const lat = Math.abs(y / (h - 1) - 0.5) * 2 * planet.belts;
     const belt =
       lat < 0.2 ? 0.28 * (1 - lat / 0.2) : lat < 0.52 ? -0.2 * (1 - Math.abs(lat - 0.36) / 0.16) : 0.05;
-    m.moist[i] = clamp(0.07 + a[i] * 0.9 + belt + N.fbm(x * 0.06 + 50, y * 0.06, 4) * 0.4 + sky.wet);
+    // Shores washed by warm water are warm and damp. Those washed by cold water are neither.
+    m.temp[i] = clamp(m.temp[i] + airs.gift[i] * 0.8);
+    m.moist[i] = clamp(
+      0.07 + a[i] * 0.9 + belt + airs.gift[i] * 1.6 + N.fbm(x * 0.06 + 50, y * 0.06, 4) * 0.4 + sky.wet,
+    );
   }
 }
 

@@ -96,8 +96,8 @@ export const eastAt = (x: number) => {
   const l = WEST + x * 360;
   return l > 180 ? l - 360 : l;
 };
-const mapX = (lon: number) => ((((lon - WEST) % 360) + 360) % 360) / 360;
-const mapY = (lat: number) => (TOP - dsin(lat * RAD) / (1 + dcos(lat * RAD))) / (TOP - BOTTOM);
+export const mapX = (lon: number) => ((((lon - WEST) % 360) + 360) % 360) / 360;
+export const mapY = (lat: number) => (TOP - dsin(lat * RAD) / (1 + dcos(lat * RAD))) / (TOP - BOTTOM);
 /** 0 at the equator, 1 at a pole. */
 export const latitudeAt = (y: number) => Math.abs(northAt(y)) / 90;
 
@@ -130,7 +130,7 @@ const numbers = (s: string) => s.trim().split(/\s+/).map(Number);
 const groups = (s: string) => s.trim().split(/[|\n]/).map(numbers);
 
 /** Degrees to the scale of warmth, and rain over what the sun takes back to the scale of moisture. */
-const WARMTH = [
+export const WARM_FOR = [
   [-22, 0],
   [-14, 0.1],
   [-4, 0.22],
@@ -139,7 +139,7 @@ const WARMTH = [
   [28, 0.93],
   [34, 1],
 ] as const;
-const MOISTURE = [
+export const RAIN_FOR = [
   [0, 0.02],
   [0.35, 0.17],
   [0.75, 0.3],
@@ -170,8 +170,8 @@ export function earthClimate(m: StaticMap, N: Noise, temp: number, wet: number) 
       const km = (PEAK / 1000) * dpow(Math.max(0, m.elev[i]), 1 / BEND);
       const deg = t / s - 5.8 * km + N.fbm(x * 0.09, y * 0.09, 2) * 1.5;
       const thirst = Math.max(150, 20 * deg + 280);
-      m.temp[i] = clamp(along(WARMTH, deg) + temp);
-      m.moist[i] = clamp(along(MOISTURE, r / s / thirst) + N.fbm(x * 0.11 + 50, y * 0.11, 3) * 0.07 + wet);
+      m.temp[i] = clamp(along(WARM_FOR, deg) + temp);
+      m.moist[i] = clamp(along(RAIN_FOR, r / s / thirst) + N.fbm(x * 0.11 + 50, y * 0.11, 3) * 0.07 + wet);
     }
   }
 }

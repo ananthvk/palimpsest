@@ -19,7 +19,8 @@ export interface Polity {
   cells: number; pop: number; man: number; mil: number; asab: number; reach: number; income: number; trade: number; unrest: number; exhaust: number; rot: number;
   peak: number; peakY: number; relto: Map<number, Rel>; reigns: Reign[]; parent: number; how: string; end: string; elect: number; wars: number; capY: number; ncul: number; warsWon: number; drift: number; golden?: number;
 }
-export interface City { id: number; name: string; gloss: string; past: { name: string; y: number }[]; cell: number; founded: number; by: number; pop: number; peak: number; trade: number; wonders: Wonder[]; dead: number; lang: number }
+export interface City { id: number; name: string; gloss: string; past: { name: string; y: number }[]; cell: number; founded: number; by: number; pop: number; peak: number; trade: number; wonders: Wonder[]; known: { name: string; what: string; y: number }[]; dead: number; lang: number }
+export interface Colony { name: string; cell: number; by: number; pol: number; y: number; founder: string; done: number }
 export interface War { id: number; name: string; a: number[]; d: number[]; from: number; to: number; cause: string; exA: number; exD: number; takenA: number; takenD: number; result: string; dead: number; holy: boolean }
 export interface Route { a: number; b: number; path: number[]; born: number; sea: boolean; v: number }
 /** `s` holds inline references such as [[p12|Kingdom of Vel]]. */
@@ -34,5 +35,5 @@ export interface World {
   dx: Float32Array; dy: Float32Array; boon: Float32Array; plag: Float32Array; immu: Float32Array; city: Uint16Array; ruin: Uint8Array; traffic: Float32Array;
   langs: Lang[]; cultures: Culture[]; religions: Religion[]; pol: Polity[]; dyn: Dynasty[]; cities: City[]; wars: War[]; routes: Route[];
   alive: number[]; active: number[]; firsts: Record<string, number>; warm: number; seaLv: number; era: { name: string; from: number; kind: string }; stats: { pop: number; techs: number; wars: number; dead: number; big: number; states: number };
-  out: Ev[]; battles: number[]; /** Player-set strength of each law, 1 is natural. See laws.ts. */ laws: number[]; pan?: Pan;
+  out: Ev[]; battles: number[]; /** Player-set strength of each law, 1 is natural. See laws.ts. */ laws: number[]; colonies: Colony[]; pan?: Pan;
 }

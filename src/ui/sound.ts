@@ -21,7 +21,7 @@ export const sound = {
   start() {
     if (!ctx) { ctx = new AudioContext(); out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination); const n = ctx.sampleRate * 3, ir = ctx.createBuffer(2, n, ctx.sampleRate); for (const c of [0, 1]) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2.6; } const rv = ctx.createConvolver(); rv.buffer = ir; wet = ctx.createGain(); wet.gain.value = 0.5; wet.connect(rv); rv.connect(out);
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520; lp.connect(out); lp.connect(wet); for (let i = 0; i < 5; i++) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = i % 2 ? 'triangle' : 'sawtooth'; o.frequency.value = hz([0, 2, 4][i % 3]); g.gain.value = 0.022; o.connect(g); g.connect(lp); o.start(); pad.push({ o, g }); } }
-    void ctx.resume(); out.gain.setTargetAtTime(0.8, ctx.currentTime, 0.8); clearInterval(timer); seen = E.evs.length; timer = window.setInterval(tick, 330); this.on = true;
+    void ctx.resume(); out.gain.setTargetAtTime(1.6, ctx.currentTime, 0.8); clearInterval(timer); seen = E.evs.length; timer = window.setInterval(tick, 330); this.on = true;
   },
   stop() { if (ctx) { out.gain.setTargetAtTime(0, ctx.currentTime, 0.2); setTimeout(() => { if (!this.on) void ctx?.suspend(); }, 900); } clearInterval(timer); this.on = false; },
 };

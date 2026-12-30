@@ -1,20 +1,22 @@
 // The rare and the personal: people who change things, realms at their best, and whole peoples on the road.
+import { L as Law } from './laws';
 import { sq, clamp } from './dmath';
 import { chance, pick, rint, wpick } from './rng';
-import { C, P, V, addCul, addRel, cellsOf, ev, know, setFood } from './core';
+import { C, P, V, addCul, addRel, cellsOf, ev, index, know, setFood } from './core';
 import { disk, invent, nearCity } from './land';
-import { landName, personName, wordFor } from './language';
-import { sailRange, take } from './realm';
+import { adjective, landName, personName, wordFor } from './language';
+import { hooks, rename, sailRange, secede, take } from './realm';
 import { TK } from './tech';
 import { NL } from './terrain';
 import type { World } from './types';
 
-export function marvels(w: World) { genius(w); explore(w); golden(w); if (w.year % 3 === 0) exodus(w); }
+export function marvels(w: World) { genius(w); explore(w); golden(w); if (w.year % 3 === 0) exodus(w); colonies(w); }
 
 /** Great minds come from great cities, more often in quiet and curious places. */
 function genius(w: World) {
   if (!chance(w, 0.045)) return; const t = wpick(w, w.cities.filter(c => c && !c.dead && c.pop > 8 && know(w, c.cell, TK.writing)), c => Math.sqrt(c.pop) * (0.3 + w.cultures[w.cul[c.cell]].tr[4]) * (1 - 0.7 * w.unrest[c.cell]) * (w.own[c.cell] && w.pol[w.own[c.cell]].golden ? 3 : 1)); if (!t) return;
   const i = t.cell, cu = w.cultures[w.cul[i]], p = w.own[i] ? w.pol[w.own[i]] : null, who = personName(w, w.langs, cu.lang, chance(w, 0.4)), coast = w.m.coast[i] && sailRange(w.k0[i], w.k1[i]) > 3; const kind = pick(w, coast ? ['poet', 'sage', 'healer', 'sailor', 'sailor', 'sailor'] : ['poet', 'sage', 'healer', 'builder']);
+  if (kind !== 'sailor') { t.known.push({ name: who, what: kind, y: w.year }); if (t.known.length > 8) t.known.shift(); }
   if (kind === 'poet') { for (const j of w.m.landCells) if (w.cul[j] === cu.id) w.asab[j] = clamp(w.asab[j] + 0.1, 0, 0.92); ev(w, 'culture', cu.pop > 4000 ? 2 : 1, `${who} of ${V(t)} writes the ${pick(w, ['Song', 'Book', 'Lament', 'Journey'])} of ${wordFor(w.langs, cu.lang, pick(w, ['sun', 'sea', 'king', 'mother', 'river'])).replace(/^./, x => x.toUpperCase())}. Every one of the ${C(cu)} knows it by heart`, i); }
   else if (kind === 'sage') { let n = 0; for (let k = 0; k < 14 && n < 1; k++) if (invent(w, i, 5)) n++; disk(w, i, 5, (j, f) => { w.dev[j] = clamp(w.dev[j] + 0.1 * f); }); ev(w, 'tech', 1, `${who} opens a school in ${V(t)}. Students walk for months to hear ${pick(w, ['how the stars are held up', 'why kings are not needed', 'what numbers are for', 'that the world is round'])}`, i); }
   else if (kind === 'healer') { disk(w, i, 9, j => { w.immu[j] = Math.max(w.immu[j], 0.9); w.plag[j] = 0; }); ev(w, 'city', 1, `${who} of ${V(t)} teaches the city to boil its water. The young stop dying`, i); }
@@ -34,8 +36,17 @@ function voyage(w: World, i: number, who: string) {
     for (let k = 0; k < 8; k++) { const j = m.nb[c * 8 + k]; if (j >= 0 && m.land[j] && m.coast[j] && !seen.has(j)) { seen.add(j); q.push(j); } } }
   if (farB < 100) best = -1;
   const d = Math.sqrt(sq(m.sx[at] - m.sx[i]) + sq(m.sy[at] - m.sy[i])); if (d < 10) return;
-  if (best >= 0 && p && !p.died) { const d = Math.sqrt(farB), L = w.cultures[w.cul[i]].lang; take(w, p, best); w.dist[best] = 6; let n = 1; disk(w, best, 1.8, j => { if (!w.own[j]) { take(w, p, j); w.dist[j] = 6.5; n++; } addCul(w, j, w.cul[i], 0.55); addRel(w, j, w.rel[i], 0.55); w.pop[j] = Math.max(w.pop[j], 1.5); w.k0[j] |= w.k0[i]; w.k1[j] |= w.k1[i]; setFood(w, j); }); ev(w, 'trade', 2, `${who} sails from ${nearCity(w, i)} for ${Math.max(1, Math.round(d / 9))} years and plants the flag of ${P(p)} on a far shore. The settlers call it ${landName(w.langs, L, wordFor(w.langs, L, pick(w, ['new', 'sun', 'white', 'wind', 'eagle', 'star', 'forest'])))}`, best); }
+  if (best >= 0 && p && !p.died) { const d = Math.sqrt(farB), L = w.cultures[w.cul[i]].lang; take(w, p, best); w.dist[best] = 6; let n = 1; disk(w, best, 1.8, j => { if (!w.own[j]) { take(w, p, j); w.dist[j] = 6.5; n++; } addCul(w, j, w.cul[i], 0.55); addRel(w, j, w.rel[i], 0.55); w.pop[j] = Math.max(w.pop[j], 1.5); w.k0[j] |= w.k0[i]; w.k1[j] |= w.k1[i]; setFood(w, j); }); let name = ''; for (let t = 0; t < 5 && (!name || w.colonies.some(c => c.name === name)); t++) name = landName(w.langs, L, wordFor(w.langs, L, pick(w, ['new', 'sun', 'white', 'wind', 'eagle', 'star', 'forest', 'island', 'gold', 'red', 'oak']))); w.colonies.push({ name, cell: best, by: w.cul[i], pol: p.id, y: w.year, founder: who, done: 0 }); ev(w, 'trade', 2, `${who} sails from ${nearCity(w, i)} for ${Math.max(1, Math.round(d / 9))} years and plants the flag of ${P(p)} on a far shore. The settlers call it ${name}`, best); }
   else { w.k0[at] |= w.k0[i] & w.k0[at]; ev(w, 'trade', 1, `${who} of ${nearCity(w, i)} returns from ${nearCity(w, at)} with spices, maps and stories no one believes`, at); }
+}
+/** Settlers carry the old country with them. Their grandchildren wonder why they pay for it. */
+function colonies(w: World) {
+  const m = w.m; for (const c of w.colonies) { if (c.done || (w.year - c.y) % 5) continue; const p = w.pol[c.pol], age = w.year - c.y; if (w.own[c.cell] !== c.pol || p.died) { if (age > 10 || p.died) c.done = w.year; continue; } if (age < 45) continue;
+    const g = [c.cell], seen = new Set(g); let home = false; for (let h = 0; h < g.length && g.length < 400; h++) for (let d = 0; d < 8; d++) { const j = m.nb[g[h] * 8 + d]; if (j < 0 || seen.has(j) || !m.land[j] || w.own[j] !== c.pol) continue; seen.add(j); g.push(j); if (j === p.cap) home = true; }
+    if (home) { c.done = w.year; continue; } if (g.length < 6 || g.length > p.cells * 0.7) continue; const anger = g.reduce((s, i) => s + w.unrest[i], 0) / g.length;
+    if (!chance(w, ((0.03 + 0.25 * anger + Math.min(0.08, age / 3000)) * (1.3 - p.legit)) / w.laws[Law.loyalty])) continue; c.done = w.year;
+    const n = secede(w, p, g, c.cell, `Settled by ${c.founder} in year ${c.y} as a colony of ${p.name}`); if (!w.alive.some(q => w.pol[q].stem === c.name)) { n.stem = c.name; n.adj = adjective(c.name); rename(w, n); }
+    ev(w, 'state', g.length > 25 ? 3 : 2, `${c.name}, ${age} years after ${c.founder} landed there, stops sending taxes across the sea. ${P(n)} answers to no one`, c.cell); if (chance(w, 0.55)) hooks.war(w, n, p, 'independence'); index(w); }
 }
 /** Peace, honest offices and a full treasury, held long enough, add up to an age people will miss. */
 function golden(w: World) {

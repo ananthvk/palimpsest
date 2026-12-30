@@ -44,7 +44,7 @@ export function newDyn(w: World, cul: number, pol: number, name: string): number
 const hints = (w: World, i: number): Concept[] => { const m = w.m, h: Concept[] = []; if (m.flux[i] > 14) h.push('river', 'bridge', 'water'); if (m.coast[i]) h.push('sea'); const b = m.biome[i]; if (b === B.Forest || b === B.Taiga || b === B.Jungle) h.push('forest', 'oak'); if (m.elev[i] > 0.35) h.push('hill', 'stone'); if (b === B.Marsh) h.push('water'); if (m.res[i] === R.Salt) h.push('salt'); if (m.res[i] === R.Gold) h.push('gold'); if (!h.length) h.push('valley', 'grain', 'market', 'fort'); return h; };
 export function addCity(w: World, i: number, by: number): City {
   const id = w.cities.length, lang = w.cultures[w.cul[i]].lang; let q = placeName(w, w.langs, lang, hints(w, i)); for (let k = 0; k < 8 && w.cities.some(c => c?.name === q.name); k++) q = placeName(w, w.langs, lang, k > 3 ? [] : hints(w, i));
-  const c: City = { id, name: q.name, gloss: q.gloss, past: [], cell: i, founded: w.year, by, pop: 0.6, peak: 1, trade: 0, wonders: [], dead: 0, lang };
+  const c: City = { id, name: q.name, gloss: q.gloss, past: [], cell: i, founded: w.year, by, pop: 0.6, peak: 1, trade: 0, wonders: [], known: [], dead: 0, lang };
   w.cities.push(c); w.city[i] = id; return c;
 }
 export function blank(w: World, cul: number, rel: number, cap: number, gov: Gov, stem: string, parent: number, how: string): Polity {

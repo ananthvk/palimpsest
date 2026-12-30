@@ -1,5 +1,6 @@
 // The first page: what kind of world, and how to play it. One press starts. Everything finer is in the world builder.
-import { Suspense, lazy, useState } from 'react';
+import { Suspense, useState } from 'react';
+import { later } from './later';
 import { ROADS, type Age, type RoadKey } from '../sim/ages';
 import { FICTIONS, PACKS, UNOFFICIAL, openingOf, sizeOf, type FictionKey } from '../sim/fiction';
 import { NATURES } from '../sim/nature';
@@ -19,7 +20,7 @@ import { millions } from './text';
 import { DEEDS, done } from './deeds';
 import './css/title.css';
 
-const Builder = lazy(() => import('./builder/Builder'));
+const Builder = later(() => import('./builder/Builder'));
 
 /** Kinds of world that are one press away: every nature, and the one real place. */
 const KINDS: {

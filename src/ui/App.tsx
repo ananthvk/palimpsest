@@ -5,7 +5,8 @@ import { contest, payer } from './god';
 import { HeavenPanel } from './Heaven';
 import { TrialPanel, settled } from './Trial';
 import { Legend } from './Legend';
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import { later } from './later';
 import { E, decode, makeSave, useEngine } from './engine';
 import { drop, keep as keepWorld } from './worlds';
 import { MapView } from './MapView';
@@ -24,8 +25,8 @@ import { on, useSettings } from './settings';
 import { Modes, TopBar, Transport } from './Bars';
 import { Books, Chronicle, Epitaph } from './Books';
 
-const CityMap = lazy(() => import('./CityMap'));
-const Encyclopedia = lazy(() => import('./Encyclopedia'));
+const CityMap = later(() => import('./CityMap'));
+const Encyclopedia = later(() => import('./Encyclopedia'));
 /** Keys belong to whatever is being typed in. A slider wants only its arrows, so Space still plays and pauses. */
 const typing = (t: HTMLElement) =>
   /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName) && (t as HTMLInputElement).type !== 'range';

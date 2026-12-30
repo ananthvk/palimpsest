@@ -54,7 +54,7 @@ export function act(w: World, x: Act): string {
   const p = x.a ? w.pol[x.a] : i >= 0 && w.own[i] ? w.pol[w.own[i]] : null; if (PW[x.k].target !== 'cell' && (!p || p.died)) return 'No realm rules there. Pick land inside a border.';
   const say = (s: string, c = i, lv = 2) => ev(w, 'god', w.pan && w.pan.by > 1 ? Math.min(2, lv) : lv, w.pan?.by ? `${w.pan.gods[w.pan.by - 1]?.name ?? 'A god'}: ${s}` : s, c); const at = i >= 0 ? nearCity(w, i) : '';
   switch (x.k) {
-    case 'bless': disk(w, i, r, (j, f) => { w.boon[j] = Math.max(w.boon[j], 1 + 1.1 * f); w.unrest[j] *= 1 - 0.5 * f; }); say(`Heaven smiles on ${at}. The granaries overflow`); break;
+    case 'bless': disk(w, i, r, (j, f) => { w.boon[j] = Math.max(w.boon[j], 1 + 1.8 * f); w.dev[j] = clamp(w.dev[j] + 0.12 * f); w.pop[j] *= 1 + 0.06 * f; w.unrest[j] *= 1 - 0.5 * f; if (w.city[j]) w.cities[w.city[j]].pop *= 1 + 0.1 * f; }); say(`Heaven smiles on ${at}. The granaries overflow`); break;
     case 'drought': disk(w, i, r, (j, f) => { w.boon[j] *= 1 - 0.8 * f; }); say(`The rain stops falling around ${at}`); break;
     case 'plague': w.immu[i] = 0; disk(w, i, 2.2, j => { w.immu[j] = 0; w.plag[j] = 1; }); plague(w, i); say(`A shadow passes over ${at}`, i, 1); break;
     case 'heal': disk(w, i, r, j => { w.plag[j] = 0; w.immu[j] = 1; }); say(`The sick of ${at} rise from their beds`); break;

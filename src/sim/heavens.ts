@@ -342,7 +342,7 @@ function darkness(w: World, x: Watch, s: Shadow, g: HasRng) {
     if (w.own[i]) realms.set(w.own[i], (realms.get(w.own[i]) ?? 0) + w.pop[i]);
     // A frightened village listens to whoever has an answer.
     if (w.rel2[i] && w.religions[w.rel[i]].folk && !w.religions[w.rel2[i]].folk)
-      addRel(w, i, w.rel2[i], 0.08);
+      {addRel(w, i, w.rel2[i], 0.08);}
   }
   if (!under.size) return;
   const cul = [...under].sort((a, b) => b[1] - a[1])[0][0];

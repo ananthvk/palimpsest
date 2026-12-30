@@ -1,0 +1,288 @@
+.skytab {
+  display: grid;
+  gap: 22px;
+}
+.skypick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  align-items: baseline;
+}
+.skypick label {
+  display: flex;
+  gap: 9px;
+  align-items: baseline;
+}
+.skypick select {
+  font: 700 18px/1.2 var(--serif);
+}
+.skypick p {
+  color: var(--soft);
+}
+.skymain {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(250px, 1fr);
+  gap: 26px;
+  align-items: start;
+}
+.dome {
+  display: grid;
+  gap: 10px;
+}
+.ency .dome canvas {
+  aspect-ratio: 1;
+  height: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.dome canvas:active {
+  cursor: grabbing;
+}
+.dials {
+  display: grid;
+  gap: 8px;
+}
+.dials label {
+  display: grid;
+  gap: 1px;
+}
+.dials em {
+  font-style: normal;
+  color: var(--soft);
+  margin-left: 6px;
+}
+.dials input {
+  padding: 0;
+  accent-color: var(--teal);
+}
+.skyside {
+  display: grid;
+  gap: 14px;
+}
+.skyside .hint {
+  color: var(--soft);
+}
+.figpage {
+  display: grid;
+  gap: 8px;
+}
+.ency .figpage h3 {
+  font: italic 700 32px/1.05 var(--serif);
+}
+.figpage .gloss {
+  font: 700 18px/1.2 var(--serif);
+}
+.figpage .tale {
+  font: 400 18.5px/1.38 var(--serif);
+}
+.figlist {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+.figlist button {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 9px;
+  align-items: baseline;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 6px 4px;
+}
+.figlist button b {
+  font: italic 700 17px/1.25 var(--serif);
+}
+.figlist button span {
+  color: var(--soft);
+}
+.figlist button:hover {
+  background: var(--sheet);
+}
+.figlist button[aria-pressed='true'] span {
+  color: inherit;
+}
+.tonight {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px 30px;
+  align-items: start;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.ency .tonight h4,
+.ency .calblock h4 {
+  margin: 0 0 6px;
+}
+.movers {
+  display: grid;
+  gap: 10px;
+}
+.moonrow {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.moonrow figcaption {
+  display: grid;
+}
+.moonrow b,
+.wander li b {
+  font: italic 700 18px/1.2 var(--serif);
+}
+.ency .moonface {
+  width: 74px;
+  height: 74px;
+  flex: none;
+  border-radius: 50%;
+  background: #0f2430;
+}
+.wander ul {
+  display: grid;
+  gap: 5px;
+}
+.wander li {
+  display: grid;
+  grid-template-columns: 18px auto 1fr;
+  gap: 0 8px;
+  align-items: baseline;
+}
+.wander li i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #17313d;
+  align-self: center;
+}
+.wander li i.ringed {
+  box-shadow:
+    0 0 0 2px #17313d,
+    0 0 0 3.5px var(--line);
+}
+.wander p + p {
+  margin-top: 6px;
+}
+.calblock {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: 14px 28px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.calblock > div {
+  display: grid;
+  gap: 7px;
+}
+.datenow {
+  font: 700 19px/1.25 var(--serif);
+}
+.wheel {
+  width: 100%;
+  max-width: 340px;
+  display: block;
+  margin: 0 auto;
+}
+.wheel .rim {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.8;
+}
+.wheel .month {
+  stroke: var(--paper);
+  stroke-width: 1.6;
+  fill-opacity: 0.45;
+}
+.wheel .month.now {
+  fill-opacity: 1;
+}
+.wheel .outside {
+  fill: var(--madder);
+  stroke: var(--paper);
+  stroke-width: 1;
+}
+.wheel .mname {
+  font: 600 12px var(--serif);
+  fill: var(--ink);
+}
+.wheel .mark {
+  stroke: var(--soft);
+  stroke-width: 0.6;
+  fill: none;
+}
+.wheel .mark.bold {
+  stroke: var(--ink);
+  stroke-width: 0.9;
+}
+.wheel .hand path {
+  fill: var(--madder);
+  stroke: var(--madder);
+  stroke-width: 1.2;
+}
+.wheel .yearnum {
+  font: 800 44px var(--serif);
+  font-variant-numeric: lining-nums;
+  text-anchor: middle;
+  fill: var(--ink);
+}
+.wheel .yearword {
+  font: 500 14.5px var(--serif);
+  text-anchor: middle;
+  fill: var(--soft);
+}
+.wheel .sign path {
+  stroke: var(--ink);
+  stroke-width: 0.9;
+  fill: none;
+}
+.wheel .sign circle {
+  fill: var(--ink);
+}
+.wheel .gear path {
+  fill: var(--sheet);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+.wheel .gear > circle {
+  fill: none;
+  stroke: var(--line);
+}
+.wheel .gear > circle.dot {
+  fill: var(--ink);
+  stroke: none;
+}
+.wheel .gear > circle.dot.one {
+  fill: var(--madder);
+}
+.figdl {
+  display: grid;
+  gap: 7px;
+  margin-top: 8px;
+}
+.figdl dt b {
+  font: italic 700 17px/1.2 var(--serif);
+}
+.figdl dd {
+  color: var(--soft);
+}
+.peoplesky .calblock {
+  grid-template-columns: 1fr;
+  border: 0;
+  padding: 0;
+  margin-bottom: 9px;
+}
+.peoplesky .calblock h4 {
+  font: 700 16.5px/1.2 var(--serif);
+}
+@media (max-width: 760px) {
+  .skymain,
+  .calblock {
+    grid-template-columns: 1fr;
+  }
+  .ency .dome canvas {
+    width: calc(100% + 20px);
+    margin: 0 -10px;
+  }
+}

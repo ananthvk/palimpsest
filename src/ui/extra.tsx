@@ -2,6 +2,7 @@
 import type { ComponentType } from 'react';
 import { useEffect, useState } from 'react';
 import { E, useEngine, type Sel } from './engine';
+import { CourtSky, PeopleSky, SkyTab } from './Sky';
 
 /** Asks the simulation, and again as years pass. Pair it with a line in game/answers.ts. */
 export function useAnswer<T>(kind: string, ref: number, every = 1): T | null {
@@ -23,8 +24,8 @@ export function useAnswer<T>(kind: string, ref: number, every = 1): T | null {
 type Section = ComponentType<{ id: number }>;
 /** Sections shown on each kind of page, in this order, before the history at the end. */
 export const SECTIONS: Record<Sel['kind'], Section[]> = {
-  polity: [],
-  culture: [],
+  polity: [CourtSky],
+  culture: [PeopleSky],
   religion: [],
   city: [],
   cell: [],
@@ -39,4 +40,6 @@ export function More({ s }: { s: Sel }) {
   );
 }
 /** Extra tabs of the encyclopedia. `when` hides a tab that has nothing to show yet. */
-export const TABS: { key: string; name: string; when?: () => boolean; page: ComponentType }[] = [];
+export const TABS: { key: string; name: string; when?: () => boolean; page: ComponentType }[] = [
+  { key: 'sky', name: 'The sky', page: SkyTab },
+];

@@ -64,7 +64,7 @@ function brushes(h: Heavens, a: number, b: number, used: Set<number>): boolean {
     const v = h.stars[q].v;
     const off = dot(n, v) / l;
     if (off < 0.016 && off > -0.016 && dot(v, h.stars[a].v) > long && dot(v, h.stars[b].v) > long)
-      return true;
+      {return true;}
   }
   return false;
 }
@@ -425,9 +425,9 @@ export function inheritLore(w: World, c: Culture, from: Culture[], g: HasRng) {
     const { why, ...rest } = f;
     void why;
     if (chance(g, 0.2))
-      figs.push({ ...f, ...subject(w, c, g, same), y: w.year, why: undefined, of: undefined });
+      {figs.push({ ...f, ...subject(w, c, g, same), y: w.year, why: undefined, of: undefined });}
     else
-      figs.push({ ...(f.why ? f : rest), of: f.of ?? (from.length > 1 && p !== from[0] ? p.id : undefined) });
+      {figs.push({ ...(f.why ? f : rest), of: f.of ?? (from.length > 1 && p !== from[0] ? p.id : undefined) });}
   }
   const p = from[0]?.stars;
   c.stars = {

@@ -280,12 +280,12 @@ function oddities(g: Rng, mana: boolean, wild: boolean): Heavens['odd'] {
   const o: Oddity[] = [];
   if (mana) o.push(pick(g, ['hole', 'thread', 'ember', 'twin'] as const));
   if (mana && chance(g, 0.35))
-    o.push(
+    {o.push(
       pick(
         g,
         (['hole', 'thread', 'ember', 'twin'] as const).filter(x => x !== o[0]),
       ),
-    );
+    );}
   if (wild && chance(g, 0.2)) o.push('ring');
   return o.map(kind => ({ kind, v: anywhere(g), say: pick(g, ODD[kind]) }));
 }
@@ -520,7 +520,7 @@ export function sightsIn(h: Heavens, seed: number, year: number): Sight[] {
   const o: Sight[] = [...shadowsIn(h, year)];
   h.comets.forEach((c, i) => {
     if (visit(c, year) >= 0)
-      o.push({ kind: 'comet', id: i, bright: c.bright, day: Math.floor(h.year * 0.4) });
+      {o.push({ kind: 'comet', id: i, bright: c.bright, day: Math.floor(h.year * 0.4) });}
   });
   if (hash01(seed, year, 81) < 1 / SKY.comet) {
     o.push({

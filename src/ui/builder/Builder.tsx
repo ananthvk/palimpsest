@@ -12,6 +12,14 @@ import { Allow, Choice } from '../Title';
 import { Draw } from './Draw';
 import { GROUPS, LINES, fromSlide, say, toSlide } from './groups';
 import { RECIPES, meanings, surprise } from './recipes';
+import {
+  MAKINGS,
+  TONES,
+  cleanMyth,
+  mythSettings,
+  type Making,
+  type MythSettings,
+} from '../../game/myth/settings';
 import { ECONOMY, FORMS, SLIDERS, cleanEconomy, type EconomyRules } from '../../sim/economy/rules';
 import '../css/builder.css';
 
@@ -135,6 +143,7 @@ export default function Builder(p: { first: MapConfig; play: Choices; close: () 
           );
         })}
         <Economy rules={cfg.economy} set={economy => change({ economy })} />
+        <Stories rules={cfg.myth} set={myth => change({ myth })} />
         <Nature laws={cfg.make?.laws ?? PLAIN} set={laws => make({ laws })} />
         <details className="group">
           <summary>Rules and rivals</summary>
@@ -282,6 +291,63 @@ function Economy({ rules, set }: { rules: MapConfig['economy']; set: (r: MapConf
               }
             />
             {f.name}
+          </label>
+        ))}
+      </div>
+    </details>
+  );
+}
+/** What people here may believe about the beginning. */
+function Stories({ rules, set }: { rules: MapConfig['myth']; set: (r: MapConfig['myth']) => void }) {
+  const now = mythSettings(rules);
+  const touched = Object.keys(rules ?? {}).length;
+  const put = (c: Partial<MythSettings>) => set(cleanMyth({ ...now, ...c }));
+  return (
+    <details className="group">
+      <summary>
+        Gods and stories
+        {touched > 0 && <em>{touched} changed</em>}
+      </summary>
+      <p>Each people explains its own country. These set how it goes about it.</p>
+      <Choice
+        name="How they tell it"
+        value={now.tone}
+        list={TONES.map(t => [t.key, t.name] as const)}
+        set={v => put({ tone: v as MythSettings['tone'] })}
+      />
+      <Slide
+        name="Gods in a family"
+        words={`Up to ${now.gods}`}
+        at={(now.gods - 1) / 8}
+        step={1 / 8}
+        set={t => put({ gods: 1 + Math.round(t * 8) })}
+      />
+      <Slide
+        name="How alike the stories are"
+        words={now.alike < 0.2 ? 'All different' : now.alike < 0.7 ? 'They borrow' : 'Much the same'}
+        at={now.alike}
+        set={t => put({ alike: +t.toFixed(2) })}
+      />
+      <div className="allow">
+        <label className="check">
+          <input type="checkbox" checked={now.deeds} onChange={() => put({ deeds: !now.deeds })} />
+          What really happened gets into the stories
+        </label>
+      </div>
+      <p>Ways a world can have been made</p>
+      <div className="allow">
+        {(Object.keys(MAKINGS) as Making[]).map(k => (
+          <label key={k} className="check">
+            <input
+              type="checkbox"
+              checked={!now.without.includes(k)}
+              onChange={() =>
+                put({
+                  without: now.without.includes(k) ? now.without.filter(q => q !== k) : [...now.without, k],
+                })
+              }
+            />
+            {MAKINGS[k]}
           </label>
         ))}
       </div>

@@ -1,0 +1,43 @@
+.mythos p {
+  margin: 0 0 10px;
+}
+.mythos .how {
+  color: var(--soft);
+  font-size: 14px;
+}
+.kinfolk {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px 16px;
+}
+.kinfolk li {
+  border-top: 3px solid var(--c);
+  padding-top: 5px;
+}
+.kinfolk b,
+.kinfolk span,
+.kinfolk small {
+  display: block;
+}
+.kinfolk span {
+  font-size: 14px;
+}
+.kinfolk small {
+  color: var(--soft);
+  font-size: 13px;
+}
+.memory {
+  margin-bottom: 12px;
+}
+.memory p {
+  margin: 0;
+  font-style: italic;
+}
+.memory p + p {
+  font-style: normal;
+  color: var(--soft);
+  font-size: 14px;
+}

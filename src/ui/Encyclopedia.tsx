@@ -897,7 +897,7 @@ export default function Encyclopedia({ close: shut }: { close: () => void }) {
               Nobody has raised anything worth a page yet. Golden ages usually start it, and a god can too.
             </p>
           ))}
-        {TABS.map(t => tab === t.key && <t.page key={t.key} />)}
+        {TABS.map(t => tab === t.key && <t.page key={t.key} close={shut} />)}
         {tab === 'beyond' && <Beyond homes={E.f?.homes ?? []} y={E.f!.year} />}
         {tab === 'time' && (
           <>

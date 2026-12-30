@@ -4,7 +4,8 @@ The big list of 30 December, item by item, so none is lost if the work changes h
 
 ## Standing wishes
 
-- Work without asking. Keep playtesting and refining after the list is done.
+- The game should be a generator of whole histories and stories, rich enough to write a novel from, rooted in how things really work and never generic.
+- Work without asking. When everything here is done, stop and wait for the owner.
 - The default Sandbox stays exactly as it plays today. New ways to play are new modes, presets or settings.
 - Everything new that moves, decorates or takes attention can be switched off, and the choice is kept in the browser. It must never annoy.
 - Everything follows from terrain and environment, and evolves from there. That is the main goal of the project. Nothing hard-coded where it could grow, and it should all be one connected world.
@@ -37,8 +38,8 @@ The big list of 30 December, item by item, so none is lost if the work changes h
 | [ ] | **Click anything** | A ship, building, aircraft, caravan: click it and read about that one |
 | [ ] | **Topographic map** | Contour lines for height |
 | [x] | **Cities under the ground and in the sky** | Where magic allows |
-| [ ] | **Writing from its tools** | A script looks as it does because of what it was written on: wedges in clay, straight cuts in wood, serifs from the chisel, round letters on leaves that would split. Land gives the material, the material bends the letters, and both change over time |
-| [ ] | **Creation myths** | Generated, not picked from a list, in every kind of world, and settable. They tie in with the gods of the Pantheon, the sky, the land and the peoples, so that it is one connected world |
+| [x] | **Writing from its tools** | A script looks as it does because of what it was written on: wedges in clay, straight cuts in wood, serifs from the chisel, round letters on leaves that would split. Land gives the material, the material bends the letters, and both change over time |
+| [x] | **Creation myths** | Generated, not picked from a list, in every kind of world, and settable. They tie in with the gods of the Pantheon, the sky, the land and the peoples, so that it is one connected world |
 | [x] | **Money** | Coins and currency for realms and cities, generated: what serves as money, who strikes it, what is on it, debasement, trade between moneys. Feudal dues perhaps |
 | [x] | **Economy from first principles** | It begins with give and take: gifts, barter, debts. Money emerges where trade needs it, from whatever is durable, scarce and wanted there, and can change over time. Mana crystals may be money in a magic world. Earth like Earth, all of it settable |
 | [ ] | **Gods rise and fall** | In invented worlds gods have ranks, gain and lose power, fall, and new ones come. Some were mortals once, people or other minds who ascended and lost what made them so |
@@ -48,6 +49,33 @@ The big list of 30 December, item by item, so none is lost if the work changes h
 | [x] | **Readable code** | Prettier, ESLint, a hook, comments, modules |
 | [ ] | **Refine** | Play every mode, improve the interface, repeat |
 
+## The second list
+
+Dictated on the afternoon of 30 December. It comes after the first list.
+
+| | Item | Notes |
+| --- | --- | --- |
+| [ ] | **Magic systems** | Not one kind of magic but many, made by rules in each world: drawn from the air, circles, crystals that power flying machines, magic of the mind, fire, and forms nobody has named. Each with its own source, method, cost and what can be built from it |
+| [ ] | **The very beginning** | Year zero has small bands. They become camps, clans and villages, and only then realms. The way people really started |
+| [ ] | **Rivers** | They look like plain lines. Let them bend and roughen, widen downstream, and always join the river they run into |
+| [ ] | **Trees and small pictures** | Better trees and scenery |
+| [ ] | **Smaller animals** | Pictures of animals and fish on the map are too big |
+| [ ] | **Relief and light** | Real lighting on mountains with height and normal maps, as a setting for strong graphics cards |
+| [ ] | **Farms** | Fields around cities, seen on the map, and gardens and orchards close in |
+| [ ] | **Buildings of many kinds** | Smiths, granaries, baths, schools, harbours and more. On Earth those of its history. Elsewhere they come because they are needed: ships are lost, so someone builds a lighthouse |
+| [ ] | **Latitude and longitude** | Lines on the map with a switch, and the position of a place |
+| [ ] | **Ways of war** | Tactics for arranging and moving troops, cavalry and the rest. Those of Earth on Earth, found by trial elsewhere. Taught in schools and carried to other peoples |
+| [ ] | **Schools** | Knowledge is kept, taught and handed on by schools and universities |
+| [ ] | **Food, water and fuel** | Population held by food. Food spoils, so big cities need granaries, and farms, water and fuel close by. No city alone in the mountains without a reason |
+| [ ] | **Places that matter in war** | Passes, straits and crossings are held for their own sake |
+| [ ] | **Skirmishes** | Small fights between peoples, short of war |
+| [ ] | **Flags and arms** | Made by those who come to need them. Some peoples never do |
+| [ ] | **Cultures from their land** | The animals and plants around a people shape how it lives. A rainforest people is not a steppe people |
+| [ ] | **Clothes** | A picture of how a man and a woman dress in a realm at that time |
+| [ ] | **Sacred things** | Symbols, holy books and figurines made by people who have never seen the god, so they may look nothing like it |
+| [ ] | **Crime and unrest** | Thieves, swindlers, beggars, terrible crimes, protests and riots |
+| [ ] | **Realm page** | Rulers by their proper title, major cities, all as links that move the map there |
+
 ## Where the unfinished parts are
 
-Twelve helpers began on 30 December and were stopped halfway. The owner then asked for fewer helpers, so the rest is done one part at a time. Each part waits on its own branch, pushed to GitHub, and is merged when it works: `s/city`, `s/map`, `s/sky`, `s/court`, `s/races`, `s/gods`, `s/script`. A branch that is merged is struck from this list.
+Twelve helpers began on 30 December and were stopped halfway. The owner then asked for fewer helpers, so the rest is done one part at a time. Each part waits on its own branch, pushed to GitHub, and is merged when it works: `s/city`, `s/map`, `s/sky`, `s/court`, `s/races`, `s/gods`. A branch that is merged is struck from this list.

@@ -2,6 +2,16 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+### Creation myths, and letters shaped by what they are written on
+
+**What.** Every faith, hearth rites included, now tells its own story of the beginning. It is put together from the country its founders lived in, a family of gods grown from that country, and one of eighteen ways a world can be made. The page of a faith shows the story, the family, and what the faith remembers of real droughts, plagues and miracles, with what really happened underneath. Letters now take their shape from their material: wedges in clay, straight cuts in wood, curves on leaves that would split. The encyclopedia has a page of writing that shows every family of letters.
+
+**Why.** The owner asked for myths that are generated and tied to the gods, and for writing that follows from the land.
+
+**Where.** `src/game/myth/` (`place` reads the land, `family` makes the gods, `makings` holds the tellings, `deeds` turns events into legends, `tell` puts it together), `src/game/script/`, `src/sim/surfaces.ts`, `src/ui/Myth.tsx`. Settings are `cfg.myth`, in the world builder under Gods and stories. Read some with `npx tsx scripts/myths.ts <seed> <years> <nature> <how many>`.
+
+**Learned.** Names of generated beasts are often plural or begin with a vowel, so a line should never need "was" beside one, and articles go through `an()`.
+
 ## An economy that begins with giving
 `src/sim/economy/` divides the land into market regions. Each has goods it can make and goods it needs (`goods.ts`, `market.ts`), prices follow from what is missing, and trade moves the difference. Where swapping fails too often, people settle on whatever keeps, divides and is trusted there (`money.ts`): shells, salt, glass beads, crystals. Coins (`mint.ts`) come when someone has soldiers to pay, and get thinner when there is a war to pay for. Paper and numbers follow. What a realm is owed (`dues.ts`), as gifts, labour, a horseman for a farm, or coin, follows from how much money there is about. It feeds back into income, armies, towns and tempers through four numbers close to 1. The economy has dice of its own, so a mint never changes the weather. `src/ui/Coin.tsx` draws each money from its shape, metal, ruler and thinness. Map layers that need an answer from the simulation go through `src/ui/overlays.ts`. Read a world's money with `scripts/moneys.ts`.
 

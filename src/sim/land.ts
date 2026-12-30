@@ -14,6 +14,7 @@ import { addCulture, traitsFor } from './create';
 import { creole, daughter, faithName, godName, langDist, personName, landName } from './language';
 import type { Culture, Religion, World } from './types';
 import { fresh, ink } from './core';
+import { remember } from './tales';
 
 export function climate(w: World) {
   // Long slow swings of warmth, with quicker weather on top.
@@ -36,6 +37,7 @@ export function climate(w: World) {
       disk(w, c, r, (i, f) => {
         w.boon[i] *= good ? 1 + 0.35 * f : 1 - 0.6 * f * (know(w, i, TK.irrigation) ? 0.6 : 1);
       });
+      if (!good && w.pop[c] > 15) remember(w, 'drought', c);
       if (!good && w.pop[c] > 15) ev(w, 'nature', 0, `Drought grips the lands around ${nearCity(w, c)}`, c);
     }
   }
@@ -72,6 +74,7 @@ export function quake(w: World, c: number, volcano: boolean) {
     }
   }
   if (w.pop[c] > 4) {
+    remember(w, volcano ? 'volcano' : 'quake', c);
     ev(
       w,
       'nature',
@@ -251,6 +254,7 @@ export function disease(w: World) {
 }
 export function plague(w: World, c: number) {
   w.plag[c] = 1;
+  remember(w, 'plague', c);
   const L = w.cultures[w.cul[c]].lang;
   const ill = pick(w, [
     'The Grey Sickness',

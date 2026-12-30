@@ -326,6 +326,7 @@ export interface World {
   colonies: Colony[];
   /** War reasons used lately, so they are not repeated. */ said: string[];
   late: Late;
+  /** What fell on places, for the stories told later. See tales.ts. */ tales?: import('./tales').Tale[];
   pan?: Pan;
   lairs?: Lair[];
   /** Cities in the sky, under the ground and so on, by id. See heights.ts. */ heights?: number[];

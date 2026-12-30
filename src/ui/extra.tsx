@@ -6,6 +6,7 @@ import { E, useEngine, type Sel } from './engine';
 import { LawHere, Laws } from './Laws';
 import { Rule } from './Rule';
 import { Cabinet, Dues, Market } from './Money';
+import { Scripts } from './Scripts';
 
 /** Asks the simulation, and again as years pass. Pair it with a line in game/answers.ts. */
 export function useAnswer<T>(kind: string, ref: number, every = 1): T | null {
@@ -43,6 +44,12 @@ export function More({ s }: { s: Sel }) {
   );
 }
 /** Extra tabs of the encyclopedia. `when` hides a tab that has nothing to show yet. */
-export const TABS: { key: string; name: string; when?: () => boolean; page: ComponentType }[] = [
+export const TABS: {
+  key: string;
+  name: string;
+  when?: () => boolean;
+  page: ComponentType<{ close: () => void }>;
+}[] = [
+  { key: 'scripts', name: 'Writing', page: Scripts },
   { key: 'money', name: 'Money', page: Cabinet },
 ];

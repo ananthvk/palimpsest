@@ -12,6 +12,7 @@ import { lair } from './beasts';
 import { dig } from './ruins';
 import { wake } from './still';
 import { NT, TECHS, canLearn, has } from './tech';
+import { remember } from './tales';
 import type { Polity, World } from './types';
 
 /** What a miracle costs a god, near its own people. A miracle seen too often is not a miracle: each repeat makes it dearer, and it is forgotten over a generation. */
@@ -375,6 +376,8 @@ function dread(w: World, p: Polity) {
   }
 }
 /** Returns an empty string on success, or the reason it could not be done. */
+/** Miracles nobody sees being worked, so nobody tells of them. */
+const UNSUNG = new Set<PowerKey>(['grant', 'settle', 'gold', 'crown', 'marry', 'heir', 'hatred', 'discord']);
 export function act(w: World, x: Act): string {
   if (x.k === 'law') return setLaw(w, x.c);
   if (x.k === 'pact') return reply(w, x.c);
@@ -832,6 +835,7 @@ export function act(w: World, x: Act): string {
       break;
     }
   }
+  if (!UNSUNG.has(x.k)) remember(w, x.k, i >= 0 ? i : (p?.cap ?? -1), w.pan?.by ?? 0);
   index(w);
   void closeReign;
   void crown;

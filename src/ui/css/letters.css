@@ -1,0 +1,83 @@
+.slate {
+  display: block;
+  height: auto;
+  overflow: visible;
+}
+.slate.sketch path {
+  fill: var(--soft);
+}
+.slate.glow > path {
+  filter: drop-shadow(0 0 0.09px currentColor);
+}
+.sheet {
+  margin: 6px 0 4px;
+}
+.sheet .slate,
+.life .slate {
+  margin: 0 auto;
+}
+.script .under {
+  color: var(--soft);
+  font-size: 14px;
+  text-align: center;
+  margin-bottom: 10px;
+}
+.life h4 {
+  font: 700 16px/1.25 var(--serif);
+  margin: 18px 0 8px;
+}
+.life ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.life ol p {
+  margin: 4px 0 0;
+  font-size: 15px;
+}
+.cousins {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px 10px;
+}
+.cousins li {
+  display: grid;
+  align-content: end;
+  gap: 3px;
+  text-align: center;
+  font-size: 14px;
+}
+.scripts section {
+  margin-top: 18px;
+}
+.scripts h4 {
+  font: 700 17px/1.25 var(--serif);
+  margin: 0 0 10px;
+}
+.scripts .cousins {
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 18px 14px;
+}
+.scripts .cousins button {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  background: none;
+  border: 0;
+  padding: 4px;
+  width: 100%;
+  font: 600 16px/1.2 var(--serif);
+  color: var(--teal);
+}
+.scripts .gone {
+  opacity: 0.6;
+}
+.scripts small {
+  color: var(--soft);
+  font-size: 13.5px;
+}

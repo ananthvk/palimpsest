@@ -1,11 +1,13 @@
+import { Myth } from './Myth';
 import { Heights } from './Heights';
 import { More } from './extra';
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { E, useEngine, type Sel } from './engine';
 import { css } from '../render/paint';
 import { GOV_LABEL, cap, millions, nature } from './text';
-import { Letters, Written, howWritten } from './Written';
-import type { StarsD, CellD, CityD, CulV, CultureD, PolityD, ReligionD } from '../protocol';
+import { Written } from './Written';
+import { Hand } from './Letters';
+import type { StarsD, CellD, CityD, CultureD, PolityD, ReligionD } from '../protocol';
 import { Arms, Portrait } from './Heraldry';
 import { cityWords, drawCity, type CityView } from '../render/skyline';
 import { the } from '../sim/core';
@@ -78,7 +80,7 @@ const Bar = ({ n, v, c = 'var(--teal)' }: { n: string; v: number; c?: string }) 
     </i>
   </div>
 );
-const Go = ({ k, id, children }: { k: Sel['kind']; id: number; children: ReactNode }) => (
+export const Go = ({ k, id, children }: { k: Sel['kind']; id: number; children: ReactNode }) => (
   <button className="ref" onClick={() => show({ kind: k, id })}>
     {children}
   </button>
@@ -754,76 +756,6 @@ function Culture({ s }: { s: Sel }) {
     </>
   );
 }
-function Hand({ v, d }: { v: CulV; d: CultureD }) {
-  const s = v.scr;
-  if (!s) {
-    return (
-      <p>
-        {v.died
-          ? 'They never wrote anything down. The words above were heard by others.'
-          : 'They have no letters yet. What they know, someone has to remember.'}
-      </p>
-    );
-  }
-  const h = howWritten(s);
-  const by = d.script?.by ? (
-    <Go k="culture" id={d.script.by}>
-      {d.script.byName}
-    </Go>
-  ) : null;
-  const text = d.lore.song
-    ? d.lore.song.lines.map(x => x[0].replace(/[?.,]/g, ''))
-    : d.words.slice(0, 6).map(x => x[1]);
-  return (
-    <>
-      <figure className="tablet">
-        <Written
-          s={s}
-          text={text}
-          size={h.down ? 25 : 23}
-          wide={14}
-          tall={11}
-          label="Their own words, in their own letters"
-        />
-        <figcaption>
-          {d.lore.song ? 'The song above, as they write it' : 'Six of the words above, as they write them'}
-        </figcaption>
-      </figure>
-      <p>
-        {h.kind}. {h.dir}. It is {h.pen}.
-      </p>
-      <p>
-        {s.how === 'own' ? (
-          `They thought of it themselves, around year ${s.y}`
-        ) : s.how === 'parent' ? (
-          <>Handed down from the {by}</>
-        ) : s.how === 'faith' ? (
-          <>
-            Taught by priests in year {s.y}, in the letters of the {by}
-          </>
-        ) : (
-          <>
-            Learned from the {by} around year {s.y}
-          </>
-        )}
-        .{s.lost ? ` None of them has been able to read since year ${s.lost}.` : ''}
-        {v.died
-          ? d.script?.kept
-            ? ' Others still use it.'
-            : d.script?.readers.length
-              ? ' No one uses it now, but its cousins might be made out.'
-              : ' No one alive can read it.'
-          : ''}
-      </p>
-      {d.script && d.script.readers.length > 0 && (
-        <p>
-          Peoples with related letters: <List k="culture" a={d.script.readers} />.
-        </p>
-      )}
-      <Letters s={s} words={[...d.words.map(x => x[1]), ...text.flatMap(x => x.split(' ')), ...d.names]} />
-    </>
-  );
-}
 function Faith({ s }: { s: Sel }) {
   const d = useDetail<ReligionD>(s);
   const v = d?.v ?? E.rels.get(s.id);
@@ -859,12 +791,9 @@ function Faith({ s }: { s: Sel }) {
               ))}
             </div>
           </section>
+          <Myth id={v.id} />
           {d.creed && (
             <>
-              <section className="lore">
-                <h3>In the beginning</h3>
-                <p className="myth">{d.creed.story}</p>
-              </section>
               {d.creed.days.length > 0 && (
                 <section className="lore">
                   <h3>Days they keep</h3>

@@ -61,8 +61,8 @@ function World({ w, open, toggle }: { w: Shelved; open: boolean; toggle: () => v
             {w.era ? `, ${w.era.replace(/^The /, 'the ')}` : ''}
           </span>
           <small>
-            {WAYS[w.save.mode]}, {w.realms} {w.realms === 1 ? 'realm' : 'realms'}, {millions(w.people)} people.
-            Left {ago(w.when)}
+            {WAYS[w.save.mode]}, {w.realms} {w.realms === 1 ? 'realm' : 'realms'}, {millions(w.people)}{' '}
+            people. Left {ago(w.when)}
           </small>
         </span>
       </button>

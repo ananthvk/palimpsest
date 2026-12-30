@@ -110,9 +110,8 @@ export function Menu({ close }: { close: () => void }) {
           Settings
         </button>
         <p className="keys">
-          Space plays and pauses. Keys 1 to 9 and 0 change the map, and the comma and full stop step
-          through all of them. Escape puts a power
-          down.
+          Space plays and pauses. Keys 1 to 9 and 0 change the map, and the comma and full stop step through
+          all of them. Escape puts a power down.
         </p>
         {msg && (
           <p role="status" className="callout">
@@ -123,11 +122,7 @@ export function Menu({ close }: { close: () => void }) {
           <button className="strong" onClick={close}>
             Back to the world
           </button>
-          <button
-            onClick={() => void leave()}
-          >
-            Leave for the title page
-          </button>
+          <button onClick={() => void leave()}>Leave for the title page</button>
         </div>
       </div>
     </div>

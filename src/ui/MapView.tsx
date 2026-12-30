@@ -42,14 +42,14 @@ export function MapView() {
   const [tip, setTip] = useState<Tip | null>(null);
   useEffect(() => {
     const l = new MapLoop({
-          box: box.current!,
-          land: land.current!,
-          low: low.current!,
-          mid: mid.current!,
-          top: top.current!,
-          soft: soft.current!,
-          card: () => card.current,
-        });
+      box: box.current!,
+      land: land.current!,
+      low: low.current!,
+      mid: mid.current!,
+      top: top.current!,
+      soft: soft.current!,
+      card: () => card.current,
+    });
     loop.current = l;
     void document.fonts?.ready.then(() => {
       l.dirty = true;

@@ -22,13 +22,17 @@ import type {
   ToWorker,
 } from '../protocol';
 import type { StaticMap, Shape } from '../sim/terrain';
+import { the } from '../sim/core';
 import { fresh, watch } from './deeds';
 import type { Ev } from '../sim/types';
 import type { PowerKey } from '../sim/powers';
 import type { Prophecy } from '../game/prophecy';
 import type { MapMode } from '../render/paint';
 
-export type Sel = { kind: 'polity' | 'culture' | 'religion' | 'city' | 'cell'; id: number };
+export type Sel = {
+  kind: 'polity' | 'culture' | 'religion' | 'city' | 'cell' | 'event' | 'ruler' | 'beast';
+  id: number;
+};
 export interface Note {
   id: number;
   s: string;
@@ -46,6 +50,14 @@ interface Begin {
     past: Past;
   };
 }
+/** The letter that stands for each kind of thing in the links inside a text. */
+const TAGS: Partial<Record<Sel['kind'], string>> = {
+  polity: 'p',
+  culture: 'c',
+  religion: 'r',
+  city: 't',
+  beast: 'b',
+};
 const SW = () => new Worker(new URL('../sim.worker.ts', import.meta.url), { type: 'module' });
 const OW = () => new Worker(new URL('../oracle.worker.ts', import.meta.url), { type: 'module' });
 
@@ -210,7 +222,7 @@ export class Engine {
     this.bump();
   }
   tag(s: Sel) {
-    return `[[${{ polity: 'p', culture: 'c', religion: 'r', city: 't', cell: 'x' }[s.kind]}${s.id}|`;
+    return `[[${TAGS[s.kind]}${s.id}|`;
   }
   nameOf(s: Sel) {
     return s.kind === 'polity'
@@ -750,6 +762,12 @@ export class Engine {
     let r = n[0].n;
     for (const x of n) if (x.y <= y) r = x.n;
     return r;
+  }
+  /** The realm's name in that year as a link inside a text, with its article where it needs one. */
+  realm(id: number, y = this.year): string {
+    const n = this.polName(id, y);
+    const whole = the(n);
+    return `${whole.slice(0, whole.length - n.length)}[[p${id}|${n}]]`;
   }
   cityName(c: CityV, y = this.year): string {
     for (const p of c.past) if (y < p.y) return p.name;

@@ -286,7 +286,10 @@ export function drawTop(s: Scene, k: Known) {
   if (signs && busy()) markWorks(look, at);
   drawLairs(look, at, q => sprite(m, nature(m).beasts[q.beast]));
   for (const l of at.lairs) if (l.p > 0.5) things.push(lairThing(s, l));
-  if (signs) drawRuins(look, at);
+  if (signs) {
+    drawRuins(look, at);
+    markRuins(look, at);
+  }
   drawNames(g, names, SERIF, dark ? 'rgba(222,231,241,.78)' : spaced ? '#14272f' : '#2b2438', a =>
     dark ? `rgba(8,16,30,${a})` : `rgba(248,249,241,${a})`,
   );
@@ -294,6 +297,22 @@ export function drawTop(s: Scene, k: Known) {
   if (signs) for (const f of OVER) f(s);
   pins(s);
   aims(s, k);
+}
+/** Fallen columns open the page of the town that was. */
+function markRuins(look: Look, at: Placed) {
+  for (const { c, x, y, p } of at.ruins) {
+    if (p < 0.7) continue;
+    things.push({
+      id: `u${c.id}`,
+      x,
+      y,
+      r: 9,
+      at: [look.m.sx[c.cell], look.m.sy[c.cell]],
+      name: `Ruins of ${c.name}`,
+      lines: () => [`Founded in year ${c.founded}, abandoned in ${c.dead} after ${c.dead - c.founded} years`],
+      page: { say: 'Its whole story', sel: { kind: 'city', id: c.id } },
+    });
+  }
 }
 /** Great works can be pressed one by one when there is room to tell them apart. */
 function markWorks(look: Look, at: Placed) {

@@ -7,7 +7,7 @@ import { raise } from './wonders';
 import { sq, clamp, dexp, dpow } from './dmath';
 import { rnd, rint, gauss, chance, pick, wpick } from './rng';
 import { B, NL, bank, R, RES_VALUE, RESOURCES } from './terrain';
-import { TECHS, TK, has } from './tech';
+import { TECHS, TK, eraOf, has } from './tech';
 import { C, F, P, V, the, cellsOf, ev, fresh, holder, ink, kin, know } from './core';
 import { dial } from './make';
 import { local } from './nature';
@@ -781,6 +781,17 @@ export function closeReign(w: World, p: Polity, how: string) {
     to: w.year,
     dyn: r.dyn,
     how,
+    title: styleOf(p),
+    gov: p.gov,
+    fem: r.fem,
+    born: r.born,
+    tr: [r.mart, r.stew, r.dipl, r.piety, r.amb],
+    won: r.won,
+    lost: r.lost,
+    mad: r.mad,
+    blessed: r.blessed,
+    deeds: r.deeds,
+    era: eraOf(p.k0, p.k1),
     crown: monarchic(p.gov),
   });
 }

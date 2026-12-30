@@ -1,6 +1,7 @@
 // The book of ages, deeds, the epitaph, and the chronicle.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { E, useEngine, type Sel } from './engine';
+import { openEvent } from './Event';
 import { Rich } from './Inspector';
 import { DEEDS, done } from './deeds';
 import { Houses, Lineage } from './Lineage';
@@ -172,15 +173,18 @@ const KINDS: { k: EvKind | 'all'; n: string }[] = [
   { k: 'nature', n: 'Nature' },
   { k: 'god', n: 'Your deeds' },
 ];
+/** Events shown at a time. */
+const PAGE = 160;
 export function Chronicle() {
   const e = useEngine();
   const [k, setK] = useState<EvKind | 'all'>('all');
   const [lv, setLv] = useState(2);
   const [q, setQ] = useState('');
+  const [most, setMost] = useState(PAGE);
   const y = e.view ?? 1e9;
   const low = q.toLowerCase();
   const a: typeof e.evs = [];
-  for (let i = e.evs.length - 1; i >= 0 && a.length < 160; i--) {
+  for (let i = e.evs.length - 1; i >= 0 && a.length < most; i--) {
     const x = e.evs[i];
     if (
       x.y <= y &&
@@ -220,14 +224,35 @@ export function Chronicle() {
         <ol className="ev">
           {a.map((x, i) => (
             <li key={`${x.y}-${i}-${x.s.length}`} className={`${x.k} i${x.i}`}>
-              <time>{x.y}</time>
-              <span onClick={() => E.go(x.c)}>
+              {x.k === 'era' ? (
+                <time>{x.y}</time>
+              ) : (
+                <button className="when" title="Open this event" onClick={() => openEvent(x)}>
+                  {x.y}
+                </button>
+              )}
+              <span>
                 <Rich s={x.s} />
               </span>
             </li>
           ))}
+          {a.length === most && <Further key={most} more={() => setMost(most + PAGE)} />}
         </ol>
       )}
     </div>
+  );
+}
+/** Older events, fetched as the end of the list comes into view. */
+function Further({ more }: { more: () => void }) {
+  const at = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    const o = new IntersectionObserver(x => x[0].isIntersecting && more());
+    if (at.current) o.observe(at.current);
+    return () => o.disconnect();
+  }, []);
+  return (
+    <li ref={at} className="era">
+      <span>Older</span>
+    </li>
   );
 }

@@ -1,6 +1,6 @@
 import { Myth } from './Myth';
 import { Heights } from './Heights';
-import { More } from './extra';
+import { More, PAGES } from './extra';
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { E, useEngine, type Sel } from './engine';
 import { css } from '../render/paint';
@@ -11,9 +11,11 @@ import type { StarsD, CellD, CityD, CultureD, PolityD, ReligionD } from '../prot
 import { Arms, Portrait } from './Heraldry';
 import { cityWords, drawCity, type CityView } from '../render/skyline';
 import { the } from '../sim/core';
+import { PastOf } from './Event';
+import { rulerId } from './RulerPage';
 import { position } from '../game/place';
 
-const KIND: Record<string, Sel['kind']> = { p: 'polity', c: 'culture', r: 'religion', t: 'city' };
+const KIND: Record<string, Sel['kind']> = { p: 'polity', c: 'culture', r: 'religion', t: 'city', b: 'beast' };
 export function Rich({ s }: { s: string }) {
   const parts = s.split(/(\[\[\w\d+\|[^\]]+\]\])/g);
   return (
@@ -57,7 +59,7 @@ export function show(s: Sel) {
     if (c) E.go(c.cell, 15);
   }
 }
-function useDetail<T>(s: Sel): T | null {
+export function useDetail<T>(s: Sel): T | null {
   const e = useEngine();
   const [d, setD] = useState<{ k: string; v: T | null }>({ k: '', v: null });
   const k = `${s.kind}${s.id}`;
@@ -73,7 +75,7 @@ function useDetail<T>(s: Sel): T | null {
   }, [k, beat, e.ver >> 20]);
   return d.k === k ? d.v : null;
 }
-const Bar = ({ n, v, c = 'var(--teal)' }: { n: string; v: number; c?: string }) => (
+export const Bar = ({ n, v, c = 'var(--teal)' }: { n: string; v: number; c?: string }) => (
   <div className="bar">
     <span>{n}</span>
     <i>
@@ -136,11 +138,12 @@ export function Inspector() {
   }, [at]);
   if (!e.sel) return null;
   const s = e.sel;
+  const Own = PAGES[s.kind];
   return (
     <div className="insp" ref={top} key={at}>
       <div className="inspnav">
         {e.trail.length > 0 && <button onClick={() => E.back()}>Back</button>}
-        {s.kind !== 'city' && s.kind !== 'cell' && !dead(s) && (
+        {['polity', 'culture', 'religion'].includes(s.kind) && !dead(s) && (
           <button
             aria-pressed={same(e.follow, s)}
             title="Hear all its news, and stop when it ends"
@@ -151,7 +154,9 @@ export function Inspector() {
         )}
         <button onClick={() => E.select(null)}>Close</button>
       </div>
-      {s.kind === 'polity' ? (
+      {Own ? (
+        <Own s={s} />
+      ) : s.kind === 'polity' ? (
         <Realm s={s} />
       ) : s.kind === 'culture' ? (
         <Culture s={s} />
@@ -199,29 +204,6 @@ const Head = ({
     <p>{sub}</p>
   </header>
 );
-function Past({ tag }: { tag: string }) {
-  const e = useEngine();
-  const a = e.evs
-    .filter(x => x.s.includes(`[[${tag}|`))
-    .slice(-40)
-    .reverse();
-  if (!a.length) return null;
-  return (
-    <details open>
-      <summary>In the chronicle</summary>
-      <ol className="ev">
-        {a.map((x, i) => (
-          <li key={i}>
-            <time>{x.y}</time>
-            <span>
-              <Rich s={x.s} />
-            </span>
-          </li>
-        ))}
-      </ol>
-    </details>
-  );
-}
 const rank = (id: number) => {
   const a = (E.f?.pols ?? []).filter(p => !p.died).sort((x, y) => y.mil - x.mil);
   const k = a.findIndex(p => p.id === id) + 1;
@@ -458,7 +440,13 @@ function Realm({ s }: { s: Sel }) {
         <>
           <section>
             <h3>
-              {cap(d.ruler.title)} {d.ruler.name}
+              {cap(d.ruler.title)}{' '}
+              <button
+                className="reigned"
+                onClick={() => show({ kind: 'ruler', id: rulerId(v.id, d.reigns.length) })}
+              >
+                {d.ruler.name}
+              </button>
             </h3>
             <div className="sitter">
               <Portrait
@@ -489,6 +477,7 @@ function Realm({ s }: { s: Sel }) {
               ))}
             </div>
           </section>
+          <Cities own={v.id} />
           <section>
             <h3>State of the realm</h3>
             <div className="bars">
@@ -583,7 +572,12 @@ function Realm({ s }: { s: Sel }) {
                     {q.from} to {q.to}
                   </time>
                   <span>
-                    {q.name} {q.ep}
+                    <button
+                      className="reigned"
+                      onClick={() => show({ kind: 'ruler', id: rulerId(v.id, a.length - 1 - i) })}
+                    >
+                      {q.name} {q.ep}
+                    </button>
                     <small>{q.how}</small>
                   </span>
                 </li>
@@ -593,8 +587,32 @@ function Realm({ s }: { s: Sel }) {
         </details>
       )}
       <More s={s} />
-      <Past tag={`p${s.id}`} />
+      <PastOf tag={`p${s.id}`} />
     </>
+  );
+}
+/** The great cities of a realm, the seat of power first. */
+function Cities({ own }: { own: number }) {
+  const l = E.f?.live.own;
+  const all = (E.f?.cities ?? []).filter(c => !c.dead && l?.[c.cell] === own);
+  if (!all.length) return null;
+  const great = all.sort((a, b) => +b.cap - +a.cap || b.pop - a.pop).slice(0, 8);
+  return (
+    <section>
+      <h3>Cities</h3>
+      {great.map(c => (
+        <div className="row" key={c.id}>
+          <Go k="city" id={c.id}>
+            {c.name}
+          </Go>
+          <span>
+            {c.cap ? 'Seat of power, ' : ''}
+            {millions(c.pop)}
+          </span>
+        </div>
+      ))}
+      {all.length > great.length && <p>And {all.length - great.length} lesser towns.</p>}
+    </section>
   );
 }
 const STILL: Record<string, string> = {
@@ -753,7 +771,7 @@ function Culture({ s }: { s: Sel }) {
         </>
       )}
       <More s={s} />
-      <Past tag={`c${s.id}`} />
+      <PastOf tag={`c${s.id}`} />
     </>
   );
 }
@@ -851,7 +869,7 @@ function Faith({ s }: { s: Sel }) {
         </>
       )}
       <More s={s} />
-      <Past tag={`r${s.id}`} />
+      <PastOf tag={`r${s.id}`} />
     </>
   );
 }
@@ -1014,7 +1032,7 @@ function City({ s }: { s: Sel }) {
         </section>
       )}
       <More s={s} />
-      <Past tag={`t${s.id}`} />
+      <PastOf tag={`t${s.id}`} />
     </>
   );
 }

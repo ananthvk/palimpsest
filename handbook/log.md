@@ -28,6 +28,12 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 
 **Learned.** Still things are painted on their own sheets once for each view, and only people are drawn every frame.
 
+## The past can be opened
+- Every event opens on a page of its own (`ui/Event.tsx`): where it was, who was in it and how great they were then, what led to it and what followed. Nothing new is stored. It is read back from the chronicle and the recorded map by shared names and nearness.
+- Every ruler has a page, dead ones too (`ui/RulerPage.tsx`). A reign now remembers the person: traits, birth, wars won and lost, deeds.
+- Ruins can be pressed. The page of a realm lists its great cities. The chronicle scrolls back to the beginning.
+- New kinds of page are a line in `PAGES` in `ui/extra.tsx`.
+
 ## Worlds that keep
 - Every world played is kept in the browser and listed on the title page with a picture of how it was left. It opens at once, with the whole past, because the state itself is kept and not just the seed. Several can be followed side by side.
 - `src/shelf.ts` is the shelf (IndexedDB, since local storage holds about 5 MB and a world can take 100). The simulation writes its half (`sleep` and `wake` in `sim.worker.ts`), the page its half (`ui/worlds.ts`). They carry the same year, or the history is worked out again from the seed and the deeds.

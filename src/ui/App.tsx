@@ -167,7 +167,14 @@ export function App() {
                 }}
               />
             )}
-            {tab !== 'powers' && tab !== 'laws' && <Events />}
+            {tab !== 'powers' && tab !== 'laws' && (
+              <Events
+                all={() => {
+                  E.select(null);
+                  setTab('chronicle');
+                }}
+              />
+            )}
           </div>
           {right && (
             <aside

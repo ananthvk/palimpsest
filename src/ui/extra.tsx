@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { CityNames, PeopleNames, RealmNames } from './Names';
 import { E, useEngine, type Sel } from './engine';
 import { LawHere, Laws } from './Laws';
+import { EventPage } from './Event';
+import { RulerPage } from './RulerPage';
 import { Rule } from './Rule';
 import { Cabinet, Dues, Market } from './Money';
 import { Scripts } from './Scripts';
@@ -28,17 +30,22 @@ export function useAnswer<T>(kind: string, ref: number, every = 1): T | null {
 }
 type Section = ComponentType<{ id: number }>;
 /** Sections shown on each kind of page, in this order, before the history at the end. */
-export const SECTIONS: Record<Sel['kind'], Section[]> = {
+export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
   polity: [RealmNames, Rule, Dues, Laws, CourtSky],
   culture: [PeopleNames, PeopleSky],
   religion: [],
   city: [Market, CityNames],
   cell: [LawHere],
 };
+/** Pages of their own for kinds of thing that the inspector does not know by heart. */
+export const PAGES: Partial<Record<Sel['kind'], ComponentType<{ s: Sel }>>> = {
+  event: EventPage,
+  ruler: RulerPage,
+};
 export function More({ s }: { s: Sel }) {
   return (
     <>
-      {SECTIONS[s.kind].map((C, i) => (
+      {SECTIONS[s.kind]?.map((C, i) => (
         <C key={`${i}${s.id}`} id={s.id} />
       ))}
     </>

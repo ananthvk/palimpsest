@@ -1,0 +1,64 @@
+.event .kind {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-weight: 700;
+}
+.event .kind .sign {
+  width: 22px;
+  height: 22px;
+}
+.insp .event .line {
+  font-size: 1.32rem;
+  line-height: 1.35;
+  margin: 0.35rem 0 0;
+  text-wrap: pretty;
+}
+.event .line .ref {
+  display: inline;
+  font-size: inherit;
+}
+.who {
+  display: flex;
+  gap: 0.55rem;
+  align-items: baseline;
+}
+.who p {
+  margin: 0.25rem 0;
+}
+.who .sw {
+  flex: none;
+}
+.ev .when {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  text-align: left;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  align-self: start;
+  min-height: 0;
+}
+.ev .when:hover {
+  color: var(--madder);
+}
+.reigned {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  min-height: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.events .all {
+  margin: 0.4rem 0 0.2rem;
+}

@@ -95,6 +95,17 @@ export interface Reign {
   to: number;
   dyn: number;
   how: string;
+  /** What the ruler was called, and under what kind of rule. */ title: string;
+  gov: Gov;
+  fem: boolean;
+  born: number;
+  /** War, rule, charm, faith and ambition, each 0 to 1. */ tr: number[];
+  won: number;
+  lost: number;
+  mad: boolean;
+  blessed: boolean;
+  deeds: string[];
+  /** How far knowledge had come by the end. */ era: number;
   crown?: boolean;
 }
 export interface Dynasty {

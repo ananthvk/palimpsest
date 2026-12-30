@@ -1,6 +1,7 @@
 // The world's news of record, beside the map on screens with room for it: only what future schoolchildren will have to learn.
 import { useState } from 'react';
-import { E, useEngine } from './engine';
+import { openEvent } from './Event';
+import { useEngine } from './engine';
 import { on, useSettings } from './settings';
 import { Rich } from './Inspector';
 import type { Ev, EvKind } from '../sim/types';
@@ -52,7 +53,7 @@ export function headlines(evs: Ev[], year: number, n: number): Ev[] {
   return top.length >= 6 ? top : [...top, ...less.slice(0, 6 - top.length)].sort((a, b) => b.y - a.y);
 }
 const KEY = 'elsewhen-events';
-export function Events() {
+export function Events({ all }: { all: () => void }) {
   const e = useEngine();
   const [open, setOpen] = useState(() => {
     try {
@@ -92,12 +93,7 @@ export function Events() {
               return (
                 <li key={`${v.y}${v.s}`} className={i === 0 && year - v.y < 3 ? 'new' : ''}>
                   {head && <h4>{head}</h4>}
-                  <button
-                    className="at"
-                    disabled={v.c < 0}
-                    title="Show it on the map"
-                    onClick={() => E.go(v.c, 11)}
-                  >
+                  <button className="at" title="Open this event" onClick={() => openEvent(v)}>
                     <Sign k={v.k} />
                     <time>{v.y}</time>
                   </button>
@@ -107,6 +103,11 @@ export function Events() {
                 </li>
               );
             })}
+            <li className="rest">
+              <button className="all" onClick={all}>
+                Every event so far
+              </button>
+            </li>
           </ol>
         ) : (
           <p className="soft">Nothing yet that anyone will remember. Press Play.</p>

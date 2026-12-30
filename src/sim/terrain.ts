@@ -17,6 +17,7 @@ export interface MapConfig {
   land: number;
   /** Absent means Earth. See nature.ts. */ nature?: 'magic' | 'wild';
   /** Switches, see STILL and the others below. Absent means none. */ off?: number;
+  /** How stories about the beginning are made. See game/myth/settings.ts. */ myth?: Partial<import('../game/myth/settings').MythSettings>;
 }
 
 export const S = 6; // height samples per cell side

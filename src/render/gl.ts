@@ -9,7 +9,7 @@ void main(){ gl_Position=vec4(p,0.,1.); vec2 s=(p*.5+.5); s.y=1.-s.y; c=uCam.xy+
 const FS = `#version 300 es
 precision highp float; precision highp int; precision highp usampler2D;
 in vec2 c; out vec4 o;
-uniform vec2 uSize; uniform float uPx, uTime, uFill, uTerr, uGlow; uniform int uSel; uniform bool uHover; uniform int uHov;
+uniform vec2 uSize; uniform float uPx, uTime, uFill, uTerr, uGlow, uNight; uniform int uSel; uniform bool uHover; uniform int uHov;
 uniform sampler2D tH, tClim, tCol, tCol2, tSite; uniform usampler2D tId;
 float h1(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y); }
@@ -30,7 +30,7 @@ vec3 ground(float h,vec4 cl,vec2 q){
   float hh=h+(fb(q*1.1)-.5)*.10; k=mix(k,vec3(.610,.556,.490),smoothstep(.42,.72,hh)*.85); k=mix(k,vec3(.965,.968,.965),smoothstep(.86,1.02,hh+(.5-t)*.35)); return k;
 }
 void main(){
-  vec2 q=c; if(q.x<0.||q.y<0.||q.x>=uSize.x||q.y>=uSize.y){ o=vec4(.372,.576,.639,1.); return; }
+  vec2 q=c; if(q.x<0.||q.y<0.||q.x>=uSize.x||q.y>=uSize.y){ o=uNight>.5?vec4(.055,.095,.165,1.):vec4(.372,.576,.639,1.); return; }
   float fine=(fb(q*2.3)-.5)*.045+(fb(q*7.)-.5)*.016; float h=H(q); float hs=h+fine*(1.-smoothstep(.0,.35,abs(h)));
   float e=.16; vec2 g=vec2(H(q+vec2(e,0))-H(q-vec2(e,0)),H(q+vec2(0,e))-H(q-vec2(0,e)))/(2.*e); float det=smoothstep(6.,30.,1./uPx); g+=det*.05*vec2(fb(q*5.+vec2(.1,0))-fb(q*5.-vec2(.1,0)),fb(q*5.+vec2(0,.1))-fb(q*5.-vec2(0,.1)))*step(0.,h)*(1.+6.*h);
   vec4 cl=texture(tClim,q/uSize);
@@ -53,10 +53,11 @@ void main(){
     }
     col*=sh; col=mix(col,vec3(.13,.20,.24),smoothstep(ab*.06+.006,0.,hs)*.8);
   }
+  if(uNight>.5){ float l=dot(col,vec3(.3,.5,.2)); col=mix(vec3(l)*vec3(.17,.25,.38),col*.27,.4)*(isL?1.:.62)+vec3(.0,.012,.035); }
   o=vec4(col,1.);
 }`;
 
-export interface Paint { id: Uint16Array; col: Uint8Array; col2: Uint8Array; fill: number; terr: number; glow: number }
+export interface Paint { id: Uint16Array; col: Uint8Array; col2: Uint8Array; fill: number; terr: number; glow: number; night?: boolean }
 export class MapGL {
   gl: WebGL2RenderingContext; prog: WebGLProgram; u: Record<string, WebGLUniformLocation | null> = {}; t: Record<string, WebGLTexture> = {}; w = 0; h = 0; paint: Paint | null = null;
   constructor(public cv: HTMLCanvasElement) {
@@ -64,7 +65,7 @@ export class MapGL {
     const sh = (t: number, s: string) => { const x = gl.createShader(t)!; gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x) ?? 'shader'); return x; };
     const p = (this.prog = gl.createProgram()!); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? 'link'); gl.useProgram(p);
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const l = gl.getAttribLocation(p, 'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
-    for (const n of ['uRes', 'uCam', 'uSize', 'uPx', 'uTime', 'uFill', 'uTerr', 'uGlow', 'uSel', 'uHover', 'uHov', 'tH', 'tClim', 'tCol', 'tCol2', 'tSite', 'tId']) this.u[n] = gl.getUniformLocation(p, n);
+    for (const n of ['uRes', 'uCam', 'uSize', 'uPx', 'uTime', 'uFill', 'uTerr', 'uGlow', 'uNight', 'uSel', 'uHover', 'uHov', 'tH', 'tClim', 'tCol', 'tCol2', 'tSite', 'tId']) this.u[n] = gl.getUniformLocation(p, n);
     ['tH', 'tClim', 'tCol', 'tCol2', 'tSite', 'tId'].forEach((n, i) => { this.t[n] = gl.createTexture()!; gl.uniform1i(this.u[n], i); }); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   }
   private tex(n: string, unit: number, linear: boolean) { const gl = this.gl; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, this.t[n]); const f = linear ? gl.LINEAR : gl.NEAREST; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
@@ -77,6 +78,6 @@ export class MapGL {
   }
   setPaint(p: Paint) { this.paint = p; const gl = this.gl, { w, h } = this; this.tex('tCol', 2, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, p.col); this.tex('tCol2', 3, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, p.col2); this.tex('tId', 5, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16UI, w, h, 0, gl.RED_INTEGER, gl.UNSIGNED_SHORT, p.id); }
   draw(cam: { x: number; y: number; z: number }, dpr: number, sel: number, hov: number) {
-    const gl = this.gl, p = this.paint; if (!p || !this.w) return; const W = this.cv.width, H = this.cv.height; gl.viewport(0, 0, W, H); gl.uniform2f(this.u.uRes, W, H); gl.uniform3f(this.u.uCam, cam.x, cam.y, cam.z * dpr); gl.uniform2f(this.u.uSize, this.w, this.h); gl.uniform1f(this.u.uPx, 1 / (cam.z * dpr)); gl.uniform1f(this.u.uFill, p.fill); gl.uniform1f(this.u.uTerr, p.terr); gl.uniform1f(this.u.uGlow, p.glow); gl.uniform1i(this.u.uSel, sel); gl.uniform1i(this.u.uHover, hov >= 0 ? 1 : 0); gl.uniform1i(this.u.uHov, hov); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const gl = this.gl, p = this.paint; if (!p || !this.w) return; const W = this.cv.width, H = this.cv.height; gl.viewport(0, 0, W, H); gl.uniform2f(this.u.uRes, W, H); gl.uniform3f(this.u.uCam, cam.x, cam.y, cam.z * dpr); gl.uniform2f(this.u.uSize, this.w, this.h); gl.uniform1f(this.u.uPx, 1 / (cam.z * dpr)); gl.uniform1f(this.u.uFill, p.fill); gl.uniform1f(this.u.uTerr, p.terr); gl.uniform1f(this.u.uGlow, p.glow); gl.uniform1f(this.u.uNight, p.night ? 1 : 0); gl.uniform1i(this.u.uSel, sel); gl.uniform1i(this.u.uHover, hov >= 0 ? 1 : 0); gl.uniform1i(this.u.uHov, hov); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 }

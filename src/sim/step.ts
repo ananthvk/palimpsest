@@ -14,6 +14,7 @@ import {
 import { poison } from './after/poison';
 import { shelters } from './after/shelters';
 import { machines } from './machines';
+import { blood } from './blood';
 import { magic } from './magic';
 import { bands } from './bands';
 import { banners } from './banners';
@@ -115,6 +116,7 @@ export function step(w: World) {
   heavens(w);
   thought(w);
   magic(w);
+  blood(w);
   peoples(w);
   index(w);
   tints(w);

@@ -98,7 +98,7 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [x] | **Rebels and traitors** | Rebellions with leaders, commanders who change sides, betrayals between allies |
 | [x] | **After the last war** | Bombs that end an age, poisoned land, shelters, and the long rebuilding among the ruins |
 | [x] | **Minds that are made** | Machines that think, several of them at once, what peoples do with them, and what they do with peoples. Either side may rebel |
-| [ ] | **Blood and birth** | Every people has inborn traits that mix when peoples do. Children of two kinds, how they are treated, and the countries they found. Poisoned land changes what is born there |
+| [x] | **Blood and birth** | Every people has inborn traits that mix when peoples do. Children of two kinds, how they are treated, and the countries they found. Poisoned land changes what is born there |
 | [x] | **Ways to travel change** | From feet and beasts to wheels, sails, rails, engines, wings and what comes after. In late ages the old ways are gone from the map |
 | [x] | **Learning from the enemy** | A weapon or craft used against you can be copied: captured, taken apart, understood |
 | [x] | **Storms at sea** | Ships can be lost, from the weather and the water they cross |
@@ -123,6 +123,19 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [x] | **Forts and garrisons** | Military places on the map: forts, border walls, bases |
 | [x] | **Cities that grow together** | Neighbouring cities join into one great built up country of their own |
 | [x] | **The end of a kind** | A whole kind can die out, humans too, from hunger, plague, war or beasts, and something else may take its place. The world goes on |
+
+## Asked on 30 December, in the evening, to follow the list above
+
+| | What | Meaning |
+| --- | --- | --- |
+| [ ] | **Nothing from nothing** | Energy and matter are never made, only moved and changed. Sun, food, fuel, stored power in crystals and in the ground: every craft and every magic draws on something that runs down, and nothing grows without a bound |
+| [ ] | **Magic with a budget** | Turning one metal into another, or stepping through a door, takes power from somewhere, by rule. Each kind of magic has its own limits |
+| [ ] | **Physics that has to be found** | Each world has physical properties, also the made ones. Peoples find them one by one and build on them. Electricity, or whatever does its work in that world, comes out of such principles and not out of a list |
+| [ ] | **An energy budget for life** | Plants live on light and water, beasts on plants, hunters on beasts. A country carries only so many of each |
+| [ ] | **Food that spoils** | Carried food decays. A city can only be as large as its fields, carts, ships, granaries and ways of keeping food allow |
+| [ ] | **War on supply lines** | Armies need food brought to them, and raiding those lines is a way to win |
+| [ ] | **Architecture from the place** | Each region builds in its own way, from what it has: domes, courts, timber halls, brick. Buildings of wood do not last as long as those of stone, and people pick what they can afford. Styles spread, mix at borders, come into fashion, go out and die |
+| [ ] | **Cities seen at an angle** | A switch in the city view between the plan from above and an isometric view, with every building drawn in the style and materials of the place |
 
 ## Where the unfinished parts are
 

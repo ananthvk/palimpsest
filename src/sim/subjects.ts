@@ -492,6 +492,32 @@ export const SUBJECTS: Subject[] = [
     ],
   },
   {
+    key: 'born',
+    name: 'Those born different',
+    group: 'Work and standing',
+    deed: 'hiding what one’s mother was',
+    grave: 0.3,
+    stances: [
+      st(
+        'same',
+        'The same as anybody',
+        { open: 0.7, toler: 0.4, 't.enlighten': 0.4, 'say.equal': 0.4 },
+        { fx: { calm: 0.004 } },
+      ),
+      st('less', 'They may work, but not own land or sit in judgment', {
+        order: 0.4,
+        always: 0.3,
+        'owns.lords': 0.2,
+      }),
+      ban(
+        'out',
+        'May not live inside the walls',
+        { open: -0.7, zeal: 0.3, toler: -0.4, sick: 0.2 },
+        { fx: { calm: -0.004 } },
+      ),
+    ],
+  },
+  {
     key: 'divorce',
     name: 'Divorce',
     group: 'Family',

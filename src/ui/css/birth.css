@@ -1,0 +1,14 @@
+.blood {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.blood li {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  margin: 4px 0;
+}
+.blood small {
+  display: block;
+  opacity: 0.65;
+}

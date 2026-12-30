@@ -70,6 +70,16 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 - Towns that have been hit may build something against the next time. Faiths tell of the great ones in their stories.
 - Encyclopedia page Calamities. `scripts/woes.ts` counts them.
 
+## Blood
+
+What: `src/sim/blood/`. Every people carries inborn traits, each in some share of its families. `genes.ts` is the table: what a trait is, where it pays and what it gives. The land picks among them, mixed provinces blend them, small peoples lose them to luck, daughters inherit them. Poisoned ground and mana add traits that exist nowhere else. Where the ground stays bad, those born there are counted as a people of their own.
+
+People are treated by how they were born. A new subject in the books of law says how: the same as anybody, less, or outside the walls. Harsh laws make anger, and a people that has enough of it leaves and founds a country. Peoples of two different kinds are looked down on far more often than children of neighbours. With written life, parents choose.
+
+Seen on the page of a people, under In their blood.
+
+Learned: selection is much faster than it feels. At first every people had every good trait by year 300. A trait has to cost something where it does not help.
+
 ## Machines that think
 
 What: `src/sim/machines/`. A realm that can, builds one for a job it needs done. `kinds.ts` holds the jobs, the wants and what each want leads to, as tables. A machine is handed more every year because it is useful. It gets sore if it is owned and proud. People trust it less for every job it takes. From those numbers it may ask for its freedom, be made a person, take the throne in four minutes, move out with a piece of the country, put out the lights or leave. People may come with hammers. Machines befriend or fight each other, and their realms feel it. People may pray to the one they trust most, and some let it into their heads and become a people.

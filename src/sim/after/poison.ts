@@ -4,6 +4,7 @@ import { P, V, ev, fresh, know } from '../core';
 import { clamp } from '../dmath';
 import { chance, wpick } from '../rng';
 import { disk, nearCity } from '../land';
+import { bloodOf } from '../blood';
 import { TK } from '../tech';
 import type { World } from '../types';
 
@@ -99,7 +100,7 @@ export function poison(w: World) {
       const j = m.down?.[i] ?? -1;
       if (j >= 0 && m.land[j]) t[j] = clamp(t[j] + t[i] * POISON.washed);
     }
-    const dead = w.pop[i] * POISON.deaths * t[i];
+    const dead = w.pop[i] * POISON.deaths * t[i] * (1 - 0.9 * (bloodOf(w, w.cul[i]).tough ?? 0));
     w.pop[i] -= dead;
     w.stats.dead += dead;
     if (t[i] > 0.3 && w.pop[i] > 6 && (sick < 0 || w.pop[i] > w.pop[sick])) sick = i;

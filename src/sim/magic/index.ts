@@ -59,8 +59,9 @@ export const MAGIC = {
   wild: 0.012,
 };
 export const magicOf = (w: World): Magic => (w.magic ??= { arts: [], skill: {}, gain: {} });
-/** What a people gains, 0 where there is no magic. */
-export const gainOf = (w: World, cul: number, g: Gain) => w.magic?.gain[cul]?.[g] ?? 0;
+/** What a people gains, from its magic and from its blood. */
+export const gainOf = (w: World, cul: number, g: Gain) =>
+  (w.magic?.gain[cul]?.[g] ?? 0) + (w.blood?.gain[cul]?.[g] ?? 0);
 export const skillsOf = (w: World, cul: number) =>
   Object.entries(w.magic?.skill[cul] ?? {}).map(([id, v]) => ({ a: w.magic!.arts[+id - 1], v }));
 

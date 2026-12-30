@@ -4,7 +4,7 @@ import { step } from './sim/step';
 import { act, POWERS, PW, type Act } from './sim/powers';
 import { freeze, freezeLight, thaw, type Frozen } from './sim/snapshot';
 import { F, P, cellsOf, index, know, upper } from './sim/core';
-import { PAN_FIRST, choosePeople, miracle, openPantheon } from './sim/pantheon';
+import { advise, PAN_FIRST, choosePeople, miracle, openPantheon } from './sim/pantheon';
 import { nearCity } from './sim/land';
 import { monarchic, title } from './sim/realm';
 import { CONCEPTS, godName, langDist, personName, word, wordFor } from './sim/language';
@@ -131,6 +131,7 @@ function answer(kind: string, ref: number): unknown {
   }
   if (kind === 'religion') { const r = w.religions[ref]; if (!r) return null; return { v: relV(ref), kind: r.kind, tenets: r.tenets, bars: [['Zeal', r.zeal], ['Tolerance', r.toler], ['Militancy', r.milit], ['Hierarchy', r.hier]], realms: w.alive.filter(q => w.pol[q].rel === ref).sort((a, b) => w.pol[b].cells - w.pol[a].cells).slice(0, 12).map(q => ({ id: q, name: w.pol[q].name })), kids: w.religions.filter(k => k?.parents.includes(ref)).map(k => ({ id: k.id, name: k.name })), city: w.city[r.holy] ? w.cities[w.city[r.holy]].name : '' } satisfies ReligionD; }
   if (kind === 'city') { const c = w.cities[ref]; if (!c) return null; const o = w.own[c.cell]; return { v: cityV(ref), owner: o, ownerName: o ? w.pol[o].name : 'No one', known: c.known, wonders: c.wonders.map(q => ({ ...q, relName: q.rel ? w.religions[q.rel].name : '' })), trade: c.trade, partners: w.routes.filter(r => r.a === ref || r.b === ref).map(r => w.cities[r.a === ref ? r.b : r.a].name) } satisfies CityD; }
+  if (kind === 'advice') return advise(w);
   if (kind === 'records') return records(); if (kind === 'houses') return houses();
   if (kind === 'words') { return w.cultures.filter(c => c && !c.died).map(c => word(w.langs, c.lang, ref)); }
   const i = ref; if (i < 0 || !m.land[i]) return null; const o = w.own[i], p = o ? w.pol[o] : null, why: string[] = [];

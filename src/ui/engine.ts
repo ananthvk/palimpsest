@@ -65,7 +65,7 @@ export class Engine {
   }
   private fate(p: Prophecy, ok: boolean) { this.note(`${ok ? 'Prophecy kept' : 'Prophecy broken'}: ${p.s}`, ok ? 'good' : 'bad', p.c); }
   note(s: string, tone: Note['tone'], c = -1, y = this.f?.year ?? 0) { this.notes.push({ id: this.n++, s, c, y, tone, until: performance.now() + (tone === 'event' ? 5200 : 7000) }); while (this.notes.length > 2) this.notes.shift(); this.bump(); setTimeout(() => { const t = performance.now(); const k = this.notes.length; this.notes = this.notes.filter(n => n.until > t); if (k !== this.notes.length) this.bump(); }, 7200); }
-  ask<T>(kind: 'polity' | 'culture' | 'religion' | 'city' | 'cell' | 'records' | 'houses', ref: number): Promise<T | null> { const id = this.n++; return new Promise(r => { this.asks.set(id, d => r(d as T | null)); this.post({ t: 'ask', id, kind, ref }); }); }
+  ask<T>(kind: 'polity' | 'culture' | 'religion' | 'city' | 'cell' | 'records' | 'houses' | 'advice', ref: number): Promise<T | null> { const id = this.n++; return new Promise(r => { this.asks.set(id, d => r(d as T | null)); this.post({ t: 'ask', id, kind, ref }); }); }
   run(s: number) { this.playing = 0; this.held = 0; if (s) { this.wish = s; if (this.view !== null) this.view = null; } this.speed = s; this.post({ t: 'run', speed: s }); this.bump(); }
   toggle() { this.run(this.speed ? 0 : this.wish); }
   setMode(m: MapMode) { this.mode = m; this.bump(); }
@@ -75,7 +75,9 @@ export class Engine {
   branch(y: number, luck = 0) { this.post({ t: 'branch', year: y, luck }); }
   /** Speed to go back to. Time slows while a power is in hand, so there is time to aim. */
   private held = 0;
-  arm(k: PowerKey | null) { this.power = this.power === k ? null : k; this.first = null; if (this.power && this.speed > 2) { const s = this.speed, w = this.wish; this.run(2); this.held = s; this.wish = w; } else if (!this.power && this.held) { const s = this.held; this.held = 0; if (this.speed) this.run(s); } this.bump(); }
+  /** Where the priests meant, marked while a power is in hand. */
+  aim = -1;
+  arm(k: PowerKey | null) { this.aim = -1; this.power = this.power === k ? null : k; this.first = null; if (this.power && this.speed > 2) { const s = this.speed, w = this.wish; this.run(2); this.held = s; this.wish = w; } else if (!this.power && this.held) { const s = this.held; this.held = 0; if (this.speed) this.run(s); } this.bump(); }
   cast(k: PowerKey, c: number, a?: number, b?: number) { this.post({ t: 'act', k, c, a, b }); }
   choose(cul: number, name: string) { this.speed = 2; this.wish = 2; this.post({ t: 'choose', cul, name }); }
   answer(g: number, yes: boolean) { this.post({ t: 'pact', c: g * 2 + (yes ? 1 : 0) }); }

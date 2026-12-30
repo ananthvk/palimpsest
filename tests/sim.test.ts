@@ -5,7 +5,7 @@ import { step } from '../src/sim/step';
 import { act, POWERS, PW } from '../src/sim/powers';
 import { freeze, thaw } from '../src/sim/snapshot';
 import { index } from '../src/sim/core';
-import { PAN_FIRST, choosePeople, miracle, openPantheon } from '../src/sim/pantheon';
+import { PAN_FIRST, advise, choosePeople, miracle, openPantheon } from '../src/sim/pantheon';
 import { dexp, dlog, dpow, dsin } from '../src/sim/dmath';
 import { PRE, TECHS } from '../src/sim/tech';
 import type { World } from '../src/sim/types';
@@ -43,6 +43,11 @@ describe('prayers', () => {
     const w = run(createWorld(cfg, map), PAN_FIRST); openPantheon(w, 1.1); index(w); choosePeople(w, w.pan!.cands[0], 'Ob'); const pan = w.pan!, me = pan.gods[0]; let heard = 0, paid = 0;
     for (let y = 0; y < 500 && pan.phase === 'live'; y++) { run(w, 1); const q = pan.prayers![0]; if (!q) continue; expect(q.until).toBeGreaterThanOrEqual(w.year); heard = Math.max(heard, q.id); const k = q.want[q.want.length - 1]; if (me.power < PW[k].cost) continue; const was = me.power, n = pan.answered ?? 0; index(w); if (!miracle(w, 1, k, q.c, PW[k].target === 'realm' ? q.pol : undefined) && (pan.answered ?? 0) > n) { paid++; expect(me.power).toBeGreaterThan(Math.min(39, was)); } }
     expect(heard).toBeGreaterThan(4); expect(paid).toBeGreaterThan(1);
+  });
+});
+describe('priests', () => {
+  it('give advice that can be afforded and followed, without changing history', () => {
+    const w = run(createWorld({ ...cfg, seed: 13 }), PAN_FIRST); openPantheon(w, 1.1); index(w); choosePeople(w, w.pan!.cands[0], 'Ob'); run(w, 80); w.pan!.gods[0].power = 40; const a = sig(w); index(w); const x = advise(w)!; expect(x.cost).toBeLessThanOrEqual(40); expect(x.s).not.toMatch(/undefined|near $/); expect(sig(w)).toBe(a);
   });
 });
 describe('pacts', () => {

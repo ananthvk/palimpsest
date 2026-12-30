@@ -21,7 +21,7 @@ export interface Frame { t: 'frame'; year: number; live: Live; pols: PolV[]; cul
 export type ToWorker =
   | { t: 'new'; save: Save; port?: MessagePort } | { t: 'run'; speed: number } | { t: 'act'; k: PowerKey; c: number; a?: number; b?: number } | { t: 'branch'; year: number; luck?: number }
   | { t: 'pact'; c: number }
-  | { t: 'ask'; id: number; kind: 'polity' | 'culture' | 'religion' | 'city' | 'cell' | 'words' | 'records' | 'houses'; ref: number } | { t: 'speak'; ids: number[] } | { t: 'boon'; key: string } | { t: 'endless' } | { t: 'law'; c: number } | { t: 'choose'; cul: number; name: string } | { t: 'redeal' } | { t: 'save' };
+  | { t: 'ask'; id: number; kind: 'polity' | 'culture' | 'religion' | 'city' | 'cell' | 'words' | 'records' | 'houses' | 'advice'; ref: number } | { t: 'speak'; ids: number[] } | { t: 'boon'; key: string } | { t: 'endless' } | { t: 'law'; c: number } | { t: 'choose'; cul: number; name: string } | { t: 'redeal' } | { t: 'save' };
 export type FromWorker =
   | { t: 'map'; m: StaticMap } | Frame | { t: 'reply'; id: number; data: unknown } | { t: 'progress'; year: number; to: number; what: string } | { t: 'acted'; err: string; k: string } | { t: 'fate'; p: Prophecy; ok: boolean } | { t: 'cut'; year: number } | { t: 'save'; save: Save };
 export type ToOracle = { t: 'cfg'; cfg: MapConfig } | { t: 'cast'; key: string; f: Frozen; ps: Prophecy[]; runs: number; salt: number };

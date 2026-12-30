@@ -68,6 +68,14 @@ export function plan(w: World, g: God): Plan | null {
   if (g.power >= 18) { const prey = w.alive.map(i => w.pol[i]).filter(p => pan.of[p.rel] !== g.id && !(sworn && pan.of[p.rel] === 1) && [...p.relto].some(([q, r]) => r.border > 1 && !w.pol[q].died && pan.of[w.pol[q].rel] === g.id && !w.pol[q].wars && w.pol[q].mil > p.mil * 0.6)).sort((a, b) => b.pop - a.pop)[0]; if (prey) o.push([T === 'war' ? 8 : 2.4 * wit, 'holywar', prey.cap, prey.id]); }
   const can = o.filter(x => g.power >= panCost(w, g.id, x[1], x[2], x[3])); return wpick(w, can, x => x[0]) ?? null;
 }
+export interface Advice { k: PowerKey; c: number; cost: number; s: string }
+/** What the player's own priests would do. Looks only: chance is put back as it was, so asking never changes history. */
+export function advise(w: World): Advice | null {
+  const pan = w.pan; if (!pan || pan.phase !== 'live' || pan.gods[0].fell) return null; const g = pan.gods[0], seed = w.rng, WORTH: Partial<Record<PowerKey, number>> = { convert: 9, prophet: 8, anoint: 7, shrine: 6, holywar: 5, schism: 4, settle: 3 }; let b: Plan | null = null; const v = (p: Plan) => (WORTH[p[1]] ?? 1) * (HARM.has(p[1]) && pan.of[w.rel[p[2]]] > 1 && friends(w, pan, pan.of[w.rel[p[2]]]) ? 0 : 1);
+  for (let k = 0; k < 12; k++) { const p = plan(w, g); if (p && v(p) > 0 && (!b || v(p) > v(b))) b = p; } w.rng = seed; if (!b) return null; const [, k, c, a, d] = b, at = nearCity(w, c), R = a ? P(w.pol[a]) : '';
+  const why: Partial<Record<PowerKey, string>> = { convert: `Turn hearts near ${at}. ${w.rel2[c] && pan.of[w.rel2[c]] === 1 && w.rmix[c] > 0.25 ? 'Many of them believe already' : 'A few of them whisper your name, and that is how it starts'}`, prophet: `Send a prophet to ${at}. No god has claimed those people`, anoint: `Anoint a hero in ${R}. What it conquers will hear of you`, shrine: `Raise a great temple in ${at}. It will win souls long after we are dust`, holywar: `Call a holy war on ${R}. Our realms stand all around it`, schism: `Split the crown of ${R}. It carries a rival's name`, settle: `Send settlers out from ${at}. They will take you with them`, bless: `Bless the harvest around ${at}. Full bellies make more believers`, inspire: `Inspire a genius near ${at}`, heal: `Heal the sick near ${at}`, calm: `Calm the people near ${at}`, gold: `Rain gold on ${R}. An unpaid army is a short war`, peace: `Impose peace on ${R}. It is bleeding`, hatred: d ? `Kindle hatred: set ${R} on ${P(w.pol[d])}` : '', madden: `Send madness to the ruler of ${R}`, smite: `Smite the ruler of ${R}` };
+  return { k, c, cost: panCost(w, 1, k, c, a), s: why[k] || `${PW[k].name} near ${at}` };
+}
 export function pantheon(w: World) {
   const pan = w.pan; if (!pan || pan.phase === 'choose') return; if (w.year % 2 === 0) count(w); const G = pan.gods;
   for (const g of G) { if (g.fell) continue; g.income = 0.05 + 0.92 * dpow(g.share, 0.62) * (g.id === 1 ? 1 : pan.hard); g.power = Math.min(PAN_CAP, g.power + g.income);

@@ -2,6 +2,9 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## A legend about what you did
+Played whole Pantheon games at phone size on worlds with magic and from nothing, with a script that answers prayers, takes offers and asks the priests. No errors. The closing legend was mostly pacts and left out the player's own temples, so its eleven lines are now ranked: your grand miracles, turning points, plots and strikes first, pacts in one line, and repeats worth less each time.
+
 ## What a miracle is worth
 `scripts/worth.ts` branches a game, works one miracle, and compares the share of worship 40 years on with the same world without it. The cheap miracles were fine. The two grandest were duds: a great temple won 0.05 points of worship per point of power and a holy war 0.00, against about 0.2 to 0.3 for Turn hearts and Bless harvest. Causes: gods built temples in their own capital, where everyone believed already, and a holy war was a plain war with a name. Now a temple goes where people half believe, a holy war divides its target from within, and land taken in any holy war hears the faith of whoever took it. Both are near 0.15 to 0.2, and cost a little less. Learned: measure the exciting buttons. They get used rarely, so nobody notices that they do nothing.
 

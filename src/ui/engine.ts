@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { Archive } from './archive';
 import type { CityV, CulV, Frame, FromWorker, Layers, Live, Mode, PolV, RelV, Save, ToWorker } from '../protocol';
 import type { StaticMap, Shape } from '../sim/terrain';
+import { fresh, watch } from './deeds';
 import type { Ev } from '../sim/types';
 import type { PowerKey } from '../sim/powers';
 import type { Prophecy } from '../game/prophecy';
@@ -20,11 +21,12 @@ export class Engine {
   bump() { this.ver++; if (this.queued) return; this.queued = true; requestAnimationFrame(() => { this.queued = false; for (const f of this.subs) f(); }); }
   private post(x: ToWorker, tr: Transferable[] = []) { this.w.postMessage(x, tr); }
   start(save: Save, screen: 'title' | 'play') {
-    this.f = null; this.follow = null; this.epitaph = null; this.cutAt = -1; this.ar = new Archive(); for (const x of [this.pols, this.names, this.culs, this.rels, this.cities]) x.clear(); this.evs = []; this.eras = []; this.sel = null; this.trail = []; this.view = null; this.speed = 0; this.power = null; this.first = null; this.notes = []; this.order = []; this.m = null; if (screen === 'title') save = { ...save, year: 700 }; this.save = save; this.screen = screen; this.mode = save.mode === 'pantheon' && screen === 'play' ? 'faiths' : 'realms'; this.progress = { year: 0, to: 1, what: 'Raising mountains' };
+    this.f = null; this.track = { ...fresh(), graves: this.track.graves }; this.follow = null; this.epitaph = null; this.cutAt = -1; this.ar = new Archive(); for (const x of [this.pols, this.names, this.culs, this.rels, this.cities]) x.clear(); this.evs = []; this.eras = []; this.sel = null; this.trail = []; this.view = null; this.speed = 0; this.power = null; this.first = null; this.notes = []; this.order = []; this.m = null; if (screen === 'title') save = { ...save, year: 700 }; this.save = save; this.screen = screen; this.mode = save.mode === 'pantheon' && screen === 'play' ? 'faiths' : 'realms'; this.progress = { year: 0, to: 1, what: 'Raising mountains' };
     this.stale = true; const p = this.port; this.port = null; this.post({ t: 'new', save, port: p ?? undefined }, p ? [p] : []); this.bump();
   }
   /** One realm, people or faith whose story the player wants to hear in full. */
   follow: Sel | null = null; epitaph: { s: Sel; name: string; born: number; died: number; peak: number; why: string; heirs: { id: number; name: string }[] } | null = null;
+  private track = fresh(); private looked = 0;
   setFollow(s: Sel | null) { this.follow = s; this.epitaph = null; this.bump(); }
   tag(s: Sel) { return `[[${{ polity: 'p', culture: 'c', religion: 'r', city: 't', cell: 'x' }[s.kind]}${s.id}|`; }
   nameOf(s: Sel) { return s.kind === 'polity' ? this.pols.get(s.id)?.name ?? '' : s.kind === 'culture' ? `the ${this.culs.get(s.id)?.name ?? ''}` : s.kind === 'religion' ? this.rels.get(s.id)?.name ?? '' : s.kind === 'city' ? this.cities.get(s.id)?.name ?? '' : ''; }
@@ -33,7 +35,7 @@ export class Engine {
     if (s.kind === 'polity') { const p = this.pols.get(s.id); if (!p?.died) return; born = p.born; died = p.died; peak = p.peak; why = p.end; heirs = [...this.pols.values()].filter(q => q.parent === p.id && !q.died).sort((a, b) => b.cells - a.cells).slice(0, 3); const by = [...this.pols.values()].find(q => !q.died && why.endsWith(` ${q.name}`)); if (by && !heirs.some(h => h.id === by.id)) heirs.push(by); }
     else if (s.kind === 'culture' || s.kind === 'religion') { const c = (s.kind === 'culture' ? this.culs : this.rels).get(s.id) as { born: number; died: number } | undefined; if (!c?.died) return; born = c.born; died = c.died; const all = [...(s.kind === 'culture' ? this.culs : this.rels).values()] as { id: number; name: string; parents: number[]; died: number }[]; heirs = all.filter(q => q.parents.includes(s.id) && !q.died).slice(0, 3); }
     else return;
-    this.epitaph = { s, name: this.nameOf(s), born, died, peak, why, heirs: heirs.map(h => ({ id: h.id, name: h.name })) }; this.run(0);
+    this.epitaph = { s, name: this.nameOf(s), born, died, peak, why, heirs: heirs.map(h => ({ id: h.id, name: h.name })) }; this.track.graves++; this.run(0);
   }
   /** The year history was last rewound to, or -1. */
   cutAt = -1; private stale = false;
@@ -58,6 +60,7 @@ export class Engine {
     for (const c of d.culs) this.culs.set(c.id, c); for (const c of d.rels) this.rels.set(c.id, c); for (const c of d.cities) this.cities.set(c.id, c);
     const mine = this.follow ? this.tag(this.follow) : ''; if (mine && this.view === null) this.mourn();
     const t = performance.now(); for (const e of d.ev) { if (e.k === 'era') { this.eras.push({ y: e.y, n: e.s }); } this.evs.push(e); if (this.screen === 'play' && !this.progress && this.view === null) { const slow = this.speed <= 10; if (e.c >= 0 && (e.i >= 2 || (slow && e.i >= 1))) this.pings.push({ c: e.c, t, big: e.i >= 2 }); if (!this.hush && (e.i >= 3 || (mine && e.i >= 1 && this.speed <= 40 && e.s.includes(mine)) || e.k === 'god' || (e.k === 'era') || (this.speed > 0 && this.speed <= 3 && e.i >= 2))) this.note(e.s, 'event', e.c, e.y); } } if (this.evs.length > 40000) this.evs.splice(0, 8000);
+    if (this.screen === 'play' && !this.progress && t - this.looked > 700) { this.looked = t; for (const x of watch(this, this.track)) this.note(`Deed done: ${x.d.name}. ${x.d.note.replace(/\.$/, '')}: ${x.who}`, 'good'); }
     if (this.pings.length > 60) this.pings.splice(0, this.pings.length - 60);
   }
   private fate(p: Prophecy, ok: boolean) { this.note(`${ok ? 'Prophecy kept' : 'Prophecy broken'}: ${p.s}`, ok ? 'good' : 'bad', p.c); }

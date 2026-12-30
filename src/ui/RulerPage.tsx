@@ -5,7 +5,7 @@ import { Lines } from './Event';
 import { Portrait } from './Heraldry';
 import { Bar, Rich, useDetail } from './Inspector';
 import { E, useEngine, type Sel } from './engine';
-import { cap, millions, nature } from './text';
+import { cap, millions, nature, vice } from './text';
 
 /** A ruler is a realm and a place in its line. */
 const LINE = 4096;
@@ -83,6 +83,8 @@ export function RulerPage({ s }: { s: Sel }) {
         <p>
           {r.house}. Came to rule at {r.from - r.born}
           {r.to ? `, and ruled for ${r.to - r.from} years` : ''}. {nature(bare, r.traits)}.
+          {r.vice ? ` The great vice was ${vice(r.vice)}.` : ''}
+          {r.virtue ? ` The great virtue was ${vice(r.virtue)}.` : ''}
           {r.mad ? ' Mad, by the end.' : ''}
           {r.blessed ? ' Touched by heaven.' : ''}
         </p>

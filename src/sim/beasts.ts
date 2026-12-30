@@ -245,6 +245,7 @@ const ASKS: Record<Toll, string> = {
   gold: 'its weight in gold, every year',
   lives: 'one young person, every spring',
   herds: 'the best of the herds, every autumn',
+  company: 'a singer to keep it company, every winter',
 };
 const armsOf = (w: World, p: Polity) =>
   (know(w, p.cap, TK.iron) ? 0.12 : 0) +
@@ -310,6 +311,8 @@ function collect(w: World, q: Lair, p: Polity | null) {
   } else if (a.takes === 'lives') {
     q.dead += 0.001;
     if (at >= 0) disk(w, at, 3, i => (w.unrest[i] = clamp(w.unrest[i] + 0.006)));
+  } else if (a.takes === 'company') {
+    q.mind.heart = Math.min(0.95, q.mind.heart + 0.003);
   } else {
     q.mind.hunger = Math.max(0.2, q.mind.hunger - 0.004);
   }
@@ -618,12 +621,12 @@ function crowd(w: World, q: Lair, x: Beast) {
     best,
   );
 }
-/** Two proud beasts cannot share a sky. */
+/** Two proud beasts cannot share a sky, and an envious one cannot share anything. */
 function quarrel(w: World, live: Lair[]) {
   const m = w.m;
   if (live.length < 2 || !chance(w, 0.006 * live.length)) return;
   const a = pick(w, live);
-  if (a.gone || a.stance === 'sleeps' || a.mind.pride < 0.5) return;
+  if (a.gone || a.stance === 'sleeps' || Math.max(a.mind.pride, a.mind.envy) < 0.5) return;
   const b = live
     .filter(q => q !== a && !q.gone && q.sea === a.sea)
     .sort((p, q) => apart(m, p.cell, a.cell) - apart(m, q.cell, a.cell))[0];

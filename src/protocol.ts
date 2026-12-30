@@ -271,6 +271,8 @@ export interface PolityD {
     age: number;
     from: number;
     traits: [string, number][];
+    vice?: string;
+    virtue?: string;
     mad: boolean;
     blessed: boolean;
     dyn: string;

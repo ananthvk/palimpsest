@@ -1,5 +1,6 @@
 // Laws of the land: climate, food, people, disease, knowledge, custom and belief. All of it works
 // cell by cell from what the neighbours are doing. Nothing here knows what an empire is.
+import { quarrel, reread, teach, works } from './teachings';
 import { view } from './thought/questions';
 import { apart, column, shorter } from './around';
 import { abandon, yields } from './soil';
@@ -142,6 +143,7 @@ export function people(w: World) {
       (1 + 0.7 * w.dev[i]) *
       (1 - 0.35 * w.unrest[i]) *
       (m.ease ? m.ease[i] : 1) *
+      (1 + works(w.religions[w.rel[i]], 'food')) *
       (1 - 0.3 * m.sick[i] * (know(w, i, TK.medicine) ? 0.15 : 1)) *
       (home ? home[w.cultures[w.cul[i]].kind ?? 0][m.biome[i]] : 1));
     const p = w.pop[i];
@@ -151,7 +153,10 @@ export function people(w: World) {
       p +
         p *
           (r < 1
-            ? LAW.growth * (folk ? folk[w.cultures[w.cul[i]].kind ?? 0].breed : 1) * (1 - r)
+            ? LAW.growth *
+              (1 + works(w.religions[w.rel[i]], 'births')) *
+              (folk ? folk[w.cultures[w.cul[i]].kind ?? 0].breed : 1) *
+              (1 - r)
             : -Math.min(0.12, 0.06 * (r - 1))),
     );
     if (r > 1.25 && p > 3) w.unrest[i] = clamp(w.unrest[i] + 0.03);
@@ -159,7 +164,12 @@ export function people(w: World) {
     const goal = clamp(
       (dlog(1 + p) / 7) * (0.25 + 0.75 * w.ctl[i]) + Math.min(0.35, w.traffic[i] * 0.06) - w.unrest[i] * 0.4,
     );
-    w.dev[i] += (goal - w.dev[i]) * (goal > w.dev[i] ? (0.007 * (1 + 0.6 * view(w, 'machines', w.cul[i]))) / m.toil[i] : 0.02);
+    w.dev[i] +=
+      (goal - w.dev[i]) *
+      (goal > w.dev[i]
+        ? (0.007 * (1 + 0.6 * view(w, 'machines', w.cul[i]) + 2 * works(w.religions[w.rel[i]], 'works'))) /
+          m.toil[i]
+        : 0.02);
     w.traffic[i] *= 0.97;
     // Move toward room to live.
     const j = m.nb[i * 8 + rint(w, 8)];
@@ -201,7 +211,14 @@ export function disease(w: World) {
     if (w.plag[i] <= 0) continue;
     any = true;
     const med = know(w, i, TK.medicine) ? 0.15 : 1;
-    const sev = 0.055 * (1 - 0.45 * view(w, 'sickness', w.cul[i])) * med * w.plag[i] * (0.5 + Math.min(1, w.pop[i] / 40)) * (0.9 + 0.5 * m.sick[i]);
+    const sev =
+      0.055 *
+      (1 - 0.45 * view(w, 'sickness', w.cul[i])) *
+      (1 - 2 * works(w.religions[w.rel[i]], 'health')) *
+      med *
+      w.plag[i] *
+      (0.5 + Math.min(1, w.pop[i] / 40)) *
+      (0.9 + 0.5 * m.sick[i]);
     w.stats.dead += w.pop[i] * sev;
     w.pop[i] *= 1 - sev;
     // The dying ask their god why. If a second faith already lives among them, some go and ask there instead.
@@ -331,7 +348,15 @@ export function knowledge(w: World) {
     const c = w.cities[k];
     if (c.dead) continue;
     const i = c.cell;
-    invent(w, i, w.laws[L.learning] * LAW.invent * Math.sqrt(c.pop + 1) * (0.5 + c.trade * 0.14));
+    invent(
+      w,
+      i,
+      w.laws[L.learning] *
+        LAW.invent *
+        Math.sqrt(c.pop + 1) *
+        (0.5 + c.trade * 0.14) *
+        (1 + 2 * works(w.religions[w.rel[i]], 'learning')),
+    );
   }
   const s = lc[rint(w, lc.length)];
   if (w.pop[s] > 1.5) invent(w, s, 0.03 * w.laws[L.learning]);
@@ -739,25 +764,6 @@ const blend = (a: number, b: number) => {
   return (q(16) << 16) | (q(8) << 8) | q(0);
 };
 
-const TENETS = {
-  zeal: ['The word must be carried to every shore', 'Every soul can be saved'],
-  quiet: ['Truth comes only to those who ask', 'The chosen are born, not made'],
-  milit: ['The sword is a form of prayer', 'Paradise lies under the shadow of spears'],
-  peace: ['No one may shed blood in anger', 'All living things share one breath'],
-  hier: ['The high priest speaks with the voice of heaven', 'Obedience is the first virtue'],
-  flat: ['Any believer may lead the prayer', 'No one stands between the soul and the light'],
-  misc: [
-    'The world is a debt to be repaid',
-    'Wealth is a test',
-    'Fire is holy',
-    'The dead return as rivers',
-    'Images are forbidden',
-    'One day in nine is silent',
-    'The stars are written law',
-    'Bread must be shared before sunset',
-    'The world has ended twice already',
-  ],
-};
 export function foundFaith(
   w: World,
   cell: number,
@@ -841,18 +847,14 @@ export function foundFaith(
     toler,
     milit: mil,
     hier,
-    tenets: [
-      pick(w, z > 0.55 ? TENETS.zeal : TENETS.quiet),
-      pick(w, mil > 0.5 ? TENETS.milit : TENETS.peace),
-      pick(w, hier > 0.5 ? TENETS.hier : TENETS.flat),
-      pick(w, TENETS.misc),
-    ],
+    tenets: [],
     pop: 0,
     cells: 0,
     peak: 0,
     how: '',
     cul: cu.id,
   };
+  teach(w, r, cell, parents, how);
   w.religions.push(r);
   if (w.pan) hook.claim(w, id, r.parents, how);
   return r;
@@ -884,6 +886,19 @@ export function belief(w: World) {
     }
   }
   const r = w.religions[1 + (w.year % (w.religions.length - 1))];
+  const read = r && !r.died && !r.folk && r.cells > 12 ? reread(w, r) : null;
+  if (read) {
+    ev(
+      w,
+      'faith',
+      1,
+      fresh(w, [
+        `The elders of ${F(r)} look again at “${read[0]}” and find that it always meant “${read[1]}”`,
+        `After a long council, ${F(r)} no longer holds that “${read[0]}”. The new page reads: “${read[1]}”`,
+      ]),
+      r.holy,
+    );
+  }
   if (r && !r.died && !r.folk && r.cells > 60 && w.year - r.born > 90) {
     // A faith spread over rival realms splits along their borders.
     const by = new Map<number, number>();
@@ -917,8 +932,15 @@ export function belief(w: World) {
       }
       p.rel = x.id;
       x.how = `Broke from ${r.name} under ${x.founder}`;
-      ev(w, 'faith', 2, `${x.founder} of ${P(p)} breaks with ${F(r)} and founds ${F(x)}`, p.cap);
       void c;
+      const over = quarrel(r, x);
+      ev(
+        w,
+        'faith',
+        2,
+        `${x.founder} of ${P(p)} breaks with ${F(r)} and founds ${F(x)}${over ? `. The old books say: “${over[0]}”. The new one says: “${over[1]}”` : ''}`,
+        p.cap,
+      );
     }
   }
   for (let k = 0; k < 22; k++) {

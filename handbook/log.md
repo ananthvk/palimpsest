@@ -54,6 +54,13 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 - The encyclopedia has a page, Great questions, with drawings. `scripts/thought.ts` prints it all.
 - No names of other people's games or books in the repo, by the owner's wish.
 
+**Vices, virtues, and what faiths ask of people.**
+
+- `src/sim/teachings.ts` holds about ninety teachings in eighteen sides of life, from food and burial to money, washing and strangers. Each suits some lands and temperaments and does something real: more or less food, children, sickness, trade, soldiers, ideas, unrest and building. A founder picks six that suit the place, a schism changes one and the quarrel is told, a joined faith takes from both parents, and a rule that hurts is one day read differently. A new teaching is one line.
+- `src/sim/vices.ts` holds the seven vices and the seven virtues that answer them. Which ones a ruler has comes from their nature. They show now and then, change the realm, and give rulers their nicknames.
+- Great beasts can now be envious and lonely too. A lonely one asks for a singer every winter.
+- Learned: a file that sets something up when it loads, such as `court.ts`, must not be part of a circle of imports. Tests passed and the built site did not start. Always look at the build.
+
 ## A round world, or a flat one
 
 - The east and west edges of the map are now the same meridian. Ships, roads, wars, plagues, winds, currents, rivers and names cross the seam. `src/sim/around.ts` holds the few functions that know about it: use `apart`, `eastOf`, `shorter`, `column` and `unrolled`, and never subtract two `m.sx` by hand.

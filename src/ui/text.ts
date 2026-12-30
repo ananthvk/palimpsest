@@ -11,6 +11,12 @@ export const GOV_LABEL: Record<Gov, string> = {
   nation: 'Nation-state',
   union: 'Union of republics',
 };
+/** Vices and virtues as words in a sentence. */
+const VICE_NAMES: Record<string, string> = {
+  gratitude: 'gladness for others',
+  faithfulness: 'keeping promises',
+};
+export const vice = (k: string) => VICE_NAMES[k] ?? k;
 export const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 /** Populations are held in thousands. */
 export const millions = (k: number) =>

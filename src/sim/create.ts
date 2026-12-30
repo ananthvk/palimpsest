@@ -1,3 +1,4 @@
+import { teach } from './teachings';
 import { OPEN } from './ground';
 import { apart } from './around';
 import { buildMap, type MapConfig, type StaticMap } from './terrain';
@@ -73,21 +74,14 @@ export function folkFaith(w: World, c: Culture): Religion {
     toler: 0.7,
     milit: 0.2,
     hier: 0.1,
-    tenets: [
-      pick(w, [
-        'Every spring has a spirit',
-        'The dead sit at the hearth',
-        'The sky is the first herd',
-        'Animals were people once',
-        'The mountain must be fed',
-      ]),
-    ],
+    tenets: [],
     pop: 0,
     cells: 0,
     peak: 0,
     how: 'Older than memory',
     cul: c.id,
   };
+  teach(w, r, c.home, [], 'folk');
   w.religions.push(r);
   return r;
 }
@@ -310,6 +304,8 @@ function beginnings(w: World, cfg: MapConfig) {
       }
     }
   }
-  for (const i of m.landCells) if (m.graze[i] > OPEN && m.fert[i] < 0.4 && chance(w, 0.02)) learn(w, i, TK.herding);
+  for (const i of m.landCells) {
+    if (m.graze[i] > OPEN && m.fert[i] < 0.4 && chance(w, 0.02)) learn(w, i, TK.herding);
+  }
   w.firsts.farming = w.firsts.pottery = w.firsts.herding = 1;
 }

@@ -14,11 +14,13 @@ export interface Mind {
   /** Fondness for those who live near. */ heart: number;
   wit: number;
   sloth: number;
+  /** Cannot bear that another has more. */ envy: number;
+  /** Longs for company, songs and beauty. */ lust: number;
   wrath: number;
 }
 /** What it is about just now. */
 export type Stance = 'alone' | 'raids' | 'tribute' | 'guards' | 'sleeps';
-export type Toll = 'gold' | 'lives' | 'herds';
+export type Toll = 'gold' | 'lives' | 'herds' | 'company';
 /** Something it did or that was done to it, for its own page. */
 export interface Deed {
   y: number;
@@ -79,16 +81,18 @@ export function newMind(w: World, kind: Beast): Mind {
     heart: lean(0.38, 0.9),
     wit: lean(kind.wits, 0.5),
     sloth: lean(0.4, 0.9),
+    envy: lean(0.35, 0.9),
+    lust: lean(0.35, 0.9),
     wrath: 0,
   };
 }
 /** How much a beast is drawn to each way of living, given how many people live near it, in thousands. */
 function drawn(q: Lair, near: number): Record<Stance, number> {
-  const { hunger, greed, pride, heart, wit, sloth, wrath } = q.mind;
+  const { hunger, greed, pride, heart, wit, sloth, envy, wrath } = q.mind;
   const company = near > 6;
   return {
     alone: 0.42 + (1 - wit) * 0.15,
-    raids: company ? hunger * 0.6 + greed * 0.35 + wrath * 1.3 - heart * 0.8 : 0,
+    raids: company ? hunger * 0.6 + greed * 0.35 + envy * 0.2 + wrath * 1.3 - heart * 0.8 : 0,
     tribute: company && wit > 0.35 ? pride * 0.75 + wit * 0.35 + greed * 0.3 - heart * 0.55 : 0,
     guards: near > 3 ? heart * 1.25 + wit * 0.15 - wrath * 1.6 - hunger * 0.25 : 0,
     sleeps: sloth * 0.95 - wrath * 0.7,
@@ -110,7 +114,13 @@ export function decide(w: World, q: Lair, near: number): Stance {
 }
 /** What it asks for, from what it is like. */
 export const tollOf = (q: Lair): Toll =>
-  q.mind.greed > 0.6 ? 'gold' : q.mind.hunger > 0.55 && q.mind.heart < 0.45 ? 'lives' : 'herds';
+  q.mind.lust > 0.62 && q.mind.lust > q.mind.greed
+    ? 'company'
+    : q.mind.greed > 0.6
+      ? 'gold'
+      : q.mind.hunger > 0.55 && q.mind.heart < 0.45
+        ? 'lives'
+        : 'herds';
 
 const WORDS: [key: keyof Mind, high: string[], low: string[]][] = [
   ['wrath', ['nursing a grudge', 'furious'], []],
@@ -119,6 +129,8 @@ const WORDS: [key: keyof Mind, high: string[], low: string[]][] = [
   ['wit', ['fond of riddles', 'cleverer than most kings'], ['not clever']],
   ['greed', ['greedy for bright things'], ['bored by gold']],
   ['hunger', ['always hungry'], ['a small eater']],
+  ['envy', ['jealous of other beasts', 'unable to bear a rival'], ['content with what it has']],
+  ['lust', ['lonely, and easily in love', 'fond of singers'], ['above such things']],
   ['sloth', ['slow to rise'], ['restless']],
 ];
 /** Its character in a few words, the strongest first. */

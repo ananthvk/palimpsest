@@ -515,8 +515,9 @@ function place(w: World, r: Religion, s: See) {
   const h = holder(w, s.at);
   const town = townAt(w, s.at);
   if (!town || !h) {
-    if (!flee(w, r, s, town ? 'no one was left to guard it' : 'the city around it had died'))
-      {delete w.sees![r.id];}
+    if (!flee(w, r, s, town ? 'no one was left to guard it' : 'the city around it had died')) {
+      delete w.sees![r.id];
+    }
     return;
   }
   const p = w.pol[h];
@@ -534,8 +535,9 @@ function place(w: World, r: Religion, s: See) {
   if (!s.captive) {
     // A tolerant realm lets a strange priest live in peace.
     if (!chance(w, 0.35 * (1.05 - w.religions[p.rel].toler))) return;
-    if (chance(w, 0.4) && flee(w, r, s, `${P(p)} holds the city and prays to ${w.religions[p.rel].god}`))
-      {return;}
+    if (chance(w, 0.4) && flee(w, r, s, `${P(p)} holds the city and prays to ${w.religions[p.rel].god}`)) {
+      return;
+    }
     s.captive = { by: h, from: w.year };
     say(
       w,
@@ -547,8 +549,9 @@ function place(w: World, r: Religion, s: See) {
       ]),
     );
     for (const q of faithful(w, r)) {
-      if (relOf(q, h).border > 0.5)
-        {wrong(w, q, p, `It keeps ${headName(s)} a prisoner in ${town.name}`, 0.15);}
+      if (relOf(q, h).border > 0.5) {
+        wrong(w, q, p, `It keeps ${headName(s)} a prisoner in ${town.name}`, 0.15);
+      }
     }
   } else if (w.year - s.captive.from > 40 && chance(w, 0.15)) {
     flee(w, r, s, `${w.year - s.captive.from} years of guards were enough`);

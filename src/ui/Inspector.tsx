@@ -1,3 +1,4 @@
+import { Teachings } from './Teachings';
 import { Myth } from './Myth';
 import { Heights } from './Heights';
 import { More, PAGES } from './extra';
@@ -802,17 +803,13 @@ function Faith({ s }: { s: Sel }) {
                 ? `Customs of the hearth, honouring ${v.god}.`
                 : `${cap(d.kind)}, centred on ${v.god}.${d.city ? ` Its holy city is ${d.city}.` : ''}`}
             </p>
-            <ul className="tenets">
-              {d.tenets.map(t => (
-                <li key={t}>{t}</li>
-              ))}
-            </ul>
             <div className="bars">
               {d.bars.map(([n, x]) => (
                 <Bar key={n} n={n} v={x} />
               ))}
             </div>
           </section>
+          <Teachings id={v.id} />
           <Myth id={v.id} />
           {d.creed && (
             <>

@@ -35,6 +35,7 @@ import { annals } from './annals';
 import { dress } from './nature';
 import { economy } from './economy';
 import { intrigue } from './intrigue';
+import { vices } from './vices';
 import { thought } from './thought';
 import type { World } from './types';
 /** One year. The order matters: weather, then hunger, then talk, then power. */
@@ -68,6 +69,7 @@ export function step(w: World) {
   statutes(w);
   index(w);
   intrigue(w);
+  vices(w);
   index(w);
   campaigns(w);
   index(w);

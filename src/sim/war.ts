@@ -547,7 +547,10 @@ export function campaigns(w: World) {
       if ((w.occ[i] || w.own[i]) !== a.id || (w.occ[j] || w.own[j]) !== d.id) continue;
       const far = Math.abs(eastOf(m, i, j)) + Math.abs(m.sy[i] - m.sy[j]) > 3.2;
       const pa =
-        (a.mil / fronts.get(a.id)!) * reachAt(w, a, i) * (far ? 0.35 + 0.4 * w.cultures[a.cul].tr[5] : 1) * fevers(w, a, j);
+        (a.mil / fronts.get(a.id)!) *
+        reachAt(w, a, i) *
+        (far ? 0.35 + 0.4 * w.cultures[a.cul].tr[5] : 1) *
+        fevers(w, a, j);
       const pd =
         (d.mil / fronts.get(d.id)!) *
           reachAt(w, d, j) *

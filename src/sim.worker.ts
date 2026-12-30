@@ -1076,6 +1076,8 @@ function answer(kind: string, ref: number): unknown {
         ],
         mad: r.mad,
         blessed: r.blessed,
+        vice: r.vice,
+        virtue: r.virtue,
         dyn: w.dyn[p.dyn]?.name ?? '',
         deeds: r.deeds,
       },

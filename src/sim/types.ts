@@ -61,6 +61,8 @@ export interface Religion {
   milit: number;
   hier: number;
   tenets: string[];
+  /** Its rules by key, and what keeping them does. See teachings.ts. */ teach?: string[];
+  works?: import('./teachings').Works;
   pop: number;
   cells: number;
   peak: number;
@@ -84,6 +86,8 @@ export interface Ruler {
   lost: number;
   mad: boolean;
   blessed: boolean;
+  /** See vices.ts. Empty when there is none, absent until it is known. */ vice?: import('./vices').Vice | '';
+  virtue?: import('./vices').Virtue | '';
   great: boolean;
   at: number;
   deeds: string[];
@@ -104,6 +108,8 @@ export interface Reign {
   lost: number;
   mad: boolean;
   blessed: boolean;
+  vice?: import('./vices').Vice | '';
+  virtue?: import('./vices').Virtue | '';
   deeds: string[];
   /** How far knowledge had come by the end. */ era: number;
   crown?: boolean;

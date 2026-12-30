@@ -690,8 +690,12 @@ function soils(m: StaticMap, N: Noise, g: { rng: number }, more: number[], plane
     const mild = clamp((0.8 - t) / 0.12) * clamp((t - 0.3) / 0.1);
     const parched = clamp((0.2 - mo) / 0.06);
     const sunny =
-      clamp((t - 0.62) / 0.08) * clamp((0.84 - t) / 0.06) * clamp((mo - 0.24) / 0.05) * clamp((0.46 - mo) / 0.06);
-    const bogs = clamp((mo - 0.3) / 0.12) * clamp((0.7 - t) / 0.06) * clamp((t - 0.2) / 0.08) * clamp(1 - e / 0.4);
+      clamp((t - 0.62) / 0.08) *
+      clamp((0.84 - t) / 0.06) *
+      clamp((mo - 0.24) / 0.05) *
+      clamp((0.46 - mo) / 0.06);
+    const bogs =
+      clamp((mo - 0.3) / 0.12) * clamp((0.7 - t) / 0.06) * clamp((t - 0.2) / 0.08) * clamp(1 - e / 0.4);
     const basin = parched * clamp((0.4 - e) / 0.2) + 0.55 * cold * (1 - g1.trees);
     const opt: [R, number][] = [
       [R.Copper, M ? 0.05 : 0.006],

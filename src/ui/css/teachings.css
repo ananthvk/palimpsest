@@ -1,0 +1,22 @@
+.rules {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+}
+.rules div {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 12px;
+}
+.rules dt {
+  color: var(--soft);
+  font-size: 0.86em;
+  padding-top: 2px;
+}
+.rules dd {
+  margin: 0;
+}
+.rules small {
+  display: block;
+  color: var(--soft);
+}

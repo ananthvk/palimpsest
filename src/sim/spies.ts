@@ -124,8 +124,9 @@ const JOBS: Job[] = [
     at: 'copying plans that were not theirs',
     act: (w, r, a, o) => {
       const t = pick(w, lessons(w, a, o));
-      if (!chance(w, 1.4 / (1 + TECHS[t].era * 0.45)))
-        {return `${who(r)} copies half a drawing and has to run`;}
+      if (!chance(w, 1.4 / (1 + TECHS[t].era * 0.45))) {
+        return `${who(r)} copies half a drawing and has to run`;
+      }
       learn(w, a.cap, t);
       const k = TECHS[t].name.toLowerCase();
       return fresh(w, [
@@ -204,8 +205,9 @@ const JOBS: Job[] = [
       // They look for a culprit, and take the one they like least.
       const guess = suspect(w, o, a);
       const right = guess === a || !guess;
-      if (guess)
-        {wrong(w, o, guess, `It had ${was} killed, or so they believe`, 0.3, right ? undefined : a.id);}
+      if (guess) {
+        wrong(w, o, guess, `It had ${was} killed, or so they believe`, 0.3, right ? undefined : a.id);
+      }
       return `${was} of ${P(o)} dies suddenly. It was ${who(r)} sent by ${P(a)}${right ? (guess ? ', and everybody guesses' : '') : `. ${P(o)} is certain that it was ${P(guess!)}`}`;
     },
   },

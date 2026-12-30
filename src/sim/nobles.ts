@@ -97,3 +97,6 @@ export function note<T>(list: T[], x: T, most = 14) {
 export const loud = (p: Polity, big = 2) => (p.cells > 300 ? big : p.cells > 130 ? Math.min(1, big) : 0);
 export const plain = (s: string) => s.replace(/\[\[\w+\|([^\]]+)\]\]/g, '$1');
 export type { HasRng };
+/** A party as it is named in a sentence. */
+export const kinName = (p: { kind: string; name: string }) =>
+  p.kind === 'house' || p.kind === 'pretender' ? `the ${p.name}` : p.name;

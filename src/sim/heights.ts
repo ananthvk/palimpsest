@@ -717,7 +717,10 @@ function onBacks(w: World, c: City, h: High) {
   const i = c.cell;
   if (w.year - (h.moved ?? h.y) > 6 && chance(w, 0.16)) {
     const m = w.m;
-    if (drift(w, c, h, j => (m.land[j] ? 2 * m.graze[j] - m.trees[j] : -2) + w.boon[j] - 0.02 * w.pop[j]) && chance(w, 0.12)) {
+    if (
+      drift(w, c, h, j => (m.land[j] ? 2 * m.graze[j] - m.trees[j] : -2) + w.boon[j] - 0.02 * w.pop[j]) &&
+      chance(w, 0.12)
+    ) {
       ev(
         w,
         'city',

@@ -13,12 +13,14 @@ import { nature } from '../game/pages';
 
 const MIND: [keyof Mind, string][] = [
   ['wrath', 'Anger'],
-  ['hunger', 'Hunger'],
+  ['hunger', 'Gluttony'],
   ['greed', 'Greed'],
   ['pride', 'Pride'],
   ['heart', 'Kindness'],
   ['wit', 'Wits'],
   ['sloth', 'Sloth'],
+  ['envy', 'Envy'],
+  ['lust', 'Longing'],
 ];
 const killed = (n: number) =>
   n >= 1

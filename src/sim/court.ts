@@ -8,7 +8,7 @@ import { P, V, cellsOf, ev, fresh, the } from './core';
 import { TK, has } from './tech';
 import { B, R, RESOURCES } from './terrain';
 import { cap as upperFirst, wordFor, type Concept } from './language';
-import { INTRIGUE, loud, mortal, note, person, type Person } from './nobles';
+import { INTRIGUE, kinName, loud, mortal, note, person, type Person } from './nobles';
 import { closeReign, crown, hooks, life, monarchic, newDyn, newRuler, relOf, revolt } from './realm';
 import type { City, Polity, Ruler, World } from './types';
 import type { Temple } from './clergy';
@@ -96,7 +96,6 @@ interface Sight {
 }
 
 export const courtOf = (w: World, p: number): Court | undefined => w.courts?.[p];
-const kinName = (p: Party) => (p.kind === 'house' || p.kind === 'pretender' ? `the ${p.name}` : p.name);
 export const partyName = kinName;
 
 // Looking ------------------------------------------------------------------------------------------------------------
@@ -413,9 +412,7 @@ const spend = (p: Polity, years: number) => {
 const soothe = (x: Sight, f: Party, by: number) => {
   const m = x.w.m;
   for (const i of cellsOf(x.p.id)) {
-    if (
-      f.kind === 'foreign' ? x.w.cul[i] === f.cul : apart(m, i, f.at) < 26
-    ) {
+    if (f.kind === 'foreign' ? x.w.cul[i] === f.cul : apart(m, i, f.at) < 26) {
       x.w.unrest[i] *= by;
     }
   }
@@ -441,7 +438,7 @@ export const WISHES: Record<WishKey, WishRule> = {
     },
   },
   dues: {
-    say: () => 'to keep more of what its land grows',
+    say: () => 'a larger share of what its land grows',
     give: (x, f) => spend(x.p, 2) && soothe(x, f, 0.7),
   },
   pay: { say: () => 'the soldiers paid, in full and on time', give: x => spend(x.p, 1) },
@@ -926,7 +923,9 @@ function runPlot(x: Sight, f: Party) {
       w.year,
       `${headOf(f)} raises the country around ${V(w.cities[w.city[f.at]])}. ${q.why}`.trim(),
     ]);
-    if (w.unrest[f.at] > 0.42 && w.own[f.at] === p.id && chance(w, INTRIGUE.rise)) revolt(w, p, cellsOf(p.id), f.at);
+    if (w.unrest[f.at] > 0.42 && w.own[f.at] === p.id && chance(w, INTRIGUE.rise)) {
+      revolt(w, p, cellsOf(p.id), f.at);
+    }
   }
 }
 function feuds(x: Sight) {
@@ -1093,14 +1092,15 @@ export function claims(w: World, p: Polity): Claim[] {
     return out.sort((a, b) => b.odds - a.odds);
   }
   const kids = p.ruler.kids;
-  if (kids)
-    {return [
+  if (kids) {
+    return [
       {
         who: `A child of ${p.ruler.name}`,
         why: `There ${kids > 1 ? `are ${kids}, and that is a risk of its own` : 'is one, and no other'}`,
         odds: 1,
       },
-    ];}
+    ];
+  }
   out.push({ who: `A cousin of ${p.ruler.name}`, why: 'There is no child', odds: 0.35 });
   const ties = [...p.relto].filter(([q, r]) => r.tie && !w.pol[q].died && monarchic(w.pol[q].gov));
   const abroad = ties.length && !p.over ? 0.42 : 0;

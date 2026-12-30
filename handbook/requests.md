@@ -94,7 +94,7 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [x] | **One map, one question** | A map for everything that moves. The others show only their answer and the great cities |
 | [x] | **No realm for ever** | After 3,000 years one country held everything. Find out why and make distance, neighbours and size tell |
 | [x] | **Oil, coal and buried things** | Oil and other minerals that only later knowledge can find and use, and the changes they bring. True places on the Earth map |
-| [ ] | **New faiths from old thoughts** | Faiths and philosophies that grow from several others joined |
+| [x] | **New faiths from old thoughts** | Faiths and philosophies that grow from several others joined |
 | [x] | **Rebels and traitors** | Rebellions with leaders, commanders who change sides, betrayals between allies |
 | [ ] | **After the last war** | Bombs that end an age, poisoned land, shelters, and the long rebuilding among the ruins |
 | [ ] | **Minds that are made** | Machines that think, several of them at once, what peoples do with them, and what they do with peoples. Either side may rebel |
@@ -113,8 +113,8 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [ ] | **Real Earth with real names** | A mode of its own: the real map with real peoples, realms, cities and tongues in their homelands. History is still played out by the rules, but tends towards what happened. The Earth map with made names stays as another choice |
 | [x] | **A round world** | The east and west edges are joined, for ships, trade, wars, winds and the view. The map stays flat to look at |
 | [x] | **The shape of the world** | People argue about whether the world is flat. Myths, sailors and scholars take sides, somebody sails round it, and what people believe changes. The same for other great turns of thought and industry. In invented worlds the flat earth may be the truth: the shape of the world is a setting, and a flat one has an edge and something holding it up, a beast perhaps |
-| [ ] | **Sins and virtues** | Beasts, and people of power, have the great vices of old stories, pride, greed, lust, envy, gluttony, wrath and sloth, and the virtues against them. They act on them |
-| [ ] | **Teachings of faiths** | What a faith asks of people: food, fasts, burial, pictures, war, money, marriage, the life after. Built from the kinds of rules that the faiths of the Earth really have, mixed anew. The rules do something. Real faiths are named only in the real Earth mode, and described fairly |
+| [x] | **Sins and virtues** | Beasts, and people of power, have the great vices of old stories, pride, greed, lust, envy, gluttony, wrath and sloth, and the virtues against them. They act on them |
+| [x] | **Teachings of faiths** | What a faith asks of people: food, fasts, burial, pictures, war, money, marriage, the life after. Built from the kinds of rules that the faiths of the Earth really have, mixed anew. The rules do something. Real faiths are named only in the real Earth mode, and described fairly |
 | [ ] | **Every people of fantasy** | Blood drinkers, merfolk, giants, fae, undead and the rest of the literature. Each is one entry of data. So are faith rules, kinds of magic and whole presets, because more presets and more story generators will come |
 | [ ] | **Everything from the area** | Buildings, clothes and food all come from the land where a people lives |
 | [x] | **What the ground does to you** | Terrain and climate decide how hard it is to walk, to build, to stay healthy and to be fed. Rules that are written down by hand become rules that follow from slope, water, heat and soil |

@@ -11,6 +11,7 @@ import { cityNow } from './citylife';
 import { goodsMap } from './riches';
 import { beastPage } from './bestiary';
 import { host, peaks, route } from './movers';
+import { teachingsOf } from './teachings';
 import { thoughtPage } from './thought';
 import { court, friends, see, temple, web } from './intrigue';
 export type Answer = (w: World, ref: number) => unknown;
@@ -44,4 +45,5 @@ export const ANSWERS: Record<string, Answer> = {
   see,
   web,
   thought: thoughtPage,
+  teachings: teachingsOf,
 };

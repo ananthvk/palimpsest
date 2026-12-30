@@ -12,6 +12,7 @@ export const STANCE: Record<Stance, string> = {
 export const TOLL: Record<Toll, string> = {
   gold: 'its weight in gold every year',
   lives: 'one young person every spring',
+  company: 'a singer to keep it company, every winter',
   herds: 'the best of the herds every autumn',
 };
 const ENDS: Record<Foe['why'], Partial<Record<Foe['end'], string>>> = {

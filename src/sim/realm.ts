@@ -1,5 +1,7 @@
 // Laws of power: how a crowd becomes a state, how far its orders carry, who inherits it,
 // and what happens in the places that no longer listen.
+import { calledFor } from './vices';
+import { works } from './teachings';
 import { OPEN } from './ground';
 import { apart } from './around';
 import { settleOver, under } from './ruins';
@@ -523,7 +525,7 @@ export function realms(w: World) {
       }
       if (w.rel[i] !== p.rel && !(w.religions[w.rel[i]].folk && R0.folk)) t += 0.24 * (1.15 - R0.toler);
       if (w.core[i] === id) t -= 0.1;
-      t -= fx.calm;
+      t -= fx.calm + 0.8 * works(R0, 'calm');
       if (w.law && p.law && w.law[i] && w.law[i] !== p.law) t -= STATUTES.own;
       if (p.ruler.mad) t += 0.08;
       if (w.plag[i]) t += 0.1;
@@ -548,7 +550,7 @@ export function realms(w: World) {
     }
     p.income =
       inc * GOV[p.gov].tax * fx.tax * taxOf(p) * (0.7 + 0.6 * p.ruler.stew) +
-      p.trade * 0.12 * trade * fx.trade;
+      p.trade * 0.12 * trade * fx.trade * (1 + 2 * works(R0, 'trade'));
     const upkeep = 0.0035 * pop * GOV[p.gov].levy * (p.wars ? 1.6 : 1) + cs.length * 0.012;
     p.gold = Math.min(p.income * 40 + 10, p.gold + (p.income - upkeep));
     if (p.gold < -p.income * 6) {
@@ -569,6 +571,7 @@ export function realms(w: World) {
       (p.ruler.great ? 1.55 : 1) *
       GOV[p.gov].levy *
       fx.levy *
+      (1 + works(R0, 'war')) *
       levyOf(p) *
       (p.gold < 0 ? 0.7 : (p.hired ?? 0) > w.year ? 1.45 : 1) *
       (1 - 0.45 * p.exhaust) *
@@ -784,6 +787,7 @@ function epithet(w: World, p: Polity): string {
   if (r.dipl > 0.78) o.push('the Peacemaker', 'the Gracious');
   if (r.amb > 0.8 && r.mart > 0.5) o.push('the Terrible', 'the Cruel');
   if (r.blessed) o.push('the God-touched');
+  o.push(...calledFor(r));
   return o.length && chance(w, 0.75) ? pick(w, o) : '';
 }
 export function closeReign(w: World, p: Polity, how: string) {
@@ -804,6 +808,8 @@ export function closeReign(w: World, p: Polity, how: string) {
     lost: r.lost,
     mad: r.mad,
     blessed: r.blessed,
+    vice: r.vice,
+    virtue: r.virtue,
     deeds: r.deeds,
     era: eraOf(p.k0, p.k1),
     crown: monarchic(p.gov),

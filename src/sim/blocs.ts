@@ -161,8 +161,9 @@ function table(w: World, who: Polity[]): Polity[] {
   const by = [...who].sort((a, b) => b.mil - a.mil || a.id - b.id);
   const out: Polity[] = [];
   for (const p of by) {
-    if (out.length < 5 && out.every(q => (p.relto.get(q.id)?.op ?? 0) > -0.12 && !foes(w, p.id, q.id)))
-      {out.push(p);}
+    if (out.length < 5 && out.every(q => (p.relto.get(q.id)?.op ?? 0) > -0.12 && !foes(w, p.id, q.id))) {
+      out.push(p);
+    }
   }
   return out;
 }
@@ -293,10 +294,11 @@ function keep(w: World, b: Bloc) {
   for (const id of [...b.members]) {
     const p = w.pol[id];
     if (p.died) leave(w, b, id, 'is no more');
-    else if (p.over && !b.members.includes(p.over))
-      {leave(w, b, id, `kneels to ${P(w.pol[p.over])} and leaves`);}
-    else if (b.kind === 'faith' && p.rel !== b.rel)
-      {leave(w, b, id, `takes another faith and leaves`, loud(p, 1));}
+    else if (p.over && !b.members.includes(p.over)) {
+      leave(w, b, id, `kneels to ${P(w.pol[p.over])} and leaves`);
+    } else if (b.kind === 'faith' && p.rel !== b.rel) {
+      leave(w, b, id, `takes another faith and leaves`, loud(p, 1));
+    }
   }
   if (b.members.length < 2) return dissolve(w, b, 'There was no one left to swear it with');
   if (!b.members.includes(b.lead)) {
@@ -350,8 +352,9 @@ function call(w: World, W: War) {
     for (const q of [...b.members]) {
       if (came >= INTRIGUE.called) break;
       const o = w.pol[q];
-      if (q === D.id || W.a.includes(q) || W.d.includes(q) || o.over || o.wars > 1 || o.exhaust > 0.5)
-        {continue;}
+      if (q === D.id || W.a.includes(q) || W.d.includes(q) || o.over || o.wars > 1 || o.exhaust > 0.5) {
+        continue;
+      }
       if (foes(w, q, D.id)) continue;
       const near = (o.relto.get(A.id)?.border ?? 0) > 0.5;
       const r = relOf(D, q);
@@ -377,8 +380,9 @@ function enrol(w: World, W: War) {
   const members = W.a.map(i => w.pol[i]).filter(p => !p.died);
   if (members.length < 2) return;
   for (const p of members) {
-    for (const b of blocsOf(w, p.id))
-      {if (b.kind === 'against') leave(w, b, p.id, 'joins a larger league and leaves');}
+    for (const b of blocsOf(w, p.id)) {
+      if (b.kind === 'against') leave(w, b, p.id, 'joins a larger league and leaves');
+    }
   }
   const b: Bloc = {
     id: number(w),

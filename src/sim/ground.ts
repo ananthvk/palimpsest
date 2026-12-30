@@ -46,7 +46,8 @@ export function groundOf(p: Place): Ground {
   const washed = between(0.62, 0.85, p.warm) * between(0.42, 0.7, p.wet);
   // A long dry season costs a harvest now and then, however good the soil.
   const drought = 0.3 * between(0.7, 0.9, p.warm) * between(0.7, 0.4, p.wet);
-  const soil = (1 - drought) * (0.62 + 0.3 * grass) * (1 - 0.5 * washed) * (1 - 0.65 * mud) * (1 - 0.7 * p.slope);
+  const soil =
+    (1 - drought) * (0.62 + 0.3 * grass) * (1 - 0.5 * washed) * (1 - 0.65 * mud) * (1 - 0.7 * p.slope);
   // Standing water and heat breed the flies that carry fever.
   const sick = between(0.55, 0.85, p.warm) * between(0.3, 0.75, p.wet) * (0.45 + 0.55 * flat);
   return {

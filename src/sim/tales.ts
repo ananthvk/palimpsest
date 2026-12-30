@@ -3,7 +3,19 @@
 import type { PowerKey } from './powers';
 import type { World } from './types';
 
-export type TaleKind = PowerKey | 'drought' | 'plague' | 'quake' | 'volcano';
+export type TaleKind =
+  | PowerKey
+  | 'drought'
+  | 'plague'
+  | 'quake'
+  | 'volcano'
+  | 'flood'
+  | 'storm'
+  | 'wave'
+  | 'cold'
+  | 'locusts'
+  | 'fire'
+  | 'star';
 export interface Tale {
   y: number;
   k: TaleKind;
@@ -25,6 +37,7 @@ export function remember(w: World, k: TaleKind, c: number, g?: number) {
   a.push({ y: w.year, k, c, r: w.rel[c], p: w.cul[c], ...(g === undefined ? {} : { g }) });
   if (a.length <= MOST) return;
   // Droughts are forgotten first, then whatever is oldest.
-  const dry = a.findIndex(t => t.k === 'drought' && t.g === undefined);
+  const small: TaleKind[] = ['drought', 'fire', 'storm', 'cold', 'locusts'];
+  const dry = a.findIndex(t => small.includes(t.k) && t.g === undefined);
   a.splice(Math.max(0, dry), 1);
 }

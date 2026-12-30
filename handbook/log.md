@@ -61,6 +61,15 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 - Great beasts can now be envious and lonely too. A lonely one asks for a singer every winter.
 - Learned: a file that sets something up when it loads, such as `court.ts`, must not be part of a circle of imports. Tests passed and the built site did not start. Always look at the build.
 
+**Every kind of calamity.**
+
+- `src/sim/calamity/kinds.ts`: nineteen kinds, one entry each, with where it can strike written as a rule about water, slope, heat, wind or magic. Floods leave good mud, blight takes lands that plant one crop, landslides like bare slopes.
+- `invented.ts`: every made world invents a few of its own by joining a thing to a way of arriving, such as a tide of ink or a wind of teeth.
+- `sea.ts`: ships are lost where the wind is strong and the water warm. Sometimes sailors are washed up on the wrong shore and bring a trade with them, and sometimes a whole fleet meets a storm on its way to a war.
+- `gone.ts`: big, slow animals die out when people with guns fill their country.
+- Towns that have been hit may build something against the next time. Faiths tell of the great ones in their stories.
+- Encyclopedia page Calamities. `scripts/woes.ts` counts them.
+
 ## A round world, or a flat one
 
 - The east and west edges of the map are now the same meridian. Ships, roads, wars, plagues, winds, currents, rivers and names cross the seam. `src/sim/around.ts` holds the few functions that know about it: use `apart`, `eastOf`, `shorter`, `column` and `unrolled`, and never subtract two `m.sx` by hand.

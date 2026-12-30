@@ -29,6 +29,7 @@ import { ruins } from './ruins';
 import { seams } from './seams';
 import { names } from './names';
 import { heights } from './heights';
+import { calamities } from './calamity';
 import { skies } from './skies';
 import { heavens } from './heavens';
 import { annals } from './annals';
@@ -45,6 +46,7 @@ export function step(w: World) {
   for (const id of w.alive) w.pol[id].trade *= 0.75;
   climate(w);
   skies(w);
+  calamities(w);
   soil(w);
   people(w);
   disease(w);

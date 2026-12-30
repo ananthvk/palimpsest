@@ -49,6 +49,45 @@ const TOLD: Partial<Record<TaleKind, Told>> = {
     real: 'the mountain breaking open',
     told: [(g, at) => `${g} was cooking near ${at}, and left the lid off`],
   },
+  flood: {
+    by: ['river', 'sea', 'storm', 'moon'],
+    real: 'a flood',
+    told: [
+      (g, at) =>
+        `${g} told one old woman in ${at} to buy a boat. Nobody else was told, and that is still held against ${g}`,
+      (g, at) => `${g} washed ${at} because it had been asked for rain by two neighbours at the same time`,
+    ],
+  },
+  wave: {
+    by: ['sea', 'moon', 'death'],
+    real: 'a wave out of the sea',
+    told: [(g, at) => `${g} came ashore at ${at} to fetch something that had been taken`],
+  },
+  storm: {
+    by: ['storm', 'sky', 'sea'],
+    real: 'a great storm',
+    told: [(g, at) => `${g} lost a hat over ${at}, and went back and forth until it was found`],
+  },
+  cold: {
+    by: ['night', 'mountain', 'sky'],
+    real: 'a winter that killed',
+    told: [(g, at) => `${g} fell asleep at ${at} with a hand on the sun`],
+  },
+  locusts: {
+    by: ['grain', 'herd', 'death'],
+    real: 'locusts',
+    told: [(g, at) => `${g} invited guests to the fields of ${at}, and did not say how many`],
+  },
+  fire: {
+    by: ['fire', 'craft', 'storm'],
+    real: 'a wildfire',
+    told: [(g, at) => `${g} was dancing in the hills over ${at}, and somebody applauded`],
+  },
+  star: {
+    by: ['sky', 'fire', 'moon'],
+    real: 'a stone from the sky',
+    told: [(g, at) => `${g} threw a star at ${at}. The reason was lost with those who knew it`],
+  },
   bless: {
     by: ['grain', 'herd', 'river'],
     real: 'a run of good harvests, sent from above',

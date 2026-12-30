@@ -90,7 +90,7 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [ ] | **One faith, one people** | Rulers may allow only one faith or one culture. People of two peoples can leave a realm and found another together |
 | [x] | **The past can be opened** | Click past rulers, dead cities, ruins and fallen realms and read their whole story |
 | [x] | **Everything kept** | The state of the simulation itself is kept in the browser, so a world opens ready where it was left, with nothing worked out again |
-| [ ] | **Every kind of calamity** | Floods, eruptions, storms, anything a real world has. Made worlds have kinds of their own, such as magic that blows up |
+| [x] | **Every kind of calamity** | Floods, eruptions, storms, anything a real world has. Made worlds have kinds of their own, such as magic that blows up |
 | [x] | **One map, one question** | A map for everything that moves. The others show only their answer and the great cities |
 | [x] | **No realm for ever** | After 3,000 years one country held everything. Find out why and make distance, neighbours and size tell |
 | [x] | **Oil, coal and buried things** | Oil and other minerals that only later knowledge can find and use, and the changes they bring. True places on the Earth map |
@@ -101,7 +101,7 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [ ] | **Blood and birth** | Every people has inborn traits that mix when peoples do. Children of two kinds, how they are treated, and the countries they found. Poisoned land changes what is born there |
 | [x] | **Ways to travel change** | From feet and beasts to wheels, sails, rails, engines, wings and what comes after. In late ages the old ways are gone from the map |
 | [x] | **Learning from the enemy** | A weapon or craft used against you can be copied: captured, taken apart, understood |
-| [ ] | **Storms at sea** | Ships can be lost, from the weather and the water they cross |
+| [x] | **Storms at sea** | Ships can be lost, from the weather and the water they cross |
 | [ ] | **Follow a person** | Pick anybody, a wizard or a baker, in any way to play, and live beside them for their whole life, slowly, with their family, friends, rivals and secrets |
 | [ ] | **Story finder** | The game finds the best dramas in its own history and writes each up as an outline for a story |
 | [ ] | **Worship of machines** | People may pray to the minds they have made. What can happen depends on the world |

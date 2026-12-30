@@ -229,6 +229,7 @@ export interface City {
   ][];
   /** In the sky, under the ground, or somewhere else a city should not be. See heights.ts. */ high?: import('./heights').High;
   /** What was done to it: [year, share destroyed, how]. */ scars?: [number, number, string][];
+  /** What it built against calamities, and when. See calamity/index.ts. */ guards?: Record<string, number>;
   /** What changed for it, year by year. See annals.ts. */ annals?: import('./annals').Annals;
 }
 export interface Colony {
@@ -345,6 +346,7 @@ export interface World {
   /** One per realm of any size. */ courts?: import('./court').Court[];
   blocs?: import('./blocs').Bloc[];
   spies?: import('./spies').Spies;
+  /** The worst that happened. See calamity/log.ts. */ woes?: import('./calamity/log').Woes;
   /** What peoples think of the great questions. */ thought?: import('./thought/questions').Thought;
   /** The heads of faiths, by faith. */ sees?: import('./clergy').See[];
   out: Ev[];

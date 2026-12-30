@@ -13,6 +13,7 @@ import { Cabinet, Dues, Market } from './Money';
 import { Scripts } from './Scripts';
 import { CourtSky, PeopleSky, SkyTab } from './Sky';
 import { CourtPart, FriendsPart, SeePart, TemplePart } from './Court';
+import { CityGuards, Woes } from './Woes';
 import { Questions } from './Questions';
 import { Alliances } from './Alliances';
 
@@ -39,7 +40,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
   polity: [RealmNames, Rule, Dues, Laws, CourtSky, CourtPart, FriendsPart, TemplePart],
   culture: [PeopleNames, PeopleSky],
   religion: [SeePart],
-  city: [Market, CityNames],
+  city: [Market, CityGuards, CityNames],
   cell: [ClimateHere, LawHere],
 };
 /** Pages of their own for kinds of thing that the inspector does not know by heart. */
@@ -68,6 +69,7 @@ export const TABS: {
   { key: 'money', name: 'Money', page: Cabinet },
   { key: 'sky', name: 'The sky', page: SkyTab },
   { key: 'questions', name: 'Great questions', page: Questions },
+  { key: 'woes', name: 'Calamities', page: Woes },
   {
     key: 'alliances',
     name: 'Alliances',

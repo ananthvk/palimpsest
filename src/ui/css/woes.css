@@ -1,0 +1,34 @@
+.woes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 10px 40px;
+}
+.worst,
+.counts {
+  padding: 0;
+  margin: 0 0 12px;
+  list-style: none;
+}
+.worst li {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  gap: 10px;
+  padding: 3px 0;
+}
+.worst time,
+.woes em,
+.woes small {
+  color: var(--soft);
+  font-style: normal;
+}
+.counts li {
+  display: flex;
+  gap: 8px;
+  padding: 3px 0;
+}
+.counts em {
+  margin-left: auto;
+}
+.counts .none {
+  color: var(--soft);
+}

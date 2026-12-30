@@ -173,7 +173,7 @@ export function Inspector() {
             {same(e.follow, s) ? 'Following' : 'Follow'}
           </button>
         )}
-        {s.kind !== 'stars' && !(s.kind === 'life' && !s.id) && (
+        {s.kind !== 'stars' && !((s.kind === 'life' || s.kind === 'drama') && !s.id) && (
           <button
             aria-pressed={E.starred(s)}
             title="Keep this page among your favourites"

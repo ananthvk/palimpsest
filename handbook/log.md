@@ -174,6 +174,11 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Lives that history happens to
+- **What.** People who are followed now meet the large events as who they are: a wrecked town, a finished wonder, a change of gods, a new realm, the coming of a court, a first invention, a calamity, the end of a war. A mason leaves a name under a stone, a healer still has forty of them in a barn after the peace, a child remembers only the shoes. A wreck can take the house, and somebody with it.
+- **Later.** What somebody was there for is kept. Decades on it comes back once, and the last page says what they had seen: the wreck of their town, two wars and a change of gods.
+- **How.** `src/sim/lives/witness.ts` has one entry for each kind of event: how to tell from the world that it happened here this year, lines for anybody and for seven sorts of work, what it does, how it is remembered. The life only reads the world, so history is the same with or without it (`tests/lives.test.ts`).
+
 ## Cut a town open
 - **What.** The page of a town or ruin has "What lies under it": the ground cut open, newest layer on top, down through every older town it stands on. A layer ends where houses began to be built of something else or where the town was wrecked, which leaves a black line. In each lie the things made, lost or buried in those years: tools, altars, plague pits, foundations of wonders, graves of people who are remembered, and lost treasures. Pressing a layer tells about it and opens the plan of the town in the middle of that time.
 - **How.** `src/game/dig.ts` reads the town records, scars and building log, `src/ui/Dig.tsx` draws it as one SVG. Thickness comes from how many people lived there how long. It is asked for only when the section is opened.

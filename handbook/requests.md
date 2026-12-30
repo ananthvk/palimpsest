@@ -189,7 +189,7 @@ Asked to go on without questions: finish the list above, then playtest, steady, 
 | [x] | **Why did this happen** | Click an event and follow its causes backwards, each read off the world |
 | [x] | **Two peoples side by side** | Buildings, clothes, language, food, customs and beliefs of two neighbours, next to each other |
 | [x] | **A city through time** | Walk through a town at different dates and dig through its layers |
-| [ ] | **Lives tied to history** | Rulers, artists, inventors, priests, merchants and ordinary people meet the large events and each other |
+| [x] | **Lives tied to history** | Rulers, artists, inventors, priests, merchants and ordinary people meet the large events and each other |
 | [ ] | **Speed, on phones too** | Measured over long games, not once |
 | [ ] | **Easy to read** | Cities, cultures and economies legible without more small symbols on the map |
 | [ ] | **Handbook, agent notes and skills up to date** | All pages read again and corrected |

@@ -14,6 +14,7 @@ import { ageOf, look, tell, words, type Scene } from './scene';
 import { openCallings, takeUp } from './work';
 import { agree, followKnown, followRelation } from './follow';
 import { GIFT_LAWS, bestow, fate } from './gifts';
+import { livedThrough, memory, witness } from './witness';
 import { MEMORIES, bornAgain } from './again';
 import { NOT_RULER, NOT_TIED, tieOf, type TieKind } from './ties';
 
@@ -299,6 +300,8 @@ function end(x: Scene, how: string) {
       `{He} leaves ${kids ? (kids === 1 ? 'one child' : `${kids} children`) : 'no children'}${best}`,
     );
   }
+  const past = ruled ? null : livedThrough(x);
+  if (past) tell(x, 3, past, undefined, true);
   tell(
     x,
     3,
@@ -327,7 +330,7 @@ function mortal(x: Scene): string {
       ? 'a fever'
       : pick(l, ['a fever', 'the lungs', 'a fall', 'the heart']);
 }
-const LAWS = [...DAILY, ...GIFT_LAWS, ...MEMORIES];
+const LAWS = [memory, ...DAILY, ...GIFT_LAWS, ...MEMORIES];
 /** One year of every life that is followed. Called last, when the year has happened. */
 export function lives(w: World) {
   for (const l of w.lives ?? []) {
@@ -341,7 +344,10 @@ export function lives(w: World) {
     const tie = tieOf(l);
     // Whoever is in the history lives and dies there.
     const fated = tie?.year(x, l.tie![1]) ?? '';
-    if (!l.tie || l.tie[0] !== 'ruler') overhead(x);
+    if (!l.tie || l.tie[0] !== 'ruler') {
+      witness(x);
+      overhead(x);
+    }
     years(x);
     decide(x);
     const how = l.tie ? fated : mortal(x);

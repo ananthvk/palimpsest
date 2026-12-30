@@ -34,6 +34,13 @@ export interface Fork {
   no: string;
   /** Whom it is about. */ who: number;
 }
+/** A large event that somebody was there for. */
+export interface Seen {
+  k: string;
+  y: number;
+  /** Its name. */ s: string;
+  /** It has come back to them once. */ told?: boolean;
+}
 export interface Life {
   id: number;
   rng: number;
@@ -70,6 +77,7 @@ export interface Life {
   /** Years in which each kind of thing last happened. */ last: Record<string, number>;
   pages: Page[];
   /** Marks of the lines already used, so that no line comes twice. */ told: number[];
+  /** The history they were there for. See witness.ts. */ saw?: Seen[];
   /** Counts for the end. */ works: number;
   /** Somebody from the history itself: what kind, and which one. See ties.ts. */ tie?: [
     import('./ties').TieKind,

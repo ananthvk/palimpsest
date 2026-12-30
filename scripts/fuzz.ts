@@ -1,4 +1,5 @@
 // NATURE=magic|wild and OFF=1..7 set the kind of world. Throws random powers and laws at worlds and checks that nothing breaks. Usage: tsx scripts/fuzz.ts <firstSeed> <count> <years>
+import { ready } from '../src/sim/earth';
 import { buildMap, type MapConfig } from '../src/sim/terrain';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
@@ -31,6 +32,7 @@ for (let s = s0; s < s0 + n; s++) {
     ...(process.env.NATURE ? { nature: process.env.NATURE as 'magic' } : {}),
     ...(process.env.OFF ? { off: +process.env.OFF } : {}),
   };
+  await ready(cfg);
   const m = buildMap(cfg);
   const w = createWorld(cfg, m);
   const acts: Act[] = [];

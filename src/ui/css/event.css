@@ -73,3 +73,6 @@
   padding: 0;
   margin: 0;
 }
+.events li.rest {
+  display: block;
+}

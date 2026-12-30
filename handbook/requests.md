@@ -51,7 +51,7 @@ The big list of 30 December, item by item, so none is lost if the work changes h
 | [x] | **Misread prophecy** | People misunderstand their gods. A prophecy can be read wrongly, and acted on |
 | [x] | **Believed history** | What people think happened may be false, by honest mistake or on purpose. The player sees the true history and can also read what each people believes, and can meddle with it |
 | [x] | **Readable code** | Prettier, ESLint, a hook, comments, modules |
-| [ ] | **Refine** | Play every mode, improve the interface, repeat |
+| [x] | **Refine** | Play every mode, improve the interface, repeat |
 
 ## The second list
 

@@ -2,7 +2,7 @@
 // belief there are still shrines and songs. Where they are more, belief makes gods, and gods make trouble.
 import { asked, dial } from '../make';
 import { chance, hash } from '../rng';
-import { HEAVEN } from '../heaven';
+import { mostGods } from '../fiction/gods';
 import { hasMana } from '../nature';
 import { openPantheon, type Pan } from '../pantheon';
 import type { MapConfig } from '../terrain';
@@ -57,7 +57,7 @@ export function divine(w: World) {
   const pan = w.pan?.free ? w.pan : null;
   if (w.year % 5 === 0) {
     newCults(w);
-    const room = !!pan && pan.gods.filter(g => !g.fell).length < HEAVEN.most;
+    const room = !!pan && pan.gods.filter(g => !g.fell).length < mostGods(w);
     for (const c of openCults(w)) {
       if (!growCult(w, c, pan ? 4 : 2)) continue;
       // A god needs room in the sky as well as people below. Until there is some, it waits.
@@ -75,8 +75,9 @@ export function divine(w: World) {
   gather(w, pan);
   if (w.year % 10 === 0 && w.year > 60) {
     const living = pan.gods.filter(g => !g.fell).length;
-    const r = living < HEAVEN.most ? silentFaiths(w, pan, 0.03)[0] : undefined;
+    const r = living < mostGods(w) ? silentFaiths(w, pan, 0.03)[0] : undefined;
     if (r && chance(w, (0.1 * s) / (1 + living * 0.6))) fromFaith(w, pan, r.id);
   }
-  thieves(w, pan, pan.you ?? 0);
+  // Where a god is the end of a path, there is nothing about it that another god could carry off.
+  if (!w.fiction?.paths) thieves(w, pan, pan.you ?? 0);
 }

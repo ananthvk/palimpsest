@@ -21,6 +21,10 @@ A section on the title page holds worlds from books, with the real names and ter
 | `land.ts` | Turns the plan of the land into heights, weather, rivers and goods at any map size |
 | `settle.ts` | Lays out the first day: peoples, realms, towns, bonds. Also names new towns, realms and peoples later on |
 | `shadow.ts` | Laws of Middle-earth: the dark power, the rings, and the elves who leave |
+| `mysteries.ts` | A pack: Lord of the Mysteries |
+| `paths.ts` | Its law: 22 paths of power, and what becomes of those who climb them |
+| `gods.ts` | Seats the gods of a pack in the ordinary sky, with their churches |
+| `before.ts` | Lets coins, law books and calendars grow for some years before the first day |
 | `aid.ts` | The one place where such laws add strength to an army |
 | `page.ts` | The shape in which every law reports to the page "About this world" |
 
@@ -44,3 +48,14 @@ To take a world out, delete its file and its line in `index.ts`, then its laws i
 - Mithril is in one place, and the realm that has it is Moria.
 - Numbers of people are a guess of ours. The books give none.
 - First names that rulers get after the first day are made in the manner of each people. They are not from the books.
+
+## Lord of the Mysteries
+
+- Opens in 1349 of the Fifth Epoch with 11 realms on two continents. Knowledge begins with steam and stops there.
+- The seven orthodox gods are gods of the ordinary sky. They live on belief, and one of them can be forgotten.
+- **The paths.** There are 22, each with ten rungs. What makes people strong is a substance, and each path has a fixed amount of it. It is in people, in sealed artifacts, or free. A test adds it up. So the top is narrow without any rule that says so.
+- Whoever climbs has to digest the last step first. Those whose group knows the acting method do it faster. Climbing early, or bad luck, ends with somebody losing control in a town.
+- Churches hunt the others, and add strength to the army of the realm they live in. Secret societies do not.
+- If the throne at the end of a path is empty, somebody can reach it and becomes a god like the others.
+- The pack names only the lowest and highest rung of each path. The ones between have numbers. How much each rung holds, and how likely it goes wrong, are our numbers.
+- Which church has which path rests on fan pages, not on the book itself. The seats of Masin, Segar, East and West Balam could not be confirmed, so the towns there carry the names of their countries. Several towns stand where there was room.

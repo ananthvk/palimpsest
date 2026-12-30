@@ -54,8 +54,9 @@ for (let s = s0; s < s0 + n; s++) {
     index(w);
     // A write to no province at all leaves something that a copy of the world does not have.
     for (const [k, a] of Object.entries(w)) {
-      if (ArrayBuffer.isView(a) && ('undefined' in a || 'NaN' in a || '-1' in a))
+      if (ArrayBuffer.isView(a) && ('undefined' in a || 'NaN' in a || '-1' in a)) {
         B(`${k} written outside the map`);
+      }
     }
     const cells = new Map<number, number>();
     for (const i of w.m.landCells) {

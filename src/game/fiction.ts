@@ -1,6 +1,8 @@
 // The page about a world of fiction: what the pack says about it, and what its own laws have to report today.
 import { packOf } from '../sim/fiction';
 import type { Page } from '../sim/fiction/page';
+import { pathsPage } from '../sim/fiction/paths';
+import { streamPage } from '../sim/fiction/stream';
 import { shadowPage } from '../sim/fiction/shadow';
 import type { World } from '../sim/types';
 
@@ -25,7 +27,7 @@ export function fictionPage(w: World): FictionD | null {
     from: about.from,
     note: about.note,
     today: `${calendar.era} ${calendar.first + w.year}`,
-    laws: shadowPage(w),
+    laws: [...shadowPage(w), ...pathsPage(w), ...streamPage(w)],
     lore: [
       ...about.pages.map(p => ({ name: p.name, rows: p.rows.map(([a, b]) => [a, b] as [string, string]) })),
       { name: 'Realms on the first day', rows: realms },

@@ -25,7 +25,8 @@ function begin(w: World): Economy {
   };
 }
 export function economy(w: World) {
-  if (w.year % PACE !== 3) return;
+  // Worlds of fiction run this for the years before the first one too, and those are below zero.
+  if (((w.year % PACE) + PACE) % PACE !== 3) return;
   const fresh = !w.econ;
   const e = (w.econ ??= begin(w));
   const k = survey(w);

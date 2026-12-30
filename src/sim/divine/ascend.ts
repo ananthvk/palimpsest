@@ -4,7 +4,8 @@ import { THING_KEYS, lineOf, thingOf, type ThingKey } from './things';
 import { apart } from '../around';
 import { F } from '../core';
 import { clamp } from '../dmath';
-import { HEAVEN, skyOf, touch } from '../heaven';
+import { mostGods } from '../fiction/gods';
+import { skyOf, touch } from '../heaven';
 import { B, R } from '../kinds';
 import { nearCity } from '../land';
 import { godName } from '../language';
@@ -34,7 +35,7 @@ export interface Birth {
 }
 /** The moment itself. Everyone within earshot hears it, and the story so far becomes scripture. */
 export function ascend(w: World, pan: Pan, b: Birth): God | null {
-  if (!b.squeeze && livingGods(pan).length >= HEAVEN.most) return null;
+  if (!b.squeeze && livingGods(pan).length >= mostGods(w)) return null;
   const g = awaken(w, peopleAt(w, b.cell), {
     ear: 0.8,
     name: b.name,

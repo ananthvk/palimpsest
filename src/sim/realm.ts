@@ -1255,7 +1255,9 @@ function government(w: World, p: Polity) {
   else if (
     was === 'kingdom' &&
     ((p.cells > land * 0.035 && p.ncul >= 3) || p.cells > land * 0.07) &&
-    p.legit > 0.5
+    p.legit > 0.5 &&
+    // Realms that a pack put there keep the title they came with for a while.
+    !(w.cfg.fiction && w.year < 100)
   ) {
     to = 'empire';
   } else if (was === 'empire' && p.cells < land * 0.014) to = 'kingdom';

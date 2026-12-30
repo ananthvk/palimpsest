@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createWorld } from '../src/sim/create';
 import { FICTIONS, openingOf, packOf, sizeOf } from '../src/sim/fiction';
+import { HOLDS } from '../src/sim/fiction/paths';
 import { freeze, thaw } from '../src/sim/snapshot';
 import { step } from '../src/sim/step';
 import type { MapConfig } from '../src/sim/terrain';
@@ -46,5 +47,21 @@ describe.each(FICTIONS)('%s', key => {
     pass(w, 25);
     const again = thaw(freeze(w), w.m);
     expect(pass(again, 25)).toBe(pass(w, 25));
+  }, 60000);
+});
+
+describe('the paths of the Beyonders', () => {
+  it('never make or lose any of what makes people strong', () => {
+    const w = open('mysteries');
+    for (let k = 0; k < 4; k++) {
+      pass(w, 20);
+      const s = w.fiction!.paths!;
+      const held = s.loose.map((free, way) => {
+        const people = s.people.filter(b => b.way === way).reduce((sum, b) => sum + HOLDS[b.seq], 0);
+        const things = s.sealed.filter(x => x.way === way).reduce((sum, x) => sum + x.amount, 0);
+        return free + people + things + (s.top[way] ? HOLDS[0] : 0);
+      });
+      expect(held).toEqual(s.whole);
+    }
   }, 60000);
 });

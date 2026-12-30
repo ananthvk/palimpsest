@@ -1,4 +1,5 @@
 // The gods of a world where gods come and go: who they are, what they were, who may be next, and being one of them.
+import { upper } from '../sim/core';
 import { useEffect, useState } from 'react';
 import type { CultD, GodD, HeavenD, SeatD, TableD } from '../game/heaven';
 import { OWN, ORDER } from '../sim/decrees';
@@ -260,7 +261,7 @@ function Sky({ d }: { d: HeavenD }) {
       <button aria-expanded={open === g.id} onClick={() => setOpen(open === g.id ? 0 : g.id)}>
         <Mask name={g.name} temper={g.temper} color={g.color} size={46} asleep={!!g.fell} />
         <span className="gn">
-          <b>{g.name}</b>
+          <b>{upper(g.name)}</b>
           <span>{g.id === me?.id ? 'you' : d.gods[g.id - 1].auth.map(h => h.name).join(', ')}</span>
           <em>{g.fell ? `${g.born} to ${g.fell}` : pc(g.share)}</em>
         </span>

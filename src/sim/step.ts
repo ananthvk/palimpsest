@@ -77,6 +77,7 @@ import { vices } from './vices';
 import { thought } from './thought';
 import { regions } from './regions';
 import { under } from './rules';
+import { paths } from './fiction/paths';
 import { shadow, westward } from './fiction/shadow';
 import type { RuleKey } from './rules/list';
 import type { World } from './types';
@@ -183,6 +184,7 @@ const YEAR: Part[] = [
   ['divine', divine],
   ['shadow', shadow],
   ['westward', westward],
+  ['paths', paths],
   pantheon,
   lives,
 ];

@@ -71,7 +71,7 @@ export function fresh(w: World, a: string[]): string {
 const SEATS = new RegExp(`^(New |Upper |Greater |Old |High )?(${STATE_WORDS.join('|')}) of `);
 export const the = (n: string) =>
   SEATS.test(n) ||
-  /^(New |Upper |Greater |Old |High )?(Kingdom|Chiefdom|City|Republic|Holy State|United States|Clans|Church|Way|Path) of |^Reformed | (Principality|Kingdom|Empire|League|Horde|Host|Moot|Commonwealth|Tribes|Ways|Spirits|Rites|Ancestors|Fires|Totems)$/.test(
+  /^(New |Upper |Greater |Old |High )?(Kingdom|Chiefdom|City|Republic|Holy State|United States|Clans|Church|Way|Path) of |^Reformed | (Principality|Kingdom|Empire|League|Horde|Host|Moot|Republic|Archipelago|Commonwealth|Tribes|Ways|Spirits|Rites|Ancestors|Fires|Totems)$/.test(
     n,
   )
     ? `the ${n}`

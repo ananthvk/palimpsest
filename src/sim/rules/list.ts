@@ -488,6 +488,19 @@ export const RULES = {
     nums: { sails: [0, 10, 1, 'How many go, where 1 is usual'] },
     needs: 'middle-earth',
   },
+  paths: {
+    group: 'Stranger things',
+    name: 'The paths of the Beyonders',
+    says: 'People drink their way up 22 paths. There is only so much power on each, so the top is narrow, and whoever climbs before the last step is digested may stop being a person',
+    nums: {
+      madness: [0, 6, 1, 'How easily they lose control, where 1 is usual'],
+      recruits: [0, 6, 1, 'How often somebody new begins, where 1 is usual'],
+      hunts: [0, 3, 1, 'How often churches go after the others, where 1 is usual'],
+      escapes: [0, 20, 1, 'How often a sealed artifact gets out, where 1 is usual'],
+      arms: [0, 3, 1, 'What they add to armies, where 1 is usual'],
+    },
+    needs: 'mysteries',
+  },
 } as const satisfies Record<string, Rule>;
 export type RuleKey = keyof typeof RULES;
 /** The slider that every law of chance has: how much likelier its rare events are. */

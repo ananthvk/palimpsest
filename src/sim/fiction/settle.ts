@@ -10,11 +10,16 @@ import type { StaticMap } from '../terrain';
 import { packOf } from '.';
 import { cellAt, onPlan } from './land';
 import type { Pack, PackPeople, PackRealm } from './pack';
+import { seatGods } from './gods';
+import { openPaths } from './paths';
 import { openShadow } from './shadow';
+import { openStream } from './stream';
 
 /** Everything the laws that belong to such a world keep. */
 export interface FictionState {
   shadow?: import('./shadow').Shadow;
+  paths?: import('./paths').Paths;
+  stream?: import('./stream').Stream;
 }
 /** Country that nobody rules holds this share of the people it could feed. */
 const EMPTY = 0.16;
@@ -140,7 +145,7 @@ function founding(w: World, r: PackRealm, cul: number, cells: number[], cap: num
     p.ruler.name = r.ruler.name;
     p.ruler.fem = !!r.ruler.fem;
     p.ruler.born = w.year - r.ruler.age;
-    w.dyn[p.dyn].name = `House of ${r.ruler.name}`;
+    w.dyn[p.dyn].name = `House of ${r.ruler.house ?? r.ruler.name}`;
   }
   take(w, p, cap);
   w.dist[cap] = 0;
@@ -178,7 +183,7 @@ export function settle(w: World) {
     seats.add(cap);
     for (const list of cells) if (list.includes(cap)) list.splice(list.indexOf(cap), 1);
     byStem.set(r.stem, founding(w, r, cul, [cap, ...cells[k]], cap));
-    town(w, cap, byStem.get(r.stem)!, r.seat.name, 6 + Math.sqrt(cells[k].length) * 3);
+    town(w, cap, byStem.get(r.stem)!, r.seat.name, r.seat.pop ?? 6 + Math.sqrt(cells[k].length) * 3);
   });
   for (const c of pack.cities) {
     const at = c.pop ? cellAt(m, pack.land, c.at, seats) : -1;
@@ -204,7 +209,10 @@ export function settle(w: World) {
   index(w);
   w.fiction = {};
   openLetters(w);
+  seatGods(w, pack, f => cellAt(m, pack.land, f.at, new Set()));
   // Nobody saw the first day being laid out.
   w.out.length = 0;
   if (pack.shadow) w.fiction.shadow = openShadow(w, pack.shadow);
+  if (pack.paths) w.fiction.paths = openPaths(w, pack.paths);
+  if (pack.stream) w.fiction.stream = openStream(w, pack);
 }

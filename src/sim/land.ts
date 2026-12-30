@@ -1036,7 +1036,9 @@ export function belief(w: World) {
       );
     }
   }
-  for (let k = 0; k < 22; k++) {
+  // In a world of fiction the faiths have names of their own, and do not run together.
+  const joins = w.cfg.fiction ? 0 : 22;
+  for (let k = 0; k < joins; k++) {
     const i = m.landCells[rint(w, m.landCells.length)];
     if (w.rmix[i] < 0.3 || w.pop[i] < 4 || !w.rel2[i]) continue;
     const a = w.religions[w.rel[i]];

@@ -69,9 +69,9 @@ export interface PackRealm {
   /** The name of its people. */ people: string;
   gov: Gov;
   color: number;
-  seat: { name: string; at: Point };
+  seat: { name: string; at: Point; pop?: number };
   /** Who sits there on the first day. Left out where the works do not say. */
-  ruler?: { name: string; fem?: boolean; age: number };
+  ruler?: { name: string; fem?: boolean; age: number; house?: string };
   /** The country it holds, as circles: a place and how far from it. */
   holds: (readonly [x: number, y: number, far: number])[];
   /** The realm it answers to. */ under?: string;
@@ -89,9 +89,13 @@ export interface PackFaith {
   kind: string;
   color: number;
   /** Where its head sits. */ at: Point;
+  /** What the god is god of: keys of AUTHORITIES in divine/authority.ts. */ auth: string[];
+  /** Its step in heaven on the first day, by its place in RANKS. */ rank: number;
+  /** Another name it goes by. */ title?: string;
+  /** Nebula or other company of gods it belongs to. */ among?: string;
+  how: string;
   /** The realms that keep it, with the share of their people who do. */
   kept: Record<string, number>;
-  tenets: string[];
 }
 export interface Speech {
   men: string;
@@ -125,6 +129,8 @@ export interface Pack {
   realms: PackRealm[];
   cities: PackCity[];
   faiths?: PackFaith[];
+  /** How many gods there is room for, if not the usual number, and what their four steps are called. */ sky?: number;
+  ranks?: string[];
   /** Names of lands that a new realm may take, and where they are. */ lands: PackCity[];
   /** What the made up beasts and goods of a world with mana are called here. An empty name leaves the beast out. */
   beasts?: Record<string, string>;
@@ -135,4 +141,6 @@ export interface Pack {
   feelings?: (readonly [string, string, number])[];
   /** Numbers that the laws belonging to this world alone begin with. */
   shadow?: import('./shadow').Darkness;
+  paths?: import('./paths').Ways;
+  stream?: import('./stream').Broadcast;
 }

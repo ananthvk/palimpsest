@@ -1,7 +1,9 @@
 // Runs a world of fiction and prints how it goes, then checks that a thawed copy lives the same history.
+// PAGE=1 prints the page about the world at the end.
 // Usage: npx tsx scripts/fiction.ts <key> [years=300] [seed=7] [size=0]
 import { createWorld } from '../src/sim/create';
 import { openingOf, sizeOf, type FictionKey } from '../src/sim/fiction';
+import { fictionPage } from '../src/game/fiction';
 import { freeze, thaw } from '../src/sim/snapshot';
 import { step } from '../src/sim/step';
 import type { MapConfig } from '../src/sim/terrain';
@@ -47,6 +49,13 @@ for (let y = 0; y < years; y++) {
   w.out.length = 0;
 }
 standing();
+if (process.env.PAGE) {
+  for (const p of fictionPage(w)!.laws) {
+    console.log(`-- ${p.name}`);
+    for (const [name, says] of p.rows) console.log(`${name}: ${plain(says)}`);
+    for (const [y, line] of p.log ?? []) console.log(`${y} ${plain(line)}`);
+  }
+}
 const again = thaw(half, w.m);
 while (again.year < w.year) {
   step(again);

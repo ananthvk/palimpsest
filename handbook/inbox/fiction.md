@@ -16,3 +16,18 @@ For whoever merges this: fold it into `log.md`, `roadmap.md`, `requests.md` and 
 - The first version had 440 million people. A pack now says how much its fields give.
 - Turning off the made up forms of rule also emptied the titles of the books that ideas are built from, and that broke a world after 296 years. Only the long run showed it. Worlds of fiction now use the ordinary ideas.
 - A preview server moves to another port without a word if its port is taken. Two screenshots showed somebody else's build. Use `--strictPort`.
+
+## Lord of the Mysteries
+
+**What.** The second pack, with churches and gods on the first day, and the law of the paths.
+
+**Why.** The owner asked for beyonders, sequences, gods and the countries of the book.
+
+**How.** Gods of a pack now sit in the ordinary sky (`gods.ts`), so prayers, wars in heaven and the page of gods work for them. The paths keep a fixed amount of power each. `before.ts` runs three laws for eighty years before the first day.
+
+**Learned.**
+
+- An old world is full of firsts that should have happened long ago: the first coin, the first calendar, the first law. Running the usual laws in advance is better than faking their results.
+- Law years below zero break `year % n === 3`. JavaScript keeps the sign.
+- Faiths with proper names must not merge. The joined names were nonsense.
+- One amount that is only moved about gave rarity, hunts, vacant thrones and dangerous leftovers, without a rule for any of them.

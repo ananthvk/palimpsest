@@ -70,7 +70,7 @@ export const MIDDLE_EARTH: Pack = {
     nature: 'fantasy',
     age: { until: 4, from: 4 },
     make: { mana: 0.35, gods: 0, moons: 1, start: 3, heights: 0 },
-    rules: { machines: 0, 'magic.force': 0.5, 'magic.wild': 0.1, 'belief.odds': 0.3 },
+    rules: { machines: 0, thought: 0, 'magic.force': 0.5, 'magic.wild': 0.1, 'belief.odds': 0.3 },
   },
   plenty: 0.16,
   forms: {

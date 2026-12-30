@@ -13,6 +13,7 @@ import {
 import type { PackPeople } from './fiction/pack';
 import type { RealPeople } from './real/peoples';
 import { packOf } from './fiction';
+import { before } from './fiction/before';
 import { packPeople, packPeoples, ritesOf, settle } from './fiction/settle';
 import { ashes } from './after/ashes';
 import { teach } from './teachings';
@@ -306,6 +307,7 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
   }
   beginnings(w, cfg);
   settle(w);
+  before(w);
   ashes(w);
   return w;
 }

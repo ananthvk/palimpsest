@@ -12,7 +12,8 @@ import { bond, feeling, reason, BECAUSE } from '../sim/heaven';
 import { nearCity } from '../sim/land';
 import { P } from '../sim/core';
 import { ideaOf } from '../sim/divine/ideas';
-import { nextRank, rankOf } from '../sim/divine/ranks';
+import { nextRank, rankName } from '../sim/divine/ranks';
+import { stepOf } from '../sim/fiction/stream';
 import type { God } from '../sim/pantheon';
 import type { World } from '../sim/types';
 
@@ -75,13 +76,14 @@ const WAS: Record<Exclude<Was, ThingKey>, string> = {
 };
 const whatWas = (k: Was, what?: string) => what ?? thingOf(k)?.name ?? WAS[k as keyof typeof WAS];
 export const isWas = (k: Was | undefined, what?: string) =>
-  k ? whatWas(k, what) : 'always there, by its own account';
+  k ? whatWas(k, what) : (what ?? 'always there, by its own account');
 
 const pc = (n: number) => `${Math.round(n * 100)} in a hundred`;
-function ladder(g: God): string {
+function ladder(w: World, g: God): string {
+  if (w.fiction?.stream) return stepOf(w.fiction.stream, g.id);
   const n = nextRank(g);
   if (!n) return 'There is nothing above it';
-  return `To be a ${n.name} it would need ${pc(n.share)} of all people, ${n.years} years and ${n.auth} ${n.auth === 1 ? 'authority' : 'authorities'}`;
+  return `To be a ${rankName(w, (g.rank ?? 0) + 1)} it would need ${pc(n.share)} of all people, ${n.years} years and ${n.auth} ${n.auth === 1 ? 'authority' : 'authorities'}`;
 }
 function outWith(w: World, cult: number): string {
   for (const [p, x] of Object.entries(w.divine?.field ?? {})) {
@@ -96,8 +98,8 @@ export function heavenPage(w: World): HeavenD {
   const gods = (pan?.gods ?? []).map(g => ({
     id: g.id,
     title: titleOf(g.auth),
-    rank: rankOf(g).name,
-    next: ladder(g),
+    rank: rankName(w, g.rank ?? 0),
+    next: ladder(w, g),
     was: isWas(g.was, g.what),
     auth: (g.auth ?? []).map(h => ({ key: h.k, name: authority(h.k).name, how: h.how, y: h.y })),
     odds: me && me !== g && !me.fell ? odds(me, g, w) : 0,

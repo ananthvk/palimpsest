@@ -4,6 +4,7 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 
 ## The torch passes on
 Reading a magic world's chronicle showed one people being first to nearly every invention from year 366 to 1779. Eight worlds agreed: the leader made 50 to 98% of world firsts, because every library and university multiplied the lead. New law in `still.ts`: each world first tires a people a little (`weary`), fading over 260 years, because the last triumph has guests who do not want the next one. The lead now changes 7 to 34 times in 2000 years and the pace of discovery is the same. Some worlds still have one great inventor, which is fine. When a run of five or more ends, the chronicle says how long it lasted (`w.torch`). The switch that turns off standing still turns this off too.
+A people's page says how many ideas they had first.
 Also: names ending in s take "ian" (Reskeonisian, not Reskeonisish), new empires are headlines only when they are the largest realm or the first empire, and inventions are told four ways.
 
 ## Reading one chronicle to the end

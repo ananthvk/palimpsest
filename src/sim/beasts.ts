@@ -21,6 +21,7 @@ export interface Lair {
   raids: number;
   dead: number;
   tried: number;
+  /** It went to live in a palace: the realm it took. */ throne?: number;
 }
 const TITLE = [
   'the Patient',

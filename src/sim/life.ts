@@ -110,6 +110,10 @@ export interface Folk {
   fit: number[];
   tr: number[];
   ways: string[];
+  /** At home under the ground, in the air, or at the water's edge. */ digs?: boolean;
+  flies?: boolean;
+  swims?: boolean;
+  /** What sets this kind apart in the simulation. Only in fantasy and creature worlds. See race.ts. */ race?: import('./race').Race;
 }
 
 const BODY: Body = {

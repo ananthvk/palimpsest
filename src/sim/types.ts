@@ -84,6 +84,7 @@ export interface Ruler {
   blessed: boolean;
   great: boolean;
   at: number;
+  /** Set when the ruler is not a person at all: a beast of nature.beasts. */ beast?: number;
   deeds: string[];
 }
 export interface Reign {
@@ -305,6 +306,7 @@ export interface World {
   warm: number;
   seaLv: number;
   era: { name: string; from: number; kind: string; past?: string[] };
+  /** Heads weighed by what each kind eats, in worlds with races. */ minds?: number;
   stats: { pop: number; techs: number; wars: number; dead: number; big: number; states: number };
   // Later systems add one optional field each, on a line of its own, and create it when first needed.
   out: Ev[];
@@ -316,4 +318,5 @@ export interface World {
   late: Late;
   pan?: Pan;
   lairs?: Lair[];
+  /** How the thinking kinds stand to each other. See peoples.ts. */ kinds?: import('./peoples').Kinds;
 }

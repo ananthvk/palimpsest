@@ -1,6 +1,8 @@
 import { clamp } from './dmath';
 import { pick, rnd, type HasRng } from './rng';
 import { TECHS, has, TK } from './tech';
+import { raceOf } from './race';
+import { fit } from './voice';
 import type { Ev, EvKind, Polity, World, City, Culture, Religion } from './types';
 
 export const LAW = {
@@ -14,6 +16,8 @@ export const LAW = {
   claim: 1,
 };
 export function ev(w: World, k: EvKind, i: number, s: string, c = -1) {
+  const race = w.m.nat?.folk[0].race && c >= 0 ? raceOf(w, w.cul[c]) : undefined;
+  if (race) s = fit(w.m, race.words, s);
   w.out.push({ y: w.year, k, i, s: upper(agree(s)), c } satisfies Ev);
 }
 const PLURAL: Record<string, string> = {

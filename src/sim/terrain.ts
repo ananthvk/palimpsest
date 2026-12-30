@@ -1,6 +1,6 @@
 import { sq, clamp, dsin, lerp, smooth, dexp } from './dmath';
 import { Noise } from './noise';
-import { natureOf, skyOf, type Nature, type Sky } from './nature';
+import { natureOf, skyOf, type Nature, type NatureKind, type Sky } from './nature';
 import { hash01, rnd, rint, range } from './rng';
 import { B, R } from './kinds';
 export * from './kinds';
@@ -15,7 +15,7 @@ export interface MapConfig {
   h: number;
   shape: Shape;
   land: number;
-  /** Absent means Earth. See nature.ts. */ nature?: 'magic' | 'wild';
+  /** Absent means Earth. See nature.ts. */ nature?: NatureKind;
   /** Switches, see STILL and the others below. Absent means none. */ off?: number;
 }
 

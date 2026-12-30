@@ -21,6 +21,7 @@ import { marvels } from './marvels';
 import { still } from './still';
 import { eras } from './eras';
 import { beasts } from './beasts';
+import { peoples } from './peoples';
 import { letters } from './letters';
 import { soil } from './soil';
 import { ruins } from './ruins';
@@ -61,6 +62,7 @@ export function step(w: World) {
   index(w);
   late(w);
   beasts(w);
+  peoples(w);
   index(w);
   tints(w);
   eras(w);

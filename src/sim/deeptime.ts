@@ -31,7 +31,7 @@ export interface Past {
 export const EPOCHS = 60;
 export const STEP = 10;
 /** Which country leads into which. Life walks this graph. */
-const NEXT: Record<number, number[]> = {
+export const NEXT: Record<number, number[]> = {
   [B.Ocean]: [B.Shallows],
   [B.Shallows]: [B.Ocean, B.Marsh, B.Ice],
   [B.Ice]: [B.Tundra, B.Shallows],
@@ -352,6 +352,11 @@ export function deepTime(seed: number, m: StaticMap, wild: number, thinkers: num
       x.tame = clamp((x.diet === 'meat' ? 0.1 : 0.6) + x.herd * 0.5 - x.temper * 0.8);
       x.ride = x.tame > 0.35 && x.size > 1.6 && x.size < 7 && x.body.leg > 0.45;
     }
+  }
+  if (!thinkers) {
+    // Someone else decides who thinks. See creatures.ts.
+    for (const x of live) x.ways = ways(x, all, g);
+    return { beasts: all, story, folk };
   }
   const kin = (a: Beast, c: Beast) => {
     const up = new Set<number>();

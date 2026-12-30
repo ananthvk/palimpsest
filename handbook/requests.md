@@ -15,9 +15,9 @@ The big list of 30 December, item by item, so none is lost if the work changes h
 
 | | Item | Notes |
 | --- | --- | --- |
-| [ ] | **Timeline zoom** | Scroll over the timeline to stretch or squeeze it, as in a video editor |
-| [ ] | **Speed** | A slider as well as the buttons, much slower speeds than Slow, a box to type a speed such as 0.5 or 1. The default speed stays |
-| [ ] | **Settings** | Graphics modes from simple to rich, a switch for each effect, kept in local storage |
+| [x] | **Timeline zoom** | Scroll over the timeline to stretch or squeeze it, as in a video editor |
+| [x] | **Speed** | A slider as well as the buttons, much slower speeds than Slow, a box to type a speed such as 0.5 or 1. The default speed stays |
+| [x] | **Settings** | Graphics modes from simple to rich, a switch for each effect, kept in local storage |
 | [ ] | **Fish** | They look still. Make them move where you can see it |
 | [ ] | **Flowing water** | Rivers and sea with a slight movement, on the map and in cities |
 | [ ] | **Living city maps** | People, carts and soldiers in the streets, live while time runs as well as in the past. Detailed trees seen from above. Shops, smiths, transport within the city |
@@ -50,4 +50,4 @@ The big list of 30 December, item by item, so none is lost if the work changes h
 
 ## Where the unfinished parts are
 
-Twelve helpers began on 30 December and were stopped halfway. The owner then asked for fewer helpers, so the rest is done one part at a time. Each part waits on its own branch, pushed to GitHub, and is merged when it works: `s/time`, `s/city`, `s/map`, `s/sky`, `s/law`, `s/court`, `s/races`, `s/world`, `s/gods`, `s/names`, `s/script`, `s/money`. A branch that is merged is struck from this list.
+Twelve helpers began on 30 December and were stopped halfway. The owner then asked for fewer helpers, so the rest is done one part at a time. Each part waits on its own branch, pushed to GitHub, and is merged when it works: `s/city`, `s/map`, `s/sky`, `s/law`, `s/court`, `s/races`, `s/world`, `s/gods`, `s/names`, `s/script`, `s/money`. A branch that is merged is struck from this list.

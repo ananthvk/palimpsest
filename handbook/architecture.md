@@ -51,4 +51,4 @@ There are two versions of the shader made from the same source:
 
 ## Places to plug in
 
-`ui/App.tsx` is only the frame. The title page is `Title.tsx`, the bars around the map `Bars.tsx`, the menu and settings `Menu.tsx`, powers and laws of nature `Powers.tsx`, the book of ages and chronicle `Books.tsx`. New systems add a file and one line to a list. The table is in [helpers.md](helpers.md).
+`ui/App.tsx` is only the frame. The title page is `Title.tsx`, the bars around the map `Bars.tsx`, the menu `Menu.tsx`, settings `Settings.tsx`, the timeline `Timeline.tsx` and `ui/timeline/`, powers and laws of nature `Powers.tsx`, the book of ages and chronicle `Books.tsx`. New systems add a file and one line to a list. The table is in [helpers.md](helpers.md).

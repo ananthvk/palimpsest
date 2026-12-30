@@ -1,0 +1,92 @@
+/* The settings panel stands at the side and leaves the map clear, so a change shows at once. */
+.veil.clear {
+  background: none;
+  place-items: center end;
+  padding: 12px;
+}
+.menu.settings {
+  width: min(400px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  align-content: start;
+  padding: 0 22px 20px;
+  gap: 18px;
+  border: 1px solid var(--line);
+}
+.settings > header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 -22px -8px;
+  padding: 16px 22px 10px;
+  background: var(--paper);
+}
+.settings > footer {
+  position: static;
+  background: none;
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.settings .rowbtn button {
+  flex: 1 1 auto;
+}
+.settings .rowbtn + .soft {
+  margin-top: 5px;
+}
+.switch {
+  grid-template-columns: 18px 1fr;
+  gap: 0 9px;
+  align-items: center;
+  padding: 4px 0;
+  cursor: pointer;
+}
+.switch input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--teal);
+}
+.switch b {
+  font-weight: 500;
+  font-size: 16px;
+}
+.switch span {
+  grid-column: 2;
+  color: var(--soft);
+  font-size: 14.5px;
+  font-weight: 400;
+  line-height: 1.25;
+}
+.volume {
+  grid-template-columns: auto 1fr 3em;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+.volume input {
+  accent-color: var(--teal);
+  padding: 0;
+}
+.volume output {
+  text-align: right;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+/* Text size. Zoom goes on what is inside the panels, so that their places on the page stay put. The city plan reads the
+   pointer in its own pixels, so its canvas is left alone. */
+.right > *:not(.fold),
+.menu > *:not(canvas),
+.card > *,
+.events li,
+.events > .soft,
+.powers > *,
+.note > *,
+.hints > *,
+.modes p {
+  zoom: var(--text, 1);
+}

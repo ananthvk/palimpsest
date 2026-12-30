@@ -1,4 +1,5 @@
-import { on } from './settings';
+import { on, recall, remember } from './settings';
+import { USUAL, clampSpeed } from './pace';
 import { scene, judge, settled } from './Trial';
 import { useSyncExternalStore } from 'react';
 import { Archive } from './archive';
@@ -57,7 +58,8 @@ export class Engine {
   /** False until the first look at a new world. */ legend: boolean | undefined = undefined;
   arrived = false;
   asked = false;
-  wish = 8;
+  /** The speed Play goes back to. */
+  wish = recall('speed', USUAL);
   power: PowerKey | null = null;
   first: number | null = null;
   progress: { year: number; to: number; what: string } | null = null;
@@ -118,6 +120,7 @@ export class Engine {
     this.trail = [];
     this.view = null;
     this.speed = 0;
+    this.wish = recall('speed', USUAL);
     this.held = 0;
     this.power = null;
     this.first = null;
@@ -290,7 +293,8 @@ export class Engine {
   private frame(d: Frame) {
     this.f = d;
     if (this.progress && this.progress.to <= 1) this.progress = null;
-    if (d.running === 0 && this.speed) this.speed = 0;
+    // The world can stop itself. A frame sent before the last press of Play says nothing about it.
+    if (d.running === 0 && this.speed && d.ran === this.runs) this.speed = 0;
     for (const r of d.recs) this.ar.add(r);
     for (const p of d.pols) {
       if (!this.pols.has(p.id)) {
@@ -339,7 +343,11 @@ export class Engine {
     const mine = this.follow ? this.tag(this.follow) : '';
     if (mine && this.view === null) this.mourn();
     const t = performance.now();
+    // Slower than a year a second, the news of a year is told through the year and not all in its first moment.
+    const gap = this.speed && this.speed < 1 ? (0.8 * Math.min(8000, 1000 / this.speed)) / d.ev.length : 0;
+    let wait = 0;
     for (const e of d.ev) {
+      wait += gap;
       if (e.k === 'era') {
         this.eras.push({ y: e.y, n: e.s });
       }
@@ -347,7 +355,7 @@ export class Engine {
       if (this.screen === 'play' && !this.progress && this.view === null) {
         const slow = this.speed <= 10;
         if (e.c >= 0 && (e.i >= 2 || (slow && e.i >= 1))) {
-          this.pings.push({ c: e.c, t, big: e.i >= (slow ? 2 : 3) });
+          this.pings.push({ c: e.c, t: t + wait, big: e.i >= (slow ? 2 : 3) });
         }
         if (
           on('captions') &&
@@ -357,14 +365,12 @@ export class Engine {
             e.k === 'era' ||
             (this.speed > 0 && this.speed <= 3 && e.i >= 2))
         ) {
-          this.note(
+          const s =
             e.k === 'era'
               ? `People will call these years ${/^The /.test(e.s) ? e.s.replace(/^The /, 'the ') : `the age of ${e.s}`}`
-              : e.s,
-            'event',
-            e.c,
-            e.y,
-          );
+              : e.s;
+          if (wait) this.tellLater(wait, s, e.c, e.y);
+          else this.note(s, 'event', e.c, e.y);
         }
       }
     } // In quiet years, let the best of the lesser news through, so the world is never silent for long.
@@ -415,10 +421,20 @@ export class Engine {
     if (this.screen === 'play' && !this.progress && t - this.looked > 700) {
       this.looked = t;
       for (const x of watch(this, this.track)) {
-        this.note(`Deed done: ${x.d.name}. ${x.d.note.replace(/\.$/, '')}: ${x.who}`, 'good');
+        if (on('captions')) {
+          this.note(`Deed done: ${x.d.name}. ${x.d.note.replace(/\.$/, '')}: ${x.who}`, 'good');
+        }
       }
     }
     if (this.pings.length > 60) this.pings.splice(0, this.pings.length - 60);
+  }
+  /** A caption for later in the same slow year, unless the world has been left or turned back by then. */
+  private tellLater(ms: number, s: string, c: number, y: number) {
+    const { save, mapVer } = this;
+    setTimeout(() => {
+      const same = this.save === save && this.mapVer === mapVer && this.view === null;
+      if (same && on('captions')) this.note(s, 'event', c, y);
+    }, ms);
   }
   private fate(p: Prophecy, ok: boolean) {
     this.note(`${ok ? 'Prophecy kept' : 'Prophecy broken'}: ${p.s}`, ok ? 'good' : 'bad', p.c);
@@ -486,6 +502,7 @@ export class Engine {
       this.post({ t: 'stars', id, pol });
     });
   }
+  private runs = 0;
   run(s: number) {
     this.playing = 0;
     this.held = 0;
@@ -494,8 +511,15 @@ export class Engine {
       if (this.view !== null) this.view = null;
     }
     this.speed = s;
-    this.post({ t: 'run', speed: s });
+    this.post({ t: 'run', speed: s, n: ++this.runs });
     this.bump();
+  }
+  /** The player picks a speed. It is kept for the next visit, and does not start time if it was stopped. */
+  pace(s: number) {
+    this.wish = clampSpeed(s);
+    remember('speed', this.wish);
+    if (this.speed) this.run(this.wish);
+    else this.bump();
   }
   toggle() {
     this.run(this.speed ? 0 : this.wish);
@@ -551,9 +575,8 @@ export class Engine {
     this.post({ t: 'act', k, c, a, b });
   }
   choose(cul: number, name: string) {
-    this.speed = 2;
-    this.wish = 2;
     this.post({ t: 'choose', cul, name });
+    this.run(Math.min(2, this.wish));
   }
   answer(g: number, yes: boolean) {
     this.post({ t: 'pact', c: g * 2 + (yes ? 1 : 0) });
@@ -562,9 +585,8 @@ export class Engine {
     this.post({ t: 'law', c: k * 10 + level });
   }
   speak(ids: number[]) {
-    this.speed = 2;
-    this.wish = 2;
     this.post({ t: 'speak', ids });
+    this.run(Math.min(2, this.wish));
   }
   boon(key: string) {
     this.post({ t: 'boon', key });

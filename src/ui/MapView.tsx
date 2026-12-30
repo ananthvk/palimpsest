@@ -1,5 +1,5 @@
 import { OVER, UNDER, things, type Scene } from './layers';
-import { on } from './settings';
+import { on, still } from './settings';
 import { drawNight } from '../render/night';
 import { drawHosts, marching, musters } from '../render/armies';
 import { useEffect, useRef, useState } from 'react';
@@ -88,7 +88,6 @@ export function MapView() {
     face.addEventListener('webglcontextrestored', back);
     let raf = 0;
     let alive = true;
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     // While things move, phones and slow graphics reuse land that was drawn once. If even that is slow, the map gets a little coarser, never the text.
     let quick = matchMedia('(pointer: coarse)').matches;
     let q = 1;
@@ -118,6 +117,7 @@ export function MapView() {
     const draw = (now: number) => {
       if (!alive) return;
       raf = requestAnimationFrame(draw);
+      const calm = still();
       const d = Math.min(2, devicePixelRatio || 1);
       if (drew && !sharp && now - last < 1000) {
         slow += (now - last - slow) * 0.12;
@@ -313,7 +313,9 @@ export function MapView() {
       if (now2 && !dark && E.f.roads && (E.mode === 'trade' || E.mode === 'land' || cam.z > 6)) {
         oldRoads(g, X, Y);
       }
-      if (now2 && !dark && (E.mode === 'trade' || cam.z > 6)) routes(g, X, Y, now, calm, s.W, s.H);
+      if (now2 && !dark && (E.mode === 'trade' || cam.z > 6)) {
+        routes(g, X, Y, now, calm || !on('figures'), s.W, s.H);
+      }
       if (now2 && !dark && cam.z > 11 && E.screen === 'play' && on('figures')) {
         errands(g, X, Y, now, calm, s.W, s.H);
       }
@@ -448,7 +450,8 @@ export function MapView() {
       }
       if (now2 && E.mode === 'realms' && E.screen === 'play' && on('figures')) {
         musters(m, E.f.year, E.f.clash, id => E.pols.get(id), now, E.layers()!.tech);
-        drawHosts(g, cam, s.W, s.H, now, !E.speed, calm);
+        // Slower than this, a year outlasts the time a banner waits for news, so it waits as it does when paused.
+        drawHosts(g, cam, s.W, s.H, now, E.speed < 1.5, calm);
       }
       if (E.power && E.aim >= 0) {
         const x = X(m.sx[E.aim]);
@@ -470,6 +473,7 @@ export function MapView() {
       E.pings = E.pings.filter(p => now - p.t < 1900);
       for (const p of E.pings) {
         const f = (now - p.t) / 1900;
+        if (f < 0) continue;
         const x = X(m.sx[p.c]);
         const y = Y(m.sy[p.c]);
         g.strokeStyle = `rgba(168,50,74,${(1 - f) * 0.9})`;

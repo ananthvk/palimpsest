@@ -1,40 +1,11 @@
-// The menu, and the settings kept in this browser.
+// The menu: saving, sharing and leaving. Settings have a panel of their own.
 import { useEffect, useRef, useState } from 'react';
 import { E, encode, makeSave, store, useEngine } from './engine';
 import { saveBook } from './book';
-import { SWITCHES, on, remember, setLook, setSwitch, useSettings } from './settings';
+import { showSettings } from './Settings';
 import { sound } from './sound';
 import { savePicture, saveFilm } from './export';
 
-/** How the game looks, and what may move. Everything can be switched off. */
-export function Settings() {
-  const k = useSettings();
-  return (
-    <details
-      className="settings"
-      open={!!k.shown}
-      onToggle={x => {
-        const o = (x.target as HTMLDetailsElement).open;
-        if (o !== !!k.shown) remember('shown', o);
-      }}
-    >
-      <summary>Graphics and movement</summary>
-      <div className="rowbtn" role="group" aria-label="Graphics">
-        {(['simple', 'normal', 'rich'] as const).map(l => (
-          <button key={l} aria-pressed={k.look === l} onClick={() => setLook(l)}>
-            {l === 'simple' ? 'Simple' : l === 'normal' ? 'Normal' : 'Rich'}
-          </button>
-        ))}
-      </div>
-      {SWITCHES.map(s => (
-        <label key={s.key} className="check" title={s.note}>
-          <input type="checkbox" checked={on(s.key)} onChange={x => setSwitch(s.key, x.target.checked)} />
-          {s.name}
-        </label>
-      ))}
-    </details>
-  );
-}
 export function Menu({ close }: { close: () => void }) {
   const e = useEngine();
   const [msg, setMsg] = useState('');
@@ -125,7 +96,14 @@ export function Menu({ close }: { close: () => void }) {
           <input type="checkbox" checked={sound.on} onChange={() => sound.toggle()} />
           Play music made from this world
         </label>
-        <Settings />
+        <button
+          onClick={() => {
+            close();
+            showSettings(true);
+          }}
+        >
+          Settings
+        </button>
         <p className="keys">
           Space plays and pauses. Keys 1 to 9, and 0 for night, change the map layer. Escape puts a power
           down.

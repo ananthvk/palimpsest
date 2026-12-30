@@ -6,7 +6,14 @@ import type { NatureKind } from '../src/sim/nature';
 
 const [seed, from, years] = process.argv.slice(2, 5).map(Number);
 const nature = process.argv[5] as NatureKind | undefined;
-const w = createWorld({ seed, shape: 'continents', w: 132, h: 82, land: 0.38, ...(nature ? { nature } : {}) });
+const w = createWorld({
+  seed,
+  shape: 'continents',
+  w: 132,
+  h: 82,
+  land: 0.38,
+  ...(nature ? { nature } : {}),
+});
 while (w.year < from) step(w);
 const s = new Session();
 s.connect();

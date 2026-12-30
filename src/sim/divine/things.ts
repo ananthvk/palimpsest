@@ -21,7 +21,9 @@ export interface Thing {
   /** How likely people who live here are to begin, from 0 to 1. */ pull: (w: World, i: number) => number;
   /** NAME is what they call it, TOWN the nearest town, WHAT the creature. */ first: string;
   /** The day it turns out to be a god. */ rises: string;
-  /** In worlds with creatures of their own, only a creature like this will do. */ like?: (b: Beast) => boolean;
+  /** In worlds with creatures of their own, only a creature like this will do. */ like?: (
+    b: Beast,
+  ) => boolean;
   /** Told when it is gone from the place it came from, and with it the god. */ gone?: [
     (w: World, i: number) => boolean,
     string,
@@ -221,8 +223,7 @@ export const THINGS = {
   wolves: {
     name: 'WHAT',
     auth: () => ['beasts', 'moon', 'war'],
-    pull: (w, i) =>
-      (biome(w, i, B.Forest, B.Taiga, B.Steppe, B.Tundra) ? 0.24 : 0.04) * (1 - 0.8 * w.dev[i]),
+    pull: (w, i) => (biome(w, i, B.Forest, B.Taiga, B.Steppe, B.Tundra) ? 0.24 : 0.04) * (1 - 0.8 * w.dev[i]),
     like: b => !b.sea && b.diet === 'meat' && b.size > 0.4,
     first:
       'WHAT follow the flocks of TOWN at a fair distance and have never taken more than one in twenty. Shepherds call them NAME, and call it tax',
@@ -302,7 +303,12 @@ export function creature(w: World, k: ThingKey, i: number): string | null {
   const own = w.m.nat?.beasts;
   if (!own || w.cfg.nature !== 'wild') return ORDINARY[k] ?? '';
   const here = own.filter(
-    b => !b.died && !b.monster && b.folk === undefined && t.like!(b) && (b.sea || b.biomes.includes(w.m.biome[i])),
+    b =>
+      !b.died &&
+      !b.monster &&
+      b.folk === undefined &&
+      t.like!(b) &&
+      (b.sea || b.biomes.includes(w.m.biome[i])),
   );
   if (!here.length) return null;
   const b = here[hash(w.cfg.seed, i, k.length) % here.length];

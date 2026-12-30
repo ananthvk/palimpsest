@@ -87,7 +87,8 @@ export function lifeOf(w: World, id: number): LifeD | null {
     cul: l.cul,
     people: w.cultures[l.cul].name,
     cell: l.cell,
-    where: `${x.city ? V(x.city) : 'a village'}${x.realm ? `, in ${P(x.realm)}` : ''}`,
+    // A realm named after its town is not said twice.
+    where: `${x.city ? V(x.city) : 'a village'}${x.realm && x.realm.name !== x.city?.name ? `, in ${P(x.realm)}` : ''}`,
     gov: x.realm?.gov ?? 'tribe',
     crowned: l.tie?.[0] === 'ruler',
     color: x.realm?.color ?? w.cultures[l.cul].color,

@@ -44,8 +44,7 @@ export function heap(w: World, c: City, k: Stuff, much: number) {
   if (k !== 'rubbish') h.holds[k] = (h.holds[k] ?? 0) + much * 5;
 }
 /** How large the heap of a town is, where 1 is as large as anybody can bear. */
-export const heapOf = (w: World, c: City) =>
-  (w.waste?.heaps.find(h => h.city === c.id)?.size ?? 0) / 5000;
+export const heapOf = (w: World, c: City) => (w.waste?.heaps.find(h => h.city === c.id)?.size ?? 0) / 5000;
 /** How foul the sea is, 0 to 1. A sea is large, but there is only the one. */
 export const seaDirt = (w: World) => {
   const s = w.waste;

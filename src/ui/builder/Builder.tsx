@@ -416,7 +416,16 @@ function Recipes({ cfg, set }: { cfg: MapConfig; set: (c: MapConfig) => void }) 
             if (!r) return;
             const nature = r.nature === undefined ? cfg.nature : r.nature || undefined;
             const shape = r.shape ?? (cfg.shape === 'earth' ? 'continents' : cfg.shape);
-            set({ ...base, shape, land: r.land ?? 0.38, nature, drawn: cfg.drawn, make: r.make, age: r.age, rules: r.rules });
+            set({
+              ...base,
+              shape,
+              land: r.land ?? 0.38,
+              nature,
+              drawn: cfg.drawn,
+              make: r.make,
+              age: r.age,
+              rules: r.rules,
+            });
           }}
         >
           <option value="">Choose one</option>

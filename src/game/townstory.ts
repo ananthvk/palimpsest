@@ -47,7 +47,13 @@ function lines(w: World, c: City): Line[] {
   c.past.forEach((p, k) => add(p.y, `${p.name} is renamed ${c.past[k + 1]?.name ?? c.name}`));
   for (const [y, share, how] of c.scars ?? []) {
     const much =
-      share > 0.7 ? 'Almost all of it' : share > 0.4 ? 'Half of it' : share > 0.2 ? 'A good part of it' : 'A few streets of it';
+      share > 0.7
+        ? 'Almost all of it'
+        : share > 0.4
+          ? 'Half of it'
+          : share > 0.2
+            ? 'A good part of it'
+            : 'A few streets of it';
     add(y, `${much} ${share > 0.2 ? 'is' : 'are'} wrecked, ${how}`);
   }
   // A border town changes its prayers with every garrison. Only what lasted is told.
@@ -61,11 +67,21 @@ function lines(w: World, c: City): Line[] {
   }
   for (const [from, to] of pairs(a?.seat)) {
     const last = to >= (c.dead || w.year) - 1;
-    add(from, to > from ? `It becomes a capital, ${last && !c.dead ? 'and still is' : `for ${years(to - from + 1)}`}` : 'It is a capital, for a year');
+    add(
+      from,
+      to > from
+        ? `It becomes a capital, ${last && !c.dead ? 'and still is' : `for ${years(to - from + 1)}`}`
+        : 'It is a capital, for a year',
+    );
   }
   const sick = pairs(a?.sick);
   for (const [from, to] of sick.slice(-10)) {
-    add(from, to > from ? `A plague is in the streets for ${years(to - from + 1)}` : 'A plague comes and goes within the year');
+    add(
+      from,
+      to > from
+        ? `A plague is in the streets for ${years(to - from + 1)}`
+        : 'A plague comes and goes within the year',
+    );
   }
   for (const q of c.wonders) {
     add(q.y, `${q.name} is raised`);
@@ -77,7 +93,8 @@ function lines(w: World, c: City): Line[] {
   for (const q of c.known) add(q.y, `${q.name}, ${q.what}, is remembered here`);
   let age = -1;
   for (const [y, , era] of c.rings ?? []) {
-    if (era > age && age >= 0) add(y, `It has grown again, and its new streets belong to the ${ERAS[era].toLowerCase()} age`);
+    if (era > age && age >= 0)
+      add(y, `It has grown again, and its new streets belong to the ${ERAS[era].toLowerCase()} age`);
     age = Math.max(age, era);
   }
   for (const x of w.relics?.all ?? []) if (x.city === c.id) add(x.y, `${x.maker} makes ${I(x)} here`);
@@ -117,7 +134,11 @@ function chapters(w: World, c: City): Chapter[] {
       const who = rulers(p, s.from, s.to);
       if (who) list.splice(k ? 0 : 1, 0, [s.from, who]);
     }
-    if (s.turns) list.push([s.to, `It changed hands ${s.turns === 1 ? 'once more' : `${s.turns} more times`} in these years`]);
+    if (s.turns)
+      list.push([
+        s.to,
+        `It changed hands ${s.turns === 1 ? 'once more' : `${s.turns} more times`} in these years`,
+      ]);
     return { title: p ? `Under ${P(p)}` : 'On its own', realm: s.p, from: s.from, to: s.to, lines: list };
   });
 }
@@ -135,7 +156,8 @@ function ending(w: World, c: City): string[] {
     );
   }
   const hits = (c.scars ?? []).filter(s => c.dead - s[0] < 60);
-  if (hits.length) out.push(`In its last sixty years it was wrecked ${hits.length === 1 ? 'once' : `${hits.length} times`}`);
+  if (hits.length)
+    out.push(`In its last sixty years it was wrecked ${hits.length === 1 ? 'once' : `${hits.length} times`}`);
   return out;
 }
 function since(w: World, c: City): string[] {
@@ -166,7 +188,11 @@ export function townStory(w: World, id: number): TownStory | null {
   if (!c) return null;
   const end = c.dead || w.year;
   const wars = new Set((c.annals?.war ?? []).filter((_, k) => k % 3 === 2)).size;
-  const owners = new Set(pairs(c.annals?.own).map(x => x[1]).filter(Boolean)).size;
+  const owners = new Set(
+    pairs(c.annals?.own)
+      .map(x => x[1])
+      .filter(Boolean),
+  ).size;
   const rings = c.rings ?? [];
   const best = rings.length ? rings[rings.length - 1][0] : 0;
   const known = (c.annals?.tech.length ?? 0) / 2;

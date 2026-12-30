@@ -46,8 +46,9 @@ function remember(w: World, p: Polity, box: Returned[]) {
   for (const q of w.pol) {
     if (!q) continue;
     q.reigns.forEach((r, nth) => {
-      if (r.to <= p.ruler.born - AWAY && r.to > p.ruler.born - 900 && !taken(box, q.id, nth))
-        {pool.push({ q, nth, r });}
+      if (r.to <= p.ruler.born - AWAY && r.to > p.ruler.born - 900 && !taken(box, q.id, nth)) {
+        pool.push({ q, nth, r });
+      }
     });
   }
   // Whoever died in bed has less to come back for.

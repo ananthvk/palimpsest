@@ -1,7 +1,8 @@
 // How towns build. A town takes the best material that lies near and that it can pay for. Every material wears out in its
 // own time, and what burns, burns. Whenever a town has to be built again it may do it in another manner, and so styles are
 // born, travel along roads, mix where two peoples meet, go out of fashion and die with the last roof.
-import { V, ev, know, scar } from '../core';
+import { V, ev, know, scar, woven } from '../core';
+import { townBurns } from '../tellings';
 import { clamp } from '../dmath';
 import { isReal } from '../real';
 import { chance, pick, rint, wpick } from '../rng';
@@ -228,9 +229,7 @@ function fire(w: World, c: City, s: string) {
     w,
     'city',
     big && chance(w, 0.6) ? 1 : 0,
-    wise !== s
-      ? `${V(c)} burns for ${2 + rint(w, 4)} days. It was built of ${STUFF[s].name}. From now on it is built of ${STUFF[wise].name}, by order`
-      : `${V(c)} burns for ${2 + rint(w, 4)} days, and is built again of ${STUFF[s].name}, as it was`,
+    woven(w, ...townBurns(V(c), 2 + rint(w, 4), STUFF[s].name, STUFF[wise].name, c.fires)),
     c.cell,
   );
   raise(w, c, wise);

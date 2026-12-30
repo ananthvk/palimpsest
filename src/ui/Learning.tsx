@@ -83,7 +83,7 @@ export function MasterPage({ s }: { s: Sel }) {
           {d.house && d.house !== name ? `, of the house of ${d.house}` : ''}
         </h2>
         <p>
-          {cap(d.craft)} of the <Rich s={d.people} />, born in {d.born}
+          {cap(d.craft)} of the <Rich s={d.people} />, born in year {d.born}
           {d.died ? `, died in ${d.died} ${d.how === 'old age' ? 'of old age' : d.how}` : ''}.{' '}
           {d.died ? 'Worked' : 'Works'} in <Rich s={d.town} />.
         </p>

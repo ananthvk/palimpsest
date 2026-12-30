@@ -3,6 +3,7 @@ import type { TownWasteD, WasteD } from '../game/waste';
 import { useAnswer } from './extra';
 import { Bar, Rich } from './Inspector';
 import './css/waste.css';
+import { Years } from './Years';
 
 export function TownWaste({ id }: { id: number }) {
   const d = useAnswer<TownWasteD>('townWaste', id, 5);
@@ -38,23 +39,28 @@ function Lines({ d }: { d: WasteD }) {
   const most = Math.max(200, ...d.log.flatMap(l => l.slice(1)));
   const x = (k: number) => (k / (d.log.length - 1)) * w;
   return (
-    <svg className="dirtlines" viewBox={`0 -4 ${w} ${h + 22}`} role="img" aria-label="How dirty towns were, through history">
-      <rect y="-4" width={w} height={h + 4} fill="currentColor" opacity=".05" />
-      {d.kinds.map((k, n) => (
-        <path
-          key={k.name}
-          d={`M${d.log.map((l, i) => `${x(i).toFixed(1)} ${(h - (l[n + 1] / most) * h).toFixed(1)}`).join('L')}`}
-          stroke={k.color}
-        />
-      ))}
-      <text y={h + 14}>{d.log[0][0]}</text>
-      <text x={w} y={h + 14} textAnchor="end">
-        {d.log[d.log.length - 1][0]}
-      </text>
-    </svg>
+    <>
+      <svg
+        className="dirtlines"
+        viewBox={`0 -4 ${w} ${h + 4}`}
+        role="img"
+        aria-label="How dirty towns were, through history"
+      >
+        <rect y="-4" width={w} height={h + 4} fill="currentColor" opacity=".05" />
+        {d.kinds.map((k, n) => (
+          <path
+            key={k.name}
+            d={`M${d.log.map((l, i) => `${x(i).toFixed(1)} ${(h - (l[n + 1] / most) * h).toFixed(1)}`).join('L')}`}
+            stroke={k.color}
+          />
+        ))}
+      </svg>
+      <Years from={d.log[0][0]} to={d.log[d.log.length - 1][0]} />
+    </>
   );
 }
-const percent = (v: number) => `${Math.round(v * 100)}%`;
+/** The share that is taken away, in words when there is none. */
+const moved = (share: number) => (share < 0.005 ? 'None' : `${Math.round(share * 100)}%`);
 
 export function WastePage() {
   const d = useAnswer<WasteD>('waste', 0, 5);
@@ -64,8 +70,8 @@ export function WastePage() {
       <section>
         <h3>What lies in the streets</h3>
         <p>
-          Nothing that is thrown away is gone. It is in the street, or in the river, or at somebody else’s door. The bars
-          show how thick it lies in an average town.
+          Nothing that is thrown away is gone. It is in the street, or in the river, or at somebody else’s
+          door. The bars show how thick it lies in an average town.
         </p>
         <Lines d={d} />
         <ul className="leavings">
@@ -73,7 +79,7 @@ export function WastePage() {
             <li key={k.name}>
               <Bar n={k.name} v={Math.min(1, k.lies)} c={k.color} />
               <p>
-                {k.says}. {percent(1 - k.stayed)} of it is moved out of the way.
+                {k.says}. {moved(1 - k.stayed)} of it is moved out of the way.
               </p>
             </li>
           ))}
@@ -95,7 +101,8 @@ export function WastePage() {
               <summary>{x.stuff}</summary>
               {x.list.map(y => (
                 <p key={y.name}>
-                  <b>{y.name}</b>, first in {y.first}, now in {y.towns === 1 ? 'one town' : `${y.towns} towns`}. {y.says}.
+                  <b>{y.name}</b>, first in {y.first}, now in{' '}
+                  {y.towns === 1 ? 'one town' : `${y.towns} towns`}. {y.says}.
                   {y.gives && ` It gives ${y.gives}.`}
                 </p>
               ))}
@@ -106,7 +113,12 @@ export function WastePage() {
         <h3>The dirtiest towns</h3>
         {d.worst.map(t => (
           <p key={t.town}>
-            <Rich s={t.town} />, {t.dirt > 0.8 ? 'where one can hardly breathe' : t.dirt > 0.4 ? 'where visitors do not stay long' : 'where it is no worse than it smells'}
+            <Rich s={t.town} />,{' '}
+            {t.dirt > 0.8
+              ? 'where one can hardly breathe'
+              : t.dirt > 0.4
+                ? 'where visitors do not stay long'
+                : 'where it is no worse than it smells'}
           </p>
         ))}
         {d.rivers.length > 0 && (

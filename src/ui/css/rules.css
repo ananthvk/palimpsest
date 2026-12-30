@@ -55,3 +55,15 @@
   gap: 8px;
   justify-items: start;
 }
+/* One row of kinds, however many there are. It slides sideways on a phone. */
+.lawsheet .rulejump {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.lawsheet .rulejump button {
+  flex: none;
+  white-space: nowrap;
+}

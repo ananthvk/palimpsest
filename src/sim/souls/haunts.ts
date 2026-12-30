@@ -201,18 +201,22 @@ export function stay(w: World, homeless: number) {
   for (const c of w.cities) {
     if (!c) continue;
     if (c.dead) {
-      if (c.peak > 20 && w.year - c.dead === 60 && chance(w, 0.35 * often))
-        {haunt(w, 'ruin', c.cell, Math.min(s.loose, c.peak * 0.2));}
+      if (c.peak > 20 && w.year - c.dead === 60 && chance(w, 0.35 * often)) {
+        haunt(w, 'ruin', c.cell, Math.min(s.loose, c.peak * 0.2));
+      }
       continue;
     }
     const last = c.scars?.[c.scars.length - 1];
-    if (last && last[0] === w.year && last[1] > 0.2 && chance(w, 0.25 * often))
-      {haunt(w, 'sack', c.cell, Math.min(s.loose, c.pop * 0.1));}
+    if (last && last[0] === w.year && last[1] > 0.2 && chance(w, 0.25 * often)) {
+      haunt(w, 'sack', c.cell, Math.min(s.loose, c.pop * 0.1));
+    }
     const sick = c.annals?.sick;
-    if (sick?.length && sick[sick.length - 1] === w.year && chance(w, 0.012 * often))
-      {haunt(w, 'plague', c.cell, Math.min(s.loose, c.pop * 0.05));}
-    if (w.boon[c.cell] < 0.5 && (c.civic?.food ?? 1) < 0.7 && chance(w, 0.06 * often))
-      {haunt(w, 'unburied', c.cell, Math.min(s.loose, c.pop * 0.05));}
+    if (sick?.length && sick[sick.length - 1] === w.year && chance(w, 0.012 * often)) {
+      haunt(w, 'plague', c.cell, Math.min(s.loose, c.pop * 0.05));
+    }
+    if (w.boon[c.cell] < 0.5 && (c.civic?.food ?? 1) < 0.7 && chance(w, 0.06 * often)) {
+      haunt(w, 'unburied', c.cell, Math.min(s.loose, c.pop * 0.05));
+    }
   }
   const ships = w.woes?.ships ?? 0;
   if (ships > (s.ships ?? 0)) {
@@ -263,8 +267,9 @@ export function linger(w: World) {
     }
     if (h.kind === 'murdered' && chance(w, 0.05 * h.anger * num(w, 'souls.possess'))) step(w, h);
     else if (priests(w, h)) continue;
-    else if (w.year - h.y > 150 && chance(w, 0.02))
-      {leave(w, h, 'Nobody has seen anything for years, and somebody notices that nobody has looked');}
+    else if (w.year - h.y > 150 && chance(w, 0.02)) {
+      leave(w, h, 'Nobody has seen anything for years, and somebody notices that nobody has looked');
+    }
   }
   const s = w.souls!;
   if (s.haunts.length > 90) s.haunts = s.haunts.filter(h => !h.gone || h.name).slice(-90);
@@ -274,8 +279,9 @@ function leave(w: World, h: Haunt, how: string) {
   h.how = how;
   w.souls!.loose += h.souls;
   note(h.log, [w.year, how], 12);
-  if (h.name || h.anger > 0.6)
-    {ev(w, 'faith', 0, `${how}. That was ${h.name || HAUNTS[h.kind].name}, near ${townOf(w, h)}`, h.cell);}
+  if (h.name || h.anger > 0.6) {
+    ev(w, 'faith', 0, `${how}. That was ${h.name || HAUNTS[h.kind].name}, near ${townOf(w, h)}`, h.cell);
+  }
 }
 /** Somebody comes with a bell, a book and a good deal of nerve. */
 function priests(w: World, h: Haunt): boolean {

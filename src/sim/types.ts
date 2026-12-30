@@ -51,6 +51,7 @@ export interface Culture {
   herbs?: Record<string, number>;
   brew?: Partial<Record<import('./herbs/parts').Boon, number>>;
   cares?: Record<string, number>;
+  /** Cures it has found to be none, and when. */ unlearnt?: Record<string, number>;
   /** Metals it can make, and what it makes of them. See metals/. */ metal?: import('./metals').Smithy;
   /** What it has found out about how magic works. See magic/force.ts. */ force?: import('./magic/force').Fact[];
   /** How well it has each craft, and how it brings up the young. See learning/. */ crafts?: Partial<

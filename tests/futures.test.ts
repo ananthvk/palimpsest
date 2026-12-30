@@ -24,12 +24,13 @@ function pretend(most: number) {
 describe('possible futures on several cores', () => {
   it('gives the same answer for any number of helpers and any order', () => {
     const answers: string[] = [];
-    for (const most of [1, 3, 6])
-      {for (const late of [false, true]) {
+    for (const most of [1, 3, 6]) {
+      for (const late of [false, true]) {
         const p = pretend(most);
         p.crew.add('deal', job, 14, true, s => answers.push(JSON.stringify(s)));
         while (p.open.length) p.back(late ? p.open.length - 1 : 0);
-      }}
+      }
+    }
     expect(answers.length).toBe(6);
     expect(new Set(answers).size).toBe(1);
   });

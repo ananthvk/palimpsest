@@ -16,12 +16,17 @@ export interface Kind {
   name: string;
   /** For somebody who has never thought about it. */ says: string;
   color: string;
-  /** How thick it would lie in a town if nobody did anything, where 1 is unbearable. */ made: (l: Maker) => number;
+  /** How thick it would lie in a town if nobody did anything, where 1 is unbearable. */ made: (
+    l: Maker,
+  ) => number;
   /** The part that is still there five years later if no more came. */ lasts: number;
   /** What it does to people who live with it: how ill, how angry, how much smaller the town stays. */
   ill: number;
   angry: number;
-  /** How much people mind it before and after they know where sickness comes from. */ minded: [number, number];
+  /** How much people mind it before and after they know where sickness comes from. */ minded: [
+    number,
+    number,
+  ];
 }
 /** A village can throw it over the fence. A city is somebody's fence all the way round. */
 const crowd = (l: Life) => l.pop / (l.pop + 32);

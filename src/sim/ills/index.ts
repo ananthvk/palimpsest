@@ -1,7 +1,8 @@
 // Sicknesses of a world and the long business of finding out about them. While nobody knows the cause, people keep what
 // seems to help, which is not always what helps. Those who write down who died and where drop the bells first.
 import { skill } from '../learning';
-import { C, ev, fresh, know } from '../core';
+import { C, ev, fresh, know, woven } from '../core';
+import { cureUndone } from '../tellings';
 import { clamp } from '../dmath';
 import { nearCity } from '../land';
 import { personName } from '../language';
@@ -54,7 +55,12 @@ export function comes(w: World, i: number): Ill {
   const c = w.city[i] ? w.cities[w.city[i]].civic : undefined;
   const lie = w.city[i] ? w.cities[w.city[i]].waste?.lie : undefined;
   const likes: Record<Way, number> = {
-    water: 0.4 + (c ? clamp(1.4 - c.water) : 0.3) + (m.flux[i] > 14 ? 0.5 : 0) + (lie?.sewage ?? 0) + (w.waste?.water[i] ?? 0),
+    water:
+      0.4 +
+      (c ? clamp(1.4 - c.water) : 0.3) +
+      (m.flux[i] > 14 ? 0.5 : 0) +
+      (lie?.sewage ?? 0) +
+      (w.waste?.water[i] ?? 0),
     air: 0.5 + clamp(w.pop[i] / 60) + 0.3 * (lie?.smoke ?? 0),
     touch: 0.7 + (lie?.ward ?? 0),
     // Flies and rats come for the rubbish and stay for the people.
@@ -94,6 +100,7 @@ export function ills(w: World) {
     const pool = Object.entries(PRACTICES).filter(
       ([k, p]) =>
         !own[k] &&
+        !remembers(w, c, k) &&
         (!p.tech || know(w, i, TK[p.tech])) &&
         (!p.knows || knows > 0.5) &&
         (k !== 'away' || w.m.mana) &&
@@ -132,11 +139,20 @@ export function ills(w: World) {
       const a = Object.values(PRACTICES[k]?.against ?? {});
       if (a.some(v => v < 0.8) || !chance(w, counts)) continue;
       delete own[k];
+      (c.unlearnt ??= {})[k] = w.year;
       ev(
         w,
         'culture',
         0,
-        `Somebody near ${nearCity(w, i)} counts the dead of twenty years and shows that ${PRACTICES[k].name} did nothing. The ${C(c)} stop, except for the old doctors`,
+        woven(
+          w,
+          ...cureUndone(
+            nearCity(w, i),
+            C(c),
+            PRACTICES[k].name,
+            a.some(v => v > 1),
+          ),
+        ),
         i,
       );
     }
@@ -154,7 +170,10 @@ export function ills(w: World) {
     lend(w, b, a);
   }
 }
+/** Whether a people still knows that a cure is none. It takes them two centuries to forget. */
+const remembers = (w: World, c: Culture, k: string) => w.year - (c.unlearnt?.[k] ?? -999) < 200;
 function lend(w: World, a: Culture, b: Culture) {
   const own = (b.cares ??= {});
-  for (const k in a.cares) if (!own[k] && chance(w, PRACTICES[k]?.knows ? 0.15 : 0.05)) own[k] = w.year;
+  for (const k in a.cares)
+    if (!own[k] && !remembers(w, b, k) && chance(w, PRACTICES[k]?.knows ? 0.15 : 0.05)) own[k] = w.year;
 }

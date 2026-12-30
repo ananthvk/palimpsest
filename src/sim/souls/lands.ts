@@ -78,8 +78,14 @@ const PLACES: Partial<Record<AuthKey, string[]>> = {
     'a shore at low tide, lit well enough to read by',
     'the other side of the moon, which turns out to be furnished',
   ],
-  wind: ['a high road with the wind always behind one', 'a kite, and somebody who will not let go of the string'],
-  hearth: ['a kitchen with too many cooks, all of them related', 'a chair by the fire that nobody has sat in since'],
+  wind: [
+    'a high road with the wind always behind one',
+    'a kite, and somebody who will not let go of the string',
+  ],
+  hearth: [
+    'a kitchen with too many cooks, all of them related',
+    'a chair by the fire that nobody has sat in since',
+  ],
   swarm: [
     'a city with six sides to every room, and work, and nobody alone',
     'a summer meadow, very loud, seen from very near the ground',

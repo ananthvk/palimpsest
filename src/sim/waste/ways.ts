@@ -43,7 +43,13 @@ const fuel = (s: Spot, much: number) => {
 const hatches = (s: Spot, k: Stuff, much: number) => (s.c.waste!.lie[k] += much);
 
 export const WAYS: Record<string, Way> = {
-  leave: { name: 'leave it where it falls', says: 'It is nobody’s work', takes: {}, can: () => true, price: 0 },
+  leave: {
+    name: 'leave it where it falls',
+    says: 'It is nobody’s work',
+    takes: {},
+    can: () => true,
+    price: 0,
+  },
   fields: {
     name: 'cart it out to the fields',
     says: 'Beans like it. So does the fever, a little',

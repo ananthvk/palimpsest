@@ -53,10 +53,15 @@ export function Alliances() {
   const [only, setOnly] = useState<Filter>('all');
   const ring = useMemo(() => (d ? seats(d) : []), [d]);
   if (!d) return <p>Asking around.</p>;
-  const S = small ? 480 : 760;
-  const H = small ? 480 : 640;
-  const R = small ? 158 : 228;
-  const pad = small ? 56 : 44;
+  // A phone draws a tighter ring, so that the names keep a size that can be read once it is scaled down.
+  const S = small ? 400 : 760;
+  const H = small ? 400 : 640;
+  const R = small ? 106 : 228;
+  // Names stick out past the ring. The margin grows with the longest one, so that none is cut off.
+  const longest = Math.max(...ring.map(n => n.stem.length), 0);
+  const letter = small ? 12 : 8;
+  const reach = R + (small ? 46 : 50) + longest * letter;
+  const pad = Math.max(small ? 40 : 44, Math.ceil(reach - Math.min(S, H) / 2));
   const top = Math.max(...ring.map(n => n.mil), 1);
   const at = new Map(
     ring.map((n, i) => {
@@ -140,7 +145,7 @@ export function Alliances() {
             const q = at.get(n.id)!;
             const r = 6 + 12 * Math.sqrt(n.mil / top);
             const left = Math.cos(q.a) < -0.01;
-            const lr = R + 50;
+            const lr = R + (small ? 46 : 50);
             const dim = chosen && n.id !== sel && !near.has(n.id);
             const deg = (q.a * 180) / Math.PI;
             return (

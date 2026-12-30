@@ -1,7 +1,7 @@
 // An army eats every day. What it cannot take from the fields it stands on has to be carried to it, and spoils on the way.
 // Whoever burns the wagons does not have to win the battle.
-import { hungryArmy } from '../tellings';
-import { P, V, ev, fresh } from '../core';
+import { breadCut, hungryArmy } from '../tellings';
+import { P, V, ev, fresh, woven } from '../core';
 import { clamp } from '../dmath';
 import { chance, hash01 } from '../rng';
 import { isOn, num } from '../rules';
@@ -65,7 +65,7 @@ function starve(w: World, a: Polity, d: Polity, W: War, at: number, cut: boolean
   else W.exD += 0.02;
   W.dead += a.pop * 0.0004;
   w.stats.dead += a.pop * 0.0004;
-  if (a.cells < 14 || w.year - (W.hungry ?? -99) < 15 || !chance(w, 0.4)) return;
+  if (a.cells < 14 || w.year - (W.hungry ?? -99) < 20 || !chance(w, 0.25)) return;
   W.hungry = w.year;
   const c = w.cities.find(q => q && !q.dead && q.cell === at);
   const place = c ? V(c) : `the border of ${P(d)}`;
@@ -74,11 +74,7 @@ function starve(w: World, a: Polity, d: Polity, W: War, at: number, cut: boolean
     'war',
     a.cells > 60 && chance(w, 0.2) ? 1 : 0,
     cut
-      ? fresh(w, [
-          `Riders of ${P(d)} burn the wagons that feed the army of ${P(a)}. By the end of the week the soldiers are eating their belts`,
-          `${P(d)} does not meet the army of ${P(a)} in the field. It meets the bakers behind it, at night`,
-          `Three hundred carts of flour never reach the army of ${P(a)}. ${P(d)} has fresh bread that month`,
-        ])
+      ? woven(w, ...breadCut(P(a), P(d)))
       : winter
         ? `Snow closes the road behind the army of ${P(a)}, near ${place}. First they eat the mules, then they talk about home`
         : fresh(w, hungryArmy(P(a), P(d), place)),

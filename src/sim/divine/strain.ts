@@ -225,7 +225,8 @@ export function vent(w: World, pan: Pan, g: God): string {
     const other = w.rel2[i] && pan.of[w.rel2[i]] !== g.id ? w.rel2[i] : near > 0.2 ? (elsewhere?.id ?? 0) : 0;
     if (other) addRel(w, i, other, (0.1 + 0.3 * near) * (1 + 0.6 * dread));
   }
-  for (const r of w.religions) if (r && pan.of[r.id] === g.id) r.zeal = clamp(r.zeal * (0.93 - 0.05 * Math.min(3, dread)));
+  for (const r of w.religions)
+    if (r && pan.of[r.id] === g.id) r.zeal = clamp(r.zeal * (0.93 - 0.05 * Math.min(3, dread)));
   w.stats.dead += dead;
   g.strain = clamp((g.strain ?? 0) - relief(g));
   g.power *= 0.6;
@@ -265,7 +266,15 @@ function otherSeat(w: World, pan: Pan, g: God): number {
   return best;
 }
 /** A second god made from a part of the first. `share` of the faithful go with it. */
-function born(w: World, pan: Pan, g: God, auth: AuthKey[], power: number, share: number, line: string): God | null {
+function born(
+  w: World,
+  pan: Pan,
+  g: God,
+  auth: AuthKey[],
+  power: number,
+  share: number,
+  line: string,
+): God | null {
   const cell = otherSeat(w, pan, g);
   if (cell < 0) return null;
   const home = seat(w, pan, g.id);
@@ -277,7 +286,9 @@ function born(w: World, pan: Pan, g: God, auth: AuthKey[], power: number, share:
     name,
     cell,
     auth,
-    tale: [{ y: g.born ?? 0, s: `It was ${g.name} once, or a part of it, and has the older half of the memories` }],
+    tale: [
+      { y: g.born ?? 0, s: `It was ${g.name} once, or a part of it, and has the older half of the memories` },
+    ],
     power,
     squeeze: true,
     line: line.replaceAll('TWIN', name).replaceAll('TOWN', nearCity(w, cell)),
@@ -320,7 +331,9 @@ function divide(g: God): [AuthKey[], AuthKey[]] {
   const all = (g.auth ?? []).map(h => h.k);
   const [first, ...rest] = all;
   if (!rest.length) return [all, all];
-  const off = [...rest].sort((a, b) => clash(first, b) - clash(first, a)).slice(0, Math.ceil(rest.length / 2));
+  const off = [...rest]
+    .sort((a, b) => clash(first, b) - clash(first, a))
+    .slice(0, Math.ceil(rest.length / 2));
   return [all.filter(k => !off.includes(k)), off];
 }
 export function comeApart(w: World, pan: Pan, g: God) {
@@ -343,7 +356,11 @@ export function comeApart(w: World, pan: Pan, g: God) {
   g.auth = g.auth!.filter(h => keeps.includes(h.k));
   g.rank = Math.max(0, (g.rank ?? 0) - 1);
   twin.rank = Math.max(0, g.rank - 1);
-  tell(told(g), w.year, `Held more than it could carry, and came apart. The other half is called ${twin.name}`);
+  tell(
+    told(g),
+    w.year,
+    `Held more than it could carry, and came apart. The other half is called ${twin.name}`,
+  );
   count(w);
   blame(w, pan, g.id, twin.id, 0.35);
   fallout(w, g, home, lost);
@@ -360,6 +377,7 @@ function fallout(w: World, g: God, home: number, lost: number) {
     w.boon[i] = clamp(w.boon[i] * 1.15, 0.2, 1.8);
   }
   // The rest is awake, and does not know whose it is.
-  if (w.divine)
-    {(w.divine.shards ??= []).push({ y: w.year, cell: home, of: g.name, might: clamp(0.3 + lost / 20) });}
+  if (w.divine) {
+    (w.divine.shards ??= []).push({ y: w.year, cell: home, of: g.name, might: clamp(0.3 + lost / 20) });
+  }
 }

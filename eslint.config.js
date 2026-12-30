@@ -35,7 +35,15 @@ const keepOut = (...folders) => ({
     },
   ],
 });
-const browser = ['window', 'document', 'localStorage', 'navigator', 'fetch', 'postMessage', 'requestAnimationFrame'];
+const browser = [
+  'window',
+  'document',
+  'localStorage',
+  'navigator',
+  'fetch',
+  'postMessage',
+  'requestAnimationFrame',
+];
 
 export default ts.config(
   { ignores: ['dist', 'node_modules', '.claude/worktrees', 'src/sim/minds.ts'] },

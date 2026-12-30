@@ -28,7 +28,21 @@ export interface Site {
 }
 const LOOK = { camp: 0, fort: 1, castle: 2, star: 3, base: 4 };
 const times = (n: number) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
-const LOOKS: Was[] = ['hero', 'mortal', 'beast', 'grove', 'plant', 'machine', 'outsider', 'woe', 'herd', 'wolves', 'bees', 'locusts', 'crows'];
+const LOOKS: Was[] = [
+  'hero',
+  'mortal',
+  'beast',
+  'grove',
+  'plant',
+  'machine',
+  'outsider',
+  'woe',
+  'herd',
+  'wolves',
+  'bees',
+  'locusts',
+  'crows',
+];
 /** At home, or wherever its side is fighting. */
 function whereIs(w: World, c: Cult): number {
   const p = sideOf(w, c);

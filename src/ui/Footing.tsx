@@ -32,8 +32,8 @@ export function Clash() {
     <section className="clash">
       <h3>Gods and engines</h3>
       <p>
-        Who knows how a thing is done needs no god to do it. Gods hear less where engines run, and engines are slower where
-        gods watch.
+        Who knows how a thing is done needs no god to do it. Gods hear less where engines run, and engines are
+        slower where gods watch.
       </p>
       <Rope at={d.at} />
       <ul>

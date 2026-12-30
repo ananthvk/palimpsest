@@ -321,10 +321,11 @@ function close(w: World, s: Stream, d: Broadcast, r: Running) {
     r.cell,
   );
 }
-const listed = (n: string[]) =>
-  n.length === 1
-    ? n[0]
-    : `${n.slice(0, 5).slice(0, -1).join(', ')} and ${n.slice(0, 5)[Math.min(5, n.length) - 1]}`;
+/** Up to five names in a row. Two who share a name are told apart, so that nobody is listed twice. */
+const listed = (all: string[]) => {
+  const n = all.slice(0, 5).map((name, i) => (all.indexOf(name) < i ? `another ${name}` : name));
+  return n.length === 1 ? n[0] : `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}`;
+};
 /** Gods without anybody to watch choose somebody who has lived through something. */
 function sponsor(w: World, s: Stream) {
   for (const x of s.stars) {

@@ -205,9 +205,40 @@ select {
 .stats b {
   font-weight: 700;
 }
+/* The ways out of the past stand just above the speed buttons, where nothing else is drawn over them. */
 .pastbar {
+  position: fixed;
+  z-index: 3;
+  left: 50%;
+  bottom: 218px;
+  transform: translateX(-50%);
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+}
+/* The pop-up notes are news from today, which is not where the player is looking. */
+.app:has(.pastbar) .notes {
+  display: none;
+}
+@media (min-width: 861px) {
+  .app:has(.right) .pastbar {
+    left: calc((100% - 380px) / 2);
+    max-width: calc(100% - 404px);
+  }
+}
+@media (max-width: 860px) {
+  .pastage {
+    display: none;
+  }
+  .pastbar {
+    bottom: 170px;
+  }
+  .app:has(.right:not(.folded)) .pastbar {
+    bottom: calc(41vh + 164px);
+  }
 }
 .modes {
   position: absolute;
@@ -1047,6 +1078,20 @@ label {
   .left {
     top: 104px;
     bottom: 170px;
+  }
+  /* One row of panel buttons that slides sideways, so that the map keeps the screen. */
+  .tabs {
+    align-self: stretch;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -12px;
+    padding: 2px 36px 2px 12px;
+    mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+  }
+  .tabbtn {
+    flex: none;
+    white-space: nowrap;
   }
   .timeline {
     height: 112px;
@@ -2396,4 +2441,12 @@ header .written {
   .ency > nav.rowbtn {
     display: none;
   }
+}
+/* The years under a chart. */
+.yearspan {
+  display: flex;
+  justify-content: space-between;
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--soft);
 }

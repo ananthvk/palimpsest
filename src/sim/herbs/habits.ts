@@ -234,6 +234,10 @@ function hallow(w: World, r: Religion) {
   r.sacred = { key, y: w.year };
   r.zeal = clamp(r.zeal + 0.06);
   const what = herbName(w, key);
+  // Going back to an old habit is not news.
+  const mark = `holy ${r.id} ${key}`;
+  if (w.firsts[mark]) return;
+  w.firsts[mark] = w.year;
   ev(
     w,
     'faith',

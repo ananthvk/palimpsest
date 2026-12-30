@@ -64,11 +64,20 @@ export function RulesPage({ close }: { close: () => void }) {
             {changed > 0 && <button onClick={() => anew(close)}>New world with these laws</button>}
           </div>
         )}
+        {!wanted && (
+          <nav className="rulejump" aria-label="Kinds of law">
+            {GROUPS.filter(g => KEYS.some(k => RULES[k].group === g && here(RULES[k]))).map(g => (
+              <button key={g} onClick={() => jumpTo(g)}>
+                {g}
+              </button>
+            ))}
+          </nav>
+        )}
         {GROUPS.map(g => {
           const own = KEYS.filter(k => RULES[k].group === g && here(RULES[k]) && fits(RULES[k]));
           return (
             own.length > 0 && (
-              <section key={g}>
+              <section key={g} data-group={g}>
                 <h3>{g}</h3>
                 {own.map(k => (
                   <Law key={k} k={k} set={set} shut={shut} />
@@ -81,6 +90,9 @@ export function RulesPage({ close }: { close: () => void }) {
     </div>
   );
 }
+/** Seventy laws make a long page, so each kind can be reached in one press. */
+const jumpTo = (g: Group) =>
+  document.querySelector(`.lawsheet [data-group="${g}"]`)?.scrollIntoView({ block: 'start' });
 function Shut() {
   return (
     <p className="cheat">

@@ -1,7 +1,7 @@
 // Those who are half a god walk about. They are born as people, beasts, trees or machines, they are not gods, and an army
 // that has one on its side is worth a good deal more. They can meet each other, and they can die of it.
 import { apart } from '../around';
-import { P, ev, fresh } from '../core';
+import { P, ev, fresh, woven } from '../core';
 import { clamp } from '../dmath';
 import { remains } from '../metals';
 import { nearCity } from '../land';
@@ -74,9 +74,24 @@ const BODY: Partial<Record<Was, Body>> = {
     might: 0.5,
     comes: (n, p, foe) => [
       `${n} happens to ${foe}, on the left wing first. ${p} had only asked it to stay away from their own side`,
+      `The priests of ${p} have fed ${n} for years so that it would not come. This year they ask it to come, and point at ${foe}`,
+      `${foe} has the better ground, the better horses and more bread. ${p} has ${n}`,
     ],
   },
 };
+/** It has fought for them before. */
+const again = (n: string, p: string, foe: string, years: number) => [
+  [
+    `${n} fights for ${p} again, this time against ${foe}`,
+    `${foe} had hoped that ${n} would stay out of it. ${n} does not`,
+    `${p} goes to war with ${foe}, and ${n} goes too`,
+  ],
+  [
+    `. It has done so for ${years} years`,
+    `. The songs about the first time are ${years} years old`,
+    '. The soldiers have stopped staring',
+  ],
+];
 export const half = (c: Cult) => c.step === 3 && !c.rose && !c.gone;
 /** Every one of them that could take the field. */
 export const bodyOf = (was: Was): Body | undefined => thingOf(was)?.body ?? BODY[was];
@@ -106,9 +121,16 @@ export function takeField(w: World) {
     if (good <= (field[p.id]?.good ?? 0)) continue;
     field[p.id] = { cult: c.id, good, war: war.id };
     if (was[p.id]?.war === war.id || !foe) continue;
-    const line = fresh(w, bodyOf(c.was)!.comes(c.name, P(p), P(foe)));
+    // The first time is news. After that the soldiers look up, and go on digging.
+    const mark = `field ${c.id} ${p.id}`;
+    const before = w.firsts[mark];
+    w.firsts[mark] ??= w.year;
+    if (before && !chance(w, 0.25)) continue;
+    const line = before
+      ? woven(w, ...again(c.name, P(p), P(foe), w.year - before))
+      : fresh(w, bodyOf(c.was)!.comes(c.name, P(p), P(foe)));
     tell(c, w.year, line);
-    ev(w, 'war', p.cells + foe.cells > 90 ? 2 : 1, line, c.cell);
+    ev(w, 'war', before ? 0 : p.cells + foe.cells > 90 ? 2 : 1, line, c.cell);
   }
   d.field = field;
   for (const id of Object.keys(field)) {

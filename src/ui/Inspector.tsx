@@ -184,6 +184,11 @@ export function Inspector() {
         )}
         <button onClick={() => E.select(null)}>Close</button>
       </div>
+      {e.view !== null && (
+        <p className="hint">
+          The map is looking back. This page is written in year {e.f?.year}, and knows how things turned out.
+        </p>
+      )}
       {Own ? (
         <Own s={s} />
       ) : s.kind === 'polity' ? (
@@ -641,7 +646,11 @@ function Cities({ own }: { own: number }) {
           </span>
         </div>
       ))}
-      {all.length > great.length && <p>And {all.length - great.length} lesser towns.</p>}
+      {all.length > great.length && (
+        <p>
+          And {all.length - great.length} lesser {all.length - great.length === 1 ? 'town' : 'towns'}.
+        </p>
+      )}
     </section>
   );
 }

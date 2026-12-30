@@ -26,7 +26,7 @@ import { P, C, F, V, LAW, addCul, addRel, ev, forget, holder, kin, know, learn, 
 import { addCulture, traitsFor } from './create';
 import { creole, daughter, faithName, godName, langDist, personName, landName } from './language';
 import type { Culture, Religion, World } from './types';
-import { fresh, ink } from './core';
+import { fresh, ink, the } from './core';
 import { dimmed } from './energy/power';
 import { table } from './energy/web';
 import { comes, guard } from './ills';
@@ -194,7 +194,10 @@ export function people(w: World) {
       (1 - 0.35 * w.unrest[i]) *
       wells[i] *
       (m.ease ? m.ease[i] : 1) *
-      (1 + (fedBy[w.rel[i]] ??= works(w.religions[w.rel[i]], 'food')) + (ate[w.cul[i]] ??= gainOf(w, w.cul[i], 'food')) + 0.12 * (well[w.cul[i]] ??= gainOf(w, w.cul[i], 'health'))) *
+      (1 +
+        (fedBy[w.rel[i]] ??= works(w.religions[w.rel[i]], 'food')) +
+        (ate[w.cul[i]] ??= gainOf(w, w.cul[i], 'food')) +
+        0.12 * (well[w.cul[i]] ??= gainOf(w, w.cul[i], 'health'))) *
       (1 - 0.3 * m.sick[i] * (know(w, i, TK.medicine) ? 0.15 : 1)) *
       (home ? home[w.cultures[w.cul[i]].kind ?? 0][m.biome[i]] : 1));
     const p = w.pop[i];
@@ -219,7 +222,10 @@ export function people(w: World) {
     w.dev[i] +=
       (goal - w.dev[i]) *
       (goal > w.dev[i]
-        ? (0.007 * (1 + 0.6 * (drawn[w.cul[i]] ??= view(w, 'machines', w.cul[i])) + 2 * (builds[w.rel[i]] ??= works(w.religions[w.rel[i]], 'works')))) /
+        ? (0.007 *
+            (1 +
+              0.6 * (drawn[w.cul[i]] ??= view(w, 'machines', w.cul[i])) +
+              2 * (builds[w.rel[i]] ??= works(w.religions[w.rel[i]], 'works')))) /
           m.toil[i]
         : 0.02);
     w.traffic[i] *= 0.97;
@@ -250,11 +256,24 @@ export function disease(w: World) {
   const m = w.m;
   const lc = m.landCells;
   // Crowded trading towns breed plague.
-  if (chance(w, (0.006 + Math.min(0.012, w.stats.pop / 4e7)) * w.laws[L.calamity] * dial(w.cfg, 'plague') * (w.waste ? 0.72 + 0.7 * w.waste.mean : 1))) {
+  if (
+    chance(
+      w,
+      (0.006 + Math.min(0.012, w.stats.pop / 4e7)) *
+        w.laws[L.calamity] *
+        dial(w.cfg, 'plague') *
+        (w.waste ? 0.72 + 0.7 * w.waste.mean : 1),
+    )
+  ) {
     const t = wpick(
       w,
       w.cities.slice(1).filter(c => !c.dead),
-      c => c.pop * (1 + c.trade) * (0.6 + (c.waste?.dirt ?? 0.4)) * (1 - w.immu[c.cell]) * (know(w, c.cell, TK.medicine) ? 0.03 : 1),
+      c =>
+        c.pop *
+        (1 + c.trade) *
+        (0.6 + (c.waste?.dirt ?? 0.4)) *
+        (1 - w.immu[c.cell]) *
+        (know(w, c.cell, TK.medicine) ? 0.03 : 1),
     );
     if (t && t.pop > 10) plague(w, t.cell);
   }
@@ -1030,7 +1049,7 @@ export function belief(w: World) {
         }
       }
       p.rel = x.id;
-      x.how = `Broke from ${r.name} under ${x.founder}`;
+      x.how = `Broke from ${the(r.name)} under ${x.founder}`;
       void c;
       const over = quarrel(r, x);
       ev(
@@ -1064,7 +1083,7 @@ export function belief(w: World) {
     );
     if (g.length < 6) continue;
     const x = foundFaith(w, i, [a, b], 'syncretic');
-    x.how = `Grew where ${a.name} and ${b.name} shared shrines`;
+    x.how = `Grew where ${the(a.name)} and ${the(b.name)} shared shrines`;
     for (const j of g) {
       w.rel[j] = x.id;
       w.rel2[j] = 0;

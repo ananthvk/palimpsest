@@ -51,7 +51,11 @@ export function ascend(w: World, pan: Pan, b: Birth): God | null {
   if (b.what) g.what = b.what;
   g.root = b.cell;
   g.rank = 0;
-  g.auth = [...new Set(b.auth.map(k => here(w, k)))].map(k => ({ k, y: w.year, how: 'From what it was before' }));
+  g.auth = [...new Set(b.auth.map(k => here(w, k)))].map(k => ({
+    k,
+    y: w.year,
+    how: 'From what it was before',
+  }));
   g.tale = [
     ...b.tale,
     { y: w.year, s: `${g.name} spoke, and was answered. From that day it was a ${titleOf(g.auth)}` },

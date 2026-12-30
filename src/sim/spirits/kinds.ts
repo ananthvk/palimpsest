@@ -29,8 +29,16 @@ export const SPIRITS: Record<SpiritKey, Kind> = {
       'Children say it plays with them, and they are always brought back dry',
     ],
     heart: 0.2,
-    good: ["A child falls into the race above AT and is put back on the bank, combed","The ford near AT is shallow for exactly as long as the midwife needs it","In a dry month one well near AT stays full. IT is thanked with a cup, poured back"],
-    bad: ["The river near AT gives back a man who had been missing for a year. IT kept his hands","Everybody in AT dreams of the same staircase going down into water, and four of them go to look for it","IT pulls down the new bridge near AT, one stone a night, and stacks them neatly"],
+    good: [
+      'A child falls into the race above AT and is put back on the bank, combed',
+      'The ford near AT is shallow for exactly as long as the midwife needs it',
+      'In a dry month one well near AT stays full. IT is thanked with a cup, poured back',
+    ],
+    bad: [
+      'The river near AT gives back a man who had been missing for a year. IT kept his hands',
+      'Everybody in AT dreams of the same staircase going down into water, and four of them go to look for it',
+      'IT pulls down the new bridge near AT, one stone a night, and stacks them neatly',
+    ],
   },
   wood: {
     name: 'wood spirit',
@@ -42,8 +50,16 @@ export const SPIRITS: Record<SpiritKey, Kind> = {
       'It counts trees at night, aloud',
     ],
     heart: 0,
-    good: ["A woman with no firewood wakes near AT to find it stacked at her door, sawn to her length. IT will not be thanked","Pigs lost in the wood by AT come home in autumn, fatter, in single file","A soldier running from a battle sleeps in the wood of IT and is not found, though they walked over him twice"],
-    bad: ["IT has moved the path near AT again. Four people walk into the bog, in good order","The axes of AT are found in the morning, all of them, in one trunk, up to the handle","A surveyor measures the wood near AT and gets a different answer each day. On the ninth the surveyor is not there"],
+    good: [
+      'A woman with no firewood wakes near AT to find it stacked at her door, sawn to her length. IT will not be thanked',
+      'Pigs lost in the wood by AT come home in autumn, fatter, in single file',
+      'A soldier running from a battle sleeps in the wood of IT and is not found, though they walked over him twice',
+    ],
+    bad: [
+      'IT has moved the path near AT again. Four people walk into the bog, in good order',
+      'The axes of AT are found in the morning, all of them, in one trunk, up to the handle',
+      'A surveyor measures the wood near AT and gets a different answer each day. On the ninth the surveyor is not there',
+    ],
   },
   stone: {
     name: 'stone spirit',
@@ -55,8 +71,14 @@ export const SPIRITS: Record<SpiritKey, Kind> = {
       'Miners leave it the first piece and it gives back the second',
     ],
     heart: 0.1,
-    good: ["A mine near AT coughs, everybody goes out to look, and then it falls in. Nobody was inside","The slope over AT has been about to slide for thirty years. IT is holding it, and mentions this to nobody"],
-    bad: ["A quarry near AT closes at noon with the shift still in it. IT had said good morning, and nobody had answered","Every house in AT that was built from the old wall cracks in the same place on the same night"],
+    good: [
+      'A mine near AT coughs, everybody goes out to look, and then it falls in. Nobody was inside',
+      'The slope over AT has been about to slide for thirty years. IT is holding it, and mentions this to nobody',
+    ],
+    bad: [
+      'A quarry near AT closes at noon with the shift still in it. IT had said good morning, and nobody had answered',
+      'Every house in AT that was built from the old wall cracks in the same place on the same night',
+    ],
   },
   beast: {
     name: 'wolf that is not a wolf',
@@ -68,8 +90,15 @@ export const SPIRITS: Record<SpiritKey, Kind> = {
       'It walks beside people who are lost, just outside the light',
     ],
     heart: 0,
-    good: ["A pedlar who should have frozen near AT arrives with warm feet, and has IT to thank","Raiders on their way to AT turn round at the ford. They say afterwards that it was the weather, and that the weather had teeth","IT brings home three children and a dog that had got lost near AT. Nobody had missed the dog, which is noted"],
-    bad: ["Every sheep in one field near AT is dead in the morning, and none has a mark on it. The dogs will not discuss it","A hunter from AT shoots at IT and hits. The next evening the hunter’s own dogs do not know the hunter"],
+    good: [
+      'A pedlar who should have frozen near AT arrives with warm feet, and has IT to thank',
+      'Raiders on their way to AT turn round at the ford. They say afterwards that it was the weather, and that the weather had teeth',
+      'IT brings home three children and a dog that had got lost near AT. Nobody had missed the dog, which is noted',
+    ],
+    bad: [
+      'Every sheep in one field near AT is dead in the morning, and none has a mark on it. The dogs will not discuss it',
+      'A hunter from AT shoots at IT and hits. The next evening the hunter’s own dogs do not know the hunter',
+    ],
   },
   fire: {
     name: 'fire spirit',
@@ -81,8 +110,15 @@ export const SPIRITS: Record<SpiritKey, Kind> = {
       'It is polite, and must never be asked in twice',
     ],
     heart: -0.25,
-    good: ["Half of AT should have burned down that night. The fire goes round three houses with children in them, and out","A smith near AT gets an edge that nobody can get twice, and leaves a cake in the forge. The cake is gone"],
-    bad: ["Every stove in AT goes out at the same moment, in frost. At one house, where somebody apologises, it comes back","Two charcoal burners near AT go out for water and come back old. IT says that they were rude","A barn near AT burns for nine days and is still standing. Nobody will store anything in it"],
+    good: [
+      'Half of AT should have burned down that night. The fire goes round three houses with children in them, and out',
+      'A smith near AT gets an edge that nobody can get twice, and leaves a cake in the forge. The cake is gone',
+    ],
+    bad: [
+      'Every stove in AT goes out at the same moment, in frost. At one house, where somebody apologises, it comes back',
+      'Two charcoal burners near AT go out for water and come back old. IT says that they were rude',
+      'A barn near AT burns for nine days and is still standing. Nobody will store anything in it',
+    ],
   },
   wind: {
     name: 'wind spirit',
@@ -94,11 +130,18 @@ export const SPIRITS: Record<SpiritKey, Kind> = {
       'It closes doors. Nobody has ever seen it open one',
     ],
     heart: 0,
-    good: ["A letter is blown through a window in AT. It is for that house, and the sender had not found the courage to post it","Ships off AT should have been on the rocks. The wind turned round for an hour, and then went back to what it had been doing"],
-    bad: ["For a week everybody in AT hears what the neighbours say about them. IT finds this very funny","The mill at AT turns all night with nothing in it, and grinds something"],
+    good: [
+      'A letter is blown through a window in AT. It is for that house, and the sender had not found the courage to post it',
+      'Ships off AT should have been on the rocks. The wind turned round for an hour, and then went back to what it had been doing',
+    ],
+    bad: [
+      'For a week everybody in AT hears what the neighbours say about them. IT finds this very funny',
+      'The mill at AT turns all night with nothing in it, and grinds something',
+    ],
   },
   elder: {
-    name: 'ancestor', an: true,
+    name: 'ancestor',
+    an: true,
     from: ['mortal', 'hero', 'voice'],
     gives: ['sight', 'health', 'walls'],
     seen: [
@@ -106,8 +149,14 @@ export const SPIRITS: Record<SpiritKey, Kind> = {
       'It wakes the house when something is burning',
     ],
     heart: 0.45,
-    good: ["A fire starts at night in AT, and everybody is already awake, because somebody had shouted at them in an old-fashioned way","Two brothers near AT, who have not spoken for years, get the same scolding in the same dream, and share the field"],
-    bad: ["A wedding in AT is stopped by a voice from the fireplace that knows whose child the bride is","The cradle in one house in AT rocks by itself. The child in it has begun to speak, about taxes"],
+    good: [
+      'A fire starts at night in AT, and everybody is already awake, because somebody had shouted at them in an old-fashioned way',
+      'Two brothers near AT, who have not spoken for years, get the same scolding in the same dream, and share the field',
+    ],
+    bad: [
+      'A wedding in AT is stopped by a voice from the fireplace that knows whose child the bride is',
+      'The cradle in one house in AT rocks by itself. The child in it has begun to speak, about taxes',
+    ],
   },
   echo: {
     name: 'what is left of a god',
@@ -115,8 +164,14 @@ export const SPIRITS: Record<SpiritKey, Kind> = {
     gives: ['arms', 'rain', 'sight'],
     seen: ['It gives orders to the weather, and is hurt each time', 'It remembers being enormous'],
     heart: -0.1,
-    good: ["Lightning strikes a gallows near AT before it can be used. IT is seen looking at its own hand, amazed","A blind woman near AT prays to the wrong god by mistake. IT is so touched that she can see until the next holy day"],
-    bad: ["Every mirror in AT shows the same face for a day, and it is the face of IT","IT orders the people of AT to kneel, and they find that they have. It lasts an hour, and nobody speaks of it"],
+    good: [
+      'Lightning strikes a gallows near AT before it can be used. IT is seen looking at its own hand, amazed',
+      'A blind woman near AT prays to the wrong god by mistake. IT is so touched that she can see until the next holy day',
+    ],
+    bad: [
+      'Every mirror in AT shows the same face for a day, and it is the face of IT',
+      'IT orders the people of AT to kneel, and they find that they have. It lasts an hour, and nobody speaks of it',
+    ],
   },
   house: {
     name: 'house spirit',
@@ -128,8 +183,14 @@ export const SPIRITS: Record<SpiritKey, Kind> = {
       'It lives behind the stove and will not discuss the cat',
     ],
     heart: 0.35,
-    good: ["In one house in AT the bread has not run out all winter. The family has been told not to count it, and does not","A thief gets into a house in AT and is found in the morning with the dishes done and no memory of offering"],
-    bad: ["The stairs of a house in AT have had one step too many since the quarrel. People keep putting a foot on it","All the milk in AT is sour, and all the clocks are right. IT is waiting for an apology, and will not say from whom"],
+    good: [
+      'In one house in AT the bread has not run out all winter. The family has been told not to count it, and does not',
+      'A thief gets into a house in AT and is found in the morning with the dishes done and no memory of offering',
+    ],
+    bad: [
+      'The stairs of a house in AT have had one step too many since the quarrel. People keep putting a foot on it',
+      'All the milk in AT is sour, and all the clocks are right. IT is waiting for an apology, and will not say from whom',
+    ],
   },
 };
 /** “a water spirit”, “an ancestor”, “what is left of a god”. */

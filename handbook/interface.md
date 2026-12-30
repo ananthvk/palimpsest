@@ -20,6 +20,7 @@ Alegreya for names, years and titles. Alegreya Sans for everything else. Avoid c
 
 - The map fills the window. The timeline sits under it. Panels float at the sides.
 - On a phone, panels become a sheet from the bottom, and the map stays usable above it.
+- On a phone the maps and the panel buttons are one sliding row each, so that the map keeps the screen.
 - Everything works with one finger. Hover only ever adds.
 
 ## Little figures

@@ -39,7 +39,7 @@ const spiritCard = (w: World, s: Spirit) => ({
 const hauntCard = (w: World, h: Haunt) => ({
   id: h.id,
   name: h.name || HAUNTS[h.kind].name,
-  says: `${h.kind === 'ruin' ? 'Where a town was' : `Near ${nearCity(w, h.cell)}`}, since ${h.y}${h.in ? `. It is wearing ${h.in.name} of ${P(w.pol[h.in.pol])}, and has been since ${h.in.y}` : ''}`,
+  says: `${h.kind === 'ruin' ? 'Where a town was' : `Near ${nearCity(w, h.cell)}`}, since year ${h.y}${h.in ? `. It is wearing ${h.in.name} of ${P(w.pol[h.in.pol])}, and has been since year ${h.in.y}` : ''}`,
   now: h.gone ? `Over since ${h.gone}` : HAUNTS[h.kind].now,
   rest: HAUNTS[h.kind].rest,
   log: h.log as Log,
@@ -70,7 +70,11 @@ export function deadBook(w: World) {
       ['On the road, with nobody to ask', s.loose],
       ['Haunting something, or made to work', held],
       ['Eaten', s.eaten],
-    ].map(([name, n]) => ({ name: name as string, n: many(n as number), v: Math.min(1, (n as number) / s.all) })),
+    ].map(([name, n]) => ({
+      name: name as string,
+      n: many(n as number),
+      v: Math.min(1, (n as number) / s.all),
+    })),
     lands: s.lands
       .filter(l => !l.fell && w.religions[l.rel].pop > 0)
       .sort((a, b) => w.religions[b.rel].pop - w.religions[a.rel].pop)
@@ -121,7 +125,7 @@ export function spiritPage(w: World, id: number) {
     heart: (s.heart + 1) / 2,
     gives: k.gives.map(g => GIFTS[g].says),
     pact: x
-      ? `${x.by} of ${P(w.pol[x.pol])} signed in ${x.y}. It gives ${GIFTS[x.gift].says}. The price is ${PRICES[x.price].says}`
+      ? `${x.by} of ${P(w.pol[x.pol])} signed in year ${x.y}. It promised: ${GIFTS[x.gift].says}. The price is ${PRICES[x.price].says}`
       : '',
     signed: s.signed,
     log: [...s.log].reverse() as Log,
@@ -165,7 +169,7 @@ export function hostPage(w: World, pol: number) {
     })),
     pacts: spirits(w)
       .filter(s => s.pact?.pol === pol)
-      .map(s => `${Z(s)}, ${called(s.kind)}: ${GIFTS[s.pact!.gift].says}, since ${s.pact!.y}`),
+      .map(s => `${Z(s)}, ${called(s.kind)}: ${GIFTS[s.pact!.gift].says}, since year ${s.pact!.y}`),
   };
 }
 export type HostD = NonNullable<ReturnType<typeof hostPage>>;

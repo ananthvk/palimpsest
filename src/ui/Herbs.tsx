@@ -52,7 +52,7 @@ export function PlantPage({ s }: { s: Sel }) {
                     <small>
                       {q.first ? (
                         <>
-                          Found out by the <Rich s={q.first} /> in {q.y}, known to {q.known}{' '}
+                          Found out by the <Rich s={q.first} /> in year {q.y}, known to {q.known}{' '}
                           {q.known === 1 ? 'people' : 'peoples'} now.
                         </>
                       ) : (

@@ -13,7 +13,9 @@ while (w.year < years) {
   w.out.length = 0;
   if (w.year % 250 || !w.energy) continue;
   const e = w.energy;
-  const parts = SOURCES.map((k, i) => ({ k, v: Math.round((100 * e.by[i]) / Math.max(1, e.need)) })).filter(x => x.v > 0);
+  const parts = SOURCES.map((k, i) => ({ k, v: Math.round((100 * e.by[i]) / Math.max(1, e.need)) })).filter(
+    x => x.v > 0,
+  );
   console.log(
     `${w.year}`.padStart(5),
     `${w.stats.techs} things known, people ${Math.round(w.stats.pop / 1000)}M,`,

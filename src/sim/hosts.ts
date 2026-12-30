@@ -106,8 +106,9 @@ export function madeFor(w: World, a: Polity, d: Polity): number {
     for (const k of KEYS) {
       if (!m[k]) continue;
       let good = TROOPS[k].worth;
-      for (const [q, by] of Object.entries(TROOPS[k].beats))
-        {good += by * Math.min(1, 2 * (o[q as TroopKey] ?? 0));}
+      for (const [q, by] of Object.entries(TROOPS[k].beats)) {
+        good += by * Math.min(1, 2 * (o[q as TroopKey] ?? 0));
+      }
       s += m[k]! * good;
     }
     return s;

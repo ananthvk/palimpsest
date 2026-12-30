@@ -87,7 +87,7 @@ function Pick() {
               <option value="">whatever life makes of them</option>
               {open.map(([k, n]) => (
                 <option key={k} value={k}>
-                  a {n}
+                  {/^[aeiou]/i.test(n) ? 'an' : 'a'} {n}
                 </option>
               ))}
             </select>
@@ -114,7 +114,7 @@ function Pick() {
                 <button className="link" onClick={() => E.select({ kind: 'life', id: l.id })}>
                   {l.name}
                 </button>
-                , {l.what}, {l.died ? `${l.born} to ${l.died}` : `born in ${l.born}`}
+                , {l.what}, {l.died ? `${l.born} to ${l.died}` : `born in year ${l.born}`}
               </li>
             ))}
           </ul>
@@ -166,7 +166,7 @@ export const FollowButton = ({ who, name }: { who: string; name: string }) => (
 /** What a god can press into somebody's hand. */
 function Gifts({ d }: { d: LifeD }) {
   const free = E.save?.mode === 'sandbox' || !!E.f?.cheats;
-  const line = d.gifts.map(g => `${g.name.toLowerCase()} in ${g.y}`).join(', ');
+  const line = d.gifts.map(g => `${g.name.toLowerCase()} in year ${g.y}`).join(', ');
   return (
     <section className="gifts">
       <h3>Gifts and curses</h3>
@@ -304,7 +304,7 @@ function Pages({ d, pace }: { d: LifeD; pace: number }) {
   const quarter = pace <= 1 ? 1 / pace / 4.4 : 0;
   return (
     <section className="lifestory">
-      <h3>The story so far</h3>
+      <h3>{d.died ? 'The whole story' : 'The story so far'}</h3>
       {years.map(y => (
         <div key={y} className="lifeyear">
           <h4>

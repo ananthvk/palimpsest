@@ -185,7 +185,10 @@ export const CALAMITIES: Record<string, Calamity> = {
     guard: 'a bare strip round the town',
     tale: 'fire',
     says: at => [
-      `The hills burn round ${at} for eleven days, and it is dark at noon`,
+      `The hills burn round ${at}, and it is dark at noon`,
+      `Deer run through the streets of ${at} ahead of the smoke`,
+      `The wind turns, and the fire near ${at} turns with it. People stand in the river up to the neck and watch`,
+      `Ash falls round ${at} like the first snow, and it is warm`,
       `Someone near ${at} burns a little rubbish in a dry wind. By evening it is visible from three countries`,
     ],
   },

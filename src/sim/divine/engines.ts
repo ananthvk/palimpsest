@@ -43,8 +43,7 @@ const TRUST: [number, number][] = [
   [TK.atom, 0.07],
   [TK.computers, 0.1],
 ];
-export const engineOf = (p: Polity) =>
-  TRUST.reduce((s, [t, v]) => s + (has(p.k0, p.k1, t) ? v : 0), 0);
+export const engineOf = (p: Polity) => TRUST.reduce((s, [t, v]) => s + (has(p.k0, p.k1, t) ? v : 0), 0);
 
 const godOf = (w: World, pan: Pan, p: Polity): God | null => {
   const g = pan.gods[(pan.of[p.rel] ?? 0) - 1];
@@ -74,7 +73,9 @@ function lean(w: World, p: Polity, f: Footing, g: God | null) {
   const mine = burned && w.year - burned.y < EVERY && w.own[burned.cell] === p.id ? 0.7 : 0;
   // Smoke in the capital, poisoned ground, and a power station that is not there any more.
   const lie = c?.waste?.lie;
-  f.soot = clamp(f.soot * 0.9 + mine + 0.09 * (lie?.smoke ?? 0) + 0.12 * (lie?.hot ?? 0) + 0.12 * (w.taint?.[p.cap] ?? 0));
+  f.soot = clamp(
+    f.soot * 0.9 + mine + 0.09 * (lie?.smoke ?? 0) + 0.12 * (lie?.hot ?? 0) + 0.12 * (w.taint?.[p.cap] ?? 0),
+  );
   const done = g && w.year - g.lastY < EVERY ? 0.05 : 0;
   f.awe = clamp(f.awe * 0.9 + done);
   f.hurt = clamp(f.hurt * 0.9 + 0.06 * (g?.dread ?? 0));
@@ -126,7 +127,11 @@ function stand(w: World, p: Polity, f: Footing, g: God) {
   if (f.stance === 'both' ? f.peace : f.peace >= 60 && chance(w, 0.12)) now = 'both';
   else if (f.at > 0.62) now = 'engines';
   else if (f.at < 0.36 && engineOf(p) > 0.4) now = 'altars';
-  else if ((now === 'engines' && f.at < 0.52) || (now === 'altars' && f.at > 0.48) || (now === 'both' && !f.peace)) {
+  else if (
+    (now === 'engines' && f.at < 0.52) ||
+    (now === 'altars' && f.at > 0.48) ||
+    (now === 'both' && !f.peace)
+  ) {
     now = undefined;
   }
   if (now === f.stance || w.year - f.since < 25) return;
@@ -195,7 +200,11 @@ function peopleStrike(w: World, pan: Pan, p: Polity, f: Footing, g: God, own: bo
     return;
   }
   // The other way is to go up there.
-  const odds = clamp(0.1 + 0.35 * f.at + (has(p.k0, p.k1, TK.computers) ? 0.12 : 0) - 0.13 * (g.rank ?? 0) - g.power / 160, 0.03, 0.5);
+  const odds = clamp(
+    0.1 + 0.35 * f.at + (has(p.k0, p.k1, TK.computers) ? 0.12 : 0) - 0.13 * (g.rank ?? 0) - g.power / 160,
+    0.03,
+    0.5,
+  );
   if (chance(w, odds)) {
     const how = `shot down by ${p.name}`;
     const line = fresh(w, [
@@ -272,7 +281,8 @@ export function engines(w: World, pan: Pan) {
       all[k] += p.pop;
       ear[k] += p.pop * hears;
     }
-    if (f.stance === 'both') for (const c of w.cities) if (c && !c.dead && w.own[c.cell] === id) w.unrest[c.cell] *= 0.97;
+    if (f.stance === 'both')
+      for (const c of w.cities) if (c && !c.dead && w.own[c.cell] === id) w.unrest[c.cell] *= 0.97;
     if (engineOf(p) > 0.35 && p.cells > 8) stage.push({ p, f, g });
   }
   for (const g of pan.gods) g.heard = all[g.id - 1] ? ear[g.id - 1] / all[g.id - 1] : 1;

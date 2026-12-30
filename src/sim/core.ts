@@ -53,19 +53,33 @@ export const agree = (s: string) =>
   );
 /** Picks a line that has not been used lately, so the chronicle does not repeat itself. */
 export function fresh(w: World, a: string[]): string {
-  const key = (x: string) => x.replace(/\[\[[^\]]*\]\]|\d+|\b[A-Z]\S*/g, '_').replace(/\bthe _/g, '_');
-  const when = a.map(x => w.said.lastIndexOf(key(x)));
+  const when = a.map(x => w.said.lastIndexOf(bare(x)));
   const old = Math.min(...when);
   const s = pick(
     w,
     a.filter((_, i) => when[i] === old),
   );
-  const k = key(s);
+  const k = bare(s);
   const at = w.said.lastIndexOf(k);
   if (at >= 0) w.said.splice(at, 1);
   w.said.push(k);
   if (w.said.length > 520) w.said.shift();
   return s;
+}
+/** What is left of a line without its names and numbers. */
+const bare = (x: string) => x.replace(/\[\[[^\]]*\]\]|\d+|\b[A-Z]\S*/g, '_').replace(/\bthe _/g, '_');
+/**
+ * Builds a line out of parts. Three lists of six make 216 lines. Each part is any of the half that was not used lately:
+ * taking always the oldest would run the lists round in step, and pair the same parts for ever.
+ */
+export function woven(w: World, ...parts: string[][]): string {
+  return parts
+    .map(list => {
+      const when = new Map(list.map(x => [x, w.said.lastIndexOf(bare(x))]));
+      const rested = [...list].sort((a, b) => when.get(a)! - when.get(b)!).slice(0, (list.length + 1) >> 1);
+      return fresh(w, [pick(w, rested)]);
+    })
+    .join('');
 }
 /** Names built from ordinary words take an article: the Kingdom of Vel, but plain Vel. */
 const SEATS = new RegExp(`^(New |Upper |Greater |Old |High )?(${STATE_WORDS.join('|')}) of `);

@@ -43,6 +43,13 @@ while (w.year < years) {
   );
   [events, fresh, heavy, wars, realms, faiths] = [0, 0, 0, w.wars.length, w.pol.length, w.religions.length];
 }
-const at = [...w.m.landCells].sort((a, b) => bitcount(w.k0[b]) + bitcount(w.k1[b]) - bitcount(w.k0[a]) - bitcount(w.k1[a]))[0];
+const at = [...w.m.landCells].sort(
+  (a, b) => bitcount(w.k0[b]) + bitcount(w.k1[b]) - bitcount(w.k0[a]) - bitcount(w.k1[a]),
+)[0];
 const known = TECHS.filter(t => has(w.k0[at], w.k1[at], t.id));
-console.log(`The best informed know ${known.length} things, the last being ${known.slice(-6).map(t => `${t.name} (${ERAS[t.era]})`).join(', ')}`);
+console.log(
+  `The best informed know ${known.length} things, the last being ${known
+    .slice(-6)
+    .map(t => `${t.name} (${ERAS[t.era]})`)
+    .join(', ')}`,
+);

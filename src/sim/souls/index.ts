@@ -60,14 +60,15 @@ function build(w: World, s: Souls) {
     const l = landOf(s, r.id);
     if (!l) {
       s.lands.push(design(w, r, by));
-      if (by)
-        {ev(
+      if (by) {
+        ev(
           w,
           'god',
           1,
           `${g!.name} makes a place for the dead of ${F(r)}. The first ones to arrive are asked to excuse the state it is in`,
           -1,
-        );}
+        );
+      }
       continue;
     }
     if (l.by === by) continue;
@@ -75,28 +76,29 @@ function build(w: World, s: Souls) {
     else Object.assign(l, { ...design(w, r, by), souls: l.souls });
   }
   for (const l of s.lands) {
-    if (!l.fell && w.religions[l.rel].died && l.by)
-      {spill(
+    if (!l.fell && w.religions[l.rel].died && l.by) {
+      spill(
         w,
         s,
         l,
         `The last of the faithful of ${F(w.religions[l.rel])} is gone, and so is the place they were going to`,
-      );}
-    else if (!l.fell && w.religions[l.rel].died) l.fell = w.year;
+      );
+    } else if (!l.fell && w.religions[l.rel].died) l.fell = w.year;
   }
   if (s.lands.length > 80) s.lands = s.lands.filter(l => !l.fell || l.by).slice(-80);
 }
 function spill(w: World, s: Souls, l: Land, why: string) {
   l.fell = w.year;
   s.loose += l.souls;
-  if (l.souls > 40)
-    {ev(
+  if (l.souls > 40) {
+    ev(
       w,
       'god',
       2,
       `${why}. The dead stand about on the roads in their good clothes, ${Math.round(l.souls / 10) * 10 > 999 ? `${(l.souls / 1000).toFixed(1)} million` : `${Math.round(l.souls / 10) * 10} thousand`} of them, and do not know where to go`,
       -1,
-    );}
+    );
+  }
   l.souls = 0;
 }
 export function souls(w: World) {

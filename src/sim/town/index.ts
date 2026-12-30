@@ -1,5 +1,6 @@
 // Towns as places people live in: what they can get, what they have built because of it, and what goes wrong at night.
-import { ev, fresh, know, P, V } from '../core';
+import { ev, know, P, V, woven } from '../core';
+import { lastYearsBread } from '../tellings';
 import { clamp, dlog } from '../dmath';
 import { fresher } from '../food/keeping';
 import { disk } from '../land';
@@ -69,7 +70,13 @@ export function lifeOf(w: World, c: City, s: Civic): Life {
     cold: clamp(1.2 - s.fuel),
     crime: s.crime,
     unrest: w.unrest[i],
-    sick: clamp(m.sick[i] * 0.5 + (w.plag[i] ? 0.6 : 0) + 0.09 * dlog(1 + c.pop) + 0.3 * (c.waste?.dirt ?? 0) - 0.5 * s.has.health),
+    sick: clamp(
+      m.sick[i] * 0.5 +
+        (w.plag[i] ? 0.6 : 0) +
+        0.09 * dlog(1 + c.pop) +
+        0.3 * (c.waste?.dirt ?? 0) -
+        0.5 * s.has.health,
+    ),
     filth: clamp(c.waste?.lie.sewage ?? 0),
     trade: clamp(c.trade / (4 + c.pop * 0.06)),
     sea: m.coast[i] ? 1 : 0,
@@ -154,18 +161,9 @@ function lean(w: World, c: City, s: Civic) {
   if (s.grain > 0.25) {
     s.grain -= 0.25;
     w.boon[i] = Math.min(1, w.boon[i] + 0.2);
-    if (c.pop > 10 && w.year - (s.told ?? -99) > 25) {
+    if (c.pop > 10 && w.year - (s.told ?? -99) > 80) {
       s.told = w.year;
-      ev(
-        w,
-        'city',
-        0,
-        fresh(w, [
-          `The harvest fails round ${V(c)}, and the granary doors are opened. Nobody has to leave`,
-          `${V(c)} eats last year's bread and complains about it. It is the only town for miles with any`,
-        ]),
-        i,
-      );
+      ev(w, 'city', 0, woven(w, ...lastYearsBread(V(c), s.grain < 0.2)), i);
     }
     return;
   }

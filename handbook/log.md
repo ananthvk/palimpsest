@@ -174,6 +174,37 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Sentences that were used eight hundred times
+- **What.** `scripts/stability.ts` runs many worlds side by side and complains about any number out of range: a lasting giant, too few realms, numbers that are not numbers, a world that goes on differently after being put away, slow years, and one sentence used too often.
+- **Found.** Fifteen worlds of 2,600 years, three of each kind: all replay exactly, no broken numbers, the largest realm rarely above half the land and never for long. But in worlds with magic two sentences about granaries were used over 800 times each, and one about a useless cure 500 times.
+- **Fixed.** `woven` in `core.ts` builds a line from parts, each chosen from the half that rested longest. Failed harvests, useless cures, lost raids, cut supply lines, burning towns, lessons from defeat, holy wars, new capitals and independence now use it or have more ways to be told, and the parts depend on what is true: whether the store is nearly empty, whether the cure did harm, which fire it is, who holds the old capital.
+- **Less often.** A town tells of its granary once in 80 years. A people that has seen through a cure does not take it up again for two centuries. A half god that joins a war for the second time is not news again.
+- **Measured.** The most used sentence went from about 330 uses in 1,200 years to about 40 in 900.
+- **Learned.** Taking always the oldest line of every list runs two lists of the same length round in step, so the same halves meet for ever.
+
+## A second playtest: the past, the phone and the pages nobody opened
+
+Found and fixed:
+
+- While looking back, the buttons to return or rewind sat under the row of maps and could not be pressed. They now stand above the speed buttons, and the pop-up notes about today stay away.
+- Pages opened while looking back told today's numbers without saying so. They say so now.
+- On a phone the panel buttons took two or three rows. They are one row that slides sideways. The name of the age no longer pushes the year out of sight while looking back.
+- Alliance names on a phone were about 8 pixels high. The ring is tighter, the letters larger, and the margin grows with the longest name.
+- Years under the energy and waste charts were about 6 pixels high, because words inside a scaled drawing shrink with it. They are words in the page now (`ui/Years.tsx`).
+- A ruler could have "come to rule at -13": a god who anoints a ruler moves the birth year. No age is given then.
+- 73 laws made a phone page of eleven screens. A row of the kinds of law jumps to each.
+- Sentences: "a innkeeper", "It gives to come when the horns are blown", "Rose against Thusamish Principality", "And 1 lesser towns", "Aoi and Aoi are still standing", "Gimlusam, in Gimlusam", "after they are gone" next to "she", "0% of it is moved", "0.00 divine points", and years written as bare numbers.
+
+Learned:
+
+- Scrub the timeline before calling a layout done. The past has buttons of its own that no other view shows.
+- `scripts/hash.ts 500 3` gave the same nine fingerprints before and after, so the sentence changes in `src/sim` did not move any history it covers.
+
+Still open:
+
+- A town or realm page is very long on a phone. Folding the lesser sections would help.
+- While looking back, pages still show today. Showing the year on the map would need the simulation to answer for past years.
+
 ## Possible futures use several cores
 - **What.** Odds of prophecies, "what did your deed change" and "read its stars" run their futures on several helper workers at once (`src/futures/`). A machine gets one to six of them: two cores are left for the page and the world, and machines with little memory get at most two. None is started before there is work for it.
 - **Why.** The owner asked whether the simulation could use more than one core.

@@ -32,6 +32,17 @@ function mark(pol: number, name: string, from: number, to: number): string {
   if (more < 0.85) return `${name} was given ${size}, and left only ${left}.`;
   return `The realm held about ${left} from the first day of the reign to the last.`;
 }
+/**
+ * How old the ruler was on the first day, and how long it lasted. A god who anoints a ruler also makes them young
+ * again, which leaves a birth year later than the crowning. No age is given then.
+ */
+function accession(r: { born: number; from: number; to: number }): string {
+  const age = r.from - r.born;
+  const reign = r.to ? `ruled for ${r.to - r.from} years` : '';
+  if (age >= 0) return `Came to rule at ${age}${reign && `, and ${reign}`}`;
+  const young = 'Was made young again while on the throne';
+  return reign ? `${young}, and ${reign}` : young;
+}
 export function RulerPage({ s }: { s: Sel }) {
   const e = useEngine();
   const [pol, nth] = [Math.floor(s.id / LINE), s.id % LINE];
@@ -63,7 +74,7 @@ export function RulerPage({ s }: { s: Sel }) {
           {r.name} {r.ep}
         </h2>
         <p>
-          {cap(r.title)} of <Rich s={E.realm(pol, r.from)} />, year {r.from}{' '}
+          {cap(r.title)} of <Rich s={E.realm(pol, r.from)} />, from year {r.from}{' '}
           {r.to ? `to ${r.to}` : 'until now'}.
         </p>
       </header>
@@ -84,8 +95,7 @@ export function RulerPage({ s }: { s: Sel }) {
           }}
         />
         <p>
-          {r.house}. Came to rule at {r.from - r.born}
-          {r.to ? `, and ruled for ${r.to - r.from} years` : ''}. {nature(bare, r.traits)}.
+          {r.house}. {accession(r)}. {nature(bare, r.traits)}.
           {r.vice ? ` The great vice was ${vice(r.vice)}.` : ''}
           {r.virtue ? ` The great virtue was ${vice(r.virtue)}.` : ''}
           {r.mad ? ' Mad, by the end.' : ''}
@@ -112,7 +122,8 @@ export function RulerPage({ s }: { s: Sel }) {
         <section>
           <h3>A second try</h3>
           <p>
-            {bare} wakes up in {r.from} again and remembers all of it. Everything after that day is written anew.
+            {bare} wakes up in {r.from} again and remembers all of it. Everything after that day is written
+            anew.
           </p>
           <button onClick={() => E.again(pol, r.from, r.to, past.how)}>Let {bare} go back</button>
         </section>

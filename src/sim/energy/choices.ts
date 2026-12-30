@@ -60,7 +60,8 @@ export const OFFERS: Partial<Record<Source, (w: World, p: Polity, b: Book) => Of
     knows(p, TK.computers) || (knows(p, TK.electric) && num(w, 'energy.sun') >= 2)
       ? {
           most: b.sun * (knows(p, TK.orbit) ? 1 : 0.55) * num(w, 'energy.sun'),
-          price: knows(p, TK.orbit) ? 1.1 : 1.6 }
+          price: knows(p, TK.orbit) ? 1.1 : 1.6,
+        }
       : null,
   atoms: (w, p, b) => {
     const heat = matter(w) * num(w, 'energy.atoms');

@@ -56,7 +56,10 @@ export interface WasteD {
   kinds: { name: string; color: string; says: string; lies: number; stayed: number }[];
   /** Year, then how thick each lay in the towns, in thousandths. */ log: number[][];
   sea: number;
-  ways: { stuff: string; list: { name: string; says: string; gives: string; towns: number; first: number }[] }[];
+  ways: {
+    stuff: string;
+    list: { name: string; says: string; gives: string; towns: number; first: number }[];
+  }[];
   worst: { town: string; dirt: number }[];
   rivers: string[];
   trade: string[];
@@ -97,7 +100,10 @@ export function wastePage(w: World): WasteD | null {
       .slice(0, 6)
       .map(V),
     trade: [...s.sent]
-      .filter(([a, b]) => !w.cities[a].dead && !w.cities[b].dead && w.own[w.cities[a].cell] && w.own[w.cities[b].cell])
+      .filter(
+        ([a, b]) =>
+          !w.cities[a].dead && !w.cities[b].dead && w.own[w.cities[a].cell] && w.own[w.cities[b].cell],
+      )
       .slice(0, 8)
       .map(
         ([a, b]) =>

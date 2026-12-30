@@ -1,7 +1,8 @@
 // Ways of war. How soldiers are arranged and moved is an invention like any other: someone tries it, it works on some
 // ground against some enemies, the losers copy it, and a school of war teaches it to people who were never there. Every
 // way has something that beats it, so no realm stays clever for long.
-import { P, ev } from './core';
+import { P, ev, woven } from './core';
+import { learntByDefeat } from './tellings';
 import { clamp } from './dmath';
 import { ownName } from './naming';
 import { chance, hash, wpick } from './rng';
@@ -394,13 +395,7 @@ export function tactics(w: World) {
         const x = wpick(w, seen, y => 1 + y.used);
         if (!x) continue;
         gain(w, p, x.k, q);
-        ev(
-          w,
-          'war',
-          0,
-          `${P(p)} has been beaten by ${x.name} often enough to learn it. ${WAYS[x.k].what}`,
-          p.cap,
-        );
+        ev(w, 'war', 0, woven(w, ...learntByDefeat(P(p), x.name, WAYS[x.k].what)), p.cap);
         continue;
       }
       if (

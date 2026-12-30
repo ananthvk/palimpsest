@@ -94,7 +94,7 @@ export const WANTS: Record<string, { say: string; met: string; not: string }> = 
     not: 'never had a door of {his} own',
   },
   known: {
-    say: 'to be known for something after they are gone',
+    say: 'to be known for something after {he} is gone',
     met: 'Somebody {n} has never met knows {his} name, and what {he} is good at',
     not: 'was sure nobody would remember. That is what this page is for',
   },

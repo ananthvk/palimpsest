@@ -37,7 +37,7 @@ function One({ q }: { q: MindD }) {
       <div>
         <h3>{q.name}</h3>
         <p>
-          <Rich s={q.where} />, built in {q.y} to {q.job}. <Rich s={q.is} />.
+          <Rich s={q.where} />, built in year {q.y} to {q.job}. <Rich s={q.is} />.
           {q.wants && ` What it wants is ${q.wants}.`}
         </p>
         {!off && (

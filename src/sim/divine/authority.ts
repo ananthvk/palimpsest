@@ -13,13 +13,7 @@ export interface Authority {
   /** What it is like, see nature.ts: hot, wet, swift, living, orderly and bright, each from -1 to 1. */ nature: Nature;
   /** How much a newborn god pays for it, in divine points. */ price: number;
 }
-const a = (
-  name: string,
-  temper: Temper,
-  price: number,
-  nature: Nature,
-  ...does: PowerKey[]
-): Authority => ({
+const a = (name: string, temper: Temper, price: number, nature: Nature, ...does: PowerKey[]): Authority => ({
   name,
   temper,
   price,
@@ -61,8 +55,28 @@ export const AUTHORITIES = {
   wind: a('the wind', 'war', 2, [-0.1, -0.4, 1, 0, -0.4, 0.1], 'settle', 'drought', 'prophet'),
   hearth: a('the hearth', 'harvest', 3, [0.7, 0, -0.5, 0.6, 0.5, 0.4], 'heal', 'marry', 'calm'),
   swarm: a('all that crawls', 'shadow', 3, [0.2, 0, 0.6, 0.5, 0.3, -0.5], 'plague', 'rouse', 'gold'),
-  void: a('what is outside', 'shadow', 6, [-0.6, 0, 0, -0.7, -0.8, -0.9], 'madden', 'discord', 'meteor', 'rouse'),
-  making: a('the making of things', 'craft', 9, [0.2, 0.2, 0.2, 0.6, 0.6, 0.6], 'bless', 'heal', 'quake', 'volcano', 'settle', 'meteor'),
+  void: a(
+    'what is outside',
+    'shadow',
+    6,
+    [-0.6, 0, 0, -0.7, -0.8, -0.9],
+    'madden',
+    'discord',
+    'meteor',
+    'rouse',
+  ),
+  making: a(
+    'the making of things',
+    'craft',
+    9,
+    [0.2, 0.2, 0.2, 0.6, 0.6, 0.6],
+    'bless',
+    'heal',
+    'quake',
+    'volcano',
+    'settle',
+    'meteor',
+  ),
 } satisfies Record<string, Authority>;
 /** One of the authorities that people have a word for, or one put together from two ends of two scales. */
 export type AuthKey = keyof typeof AUTHORITIES | `${Pole}+${Pole}`;
@@ -90,7 +104,9 @@ const PARTS: Record<Pole, Part> = {
 const madeUp = new Map<string, Authority>();
 function put(k: string): Authority {
   const [a, b] = k.split('+') as [Pole, Pole];
-  const nature = SCALES.map(([up, down]) => (a === up ? 1 : a === down ? -1 : b === up ? 0.7 : b === down ? -0.7 : 0));
+  const nature = SCALES.map(([up, down]) =>
+    a === up ? 1 : a === down ? -1 : b === up ? 0.7 : b === down ? -0.7 : 0,
+  );
   return {
     name: `${PARTS[b].like} ${PARTS[a].is}`,
     temper: PARTS[a].temper,
@@ -111,16 +127,21 @@ export function here(w: World, k: AuthKey): AuthKey {
   if (w.cfg.nature !== 'wild' || k.includes('+')) return k;
   const n = authority(k).nature;
   const scale = n
-    .map((v, i) => ({ i, v: Math.abs(v) + 0.5 * ((hash(w.cfg.seed, i, authority(k).name.length * 31 + k.length) % 100) / 100) }))
+    .map((v, i) => ({
+      i,
+      v: Math.abs(v) + 0.5 * ((hash(w.cfg.seed, i, authority(k).name.length * 31 + k.length) % 100) / 100),
+    }))
     .sort((a, b) => b.v - a.v);
-  const end = (i: number): Pole => SCALES[i][(n[i] || (hash(w.cfg.seed, i, k.length) % 2 ? 1 : -1)) > 0 ? 0 : 1];
+  const end = (i: number): Pole =>
+    SCALES[i][(n[i] || (hash(w.cfg.seed, i, k.length) % 2 ? 1 : -1)) > 0 ? 0 : 1];
   return `${end(scale[0].i)}+${end(scale[1].i)}`;
 }
 /** Is it, whatever it is called here, about this end of a scale? */
 export const about = (k: AuthKey, p: Pole) => k.startsWith(`${p}+`);
 export const isAuthority = (k: unknown): k is AuthKey =>
   typeof k === 'string' &&
-  (Object.hasOwn(AUTHORITIES, k) || (k.split('+').length === 2 && k.split('+').every(p => Object.hasOwn(PARTS, p))));
+  (Object.hasOwn(AUTHORITIES, k) ||
+    (k.split('+').length === 2 && k.split('+').every(p => Object.hasOwn(PARTS, p))));
 
 export interface Held {
   k: AuthKey;

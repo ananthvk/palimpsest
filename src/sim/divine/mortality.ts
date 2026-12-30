@@ -72,7 +72,12 @@ export function mortality(w: World, pan: Pan) {
 /** After a war in heaven: does the loser get up? */
 export function lastBlow(w: World, pan: Pan, win: God, lose: God): boolean {
   if (!pan.free || lose.id === pan.you) return false;
-  const weak = might(win) / might(lose) - 0.6 + 0.5 * matchup(w, win, lose) + (lose.power < 6 ? 0.35 : 0) - 1.2 * lose.share;
+  const weak =
+    might(win) / might(lose) -
+    0.6 +
+    0.5 * matchup(w, win, lose) +
+    (lose.power < 6 ? 0.35 : 0) -
+    1.2 * lose.share;
   if (!chance(w, 0.22 * clamp(weak, 0, 2) * num(w, 'godhood.die'))) return false;
   killGod(
     w,

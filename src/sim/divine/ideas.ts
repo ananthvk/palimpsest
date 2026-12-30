@@ -44,7 +44,8 @@ export const IDEAS: Record<string, Idea> = {
     name: 'rain',
     auth: ['storm', 'harvest'],
     pull: (w, i) => 0.9 * at(0.9 - w.boon[i]) + 0.12 * at(w.m.moist[i]),
-    first: 'The PEOPLE walk round the dry fields near TOWN with a drum, and stop at the first drop, out of tact',
+    first:
+      'The PEOPLE walk round the dry fields near TOWN with a drum, and stop at the first drop, out of tact',
     but: 'It can move a cloud from one valley to the next. Somebody is always in the other valley',
   },
   wind: {
@@ -58,21 +59,24 @@ export const IDEAS: Record<string, Idea> = {
     name: 'the fire in the kitchen',
     auth: ['hearth', 'love'],
     pull: (w, i) => 0.35 * at(0.75 - w.m.temp[i]) * at(1.2 - w.unrest[i]),
-    first: 'The first spoon of every meal near TOWN goes into the fire. The PEOPLE say that the fire has manners too',
+    first:
+      'The first spoon of every meal near TOWN goes into the fire. The PEOPLE say that the fire has manners too',
     but: 'It keeps a house together. It has never been any use against rain through the roof',
   },
   justice: {
     name: 'justice',
     auth: ['law', 'freedom'],
     pull: (w, i) => 0.5 * at(w.unrest[i]) * (w.city[i] ? 1 : 0.2),
-    first: 'Somebody in TOWN has painted a pair of scales on the wall of the court, on the outside. In the morning there are candles',
+    first:
+      'Somebody in TOWN has painted a pair of scales on the wall of the court, on the outside. In the morning there are candles',
     but: 'It knows who did it. It has never yet been called as a witness',
   },
   sleep: {
     name: 'sleep',
     auth: ['dream', 'night'],
     pull: (w, i) => 0.14 + 0.25 * at(w.unrest[i]),
-    first: 'The PEOPLE put a pebble under the pillow for sleep, who comes by with a sack and must have a reason to stop',
+    first:
+      'The PEOPLE put a pebble under the pillow for sleep, who comes by with a sack and must have a reason to stop',
     but: 'It can send a dream. What people do about it in the morning is not its department',
   },
   winter: {

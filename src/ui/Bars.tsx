@@ -36,9 +36,17 @@ export function TopBar({ menu }: { menu: () => void }) {
       <div className="year">
         <b>Year {Math.round(e.year)}</b>
         <span>
-          {past
-            ? `${[...e.eras].reverse().find(q => q.y <= e.year)?.n ?? 'The Age of First Fields'}, looking back`
-            : e.f?.era}
+          {past ? (
+            <>
+              {/* A phone drops the name of the age, which would push the year under the maps. */}
+              <span className="pastage">
+                {[...e.eras].reverse().find(q => q.y <= e.year)?.n ?? 'The Age of First Fields'},{' '}
+              </span>
+              looking back
+            </>
+          ) : (
+            e.f?.era
+          )}
         </span>
         {e.speed > 0 && e.speed <= 1 && (
           <i className="passing" key={e.f?.year} style={{ animationDuration: `${1 / e.speed}s` }} />

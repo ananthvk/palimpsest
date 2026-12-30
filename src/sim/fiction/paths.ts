@@ -104,7 +104,8 @@ const townOf = (w: World, b: { city: number }): City | undefined => {
   return c && !c.dead ? c : undefined;
 };
 const cellOf = (w: World, b: Beyonder) => w.cities[b.city]?.cell ?? -1;
-const rung = (d: Ways, b: Beyonder) => `sequence ${b.seq}, ${d.ways[b.way].rungs[9 - b.seq]}, on the ${d.ways[b.way].name} path`;
+const rung = (d: Ways, b: Beyonder) =>
+  `sequence ${b.seq}, ${d.ways[b.way].rungs[9 - b.seq]}, on the ${d.ways[b.way].name} path`;
 
 /** The town where a group finds its people, or keeps them. A church needs its own faithful, others need a crowd. */
 function townFor(w: World, g: Group | undefined): City | undefined {

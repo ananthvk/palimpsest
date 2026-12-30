@@ -1,5 +1,5 @@
 // Laws of enmity: who grows to hate whom, when they fight, how fronts move and how peace is made.
-import { bends, capitalFalls, lastTaken, paysNoMore } from './tellings';
+import { bends, capitalFalls, lastTaken, lettingGo, holyReasons, paysNoMore } from './tellings';
 import { skill } from './learning';
 import { hooks } from './hooks';
 import { edge } from './metals';
@@ -307,6 +307,13 @@ function ending(w: World, X: Polity, L: Polity): string {
           `It lasted ${Math.max(age, 1)} year${age > 1 ? 's' : ''}`,
           ...(know(w, L.cap, TK.coinage) ? [`Its first coins are still shiny`] : []),
           `Few had learned to spell it`,
+          L.reigns.length
+            ? `It went through ${L.reigns.length + 1} rulers in ${Math.max(age, 1)} years`
+            : `${l} was its only ruler`,
+          `The oldest of its laws is ${Math.max(age, 1)}`,
+          `Most of its people remember what came before it, and expect to remember this`,
+          `The paint on its frontier posts is not dry in places`,
+          `Maps that left it out turn out to have been early`,
         ]
       : age > 250
         ? [
@@ -480,7 +487,7 @@ export function war(w: World, a: Polity, d: Polity, why: string): War | null {
       w,
       'war',
       big ? 2 : 1,
-      `${P(a)} marches on ${P(d)}: ${{ reclaim: fresh(w, ['it wants lost land back', 'the old maps still show it larger', 'its people across the border are waiting', 'its grandmothers still name the lost villages']), faith: `priests of ${F(w.religions[a.rel])} promise paradise`, revenge: fresh(w, ['old wounds have not healed', 'every child there knows what was done', 'the last peace was only a rest']), riches: riches(w, a, d), land: greed(w, a, d), curse: 'heaven has put hatred in their hearts', omen: 'the sky has promised it' }[why] ?? 'no one remembers why'}`,
+      `${P(a)} marches on ${P(d)}: ${{ reclaim: fresh(w, ['it wants lost land back', 'the old maps still show it larger', 'its people across the border are waiting', 'its grandmothers still name the lost villages']), faith: fresh(w, holyReasons(F(w.religions[a.rel]), a.rel !== d.rel ? F(w.religions[d.rel]) : null)), revenge: fresh(w, ['old wounds have not healed', 'every child there knows what was done', 'the last peace was only a rest']), riches: riches(w, a, d), land: greed(w, a, d), curse: 'heaven has put hatred in their hearts', omen: 'the sky has promised it' }[why] ?? 'no one remembers why'}`,
       d.cap,
     );
   }
@@ -806,7 +813,7 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
       end(w, L, `Conquered by ${X.name}`);
     } else if (W.cause === 'independence' && win === 'a') {
       res = `${X.name} wins its independence`;
-      ev(w, 'war', 1, `${P(L)} recognises the independence of ${P(X)}`, X.cap);
+      ev(w, 'war', 1, fresh(w, lettingGo(P(L), P(X))), X.cap);
     } else if (
       (got > total * 0.35 || X.mil > L.mil * 3) &&
       L.cells < X.cells &&

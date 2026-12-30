@@ -71,8 +71,8 @@ export function DeadPage() {
       <section>
         <h3>Where everybody is</h3>
         <p>
-          There are {d.all} souls. Who dies goes somewhere, and after a while is born again. A new soul only grows
-          when nobody is waiting.
+          There are {d.all} souls. Who dies goes somewhere, and after a while is born again. A new soul only
+          grows when nobody is waiting.
         </p>
         <div className="tally">
           {d.count.map(c => (
@@ -154,8 +154,8 @@ export function SpiritPage({ s }: { s: Sel }) {
           </p>
         ) : (
           <p>
-            {d.gone ? 'Nobody can ask it now' : 'It is free'}. It has signed {d.signed || 'none'} so far. What it can
-            give: {d.gives.join('; ')}.
+            {d.gone ? 'Nobody can ask it now' : 'It is free'}. It has signed {d.signed || 'none'} so far. What
+            it can give: {d.gives.join('; ')}.
           </p>
         )}
       </section>

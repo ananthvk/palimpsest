@@ -5,6 +5,7 @@ import { Bar, Rich } from './Inspector';
 import './css/energy.css';
 
 const COLOURS = ['#8a6a44', '#4f8fa8', '#3b3f47', '#7a4a2a', '#d9a520', '#8a5aa8', '#5fb8a0', '#9a8f4a'];
+import { Years } from './Years';
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 /** Every source as a share of what was needed, through the years. White is what nobody had. */
@@ -17,7 +18,7 @@ function Shares({ d }: { d: EnergyD }) {
   let below = log.map(() => 0);
   return (
     <figure className="shares">
-      <svg viewBox={`0 0 ${w} ${h + 18}`} role="img" aria-label="Where power came from, through history">
+      <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label="Where power came from, through history">
         <rect width={w} height={h} fill="currentColor" opacity=".07" />
         {d.names.map((n, s) => {
           const top = log.map((l, k) => below[k] + l[s + 2] / Math.max(1, l[1]));
@@ -27,13 +28,8 @@ function Shares({ d }: { d: EnergyD }) {
           below = top;
           return <path key={n || s} d={path} fill={COLOURS[s]} />;
         })}
-        <text x="0" y={h + 14} fontSize="11" fill="currentColor">
-          {log[0][0]}
-        </text>
-        <text x={w} y={h + 14} fontSize="11" textAnchor="end" fill="currentColor">
-          {log[log.length - 1][0]}
-        </text>
       </svg>
+      <Years from={log[0][0]} to={log[log.length - 1][0]} />
     </figure>
   );
 }

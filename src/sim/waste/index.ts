@@ -1,6 +1,6 @@
 // What a world does with what it leaves behind. Every town looks at its dirt once in five years, and if it is bad enough,
 // changes to the way of being rid of it that seems best, given what it knows, what it can pay and what the neighbours say.
-import { P, V, ev, fresh, know } from '../core';
+import { P, V, ev, fresh, know, woven } from '../core';
 import { clamp } from '../dmath';
 import { gainOf } from '../magic';
 import { chance } from '../rng';
@@ -60,7 +60,10 @@ function makerOf(w: World, c: City): Maker {
     hum: mix.mana ?? 0,
     dev: w.dev[i],
     doctors: (s.built.hospital ? 0.7 : s.built.healers ? 0.15 : 0) + (know(w, i, TK.genes) ? 0.3 : 0),
-    wares: (know(w, i, TK.steam) ? 0.25 : 0) + (know(w, i, TK.electric) ? 0.35 : 0) + (know(w, i, TK.computers) ? 0.3 : 0),
+    wares:
+      (know(w, i, TK.steam) ? 0.25 : 0) +
+      (know(w, i, TK.electric) ? 0.35 : 0) +
+      (know(w, i, TK.computers) ? 0.3 : 0),
   };
 }
 const wealth = (p: Polity) => p.income / (6 + p.cells * 0.25);
@@ -130,13 +133,18 @@ function tell(s: Spot, k: Stuff, way: string) {
   if (w.firsts[ours]) return;
   w.firsts[mark] ??= w.year;
   w.firsts[ours] = w.year;
-  const what = k === 'ward' ? 'what the hospital throws out' : k === 'hot' ? 'the ash that glows' : `the ${KINDS[k].name.toLowerCase()}`;
+  const what =
+    k === 'ward'
+      ? 'what the hospital throws out'
+      : k === 'hot'
+        ? 'the ash that glows'
+        : `the ${KINDS[k].name.toLowerCase()}`;
   const to = way === 'abroad' && s.poor ? `. It goes to ${V(s.poor)}, which needs the money` : '';
   ev(
     w,
     'city',
     first && c.pop > 10 ? 1 : 0,
-    `${what.charAt(0).toUpperCase() + what.slice(1)} of ${V(c)} has become a question, and the answer is to ${x.name}. ${x.says}${to}`,
+    `${woven(w, [`${V(c)} has to do something about ${what}, and decides to ${x.name}`, `For years nobody in ${V(c)} mentions ${what}. Then the town decides to ${x.name}`, `The council of ${V(c)} spends a whole day on ${what}. The answer is to ${x.name}`, `Somebody in ${V(c)} has to think about ${what}. The thought is to ${x.name}`])}. ${x.says}${to}`,
     c.cell,
   );
 }

@@ -41,8 +41,12 @@ export interface Divine {
 const KEEP = 60;
 /** How much gods matter, from 0 (belief and nothing more) to 2. Worlds with mana have real ones unless told otherwise,
  *  and so do two in three of those made from nothing. */
-export const sway = (c: MapConfig) => 
-  asked(c, 'gods') ? dial(c, 'gods') : hasMana(c.nature) || (c.nature === 'wild' && hash(c.seed, 606) % 3 > 0) ? 1 : 0;
+export const sway = (c: MapConfig) =>
+  asked(c, 'gods')
+    ? dial(c, 'gods')
+    : hasMana(c.nature) || (c.nature === 'wild' && hash(c.seed, 606) % 3 > 0)
+      ? 1
+      : 0;
 
 /** Makes room for gods in a world. Nobody is up there yet. `fair` makes the player pay like anyone else. */
 export function openHeaven(w: World, hard: number, wise: boolean, fair: boolean): Pan {

@@ -2,7 +2,7 @@
 // Every ruler who keeps that faith has to live with them. Who bends depends on land, on faith and on how firm the crown sits.
 import { chance, pick, wpick } from './rng';
 import { clamp } from './dmath';
-import { F, P, V, cellsOf, ev, forget, fresh, holder } from './core';
+import { F, P, V, the, cellsOf, ev, forget, fresh, holder } from './core';
 import { TECHS, TK, has } from './tech';
 import { cap as upperFirst, wordFor, type Concept } from './language';
 import { INTRIGUE, loud, mortal, note, person, wrong, type Person } from './nobles';
@@ -371,7 +371,7 @@ function heal(w: World, r: Religion, s: See) {
       }
     }
     p.rel = x.id;
-    x.how = `Broke from ${r.name} after ${yrs} years of two heads`;
+    x.how = `Broke from ${the(r.name)} after ${yrs} years of two heads`;
     say(
       w,
       s,

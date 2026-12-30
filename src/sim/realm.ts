@@ -16,6 +16,7 @@ import { rnd, rint, gauss, chance, pick, wpick } from './rng';
 import { B, NL, bank, R, RES_VALUE, RESOURCES } from './terrain';
 import { TECHS, TK, eraOf, has } from './tech';
 import { C, F, P, V, the, cellsOf, ev, fresh, holder, ink, kin, know } from './core';
+import { newSeat } from './tellings';
 import { dial } from './make';
 import { wanted } from './seams';
 import { headway } from './airs';
@@ -795,10 +796,22 @@ export function moveCapital(w: World, p: Polity, cs: Int32Array) {
       b = i;
     }
   }
+  const old = w.cities[w.city[p.cap]];
+  const thief = w.own[p.cap] !== p.id ? w.pol[w.own[p.cap]] : null;
   p.cap = b;
   p.capY = w.year;
   if (!w.city[b]) addCity(w, b, p.id);
-  if (cs.length > 6) ev(w, 'state', 1, `${P(p)} moves its seat to ${V(w.cities[w.city[b]])}`, b);
+  if (cs.length > 6)
+    ev(
+      w,
+      'state',
+      1,
+      fresh(
+        w,
+        newSeat(P(p), V(w.cities[w.city[b]]), old && !old.dead ? V(old) : null, thief ? P(thief) : null),
+      ),
+      b,
+    );
   w.dist[b] = 0;
 }
 export function end(w: World, p: Polity, why: string) {
@@ -1190,7 +1203,7 @@ export function revolt(w: World, p: Polity, cs: Int32Array, force = -1) {
     w.unrest[s] *= 0.6;
     return;
   }
-  const n = secede(w, p, g, s, `Rose against ${p.name}`);
+  const n = secede(w, p, g, s, `Rose against ${the(p.name)}`);
   const back = n.how.startsWith('Restored');
   ev(
     w,

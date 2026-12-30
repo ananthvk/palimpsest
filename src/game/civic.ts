@@ -1,5 +1,5 @@
 // What a town's page says about daily life in it, and what a realm's page says about how it fights.
-import { V } from '../sim/core';
+import { P, V } from '../sim/core';
 import { FORT_NAME } from '../sim/forts';
 import { WHY, refuses } from '../sim/banners';
 import { WAYS } from '../sim/tactics';
@@ -72,7 +72,7 @@ export function armyOf(w: World, id: number): ArmyD | null {
     ways: (p.ways ?? []).map(x => ({
       name: x.name.charAt(0).toUpperCase() + x.name.slice(1),
       what: WAYS[x.k].what,
-      how: `${x.from && w.pol[x.from] ? `Learned from [[p${x.from}|${w.pol[x.from].name}]] in ${x.y}` : `First tried by ${x.by} in ${x.y}`}${x.used > 9 ? `, and used in ${x.used} battles since` : ''}`,
+      how: `${x.from && w.pol[x.from] ? `Learned from ${P(w.pol[x.from])} in year ${x.y}` : `First tried by ${x.by} in year ${x.y}`}${x.used > 9 ? `, and used in ${x.used} battles since` : ''}`,
     })),
     forts: (w.forts ?? [])
       .filter(f => !f.gone && f.own === id)

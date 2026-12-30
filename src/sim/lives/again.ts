@@ -96,7 +96,9 @@ export const MEMORIES: LifeLaw[] = [
     odds: x => (x.l.before && x.age > 8 ? 0.06 : 0),
     does: x => {
       const was = old(x);
-      const kin = was?.people.find(p => !p.died && (p.role === 'child' || p.role === 'spouse') && x.w.year - p.born < 95);
+      const kin = was?.people.find(
+        p => !p.died && (p.role === 'child' || p.role === 'spouse') && x.w.year - p.born < 95,
+      );
       if (!was || !kin || apart(x.w.m, was.cell, x.l.cell) > 60) return;
       tell(
         x,

@@ -110,13 +110,17 @@ function mood(w: World, s: Spirit) {
   w.boon[i] *= 1 + 0.03 * by;
   w.unrest[i] = clamp(w.unrest[i] - 0.01 * by);
   // Its home is what it is. Build over it and it changes.
-  if (s.kind !== 'house' && s.kind !== 'elder')
-    {s.heart = clamp(s.heart - 0.004 * clamp(w.dev[i] - 0.45), -1, 1);}
+  if (s.kind !== 'house' && s.kind !== 'elder') {
+    s.heart = clamp(s.heart - 0.004 * clamp(w.dev[i] - 0.45), -1, 1);
+  }
   if (!chance(w, 0.02)) return;
   const at = nearCity(w, i);
   const does = s.heart > 0.15 ? SPIRITS[s.kind].good : s.heart < -0.15 ? SPIRITS[s.kind].bad : [];
   if (!does.length) return;
-  const line = fresh(w, does.map(l => l.replaceAll('AT', at).replaceAll('IT', Z(s))));
+  const line = fresh(
+    w,
+    does.map(l => l.replaceAll('AT', at).replaceAll('IT', Z(s))),
+  );
   // The same thing twice from the same spirit is a habit, and nobody tells it twice.
   if (s.log.some(l => l[1] === line)) return;
   if (s.heart < 0) w.pop[i] *= 0.998;
@@ -184,8 +188,9 @@ function keep(w: World, s: Spirit) {
 /** What spirits add to the army of a realm that has their word. */
 export const sworn = (w: World, p: Polity): number => {
   let n = 0;
-  for (const s of w.spirits?.all ?? [])
-    {if (!s.gone && s.pact?.pol === p.id && s.pact.gift === 'arms') n += 0.22 * s.might;}
+  for (const s of w.spirits?.all ?? []) {
+    if (!s.gone && s.pact?.pol === p.id && s.pact.gift === 'arms') n += 0.22 * s.might;
+  }
   return Math.min(0.5, n);
 };
 export function wakeful(w: World) {

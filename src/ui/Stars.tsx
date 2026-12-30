@@ -45,7 +45,7 @@ function List({ title, all }: { title: string; all: Star[] }) {
               <button className="link" onClick={() => show(s)}>
                 {x.name}
               </button>
-              , marked in {x.y}{' '}
+              , marked in year {x.y}{' '}
               <button className="turn" aria-label={`Remove ${x.name}`} onClick={() => E.star(s, x.name)}>
                 Remove
               </button>

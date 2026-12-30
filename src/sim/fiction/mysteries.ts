@@ -16,34 +16,47 @@ const WISDOM = 'the God of Knowledge and Wisdom';
 /** What each rung is called, from sequence 9 at the foot to sequence 0 at the top. */
 const RUNGS: Record<string, string> = {
   Fool: 'Seer, Clown, Magician, Faceless, Marionettist, Bizarro Sorcerer, Scholar of Yore, Miracle Invoker, Attendant of Mysteries, Fool',
-  Error: 'Marauder, Swindler, Cryptologist, Prometheus, Dream Stealer, Parasite, Mentor of Deceit, Trojan Horse of Destiny, Worm of Time, Error',
+  Error:
+    'Marauder, Swindler, Cryptologist, Prometheus, Dream Stealer, Parasite, Mentor of Deceit, Trojan Horse of Destiny, Worm of Time, Error',
   Door: 'Apprentice, Trickmaster, Astrologer, Scribe, Traveler, Secrets Sorcerer, Wanderer, Planeswalker, Key of Stars, Door',
-  Visionary: 'Spectator, Telepathist, Psychiatrist, Hypnotist, Dreamwalker, Manipulator, Dream Weaver, Discerner, Author, Visionary',
+  Visionary:
+    'Spectator, Telepathist, Psychiatrist, Hypnotist, Dreamwalker, Manipulator, Dream Weaver, Discerner, Author, Visionary',
   Sun: 'Bard, Light Suppliant, Solar High Priest, Notary, Priest of Light, Unshadowed, Justice Mentor, Lightseeker, White Angel, Sun',
-  Tyrant: 'Sailor, Folk of Rage, Seafarer, Wind-blessed, Ocean Songster, Cataclysmic Interrer, Sea King, Calamity, Thunder God, Tyrant',
-  'White Tower': 'Reader, Student of Ratiocination, Detective, Polymath, Mysticism Magister, Prophet, Cognizer, Wisdom Angel, Omniscient Eye, White Tower',
-  'Hanged Man': 'Secrets Suppliant, Listener, Shadow Ascetic, Rose Bishop, Shepherd, Black Knight, Trinity Templar, Profane Presbyter, Dark Angel, Hanged Man',
-  Darkness: 'Sleepless, Midnight Poet, Nightmare, Soul Assurer, Spirit Warlock, Nightwatcher, Horror Bishop, Servant of Concealment, Knight of Misfortune, Darkness',
-  Death: 'Corpse Collector, Gravedigger, Spirit Medium, Spirit Guide, Gatekeeper, Undying, Ferryman, Death Consul, Pale Emperor, Death',
-  'Twilight Giant': 'Warrior, Pugilist, Weapon Master, Dawn Paladin, Guardian, Demon Hunter, Silver Knight, Glory, Hand of God, Twilight Giant',
-  Demoness: 'Assassin, Instigator, Witch, Pleasure, Affliction, Despair, Unaging, Catastrophe, Apocalypse, Demoness',
-  'Red Priest': 'Hunter, Provoker, Pyromaniac, Conspirer, Reaper, Iron-blooded Knight, War Bishop, Weather Warlock, Conqueror, Red Priest',
-  Hermit: 'Mystery Pryer, Melee Scholar, Warlock, Scrolls Professor, Constellations Master, Mysticologist, Clairvoyant, Sage, Knowledge Emperor, Hermit',
-  Paragon: 'Savant, Archaeologist, Appraiser, Artisan, Astronomer, Alchemist, Arcane Scholar, Knowledge Magister, Illuminator, Paragon',
-  'Wheel of Fortune': 'Monster, Robot, Lucky One, Calamity Priest, Winner, Misfortune Mage, Chaoswalker, Soothsayer, Snake of Mercury, Wheel of Fortune',
-  Mother: 'Planter, Doctor, Harvest Priest, Biologist, Druid, Ancient Alchemist, Pallbearer, Desolate Matriarch, Naturewalker, Mother',
+  Tyrant:
+    'Sailor, Folk of Rage, Seafarer, Wind-blessed, Ocean Songster, Cataclysmic Interrer, Sea King, Calamity, Thunder God, Tyrant',
+  'White Tower':
+    'Reader, Student of Ratiocination, Detective, Polymath, Mysticism Magister, Prophet, Cognizer, Wisdom Angel, Omniscient Eye, White Tower',
+  'Hanged Man':
+    'Secrets Suppliant, Listener, Shadow Ascetic, Rose Bishop, Shepherd, Black Knight, Trinity Templar, Profane Presbyter, Dark Angel, Hanged Man',
+  Darkness:
+    'Sleepless, Midnight Poet, Nightmare, Soul Assurer, Spirit Warlock, Nightwatcher, Horror Bishop, Servant of Concealment, Knight of Misfortune, Darkness',
+  Death:
+    'Corpse Collector, Gravedigger, Spirit Medium, Spirit Guide, Gatekeeper, Undying, Ferryman, Death Consul, Pale Emperor, Death',
+  'Twilight Giant':
+    'Warrior, Pugilist, Weapon Master, Dawn Paladin, Guardian, Demon Hunter, Silver Knight, Glory, Hand of God, Twilight Giant',
+  Demoness:
+    'Assassin, Instigator, Witch, Pleasure, Affliction, Despair, Unaging, Catastrophe, Apocalypse, Demoness',
+  'Red Priest':
+    'Hunter, Provoker, Pyromaniac, Conspirer, Reaper, Iron-blooded Knight, War Bishop, Weather Warlock, Conqueror, Red Priest',
+  Hermit:
+    'Mystery Pryer, Melee Scholar, Warlock, Scrolls Professor, Constellations Master, Mysticologist, Clairvoyant, Sage, Knowledge Emperor, Hermit',
+  Paragon:
+    'Savant, Archaeologist, Appraiser, Artisan, Astronomer, Alchemist, Arcane Scholar, Knowledge Magister, Illuminator, Paragon',
+  'Wheel of Fortune':
+    'Monster, Robot, Lucky One, Calamity Priest, Winner, Misfortune Mage, Chaoswalker, Soothsayer, Snake of Mercury, Wheel of Fortune',
+  Mother:
+    'Planter, Doctor, Harvest Priest, Biologist, Druid, Ancient Alchemist, Pallbearer, Desolate Matriarch, Naturewalker, Mother',
   Moon: 'Apothecary, Beast Tamer, Vampire, Potions Professor, Scarlet Scholar, Shaman King, High Summoner, Life-Giver, Beauty Goddess, Moon',
-  Abyss: 'Criminal, Unwinged Angel, Serial Killer, Devil, Desire Apostle, Demon, Blatherer, Bloody Archduke, Filthy Monarch, Abyss',
-  Chained: 'Prisoner, Lunatic, Werewolf, Zombie, Wraith, Puppet, Disciple of Silence, Ancient Bane, Abomination, Chained',
-  'Black Emperor': 'Lawyer, Barbarian, Briber, Baron of Corruption, Mentor of Disorder, Earl of the Fallen, Frenzied Mage, Duke of Entropy, Prince of Abolition, Black Emperor',
-  Justiciar: 'Arbiter, Sheriff, Interrogator, Judge, Disciplinary Paladin, Imperative Mage, Chaos Hunter, Balancer, Hand of Order, Justiciar',
+  Abyss:
+    'Criminal, Unwinged Angel, Serial Killer, Devil, Desire Apostle, Demon, Blatherer, Bloody Archduke, Filthy Monarch, Abyss',
+  Chained:
+    'Prisoner, Lunatic, Werewolf, Zombie, Wraith, Puppet, Disciple of Silence, Ancient Bane, Abomination, Chained',
+  'Black Emperor':
+    'Lawyer, Barbarian, Briber, Baron of Corruption, Mentor of Disorder, Earl of the Fallen, Frenzied Mage, Duke of Entropy, Prince of Abolition, Black Emperor',
+  Justiciar:
+    'Arbiter, Sheriff, Interrogator, Judge, Disciplinary Paladin, Imperative Mage, Chaos Hunter, Balancer, Hand of Order, Justiciar',
 };
-const way = (
-  name: string,
-  does: string,
-  auth: Way['auth'],
-  held?: string,
-): Way => ({
+const way = (name: string, does: string, auth: Way['auth'], held?: string): Way => ({
   name,
   rungs: RUNGS[name].split(', '),
   does,
@@ -620,30 +633,12 @@ export const MYSTERIES: Pack = {
       way('Error', 'Theft, of purses first and of fates later', ['hoard', 'luck']),
       way('Visionary', 'Watching people until they are easy to move', ['dream', 'thought']),
       way('Tyrant', 'Water, wind and lightning', ['storm', 'sea'], STORMS),
-      way(
-        'White Tower',
-        'Reasoning, and copying what it has understood',
-        ['lore', 'memory'],
-        WISDOM,
-      ),
+      way('White Tower', 'Reasoning, and copying what it has understood', ['lore', 'memory'], WISDOM),
       way('Sun', 'Song, light and driving things out', ['sun', 'law'], SUN),
-      way('Hanged Man', 'Sacrifice, shadows and listening to what should not talk', [
-        'void',
-        'sickness',
-      ]),
-      way(
-        'Darkness',
-        'The night, sleep and what is hidden in them',
-        ['night', 'dream'],
-        EVERNIGHT,
-      ),
+      way('Hanged Man', 'Sacrifice, shadows and listening to what should not talk', ['void', 'sickness']),
+      way('Darkness', 'The night, sleep and what is hidden in them', ['night', 'dream'], EVERNIGHT),
       way('Death', 'Spirits, bodies and the door between', ['death']),
-      way(
-        'Twilight Giant',
-        'Strength, weapons and standing in front',
-        ['war', 'mountain'],
-        COMBAT,
-      ),
+      way('Twilight Giant', 'Strength, weapons and standing in front', ['war', 'mountain'], COMBAT),
       way('Red Priest', 'Traps, provocation and fire', ['war', 'fire']),
       way('Demoness', 'Curses, charm and misfortune for others', ['sickness', 'love']),
       way('Wheel of Fortune', 'Luck, bad luck and knowing which is next', ['luck']),

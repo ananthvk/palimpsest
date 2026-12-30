@@ -204,13 +204,14 @@ export function bind(w: World) {
       continue;
     }
     hunted(w, b);
-    if (!b.gone && !v && chance(w, mortal(w, b.who)))
-      {end(
+    if (!b.gone && !v && chance(w, mortal(w, b.who))) {
+      end(
         w,
         b,
         'dead of old age',
         `${N(b)} dies, ${manner(b.who)} to the last. The dead carry the coffin, and then lie down in a row beside it`,
-      );}
+      );
+    }
   }
   if (s.binders.length > 30) s.binders = s.binders.slice(-30);
 }
@@ -225,7 +226,15 @@ export function feast(w: World) {
       q =>
         !q.fell &&
         q.id !== pan.you &&
-        q.auth?.some(h => h.k === 'void' || h.k === 'death' || h.k === 'night' || h.k === 'sickness' || about(h.k, 'dead') || about(h.k, 'dark')),
+        q.auth?.some(
+          h =>
+            h.k === 'void' ||
+            h.k === 'death' ||
+            h.k === 'night' ||
+            h.k === 'sickness' ||
+            about(h.k, 'dead') ||
+            about(h.k, 'dark'),
+        ),
     ),
     q => 1 + q.power,
   );

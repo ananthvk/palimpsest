@@ -102,7 +102,8 @@ function Self({ g, d, d0 }: { g: God; d: GodD | undefined; d0: HeavenD }) {
     <>
       <p>
         You are a {d.title}. You were {d.was}. {cap(pc(g.share))} of all people pray to you, which gives{' '}
-        {g.income.toFixed(2)} divine points a year. Miracles that suit you cost less, and the others more.
+        {g.income < 0.005 ? 'no divine points yet' : `${g.income.toFixed(2)} divine points a year`}. Miracles
+        that suit you cost less, and the others more.
       </p>
       <ul className="own mine">
         {d.auth.map((h, i) => (
@@ -164,8 +165,8 @@ function Strain({ d, you }: { d: GodD; you?: boolean }) {
   return (
     <div className="strain">
       <p>
-        {say}, and it is getting {d.heavier ? 'worse' : 'better'}. Weighing on {you ? 'you' : 'it'}, the heaviest
-        first: {d.weighs.map(x => x.why).join('; ') || 'nothing much'}.
+        {say}, and it is getting {d.heavier ? 'worse' : 'better'}. Weighing on {you ? 'you' : 'it'}, the
+        heaviest first: {d.weighs.map(x => x.why).join('; ') || 'nothing much'}.
       </p>
       <span className={`far ${d.strain > 0.6 ? 'bad' : ''}`}>
         <i style={{ width: `${100 * d.strain}%` }} />
@@ -173,13 +174,11 @@ function Strain({ d, you }: { d: GodD; you?: boolean }) {
       {you && d.strain > 0.2 && (
         <>
           <p>
-            You could let some of it out, as a calamity. It would fall on the people who pray to you, take about{' '}
-            {pc(d.relief)} off, and cost you two fifths of your points. They will remember it for two generations, and while
-            they do each one costs more faith and helps less.
+            You could let some of it out, as a calamity. It would fall on the people who pray to you, take
+            about {pc(d.relief)} off, and cost you two fifths of your points. They will remember it for two
+            generations, and while they do each one costs more faith and helps less.
           </p>
-          <button onClick={() => order(ORDER.vent)}>
-            Let it out on them
-          </button>
+          <button onClick={() => order(ORDER.vent)}>Let it out on them</button>
         </>
       )}
     </div>
@@ -191,7 +190,8 @@ function Table() {
   const t = useAnswer<TableD>('authorities', 0, 1000);
   const [at, setAt] = useState(0);
   if (!t) return null;
-  const pick = (f: (j: number) => boolean) => t.names.map((n, j) => ({ n, j })).filter(x => x.j !== at && f(x.j));
+  const pick = (f: (j: number) => boolean) =>
+    t.names.map((n, j) => ({ n, j })).filter(x => x.j !== at && f(x.j));
   const wins = pick(j => t.beats[at][j] > 0);
   const loses = pick(j => t.beats[at][j] < 0);
   const apart = pick(j => t.apart[at][j]);
@@ -199,8 +199,8 @@ function Table() {
     <details className="table">
       <summary>What beats what</summary>
       <p>
-        It counts when gods fight and when one steals from another. Nothing here beats everything. Two that want to be
-        apart can be held by one god, and it will feel it.
+        It counts when gods fight and when one steals from another. Nothing here beats everything. Two that
+        want to be apart can be held by one god, and it will feel it.
       </p>
       <label>
         A god of{' '}
@@ -402,9 +402,7 @@ function One({ g, d, theft }: { g: God; d: GodD; theft: number }) {
       ))}
       {!g.fell && <Strain d={d} />}
       {mine && Math.abs(d.edge) > 0.15 && (
-        <p>
-          What it is god of {d.edge > 0 ? 'has the better of' : 'gives way to'} what you are god of.
-        </p>
+        <p>What it is god of {d.edge > 0 ? 'has the better of' : 'gives way to'} what you are god of.</p>
       )}
       {!mine && <Authorities d={d} />}
       {mine && (
@@ -512,7 +510,7 @@ function Birth({ close }: { close: () => void }) {
               <span className="say">{x.name || cap(x.was)}</span>
               <span className="meta">
                 <span>
-                  {x.name ? `${cap(x.was)} near ` : 'Near '}
+                  {x.name ? `${cap(x.was)}, near ` : 'Near '}
                   {x.at.replace(/\[\[\w+\|([^\]]+)\]\]/g, '$1')}, {millions(x.souls)} people within earshot
                 </span>
               </span>

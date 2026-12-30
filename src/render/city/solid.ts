@@ -2,6 +2,7 @@
 // front, so that what is near covers what is far.
 import { len, type House, type Pt, type Ward } from '../../game/plan';
 import type { Shop } from '../../game/trades';
+import { statue } from '../art';
 import { empty, facing, flagOf, grand, stands, wells, type Show, type View } from '../plan';
 import { block, cone, drum, faces, flag, grow, square, type Pen } from './blocks';
 import { crown, type Species } from './crowns';
@@ -42,9 +43,49 @@ export function paintSolid(g: G2, s: Show, v: View) {
       },
     ]);
   }
+  statues(q, s, all);
   all.sort((a, b) => a[0] - b[0]);
   for (const [, f] of all) f();
 }
+const cast = new Map<number, HTMLCanvasElement>();
+/** Statues in the squares: the first on the market, the next in front of whatever is grandest. */
+function statues(q: Pen, s: Show, all: Thing[]) {
+  const spots = s.p.wards.filter(w => w.i < s.n && !empty(s, w) && !s.ash.has(w.i));
+  const at = [
+    ...spots.filter(w => w.use === 'market'),
+    ...spots.filter(w => w.use === 'park'),
+    ...spots.filter(grand),
+  ];
+  (s.p.in.statues ?? [])
+    .filter(x => x.y <= s.t.year)
+    .slice(0, at.length)
+    .forEach((x, k) => {
+      const w = at[k];
+      const p: Pt = grand(w) ? edge(w) : w.p;
+      let c = cast.get(x.shown.id * 1e6 + x.shown.seed);
+      if (!c) {
+        c = document.createElement('canvas');
+        c.width = 240;
+        c.height = 300;
+        statue(c.getContext('2d')!, x.shown, 240, 300, true);
+        if (cast.size > 40) cast.clear();
+        cast.set(x.shown.id * 1e6 + x.shown.seed, c);
+      }
+      const pic = c;
+      all.push([
+        deep(p) + 0.3,
+        () => {
+          const [a, b] = up(p);
+          q.g.drawImage(pic, a - 1.6, b - 3.8, 3.2, 4);
+        },
+      ]);
+    });
+}
+/** The corner of a ward that is nearest to whoever is looking. */
+const edge = (w: Ward): Pt => {
+  const c = w.poly.reduce((a, b) => (deep(b) > deep(a) ? b : a));
+  return [c[0] * 0.8 + w.p[0] * 0.2, c[1] * 0.8 + w.p[1] * 0.2];
+};
 const clayOf = (s: Show): RGB => s.style.tint.tile ?? hex('#c26a49');
 function quarter(q: Pen, s: Show, w: Ward, all: Thing[]) {
   const l = s.look(w);

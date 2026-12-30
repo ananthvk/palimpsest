@@ -50,6 +50,7 @@ export interface Culture {
   brew?: Partial<Record<import('./herbs/parts').Boon, number>>;
   cares?: Record<string, number>;
   /** Metals it can make, and what it makes of them. See metals/. */ metal?: import('./metals').Smithy;
+  /** The school its painters follow, in w.canon. */ school?: number;
   /** The style it builds in, in w.styles. */ style?: number;
 }
 export interface Religion {
@@ -364,6 +365,7 @@ export interface World {
   wars: War[];
   routes: Route[];
   /** Alloys, first smiths and what fell from the sky. See metals/. */ metals?: import('./metals').Metals;
+  /** Schools of art and what they made. See art/. */ canon?: import('./art').Canon;
   /** Every way of building there ever was. See building/. */ styles?: import('./building').Style[];
   roads?: Road[];
   alive: number[];

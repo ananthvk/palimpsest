@@ -29,6 +29,10 @@ export interface PlanIn {
   wonders: { name: string; kind: string; y: number; gone: number }[];
   over: PlanIn | null;
   /** What it was built of, and in which styles. */ build?: BuildIn | null;
+  /** Statues out in the open, with the year each was set up. */ statues?: {
+    y: number;
+    shown: import('./art').Shown;
+  }[];
   /** How wooded the country is, 0 to 1. */ green?: number;
   /** Which of the local fruits grow in rows. */ orchards?: boolean;
 }

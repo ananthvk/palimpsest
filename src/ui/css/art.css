@@ -1,0 +1,65 @@
+.artwall {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 10px 0;
+}
+.artwall button {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 0 0 6px;
+  border: 0;
+  background: none;
+  text-align: left;
+  white-space: normal;
+  box-shadow: none;
+}
+.artwall canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 3px;
+}
+.artwall b {
+  margin-top: 4px;
+  line-height: 1.25;
+}
+.artwall small {
+  opacity: 0.75;
+}
+.artwall .gone canvas {
+  opacity: 0.55;
+  filter: grayscale(0.7);
+}
+.artpage > canvas {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  margin: 8px auto;
+}
+.artpage ul {
+  margin: 4px 0;
+  padding-left: 1.2em;
+}
+.artschool h4 {
+  margin: 0 0 4px;
+}
+.artschool p {
+  margin: 4px 0;
+}
+.artschool .pots {
+  display: flex;
+  gap: 4px;
+}
+.artschool .pots i {
+  width: 22px;
+  height: 14px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.18);
+}
+.artschools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px 32px;
+}

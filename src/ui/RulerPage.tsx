@@ -2,6 +2,7 @@
 import type { PolityD } from '../protocol';
 import type { Ev } from '../sim/types';
 import { Lines } from './Event';
+import { RulerArt } from './Art';
 import { Portrait } from './Heraldry';
 import { Bar, Rich, useDetail } from './Inspector';
 import { E, useEngine, type Sel } from './engine';
@@ -104,6 +105,7 @@ export function RulerPage({ s }: { s: Sel }) {
         {!now && past.how && <p>The end: {past.how}.</p>}
         {told.length > 0 && <Lines list={told} />}
       </section>
+      <RulerArt id={s.id} />
       <div className="rowbtn">
         {before && <Next pol={pol} nth={nth - 1} say={`Before: ${before.name}`} />}
         {after ? (

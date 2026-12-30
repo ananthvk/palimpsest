@@ -17,7 +17,15 @@ import { PastOf } from './Event';
 import { rulerId } from './RulerPage';
 import { position } from '../game/place';
 
-const KIND: Record<string, Sel['kind']> = { p: 'polity', c: 'culture', r: 'religion', t: 'city', b: 'beast' };
+const KIND: Record<string, Sel['kind']> = {
+  p: 'polity',
+  c: 'culture',
+  r: 'religion',
+  t: 'city',
+  b: 'beast',
+  a: 'piece',
+  e: 'plant',
+};
 export function Rich({ s }: { s: string }) {
   const parts = s.split(/(\[\[\w\d+\|[^\]]+\]\])/g);
   return (

@@ -6,6 +6,7 @@ import { CityMinds, MachinesPage, RealmMinds } from './Machines';
 import { EnergyPage, HearthPart, Larder, LifeHere } from './Energy';
 import { GrowsHere, HabitPart, MedicinePage, PlantPage, SacredPlant } from './Herbs';
 import { BuildingPage, PeopleBuild, TownBuild } from './Building';
+import { ArtPage, CityArt, PeopleArt, PiecePage } from './Art';
 import { MetalPage, SmithyPart } from './Metals';
 import { DramaPage } from './Dramas';
 import { LifePage, LiveHere } from './Lives';
@@ -67,9 +68,9 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
     RealmMagic,
     Believed,
   ],
-  culture: [Ways, PeopleBuild, SmithyPart, Birth, PeopleMagic, PeopleNames, PeopleSky],
+  culture: [Ways, PeopleBuild, PeopleArt, SmithyPart, Birth, PeopleMagic, PeopleNames, PeopleSky],
   religion: [Sacred, SacredPlant, SeePart],
-  city: [LiveHere, CityLife, TownBuild, Larder, CityMinds, Market, CityGuards, CityNames],
+  city: [LiveHere, CityLife, TownBuild, CityArt, Larder, CityMinds, Market, CityGuards, CityNames],
   cell: [GrowsHere, LifeHere, ClimateHere, LawHere],
 };
 /** Pages of their own for kinds of thing that the inspector does not know by heart. */
@@ -80,6 +81,7 @@ export const PAGES: Partial<Record<Sel['kind'], ComponentType<{ s: Sel }>>> = {
   life: LifePage,
   drama: DramaPage,
   plant: PlantPage,
+  piece: PiecePage,
 };
 export function More({ s }: { s: Sel }) {
   return (
@@ -107,6 +109,7 @@ export const TABS: {
   { key: 'minds', name: 'Machines that think', when: () => !!E.f?.minds, page: MachinesPage },
   { key: 'questions', name: 'Great questions', page: Questions },
   { key: 'building', name: 'Ways to build', page: BuildingPage },
+  { key: 'art', name: 'Art', when: () => madeUp() && !!E.f?.year, page: ArtPage },
   { key: 'metals', name: 'Smiths and alloys', page: MetalPage },
   { key: 'medicine', name: 'Medicine', page: MedicinePage },
   { key: 'energy', name: 'Energy', page: EnergyPage },

@@ -70,6 +70,16 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 - Towns that have been hit may build something against the next time. Faiths tell of the great ones in their stories.
 - Encyclopedia page Calamities. `scripts/woes.ts` counts them.
 
+## Art
+
+What changed: a new law, `art` (`src/sim/art/`). Towns with more than they eat make things to look at. `media.ts` lists what art can be made of and what each kind waits for, `manner.ts` lists how a people sees (line, body, space, colours out of the local ground and flowers), and `index.ts` picks a true subject: the ruler of that year, the god as that place carves it, a war that just ended, a beast, a plant, the town. Schools begin with a people, break apart over one thing the young are tired of, and spread along trade routes. Pieces are carried off when a city is taken, brought home, smashed where a faith forbids faces, melted when the treasury is empty, and worn away by time. The best remembered 260 are kept.
+
+Drawing: `src/render/art/scene.ts` paints the subject the way the school sets things, `surface.ts` makes the same picture again in wool, small stones, glass, ink, sand, light or bronze. A new kind of art is one entry in `MEDIA` and, if its surface is new, one function in `SURFACES`. The encyclopedia has a page Art, and towns, peoples and rulers show their pieces. The best statues of a town stand in its squares in the angled view.
+
+Why: he asked for art as a dimension of its own, grown from region and faith.
+
+Learned: painting the scene first and the material second means every subject works on every surface without extra code. Not done for the Earth with real names, because it would invent artists.
+
 ## Metals from ore up
 
 - **What.** A metal is a row of numbers (`src/sim/metals/elements.ts`): hard, tough, heavy, melting point, heat needed for the ore, rust, rarity, grain, wire, shine, mana, the divine. Earth has true values. Other worlds take what the encyclopedia already knew about their metals and roll the rest, plus some that are on no map and lie in seams under the mountains.

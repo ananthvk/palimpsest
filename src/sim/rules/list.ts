@@ -245,6 +245,16 @@ export const RULES = {
     name: 'What towns build',
     says: 'Towns build what they lack: wells after thirst, walls after fire, watch houses after theft',
   },
+  art: {
+    group: 'Work and trade',
+    name: 'Art',
+    says: 'Towns with more than they eat carve, weave and paint what they see. Schools rise against their teachers, and pieces are stolen, smashed and lost',
+    nums: {
+      muse: [0, 6, 1, 'How much is made'],
+      revolt: [0, 6, 1, 'How often the young have had enough'],
+    },
+    needs: 'made up',
+  },
   metals: {
     group: 'Work and trade',
     name: 'From ore to metal',

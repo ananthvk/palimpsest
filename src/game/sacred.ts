@@ -90,7 +90,8 @@ function signOf(w: World, r: Religion): SacredD['sign'] {
     why: `${capital(shows)}${fold > 1 ? `, ${['', '', 'twice', 'three times', 'four times', '', 'six times'][fold]} round one point` : ''}. ${auth && PICTURE_OF[auth] ? `It is there because ${g!.name} is a god of ${AUTHORITIES[auth].name}` : 'It is what the first believers saw from the door'}`,
   };
 }
-function idolAt(w: World, r: Religion, cell: number, at: string, y: number): Idol {
+/** A god as the people of one place carve it. */
+export function idolAt(w: World, r: Religion, cell: number, at: string, y: number): Idol {
   const m = w.m;
   const b = m.biome[cell];
   const pick = <T>(a: T[], k: number): T => a[hash(cell, r.id, k) % a.length];

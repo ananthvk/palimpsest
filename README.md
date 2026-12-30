@@ -9,6 +9,7 @@ Nothing in the world is scripted. Terrain, climate, peoples, languages, faiths, 
 - **Pantheon.** Four gods, one world. Choose a people, live on their worship, and win three in five souls before three rival gods do. The rivals spend the same power on the same miracles. Your worshippers pray about what is really happening to them, and answering pays. Rivals offer pacts, demand tribute, and remember betrayals. When any god nears half of all souls, the others swear a league of heaven against it and strike at its greatest realm. If that god is you, your people see the strike coming and you can still turn it aside.
 - **Sandbox.** Watch, or use any of 27 powers at no cost. Turn the world's own laws up or down while it runs: hunger for war, fervour, drift of speech, curiosity, loyalty, calamity, bounty. Drag the timeline to look at the past. Rewind to any year, change something or roll new luck, and compare the new history with the one you undid.
 - **The Oracle.** You speak prophecies about a world that does not know you exist, then spend limited influence making them come true. The odds are real: before each chapter the game plays the future forward many times and counts what happens. Unlikely prophecies pay more.
+- **Today's challenge.** One world and one goal a day, the same for everyone: raise the smallest realm, bring down the greatest, grow a great city. Every power is free, and the fewest miracles wins.
 
 History does not stop at the modern age. Realms found councils to keep the peace, great powers can end the world in an afternoon and leave the survivors to relearn it, and some people build arks and go.
 
@@ -38,6 +39,7 @@ npm install
 npm run dev        # play locally
 npm test           # laws hold, history replays exactly
 npx tsx scripts/pantheon.ts smart 1,2,3   # and the Pantheon
+npx tsx scripts/trial.ts 22000 2       # which daily goals happen alone, and with a simple helper
 npx tsx scripts/worlds.ts 5 1200 babel   # how a ready-made set of laws turns out
 npx tsx scripts/fuzz.ts 100 1 1200   # random powers and laws, checking that nothing breaks
 npm run history 42 2000   # print a chronicle in the terminal: seed, years

@@ -229,6 +229,13 @@ select {
     max-width: calc(100% - 404px);
   }
 }
+/* The list of world events stands on the left on wide screens. The bar keeps clear of it too. */
+@media (min-width: 1180px) and (min-height: 600px) {
+  .app:has(.right) .pastbar {
+    left: calc((100% - 84px) / 2);
+    max-width: calc(100% - 700px);
+  }
+}
 @media (max-width: 860px) {
   .pastage {
     display: none;

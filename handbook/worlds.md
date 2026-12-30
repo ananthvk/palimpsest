@@ -43,3 +43,7 @@ The nature hangs on the map as `m.nat`, so the page gets it with the map. On Ear
 ## Switches
 
 `MapConfig.off` is a sum of `OFF.still` (1), `OFF.loss` (2) and `OFF.luck` (4). With luck off, thought adds up in `Culture.idea` and the next idea comes when enough of it has gathered, more for a later age. The first version skipped the crowd check and went from guns to starships in forty years.
+
+## Letters
+
+Writing is hard to think of and easy to borrow. When a quarter of a people live where writing is known, they take letters from their parent people, or the people whose faith they hold, or the neighbour they touch most. Only if none of these can write do they make up their own. The record is `Culture.scr`: a seed, and one number for each time the script passed on. `game/glyphs.ts` grows everything from those: what a sign stands for (sound, syllable, word), the pen, the direction, the shapes. Each passing on swaps some shapes, so related scripts look related. When a people dies and no living script descends from theirs, no one alive can read it.

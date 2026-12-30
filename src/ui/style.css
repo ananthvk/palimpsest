@@ -143,3 +143,6 @@ button { transition: transform .14s var(--ease), background-color .15s ease, bor
 .tree { overflow-x: auto; } .tree svg { width: 100%; min-width: 560px; display: block; }
 @media (min-width: 861px) { .shelf.open { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); } .shelf.open .entry { position: sticky; top: 24px; } }
 @media (max-width: 860px) { .shelf.open .entry { grid-row: 1; } .plates { grid-template-columns: 1fr 1fr; } .ency { padding: 16px; } .ency > header { top: -16px; } }
+.written { display: block; height: auto; overflow: visible; } .written path { fill: currentColor; } header .written { margin: 5px 0 7px; color: var(--teal); }
+.tablet { margin: 6px 0 10px; padding: 16px 16px 10px; background: var(--sheet); border-radius: 8px; } .tablet .written { margin: 0 auto; } .tablet figcaption { margin-top: 10px; color: var(--soft); font-size: 14px; }
+.letters { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 12px 4px; } .letters li { display: grid; justify-items: center; align-content: end; gap: 4px; } .letters span { color: var(--soft); font-size: 13.5px; }

@@ -2,6 +2,9 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Letters
+Asked for: different writing systems and a sample of each language. A people now has a script (`sim/letters.ts` keeps who taught whom, `game/glyphs.ts` draws it). It uses no dice, so no old history changed in numbers, only gained lines in its chronicle. Learned: letters look like one alphabet when they share a pen, a frame and eight favourite strokes. Random strokes with none of these look like scribble. See a whole world of them with `scripts/scripts.ts`.
+
 ## Encyclopedia
 Asked for: a book of each world with every picture generated, blank at first in the games. Beasts, plants, stones, people and the planet are drawn from the same numbers the simulation uses, and the same drawings walk about on the map in empty country. Learned: canvas fills with the non-zero rule cancel where two shapes wind in opposite ways, which cut a saw edge into every limb until the winding matched. Shrinking `kinds.length` inside its own loop test gave three monsters instead of five.
 

@@ -136,6 +136,9 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [ ] | **War on supply lines** | Armies need food brought to them, and raiding those lines is a way to win |
 | [ ] | **Architecture from the place** | Each region builds in its own way, from what it has: domes, courts, timber halls, brick. Buildings of wood do not last as long as those of stone, and people pick what they can afford. Styles spread, mix at borders, come into fashion, go out and die |
 | [ ] | **Cities seen at an angle** | A switch in the city view between the plan from above and an isometric view, with every building drawn in the style and materials of the place |
+| [ ] | **What makes people ill, and who finds out** | Each world has its own causes of disease: germs, bad water, or crystals of mana that make some people sick. Nobody knows at first. People guess, try things, keep notes, wash their hands or do not, and medicine grows from that |
+| [ ] | **Healing plants and alchemy** | Plants, minerals and mixtures with real effects in that world, found by trying. Sciences grow out of the craft |
+| [ ] | **Revelations** | In the modes with gods the player can show people a piece of knowledge or drop a hint, such as black powder that burns. Somebody clever has to see it and make something of it, and what they make follows from what they already know |
 
 ## Where the unfinished parts are
 

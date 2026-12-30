@@ -166,5 +166,6 @@ export function cityLife(w: World, c: City): CityLife {
 export function cityNow(w: World, ref: number): CityNow | null {
   const c = w.cities[ref];
   if (!c) return null;
-  return { plan: planIn(w, c), life: cityLife(w, c), tales: lore(w, c) };
+  // Tales are made up about the people who live there, so a town with a real name tells none.
+  return { plan: planIn(w, c), life: cityLife(w, c), tales: isReal(w) ? [] : lore(w, c) };
 }

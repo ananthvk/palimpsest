@@ -13,7 +13,8 @@ export type MapMode =
   | 'trade'
   | 'land'
   | 'night'
-  | 'rule';
+  | 'rule'
+  | 'money';
 export const MODES: { key: MapMode; name: string; note: string }[] = [
   { key: 'realms', name: 'Realms', note: 'Who rules. Stripes are land held by an invading army.' },
   { key: 'cultures', name: 'Cultures', note: 'Who lives here. Stripes show a second people mixed in.' },
@@ -26,7 +27,13 @@ export const MODES: { key: MapMode; name: string; note: string }[] = [
   { key: 'land', name: 'Land', note: 'The world with no borders. Pale patches are worn out soil.' },
   { key: 'night', name: 'Night', note: 'The world after dark, lit by the people in it.' },
   { key: 'rule', name: 'Rule', note: 'Who decides in each realm.' },
+  { key: 'money', name: 'Money', note: 'What people pay with.' },
 ];
+/** A map layer that a system answers for on its own: a number for each place, and what each number means. */
+export interface Overlay {
+  of: Uint16Array;
+  list: { id: number; name: string; color: number }[];
+}
 type RGB = [number, number, number];
 const ramp = (st: RGB[], t: number): RGB => {
   t = Math.max(0, Math.min(0.9999, t)) * (st.length - 1);
@@ -92,7 +99,9 @@ export function paintMap(
   pol: Map<number, PolV>,
   cul: Map<number, CulV>,
   rel: Map<number, RelV>,
+  extra?: Overlay | null,
 ): Paint {
+  const tints = new Map(extra?.list.map(x => [x.id, x.color]));
   const n = m.n;
   const id = new Uint16Array(n);
   const col = new Uint8Array(n * 4);
@@ -135,6 +144,9 @@ export function paintMap(
     } else if (mode === 'rule') {
       id[i] = l.own[i];
       hex(col, i, RULERS[pol.get(l.own[i])?.who || 'none']?.color ?? 0xd6d6cc, 235);
+    } else if (extra) {
+      id[i] = extra.of[i];
+      hex(col, i, tints.get(id[i]) ?? 0xd6d6cc, id[i] ? 235 : 120);
     } else if (mode === 'cultures') {
       const c = l.cul[i];
       const v = cul.get(c);

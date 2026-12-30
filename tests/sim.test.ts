@@ -189,7 +189,9 @@ describe('foundations', () => {
     expect(dpow(8, 0.62)).toBeCloseTo(8 ** 0.62, 8);
   });
   it('keeps browser-dependent maths out of the simulation', () => {
-    for (const f of readdirSync('src/sim')) {
+    for (const f of readdirSync('src/sim', { recursive: true, encoding: 'utf8' }).filter(q =>
+      q.endsWith('.ts'),
+    )) {
       expect(
         readFileSync(`src/sim/${f}`, 'utf8').match(
           /Math\.(sin|cos|tan|exp|pow|log\w*|atan2?|hypot|random)\(| \*\* (?!31)\d/g,

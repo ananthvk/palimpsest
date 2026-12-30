@@ -12,6 +12,7 @@ import { Allow, Choice } from '../Title';
 import { Draw } from './Draw';
 import { GROUPS, LINES, fromSlide, say, toSlide } from './groups';
 import { RECIPES, meanings, surprise } from './recipes';
+import { ECONOMY, FORMS, SLIDERS, cleanEconomy, type EconomyRules } from '../../sim/economy/rules';
 import '../css/builder.css';
 
 const PLAIN = [3, 3, 3, 3, 3, 3, 3];
@@ -133,6 +134,7 @@ export default function Builder(p: { first: MapConfig; play: Choices; close: () 
             </details>
           );
         })}
+        <Economy rules={cfg.economy} set={economy => change({ economy })} />
         <Nature laws={cfg.make?.laws ?? PLAIN} set={laws => make({ laws })} />
         <details className="group">
           <summary>Rules and rivals</summary>
@@ -225,6 +227,65 @@ function Slide(p: {
         </button>
       )}
     </div>
+  );
+}
+/** How money comes about, and what it is allowed to be. */
+function Economy({ rules, set }: { rules: MapConfig['economy']; set: (r: MapConfig['economy']) => void }) {
+  const now = { ...ECONOMY, ...rules };
+  const put = (o: Partial<EconomyRules>) => set(cleanEconomy({ ...rules, ...o }));
+  const touched = Object.keys(rules ?? {}).length;
+  const who = [
+    ['states', 'Realms may strike money'],
+    ['faiths', 'Temples may strike money'],
+    ['guilds', 'Merchants may strike money'],
+  ] as const;
+  return (
+    <details className="group">
+      <summary>
+        Money and trade
+        {touched > 0 && <em>{touched} changed</em>}
+      </summary>
+      <p>Everyone starts by giving and swapping. Money appears where that gets tiresome.</p>
+      {SLIDERS.map(s => (
+        <Slide
+          key={s.key}
+          name={s.name}
+          words={now[s.key] === 1 ? 'As usual' : now[s.key] < 1 ? s.lo : s.hi}
+          at={
+            now[s.key] <= 1
+              ? (0.5 * (now[s.key] - s.min)) / (1 - s.min)
+              : 0.5 + (0.5 * (now[s.key] - 1)) / (s.max - 1)
+          }
+          set={t =>
+            put({
+              [s.key]: +(t <= 0.5 ? s.min + 2 * t * (1 - s.min) : 1 + 2 * (t - 0.5) * (s.max - 1)).toFixed(2),
+            })
+          }
+        />
+      ))}
+      <div className="allow">
+        {who.map(([k, name]) => (
+          <label key={k} className="check">
+            <input type="checkbox" checked={now[k]} onChange={() => put({ [k]: !now[k] })} />
+            {name}
+          </label>
+        ))}
+        {FORMS.map(f => (
+          <label key={f.key} className="check" title={f.note}>
+            <input
+              type="checkbox"
+              checked={now.forms.includes(f.key)}
+              onChange={() =>
+                put({
+                  forms: FORMS.map(q => q.key).filter(q => (q === f.key) !== now.forms.includes(q)),
+                })
+              }
+            />
+            {f.name}
+          </label>
+        ))}
+      </div>
+    </details>
   );
 }
 /** The seven laws of the sandbox, here as they stand in the first year. */

@@ -1,4 +1,5 @@
 import { OVER, UNDER, things, type Scene } from './layers';
+import { overlay } from './overlays';
 import { look, on, recall, remember, still } from './settings';
 import { drawNight } from '../render/night';
 import { drawHosts, marching, musters } from '../render/armies';
@@ -147,12 +148,14 @@ export function MapView() {
       if (key !== s.painted) {
         s.painted = key;
         const l = E.layers()!;
-        gl.setPaint(paintMap(m, E.mode, l, E.pols, E.culs, E.rels));
+        const over = overlay();
+        gl.setPaint(paintMap(m, E.mode, l, E.pols, E.culs, E.rels, over));
         s.dirty = true;
         if (now - s.labelAt > (E.speed > 40 ? 500 : 220) || !E.speed) {
           s.labelAt = now;
-          const by =
-            E.mode === 'cultures' || E.mode === 'tongues'
+          const by = over
+            ? over.of
+            : E.mode === 'cultures' || E.mode === 'tongues'
               ? l.cul
               : E.mode === 'faiths'
                 ? l.rel
@@ -164,11 +167,13 @@ export function MapView() {
                 m,
                 by,
                 id =>
-                  E.mode === 'cultures' || E.mode === 'tongues'
-                    ? (E.culs.get(id)?.name ?? '')
-                    : E.mode === 'faiths'
-                      ? (E.rels.get(id)?.name ?? '')
-                      : E.polName(id),
+                  over
+                    ? (over.list.find(q => q.id === id)?.name ?? '')
+                    : E.mode === 'cultures' || E.mode === 'tongues'
+                      ? (E.culs.get(id)?.name ?? '')
+                      : E.mode === 'faiths'
+                        ? (E.rels.get(id)?.name ?? '')
+                        : E.polName(id),
                 5,
               )
             : [];

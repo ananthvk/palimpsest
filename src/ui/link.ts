@@ -2,6 +2,7 @@
 import type { Save } from '../protocol';
 import { cleanMake } from '../sim/make';
 import { cleanDrawn } from '../sim/drawn';
+import { cleanEconomy } from '../sim/economy/rules';
 import type { MapConfig, Shape } from '../sim/terrain';
 import { PW, type PowerKey } from '../sim/powers';
 export const SHAPES: { key: Shape; name: string }[] = [
@@ -37,6 +38,7 @@ export function measure(shape: Shape, size: number): { w: number; h: number } {
 export const FIELDS: Record<string, (v: unknown) => unknown> = {
   make: cleanMake,
   drawn: cleanDrawn,
+  economy: cleanEconomy,
 };
 const packFields = (c: MapConfig) => {
   const from = c as unknown as Record<string, unknown>;

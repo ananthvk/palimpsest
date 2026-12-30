@@ -178,6 +178,7 @@ export interface Polity {
   dust?: number;
   golden?: number;
   /** What it is called, by whom and why. See names.ts. */ names?: import('./names').RealmNames;
+  /** Its money and its dues. See economy/. */ econ?: import('./economy/types').RealmEconomy;
 }
 export interface City {
   id: number;
@@ -329,4 +330,5 @@ export interface World {
   lairs?: Lair[];
   /** Cities in the sky, under the ground and so on, by id. See heights.ts. */ heights?: number[];
   /** The tongue trade is written in. See names.ts. */ tongue?: import('./names').TradeTongue;
+  /** Prices, markets and moneys. See economy/. */ econ?: import('./economy/types').Economy;
 }

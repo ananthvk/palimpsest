@@ -39,8 +39,8 @@ The big list of 30 December, item by item, so none is lost if the work changes h
 | [x] | **Cities under the ground and in the sky** | Where magic allows |
 | [ ] | **Writing from its tools** | A script looks as it does because of what it was written on: wedges in clay, straight cuts in wood, serifs from the chisel, round letters on leaves that would split. Land gives the material, the material bends the letters, and both change over time |
 | [ ] | **Creation myths** | Generated, not picked from a list, in every kind of world, and settable. They tie in with the gods of the Pantheon, the sky, the land and the peoples, so that it is one connected world |
-| [ ] | **Money** | Coins and currency for realms and cities, generated: what serves as money, who strikes it, what is on it, debasement, trade between moneys. Feudal dues perhaps |
-| [ ] | **Economy from first principles** | It begins with give and take: gifts, barter, debts. Money emerges where trade needs it, from whatever is durable, scarce and wanted there, and can change over time. Mana crystals may be money in a magic world. Earth like Earth, all of it settable |
+| [x] | **Money** | Coins and currency for realms and cities, generated: what serves as money, who strikes it, what is on it, debasement, trade between moneys. Feudal dues perhaps |
+| [x] | **Economy from first principles** | It begins with give and take: gifts, barter, debts. Money emerges where trade needs it, from whatever is durable, scarce and wanted there, and can change over time. Mana crystals may be money in a magic world. Earth like Earth, all of it settable |
 | [ ] | **Gods rise and fall** | In invented worlds gods have ranks, gain and lose power, fall, and new ones come. Some were mortals once, people or other minds who ascended and lost what made them so |
 | [ ] | **How much gods matter** | A setting, from none at all (an Earth simulation) to worlds run by them. Divine power is configurable too |
 | [ ] | **Misread prophecy** | People misunderstand their gods. A prophecy can be read wrongly, and acted on |
@@ -50,4 +50,4 @@ The big list of 30 December, item by item, so none is lost if the work changes h
 
 ## Where the unfinished parts are
 
-Twelve helpers began on 30 December and were stopped halfway. The owner then asked for fewer helpers, so the rest is done one part at a time. Each part waits on its own branch, pushed to GitHub, and is merged when it works: `s/city`, `s/map`, `s/sky`, `s/court`, `s/races`, `s/gods`, `s/script`, `s/money`. A branch that is merged is struck from this list.
+Twelve helpers began on 30 December and were stopped halfway. The owner then asked for fewer helpers, so the rest is done one part at a time. Each part waits on its own branch, pushed to GitHub, and is merged when it works: `s/city`, `s/map`, `s/sky`, `s/court`, `s/races`, `s/gods`, `s/script`. A branch that is merged is struck from this list.

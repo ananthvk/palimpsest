@@ -3,6 +3,7 @@
 import { cityHeight } from './heights';
 import type { World } from '../sim/types';
 import { cityNames, peopleNames, realmNames } from './names';
+import { duesOf, market, moneyMap, moneyPage, moneys } from './moneybook';
 import { bookOf, lawHere, ruleOf, versus } from './lawbook';
 export type Answer = (w: World, ref: number) => unknown;
 export const ANSWERS: Record<string, Answer> = {
@@ -14,4 +15,9 @@ export const ANSWERS: Record<string, Answer> = {
   laws: bookOf,
   lawsVersus: versus,
   lawHere,
+  moneyPage,
+  moneys,
+  market,
+  dues: duesOf,
+  moneyMap,
 };

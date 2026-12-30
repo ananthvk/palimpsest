@@ -3,6 +3,7 @@ import { settled } from './Trial';
 import { E, useEngine } from './engine';
 import { LEGEND, MODES } from '../render/paint';
 import { RuleKey } from './Rule';
+import { MoneyKey } from './Money';
 import { millions } from './text';
 import { sound } from './sound';
 import { Speed } from './Speed';
@@ -105,6 +106,7 @@ export function Modes() {
       <p>
         {m.note}
         {e.mode === 'rule' && <RuleKey />}
+        {e.mode === 'money' && <MoneyKey />}
         {L && (
           <span className="legend">
             {L.lo}

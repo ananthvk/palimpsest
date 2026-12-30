@@ -1,0 +1,175 @@
+/* Coins, notes and whatever came before them. */
+.coin {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.coin > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.coin .face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  mix-blend-mode: luminosity;
+  opacity: 0.86;
+  font-style: normal;
+}
+.coin .face.head {
+  overflow: hidden;
+  border-radius: 50%;
+  place-items: start center;
+}
+.coin .face.head svg {
+  width: 100%;
+  height: auto;
+}
+.coin.paper .face {
+  filter: sepia(0.5);
+  mix-blend-mode: multiply;
+}
+.coin.number {
+  align-content: center;
+  border-radius: 6px;
+  background: #14252c;
+  color: #9fe3c4;
+  font-variant-numeric: tabular-nums;
+}
+.coin.number b {
+  font-size: 19px;
+}
+.money {
+  display: grid;
+  gap: 8px;
+}
+.money p {
+  margin: 0;
+}
+.purse {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.purse h4 {
+  margin: 0 0 2px;
+  font: 700 19px/1.15 var(--serif);
+}
+.purse.also {
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.purse figure {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  max-width: 90px;
+  text-align: center;
+}
+.purse figcaption {
+  font-size: 14px;
+  line-height: 1.2;
+}
+.life {
+  margin: 4px 0;
+}
+.life svg {
+  width: 100%;
+  height: 74px;
+  background: var(--sheet);
+  border-radius: 4px;
+}
+.life path {
+  fill: none;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.life path.price {
+  stroke: var(--madder);
+}
+.life path.fine {
+  stroke: var(--teal);
+  stroke-dasharray: 4 3;
+}
+.life figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--soft);
+}
+.life figcaption i {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  vertical-align: middle;
+  background: var(--madder);
+}
+.life figcaption i.fine {
+  background: var(--teal);
+}
+.faces {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 4px 0 8px;
+  margin: 0;
+  list-style: none;
+}
+.faces li {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+.faces small {
+  font-size: 14px;
+  line-height: 1.2;
+}
+.cabinet {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 380px);
+  gap: 24px;
+  align-items: start;
+}
+.cabinet ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 8px;
+}
+.cabinet li button {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  padding: 12px 6px;
+  text-align: center;
+  line-height: 1.2;
+}
+.cabinet .tray {
+  position: sticky;
+  top: 0;
+}
+.cabinet .faces,
+.cabinet .was {
+  max-width: 100%;
+}
+@media (max-width: 700px) {
+  .cabinet {
+    grid-template-columns: 1fr;
+  }
+  .cabinet .tray {
+    order: -1;
+    position: static;
+  }
+}
+.life + .faces {
+  margin-top: 10px;
+}

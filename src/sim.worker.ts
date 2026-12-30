@@ -11,6 +11,7 @@ import { CONCEPTS, godName, langDist, personName, word, wordFor } from './sim/la
 import { ERAS, TECHS, bitcount, eraOf, has } from './sim/tech';
 import { TRAITS, type Ev, type World } from './sim/types';
 import { FIRST, advance, candidates, deal, handSize, newGame, nextChapter, offer, payFor, priceOf, speak, type Game } from './game/prophecy';
+import { AFTER, WHAT, glimpse, verdict, type Ripple } from './game/ripple';
 import type { HouseD, CellD, CityD, CityV, CulV, CultureD, Frame, FromOracle, FromWorker, Live, PolV, PolityD, Rec, RelV, ReligionD, Save, ToWorker } from './protocol';
 
 let w: World, m: StaticMap, save: Save, speed = 0, port: MessagePort | null = null, game: Game | null = null, epoch = 0;
@@ -44,7 +45,15 @@ function tick() {
   const before = w.alive; step(w); for (const id of before) if (w.pol[id].died) dead.push(id); drain();
   if (w.year % REC === 0) record(); if (w.year % KEY === 0) keys.push({ f: freeze(w), g: game ? structuredClone(game) : null });
   if (game) { for (const n of advance(game, w)) { send({ t: 'fate', p: n.p, ok: n.ok }); } if (game.phase !== 'live' && speed) { speed = 0; frame(); } else if (game.phase === 'live' && w.year % 10 === 0) live(); }
+  if (ripples.length) tell();
   if (w.pan && w.pan.phase !== 'live' && !ended) { ended = true; speed = 0; frame(); }
+}
+let ripples: Ripple[] = [], rid = 0;
+/** Reports each old deed once its fifty years are up and the worlds without it have been run. */
+function tell() { let n = 0; for (const r of ripples) if (!r.now && w.year >= r.y + AFTER) r.now = glimpse(w, r.c, r.pol); for (const r of ripples.filter(x => x.now && x.without)) { const v = verdict(w, r); evs.push({ y: w.year, k: 'god', i: v.big ? 3 : 1, s: v.s, c: r.c }); n++; } if (n) ripples = ripples.filter(r => !(r.now && r.without)); return n > 0; }
+function ripple(x: Act, f: Frozen | null) {
+  if (!f || !port) return; const p = x.a || (x.c >= 0 ? w.own[x.c] : 0) || 0, q = f.pol[p] ? w.pol[p] : null, cell = x.c >= 0 ? x.c : q?.cap ?? -1; if (cell < 0) return; const k = x.k as keyof typeof WHAT, place = nearCity(w, cell);
+  const r: Ripple = { id: ++rid, y: w.year, k: k as Ripple['k'], c: cell, pol: q ? p : 0, what: (WHAT[k] ?? 'you acted').replace('@', place).replace('%', q ? P(q) : place), place, pols: f.pol.length, rels: f.religions.length }; ripples.push(r); port.postMessage({ t: 'shade', f, r });
 }
 function doAct(x: Act): string { const before = w.alive; index(w); const e = w.pan && x.k !== 'luck' && x.k !== 'law' && x.k !== 'pact' ? (w.pan.phase === 'choose' ? 'Choose your people first.' : miracle(w, 1, x.k, x.c, x.a, x.b)) : act(w, x); for (const id of before) if (w.pol[id].died) dead.push(id); drain(); return e; }
 const redo = (y: number) => { for (const x of save.acts) if (x.y === y) doAct(x); };
@@ -65,6 +74,7 @@ function live() { if (!game || game.phase !== 'live' || !port) return; const ps 
 let liveIds: number[] = [], pool: ReturnType<typeof candidates> = [];
 function draw() { if (!game || !port) return; game.hand = []; pool = candidates(w, game, game.end, 34); port.postMessage({ t: 'cast', key: 'deal', f: freezeLight(w), ps: pool, runs: 14, salt: w.year * 3 }); frame(); }
 function onOracle(d: FromOracle) {
+  if (d.t === 'shades') { const r = ripples.find(x => x.id === d.id); if (r) { r.without = d.without; if (tell()) frame(); } return; }
   if (!game) return;
   if (d.key === 'deal' && game.phase === 'choose' && d.odds.length === pool.length) { pool.forEach((p, i) => (p.odds = d.odds[i])); game.hand = deal(game, pool, handSize(game)); frame(); }
   if (d.key === 'live') { for (const p of game.said) { const i = liveIds.indexOf(p.id); if (i >= 0 && i < d.odds.length && p.state === 'open') p.live = d.odds[i]; } frame(); }
@@ -75,7 +85,7 @@ self.onmessage = (e: MessageEvent<ToWorker>) => {
   switch (d.t) {
     case 'new': {
       if (d.port) { port = d.port; port.onmessage = x => onOracle(x.data); }
-      epoch++; save = d.save; save.acts = [...save.acts]; speed = 0; keys = []; recs = []; evs = []; dead = []; culSent = 0; game = null; ended = false; send({ t: 'progress', year: 0, to: 1, what: 'Raising mountains' });
+      epoch++; save = d.save; save.acts = [...save.acts]; speed = 0; keys = []; recs = []; evs = []; dead = []; culSent = 0; game = null; ended = false; ripples = []; send({ t: 'progress', year: 0, to: 1, what: 'Raising mountains' });
       m = buildMap(save.cfg); send({ t: 'map', m }); w = createWorld(save.cfg, m); port?.postMessage({ t: 'cfg', cfg: save.cfg }); record(); keys.push({ f: freeze(w), g: null });
       if (save.mode === 'oracle' && save.game && save.year >= FIRST) { const g = save.game; fast(save.year, 'Finding your place', () => { game = structuredClone(g); if (game.phase === 'choose') draw(); else { frame(); live(); } }); } else if (save.mode === 'oracle') fast(FIRST, 'Letting the first kingdoms rise', () => { game = newGame(save.cfg.seed, w.year); draw(); }); else if (save.mode === 'pantheon') fast(PAN_FIRST, 'Letting the first peoples settle', () => { openPantheon(w, save.hard ?? 1.1); const p = save.pick; if (!p) { frame(); return; } index(w); choosePeople(w, p[0], p[1]); drain(); redo(w.year); if (save.year > w.year) fast(save.year, 'Replaying history', () => {}); else frame(); }); else if (save.year > 0) fast(save.year, 'Replaying history', () => {}); else frame(); break;
     }
@@ -84,10 +94,10 @@ self.onmessage = (e: MessageEvent<ToWorker>) => {
     case 'pact': if (!warming && w.pan?.phase === 'live') { const x: Act = { y: w.year, k: 'pact', c: d.c }, err = doAct(x); if (!err) save.acts.push(x); else send({ t: 'acted', err, k: 'calm' }); frame(); } break;
     case 'act': {
       if (warming) break; const pw = PW[d.k], cost = priceOf(game, pw); if (game && (game.phase !== 'live' || game.inf < cost)) { send({ t: 'acted', err: game.phase !== 'live' ? 'Speak your prophecies first.' : `That costs ${cost} influence. You have ${game.inf}.`, k: d.k }); break; }
-      const x: Act = { y: w.year, k: d.k, c: d.c, a: d.a, b: d.b }, err = doAct(x); if (!err) { save.acts.push(x); if (game) { game.inf -= cost; game.used = (game.used ?? 0) + 1; live(); } } send({ t: 'acted', err, k: d.k }); frame(); break;
+      const x: Act = { y: w.year, k: d.k, c: d.c, a: d.a, b: d.b }, was = !game && !w.pan && ripples.length < 6 && !ripples.some(r => r.k === d.k && w.year - r.y < 10) ? freezeLight(w) : null, err = doAct(x); if (!err) { save.acts.push(x); ripple(x, was); if (game) { game.inf -= cost; game.used = (game.used ?? 0) + 1; live(); } } send({ t: 'acted', err, k: d.k }); frame(); break;
     }
     case 'branch': {
-      if (warming || game || w.pan) break; let k = keys.length - 1; while (k > 0 && keys[k].f.year > d.year) k--; keys.length = k + 1; w = thaw(keys[k].f, m); recs = []; evs = []; dead = []; save.acts = save.acts.filter(a => a.y <= d.year); const from = w.year; send({ t: 'cut', year: from }); culSent = 0; redo(from); if (from > 0) { keys[k] = keys[k]; } fast(d.year, 'Turning back', () => { if (d.luck) { const x: Act = { y: w.year, k: 'luck', c: d.luck }; doAct(x); save.acts.push(x); } }); break;
+      if (warming || game || w.pan) break; let k = keys.length - 1; while (k > 0 && keys[k].f.year > d.year) k--; keys.length = k + 1; w = thaw(keys[k].f, m); ripples = ripples.filter(r => r.y <= d.year && !r.now); recs = []; evs = []; dead = []; save.acts = save.acts.filter(a => a.y <= d.year); const from = w.year; send({ t: 'cut', year: from }); culSent = 0; redo(from); if (from > 0) { keys[k] = keys[k]; } fast(d.year, 'Turning back', () => { if (d.luck) { const x: Act = { y: w.year, k: 'luck', c: d.luck }; doAct(x); save.acts.push(x); } }); break;
     }
     case 'speak': if (game && game.phase === 'choose') { speak(game, d.ids, w); speed = 4; frame(); live(); } break;
     case 'choose': if (w.pan?.phase === 'choose') { index(w); choosePeople(w, d.cul, d.name); save.pick = [d.cul, d.name]; drain(); speed = 2; frame(); } break;

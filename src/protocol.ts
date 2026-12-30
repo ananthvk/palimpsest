@@ -3,6 +3,7 @@ import type { MapConfig, StaticMap } from './sim/terrain';
 import type { Act, PowerKey } from './sim/powers';
 import type { Ev, Gov, Reign } from './sim/types';
 import type { Game, Prophecy } from './game/prophecy';
+import type { Glimpse, Ripple } from './game/ripple';
 import type { Pan } from './sim/pantheon';
 import type { Frozen } from './sim/snapshot';
 
@@ -24,8 +25,8 @@ export type ToWorker =
   | { t: 'ask'; id: number; kind: 'polity' | 'culture' | 'religion' | 'city' | 'cell' | 'words' | 'records' | 'houses' | 'advice'; ref: number } | { t: 'speak'; ids: number[] } | { t: 'boon'; key: string } | { t: 'endless' } | { t: 'law'; c: number } | { t: 'choose'; cul: number; name: string } | { t: 'redeal' } | { t: 'save' };
 export type FromWorker =
   | { t: 'map'; m: StaticMap } | Frame | { t: 'reply'; id: number; data: unknown } | { t: 'progress'; year: number; to: number; what: string } | { t: 'acted'; err: string; k: string } | { t: 'fate'; p: Prophecy; ok: boolean } | { t: 'cut'; year: number } | { t: 'save'; save: Save };
-export type ToOracle = { t: 'cfg'; cfg: MapConfig } | { t: 'cast'; key: string; f: Frozen; ps: Prophecy[]; runs: number; salt: number };
-export type FromOracle = { t: 'odds'; key: string; odds: number[]; runs: number };
+export type ToOracle = { t: 'cfg'; cfg: MapConfig } | { t: 'cast'; key: string; f: Frozen; ps: Prophecy[]; runs: number; salt: number } | { t: 'shade'; f: Frozen; r: Ripple };
+export type FromOracle = { t: 'odds'; key: string; odds: number[]; runs: number } | { t: 'shades'; id: number; without: Glimpse[] };
 export interface PeopleCard { id: number; name: string; pop: number; home: number; traits: string[]; realms: number; color: number; god: string }
 export interface RecordD { t: string; s: string }
 export interface HouseD { id: number; name: string; people: string; from: number; to: number; rulers: number; years: number; best: string; seats: { pol: number; name: string; from: number; to: number; color: number; lane: number }[]; lanes: number }

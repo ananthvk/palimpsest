@@ -173,6 +173,7 @@ export interface Polity {
   /** Cities it keeps in orbit. */ sky?: number;
   dust?: number;
   golden?: number;
+  /** Its money and its dues. See economy/. */ econ?: import('./economy/types').RealmEconomy;
 }
 export interface City {
   id: number;
@@ -316,4 +317,5 @@ export interface World {
   late: Late;
   pan?: Pan;
   lairs?: Lair[];
+  /** Prices, markets and moneys. See economy/. */ econ?: import('./economy/types').Economy;
 }

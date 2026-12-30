@@ -25,6 +25,7 @@ import { letters } from './letters';
 import { soil } from './soil';
 import { ruins } from './ruins';
 import { dress } from './nature';
+import { economy } from './economy';
 import type { World } from './types';
 /** One year. The order matters: weather, then hunger, then talk, then power. */
 export function step(w: World) {
@@ -56,6 +57,7 @@ export function step(w: World) {
   index(w);
   towns(w);
   commerce(w);
+  economy(w);
   marvels(w);
   wonders(w);
   index(w);

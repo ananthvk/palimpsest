@@ -2,6 +2,7 @@
 // and what happens in the places that no longer listen.
 import { settleOver, under } from './ruins';
 import { L } from './laws';
+import { fretOf, handy, levyOf, taxOf, townOf } from './economy';
 import { raise } from './wonders';
 import { sq, clamp, dexp, dpow } from './dmath';
 import { rnd, rint, gauss, chance, pick, wpick } from './rng';
@@ -493,7 +494,8 @@ export function realms(w: World) {
         0.12 * p.asab +
         0.24 * hier +
         (p.gold < 0 ? 0.12 : 0) +
-        0.34 * p.rot;
+        0.34 * p.rot +
+        fretOf(p);
       if (w.cul[i] !== p.cul) {
         const c = w.cultures[w.cul[i]];
         t +=
@@ -526,7 +528,7 @@ export function realms(w: World) {
       p.peak = p.cells;
       p.peakY = w.year;
     }
-    p.income = inc * GOV[p.gov].tax * (0.7 + 0.6 * p.ruler.stew) + p.trade * 0.12 * trade;
+    p.income = inc * GOV[p.gov].tax * taxOf(p) * (0.7 + 0.6 * p.ruler.stew) + p.trade * 0.12 * trade;
     const upkeep = 0.0035 * pop * GOV[p.gov].levy * (p.wars ? 1.6 : 1) + cs.length * 0.012;
     p.gold = Math.min(p.income * 40 + 10, p.gold + (p.income - upkeep));
     if (p.gold < -p.income * 6) {
@@ -546,6 +548,7 @@ export function realms(w: World) {
       (0.65 + 0.7 * p.ruler.mart) *
       (p.ruler.great ? 1.55 : 1) *
       GOV[p.gov].levy *
+      levyOf(p) *
       (p.gold < 0 ? 0.7 : (p.hired ?? 0) > w.year ? 1.45 : 1) *
       (1 - 0.45 * p.exhaust) *
       (1 + 0.05 * (p.sky ?? 0));
@@ -1268,9 +1271,10 @@ export function towns(w: World) {
     const o = w.own[i];
     const p = o ? w.pol[o] : null;
     const goal =
-      w.pop[i] * (0.12 + 0.35 * w.dev[i]) +
-      c.trade * 2.2 * (0.4 + w.dev[i]) +
-      (p && p.cap === i ? dpow(p.pop + 1, 0.62) * 0.55 : 0);
+      townOf(p) *
+      (w.pop[i] * (0.12 + 0.35 * w.dev[i]) +
+        c.trade * 2.2 * (0.4 + w.dev[i]) +
+        (p && p.cap === i ? dpow(p.pop + 1, 0.62) * 0.55 : 0));
     c.pop += (goal - c.pop) * 0.035;
     if (w.plag[i]) c.pop *= 0.94;
     if (c.pop > c.peak) c.peak = c.pop;
@@ -1321,7 +1325,7 @@ export function commerce(w: World) {
       w.routes.splice(i, 1);
       continue;
     }
-    const v = r.v * (1 - w.unrest[a.cell] * 0.4);
+    const v = r.v * (1 - w.unrest[a.cell] * 0.4) * handy(w, a.cell, b.cell);
     a.trade += v * 0.015;
     b.trade += v * 0.015;
     if (ha) w.pol[ha].trade += v * 0.5;

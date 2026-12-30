@@ -15,6 +15,7 @@ export interface MapConfig {
   h: number;
   shape: Shape;
   land: number;
+  /** Rules of money and trade that differ from the usual. See economy/rules.ts. */ economy?: Partial<import('./economy/rules').EconomyRules>;
   /** Absent means Earth. See nature.ts. */ nature?: 'magic' | 'wild';
   /** Switches, see STILL and the others below. Absent means none. */ off?: number;
 }

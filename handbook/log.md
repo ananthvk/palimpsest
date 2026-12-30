@@ -2,6 +2,9 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Forms of rule and books of law
+A government is five answers: who decides, how they get there, how the provinces hang together, who owns land and workshops, how much is planned (`src/sim/axes.ts`, names in `forms.ts`). Reforms (`rule.ts`) happen when causes read off the realm pile up (`causes.ts`), or because someone wrote a book that was read across the border (`ideas.ts`). Laws (`subjects.ts` for the usual 65, `oddlaws.ts` for generated ones, `statutes.ts` for how they are made) have a reason, a year, an author and a punishment. Conquered land keeps its old book for a while, so a crime in one province is none in the next. Read it with `scripts/law.ts <seed> <years> [magic|wild]`. Learned: without a rest after each change a rich republic swung between two forms every ten years, so a new form now gets 28 years.
+
 ## Fixes from a long playtest
 Another agent played nine games and wrote a report. What was fixed: a new world closes any open book, so the choice of a people is never hidden; the Powers panel has a button that leads to it. Fast time eases to the usual speed for twelve years when a prayer, an offer or a plot arrives (a setting, on by default), then resumes. Finished games are no longer offered under Continue. The Oracle asks a little less from the fourth chapter on, drops stale numbers from spoken prophecies, offers peace only to realms at war, and offers hatred only to the side that is larger. A god's income is known from its first year. Two faiths join only once while their child lives. Voyages last weeks, not years. The row of maps fades at the edge on phones. Left alone: repeated chronicle lines, which the laws, courts and money now being merged should vary by giving them more true things to say.
 

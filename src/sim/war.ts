@@ -19,7 +19,7 @@ import {
   relOf,
   sailRange,
   take,
-  title,
+  styleOf,
   crown,
   closeReign,
 } from './realm';
@@ -781,7 +781,7 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
         w,
         'ruler',
         1,
-        `Defeated, ${old.name} of ${P(L)} is dragged from the palace. ${n.name} is made ${title(L.gov, n.fem)}`,
+        `Defeated, ${old.name} of ${P(L)} is dragged from the palace. ${n.name} is made ${styleOf(L)}`,
         L.cap,
       );
     }

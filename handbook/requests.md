@@ -25,8 +25,8 @@ The big list of 30 December, item by item, so none is lost if the work changes h
 | [ ] | **Calendars** | The year count of the simulation stays. Each people also has its own calendar: solar, lunar, or some basis of its own |
 | [ ] | **Stars** | Earth has a sky like ours with a moon like ours. Other worlds have generated ones that make sense. Peoples see figures in them, and astrology and then astronomy follow |
 | [ ] | **Allies and enemies** | Alliances against someone, spies, factions inside a realm, great houses |
-| [ ] | **Governments** | On Earth the usual kinds, with real differences between a republic, a commonwealth and a federation, and between ways of owning things. Elsewhere forms of rule are generated |
-| [ ] | **Laws of a realm** | Many kinds, shown to the player, differing by province: a crime in one is none in the next. Emergent. Usual ones on Earth, generated elsewhere |
+| [x] | **Governments** | On Earth the usual kinds, with real differences between a republic, a commonwealth and a federation, and between ways of owning things. Elsewhere forms of rule are generated |
+| [x] | **Laws of a realm** | Many kinds, shown to the player, differing by province: a crime in one is none in the next. Emergent. Usual ones on Earth, generated elsewhere |
 | [ ] | **Temple and throne** | Religious leaders, and the struggle between a faith and the state |
 | [ ] | **Races** | A fantasy world with elves, orcs, dwarfs, dragons, beast folk. Another where any creature at all can be a people |
 | [ ] | **World builder** | One click still makes a world. Behind it, every setting: planet mass, air, water, metals, moons, map generation, rules of one's own |
@@ -50,4 +50,4 @@ The big list of 30 December, item by item, so none is lost if the work changes h
 
 ## Where the unfinished parts are
 
-Twelve helpers began on 30 December and were stopped halfway. The owner then asked for fewer helpers, so the rest is done one part at a time. Each part waits on its own branch, pushed to GitHub, and is merged when it works: `s/city`, `s/map`, `s/sky`, `s/law`, `s/court`, `s/races`, `s/world`, `s/gods`, `s/script`, `s/money`. A branch that is merged is struck from this list.
+Twelve helpers began on 30 December and were stopped halfway. The owner then asked for fewer helpers, so the rest is done one part at a time. Each part waits on its own branch, pushed to GitHub, and is merged when it works: `s/city`, `s/map`, `s/sky`, `s/court`, `s/races`, `s/world`, `s/gods`, `s/script`, `s/money`. A branch that is merged is struck from this list.

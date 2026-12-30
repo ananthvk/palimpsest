@@ -12,6 +12,9 @@ import { local } from './nature';
 import { ownName } from './naming';
 import { borrow, personName, placeName, type Concept, adjective, langDist } from './language';
 import { disk, nearCity, region } from './land';
+import { effects, remade, steady, termOf } from './rule';
+import { styled, titled } from './forms';
+import { STATUTES } from './statutes';
 import type { City, Gov, Polity, Rel, Ruler, World } from './types';
 
 export const GOV: Record<Gov, { reach: number; levy: number; tax: number; label: string }> = {
@@ -64,6 +67,9 @@ export const title = (g: Gov, fem: boolean) =>
     nation: 'president',
     union: 'president',
   })[g];
+
+/** What the one at the top is called here, by form of rule if that says more than the class of state. */
+export const styleOf = (p: Polity) => titled(p) || title(p.gov, p.ruler.fem);
 
 export function newRuler(w: World, cul: number, dyn: number, age = 22 + rint(w, 22), like?: Ruler): Ruler {
   const c = w.cultures[cul];
@@ -446,9 +452,11 @@ export function realms(w: World) {
         trade += t.trade ?? 0;
       }
     }
+    const fx = effects(w, p);
     p.reach =
       reach *
       GOV[p.gov].reach *
+      fx.reach *
       (0.75 + 0.3 * w.cultures[p.cul].tr[3] + 0.25 * p.ruler.stew) *
       (0.8 + 0.3 * p.legit) *
       (0.6 + 0.95 * p.asab) *
@@ -506,6 +514,8 @@ export function realms(w: World) {
       }
       if (w.rel[i] !== p.rel && !(w.religions[w.rel[i]].folk && R0.folk)) t += 0.24 * (1.15 - R0.toler);
       if (w.core[i] === id) t -= 0.1;
+      t -= fx.calm;
+      if (w.law && p.law && w.law[i] && w.law[i] !== p.law) t -= STATUTES.own;
       if (p.ruler.mad) t += 0.08;
       if (w.plag[i]) t += 0.1;
       w.unrest[i] = clamp(w.unrest[i] + (t - w.unrest[i]) * 0.055 + (rnd(w) - 0.5) * 0.02);
@@ -527,7 +537,7 @@ export function realms(w: World) {
       p.peak = p.cells;
       p.peakY = w.year;
     }
-    p.income = inc * GOV[p.gov].tax * (0.7 + 0.6 * p.ruler.stew) + p.trade * 0.12 * trade;
+    p.income = inc * GOV[p.gov].tax * fx.tax * (0.7 + 0.6 * p.ruler.stew) + p.trade * 0.12 * trade * fx.trade;
     const upkeep = 0.0035 * pop * GOV[p.gov].levy * (p.wars ? 1.6 : 1) + cs.length * 0.012;
     p.gold = Math.min(p.income * 40 + 10, p.gold + (p.income - upkeep));
     if (p.gold < -p.income * 6) {
@@ -547,10 +557,11 @@ export function realms(w: World) {
       (0.65 + 0.7 * p.ruler.mart) *
       (p.ruler.great ? 1.55 : 1) *
       GOV[p.gov].levy *
+      fx.levy *
       (p.gold < 0 ? 0.7 : (p.hired ?? 0) > w.year ? 1.45 : 1) *
       (1 - 0.45 * p.exhaust) *
       (1 + 0.05 * (p.sky ?? 0));
-    rot(w, p);
+    rot(w, p, fx.rot);
     p.exhaust = Math.max(0, p.exhaust - (p.ruler.great ? 0.05 : p.wars ? 0.004 : 0.03));
     p.legit = clamp(
       p.legit + 0.0035 + (p.ruler.stew - 0.5) * 0.006 - p.unrest * 0.008 - (p.ruler.mad ? 0.015 : 0),
@@ -624,10 +635,10 @@ export function collapse(w: World, p: Polity, why: string): number {
   return born.length;
 }
 /** Success feeds its own ruin: courts swell, offices are sold, elites multiply faster than posts. */
-function rot(w: World, p: Polity) {
+function rot(w: World, p: Polity, ease: number) {
   p.rot = clamp(
     p.rot +
-      (0.0032 / w.laws[L.loyalty]) *
+      ((0.0032 * ease) / w.laws[L.loyalty]) *
         (p.cells / (p.cells + 90)) *
         (1.25 - p.asab) *
         (1.3 - 0.6 * p.ruler.stew) -
@@ -786,7 +797,7 @@ export function life(w: World, p: Polity, forced = false) {
   if (!monarchic(p.gov) && p.gov !== 'theocracy') {
     if (w.year >= p.elect || age > 82 || forced) {
       closeReign(w, p, forced ? 'struck down' : 'left office');
-      p.elect = w.year + (p.gov === 'republic' ? 6 : 5);
+      p.elect = w.year + termOf(p);
       const n = newRuler(w, p.cul, p.dyn, 42 + rint(w, 20));
       n.dyn = p.dyn;
       crown(w, p, n);
@@ -1091,7 +1102,7 @@ function faithOfRuler(w: World, p: Polity, _s: Map<number, number>) {
   }
 }
 export function rename(w: World, p: Polity) {
-  p.name = fullName(p.gov, p.stem, p.adj, p.id);
+  p.name = styled(w, p) || fullName(p.gov, p.stem, p.adj, p.id);
   if (w.alive.some(q => q !== p.id && w.pol[q].name === p.name)) {
     p.name = `${['Upper', 'Greater', 'Old', 'High'][p.id % 4]} ${p.name}`;
   }
@@ -1114,7 +1125,7 @@ function government(w: World, p: Polity) {
   ) {
     to = 'empire';
   } else if (was === 'empire' && p.cells < land * 0.014) to = 'kingdom';
-  else if (monarchic(was) && k('enlighten') && chance(w, 0.02 + p.unrest * 0.16)) {
+  else if (monarchic(was) && k('enlighten') && chance(w, (0.02 + p.unrest * 0.16) * steady(p))) {
     to = p.ncul > 3 ? 'union' : 'nation';
   } else if (was === 'republic' && k('enlighten') && chance(w, 0.05)) to = 'nation';
   else if (monarchic(was) && k('law') && p.legit < 0.3 && chance(w, 0.1)) {
@@ -1124,6 +1135,7 @@ function government(w: World, p: Polity) {
   if (to === was) return;
   const old = p.name;
   p.gov = to;
+  const read = remade(w, p, was);
   rename(w, p);
   if (to === 'empire') {
     p.legit = clamp(p.legit + 0.1);
@@ -1151,7 +1163,7 @@ function government(w: World, p: Polity) {
       w,
       'state',
       2,
-      `Revolution in ${the(old)}. It is now ${P(p)}${n > 1 ? `, and ${n} neighbouring crowns sleep badly` : ''}`,
+      `Revolution in ${the(old)}. It is now ${P(p)}${n > 1 ? `, and ${n} neighbouring crowns sleep badly` : ''}${read}`,
       p.cap,
     );
   } else if (p.cells > 20 && to === 'kingdom') {

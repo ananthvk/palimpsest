@@ -9,7 +9,8 @@ import { freeze, freezeLight, thaw, type Frozen } from './sim/snapshot';
 import { F, P, cellsOf, index, know, upper } from './sim/core';
 import { advise, PAN_FIRST, choosePeople, miracle, openPantheon } from './sim/pantheon';
 import { nearCity } from './sim/land';
-import { monarchic, title } from './sim/realm';
+import { formOf } from './sim/forms';
+import { monarchic, styleOf } from './sim/realm';
 import { CONCEPTS, godName, langDist, personName, word, wordFor } from './sim/language';
 import { ERAS, TECHS, bitcount, eraOf, has } from './sim/tech';
 import { TRAITS, type Ev, type World } from './sim/types';
@@ -106,6 +107,8 @@ const polV = (id: number): PolV => {
     born: p.born,
     died: p.died,
     gov: p.gov,
+    form: p.rule ? formOf(w, p, p.rule).name : '',
+    who: p.rule?.who ?? '',
     over: p.over,
     bond: p.bond,
     cells: p.cells,
@@ -968,7 +971,7 @@ function answer(kind: string, ref: number): unknown {
       ruler: {
         name: r.name,
         fem: r.fem,
-        title: title(p.gov, r.fem),
+        title: styleOf(p),
         age: w.year - r.born,
         from: r.from,
         traits: [

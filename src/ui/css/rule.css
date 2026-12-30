@@ -1,0 +1,121 @@
+/* Forms of rule and books of law, in the inspector, and the key of the Rule map. */
+.ruling dl {
+  display: grid;
+  gap: 5px;
+  margin: 8px 0;
+}
+.ruling dl > div {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 10px;
+}
+.ruling dt {
+  color: var(--soft);
+  font-size: 14.5px;
+}
+.ruling h4,
+.lawbook h4 {
+  font: 700 15.5px/1.2 var(--serif);
+  margin: 11px 0 5px;
+}
+.notions {
+  display: grid;
+  gap: 9px;
+}
+.notions li {
+  display: grid;
+  grid-template-columns: 1fr 76px;
+  gap: 2px 10px;
+  align-items: center;
+}
+.notions span {
+  grid-column: 1 / -1;
+  font-size: 15px;
+  color: var(--soft);
+}
+.notions meter {
+  width: 100%;
+  height: 11px;
+}
+.ruling details,
+.lawbook details {
+  margin-top: 9px;
+}
+.lawbook summary small {
+  font: 400 14px/1 var(--sans);
+  color: var(--soft);
+  margin-left: 4px;
+}
+.was {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.was time {
+  color: var(--soft);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.was small,
+.lawbook li small {
+  display: block;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.3;
+}
+.lawbook ul {
+  display: grid;
+  gap: 10px;
+}
+.lawbook .pain {
+  color: var(--madder);
+}
+.lawbook .other {
+  border-left: 3px solid var(--saffron);
+  padding-left: 7px;
+  margin-top: 3px;
+}
+.lawbook select {
+  width: 100%;
+  min-height: 40px;
+  margin-bottom: 8px;
+}
+.versus {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 14.5px;
+}
+.versus th {
+  text-align: left;
+  font: 700 15px/1.25 var(--serif);
+  padding: 7px 6px 2px 0;
+}
+.versus td {
+  vertical-align: top;
+  padding: 2px 9px 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.versus .crime {
+  color: var(--madder);
+}
+.lawhere p + p,
+.lawhere div p {
+  margin-top: 6px;
+}
+.rulekey {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-left: 8px;
+}
+.rulekey i {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  margin-right: 4px;
+}
+.lawbook .row span:last-child {
+  white-space: nowrap;
+}

@@ -398,7 +398,7 @@ function Realm({ s }: { s: Sel }) {
         t={v.name}
         sub={
           <>
-            {GOV_LABEL[v.gov]}. {span(v.born, v.died)}.{v.died ? ` ${v.end}.` : ''}
+            {v.form || GOV_LABEL[v.gov]}. {span(v.born, v.died)}.{v.died ? ` ${v.end}.` : ''}
           </>
         }
       />
@@ -1245,6 +1245,7 @@ function Land({ s }: { s: Sel }) {
           ))}
         </section>
       )}
+      <More s={s} />
     </>
   );
 }

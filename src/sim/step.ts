@@ -14,6 +14,7 @@ import {
 import { commerce, realms, stateBirth, towns } from './realm';
 import { campaigns, diplomacy } from './war';
 import { pantheon } from './pantheon';
+import { divine } from './divine';
 import { wonders } from './wonders';
 import { leagues } from './politics';
 import { rule } from './rule';
@@ -93,5 +94,6 @@ export function step(w: World) {
   tints(w);
   names(w);
   eras(w);
+  divine(w);
   pantheon(w);
 }

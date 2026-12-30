@@ -1,3 +1,4 @@
+import { contest } from './god';
 import { on, recall, remember } from './settings';
 import { PATIENT, USUAL, clampSpeed } from './pace';
 import { scene, judge, settled } from './Trial';
@@ -391,7 +392,9 @@ export class Engine {
       !this.arrived &&
       !this.progress &&
       this.screen === 'play' &&
-      (d.game || d.pan || (this.save?.mode === 'sandbox' && d.year >= this.save.year))
+      (d.game ||
+        contest(d) ||
+        ((this.save?.mode === 'sandbox' || this.save?.mode === 'gods') && d.year >= this.save.year))
     ) {
       this.arrived = true;
       const choosing = this.asked;
@@ -401,7 +404,7 @@ export class Engine {
         const top = d.pols.filter(p => !p.died).sort((a, b) => b.cells - a.cells)[0];
         const on = this.save?.trial ? scene(this.save.trial, d) : -1;
         this.go(choosing ? (d.cards[0]?.home ?? -1) : on >= 0 ? on : (top?.cap ?? -1));
-      } else if (d.game || d.pan || this.save?.trial) {
+      } else if (d.game || contest(d) || this.save?.trial) {
         this.fly = {
           x: this.m!.w / 2,
           y: this.m!.h / 2,
@@ -678,6 +681,10 @@ export class Engine {
   }
   answer(g: number, yes: boolean) {
     this.post({ t: 'pact', c: g * 2 + (yes ? 1 : 0) });
+  }
+  /** An order about gods, or by one. See ORDER in sim/decrees.ts. */
+  bid(c: number, a = 0, b = 0, s?: string) {
+    this.post({ t: 'heaven', c, a, b, s });
   }
   law(k: number, level: number) {
     this.post({ t: 'law', c: k * 10 + level });

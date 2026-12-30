@@ -1,4 +1,5 @@
 // Powers, laws of nature, and what the hand is holding.
+import { contest, myGod, payer } from './god';
 import { useState } from 'react';
 import { E, useEngine } from './engine';
 import { POWERS, PW, fee } from '../sim/powers';
@@ -83,8 +84,8 @@ export function Powers({ done }: { done: () => void }) {
   const e = useEngine();
   const g = e.f?.game ?? null;
   const groups = ['Land', 'People', 'Rulers', 'Realms'] as const;
-  const pan = e.f?.pan ?? null;
-  const me = pan?.gods[0];
+  const me = payer(e.f);
+  const pan = me || contest(e.f) ? e.f!.pan : null;
   const off = (!!g && g.phase !== 'live') || pan?.phase === 'choose';
   return (
     <div className="powers">
@@ -157,7 +158,7 @@ export function Armed() {
       <span>
         {f
           ? `${f.name} chosen. Now pick the second realm.`
-          : `${p.hint}. ${e.f?.pan && p.key === 'convert' ? 'The people here turn to you.' : p.note}${e.f?.pan && p.pan ? ` ${p.pan}` : ''}`}
+          : `${p.hint}. ${myGod(e.f) && p.key === 'convert' ? 'The people here turn to you.' : p.note}${myGod(e.f) && p.pan ? ` ${p.pan}` : ''}`}
       </span>
       <button onClick={() => E.arm(null)}>Stop</button>
     </div>

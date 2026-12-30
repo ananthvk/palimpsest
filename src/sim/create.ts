@@ -101,7 +101,10 @@ function firstHomes(w: World, T: Tables, seeds: number[]): Map<number, number> {
   for (const s of seeds) {
     if (homes.has(s)) continue;
     const count = (k: number) => [...homes.values()].filter(q => q === k).length;
-    homes.set(s, wpick(w, here, k => (suits(k, s) * Math.min(1, T.dens[k] * 1.6)) / (1 + 0.6 * count(k)))!);
+    homes.set(
+      s,
+      wpick(w, here, k => (suits(k, s) * Math.min(1, T.dens[k] * 1.6)) / (1 + 0.6 * count(k)))!,
+    );
   }
   return homes;
 }

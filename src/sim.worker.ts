@@ -5,12 +5,13 @@ import { DUST } from './sim/soil';
 import { inOrder } from './gate';
 import { buildMap, BIOMES, RESOURCES, type StaticMap } from './sim/terrain';
 import { createWorld } from './sim/create';
+import { openHeaven } from './sim/divine';
 import { step } from './sim/step';
 import { local } from './sim/nature';
-import { act, POWERS, PW, type Act } from './sim/powers';
+import { POWERS, PW, type Act } from './sim/powers';
 import { freeze, freezeLight, thaw, type Frozen } from './sim/snapshot';
 import { F, P, cellsOf, index, know, upper } from './sim/core';
-import { advise, PAN_FIRST, choosePeople, miracle, openPantheon } from './sim/pantheon';
+import { advise, PAN_FIRST, choosePeople, openPantheon, perform } from './sim/pantheon';
 import { nearCity } from './sim/land';
 import { formOf } from './sim/forms';
 import { monarchic, styleOf } from './sim/realm';
@@ -39,6 +40,7 @@ import { highOf } from './sim/heights';
 import { ANSWERS } from './game/answers';
 import { canFly, inSpace } from './game/movers';
 import { lore } from './game/lore';
+import { unbound } from './protocol';
 import type {
   HouseD,
   StarsD,
@@ -334,6 +336,8 @@ function drain() {
   for (const e of w.out) evs.push(e);
   w.out.length = 0;
 }
+/** In the games the past is settled and the laws are what they are. In the two sandboxes nothing is. */
+const bound = () => !unbound(save.mode);
 function tick() {
   const before = w.alive;
   step(w);
@@ -351,7 +355,7 @@ function tick() {
     } else if (game.phase === 'live' && w.year % 10 === 0) live();
   }
   if (ripples.length) tell();
-  if (w.pan && w.pan.phase !== 'live' && !ended) {
+  if (w.pan && !w.pan.free && w.pan.phase !== 'live' && !ended) {
     ended = true;
     speed = 0;
     frame();
@@ -399,12 +403,7 @@ function ripple(x: Act, f: Frozen | null) {
 function doAct(x: Act): string {
   const before = w.alive;
   index(w);
-  const e =
-    w.pan && x.k !== 'luck' && x.k !== 'law' && x.k !== 'pact'
-      ? w.pan.phase === 'choose'
-        ? 'Choose your people first.'
-        : miracle(w, 1, x.k, x.c, x.a, x.b)
-      : act(w, x);
+  const e = perform(w, x);
   for (const id of before) if (w.pol[id].died) dead.push(id);
   drain();
   return e;
@@ -654,6 +653,12 @@ function obey(d: ToWorker) {
           if (save.year > w.year) fast(save.year, 'Replaying history', () => {});
           else frame();
         });
+      } else if (save.mode === 'gods') {
+        openHeaven(w, save.hard ?? 1, !!save.wise, !!save.fair);
+        redo(0);
+        if (save.year > 0) {
+          fast(save.year, save.acts.length ? 'Replaying history' : 'Letting history happen', () => {});
+        } else frame();
       } else if (save.year > 0) fast(save.year, 'Replaying history', () => {});
       else frame();
       break;
@@ -668,7 +673,7 @@ function obey(d: ToWorker) {
       break;
     }
     case 'law':
-      if (warming || game || w.pan) break;
+      if (warming || bound()) break;
       {
         const x: Act = { y: w.year, k: 'law', c: d.c };
         const n = save.acts.findIndex(
@@ -690,6 +695,16 @@ function obey(d: ToWorker) {
         frame();
       }
       break;
+    case 'heaven': {
+      if (warming || !w.pan?.free) break;
+      const x: Act = { y: w.year, k: 'heaven', c: d.c, a: d.a || undefined, b: d.b || undefined };
+      if (d.s) x.s = d.s.slice(0, 18);
+      const err = doAct(x);
+      if (!err) save.acts.push(x);
+      send({ t: 'acted', err, k: 'calm' });
+      frame();
+      break;
+    }
     case 'act': {
       if (warming) break;
       const pw = PW[d.k];
@@ -707,7 +722,7 @@ function obey(d: ToWorker) {
       }
       const x: Act = { y: w.year, k: d.k, c: d.c, a: d.a, b: d.b };
       const was =
-        !game && !w.pan && ripples.length < 6 && !ripples.some(r => r.k === d.k && w.year - r.y < 10)
+        !bound() && ripples.length < 6 && !ripples.some(r => r.k === d.k && w.year - r.y < 10)
           ? freezeLight(w)
           : null;
       const err = doAct(x);
@@ -725,7 +740,7 @@ function obey(d: ToWorker) {
       break;
     }
     case 'branch': {
-      if (warming || game || w.pan) break;
+      if (warming || bound()) break;
       void turnBack(d.year, () => {
         ripples = ripples.filter(r => r.y <= d.year && !r.now);
         recs = [];
@@ -784,7 +799,7 @@ function obey(d: ToWorker) {
       break;
     case 'stars': {
       const p = w.pol[d.pol];
-      if (!port || !p || p.died || game || w.pan || warming) {
+      if (!port || !p || p.died || bound() || warming) {
         send({ t: 'reply', id: d.id, data: null });
         break;
       }

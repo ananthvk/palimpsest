@@ -1,4 +1,5 @@
 // When a Pantheon game ends, its story is told back: turning points, habits, rivals. All of it is read off the record.
+import { contest } from './god';
 import { useEffect, useRef, useState } from 'react';
 import { E, useEngine } from './engine';
 import { Rich } from './Inspector';
@@ -94,7 +95,7 @@ function beats(pan: Pan): Beat[] {
 }
 export function Legend() {
   const e = useEngine();
-  const pan = e.f?.pan;
+  const pan = contest(e.f);
   const over = !!pan && (pan.phase === 'won' || pan.phase === 'lost');
   const key = over ? `${e.save?.cfg.seed}|${pan.when}` : '';
   const [shut, setShut] = useState('');

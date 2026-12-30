@@ -325,8 +325,9 @@ export function habit(
   const W = from(WARS);
   const C = from(CITIES.filter(c => can.digs !== false || !c.digs));
   const lean = noLean();
-  for (const k of Object.keys(lean) as (keyof Lean)[])
-    {lean[k] = Math.min(1, (L.lean[k] ?? 0) * 0.85 + rnd(g) * 0.15);}
+  for (const k of Object.keys(lean) as (keyof Lean)[]) {
+    lean[k] = Math.min(1, (L.lean[k] ?? 0) * 0.85 + rnd(g) * 0.15);
+  }
   return {
     mind: {
       unit,

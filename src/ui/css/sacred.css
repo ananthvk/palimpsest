@@ -1,0 +1,49 @@
+.sacred .mark {
+  display: flex;
+  gap: 0.9em;
+  align-items: center;
+}
+.sacred .mark canvas {
+  flex: none;
+  width: 72px;
+  height: 72px;
+}
+.sacred ul {
+  list-style: none;
+  margin: 0.5em 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6em;
+}
+.sacred li {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 0.8em;
+  align-items: center;
+}
+.sacred li canvas {
+  width: 96px;
+  height: 120px;
+  background: rgb(0 0 0 / 0.05);
+  border-radius: 8px;
+}
+.sacred li b {
+  display: block;
+}
+.sacred blockquote,
+.believed blockquote {
+  margin: 0.7em 0;
+  padding: 0.7em 0.9em;
+  border-radius: 8px;
+  background: rgb(185 138 28 / 0.12);
+  display: grid;
+  gap: 0.3em;
+}
+.believed summary {
+  cursor: pointer;
+  padding: 0.3em 0;
+}
+.sacred small,
+.believed small {
+  opacity: 0.75;
+}

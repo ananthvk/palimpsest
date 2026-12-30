@@ -1,3 +1,4 @@
+import { payer } from './god';
 import { Teachings } from './Teachings';
 import { Myth } from './Myth';
 import { Heights } from './Heights';
@@ -1073,7 +1074,7 @@ function Buried({ d }: { d: CityD }) {
           'The people here already know everything it knew.'
         )}
       </p>
-      {!E.f?.game && !E.f?.pan && (
+      {!E.f?.game && !payer(E.f) && (
         <button
           onClick={() => {
             E.arm('unearth');

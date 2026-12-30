@@ -20,31 +20,36 @@ const FORBIDS: Record<string, (b: Beast) => boolean> = {
 };
 /** How food meets fire here: the fuel decides the time it may take, and the time decides the dish. */
 function hearth(l: Lived): { way: string[]; why: string } {
-  if (l.knows('electric'))
-    {return {
+  if (l.knows('electric')) {
+    return {
       way: ['fried', 'baked', 'grilled'],
       why: 'The kitchen has a switch in it, and the old dishes are kept for feast days',
-    };}
-  if (l.trees < 0.2 && l.graze > 0.35 && l.beasts.some(b => b.tame > 0.7))
-    {return {
+    };
+  }
+  if (l.trees < 0.2 && l.graze > 0.35 && l.beasts.some(b => b.tame > 0.7)) {
+    return {
       way: ['cooked fast and thin', 'cut small and seared', 'dried in the wind'],
       why: 'There is no wood, and dung burns quickly, so food is cut small and cooked fast',
-    };}
-  if (l.trees < 0.2)
-    {return {
+    };
+  }
+  if (l.trees < 0.2) {
+    return {
       way: ['baked on hot stones', 'left in the sun', 'buried in embers'],
       why: 'Wood is dear, so stones are heated once and used all day',
-    };}
-  if (l.warm < 0.4)
-    {return {
+    };
+  }
+  if (l.warm < 0.4) {
+    return {
       way: ['smoked', 'boiled for a day', 'salted and hung'],
       why: 'The fire never goes out in winter, so a pot can stay on it for a week',
-    };}
-  if (l.warm > 0.62 && l.wet > 0.45)
-    {return {
+    };
+  }
+  if (l.warm > 0.62 && l.wet > 0.45) {
+    return {
       way: ['steamed in leaves', 'grilled over coals', 'pounded and steamed'],
       why: 'Nothing keeps in this heat, so it is wrapped in leaves and eaten the same day',
-    };}
+    };
+  }
   return {
     way: l.knows('pottery') ? ['stewed', 'roasted', 'baked in clay'] : ['roasted', 'baked in ash'],
     why: 'There is wood enough for a slow fire, and they take their time',
@@ -73,16 +78,18 @@ export function tableOf(l: Lived): Table {
   const salt = l.goods.has(R.Salt);
   const meat = (l.knows('herding') ? herd[0] : undefined) ?? game[0];
   const n = (x: { name: string }) => low(x.name);
-  if (grain)
-    {add(
+  if (grain) {
+    add(
       l.knows('pottery')
         ? `${n(grain)} ${l.wet > 0.5 ? 'boiled soft' : 'ground and baked flat'}${spice ? `, with ${n(spice)}` : ''}`
         : `${n(grain)} toasted on a stone`,
-    );}
-  if (meat)
-    {add(
+    );
+  }
+  if (meat) {
+    add(
       `${n(meat)}, ${how(1)}${grain ? `, on ${n(grain)}` : ''}${fruit ? `, with the fruit of the ${n(fruit)}` : ''}`,
-    );}
+    );
+  }
   if (fish[0]) add(`${n(fish[0])}, ${salt ? 'salted and kept for the winter' : how(2)}`);
   const milk = l.knows('herding') ? herd.find(b => b.size > 0.7 && b.body.hide === 'fur') : undefined;
   if (milk) add(l.warm > 0.5 ? `sour ${n(milk)} milk, drunk cold` : `hard ${n(milk)} cheese`);
@@ -92,15 +99,18 @@ export function tableOf(l: Lived): Table {
   const race = l.folk?.race;
   const why = race && race.key !== 'human' ? [`What keeps them going: ${low(race.eats)}`] : [];
   why.push(fire.why);
-  if (barred.length)
-    {why.push(
+  if (barred.length) {
+    why.push(
       `Their faith forbids ${barred[0][0] === 'nomeat' ? 'meat' : barred[0][0] === 'cow' ? 'eating the beast that pulls the plough' : 'fish'}, and the cooks have found ways round it`,
-    );}
+    );
+  }
   if (salt) why.push('They have salt, so food travels, and so do they');
-  else if (!grain && !l.knows('farming'))
-    {why.push('Nothing is sown yet. Supper is wherever it was last seen');}
+  else if (!grain && !l.knows('farming')) {
+    why.push('Nothing is sown yet. Supper is wherever it was last seen');
+  }
   // Those who live on blood or on light set a table only for guests.
-  if (race && (race.drinks || race.risen || race.look.form === 'grove' || race.look.form === 'stone'))
-    {return { dishes: dishes.slice(0, 1).map(d => ({ ...d, what: `${d.what}, for guests` })), why };}
+  if (race && (race.drinks || race.risen || race.look.form === 'grove' || race.look.form === 'stone')) {
+    return { dishes: dishes.slice(0, 1).map(d => ({ ...d, what: `${d.what}, for guests` })), why };
+  }
   return { dishes, why };
 }

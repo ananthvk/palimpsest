@@ -1,4 +1,5 @@
 // Things worth trying to bring about, or worth waiting to see. Kept in the browser, across every world.
+import { contest } from './god';
 import { nature } from '../game/pages';
 import type { Engine } from './engine';
 export interface Deed {
@@ -171,7 +172,7 @@ export const DEEDS: Deed[] = [
     name: 'The only name',
     note: 'Win a game of Pantheon.',
     hint: 'Turn hearts where your colour is already striped.',
-    test: e => e.f!.pan?.phase === 'won' && (e.f!.pan.gods[0]?.name ?? 'you'),
+    test: e => contest(e.f)?.phase === 'won' && (contest(e.f)!.gods[0]?.name ?? 'you'),
   },
   {
     key: 'after',
@@ -192,21 +193,21 @@ export const DEEDS: Deed[] = [
     name: 'Not today',
     note: 'Spoil three plots in one game of Pantheon.',
     hint: 'Red cards are plots. Your priests see them coming.',
-    test: e => (e.f!.pan?.foiled ?? 0) >= 3 && (e.f!.pan!.gods[0]?.name ?? 'you'),
+    test: e => (contest(e.f)?.foiled ?? 0) >= 3 && (contest(e.f)!.gods[0]?.name ?? 'you'),
   },
   {
     key: 'heard',
     name: 'Someone is listening',
     note: 'Answer fifteen prayers in one game of Pantheon.',
     hint: 'Keep a little power in hand. Trouble does not wait.',
-    test: e => (e.f!.pan?.answered ?? 0) >= 15 && (e.f!.pan!.gods[0]?.name ?? 'you'),
+    test: e => (contest(e.f)?.answered ?? 0) >= 15 && (contest(e.f)!.gods[0]?.name ?? 'you'),
   },
   {
     key: 'word',
     name: 'A god of their word',
     note: 'Keep a pact with a rival god until it runs out.',
     hint: 'Agree, then leave their people alone.',
-    test: e => !!said(e, /They part politely/) && (e.f!.pan?.gods[0]?.name ?? 'you'),
+    test: e => !!said(e, /They part politely/) && (contest(e.f)?.gods[0]?.name ?? 'you'),
   },
   {
     key: 'defy',

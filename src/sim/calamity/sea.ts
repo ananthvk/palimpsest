@@ -65,8 +65,9 @@ function washedUp(w: World, cul: number, from: number, at: number) {
   addCul(w, shore, cul, 0.06);
   const news = [];
   for (let t = 0; t < NT; t++) {
-    if (has(w.k0[from], w.k1[from], t) && !know(w, shore, t) && canLearn(w.k0[shore], w.k1[shore], t))
-      {news.push(t);}
+    if (has(w.k0[from], w.k1[from], t) && !know(w, shore, t) && canLearn(w.k0[shore], w.k1[shore], t)) {
+      news.push(t);
+    }
   }
   const t = news.length ? pick(w, news) : -1;
   if (t >= 0) learn(w, shore, t);

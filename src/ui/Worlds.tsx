@@ -5,7 +5,7 @@ import { drop, exportWorld, importWorld, openWorld, rename, useWorlds } from './
 import { millions } from './text';
 import './css/worlds.css';
 
-const WAYS = { sandbox: 'Sandbox', pantheon: 'Pantheon', oracle: 'Oracle' };
+const WAYS = { gods: 'Gods', sandbox: 'Sandbox', pantheon: 'Pantheon', oracle: 'Oracle' };
 const ago = (when: number) => {
   const minutes = Math.max(0, (Date.now() - when) / 60000);
   if (minutes < 2) return 'just now';

@@ -45,8 +45,9 @@ const t0 = performance.now();
 for (let y = 0; y < years; y++) {
   step(w);
   for (const e of w.out) {
-    if (e.i >= least)
-      {console.log(`${e.y}`.padStart(5), e.k.padEnd(8), e.s.replace(/\[\[\w+\|([^\]]+)\]\]/g, '$1'));}
+    if (e.i >= least) {
+      console.log(`${e.y}`.padStart(5), e.k.padEnd(8), e.s.replace(/\[\[\w+\|([^\]]+)\]\]/g, '$1'));
+    }
   }
   w.out.length = 0;
   if (w.year % 300 === 0 || w.year === years) line();

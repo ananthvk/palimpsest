@@ -1,3 +1,5 @@
+import { contest, payer } from './god';
+import { HeavenPanel } from './Heaven';
 import { TrialPanel, settled } from './Trial';
 import { Legend } from './Legend';
 import { Suspense, lazy, useEffect, useState } from 'react';
@@ -28,8 +30,8 @@ const typing = (t: HTMLElement) =>
 const finished = () =>
   E.f?.game?.phase === 'over' ||
   E.f?.game?.phase === 'won' ||
-  E.f?.pan?.phase === 'won' ||
-  E.f?.pan?.phase === 'lost';
+  contest(E.f)?.phase === 'won' ||
+  contest(E.f)?.phase === 'lost';
 /** Milliseconds between two times that the world is written down by itself. */
 const KEEP_EVERY = 25000;
 export function App() {
@@ -108,7 +110,7 @@ export function App() {
     ? 'insp'
     : tab === 'chronicle'
       ? 'chron'
-      : e.f?.game || e.f?.pan || e.save?.trial
+      : e.f?.game || contest(e.f) || e.save?.trial || e.save?.mode === 'gods'
         ? 'oracle'
         : '';
   return (
@@ -131,7 +133,7 @@ export function App() {
                 onClick={() => setTab(tab === 'powers' ? 'none' : 'powers')}
               >
                 Powers{e.f?.game && <em>{e.f.game.inf}</em>}
-                {e.f?.pan?.gods[0] && <em>{Math.floor(e.f.pan.gods[0].power)}</em>}
+                {payer(e.f) && <em>{Math.floor(payer(e.f)!.power)}</em>}
               </button>
               <button
                 className={`tabbtn ${tab === 'chronicle' ? 'on' : ''}`}
@@ -149,7 +151,7 @@ export function App() {
               <button className="tabbtn" onClick={() => setTab('ency')}>
                 Encyclopedia
               </button>
-              {!e.f?.game && !e.f?.pan && settled() && (
+              {!e.f?.game && !contest(e.f) && settled() && (
                 <button
                   className={`tabbtn ${tab === 'laws' ? 'on' : ''}`}
                   aria-expanded={tab === 'laws'}
@@ -159,7 +161,7 @@ export function App() {
                 </button>
               )}
             </div>
-            {tab === 'laws' && !e.f?.game && !e.f?.pan && settled() && <Laws />}
+            {tab === 'laws' && !e.f?.game && !contest(e.f) && settled() && <Laws />}
             {tab === 'powers' && (
               <Powers
                 done={() => {
@@ -178,7 +180,7 @@ export function App() {
           </div>
           {right && (
             <aside
-              key={right === 'oracle' ? `${e.f?.pan?.phase ?? e.f?.game?.phase}` : right}
+              key={right === 'oracle' ? `${contest(e.f)?.phase ?? e.f?.game?.phase}` : right}
               className={`right ${right} ${fold && right === 'oracle' ? 'folded' : ''}`}
             >
               {right === 'oracle' && (
@@ -190,7 +192,9 @@ export function App() {
                 <Inspector />
               ) : right === 'chron' ? (
                 <Chronicle />
-              ) : e.f?.pan ? (
+              ) : e.save?.mode === 'gods' ? (
+                <HeavenPanel />
+              ) : e.f?.pan && !e.f.pan.free ? (
                 <PantheonPanel />
               ) : e.f?.game ? (
                 <OraclePanel />
@@ -257,6 +261,11 @@ const HINT = {
     'Your faith is the golden one',
     'Open Powers and pick Turn hearts, then press the map where your colour appears as stripes',
     'When people pray to you, a gold marker shows where. Answering pays',
+  ],
+  gods: [
+    'There are no gods yet. Press Play, and open the panel on the right to see what people have begun to pray to',
+    'Become a god in any year. What you were before decides what you can be god of',
+    'Other gods can be robbed. A god with nothing left is gone, and its people may never notice who answers them',
   ],
   oracle: [
     'Pick the prophecies you want to speak',

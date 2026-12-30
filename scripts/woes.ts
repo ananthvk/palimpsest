@@ -17,9 +17,11 @@ const seen: Record<string, string> = {};
 const all = woesOf(w);
 for (let y = 0; y < +(process.argv[3] ?? 1500); y++) {
   step(w);
-  for (const e of w.out)
-    {if (/ships|sailors|The last|for ten years|has had enough/.test(e.s) && w.year % 9 === 0)
-      {seen[plain(e.s).slice(0, 14)] = `${e.y} ${plain(e.s)}`;}}
+  for (const e of w.out) {
+    if (/ships|sailors|The last|for ten years|has had enough/.test(e.s) && w.year % 9 === 0) {
+      seen[plain(e.s).slice(0, 14)] = `${e.y} ${plain(e.s)}`;
+    }
+  }
   w.out.length = 0;
 }
 const l = logOf(w);
@@ -29,6 +31,7 @@ console.log(
     .join(', '),
 );
 console.log('ships', l.ships, 'dead kinds', l.gone.length, 'people', Math.round(w.stats.pop));
-for (const b of [...l.worst].sort((a, b) => b.dead - a.dead).slice(0, 12))
-  {console.log(b.y, all[b.k].name, plain(b.at), Math.round(b.dead));}
+for (const b of [...l.worst].sort((a, b) => b.dead - a.dead).slice(0, 12)) {
+  console.log(b.y, all[b.k].name, plain(b.at), Math.round(b.dead));
+}
 console.log(Object.values(seen).slice(0, 24).join('\n'));

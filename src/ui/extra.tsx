@@ -16,6 +16,8 @@ import { CourtPart, FriendsPart, SeePart, TemplePart } from './Court';
 import { CityGuards, Woes } from './Woes';
 import { Questions } from './Questions';
 import { RealmDress, Ways } from './Ways';
+import { Believed, Sacred } from './Sacred';
+import { Gods } from './Heaven';
 import { Alliances } from './Alliances';
 
 /** Asks the simulation, and again as years pass. Pair it with a line in game/answers.ts. */
@@ -38,9 +40,9 @@ export function useAnswer<T>(kind: string, ref: number, every = 1): T | null {
 type Section = ComponentType<{ id: number }>;
 /** Sections shown on each kind of page, in this order, before the history at the end. */
 export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
-  polity: [RealmNames, RealmDress, Rule, Dues, Laws, CourtSky, CourtPart, FriendsPart, TemplePart],
+  polity: [RealmNames, RealmDress, Rule, Dues, Laws, CourtSky, CourtPart, FriendsPart, TemplePart, Believed],
   culture: [Ways, PeopleNames, PeopleSky],
-  religion: [SeePart],
+  religion: [Sacred, SeePart],
   city: [Market, CityGuards, CityNames],
   cell: [ClimateHere, LawHere],
 };
@@ -69,6 +71,7 @@ export const TABS: {
   { key: 'scripts', name: 'Writing', page: Scripts },
   { key: 'money', name: 'Money', page: Cabinet },
   { key: 'sky', name: 'The sky', page: SkyTab },
+  { key: 'gods', name: 'Gods', page: Gods },
   { key: 'questions', name: 'Great questions', page: Questions },
   { key: 'woes', name: 'Calamities', page: Woes },
   {

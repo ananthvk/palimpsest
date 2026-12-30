@@ -5,7 +5,8 @@ import { rint, wpick } from './rng';
 import { F, P, V, addRel, ev, fresh } from './core';
 import { disk, nearCity } from './land';
 import { act } from './powers';
-import { angry, friends } from './pacts';
+import { angry, friends, mine, self } from './pacts';
+import { forbidden, spared } from './heaven';
 import type { Prayer } from './prayers';
 import type { God, Pan } from './pantheon';
 import type { Polity, World } from './types';
@@ -14,25 +15,25 @@ export const PLOT_YEARS = 24;
 const flock = (w: World, pan: Pan) =>
   w.alive
     .map(i => w.pol[i])
-    .filter(p => pan.of[p.rel] === 1 && p.cells > 14)
+    .filter(p => pan.of[p.rel] === self(pan) && p.cells > 14)
     .sort((a, b) => b.pop - a.pop);
 /** The strongest neighbour that does not pray to the player. */
 function foe(w: World, pan: Pan, p: Polity): Polity | null {
   let b: Polity | null = null;
   for (const [q, r] of p.relto) {
     const x = w.pol[q];
-    if (r.border > 1 && !x.died && pan.of[x.rel] !== 1 && (!b || x.mil > b.mil)) b = x;
+    if (r.border > 1 && !x.died && pan.of[x.rel] !== self(pan) && (!b || x.mil > b.mil)) b = x;
   }
   return b;
 }
 type Draft = Pick<Prayer, 'c' | 'pol' | 'want' | 's'>;
 function draft(w: World, pan: Pan, g: God): Draft | null {
-  const mine = flock(w, pan);
+  const ours = flock(w, pan);
   const town = w.cities
-    .filter(t => t && !t.dead && pan.of[w.rel[t.cell]] === 1)
+    .filter(t => t && !t.dead && pan.of[w.rel[t.cell]] === self(pan))
     .sort((a, b) => b.pop - a.pop)[0];
   if (g.temper === 'war') {
-    for (const p of mine.slice(0, 4)) {
+    for (const p of ours.slice(0, 4)) {
       const q = foe(w, pan, p);
       if (q) {
         return {
@@ -49,7 +50,7 @@ function draft(w: World, pan: Pan, g: God): Draft | null {
     return null;
   }
   if (g.temper === 'craft') {
-    const p = mine[0];
+    const p = ours[0];
     if (!p) return null;
     return {
       c: p.cap,
@@ -87,12 +88,12 @@ function draft(w: World, pan: Pan, g: God): Draft | null {
 export function plot(w: World, pan: Pan) {
   pan.nextPlot ??= w.year + 65 + rint(w, 30);
   if (w.year < pan.nextPlot) return;
-  if (pan.league?.g === 1 || pan.prayers!.some(q => q.kind === 'plot')) {
+  if (pan.league?.g === self(pan) || pan.prayers!.some(q => q.kind === 'plot')) {
     pan.nextPlot = w.year + 20;
     return;
   }
   pan.nextPlot = w.year + Math.round((75 + rint(w, 45)) / pan.hard);
-  const free = pan.gods.slice(1).filter(g => !g.fell && !friends(w, pan, g.id));
+  const free = pan.gods.filter(g => g.id !== self(pan) && !g.fell && !friends(w, pan, g.id));
   const g = wpick(
     w,
     free,
@@ -117,7 +118,9 @@ export function plot(w: World, pan: Pan) {
 export function spring(w: World, pan: Pan, q: Prayer) {
   const g = pan.gods[q.by! - 1];
   const p = q.pol ? w.pol[q.pol] : null;
-  if (g.fell || friends(w, pan, g.id)) return;
+  if (g.fell || friends(w, pan, g.id) || spared(w, pan, q.pol || w.own[q.c])) return;
+  const way = { war: 'hatred', craft: 'gold', harvest: 'bless', shadow: 'plague' } as const;
+  if (forbidden(pan, way[g.temper])) return;
   const f = g.rel;
   const c = q.c;
   if (g.temper === 'war' && p) {
@@ -161,9 +164,9 @@ export function spring(w: World, pan: Pan, q: Prayer) {
       'god',
       3,
       fresh(w, [
-        `Nobody in ${nearCity(w, c)} is hungry, and fewer each year remember ${pan.gods[0].name}. The bread of ${g.name} was very good`,
+        `Nobody in ${nearCity(w, c)} is hungry, and fewer each year remember ${mine(pan).name}. The bread of ${g.name} was very good`,
         `The fields around ${nearCity(w, c)} are heavy with the gifts of ${g.name}. It would be rude not to say thank you, and many do`,
-        `${g.name} fed ${nearCity(w, c)} when ${pan.gods[0].name} was not looking. Full people change their minds easily`,
+        `${g.name} fed ${nearCity(w, c)} when ${mine(pan).name} was not looking. Full people change their minds easily`,
       ]),
       c,
     );
@@ -176,7 +179,7 @@ export function spring(w: World, pan: Pan, q: Prayer) {
       'god',
       3,
       fresh(w, [
-        `What slept in the wells of ${nearCity(w, c)} wakes up. The dying ask ${pan.gods[0].name} why, and ${g.name} answers`,
+        `What slept in the wells of ${nearCity(w, c)} wakes up. The dying ask ${mine(pan).name} why, and ${g.name} answers`,
         `Sickness walks into ${nearCity(w, c)}, and a kind stranger comes a day behind it, speaking of ${g.name}`,
         `${nearCity(w, c)} buries its dead and quarrels over whose fault it was. ${g.name} agrees with everyone`,
       ]),
@@ -186,7 +189,7 @@ export function spring(w: World, pan: Pan, q: Prayer) {
 }
 export function foiled(w: World, pan: Pan, q: Prayer) {
   const g = pan.gods[q.by! - 1];
-  const me = pan.gods[0];
+  const me = mine(pan);
   g.power *= 0.45;
   g.next = w.year + 8;
   pan.foiled = (pan.foiled ?? 0) + 1;

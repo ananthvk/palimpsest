@@ -66,6 +66,9 @@ export const DIALS = {
   // How people are ruled
   reform: [0, 4, 1],
   bite: [0, 3, 1],
+  /** How much gods matter: 0 is belief and nothing more. See divine/index.ts for what is usual. */ gods: [
+    0, 2, 1,
+  ],
 } as const satisfies Record<string, Range>;
 export type Dial = keyof typeof DIALS;
 export type Make = Partial<Record<Dial, number>> & {

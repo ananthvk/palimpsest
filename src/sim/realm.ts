@@ -18,6 +18,7 @@ import { wanted } from './seams';
 import { headway } from './airs';
 import { local } from './nature';
 import { ownName } from './naming';
+import { mourn } from './divine/cult';
 import { RACES, kindOf, paceOf, raceOf, regard, tables } from './race';
 import { borrow, personName, placeName, type Concept, adjective, langDist } from './language';
 import { disk, nearCity, region } from './land';
@@ -112,7 +113,12 @@ export function newRuler(w: World, cul: number, dyn: number, age = 22 + rint(w, 
 function greatness(w: World, p: Polity) {
   const r = p.ruler;
   r.at = p.cells;
-  if (p.cells > 9 && !p.over && chance(w, 0.014 + (p.gov === 'horde' ? 0.03 : 0)) && w.year - r.born < 34 * paceOf(w, r.cul)) {
+  if (
+    p.cells > 9 &&
+    !p.over &&
+    chance(w, 0.014 + (p.gov === 'horde' ? 0.03 : 0)) &&
+    w.year - r.born < 34 * paceOf(w, r.cul)
+  ) {
     r.great = true;
     r.mart = 1;
     r.amb = 1;
@@ -806,6 +812,7 @@ function epithet(w: World, p: Polity): string {
 }
 export function closeReign(w: World, p: Polity, how: string) {
   const r = p.ruler;
+  mourn(w, p, r);
   p.reigns.push({
     name: r.name,
     ep: epithet(w, p),
@@ -898,16 +905,19 @@ export function life(w: World, p: Polity, forced: boolean | string = false) {
               'drowned crossing a river',
               'poisoned by a mushroom, or a cousin',
             ])
-          : pick(w, race?.words.deaths ?? [
-              'died in bed',
-              'died in bed',
-              'died in bed',
-              'a winter cough',
-              'choked at a feast',
-              'fell asleep at court',
-              'a long illness',
-              'old wounds',
-            ]);
+          : pick(
+              w,
+              race?.words.deaths ?? [
+                'died in bed',
+                'died in bed',
+                'died in bed',
+                'a winter cough',
+                'choked at a feast',
+                'fell asleep at court',
+                'a long illness',
+                'old wounds',
+              ],
+            );
   if (old.great && p.cells > 60 && p.cells > old.at * 1.7) {
     closeReign(w, p, how);
     const n = newRuler(w, p.cul, p.dyn, 20, old);
@@ -936,7 +946,10 @@ export function life(w: World, p: Polity, forced: boolean | string = false) {
   if (old.kids > 0 || chance(w, 0.35)) {
     const n = newRuler(w, p.cul, p.dyn, Math.max(3, Math.min(55, age - 20 - rint(w, 14))), old);
     crown(w, p, n);
-    const weak = ((w.year - n.born) / paceOf(w, n.cul) < 16 ? 0.3 : 0) + (old.kids > 2 ? 0.1 : 0) + (p.gov === 'horde' ? 0.35 : 0);
+    const weak =
+      ((w.year - n.born) / paceOf(w, n.cul) < 16 ? 0.3 : 0) +
+      (old.kids > 2 ? 0.1 : 0) +
+      (p.gov === 'horde' ? 0.35 : 0);
     p.legit = clamp(p.legit - 0.04 - weak * 0.35);
     if (p.cells > 24 && chance(w, (weak * 0.4 + (0.5 - p.legit) * 0.3) * (race?.feud ?? 1))) {
       civilWar(w, p, old.name);

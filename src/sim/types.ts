@@ -257,6 +257,11 @@ export interface War {
   result: string;
   dead: number;
   holy: boolean;
+  /** What was foretold before it began. See divine/omens.ts. */ omen?: {
+    k: number;
+    by: string;
+    rel: number;
+  };
 }
 /** A paved road. It is made by trade and outlives it: `used` is the last year anyone kept it up. */
 export interface Road {
@@ -360,6 +365,7 @@ export interface World {
   late: Late;
   /** What fell on places, for the stories told later. See tales.ts. */ tales?: import('./tales').Tale[];
   pan?: Pan;
+  /** What people pray to that is not a god, or not yet. See divine/. */ divine?: import('./divine').Divine;
   lairs?: Lair[];
   /** Cities in the sky, under the ground and so on, by id. See heights.ts. */ heights?: number[];
   /** The tongue trade is written in. See names.ts. */ tongue?: import('./names').TradeTongue;

@@ -70,6 +70,18 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 - Towns that have been hit may build something against the next time. Faiths tell of the great ones in their stories.
 - Encyclopedia page Calamities. `scripts/woes.ts` counts them.
 
+## Gods born in the world's own past (Dec 30)
+
+**What.** Worlds no longer begin with gods. People pray to things first: a beast they fear, a ruler they miss, a mountain, a wood, a ruin, a calamity, later a machine. A cult grows with real belief and real deeds, one step at a time, and where gods are real the strongest become gods. Each god has authorities from what it was (`src/sim/divine/authority.ts`, one line each), and miracles that suit them cost less. Gods steal authorities, win them in wars, and unmake each other. A thief can answer prayers with a dead god's face until somebody notices.
+
+Two new ways to play: **Among the gods**, where the player is born in any year as one of the things people pray to, with its story, and pays divine points, and **Pantheon sandbox**, where the player stands above it all. A dial, "How much gods matter", turns this on in any world. Worlds with mana have it by default.
+
+Also: rulers ask priests before a war and get an answer that is true whoever wins (`divine/omens.ts`). Realms retell their old wars, and the numbers grow faster where nobody wrote them down (`game/believed.ts`). Faiths have a sign, figures made from local stone, wood and animals, and a book of what they really teach (`game/sacred.ts`).
+
+**Why.** Gods with no past were the one thing in the world that came from nowhere.
+
+**Learned.** Eight gods at war all the time drown the chronicle, so truces are long now and the blows of other gods are small news. A cell may have no people of its own, so ask `peopleAt` and not `w.cul`. Deeds carry an optional `g`, the god who did them, so that several players could steer one world later.
+
 ## Every people of fantasy, and how each people lives
 
 - Two new kinds of world on the title page. **Fantasy** draws six to eleven kinds out of 38 (elves, orcs, dwarves, vampires, merfolk, giants, trolls, centaurs, fauns, golems, shades, moon wolves and more), gives each a home country and a twist, and lets them live with each other. **Creatures only** has hives, herds, slow stones and forests with one mind.

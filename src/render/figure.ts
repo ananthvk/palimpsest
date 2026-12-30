@@ -335,8 +335,8 @@ function person(g: G, s: Sitting, x: number, base: number, h: number) {
   }
   g.globalAlpha = ghost;
   if (L.wings) wings(g, L, x, neck + h * 0.04, h, skin);
-  if (L.tail > 0.1)
-    {limb(
+  if (L.tail > 0.1) {
+    limb(
       g,
       [
         [x + wide * 0.4, waist + h * 0.08],
@@ -345,7 +345,8 @@ function person(g: G, s: Sitting, x: number, base: number, h: number) {
       ],
       h * 0.035,
       L.hide === 'fur' ? flesh : shade,
-    );}
+    );
+  }
   // A cloak hangs behind everything.
   if (o?.cloak) {
     const c = o.cloak;
@@ -580,8 +581,8 @@ function legs(
   }
   if (kind === 'spider') {
     for (const q of [-1, 1]) {
-      for (let k = 0; k < 4; k++)
-        {limb(
+      for (let k = 0; k < 4; k++) {
+        limb(
           g,
           [
             [x, waist + h * 0.1],
@@ -590,7 +591,8 @@ function legs(
           ],
           h * 0.02,
           flesh,
-        );}
+        );
+      }
     }
     g.beginPath();
     g.ellipse(x, waist + h * 0.13, wide * 1.5, h * 0.12, 0, 0, 7);
@@ -604,8 +606,8 @@ function legs(
       [0.06, 2],
       [0.4, 0],
       [0.47, 2],
-    ])
-      {limb(
+    ]) {
+      limb(
         g,
         [
           [x + h * px, waist + h * 0.16],
@@ -614,7 +616,8 @@ function legs(
         ],
         h * 0.035,
         c,
-      );}
+      );
+    }
     limb(
       g,
       [
@@ -669,8 +672,8 @@ function legs(
     }
     const feet = o?.feet.kind ?? 'bare';
     const c = feet === 'bare' ? flesh : css(o!.feet.color);
-    if (feet === 'boots')
-      {limb(
+    if (feet === 'boots') {
+      limb(
         g,
         [
           [end[0], foot - h * 0.15],
@@ -678,12 +681,13 @@ function legs(
         ],
         h * 0.058,
         c,
-      );}
+      );
+    }
     g.beginPath();
     g.ellipse(end[0] + q * h * 0.012, foot - h * 0.004, h * 0.038, h * 0.017, 0, 0, 7);
     paint(g, feet === 'sandals' ? flesh : c, 1.3);
-    if (feet === 'sandals')
-      {limb(
+    if (feet === 'sandals') {
+      limb(
         g,
         [
           [end[0] - h * 0.02, foot - h * 0.012],
@@ -691,7 +695,8 @@ function legs(
         ],
         0.8,
         c,
-      );}
+      );
+    }
   }
 }
 interface Frame {
@@ -721,8 +726,8 @@ function dressed(g: G, s: Sitting, o: Outfit, f: Frame) {
     const shape: P[] = [[x - wide * 0.86, waist - h * 0.012], [x + wide * 0.86, waist - h * 0.012], ...e];
     poly(g, shape, css(L.color));
     pattern(g, o, shape, L.color, h);
-    if (L.kind === 'wrap')
-      {limb(
+    if (L.kind === 'wrap') {
+      limb(
         g,
         [
           [x + wide * 0.3, waist],
@@ -730,28 +735,29 @@ function dressed(g: G, s: Sitting, o: Outfit, f: Frame) {
         ],
         0.4,
         INK,
-      );}
+      );
+    }
   }
   const t = o.top;
   if (t.kind !== 'bare') {
     const body: P[] = [];
-    if (t.kind === 'chest')
-      {body.push(
+    if (t.kind === 'chest') {
+      body.push(
         [x - wide * 1.02, neck + h * 0.085],
         [x + wide * 1.02, neck + h * 0.085],
         [x + wide * 0.86, waist],
         [x - wide * 0.86, waist],
-      );}
-    else if (t.kind === 'over')
-      {body.push(
+      );
+    } else if (t.kind === 'over') {
+      body.push(
         [x - wide * 0.95, neck + h * 0.0],
         [x - wide * 0.25, neck - h * 0.012],
         ...hem(Math.max(0.05, t.long), t.loose),
         [x - wide * 0.86, waist],
         [x - wide * 1.08, neck + h * 0.04],
-      );}
-    else
-      {body.push(
+      );
+    } else {
+      body.push(
         [x - wide * 1.16, neck + h * 0.03],
         [x - wide * 0.6, neck - h * 0.012],
         [x + wide * 0.6, neck - h * 0.012],
@@ -759,7 +765,8 @@ function dressed(g: G, s: Sitting, o: Outfit, f: Frame) {
         [x + wide * 0.9, waist],
         ...hem(Math.max(0.03, t.long), t.loose),
         [x - wide * 0.9, waist],
-      );}
+      );
+    }
     poly(g, body, css(t.color));
     pattern(g, o, body, t.color, h);
     const edge = css(o.trim);
@@ -805,24 +812,26 @@ function dressed(g: G, s: Sitting, o: Outfit, f: Frame) {
       g.lineWidth = h * 0.014;
       g.stroke();
     }
-    if (t.fur)
-      {for (const [a, b, y] of [
+    if (t.fur) {
+      for (const [a, b, y] of [
         [-0.62, 0.62, neck + h * 0.01],
         [-1, 1, waist + down * Math.min(odd ? 0.3 : 0.97, t.long)],
       ]) {
-        for (let k = 0; k <= 8; k++)
-          {dot(
+        for (let k = 0; k <= 8; k++) {
+          dot(
             g,
             x + wide * (a + ((b - a) * k) / 8) * (a < -0.9 ? 1 + t.loose * 0.5 : 1),
             y,
             h * 0.016,
             css(t.fur),
             0.8,
-          );}
-      }}
+          );
+        }
+      }
+    }
   }
-  if (o.belt)
-    {limb(
+  if (o.belt) {
+    limb(
       g,
       [
         [x - wide * 0.88, waist],
@@ -830,7 +839,8 @@ function dressed(g: G, s: Sitting, o: Outfit, f: Frame) {
       ],
       h * 0.02,
       css(o.belt),
-    );}
+    );
+  }
   for (let k = 0; k < o.jewels.n; k++) {
     g.beginPath();
     g.arc(x, neck - h * 0.03, h * (0.06 + k * 0.022), 0.5, 2.64);
@@ -948,9 +958,9 @@ function face(
       1.3,
     );
   }
-  if (L.crest > 0.15)
-    {for (let k = -2; k <= 2; k++)
-      {limb(
+  if (L.crest > 0.15) {
+    for (let k = -2; k <= 2; k++) {
+      limb(
         g,
         [
           [x + k * r * 0.2, y - r * 1.05],
@@ -958,7 +968,9 @@ function face(
         ],
         r * 0.12,
         css(mix(skin, 0xa8324a, 0.4)),
-      );}}
+      );
+    }
+  }
   snout(g, L, x, y, r, skin);
   eyes(g, x, y - r * 0.05, r * (L.snout === 'frog' ? 0.28 : 0.17), Math.max(1, L.eye), r * 0.4);
   if (L.snout === 'none' || L.snout === 'flat') {
@@ -969,9 +981,9 @@ function face(
     g.lineWidth = 1.2;
     g.stroke();
   }
-  if (L.tusk > 0.2)
-    {for (const q of [-1, 1])
-      {poly(
+  if (L.tusk > 0.2) {
+    for (const q of [-1, 1]) {
+      poly(
         g,
         [
           [x + q * r * 0.24, y + r * 0.72],
@@ -980,10 +992,12 @@ function face(
         ],
         '#f5efe0',
         0.8,
-      );}}
-  if (L.fang)
-    {for (const q of [-1, 1])
-      {poly(
+      );
+    }
+  }
+  if (L.fang) {
+    for (const q of [-1, 1]) {
+      poly(
         g,
         [
           [x + q * r * 0.12, y + r * 0.68],
@@ -992,17 +1006,19 @@ function face(
         ],
         '#fff',
         0.6,
-      );}}
+      );
+    }
+  }
 }
 function horn(g: G, kind: Look['horns'], x: number, y: number, r: number, q: number) {
   const c = '#d9caa6';
   const root: P = [x + q * r * 0.6, y - r * 0.85];
   if (kind === 'stub') limb(g, [root, [x + q * r * 0.75, y - r * 1.4]], r * 0.22, c);
-  else if (kind === 'tall')
-    {limb(g, [root, [x + q * r * 1.5, y - r * 1.3], [x + q * r * 1.2, y - r * 2.4]], r * 0.2, c);}
-  else if (kind === 'curl')
-    {limb(g, [root, [x + q * r * 1.9, y - r * 1.9], [x + q * r * 1.55, y - r * 0.2]], r * 0.24, c);}
-  else {
+  else if (kind === 'tall') {
+    limb(g, [root, [x + q * r * 1.5, y - r * 1.3], [x + q * r * 1.2, y - r * 2.4]], r * 0.2, c);
+  } else if (kind === 'curl') {
+    limb(g, [root, [x + q * r * 1.9, y - r * 1.9], [x + q * r * 1.55, y - r * 0.2]], r * 0.24, c);
+  } else {
     limb(g, [root, [x + q * r * 1.2, y - r * 1.8], [x + q * r * 1.7, y - r * 2.6]], r * 0.13, c);
     limb(
       g,
@@ -1034,18 +1050,19 @@ function ears(g: G, L: Look, x: number, y: number, r: number, skin: number) {
       paint(g, c, 1.3);
     } else if (L.ear === 'point') poly(g, [at(0.85, -0.25), at(1.5, -0.55), at(0.9, 0.3)], c, 1.3);
     else if (L.ear === 'long') poly(g, [at(0.85, -0.25), at(2.1, -0.75), at(0.9, 0.3)], c, 1.3);
-    else if (L.ear === 'cat' || L.ear === 'fox' || L.ear === 'wolf')
-      {poly(g, [at(0.15, -1), at(0.8, L.ear === 'cat' ? -1.75 : -2.1), at(0.98, -0.6)], c, 1.3);}
-    else if (L.ear === 'rabbit') limb(g, [at(0.4, -1), at(0.6, -2), at(0.5, -2.9)], r * 0.32, c);
-    else if (L.ear === 'bear' || L.ear === 'mouse')
-      {dot(g, x + q * r * 0.8, y - r * 0.95, r * (L.ear === 'mouse' ? 0.6 : 0.36), c);}
-    else if (L.ear === 'fin')
-      {poly(
+    else if (L.ear === 'cat' || L.ear === 'fox' || L.ear === 'wolf') {
+      poly(g, [at(0.15, -1), at(0.8, L.ear === 'cat' ? -1.75 : -2.1), at(0.98, -0.6)], c, 1.3);
+    } else if (L.ear === 'rabbit') limb(g, [at(0.4, -1), at(0.6, -2), at(0.5, -2.9)], r * 0.32, c);
+    else if (L.ear === 'bear' || L.ear === 'mouse') {
+      dot(g, x + q * r * 0.8, y - r * 0.95, r * (L.ear === 'mouse' ? 0.6 : 0.36), c);
+    } else if (L.ear === 'fin') {
+      poly(
         g,
         [at(0.85, -0.5), at(1.75, -0.7), at(1.4, -0.1), at(1.65, 0.4), at(0.9, 0.4)],
         css(mix(skin, 0x2b8a8a, 0.5)),
         1.2,
-      );}
+      );
+    }
   }
 }
 function snout(g: G, L: Look, x: number, y: number, r: number, skin: number) {
@@ -1084,8 +1101,8 @@ function snout(g: G, L: Look, x: number, y: number, r: number, skin: number) {
   } else if (L.snout === 'bull') {
     muzzle(0.66, 0.46, 0.75);
     for (const q of [-1, 1]) dot(g, x + q * r * 0.26, y + r * 0.7, r * 0.1, INK, 0);
-  } else if (L.snout === 'frog')
-    {limb(
+  } else if (L.snout === 'frog') {
+    limb(
       g,
       [
         [x - r * 0.75, y + r * 0.55],
@@ -1094,9 +1111,9 @@ function snout(g: G, L: Look, x: number, y: number, r: number, skin: number) {
       ],
       0.1,
       INK,
-    );}
-  else if (L.snout === 'beak')
-    {poly(
+    );
+  } else if (L.snout === 'beak') {
+    poly(
       g,
       [
         [x - r * 0.35, y + r * 0.15],
@@ -1105,9 +1122,9 @@ function snout(g: G, L: Look, x: number, y: number, r: number, skin: number) {
       ],
       '#e0a030',
       1.3,
-    );}
-  else
-    {thin(
+    );
+  } else {
+    thin(
       g,
       [
         [x, y + r * 0.1],
@@ -1115,14 +1132,15 @@ function snout(g: G, L: Look, x: number, y: number, r: number, skin: number) {
         [x - r * 0.04, y + r * 0.4],
       ],
       css(mix(skin, INK_N, 0.55)),
-    );}
+    );
+  }
 }
 function hat(g: G, o: Outfit, x: number, y: number, r: number) {
   const c = css(o.head.color);
   const edge = css(o.trim);
   const k = o.head.kind;
-  if (k === 'band')
-    {limb(
+  if (k === 'band') {
+    limb(
       g,
       [
         [x - r, y - r * 0.55],
@@ -1131,9 +1149,9 @@ function hat(g: G, o: Outfit, x: number, y: number, r: number) {
       ],
       r * 0.18,
       c,
-    );}
-  else if (k === 'cap')
-    {blob(
+    );
+  } else if (k === 'cap') {
+    blob(
       g,
       [
         [x - r * 1.1, y - r * 0.45],
@@ -1143,8 +1161,8 @@ function hat(g: G, o: Outfit, x: number, y: number, r: number) {
         [x, y - r * 0.7],
       ],
       c,
-    );}
-  else if (k === 'wide') {
+    );
+  } else if (k === 'wide') {
     g.beginPath();
     g.ellipse(x, y - r * 0.75, r * 2.3, r * 0.42, 0, 0, 7);
     paint(g, c);
@@ -1200,8 +1218,9 @@ function hat(g: G, o: Outfit, x: number, y: number, r: number) {
       c,
     );
   } else if (k === 'fur') {
-    for (let q = 0; q <= 8; q++)
-      {dot(g, x + r * (-1.15 + q * 0.29), y - r * (0.55 + 0.3 * Math.sin((q / 8) * 3.14)), r * 0.32, c, 1);}
+    for (let q = 0; q <= 8; q++) {
+      dot(g, x + r * (-1.15 + q * 0.29), y - r * (0.55 + 0.3 * Math.sin((q / 8) * 3.14)), r * 0.32, c, 1);
+    }
     blob(
       g,
       [
@@ -1213,8 +1232,8 @@ function hat(g: G, o: Outfit, x: number, y: number, r: number) {
       edge,
     );
   } else if (k === 'feathers') {
-    for (let q = -3; q <= 3; q++)
-      {limb(
+    for (let q = -3; q <= 3; q++) {
+      limb(
         g,
         [
           [x + q * r * 0.28, y - r * 0.8],
@@ -1222,7 +1241,8 @@ function hat(g: G, o: Outfit, x: number, y: number, r: number) {
         ],
         r * 0.2,
         q % 2 ? edge : c,
-      );}
+      );
+    }
     limb(
       g,
       [

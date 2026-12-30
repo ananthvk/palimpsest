@@ -422,7 +422,7 @@ export function Shares({ pan }: { pan: Pan }) {
         {pan.gods.map(g => {
           const lo = [...base];
           h.forEach((r, i) => {
-            base[i] += r[g.id - 1];
+            base[i] += r[g.id - 1] ?? 0;
           });
           return (
             <path
@@ -436,7 +436,9 @@ export function Shares({ pan }: { pan: Pan }) {
           );
         })}
       </svg>
-      <figcaption>Every soul since year {pan.end - 1100}, by the god it prays to</figcaption>
+      <figcaption>
+        Every soul{pan.free ? '' : ` since year ${pan.end - 1100}`}, by the god it prays to
+      </figcaption>
     </figure>
   );
 }

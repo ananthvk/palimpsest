@@ -56,51 +56,53 @@ function stuffs(l: Lived): Stuff[] {
     const n = low(b.name);
     if (b.sea) continue;
     const k = 0.35 + l.share(b.biomes);
-    if (b.body.hide === 'fur' && b.size > 0.35 && isWoolly(b) && l.knows('herding'))
-      {add({
+    if (b.body.hide === 'fur' && b.size > 0.35 && isWoolly(b) && l.knows('herding')) {
+      add({
         name: `${n} wool`,
         why: `They keep the ${n}, and it can spare its coat`,
         heat: 0.75,
         fine: 0.8,
         color: mix(b.body.c1, 0xe8dfc8, 0.6),
         near: 1.5 * k,
-      });}
-    else if (b.body.hide === 'fur' && b.size > 0.4 && b.tame < 0.7)
-      {add({
+      });
+    } else if (b.body.hide === 'fur' && b.size > 0.4 && b.tame < 0.7) {
+      add({
         name: `${n} fur`,
         why: `The ${n} is hunted, and nothing of it is left behind`,
         heat: 1,
         fine: 0.35,
         color: b.body.c1,
         near: 0.7 * k,
-      });}
-    else if (b.body.hide === 'feathers')
-      {add({
+      });
+    } else if (b.body.hide === 'feathers') {
+      add({
         name: `${n} feathers`,
         why: `Feathers of the ${n} are light, and every one is found and not taken`,
         heat: 0.35,
         fine: 0.25,
         color: b.body.c1,
         near: 0.3 * k,
-      });}
-    else if (b.body.hide === 'scales' && b.size > 0.8)
-      {add({
+      });
+    } else if (b.body.hide === 'scales' && b.size > 0.8) {
+      add({
         name: `${n} hide`,
         why: `The ${n} is tanned for its hide, by people who are careful`,
         heat: 0.4,
         fine: 0.45,
         color: b.body.c1,
         near: 0.35 * k,
-      });}
-    if (b.tame > 0.6 && b.size > 1 && l.knows('herding'))
-      {add({
+      });
+    }
+    if (b.tame > 0.6 && b.size > 1 && l.knows('herding')) {
+      add({
         name: `${n} leather`,
         why: `The ${n} pulls, feeds and in the end clothes them`,
         heat: 0.55,
         fine: 0.5,
         color: mix(b.body.c1, 0x8a5a34, 0.6),
         near: 0.8 * k,
-      });}
+      });
+    }
   }
   for (const p of l.plants) {
     const n = low(p.name);
@@ -114,45 +116,49 @@ function stuffs(l: Lived): Stuff[] {
         color: mix(p.form === 'grass' ? 0xd8c890 : 0xe8e0cc, p.leaf, 0.12),
         near: near * k,
       });
-    if (p.form === 'bush' && !p.use)
-      {cloth(`${n} cloth`, `The ${n} grows here with its own thread in it`, 0.3, 1, 1.3);}
-    else if (p.form === 'grass')
-      {cloth(`woven ${n}`, `The stalks of the ${n} are dried and plaited after the harvest`, 0.25, 0.4, 0.5);}
-    else if ((p.form === 'tree' || p.form === 'palm') && l.warm > 0.6)
-      {cloth(
+    if (p.form === 'bush' && !p.use) {
+      cloth(`${n} cloth`, `The ${n} grows here with its own thread in it`, 0.3, 1, 1.3);
+    } else if (p.form === 'grass') {
+      cloth(`woven ${n}`, `The stalks of the ${n} are dried and plaited after the harvest`, 0.25, 0.4, 0.5);
+    } else if ((p.form === 'tree' || p.form === 'palm') && l.warm > 0.6) {
+      cloth(
         `beaten ${n} bark`,
         `The inner bark of the ${n} is soaked and beaten until it is soft`,
         0.25,
         0.5,
         0.75,
-      );}
-    else if (p.form === 'weed' && l.warm < 0.4)
-      {cloth(`felted ${n}`, `The ${n} is all that grows, so they press it into felt`, 0.6, 0.3, 0.3);}
-    else if (p.form === 'vine' && !p.use)
-      {cloth(`knotted ${n}`, `Cord is made from the ${n}, and cloth from the cord`, 0.25, 0.45, 0.5);}
+      );
+    } else if (p.form === 'weed' && l.warm < 0.4) {
+      cloth(`felted ${n}`, `The ${n} is all that grows, so they press it into felt`, 0.6, 0.3, 0.3);
+    } else if (p.form === 'vine' && !p.use) {
+      cloth(`knotted ${n}`, `Cord is made from the ${n}, and cloth from the cord`, 0.25, 0.45, 0.5);
+    }
   }
-  if (!out.length)
-    {add({
+  if (!out.length) {
+    add({
       name: 'whatever the tide and the wind bring',
       why: 'Nothing that grows here can be worn for long',
       heat: 0.5,
       fine: 0.2,
       color: 0xb8a888,
       near: 1,
-    });}
+    });
+  }
   return out;
 }
 /** Colours they can get, and where from. */
 function dyes(l: Lived): { color: number; why: string; bright: number } {
   const plant = l.plants.find((p: Plant) => p.use === 'dye');
-  if (l.knows('steam'))
-    {return { color: l.c.color, bright: 0.85, why: 'Any colour can be bought in a tin now' };}
-  if (l.goods.has(R.Dyes))
-    {return {
+  if (l.knows('steam')) {
+    return { color: l.c.color, bright: 0.85, why: 'Any colour can be bought in a tin now' };
+  }
+  if (l.goods.has(R.Dyes)) {
+    return {
       color: l.c.color,
       bright: 0.75,
       why: 'Dye is found in their own country, and they are not shy with it',
-    };}
+    };
+  }
   if (plant) {
     const c = plant.bloom || plant.leaf;
     return {
@@ -325,15 +331,16 @@ export function wearOf(l: Lived): Wear {
   };
   const why = [`They wear ${main.name}. ${main.why}`];
   if (outer !== main) why.push(`Over it goes ${outer.name}, for the winters`);
-  if (space)
-    {why.push('Clothes are made to be sealed at the neck now, and only the pattern says where anyone is from');}
-  else if (modern) why.push('The cut is the same as everywhere since the machines. The colours are not');
+  if (space) {
+    why.push('Clothes are made to be sealed at the neck now, and only the pattern says where anyone is from');
+  } else if (modern) why.push('The cut is the same as everywhere since the machines. The colours are not');
   else if (hot > 0.35 && !dry) why.push('It is hot and wet, and a wet shirt is worse than none');
   else if (hot > 0.25 && dry) why.push('The sun is the enemy, so everything is loose, pale and long');
   else if (rides) why.push('They ride, and so they wear trousers and boots');
   why.push(dye.why);
-  if (woven && shape !== 'plain')
-    {why.push(`${PATTERN_WORDS[shape]} mark their cloth, and strangers know them by it`);}
+  if (woven && shape !== 'plain') {
+    why.push(`${PATTERN_WORDS[shape]} mark their cloth, and strangers know them by it`);
+  }
   why.push(`${gem.what[0].toUpperCase()}${gem.what.slice(1)} at the neck, for those who can show it`);
   return { man: outfit(false), woman: outfit(true), why };
 }

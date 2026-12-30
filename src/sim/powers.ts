@@ -1,6 +1,7 @@
 // What a god can do. Powers bend one law in one place and let the rest of the world react.
 import { apart } from './around';
-import { reply } from './pacts';
+import { reply, self } from './pacts';
+import { decree } from './decrees';
 import { clamp } from './dmath';
 import { chance, hash, pick } from './rng';
 import { setLaw } from './laws';
@@ -12,13 +13,16 @@ import { peace, war } from './war';
 import { lair } from './beasts';
 import { dig } from './ruins';
 import { wake } from './still';
+import { reachOf, type Held } from './divine/authority';
 import { NT, TECHS, canLearn, has } from './tech';
 import { remember } from './tales';
 import type { Polity, World } from './types';
 
 /** What a miracle costs a god, near its own people. A miracle seen too often is not a miracle: each repeat makes it dearer, and it is forgotten over a generation. */
-export const fee = (g: { worn?: Partial<Record<PowerKey, number>> } | null | undefined, k: PowerKey) =>
-  Math.round(PW[k].cost * (1 + 0.35 * (g?.worn?.[k] ?? 0)));
+export const fee = (
+  g: { worn?: Partial<Record<PowerKey, number>>; auth?: Held[] } | null | undefined,
+  k: PowerKey,
+) => Math.max(1, Math.round(PW[k].cost * (1 + 0.35 * (g?.worn?.[k] ?? 0)) * reachOf(g, k)));
 export type PowerKey =
   | 'bless'
   | 'drought'
@@ -338,13 +342,15 @@ export const POWERS: Power[] = [
   },
 ];
 export const PW = Object.fromEntries(POWERS.map(p => [p.key, p])) as Record<PowerKey, Power>;
-/** `luck` is not a power: it makes chance fall differently from that year on. */
+/** `luck` is not a power: it makes chance fall differently from that year on. `heaven` is an order to the gods, see decrees.ts. */
 export interface Act {
   y: number;
-  k: PowerKey | 'luck' | 'law' | 'pact';
+  k: PowerKey | 'luck' | 'law' | 'pact' | 'heaven';
   c: number;
   a?: number;
   b?: number;
+  /** Which god did it, when more than one is played by a person. Absent means the only one. */ g?: number;
+  /** A name that was chosen. */ s?: string;
 }
 
 /** A new ruler on a shaken throne asks which god did that. If enough of the people already pray there, the crown follows. */
@@ -376,12 +382,18 @@ function dread(w: World, p: Polity) {
     );
   }
 }
+/** Do the player's own worshippers live here? With no god of their own, nobody is. */
+const heard = (w: World, c: number) => {
+  const me = self(w.pan!);
+  return me > 0 && c >= 0 && w.pan!.of[w.rel[c]] === me;
+};
 /** Returns an empty string on success, or the reason it could not be done. */
 /** Miracles nobody sees being worked, so nobody tells of them. */
 const UNSUNG = new Set<PowerKey>(['grant', 'settle', 'gold', 'crown', 'marry', 'heir', 'hatred', 'discord']);
 export function act(w: World, x: Act): string {
   if (x.k === 'law') return setLaw(w, x.c);
   if (x.k === 'pact') return reply(w, x.c);
+  if (x.k === 'heaven') return decree(w, x);
   if (x.k === 'luck') {
     w.rng = hash(w.rng, x.c) | 0;
     return '';
@@ -399,7 +411,7 @@ export function act(w: World, x: Act): string {
     ev(
       w,
       'god',
-      w.pan && w.pan.by > 1 ? (c >= 0 && w.pan.of[w.rel[c]] === 1 ? Math.min(2, lv) : 1) : lv,
+      w.pan?.by && w.pan.by !== self(w.pan) ? (heard(w, c) ? Math.min(2, lv) : 1) : lv,
       w.pan?.by ? `${w.pan.gods[w.pan.by - 1]?.name ?? 'A god'}: ${s}` : s,
       c,
     );

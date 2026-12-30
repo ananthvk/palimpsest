@@ -326,22 +326,26 @@ function bodyWays(x: Beast, g: HasRng): string[] {
   const d = x.body;
   const o: string[] = [];
   const say = (...s: string[]) => o.push(pick(g, s));
-  if (x.sea)
-    {say(
+  if (x.sea) {
+    say(
       'Built its first towns where the tide could reach them, and still pays more for a wet cellar',
       'Comes ashore to argue, and goes home to think',
-    );}
-  if (d.wings && !x.sea)
-    {say('Draws maps from above, and finds roads a strange idea', 'Settles disputes by altitude');}
-  if (d.legs >= 6)
-    {say(
+    );
+  }
+  if (d.wings && !x.sea) {
+    say('Draws maps from above, and finds roads a strange idea', 'Settles disputes by altitude');
+  }
+  if (d.legs >= 6) {
+    say(
       `Has ${d.legs} legs, and a word for each`,
       `Stands on ${d.legs - 2} legs and does everything else with two`,
-    );}
+    );
+  }
   if (d.legs === 0 && !x.sea) say('Has no legs and no regrets', 'Has no use for stairs');
   if (d.eyes >= 4) say(`Has ${d.eyes} eyes, so nobody has ever slipped it a bad coin`);
-  if (x.size < 0.3)
-    {say('Would fit in a boot. A whole street of them lives in one', 'Fears rain, and builds accordingly');}
+  if (x.size < 0.3) {
+    say('Would fit in a boot. A whole street of them lives in one', 'Fears rain, and builds accordingly');
+  }
   if (x.size > 4) say('Builds no fences, since it would only step on them', 'Has never been told to hurry');
   if (d.neck > 1.1) say('Reads over shoulders, and cannot help it');
   if (d.snout > 1.5) say('Signs treaties with its nose');

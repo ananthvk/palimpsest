@@ -1,4 +1,5 @@
 // What the mouse is over: a line on a thing, or who rules, lives and prays on that land.
+import { payer } from '../god';
 import { E } from '../engine';
 import type { Thing } from '../layers';
 import { PW, fee } from '../../sim/powers';
@@ -21,13 +22,14 @@ function price(c: number): { cost: number; far: boolean } {
   const l = E.layers()!;
   const pan = E.f?.pan;
   const pw = E.power ? PW[E.power] : null;
-  if (!pw || !pan?.gods.length) return { cost: 0, far: false };
+  const me = payer(E.f);
+  if (!pw || !pan || !me) return { cost: 0, far: false };
   const mine = (i: number) =>
-    pan.of[l.rel[i]] === 1 || (!!l.rel2?.[i] && (l.rmix?.[i] ?? 0) > 21 && pan.of[l.rel2[i]] === 1);
+    pan.of[l.rel[i]] === me.id || (!!l.rel2?.[i] && (l.rmix?.[i] ?? 0) > 21 && pan.of[l.rel2[i]] === me.id);
   const realm = pw.target !== 'cell' ? E.pols.get(E.first ?? l.own[c]) : null;
   if (pw.target !== 'cell' && !realm) return { cost: 0, far: false };
   const far = !(mine(c) && pw.target !== 'realm') && !(realm && mine(realm.cap));
-  return { cost: fee(pan.gods[0], pw.key) * (far ? 2 : 1), far };
+  return { cost: fee(me, pw.key) * (far ? 2 : 1), far };
 }
 export function LandTip({ x, y, c, W }: { x: number; y: number; c: number; W: number }) {
   const l = E.layers();
@@ -55,7 +57,7 @@ export function LandTip({ x, y, c, W }: { x: number; y: number; c: number; W: nu
         {r2 && l.rmix && l.rmix[c] > 26 ? ` and ${r2.name}` : ''}
       </span>
       {cost > 0 && (
-        <span className={E.f!.pan!.gods[0].power < cost ? 'dear' : 'cost'}>
+        <span className={(payer(E.f)?.power ?? 0) < cost ? 'dear' : 'cost'}>
           Costs {cost} power here{far ? ', double: no one prays to you' : ''}
         </span>
       )}

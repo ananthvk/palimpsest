@@ -35,8 +35,9 @@ function sky(g: G, d: WaysD, W: number, H: number, line: number) {
   const hills = high > 0.2 ? 0.55 : 0.2;
   for (let r = 0; r < 2; r++) {
     const p: P[] = [[0, line]];
-    for (let x = 0; x <= W; x += W / 14)
-      {p.push([x, line - H * hills * (0.25 + 0.5 * noise(d.id + r * 9, x)) * (r ? 0.6 : 1)]);}
+    for (let x = 0; x <= W; x += W / 14) {
+      p.push([x, line - H * hills * (0.25 + 0.5 * noise(d.id + r * 9, x)) * (r ? 0.6 : 1)]);
+    }
     p.push([W, line]);
     shape(g, p, css(mix(r ? 0x8fa58c : 0xa9bcc0, 0xf2efe0, 0.35)), 0);
   }
@@ -56,8 +57,8 @@ function trees(g: G, d: WaysD, W: number, line: number, H: number) {
     const leaf = css(mix(cold ? 0x3f6656 : hot ? 0x4f8a4a : 0x6b9450, 0x223a30, noise(d.id, 160 + k) * 0.25));
     g.fillStyle = '#5a4634';
     g.fillRect(x - 1.5, y - h * 0.4, 3, h * 0.4);
-    if (cold)
-      {shape(
+    if (cold) {
+      shape(
         g,
         [
           [x - h * 0.22, y - h * 0.2],
@@ -66,8 +67,8 @@ function trees(g: G, d: WaysD, W: number, line: number, H: number) {
         ],
         leaf,
         1,
-      );}
-    else {
+      );
+    } else {
       g.beginPath();
       g.ellipse(x, y - h * 0.66, h * (hot ? 0.36 : 0.27), h * (hot ? 0.2 : 0.32), 0, 0, 7);
       g.fillStyle = leaf;
@@ -111,8 +112,9 @@ function grain(g: G, h: Home, x0: number, x1: number, y0: number, y1: number) {
       g.stroke();
     }
   } else if (h.walls === 'mud') {
-    for (let k = 0; k < 22; k++)
-      {g.strokeRect(x0 + noise(3, k) * (x1 - x0), y0 + noise(5, k) * (y1 - y0), 3, 0.5);}
+    for (let k = 0; k < 22; k++) {
+      g.strokeRect(x0 + noise(3, k) * (x1 - x0), y0 + noise(5, k) * (y1 - y0), 3, 0.5);
+    }
   }
   g.restore();
 }
@@ -124,9 +126,9 @@ function house(g: G, h: Home, x: number, base: number, s: number) {
   const y = base - lift;
   const [wc, tc] = [css(h.wall), css(h.top)];
   g.lineJoin = 'round';
-  if (h.stilts)
-    {for (const q of [-0.8, -0.27, 0.27, 0.8])
-      {shape(
+  if (h.stilts) {
+    for (const q of [-0.8, -0.27, 0.27, 0.8]) {
+      shape(
         g,
         [
           [x + w * q - 3, y],
@@ -136,7 +138,9 @@ function house(g: G, h: Home, x: number, base: number, s: number) {
         ],
         '#7a5c3c',
         1.3,
-      );}}
+      );
+    }
+  }
   const door = (dy = 0) =>
     shape(
       g,
@@ -168,20 +172,21 @@ function house(g: G, h: Home, x: number, base: number, s: number) {
     grain(g, { ...h, walls: h.walls === 'dug' ? 'hide' : h.walls }, x - w, x + w, y - s, y);
     g.strokeStyle = css(h.top);
     g.lineWidth = 5;
-    if (h.walls === 'hide')
-      {for (const q of [0.3, 0.62]) {
+    if (h.walls === 'hide') {
+      for (const q of [0.3, 0.62]) {
         g.beginPath();
         g.moveTo(x - w, y - s * q);
         g.lineTo(x + w, y - s * q);
         g.stroke();
-      }}
+      }
+    }
     g.restore();
     outline();
     g.strokeStyle = INK;
     g.lineWidth = 1.8;
     g.stroke();
-    if (h.walls === 'dug')
-      {shape(
+    if (h.walls === 'dug') {
+      shape(
         g,
         [
           [x - s * 0.17, y],
@@ -191,7 +196,8 @@ function house(g: G, h: Home, x: number, base: number, s: number) {
           [x + s * 0.17, y],
         ],
         wc,
-      );}
+      );
+    }
     door();
     return;
   }
@@ -224,8 +230,8 @@ function house(g: G, h: Home, x: number, base: number, s: number) {
       );
     }
   }
-  if (h.roof === 'flat')
-    {shape(
+  if (h.roof === 'flat') {
+    shape(
       g,
       [
         [x - w * 1.05, y - wall],
@@ -234,8 +240,8 @@ function house(g: G, h: Home, x: number, base: number, s: number) {
         [x + w * 1.05, y - wall],
       ],
       tc,
-    );}
-  else {
+    );
+  } else {
     const rise = s * (h.roof === 'steep' ? 0.55 : 0.32);
     shape(
       g,
@@ -248,8 +254,8 @@ function house(g: G, h: Home, x: number, base: number, s: number) {
       tc,
     );
   }
-  if (h.walls === 'brick')
-    {shape(
+  if (h.walls === 'brick') {
+    shape(
       g,
       [
         [x + w * 0.5, y - wall - s * 0.08],
@@ -258,7 +264,8 @@ function house(g: G, h: Home, x: number, base: number, s: number) {
         [x + w * 0.68, y - wall - s * 0.02],
       ],
       css(h.wall),
-    );}
+    );
+  }
   door();
 }
 /** The whole scene. */

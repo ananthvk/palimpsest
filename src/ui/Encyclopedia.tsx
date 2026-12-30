@@ -1,4 +1,5 @@
 // The encyclopedia of a world. Every picture is drawn on the spot from the record the simulation uses.
+import { contest } from './god';
 import { Kindred } from './Kindred';
 import { figure } from '../render/figure';
 import { lookOf } from '../game/ways/look';
@@ -357,8 +358,31 @@ function FolkPage({ f, k, n }: { f: Folk; k: number; n: Nature }) {
           for (let i = 0; i < 4; i++) {
             g.save();
             g.translate(i * 109 + 4, 0);
-            if (f.race) figure(g, { look: lookOf(f), tall: f.tall, fem: i % 2 > 0, seed: k * 97 + i * 13 + 1, outfit: plainWear(i) }, 60, 236, 190);
-            else person(g, f, limbs(n, f), 120, 250, k * 97 + i * 13, [0x2b6f73, 0xa8324a, 0xd9a322, 0x5d6fa8][i]);
+            if (f.race) {
+              figure(
+                g,
+                {
+                  look: lookOf(f),
+                  tall: f.tall,
+                  fem: i % 2 > 0,
+                  seed: k * 97 + i * 13 + 1,
+                  outfit: plainWear(i),
+                },
+                60,
+                236,
+                190,
+              );
+            } else {
+              person(
+                g,
+                f,
+                limbs(n, f),
+                120,
+                250,
+                k * 97 + i * 13,
+                [0x2b6f73, 0xa8324a, 0xd9a322, 0x5d6fa8][i],
+              );
+            }
             g.restore();
           }
         }}
@@ -676,8 +700,8 @@ export default function Encyclopedia({ close: shut }: { close: () => void }) {
         {!E.pages.all && (
           <p className="found">
             {have} of {of} pages written. A page is written when{' '}
-            {E.f?.pan ? 'your worshippers live' : 'people who know enough to write live'} where the thing is
-            found.
+            {contest(E.f) ? 'your worshippers live' : 'people who know enough to write live'} where the thing
+            is found.
           </p>
         )}
         {tab === 'world' && (

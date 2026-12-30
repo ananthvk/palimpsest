@@ -456,8 +456,9 @@ function throne(w: World) {
     const near = new Map<number, number>();
     disk(w, q.cell, 8, i => {
       const o = w.own[i];
-      if (o && w.pol[o].legit < 0.42 && !w.pol[o].over && !w.pol[o].ruler.beast)
-        {near.set(o, (near.get(o) ?? 0) + 1);}
+      if (o && w.pol[o].legit < 0.42 && !w.pol[o].over && !w.pol[o].ruler.beast) {
+        near.set(o, (near.get(o) ?? 0) + 1);
+      }
     });
     const id = wpick(w, [...near.keys()], k => near.get(k)!);
     const p = id ? w.pol[id] : null;

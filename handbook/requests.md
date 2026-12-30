@@ -32,7 +32,7 @@ The big list of 30 December, item by item, so none is lost if the work changes h
 | [x] | **Races** | A fantasy world with elves, orcs, dwarfs, dragons, beast folk. Another where any creature at all can be a people |
 | [x] | **World builder** | One click still makes a world. Behind it, every setting: planet mass, air, water, metals, moons, map generation, rules of one's own |
 | [x] | **Real Earth** | A map with the true coastlines, to see how history might go there |
-| [ ] | **Pantheon sandbox** | Full control as in Sandbox, but with other gods at war and meddling |
+| [x] | **Pantheon sandbox** | Full control as in Sandbox, but with other gods at war and meddling |
 | [x] | **Crowded icons** | Small icons cover realm names. Gather them into one when zoomed out, and put names on top |
 | [x] | **Names of countries** | Made by each language's own habits. Others call a country something else, there is an agreed name, and an "also known as" line |
 | [x] | **Click anything** | A ship, building, aircraft, caravan: click it and read about that one |
@@ -42,14 +42,14 @@ The big list of 30 December, item by item, so none is lost if the work changes h
 | [x] | **Creation myths** | Generated, not picked from a list, in every kind of world, and settable. They tie in with the gods of the Pantheon, the sky, the land and the peoples, so that it is one connected world |
 | [x] | **Money** | Coins and currency for realms and cities, generated: what serves as money, who strikes it, what is on it, debasement, trade between moneys. Feudal dues perhaps |
 | [x] | **Economy from first principles** | It begins with give and take: gifts, barter, debts. Money emerges where trade needs it, from whatever is durable, scarce and wanted there, and can change over time. Mana crystals may be money in a magic world. Earth like Earth, all of it settable |
-| [ ] | **Gods rise and fall** | In invented worlds gods have ranks, gain and lose power, fall, and new ones come. Some were mortals once, people or other minds who ascended and lost what made them so |
-| [ ] | **Anyone can become a god** | In invented worlds worship itself raises. If enough people pray to an ancient beast, a hero, a ruler or a thing, it climbs step by step to godhood, and falls when the prayers stop |
-| [ ] | **Authorities** | In Pantheon every god, the player too, has authorities that come from what it was: a sea creature raised to godhood commands water, a tree commands growth. A god can attack another, take its authority, and let its people go on praying to a mask |
-| [ ] | **Gods with a past** | At first there are no gods, only what the origin stories tell of. Gods arise in the course of history, with a traceable story of who worshipped them. The player joins at any age and gets an origin of their own that explains their authorities. Divine points, well balanced |
-| [ ] | **Room for more players** | Not now, but the deeds of several players should be able to steer one world later. Every deed already names its god and its year |
-| [ ] | **How much gods matter** | A setting, from none at all (an Earth simulation) to worlds run by them. Divine power is configurable too |
-| [ ] | **Misread prophecy** | People misunderstand their gods. A prophecy can be read wrongly, and acted on |
-| [ ] | **Believed history** | What people think happened may be false, by honest mistake or on purpose. The player sees the true history and can also read what each people believes, and can meddle with it |
+| [x] | **Gods rise and fall** | In invented worlds gods have ranks, gain and lose power, fall, and new ones come. Some were mortals once, people or other minds who ascended and lost what made them so |
+| [x] | **Anyone can become a god** | In invented worlds worship itself raises. If enough people pray to an ancient beast, a hero, a ruler or a thing, it climbs step by step to godhood, and falls when the prayers stop |
+| [x] | **Authorities** | In Pantheon every god, the player too, has authorities that come from what it was: a sea creature raised to godhood commands water, a tree commands growth. A god can attack another, take its authority, and let its people go on praying to a mask |
+| [x] | **Gods with a past** | At first there are no gods, only what the origin stories tell of. Gods arise in the course of history, with a traceable story of who worshipped them. The player joins at any age and gets an origin of their own that explains their authorities. Divine points, well balanced |
+| [x] | **Room for more players** | Not now, but the deeds of several players should be able to steer one world later. Every deed already names its god and its year |
+| [x] | **How much gods matter** | A setting, from none at all (an Earth simulation) to worlds run by them. Divine power is configurable too |
+| [x] | **Misread prophecy** | People misunderstand their gods. A prophecy can be read wrongly, and acted on |
+| [x] | **Believed history** | What people think happened may be false, by honest mistake or on purpose. The player sees the true history and can also read what each people believes, and can meddle with it |
 | [x] | **Readable code** | Prettier, ESLint, a hook, comments, modules |
 | [ ] | **Refine** | Play every mode, improve the interface, repeat |
 
@@ -77,7 +77,7 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [ ] | **Flags and arms** | Made by those who come to need them. Some peoples never do |
 | [x] | **Cultures from their land** | The animals and plants around a people shape how it lives. A rainforest people is not a steppe people |
 | [x] | **Clothes** | A picture of how a man and a woman dress in a realm at that time |
-| [ ] | **Sacred things** | Symbols, holy books and figurines made by people who have never seen the god, so they may look nothing like it |
+| [x] | **Sacred things** | Symbols, holy books and figurines made by people who have never seen the god, so they may look nothing like it |
 | [ ] | **Crime and unrest** | Thieves, swindlers, beggars, terrible crimes, protests and riots |
 | [x] | **Realm page** | Rulers by their proper title, major cities, all as links that move the map there |
 | [x] | **Creatures with lives** | Clicking a legendary creature on the map does nothing. It should open its page: what it is, what it did, who went after it and what became of them |
@@ -104,7 +104,7 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [x] | **Storms at sea** | Ships can be lost, from the weather and the water they cross |
 | [ ] | **Follow a person** | Pick anybody, a wizard or a baker, in any way to play, and live beside them for their whole life, slowly, with their family, friends, rivals and secrets |
 | [ ] | **Story finder** | The game finds the best dramas in its own history and writes each up as an outline for a story |
-| [ ] | **Worship of machines** | People may pray to the minds they have made. What can happen depends on the world |
+| [x] | **Worship of machines** | People may pray to the minds they have made. What can happen depends on the world |
 | [ ] | **People gather by water** | The crowded places are where rivers, coasts and good soil are |
 | [x] | **Earth as it is** | On the Earth map the biomes, rivers and mountain chains are Earth's own, not only the coasts |
 | [x] | **Rivers that do not crawl** | They looked like worms or snakes. Smoother courses, green banks, and no moving dashes |

@@ -1,4 +1,5 @@
 // Laws of enmity: who grows to hate whom, when they fight, how fronts move and how peace is made.
+import { ask, reckon } from './divine/omens';
 import { eastOf } from './around';
 import { takeApart } from './capture';
 import { abandon } from './soil';
@@ -469,6 +470,7 @@ export function war(w: World, a: Polity, d: Polity, why: string): War | null {
       d.cap,
     );
   }
+  ask(w, W, a, d);
   return W;
 }
 hooks.war = war;
@@ -822,5 +824,6 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
     ev(w, 'war', 1, `The ${W.name} ends with nothing gained after ${w.year - W.from} years`, D.cap);
   }
   W.result = res;
+  reckon(w, W, win);
 }
 export { nearCity, GOV, holder };

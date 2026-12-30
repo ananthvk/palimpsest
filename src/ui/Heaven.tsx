@@ -1,0 +1,433 @@
+// The gods of a world where gods come and go: who they are, what they were, who may be next, and being one of them.
+import { useEffect, useState } from 'react';
+import type { CultD, GodD, HeavenD, SeatD } from '../game/heaven';
+import { OWN, ORDER } from '../sim/decrees';
+import { BLOWS } from '../sim/blows';
+import type { Told } from '../sim/divine/cult';
+import type { God } from '../sim/pantheon';
+import { css } from '../render/paint';
+import { E, useEngine } from './engine';
+import { useAnswer } from './extra';
+import { myGod } from './god';
+import { Mask } from './Heraldry';
+import { Rich } from './Inspector';
+import { Shares } from './Pantheon';
+import { cap, millions } from './text';
+import './css/heaven.css';
+
+const pc = (x: number) => (x > 0 && x < 0.01 ? 'under 1%' : `${Math.round(x * 100)}%`);
+const order = (c: number, a = 0, b = 0, s?: string) => E.bid(c, a, b, s);
+
+/** The side panel of the ways to play that are about gods. */
+export function HeavenPanel() {
+  const e = useEngine();
+  const me = myGod(e.f);
+  // Asked again at once when the player has done something, and otherwise as the years pass.
+  const stamp = me ? me.id * 10000 + me.deeds * 100 + Math.min(99, Math.floor(me.power)) : 0;
+  const d = useAnswer<HeavenD>('heaven', stamp, 2);
+  const [being, setBeing] = useState(false);
+  if (!d) return null;
+  const alive = me && !me.fell;
+  return (
+    <div className="oracle heaven">
+      <header>
+        <h2>{alive ? me.name : 'The gods'}</h2>
+        {alive && (
+          <span className="powernow">
+            <b>{Math.floor(me.power)}</b> points
+          </span>
+        )}
+      </header>
+      {being && !alive ? (
+        <Birth close={() => setBeing(false)} />
+      ) : (
+        <>
+          {alive ? (
+            <Self g={me} d={d.gods[me.id - 1]} d0={d} />
+          ) : (
+            <>
+              <p>
+                {me
+                  ? `${me.name} was forgotten in year ${me.fell}. Gods have come back from worse.`
+                  : 'Nobody is forced to be anybody. Watch, or become one of them in whatever year you like.'}
+              </p>
+              <div className="rowbtn">
+                <button className="strong" onClick={() => setBeing(true)}>
+                  {me ? 'Be born again' : 'Become a god'}
+                </button>
+              </div>
+            </>
+          )}
+          <Sky d={d} />
+        </>
+      )}
+    </div>
+  );
+}
+/** The same, as a page of the encyclopedia of any world. */
+export function Gods() {
+  const d = useAnswer<HeavenD>('heaven', 0, 5);
+  return d ? (
+    <div className="heaven">
+      <Sky d={d} />
+    </div>
+  ) : null;
+}
+function Tale({ t, most = 5 }: { t: Told[]; most?: number }) {
+  const [all, setAll] = useState(false);
+  const shown = all || t.length <= most ? t : [t[0], ...t.slice(1 - most)];
+  return (
+    <>
+      <ul className="told">
+        {shown.map((x, i) => (
+          <li key={i}>
+            <time>{x.y}</time>
+            <span>
+              <Rich s={x.s} />.
+            </span>
+          </li>
+        ))}
+      </ul>
+      {shown.length < t.length && <button onClick={() => setAll(true)}>The whole story</button>}
+    </>
+  );
+}
+function Self({ g, d, d0 }: { g: God; d: GodD | undefined; d0: HeavenD }) {
+  if (!d) return null;
+  return (
+    <>
+      <p>
+        You are a {d.title}. You were {d.was}. {cap(pc(g.share))} of all people pray to you, which gives{' '}
+        {g.income.toFixed(2)} divine points a year. Miracles that suit you cost less, and the others more.
+      </p>
+      <Authorities d={d} />
+      {d.masks.map(k => (
+        <p key={k.id}>
+          You have answered for {k.name} since {k.y}. Its people do not know. Yet.
+        </p>
+      ))}
+      <h3>Your story</h3>
+      <Tale t={d.tale} most={4} />
+      {d0.gods.length > 1 && <h3>The others</h3>}
+    </>
+  );
+}
+const Authorities = ({ d }: { d: GodD }) => (
+  <ul className="own">
+    {d.auth.map(h => (
+      <li key={h.key}>
+        <span>
+          {cap(h.name)}
+          <small>
+            {h.how}, {h.y}
+          </small>
+        </span>
+      </li>
+    ))}
+  </ul>
+);
+function Sky({ d }: { d: HeavenD }) {
+  const e = useEngine();
+  const pan = e.f?.pan;
+  const [open, setOpen] = useState(0);
+  const [cult, setCult] = useState(0);
+  const me = myGod(e.f);
+  const alive = (pan?.gods ?? []).filter(g => !g.fell && d.gods[g.id - 1]).sort((a, b) => b.share - a.share);
+  const dead = (pan?.gods ?? []).filter(g => g.fell && d.gods[g.id - 1]);
+  const row = (g: God) => (
+    <li key={g.id} className={g.fell ? 'fell' : ''}>
+      <button aria-expanded={open === g.id} onClick={() => setOpen(open === g.id ? 0 : g.id)}>
+        <Mask name={g.name} temper={g.temper} color={g.color} size={46} asleep={!!g.fell} />
+        <span className="gn">
+          <b>{g.name}</b>
+          <span>{g.id === me?.id ? 'you' : d.gods[g.id - 1].auth.map(h => h.name).join(', ')}</span>
+          <em>{g.fell ? `${g.born} to ${g.fell}` : pc(g.share)}</em>
+        </span>
+        {!g.fell && (
+          <span className="gbar">
+            <i style={{ width: `${100 * g.share}%`, background: css(g.color) }} />
+          </span>
+        )}
+      </button>
+      {open === g.id && <One g={g} d={d.gods[g.id - 1]} theft={d.theft} />}
+    </li>
+  );
+  return (
+    <>
+      {pan && !alive.length && <p>There are no gods yet. There is only what people believe.</p>}
+      {!pan && <p>In this world gods are belief and nothing more. Belief does a good deal by itself.</p>}
+      {alive.length > 0 && <ul className="gods">{alive.map(row)}</ul>}
+      {pan && alive.length > 1 && <Shares pan={pan} />}
+      {d.cults.length > 0 && (
+        <section>
+          <h3>{pan ? 'What people pray to, and who may be next' : 'What people pray to'}</h3>
+          <ul className="gods">
+            {d.cults.slice(0, 10).map(c => (
+              <li key={c.id}>
+                <button aria-expanded={cult === c.id} onClick={() => setCult(cult === c.id ? 0 : c.id)}>
+                  <span className="gn">
+                    <b>{c.name}</b>
+                    <span>{c.was}</span>
+                    <em>{millions(c.souls)}</em>
+                  </span>
+                  {pan && (
+                    <span className="far">
+                      <i style={{ width: `${100 * c.far}%` }} />
+                    </span>
+                  )}
+                </button>
+                {cult === c.id && <Shrine c={c} />}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {dead.length > 0 && (
+        <details>
+          <summary>Gods nobody prays to any more</summary>
+          <ul className="gods">{dead.map(row)}</ul>
+        </details>
+      )}
+      {d.first.length > 0 && (
+        <section>
+          <h3>Before all this</h3>
+          {d.first.map(f => (
+            <p key={f.name}>
+              {f.name} made {f.made}, and has been asleep since.
+            </p>
+          ))}
+        </section>
+      )}
+    </>
+  );
+}
+function Shrine({ c }: { c: CultD }) {
+  const e = useEngine();
+  const me = myGod(e.f);
+  const pan = e.f?.pan;
+  const paid = !!me && !me.fell;
+  const can = E.save?.mode === 'gods' && pan && (paid || !pan.fair);
+  return (
+    <div className="godmore">
+      <p>
+        Near <Rich s={c.at} />. {pan ? 'With enough belief it would be' : 'People say it looks after'}{' '}
+        {pan ? `a god of ${c.auth.join(' and ')}` : c.auth.join(' and ')}.
+      </p>
+      <Tale t={c.tale} />
+      <div className="rowbtn">
+        <button onClick={() => E.go(c.cell, 12)}>Look</button>
+        {can && (
+          <button disabled={paid && me.power < OWN.lift} onClick={() => order(ORDER.lift, c.id)}>
+            Send a sign{paid && <em>{OWN.lift}</em>}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+const TIE = (t: GodD['ties'][number]) =>
+  t.state === 'war'
+    ? `At war with ${t.name}`
+    : t.state === 'pact'
+      ? `At peace with ${t.name} by a pact`
+      : t.feel < -0.45
+        ? `Hates ${t.name}`
+        : t.feel < 0
+          ? `Dislikes ${t.name}`
+          : `Likes ${t.name}`;
+function One({ g, d, theft }: { g: God; d: GodD; theft: number }) {
+  const e = useEngine();
+  const pan = e.f!.pan!;
+  const me = myGod(e.f);
+  const playing = E.save?.mode === 'gods';
+  const mine = !!me && !me.fell && me.id !== g.id && !g.fell && playing;
+  const above = playing && !pan.fair && !g.fell && me?.id !== g.id;
+  return (
+    <div className="godmore">
+      <p>
+        {g.fell ? 'It was' : 'It is'} {g.fell && !d.auth.length ? 'a god' : `a ${d.title}`}. Before that it
+        was {d.was}.{g.last ? ` Its last act was ${g.last.toLowerCase()}, in ${g.lastY}.` : ''}
+        {d.end ? ` ${d.end}.` : ''}
+      </p>
+      {d.ties.length > 0 && (
+        <ul className="own">
+          {d.ties.slice(0, 5).map(t => (
+            <li key={t.id} className={t.state}>
+              <span>
+                {TIE(t)}
+                <small>because {t.why}</small>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {d.masks.map(k => (
+        <p key={k.id}>
+          It wears the face of {k.name}, who has been dead since {k.y}.
+        </p>
+      ))}
+      {!mine && <Authorities d={d} />}
+      {mine && (
+        <>
+          <p>
+            You would get away with a theft {pc(d.odds)} of the time. Being caught means war. A god with
+            nothing left to be god of is gone, and its people can be yours without knowing it.
+          </p>
+          <ul className="own">
+            {d.auth.map((h, i) => (
+              <li key={h.key}>
+                <span>
+                  {cap(h.name)}
+                  <small>
+                    {h.how}, {h.y}
+                  </small>
+                </span>
+                <button disabled={me.power < theft} onClick={() => order(ORDER.steal, g.id, i + 1)}>
+                  Take it<em>{theft}</em>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className="pick">
+            {BLOWS.map((b, i) => (
+              <button
+                key={b.key}
+                disabled={me.power < b.cost}
+                onClick={() => order(ORDER.strike, g.id, i + 1)}
+              >
+                {b.name}
+                <em>{b.cost}</em>
+              </button>
+            ))}
+            <button disabled={me.power < OWN.expose} onClick={() => order(ORDER.expose, g.id)}>
+              Accuse it of wearing a mask<em>{OWN.expose}</em>
+            </button>
+          </div>
+        </>
+      )}
+      {above && (
+        <div className="pick">
+          <button onClick={() => order(ORDER.give, g.id)}>Give it power</button>
+          <button onClick={() => order(ORDER.take, g.id)}>Take its power</button>
+          <button onClick={() => order(ORDER.castDown, g.id)}>Cast it down</button>
+          {!me && <button onClick={() => order(ORDER.become, g.id)}>Become this god</button>}
+        </div>
+      )}
+      {!!d.faiths.length && (
+        <p>
+          Prayed to in{' '}
+          {d.faiths.map((r, i) => (
+            <span key={r.id}>
+              {i > 0 && ', '}
+              <button
+                className="lnk"
+                onClick={() => {
+                  E.setMode('faiths');
+                  E.select({ kind: 'religion', id: r.id });
+                }}
+              >
+                {r.name}
+              </button>
+            </span>
+          ))}
+          .
+        </p>
+      )}
+      <Tale t={d.tale} />
+    </div>
+  );
+}
+/** Choosing what to have been. */
+function Birth({ close }: { close: () => void }) {
+  const all = useAnswer<SeatD[]>('seats', 0, 1);
+  const [code, setCode] = useState(-1);
+  const [own, setOwn] = useState<number[]>([0]);
+  const [name, setName] = useState('');
+  const s = all?.find(x => x.code === code);
+  // The world must not move while somebody decides what to be.
+  useEffect(() => {
+    if (E.speed) E.run(0);
+  }, []);
+  if (!all) return null;
+  const price = s ? own.reduce((n, i) => n + (s.auth[i]?.price ?? 0), 0) : 0;
+  return (
+    <>
+      <p>
+        Every god was something first. Choose what you were. It decides who hears you, and what you can be god
+        of.
+      </p>
+      <ul className="cards">
+        {all.map(x => (
+          <li key={x.code}>
+            <button
+              className="prop"
+              aria-pressed={x.code === code}
+              onClick={() => {
+                setCode(x.code);
+                setOwn([0]);
+                setName(x.name);
+                E.go(x.cell, 9);
+              }}
+            >
+              <span className="say">{x.name || cap(x.was)}</span>
+              <span className="meta">
+                <span>
+                  {x.name ? `${cap(x.was)} near ` : 'Near '}
+                  {x.at.replace(/\[\[\w+\|([^\]]+)\]\]/g, '$1')}, {millions(x.souls)} people within earshot
+                </span>
+              </span>
+            </button>
+            {x.code === code && (
+              <div className="godmore">
+                <Tale t={x.tale} />
+                <p>Choose up to two things to be god of.</p>
+                <div className="pick">
+                  {x.auth.map((q, i) => (
+                    <button
+                      key={q.name}
+                      aria-pressed={own.includes(i)}
+                      onClick={() =>
+                        setOwn(own.includes(i) ? own.filter(k => k !== i) : [...own, i].slice(-2))
+                      }
+                    >
+                      {cap(q.name)}
+                      <em>{q.price}</em>
+                    </button>
+                  ))}
+                </div>
+                <label className="godname">
+                  They will call you
+                  <input
+                    value={name}
+                    maxLength={18}
+                    placeholder="They will think of something"
+                    onChange={v => setName(v.target.value)}
+                  />
+                </label>
+                <div className="rowbtn">
+                  <button
+                    className="strong"
+                    disabled={!own.length}
+                    onClick={() => {
+                      E.setMode('faiths');
+                      order(
+                        ORDER.arrive,
+                        x.code,
+                        own.reduce((n, i) => n | (1 << i), 0),
+                        name,
+                      );
+                      close();
+                    }}
+                  >
+                    Speak, with {Math.max(3, x.points - price)} divine points left
+                  </button>
+                </div>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      <button onClick={close}>Not now</button>
+    </>
+  );
+}

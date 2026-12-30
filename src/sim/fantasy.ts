@@ -1222,8 +1222,9 @@ export function fantasyFolk(c: MapConfig, m: StaticMap, beasts: Beast[]): Folk[]
       a.k.key === 'dragon' ||
       a.k.swims ||
       folk.some(f => f.race!.later?.how === 'split' && f.race!.later.of === of)
-    )
-      {continue;}
+    ) {
+      continue;
+    }
     const away = [Tundra, Taiga, Mountain, Desert, Marsh, Jungle, Steppe, Forest].filter(
       b => area[b] > 40 && !a.f.fit.includes(b),
     );

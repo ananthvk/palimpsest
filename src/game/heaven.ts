@@ -1,0 +1,127 @@
+// What the panels show about gods: who they are, what they were, how they stand with each other and who may be next.
+import { AUTHORITIES, titleOf, type AuthKey } from '../sim/divine/authority';
+import { seats } from '../sim/divine/ascend';
+import { CULT, openCults, type Told, type Was } from '../sim/divine/cult';
+import type { First } from '../sim/divine/ascend';
+import { THEFT, odds } from '../sim/divine/theft';
+import { bond, feeling, reason, BECAUSE } from '../sim/heaven';
+import { nearCity } from '../sim/land';
+import type { World } from '../sim/types';
+
+export interface GodD {
+  id: number;
+  title: string;
+  was: string;
+  /** In the order they are kept, so an order can name one by its place. `odds` is the chance to take it. */
+  auth: { key: AuthKey; name: string; how: string; y: number }[];
+  odds: number;
+  tale: Told[];
+  end: string;
+  masks: { id: number; name: string; y: number }[];
+  /** How it stands with each living god that it feels something about. */
+  ties: { id: number; name: string; state: '' | 'war' | 'pact'; feel: number; why: string }[];
+  faiths: { id: number; name: string }[];
+}
+export interface CultD {
+  id: number;
+  name: string;
+  was: string;
+  cell: number;
+  at: string;
+  souls: number;
+  /** How far it is towards godhood. */ far: number;
+  auth: string[];
+  tale: Told[];
+}
+export interface HeavenD {
+  gods: GodD[];
+  cults: CultD[];
+  first: First[];
+  theft: number;
+}
+const WAS: Record<Was, string> = {
+  beast: 'a beast that people feared',
+  mortal: 'a ruler that people missed',
+  mountain: 'a mountain',
+  river: 'a river',
+  grove: 'an old wood',
+  sea: 'a stretch of sea',
+  city: 'a dead city',
+  woe: 'a calamity',
+  machine: 'a machine',
+  faith: 'a name in a prayer',
+  outsider: 'something from outside',
+  voice: 'a voice that nobody had heard before',
+};
+export const isWas = (k: Was | undefined) => (k ? WAS[k] : 'always there, by its own account');
+
+export function heavenPage(w: World): HeavenD {
+  const pan = w.pan;
+  const me = pan?.gods[(pan.free ? (pan.you ?? 0) : 1) - 1];
+  const gods = (pan?.gods ?? []).map(g => ({
+    id: g.id,
+    title: titleOf(g.auth),
+    was: isWas(g.was),
+    auth: (g.auth ?? []).map(h => ({ key: h.k, name: AUTHORITIES[h.k].name, how: h.how, y: h.y })),
+    odds: me && me !== g && !me.fell ? odds(me, g, w) : 0,
+    tale: g.tale ?? [],
+    end: g.end ?? '',
+    masks: (g.masks ?? []).map(k => ({ id: k.of, name: pan!.gods[k.of - 1].name, y: k.y })),
+    ties: pan!.gods
+      .filter(v => v !== g && !v.fell && !g.fell)
+      .map(v => ({ v, b: bond(pan!, g.id, v.id) }))
+      .filter(x => x.b)
+      .map(({ v, b }) => ({
+        id: v.id,
+        name: v.name,
+        state: b!.state,
+        feel: feeling(b!),
+        why: BECAUSE[reason(b!)],
+      }))
+      .filter(t => t.state || Math.abs(t.feel) > 0.12)
+      .sort((a, b) => a.feel - b.feel),
+    faiths: w.religions
+      .filter(r => r && !r.died && pan!.of[r.id] === g.id && r.pop > 0)
+      .sort((a, b) => b.pop - a.pop)
+      .slice(0, 4)
+      .map(r => ({ id: r.id, name: r.name })),
+  }));
+  const top = CULT.steps[CULT.steps.length - 1];
+  const cults = [...openCults(w)]
+    .sort((a, b) => b.heat - a.heat)
+    .map(c => ({
+      id: c.id,
+      name: c.name,
+      was: WAS[c.was],
+      cell: c.cell,
+      at: nearCity(w, c.cell),
+      souls: c.souls,
+      far: Math.min(1, c.heat / top),
+      auth: c.auth.slice(0, 2).map(k => AUTHORITIES[k].name),
+      tale: c.tale,
+    }));
+  return { gods, cults, first: w.divine?.first ?? [], theft: THEFT.cost };
+}
+export interface SeatD {
+  code: number;
+  was: string;
+  name: string;
+  cell: number;
+  at: string;
+  auth: { name: string; price: number }[];
+  tale: Told[];
+  points: number;
+  souls: number;
+}
+export const seatsPage = (w: World): SeatD[] =>
+  seats(w).map(s => ({
+    code: s.code,
+    was: WAS[s.was],
+    name: s.name,
+    cell: s.cell,
+    at: nearCity(w, s.cell),
+    auth: s.auth.map(k => ({ name: AUTHORITIES[k].name, price: AUTHORITIES[k].price })),
+    tale: s.tale,
+    points: s.points,
+    souls: s.souls,
+  }));

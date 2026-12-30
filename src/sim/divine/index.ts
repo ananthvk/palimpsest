@@ -1,0 +1,54 @@
+// The divine: what people pray to, what comes of it, and how much any of it is real. In a world where gods are only
+// belief there are still shrines and songs. Where they are more, belief makes gods, and gods make trouble.
+import { asked, dial } from '../make';
+import { chance } from '../rng';
+import { HEAVEN } from '../heaven';
+import { hasMana } from '../nature';
+import { openPantheon, type Pan } from '../pantheon';
+import type { MapConfig } from '../terrain';
+import type { World } from '../types';
+import { firstPowers, fromCult, fromFaith, silentFaiths, type First } from './ascend';
+import { growCult, newCults, openCults, type Cult } from './cult';
+import { thieves } from './theft';
+
+export interface Divine {
+  id: number;
+  cults: Cult[];
+  first: First[];
+}
+const KEEP = 60;
+/** How much gods matter, from 0 (belief and nothing more) to 2. Worlds with mana have real ones unless told otherwise. */
+export const sway = (c: MapConfig) => (asked(c, 'gods') ? dial(c, 'gods') : hasMana(c.nature) ? 1 : 0);
+
+/** Makes room for gods in a world. Nobody is up there yet. `fair` makes the player pay like anyone else. */
+export function openHeaven(w: World, hard: number, wise: boolean, fair: boolean): Pan {
+  openPantheon(w, hard, wise, true);
+  const pan = w.pan!;
+  pan.phase = 'live';
+  pan.you = 0;
+  if (fair) pan.fair = true;
+  return pan;
+}
+export function divine(w: World) {
+  const d = (w.divine ??= { id: 0, cults: [], first: firstPowers(w) });
+  const s = w.pan?.free ? Math.max(0.5, asked(w.cfg, 'gods') ? dial(w.cfg, 'gods') : 1) : sway(w.cfg);
+  if (s > 0 && !w.pan && w.year < 3) openHeaven(w, 0.6 + 0.4 * s, false, false);
+  const pan = w.pan?.free ? w.pan : null;
+  if (w.year % 5 === 0) {
+    newCults(w);
+    const room = !!pan && pan.gods.filter(g => !g.fell).length < HEAVEN.most;
+    for (const c of openCults(w)) {
+      if (!growCult(w, c, pan ? 4 : 2)) continue;
+      // A god needs room in the sky as well as people below. Until there is some, it waits.
+      if (!room || !fromCult(w, pan!, c)) c.step = 3;
+    }
+    if (d.cults.length > KEEP) d.cults = d.cults.filter(c => !c.gone).slice(-KEEP);
+  }
+  if (!pan) return;
+  if (w.year % 10 === 0 && w.year > 60) {
+    const living = pan.gods.filter(g => !g.fell).length;
+    const r = living < HEAVEN.most ? silentFaiths(w, pan, 0.03)[0] : undefined;
+    if (r && chance(w, (0.1 * s) / (1 + living * 0.6))) fromFaith(w, pan, r.id);
+  }
+  thieves(w, pan, pan.you ?? 0);
+}

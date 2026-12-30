@@ -48,8 +48,9 @@ export function blow(w: World, k: string, c: Calamity, i: number, reach: number)
     w.dev[j] *= 1 - c.harm.works * hit;
     w.boon[j] *= 1 - c.harm.harvest * hit;
     w.unrest[j] = clamp(w.unrest[j] + c.harm.unrest * hit);
-    if (town && !town.dead && c.harm.works * hit > 0.12)
-      {scar(w, town, c.harm.works * hit, `in a ${c.name.toLowerCase()}`);}
+    if (town && !town.dead && c.harm.works * hit > 0.12) {
+      scar(w, town, c.harm.works * hit, `in a ${c.name.toLowerCase()}`);
+    }
   });
   w.stats.dead += dead;
   if (w.pop[i] < 0.8) return;
@@ -64,8 +65,9 @@ function learnFrom(w: World, k: string, c: Calamity, i: number) {
   if (!c.guard) return;
   const p = w.own[i] ? w.pol[w.own[i]] : null;
   const t = w.city[i] ? w.cities[w.city[i]] : null;
-  if (!p || !t || t.dead || t.guards?.[k] || p.gold < p.income || !chance(w, 0.25 + 0.6 * p.ruler.stew))
-    {return;}
+  if (!p || !t || t.dead || t.guards?.[k] || p.gold < p.income || !chance(w, 0.25 + 0.6 * p.ruler.stew)) {
+    return;
+  }
   p.gold -= p.income * 0.7;
   (t.guards ??= {})[k] = w.year;
   ev(w, 'city', 0, `${V(t)} has had enough, and ${P(p)} pays for ${c.guard}`, i);

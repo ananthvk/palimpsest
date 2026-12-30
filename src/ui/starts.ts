@@ -60,6 +60,22 @@ export const STARTS: Start[] = [
     prepare: sandbox,
   },
   {
+    key: 'among',
+    mode: 'gods',
+    name: 'Among the gods',
+    note: () =>
+      'No gods at first. They rise from beasts, graves, storms and rivers that people prayed to. Become one, pay your way, and steal what makes the others gods.',
+    prepare: c => ({ ...rivals(c), year: 0, fair: true }),
+  },
+  {
+    key: 'heaven',
+    mode: 'gods',
+    name: 'Pantheon sandbox',
+    note: () =>
+      'The same heaven, and you are above it. Raise gods, set them on each other, or cast them down.',
+    prepare: c => ({ ...rivals(c), year: c.from }),
+  },
+  {
     key: 'oracle',
     mode: 'oracle',
     name: 'The Oracle',

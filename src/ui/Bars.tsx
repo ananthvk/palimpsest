@@ -1,4 +1,5 @@
 // The bars around the map: year and numbers above, map layers, and time controls.
+import { contest } from './god';
 import { SheetKey } from './SheetKey';
 import { useEffect, useRef } from 'react';
 import { settled } from './Trial';
@@ -75,12 +76,12 @@ export function TopBar({ menu }: { menu: () => void }) {
       {past && (
         <div className="pastbar">
           <button onClick={() => E.scrub(null)}>Return to year {e.f?.year}</button>
-          {!e.f?.game && !e.f?.pan && settled() && (
+          {!e.f?.game && !contest(e.f) && settled() && (
             <button className="strong" onClick={() => E.branch(Math.round(e.year))}>
               Rewind history to here
             </button>
           )}
-          {!e.f?.game && !e.f?.pan && settled() && (
+          {!e.f?.game && !contest(e.f) && settled() && (
             <button
               title="The same world, but chance falls differently from here"
               onClick={() => E.branch(Math.round(e.year), 1 + Math.floor(Math.random() * 1e6))}

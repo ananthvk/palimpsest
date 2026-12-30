@@ -158,6 +158,11 @@ export const LINES: Record<Dial, Line> = {
     note: 'How readily a realm changes how it is ruled',
     say: v => (v === 0 ? 'Never' : times(v)),
   },
+  gods: {
+    name: 'How much gods matter',
+    note: 'Left alone, gods are only belief, except where there is mana. Turned up, belief makes real ones. They grow with worship, quarrel, steal from each other and meddle.',
+    say: v => (v < 0.05 ? 'Only belief' : v < 0.8 ? 'Whispers' : v < 1.4 ? 'They act' : 'They never stop'),
+  },
   bite: {
     name: 'Weight of government',
     note: 'How much the form of rule and its laws matter to a realm',
@@ -203,7 +208,7 @@ export const GROUPS: { name: string; note: string; dials: Dial[] }[] = [
     note: 'Who is there when the first fields are ploughed.',
     dials: ['peoples', 'spread', 'start', 'temper', 'wits', 'life', 'births'],
   },
-  { name: 'How they are ruled', note: 'Governments and laws.', dials: ['reform', 'bite'] },
+  { name: 'How they are ruled', note: 'Governments, laws and gods.', dials: ['reform', 'bite', 'gods'] },
   {
     name: 'Fate',
     note: 'What nobody asked for.',

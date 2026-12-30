@@ -17,6 +17,9 @@ import { thoughtPage } from './thought';
 import { court, friends, see, temple, web } from './intrigue';
 import { kindred } from './kindred';
 import { waysOf } from './ways';
+import { sacred } from './sacred';
+import { believed } from './believed';
+import { heavenPage, seatsPage } from './heaven';
 export type Answer = (w: World, ref: number) => unknown;
 export const ANSWERS: Record<string, Answer> = {
   realmNames,
@@ -53,4 +56,8 @@ export const ANSWERS: Record<string, Answer> = {
   teachings: teachingsOf,
   ways: waysOf,
   kindred,
+  heaven: heavenPage,
+  seats: seatsPage,
+  sacred,
+  believed,
 };

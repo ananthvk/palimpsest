@@ -8,7 +8,14 @@ export * from './kinds';
 /** Value of each resource to trade and to a treasury. */
 export const RES_VALUE = [0, 1, 1.2, 3, 2.2, 1, 1.2, 2.6, 2, 2.6, 1, 1.3, 1.4, 1, 1.5, 0.9];
 
-export type Shape = 'continents' | 'pangaea' | 'archipelago' | 'inland sea' | 'two worlds';
+import { asked, dial, type Make } from './make';
+import { PLANET, easeAt, planetOf, type Planet } from './planet';
+import { earthClimate, earthFault, earthGoods, earthHeights, earthRivers, latitudeAt } from './earth';
+import { drawnBase } from './drawn';
+
+/** 'earth' is the real one, see earth.ts. 'drawn' is the player's own, see drawn.ts. */
+export type Shape =
+  'continents' | 'pangaea' | 'archipelago' | 'inland sea' | 'two worlds' | 'earth' | 'drawn';
 export interface MapConfig {
   seed: number;
   w: number;
@@ -17,6 +24,8 @@ export interface MapConfig {
   land: number;
   /** Absent means Earth. See nature.ts. */ nature?: 'magic' | 'wild';
   /** Switches, see STILL and the others below. Absent means none. */ off?: number;
+  /** Settings of the world builder. Absent means everything as usual. See make.ts. */ make?: Make;
+  /** The land and sea of a drawn map, packed. See drawn.ts. */ drawn?: string;
 }
 
 export const S = 6; // height samples per cell side
@@ -48,6 +57,7 @@ export interface StaticMap {
   massSize: number[];
   landCells: Int32Array;
   fault: Float32Array;
+  /** How well people can live here apart from the soil. Only with planet settings. */ ease?: Float32Array;
   /** Strength of the magic in the ground, where there is any. */ mana?: Float32Array;
   /** What lives and lies here. Absent on Earth, where the tables in life.ts hold. */ nat?: Nature;
 }
@@ -80,7 +90,29 @@ export function buildMap(cfg: MapConfig): StaticMap {
   const blobs: { x: number; y: number; r: number; a: number }[] = [];
   const blob = (x: number, y: number, r: number, a: number) =>
     blobs.push({ x: x * w, y: y * h, r: r * h, a });
-  if (cfg.shape === 'pangaea') {
+  if (asked(cfg, 'continents')) {
+    // So many centres, as far from each other as they can be.
+    const k = Math.round(dial(cfg, 'continents'));
+    const r = clamp(0.62 / Math.sqrt(k), 0.16, 0.5);
+    const at: [number, number][] = [];
+    for (let i = 0; i < k; i++) {
+      let best: [number, number] = [0.5, 0.5];
+      let far = -1;
+      for (let t = 0; t < 24; t++) {
+        const p: [number, number] = [range(g, 0.12, 0.88), range(g, 0.16, 0.84)];
+        const d =
+          k < 2
+            ? 1 - sq(p[0] - 0.5) - sq(p[1] - 0.5)
+            : Math.min(9, ...at.map(q => sq((q[0] - p[0]) * 1.6) + sq(q[1] - p[1])));
+        if (d > far) {
+          far = d;
+          best = p;
+        }
+      }
+      at.push(best);
+      blob(best[0], best[1], r * range(g, 0.85, 1.15), 1);
+    }
+  } else if (cfg.shape === 'pangaea') {
     blob(0.5, 0.5, 0.52, 1);
     for (let i = 0; i < 5; i++) blob(range(g, 0.25, 0.75), range(g, 0.25, 0.75), 0.3, 0.5);
   } else if (cfg.shape === 'two worlds') {
@@ -105,6 +137,15 @@ export function buildMap(cfg: MapConfig): StaticMap {
     }
   }
 
+  const islands = dial(cfg, 'islands');
+  for (let i = 0; i < Math.round((islands - 1) * 24); i++) {
+    blob(range(g, 0.05, 0.95), range(g, 0.08, 0.92), range(g, 0.025, 0.07), 0.8);
+  }
+  const mountains = dial(cfg, 'mountains');
+  const rough = dial(cfg, 'rough');
+  const ragged = dial(cfg, 'coast');
+  const drawn = cfg.shape === 'drawn' ? drawnBase(cfg.drawn ?? '') : null;
+
   const hm = new Float32Array(hw * hh);
   // Slow fields are computed once per cell corner and interpolated.
   const cw = w + 1;
@@ -113,8 +154,8 @@ export function buildMap(cfg: MapConfig): StaticMap {
   const ridge = new Float32Array(cw * ch);
   for (let y = 0; y < ch; y++) {
     for (let x = 0; x < cw; x++) {
-      const wx = x + N2.fbm(x * 0.045, y * 0.045, 3) * 14;
-      const wy = y + N3.fbm(x * 0.045, y * 0.045, 3) * 14;
+      const wx = x + N2.fbm(x * 0.045, y * 0.045, 3) * 14 * ragged;
+      const wy = y + N3.fbm(x * 0.045, y * 0.045, 3) * 14 * ragged;
       let d1 = 1e9;
       let d2 = 1e9;
       let a = 0;
@@ -150,7 +191,7 @@ export function buildMap(cfg: MapConfig): StaticMap {
       const ed = Math.min(x, w - x) / (w * 0.07);
       const ey2 = Math.min(y, h - y) / (h * 0.07);
       c -= (1 - smooth(0, 1, ed)) * 1.2 + (1 - smooth(0, 1, ey2)) * 1.0;
-      base[y * cw + x] = c;
+      base[y * cw + x] = drawn ? drawn((x + 0.5) / cw, (y + 0.5) / ch) : c;
       ridge[y * cw + x] = clamp(conv, -0.6, 1.5) * dexp(-(edge * edge) / 14);
     }
   }
@@ -172,33 +213,38 @@ export function buildMap(cfg: MapConfig): StaticMap {
       }
     }
   }
-  for (let y = 0; y < hh; y++) {
-    const fy = y / S;
-    const y0 = Math.floor(fy);
-    const ty = fy - y0;
-    for (let x = 0; x < hw; x++) {
-      const fx = x / S;
-      const x0 = Math.floor(fx);
-      const tx = fx - x0;
-      const k = y0 * cw + x0;
-      const c = lerp(lerp(base[k], base[k + 1], tx), lerp(base[k + cw], base[k + cw + 1], tx), ty);
-      const r = lerp(lerp(ridge[k], ridge[k + 1], tx), lerp(ridge[k + cw], ridge[k + cw + 1], tx), ty);
-      const f = N1.fbm(fx * 0.055, fy * 0.055, 6);
-      let e = c + f * 0.62;
-      if (r > 0) e += r * (0.25 + 0.75 * N2.ridge(fx * 0.11, fy * 0.11, 4)) * 0.75;
-      else e += r * 0.12;
-      hm[y * hw + x] = e;
+  /** Slow fields, noise and mountain chains, added up for every sample. */
+  const raise = () => {
+    for (let y = 0; y < hh; y++) {
+      const fy = y / S;
+      const y0 = Math.floor(fy);
+      const ty = fy - y0;
+      for (let x = 0; x < hw; x++) {
+        const fx = x / S;
+        const x0 = Math.floor(fx);
+        const tx = fx - x0;
+        const k = y0 * cw + x0;
+        const c = lerp(lerp(base[k], base[k + 1], tx), lerp(base[k + cw], base[k + cw + 1], tx), ty);
+        const r = lerp(lerp(ridge[k], ridge[k + 1], tx), lerp(ridge[k + cw], ridge[k + cw + 1], tx), ty);
+        const f = N1.fbm(fx * 0.055, fy * 0.055, 6);
+        let e = c + f * (drawn ? 0.3 : 0.62);
+        if (r > 0) e += r * (0.25 + 0.75 * N2.ridge(fx * 0.11, fy * 0.11, 4)) * 0.75 * mountains;
+        else e += r * 0.12;
+        if (ragged !== 1) e += (ragged - 1) * 0.16 * N1.fbm(fx * 0.23 + 7, fy * 0.23, 3);
+        if (rough !== 1) e += (rough - 1) * 0.14 * N2.fbm(fx * 0.4 + 31, fy * 0.4, 3);
+        hm[y * hw + x] = e;
+      }
     }
-  }
-  // Sea level sits wherever the requested share of land is dry.
-  const sample = new Float32Array(Math.floor(hm.length / 7));
-  for (let i = 0; i < sample.length; i++) sample[i] = hm[i * 7];
-  sample.sort();
-  const sea = sample[Math.floor(sample.length * (1 - cfg.land))];
-  const top = sample[Math.floor(sample.length * 0.9985)];
-  for (let i = 0; i < hm.length; i++) {
-    const e = hm[i] - sea;
-    hm[i] = e > 0 ? Math.min(1.15, e / (top - sea)) : Math.max(-1, e * 1.1);
+  };
+  if (cfg.shape !== 'earth') raise();
+  const planet = planetOf(cfg);
+  if (cfg.shape === 'earth') earthHeights(hm, hw, hh, dial(cfg, 'sea'), N1);
+  else seaLevel(hm, drawn ? null : cfg.land);
+  if (cfg.make) {
+    if (planet.relief !== 1) {
+      for (let i = 0; i < hm.length; i++) if (hm[i] > 0) hm[i] = Math.min(1.15, hm[i] * planet.relief);
+    }
+    if (islands < 1) drown(hm, hw, (1 - islands) * hm.length * 0.012);
   }
 
   const f32 = () => new Float32Array(n);
@@ -250,7 +296,7 @@ export function buildMap(cfg: MapConfig): StaticMap {
       m.elev[i] = s / c;
       m.land[i] = wet / c > 0.5 ? 1 : 0;
       if (m.land[i]) m.elev[i] = Math.max(0.004, m.elev[i]);
-      m.fault[i] = Math.abs(ridge[y * cw + x]);
+      m.fault[i] = cfg.shape === 'earth' ? earthFault(x / w, y / h) : Math.abs(ridge[y * cw + x]);
       for (let d = 0; d < 8; d++) {
         const X = x + DX[d];
         const Y = y + DY[d];
@@ -259,17 +305,62 @@ export function buildMap(cfg: MapConfig): StaticMap {
     }
   }
   const sky = skyOf(cfg);
-  climate(m, N3, sky);
-  rivers(m);
-  soils(m, N2, g, sky.res);
+  climate(m, N3, sky, planet);
+  rivers(m, cfg.shape === 'earth' ? earthRivers(m) : m.elev);
+  const flow = dial(cfg, 'rivers');
+  if (flow !== 1) for (const i of m.flux.keys()) m.flux[i] *= flow;
+  soils(m, N2, g, sky.res, planet);
   if (sky.mana) m.mana = leys(m, sky.mana);
-  if (cfg.nature) {
+  if (cfg.nature || cfg.make) {
     m.nat = natureOf(cfg, m);
     if (!m.nat.mount) for (const i of m.landCells) if (m.res[i] === R.Horses) m.res[i] = 0;
   }
   seaLinks(m);
   return m;
 }
+
+/** The sea rises until the wanted share of the map is dry. Without a share, zero is the shore. */
+function seaLevel(hm: Float32Array, share: number | null) {
+  const sample = new Float32Array(Math.floor(hm.length / 7));
+  for (let i = 0; i < sample.length; i++) sample[i] = hm[i * 7];
+  sample.sort();
+  const sea = share === null ? 0 : sample[Math.floor(sample.length * (1 - share))];
+  const top = sample[Math.floor(sample.length * 0.9985)];
+  for (let i = 0; i < hm.length; i++) {
+    const e = hm[i] - sea;
+    hm[i] = e > 0 ? Math.min(1.15, e / (top - sea)) : Math.max(-1, e * 1.1);
+  }
+}
+/** Islands smaller than so many samples go under. The greatest land always stays. */
+function drown(hm: Float32Array, hw: number, least: number) {
+  const seen = new Uint8Array(hm.length);
+  const lands: number[][] = [];
+  for (let s = 0; s < hm.length; s++) {
+    if (seen[s] || hm[s] <= 0) continue;
+    const land = [s];
+    seen[s] = 1;
+    for (let q = 0; q < land.length; q++) {
+      const i = land[q];
+      const x = i % hw;
+      const go = (j: number) => {
+        if (j >= 0 && j < hm.length && !seen[j] && hm[j] > 0) {
+          seen[j] = 1;
+          land.push(j);
+        }
+      };
+      if (x) go(i - 1);
+      if (x < hw - 1) go(i + 1);
+      go(i - hw);
+      go(i + hw);
+    }
+    lands.push(land);
+  }
+  lands.sort((a, b) => b.length - a.length);
+  for (const l of lands.slice(1)) if (l.length < least) for (const i of l) hm[i] = -0.04;
+}
+/** How far from the equator a row of the map lies: 0 there, 1 at a pole. */
+const latitude = (m: StaticMap, y: number) =>
+  m.cfg.shape === 'earth' ? latitudeAt((y + 0.5) / m.h) : Math.abs(y / (m.h - 1) - 0.5) * 2;
 
 /** Mana runs in lines, and pools where lines cross. */
 function leys(m: StaticMap, k: number): Float32Array {
@@ -289,7 +380,30 @@ function leys(m: StaticMap, k: number): Float32Array {
   }
   return o;
 }
-function climate(m: StaticMap, N: Noise, sky: Sky) {
+/** Warmth, rain and what the planet makes of them. */
+function climate(m: StaticMap, N: Noise, sky: Sky, planet: Planet) {
+  if (m.cfg.shape === 'earth') earthClimate(m, N, sky.temp, sky.wet);
+  else weather(m, N, sky, planet);
+  if (m.cfg.make) remake(m, planet);
+}
+/** The planet settings, laid over the climate the map would have had. */
+function remake(m: StaticMap, p: Planet) {
+  const { w, n, cfg } = m;
+  const ease = (m.ease = new Float32Array(n));
+  const cold = (dial(cfg, 'ice') - 1) * 0.13;
+  const dry = (dial(cfg, 'desert') - 1) * 0.17;
+  const warm = p.warm;
+  for (let i = 0; i < n; i++) {
+    const lat = latitude(m, Math.floor(i / w));
+    // The part of the warmth that comes from latitude is stretched, squeezed or turned round.
+    const share = 0.99 - lat * lat * 0.62 - lat * 0.38 - PLANET.middle;
+    m.temp[i] = clamp(m.temp[i] + share * (p.slope - 1) + warm - cold * smooth(0.45, 1, lat));
+    // Dry lands get drier the further the rain has to come.
+    m.moist[i] = clamp(m.moist[i] + p.wet - dry * (1 - m.moist[i]) * (m.land[i] ? 1 : 0));
+    ease[i] = easeAt(cfg, p, lat, m.elev[i]);
+  }
+}
+function weather(m: StaticMap, N: Noise, sky: Sky, planet: Planet) {
   const { w, h, n } = m;
   for (let i = 0; i < n; i++) {
     const y = Math.floor(i / w);
@@ -307,7 +421,7 @@ function climate(m: StaticMap, N: Noise, sky: Sky) {
   // Air crosses the map with the wind, drinks from the sea and rains on what rises.
   const wet = new Float32Array(n);
   for (let y = 0; y < h; y++) {
-    const lat = Math.abs(y / (h - 1) - 0.5) * 2;
+    const lat = Math.abs(y / (h - 1) - 0.5) * 2 * planet.belts;
     const west = lat < 0.33 || lat > 0.78; // trade winds blow from the east, mid latitudes from the west
     let q = 0.7;
     for (let k = 0; k < w; k++) {
@@ -345,14 +459,15 @@ function climate(m: StaticMap, N: Noise, sky: Sky) {
   for (let i = 0; i < n; i++) {
     const y = Math.floor(i / w);
     const x = i % w;
-    const lat = Math.abs(y / (h - 1) - 0.5) * 2;
+    const lat = Math.abs(y / (h - 1) - 0.5) * 2 * planet.belts;
     const belt =
       lat < 0.2 ? 0.28 * (1 - lat / 0.2) : lat < 0.52 ? -0.2 * (1 - Math.abs(lat - 0.36) / 0.16) : 0.05;
     m.moist[i] = clamp(0.07 + a[i] * 0.9 + belt + N.fbm(x * 0.06 + 50, y * 0.06, 4) * 0.4 + sky.wet);
   }
 }
 
-function rivers(m: StaticMap) {
+/** `bed` is the height water sees. On the real Earth the great rivers have their beds cut for them. */
+function rivers(m: StaticMap, bed: Float32Array) {
   // Fill hollows from the sea inward, so that every drop has a way down.
   const { n } = m;
   const fill = new Float32Array(n).fill(9);
@@ -410,7 +525,7 @@ function rivers(m: StaticMap) {
       const j = m.nb[i * 8 + d];
       if (j < 0 || done[j]) continue;
       done[j] = 1;
-      fill[j] = Math.max(m.elev[j], fill[i] + 1e-5);
+      fill[j] = Math.max(bed[j], fill[i] + 1e-5);
       m.down[j] = i;
       push(j);
     }
@@ -423,7 +538,12 @@ function rivers(m: StaticMap) {
   }
 }
 
-function soils(m: StaticMap, N: Noise, g: { rng: number }, more: number[]) {
+/** How well something with teeth can hide in each kind of country. */
+const LURK = [0, 0, 0.3, 0.5, 1, 1, 0.3, 0.4, 0.3, 1, 1.6, 0.8, 1.2, 0.5];
+function soils(m: StaticMap, N: Noise, g: { rng: number }, more: number[], planet: Planet) {
+  const real = m.cfg.shape === 'earth';
+  const rich = dial(m.cfg, 'soil');
+  const fierce = 0.3 * (dial(m.cfg, 'wildness') - 1);
   const { w, n } = m;
   const lc: number[] = [];
   const near = new Float32Array(n);
@@ -452,7 +572,7 @@ function soils(m: StaticMap, N: Noise, g: { rng: number }, more: number[]) {
     else if (e > 0.7) b = B.Mountain;
     else if (t < 0.22) b = B.Tundra;
     else if (t < 0.38) b = mo > 0.3 ? B.Taiga : B.Tundra;
-    else if (t < 0.68) {
+    else if (t < 0.68 || (real && t < 0.79 && mo > 0.46 && latitude(m, Math.floor(i / w)) > 0.25)) {
       b =
         mo > 0.8 && e < 0.08
           ? B.Marsh
@@ -486,7 +606,10 @@ function soils(m: StaticMap, N: Noise, g: { rng: number }, more: number[]) {
       0.004,
       1.3,
     );
+    if (rich !== 1) m.fert[i] = clamp(m.fert[i] * rich, 0.004, 1.6);
     m.rough[i] = 1 + e * 2.4 + [0, 0, 3, 0.8, 0.7, 0.4, 0, 0.1, 1.1, 0.15, 1.2, 1.8, 1, 0.15][b];
+    if (planet.toil !== 1) m.rough[i] = 1 + (m.rough[i] - 1) * planet.toil;
+    if (fierce) m.rough[i] = Math.max(0.7, m.rough[i] + fierce * LURK[b]);
     for (let d = 0; d < 8; d++) {
       const j = m.nb[i * 8 + d];
       if (j >= 0 && !m.land[j]) m.coast[i] = 1;
@@ -513,7 +636,8 @@ function soils(m: StaticMap, N: Noise, g: { rng: number }, more: number[]) {
     ];
     let acc = 0;
     for (const [k, p] of opt) {
-      acc += more.length ? p * more[k] : p;
+      acc +=
+        p * (more.length ? more[k] : 1) * (real ? earthGoods(k, (i % w) / w, Math.floor(i / w) / m.h) : 1);
       if (r < acc) {
         m.res[i] = k;
         break;

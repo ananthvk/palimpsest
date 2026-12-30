@@ -5,6 +5,7 @@ import { P, V, ev, fresh, know, the } from './core';
 import { chance, hash, pick, rint, rnd } from './rng';
 import { disk, nearCity } from './land';
 import { L } from './laws';
+import { asked, dial } from './make';
 import { TK } from './tech';
 import { wordsmith } from './life';
 import type { World } from './types';
@@ -73,13 +74,17 @@ export function lair(w: World, c: number, b?: number): Lair | null {
 }
 export function beasts(w: World) {
   const n = w.m.nat;
-  if (!n?.mana || w.year < 60) return;
+  const wish = asked(w.cfg, 'monsters') ? dial(w.cfg, 'monsters') : n?.mana ? 1 : 0;
+  if (!n || !wish || w.year < 60) return;
   const kinds = n.beasts.filter(x => x.monster);
   if (!kinds.length) return;
   const m = w.m;
   w.lairs ??= [];
   const live = w.lairs.filter(q => !q.gone);
-  if (live.length < m.landCells.length / 1300 && chance(w, 0.022 * Math.sqrt(w.laws[L.calamity]))) {
+  if (
+    live.length < (m.landCells.length / 1300) * wish &&
+    chance(w, 0.022 * wish * Math.sqrt(w.laws[L.calamity]))
+  ) {
     let best = -1;
     let bs = 0.25;
     for (let k = 0; k < 30; k++) {

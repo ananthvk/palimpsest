@@ -151,7 +151,8 @@ export const addRel = (w: World, i: number, r: number, f: number) => mixSlot(w.r
 /** How much food one unit of good land gives, from what its people know. */
 export function setFood(w: World, i: number) {
   const m = w.m;
-  let f = 0.12;
+  const wild = m.nat?.forage ?? 1;
+  let f = 0.12 * wild;
   const k0 = w.k0[i];
   const k1 = w.k1[i];
   for (const t of TECHS) {
@@ -165,7 +166,7 @@ export function setFood(w: World, i: number) {
     ? [0, 0, 0, 0.012, 0.01, 0.01, 0.08, 0.1, 0.012, 0.06, 0, 0.012, 0, 0.03][m.biome[i]]
     : 0;
   const herds = m.nat?.herd ?? 1;
-  const fish = m.coast[i] && has(k0, k1, TK.boats) ? 0.07 : 0;
+  const fish = m.coast[i] && has(k0, k1, TK.boats) ? 0.07 * wild : 0;
   w.food[i] = 26 * (m.fert[i] * f + herd * herds + fish + 0.006);
 }
 /** Peoples of another kind marry in slowly, understand each other badly, and do not share a cradle. */

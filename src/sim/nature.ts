@@ -19,6 +19,8 @@ import {
 } from './life';
 import { PLACE, deepTime, type Moment } from './deeptime';
 import { TECHS, type Tech } from './tech';
+import { alterSky, planetOf } from './planet';
+import { asked, dial, makeKey } from './make';
 
 export type NatureKind = 'magic' | 'wild';
 export const NATURES: { key: '' | NatureKind; name: string; note: string }[] = [
@@ -63,12 +65,13 @@ export interface Nature extends Sky {
   story: Moment[];
   folk: Folk[];
   herd: number;
+  /** Wild food, 1 here. */ forage?: number;
   crop: number;
   mount: Beast | null;
   /** Names of the sixteen goods. */ goods: string[];
   tech: Partial<Record<string, Partial<Tech>>>;
 }
-const EARTH_SKY: Sky = {
+export const EARTH_SKY: Sky = {
   kind: '',
   world: 'Earth',
   star: { name: 'the Sun', color: 0xffe9a8, word: 'yellow' },
@@ -100,9 +103,26 @@ const last = <K, V>(f: (k: K) => V, key: (k: K) => string) => {
   };
 };
 export const natureKey = (c: MapConfig) =>
-  `${c.nature ?? ''}|${c.nature ? `${c.seed}|${c.w}|${c.h}|${c.shape}|${c.land}` : ''}`;
+  `${c.nature ?? ''}|${c.nature || c.make ? `${c.seed}|${c.w}|${c.h}|${c.shape}|${c.land}` : ''}${c.make ? `|${makeKey(c.make)}|${c.drawn ?? ''}` : ''}`;
 
+/** What is above the map and in the ground under it, with whatever the settings asked for. */
 export const skyOf = last((c: MapConfig): Sky => {
+  const s = alterSky(c, ownSky(c));
+  // Mana by request, in a world that had none: its gems hold it.
+  if (s.mana && !s.matter.some(q => q.glow)) {
+    s.matter = s.matter.map(q => (q.role === R.Gems ? { ...q, ...(s.kind ? { glow: 0.8 } : MANASTONE) } : q));
+    s.res[R.Gems] *= 3.2;
+  }
+  return s;
+}, natureKey);
+const MANASTONE = {
+  name: 'Manastone',
+  color: 0x6a5ad0,
+  glow: 0.8,
+  hard: 8,
+  ways: ['Hums when it is near another. So do the people who carry it'],
+};
+function ownSky(c: MapConfig): Sky {
   if (!c.nature) return EARTH_SKY;
   const g = { rng: hash(c.seed, 4242) | 0 };
   const word = wordsmith(c.seed);
@@ -111,18 +131,7 @@ export const skyOf = last((c: MapConfig): Sky => {
   if (!wild) {
     res[R.Gems] = 3.2;
     res[R.Coal] = 0.6;
-    const mm = [...EARTH_MATTER].map(q =>
-      q.role === R.Gems
-        ? {
-            ...q,
-            name: 'Manastone',
-            color: 0x6a5ad0,
-            glow: 0.8,
-            hard: 8,
-            ways: ['Hums when it is near another. So do the people who carry it'],
-          }
-        : q,
-    );
+    const mm = [...EARTH_MATTER].map(q => (q.role === R.Gems ? { ...q, ...MANASTONE } : q));
     return {
       ...EARTH_SKY,
       kind: 'magic',
@@ -222,7 +231,7 @@ export const skyOf = last((c: MapConfig): Sky => {
     res,
     matter,
   };
-}, natureKey);
+}
 function matterWays(q: Matter, g: HasRng): string[] {
   const o: string[] = [];
   if (q.kind === 'metal') {
@@ -309,7 +318,7 @@ function flora(c: MapConfig, m: StaticMap, sky: Sky): Plant[] {
   ];
   for (let q = 0; q < 14; q++) {
     if (!area[q]) continue;
-    const n = q <= 2 ? 1 : area[q] > m.n * 0.03 ? 3 : 2;
+    const n = Math.max(1, Math.round((q <= 2 ? 1 : area[q] > m.n * 0.03 ? 3 : 2) * dial(c, 'plants')));
     const fs = [...FORMS[q]];
     for (let k = 0; k < n; k++) {
       const form = fs.length ? fs.splice(rint(g, fs.length), 1)[0] : pick(g, FORMS[q]);
@@ -622,7 +631,7 @@ function magicFolk(c: MapConfig): Folk[] {
       'Remembers every promise, including yours',
     ),
   ];
-  const n = 2 + rint(g, 2);
+  const n = asked(c, 'thinkers') ? Math.round(dial(c, 'thinkers')) - 1 : 2 + rint(g, 2);
   while (p.length > n) p.splice(rint(g, p.length), 1);
   return [HUMAN, ...p];
 }
@@ -637,7 +646,7 @@ const whole = last((c: MapConfig): Nature => {
   const sky = skyOf(c);
   if (!c.nature) {
     const beasts = earthBeasts();
-    return {
+    const plain: Nature = {
       ...sky,
       plants: earthPlants(),
       beasts,
@@ -649,6 +658,7 @@ const whole = last((c: MapConfig): Nature => {
       goods: RESOURCES,
       tech: {},
     };
+    return c.make ? altered(c, m, plain) : plain;
   }
   const g = { rng: hash(c.seed, 3131) | 0 };
   let beasts: Beast[];
@@ -671,7 +681,14 @@ const whole = last((c: MapConfig): Nature => {
     beasts.push(...monsters(c, sky, 5, beasts.length));
     mount = beasts[0];
   } else {
-    const past = deepTime(c.seed, m, 0.35 + rnd(g) * 0.5, pick(g, [1, 1, 2, 2, 3]));
+    const past = deepTime(
+      c.seed,
+      m,
+      0.35 + rnd(g) * 0.5,
+      asked(c, 'thinkers') ? (rnd(g), Math.round(dial(c, 'thinkers'))) : pick(g, [1, 1, 2, 2, 3]),
+      dial(c, 'beasts'),
+      asked(c, 'wildness') ? dial(c, 'wildness') : 1,
+    );
     beasts = past.beasts;
     story = past.story;
     folk = past.folk;
@@ -697,8 +714,65 @@ const whole = last((c: MapConfig): Nature => {
     tech: tools(sky, mount, plants, herd, crop),
   };
   n.goods = RESOURCES.map((_, r) => goodName(n, r));
-  return n;
+  return c.make ? altered(c, m, n) : n;
 }, natureKey);
+/** A nature with the settings about life, people and the planet worked into it. */
+function altered(c: MapConfig, m: StaticMap, n: Nature): Nature {
+  const p = planetOf(c);
+  const plants = dial(c, 'plants');
+  const kinds = dial(c, 'beasts');
+  if (n.kind !== 'wild') {
+    // Our own list of life cannot be redrawn, but it can be cut short, or be joined by things that never were.
+    if (kinds < 1)
+      n.beasts = n.beasts.filter((x, i) => x.monster || i < Math.max(4, n.beasts.length * kinds));
+    if (plants < 1) n.plants = n.plants.slice(0, Math.max(5, Math.round(n.plants.length * plants)));
+    if (plants > 1) {
+      const more = flora(c, m, n).slice(0, Math.round((plants - 1) * 12));
+      n.plants = [...n.plants, ...more.map((q, i) => ({ ...q, id: 200 + i }))];
+    }
+    if (c.nature !== 'magic' && asked(c, 'thinkers')) n.folk = magicFolk(c);
+    // More kinds to choose from means better ones in the field and the yard.
+    n.crop *= clamp(0.55 + 0.45 * Math.sqrt(plants), 0.7, 1.3);
+    n.herd *= clamp(0.4 + 0.6 * Math.sqrt(kinds), 0.6, 1.25);
+  }
+  if (asked(c, 'monsters')) {
+    if (!dial(c, 'monsters')) n.beasts = n.beasts.filter(x => !x.monster);
+    else if (!n.beasts.some(x => x.monster)) n.beasts = [...n.beasts, ...monsters(c, n, 5, n.beasts.length)];
+  }
+  n.forage = dial(c, 'abundance');
+  n.herd *= n.forage * clamp(1.25 - 0.25 * dial(c, 'wildness'), 0.4, 1.25);
+  if (!dial(c, 'mounts')) n.mount = null;
+  n.folk = n.folk.map(f => ({
+    ...f,
+    life: (f.life * dial(c, 'life')) / p.years,
+    breed: f.breed * dial(c, 'births') * Math.sqrt(p.years),
+  }));
+  n.tech = suited(c, n, p);
+  n.goods = RESOURCES.map((_, r) => goodName(n, r));
+  return n;
+}
+/** What this planet does to each tool: fires that will not burn, wings on heavy air, a sky that kills wires. */
+function suited(c: MapConfig, n: Nature, p: ReturnType<typeof planetOf>): Nature['tech'] {
+  const t = { ...n.tech };
+  const change = (key: string, f: (t: Tech) => Partial<Tech>) => {
+    const now = { ...TECHS_AS_WRITTEN.get(key)!, ...t[key] };
+    t[key] = { ...t[key], ...f(now) };
+  };
+  if (n.mana && !n.kind) Object.assign(t, tools({ ...n, kind: 'magic' }, n.mount, n.plants, n.herd, n.crop));
+  if (!n.mount) for (const k of ['riding', 'stirrup']) t[k] = { ...t[k], off: true };
+  if (n.kind !== 'wild' && n.crop !== 1) change('farming', q => ({ food: q.food! * n.crop }));
+  if (p.forge !== 1)
+    for (const k of ['bronze', 'iron', 'steel', 'steam', 'gunpowder']) change(k, q => ({ w: q.w * p.forge }));
+  if (asked(c, 'mass', 'air')) {
+    change('flight', q => ({ w: q.w * clamp(Math.sqrt(dial(c, 'air') / n.pull), 0.15, 3) }));
+    change('space', q => ({ w: q.w * clamp(1 / (n.pull * n.pull), 0.1, 4) }));
+  }
+  if (p.storms)
+    for (const k of ['telegraph', 'electric', 'radio', 'computers'])
+      change(k, q => ({ w: q.w / (1 + p.storms) }));
+  return t;
+}
+const TECHS_AS_WRITTEN = new Map(TECHS.map(t => [t.key, { ...t }]));
 /** How strong each tool is here, and what people call it, given what the tool is made from. */
 function tools(sky: Sky, mount: Beast | null, plants: Plant[], herd: number, crop: number): Nature['tech'] {
   const t: Nature['tech'] = {};
@@ -830,8 +904,9 @@ let worn = '';
 let plain: Tech[] | null = null;
 /** Puts this world's tools on the shared tree. Cheap to call every year, because it usually finds the work already done. */
 export function dress(c: MapConfig, m: StaticMap) {
-  if (!c.nature && !worn) return;
-  const k = c.nature ? natureKey(c) : '';
+  const own = !!c.nature || !!c.make;
+  if (!own && !worn) return;
+  const k = own ? natureKey(c) : '';
   if (k !== worn) {
     plain ??= TECHS.map(t => ({ ...t }));
     TECHS.forEach((t, i) => {
@@ -842,7 +917,7 @@ export function dress(c: MapConfig, m: StaticMap) {
   }
 }
 const goodName = (n: Nature, r: number): string => {
-  if (!n.kind) return RESOURCES[r];
+  if (!n.kind) return r === R.Gems && n.mana ? 'Manastone' : RESOURCES[r];
   if (r === R.Horses) return n.mount ? `${n.mount.name}s` : 'Open grass';
   const q = n.matter.find(x => x.role === r);
   if (q) return q.name;

@@ -8,6 +8,7 @@ import { rnd, rint, gauss, chance, pick, wpick } from './rng';
 import { B, NL, R, RES_VALUE, RESOURCES } from './terrain';
 import { TECHS, TK, has } from './tech';
 import { C, F, P, V, the, cellsOf, ev, fresh, holder, ink, kin, know } from './core';
+import { dial } from './make';
 import { local } from './nature';
 import { borrow, landName, personName, placeName, type Concept, adjective, langDist } from './language';
 import { disk, nearCity, region } from './land';
@@ -67,8 +68,9 @@ export const title = (g: Gov, fem: boolean) =>
 export function newRuler(w: World, cul: number, dyn: number, age = 22 + rint(w, 22), like?: Ruler): Ruler {
   const c = w.cultures[cul];
   const fem = c.descent === 0 ? chance(w, 0.07) : c.descent === 1 ? chance(w, 0.93) : chance(w, 0.5);
+  const luck = dial(w.cfg, 'luck'); // how far one ruler can differ from the next
   const tr = (b: number, l?: number) =>
-    clamp((l === undefined ? b : b * 0.6 + l * 0.4) * 0.45 + 0.27 + gauss(w) * 0.17, 0.02, 1);
+    clamp((l === undefined ? b : b * 0.6 + l * 0.4) * 0.45 + 0.27 + gauss(w) * 0.17 * luck, 0.02, 1);
   return {
     name: personName(w, w.langs, c.lang, fem),
     fem,

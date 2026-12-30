@@ -1,7 +1,7 @@
 // The bars around the map: year and numbers above, map layers, and time controls.
 import { contest } from './god';
 import { SheetKey } from './SheetKey';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { settled } from './Trial';
 import { E, useEngine } from './engine';
 import { LEGEND, MODES, type MapMode } from '../render/paint';
@@ -99,6 +99,22 @@ export function Modes() {
   const m = MODES.find(x => x.key === e.mode)!;
   const L = LEGEND[e.mode];
   const row = useRef<HTMLDivElement>(null);
+  // A mouse cannot slide a row with no scrollbar, so buttons at its ends say there is more and take you there.
+  const [more, setMore] = useState({ back: false, on: false });
+  const measure = () => {
+    const r = row.current;
+    if (!r) return;
+    const back = r.scrollLeft > 4;
+    const on = r.scrollLeft + r.clientWidth < r.scrollWidth - 4;
+    if (back !== more.back || on !== more.on) setMore({ back, on });
+  };
+  const slide = (way: number) =>
+    row.current?.scrollBy({ left: way * row.current.clientWidth * 0.7, behavior: 'smooth' });
+  useEffect(() => {
+    measure();
+    addEventListener('resize', measure);
+    return () => removeEventListener('resize', measure);
+  });
   // The row slides when there are more layers than room. The chosen one is always brought into view.
   useEffect(() => {
     row.current
@@ -107,7 +123,23 @@ export function Modes() {
   }, [e.mode]);
   return (
     <nav className="modes" aria-label="Map layers">
-      <div ref={row}>
+      {more.back && (
+        <button className="slide back" aria-label="Earlier maps" onClick={() => slide(-1)}>
+          ‹
+        </button>
+      )}
+      {more.on && (
+        <button className="slide on" aria-label="More maps" onClick={() => slide(1)}>
+          ›
+        </button>
+      )}
+      <div
+        ref={row}
+        onScroll={measure}
+        onWheel={x => {
+          if (Math.abs(x.deltaY) > Math.abs(x.deltaX)) x.currentTarget.scrollLeft += x.deltaY;
+        }}
+      >
         {MODES.map((x, i) => (
           <button
             key={x.key}

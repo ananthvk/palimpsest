@@ -102,6 +102,15 @@ export function Menu({ close }: { close: () => void }) {
           Play music made from this world
         </label>
         <button
+          className="narrowonly"
+          onClick={() => {
+            close();
+            E.replay();
+          }}
+        >
+          Replay the history from the start
+        </button>
+        <button
           onClick={() => {
             close();
             showSettings(true);

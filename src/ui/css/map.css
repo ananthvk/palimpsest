@@ -103,3 +103,23 @@
   flex: none;
   white-space: nowrap;
 }
+/* Buttons at the ends of the row of maps, for pointers. A finger slides the row itself. */
+.modes .slide {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  min-width: 34px;
+  background: var(--paper);
+  font-weight: 700;
+}
+.modes .slide.back {
+  left: 0;
+}
+.modes .slide.on {
+  right: 0;
+}
+@media (hover: none) {
+  .modes .slide {
+    display: none;
+  }
+}

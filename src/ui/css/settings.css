@@ -96,3 +96,18 @@
     mask-image: linear-gradient(90deg, #000 calc(100% - 36px), #0000);
   }
 }
+/* What the row at the bottom has no room for on a phone is offered in the menu instead. */
+.menu .narrowonly {
+  display: none;
+}
+@media (max-width: 860px) {
+  .menu .narrowonly {
+    display: block;
+  }
+}
+/* No use telling a finger which keys to press. */
+@media (hover: none) {
+  .menu .keys {
+    display: none;
+  }
+}

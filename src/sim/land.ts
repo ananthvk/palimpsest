@@ -175,7 +175,9 @@ export function census(w: World) {
     if ((i & 31) === 0) tech = Math.max(tech, bitcount(w.k0[i]) + bitcount(w.k1[i]));
   }
   w.stats.pop = tot; w.stats.techs = tech;
-  for (const c of w.cultures) if (c && !c.died) { if (c.pop > c.peak) c.peak = c.pop; if (c.cells === 0 && w.year > c.born + 5) { c.died = w.year; ev(w, 'culture', c.peak > 1500 ? 2 : 1, `The last speakers of ${C(c)} fall silent`, c.home); } }
+  // A people can live on for centuries as someone else's minority, and come back.
+  for (const c of w.cultures) if (c && c.died && c.cells > 0) { c.died = 0; ev(w, 'culture', 1, `The ${C(c)} were never quite gone. Whole valleys speak the old tongue again`, c.home); } for (const r of w.religions) if (r && r.died && r.cells > 0) r.died = 0;
+  for (const c of w.cultures) if (c && !c.died) { if (c.pop > c.peak) c.peak = c.pop; if (c.cells === 0 && c.pop < 1 && w.year > c.born + 5) { c.died = w.year; ev(w, 'culture', c.peak > 1500 ? 2 : 1, `The last speakers of ${C(c)} fall silent`, c.home); } }
   // Fervour cools with age, and faiths reduced to a few valleys struggle to keep their children.
   for (const r of w.religions) if (r && !r.died) { if (!r.folk) r.zeal = Math.max(0.12, r.zeal * (r.cells < 45 && w.year - r.born > 100 ? 0.982 : 0.9991)); if (r.pop > r.peak) r.peak = r.pop; if (r.cells === 0 && w.year > r.born + 5 && r.pop < Math.max(1, r.peak * 0.03)) { r.died = w.year; if (!r.folk) ev(w, 'faith', 1, `No one is left to pray in ${F(r)}`, r.holy); } }
 }

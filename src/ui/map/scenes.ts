@@ -3,6 +3,7 @@
 //   low:  rivers, woods, roads
 //   mid:  water, animals, travellers, armies, battles, the lights of the night
 //   top:  towns, ruins, lairs, names, and marks the player must see
+import { when } from '../text';
 import { E } from '../engine';
 import { busy } from './busy';
 import { OVER, UNDER, things, type Scene, type Thing } from '../layers';
@@ -327,7 +328,9 @@ function markRuins(look: Look, at: Placed) {
       r: 9,
       at: [look.m.sx[c.cell], look.m.sy[c.cell]],
       name: `Ruins of ${c.name}`,
-      lines: () => [`Founded in year ${c.founded}, abandoned in ${c.dead} after ${c.dead - c.founded} years`],
+      lines: () => [
+        `Founded ${when(c.founded)}, abandoned ${when(c.dead)} after ${c.dead - c.founded} years`,
+      ],
       page: { say: 'Its whole story', sel: { kind: 'city', id: c.id } },
     });
   }

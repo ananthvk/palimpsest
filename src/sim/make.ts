@@ -63,6 +63,7 @@ export const DIALS = {
   volcanoes: [0, 8, 1],
   luck: [0, 2.5, 1],
   heights: [0, 5, 1],
+  /** What was here before: 0 nothing. See after/ashes.ts. */ ashes: [0, 3, 0],
   // How people are ruled
   reform: [0, 4, 1],
   bite: [0, 3, 1],

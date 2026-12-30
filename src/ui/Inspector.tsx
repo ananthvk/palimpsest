@@ -6,7 +6,7 @@ import { More, PAGES } from './extra';
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { E, useEngine, type Sel } from './engine';
 import { css } from '../render/paint';
-import { GOV_LABEL, cap, millions, nature } from './text';
+import { GOV_LABEL, cap, millions, nature, when } from './text';
 import { Written } from './Written';
 import { Hand } from './Letters';
 import type { StarsD, CellD, CityD, CultureD, PolityD, ReligionD } from '../protocol';
@@ -923,8 +923,10 @@ function City({ s }: { s: Sel }) {
         sub={
           <>
             {v.gloss ? `“${v.gloss}”. ` : ''}
-            {v.dead ? `Founded ${v.founded}, abandoned ${v.dead}` : `Founded in year ${v.founded}`}.{' '}
-            {whereabouts(E.cities.get(s.id)?.cell)}
+            {v.dead
+              ? `Founded ${when(v.founded)}, abandoned ${when(v.dead)}`
+              : `Founded in year ${v.founded}`}
+            . {whereabouts(E.cities.get(s.id)?.cell)}
           </>
         }
       />
@@ -1124,6 +1126,18 @@ function Land({ s }: { s: Sel }) {
           <dt>Land can feed</dt>
           <dd>{millions(d.cap)}</dd>
         </div>
+        {d.foul > 0.05 && (
+          <div>
+            <dt>Poison</dt>
+            <dd>
+              {d.foul > 0.6
+                ? 'In the ground, the water and the milk'
+                : d.foul > 0.25
+                  ? 'Still bad. What grows here is good for nobody'
+                  : 'A little left. People have got used to it'}
+            </dd>
+          </div>
+        )}
         {d.worn > 0.25 && (
           <div>
             <dt>Soil</dt>

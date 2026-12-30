@@ -61,6 +61,11 @@ export const RECIPES: Recipe[] = [
     make: { spread: 0, peoples: 0.4, births: 1.5, temper: 1.6 },
   },
   {
+    name: 'After the end',
+    note: 'It already happened, before the first year. Mind the doors.',
+    make: { ashes: 1.4, births: 1.2 },
+  },
+  {
     name: 'The end is always near',
     note: 'Quakes, plagues and fire, in turns.',
     make: { disasters: 3.5, plague: 3, volcanoes: 5, births: 1.8 },

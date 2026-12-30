@@ -68,3 +68,6 @@ export function nature(name: string, t: [string, number][]): string {
     ? `${name} ${a[0].s}`
     : `${name} ${a[0].s}${a[0].up === a[1].up ? ' and' : ', but'} ${a[1].s}`;
 }
+/** A year, or how long before the first year something was. */
+export const when = (y: number) =>
+  y < 0 ? `about ${Math.round(-y / 10) * 10} years before the first` : `in year ${y}`;

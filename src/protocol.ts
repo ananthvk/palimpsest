@@ -180,6 +180,7 @@ export interface Frame {
   /** Which request to run this answers, so an answer to an older one is not taken for news. */
   ran: number;
   lairs?: import('./sim/beasts').Lair[];
+  /** Poisoned ground: a province and how bad it is out of 100, in turn. */ foul?: number[];
   /** Camps, forts and the like. */ sites?: import('./game/sites').Site[];
   homes?: import('./sim/late').Home[];
   /** Roads nobody keeps up any more. */ roads?: import('./sim/types').Road[];
@@ -362,6 +363,7 @@ export interface CellD {
   plague: boolean;
   of: number;
   /** 0 to 1, or 2 when the land has failed. */ worn: number;
+  /** Poison in the ground, 0 to 1. */ foul: number;
   ruins: { id: number; name: string; dead: number }[];
   /** An old road through here. */ road: {
     a: { id: number; name: string };

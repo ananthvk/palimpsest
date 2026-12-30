@@ -33,6 +33,7 @@ export interface Start {
   name: string;
   /** A few words, read when the page is drawn. */ note: () => string;
   /** Looks: 'wide' takes the whole row, 'alt' is red. */ look?: 'wide' | 'alt';
+  /** Changes the world itself. */ world?: (cfg: MapConfig) => MapConfig;
   /** Adds to the save what this way to play needs. */ prepare?: (c: Choices) => Partial<Save>;
 }
 const rivals = (c: Choices): Partial<Save> => ({ hard: RIVALS[c.rivals].hard, wise: RIVALS[c.rivals].wise });
@@ -58,6 +59,14 @@ export const STARTS: Start[] = [
     name: 'Sandbox',
     note: () => 'Every power, no price. Rewind time and try again.',
     prepare: sandbox,
+  },
+  {
+    key: 'after',
+    mode: 'sandbox',
+    name: 'After the end',
+    note: () =>
+      'Somebody had this world before. Their towns are ruins, their ground is poisoned, and some of their doors are still shut.',
+    world: cfg => ({ ...cfg, make: { ...cfg.make, ashes: cfg.make?.ashes ?? 1.4 } }),
   },
   {
     key: 'among',
@@ -86,7 +95,7 @@ export const STARTS: Start[] = [
 ];
 /** Opens a world in one of the ways to play. */
 export function begin(s: Start, cfg: MapConfig, c: Choices) {
-  E.start({ v: 1, cfg, acts: [], year: 0, mode: s.mode, ...s.prepare?.(c) }, 'play');
+  E.start({ v: 1, cfg: s.world?.(cfg) ?? cfg, acts: [], year: 0, mode: s.mode, ...s.prepare?.(c) }, 'play');
 }
 
 /** Kinds of world that are one press away. The first ones are natures, the last is a place. */

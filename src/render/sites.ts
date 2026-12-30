@@ -93,7 +93,7 @@ function fort(g: G, x: number, y: number, s: number, look: number, flag: string)
   path(g, [x, top - s, x + s * 0.8, top - s * 0.75, x, top - s * 0.5]);
 }
 /** Which are worth showing at this distance. Camps are few, so they show at once. */
-const least = { camp: 0, fort: 9, mega: 3 };
+const least = { camp: 0, fort: 9, mega: 3, door: 5 };
 export function sites(s: Scene) {
   if (!s.now2 || !busy() || E.screen === 'title' || !E.f!.sites?.length) return;
   const { g, m, cam, W, H, X, Y } = s;
@@ -111,6 +111,7 @@ export function sites(s: Scene) {
     if (q.kind === 'fort') wall(g, x, y, ends, cam.z);
     if (q.kind === 'camp') camp(g, x, y, r, q.look, css(q.color));
     else if (q.kind === 'fort') fort(g, x, y, r * 0.8, q.look, css(q.color));
+    else if (q.kind === 'door') door(g, x, y, r * 0.8, q.look);
     else spread(g, x, y, ends, q, cam.z);
     things.push({
       id: q.id,
@@ -123,6 +124,27 @@ export function sites(s: Scene) {
     });
   }
   g.restore();
+}
+/** A round door in a small hill, shut or not. */
+function door(g: G, x: number, y: number, s: number, open: number) {
+  g.fillStyle = '#8f9a6a';
+  g.beginPath();
+  g.arc(x, y, s * 1.5, Math.PI, 0);
+  g.closePath();
+  g.fill();
+  g.stroke();
+  g.fillStyle = open ? '#16313b' : '#c3ccca';
+  g.beginPath();
+  g.arc(x, y - s * 0.55, s * 0.55, 0, 7);
+  g.fill();
+  g.stroke();
+  if (open) return;
+  g.beginPath();
+  g.moveTo(x - s * 0.3, y - s * 0.55);
+  g.lineTo(x + s * 0.3, y - s * 0.55);
+  g.moveTo(x, y - s * 0.85);
+  g.lineTo(x, y - s * 0.25);
+  g.stroke();
 }
 /** A long wall runs from each fort to the nearest other one. */
 function wall(g: G, x: number, y: number, ends: number[][], z: number) {

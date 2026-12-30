@@ -70,6 +70,14 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 - Towns that have been hit may build something against the next time. Faiths tell of the great ones in their stories.
 - Encyclopedia page Calamities. `scripts/woes.ts` counts them.
 
+## After the last war
+
+What: `src/sim/after/`. `poison.ts` is ground that kills slowly (`w.taint`). It comes from great weapons, the last war and broken power stations, drifts downwind, washes down rivers, ruins harvests and halves in about seventy years. `shelters.ts` is doors in the ground: realms with a neighbour to be afraid of dig them, people shut themselves in when the sky closes, and later a door opens or does not. After sixty years inside, those who come out are a people of their own, with a speech of their own and everything their grandparents knew. `ashes.ts` starts a world in the ruins of an older one, with the dial `ashes` in the builder and a way to play called After the end.
+
+Seen on the map as a sickly bloom, doors in small hills, and the ruins of towns older than the first year.
+
+Learned: digging up ruins already taught lost skills, so an older world needed no new rule for that, only ruins that had known more.
+
 ## Kinds of magic
 
 What: `src/sim/magic/`. A kind of magic is an answer to four questions: where the power comes from, how it is held, what it does and what it takes. `parts.ts` holds the answers as tables, so a new source or price is one entry. A gifted people that can feel the mana finds a kind that suits its country: crystals in the rock, long winters, hunger, war, sickness. It practises, builds something with it, teaches neighbours who pay, mixes two kinds into a third, sees a jealous faith forbid it, and now and then loses hold of it. What it gains and loses is worked out from the tables: battle, walls, harvest, health, calm, trade, learning, and ships in the air long before engines.

@@ -4,6 +4,8 @@ import { chance, hash, pick, rint, rnd, wpick } from './rng';
 import { P, V, scar, cellsOf, ev, fresh, index, learn, setFood } from './core';
 import { disk, invent } from './land';
 import { NT, TECHS, TK, has } from './tech';
+import { foul } from './after/poison';
+import { takeCover } from './after/shelters';
 import { peace } from './war';
 import { wordFor } from './language';
 import type { World } from './types';
@@ -139,10 +141,12 @@ function ruin(w: World, a: number, d: number) {
   const A = P(w.pol[a]);
   const D = P(w.pol[d]);
   const before = w.stats.pop;
+  takeCover(w);
   for (const c of hit) {
     scar(w, c, 0.9, 'in the last war');
     c.pop *= 0.12;
     w.ruin[c.cell] = 1;
+    foul(w, c.cell, 3, 0.9);
     disk(w, c.cell, 3.5, (j, f) => {
       w.pop[j] *= 1 - 0.8 * f;
       w.dev[j] *= 1 - f;

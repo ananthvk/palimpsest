@@ -1,6 +1,7 @@
 // Laws of enmity: who grows to hate whom, when they fight, how fronts move and how peace is made.
 import { clashOf } from './tactics';
 import { gainOf } from './magic';
+import { foul } from './after/poison';
 import { holdAt, tried } from './forts';
 import { worksAt } from './town';
 import { ask, reckon } from './divine/omens';
@@ -653,6 +654,7 @@ function atomic(w: World, a: Polity, d: Polity) {
   t.pop *= 0.15;
   w.boon[i] = 0.3;
   w.ruin[i] = 1;
+  foul(w, i, 2.5, 0.8);
   const W = w.active
     .map(x => w.wars[x])
     .find(W => (W.a.includes(a.id) && W.d.includes(d.id)) || (W.d.includes(a.id) && W.a.includes(d.id)));

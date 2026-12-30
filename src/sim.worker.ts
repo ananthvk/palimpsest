@@ -1,6 +1,7 @@
 import { wanted } from './sim/seams';
 import { R } from './sim/kinds';
 import { buried, reads } from './sim/ruins';
+import { poisonAt } from './sim/after/poison';
 import { DUST } from './sim/soil';
 import { inOrder } from './gate';
 import { buildMap, BIOMES, RESOURCES, type StaticMap } from './sim/terrain';
@@ -249,7 +250,9 @@ function frame() {
     pols: [...w.alive, ...dead].map(polV),
     culs: w.cultures.filter(c => c && (!c.died || c.died >= culSent - 1)).map(c => culV(c.id)),
     rels: w.religions.filter(c => c && (!c.died || c.died >= culSent - 1)).map(c => relV(c.id)),
-    cities: w.cities.filter(c => c && (!c.dead || c.dead >= culSent - 1)).map(c => cityV(c.id)),
+    cities: w.cities
+      .filter(c => c && (!c.dead || culSent <= 1 || c.dead >= culSent - 1))
+      .map(c => cityV(c.id)),
     wars: w.active.map(x => {
       const W = w.wars[x];
       return { id: W.id, name: W.name, a: W.a, d: W.d, from: W.from };
@@ -269,6 +272,9 @@ function frame() {
     laws: w.laws.slice(),
     // Their long memories are asked for when somebody opens their page.
     lairs: w.lairs?.map(q => ({ ...q, life: [], foes: [] })),
+    foul:
+      w.taint &&
+      Array.from(m.landCells).flatMap(i => (w.taint![i] > 0.04 ? [i, Math.round(w.taint![i] * 100)] : [])),
     sites: sitesOf(w),
     homes: w.late.homes,
     roads: w.roads?.filter(q => w.year - q.used > 20),
@@ -1271,6 +1277,7 @@ function answer(kind: string, ref: number): unknown {
     plague: w.plag[i] > 0,
     of: TECHS.filter(t => !t.off).length,
     worn: w.soil?.[i] ?? 0,
+    foul: poisonAt(w, i),
     road: (q =>
       q
         ? {

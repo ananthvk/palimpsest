@@ -4,6 +4,7 @@ import { quarrel, reread, teach, works } from './teachings';
 import { view } from './thought/questions';
 import { apart, column, shorter } from './around';
 import { gainOf } from './magic';
+import { spoiled } from './after/poison';
 import { drink } from './town/supply';
 import { abandon, yields } from './soil';
 import { L } from './laws';
@@ -170,6 +171,7 @@ export function people(w: World) {
       cold *
       w.boon[i] *
       (w.soil ? yields(w.soil[i]) : 1) *
+      (w.taint ? spoiled(w.taint[i]) : 1) *
       (1 + 0.7 * w.dev[i]) *
       (1 - 0.35 * w.unrest[i]) *
       wells[i] *

@@ -96,7 +96,7 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [x] | **Oil, coal and buried things** | Oil and other minerals that only later knowledge can find and use, and the changes they bring. True places on the Earth map |
 | [x] | **New faiths from old thoughts** | Faiths and philosophies that grow from several others joined |
 | [x] | **Rebels and traitors** | Rebellions with leaders, commanders who change sides, betrayals between allies |
-| [ ] | **After the last war** | Bombs that end an age, poisoned land, shelters, and the long rebuilding among the ruins |
+| [x] | **After the last war** | Bombs that end an age, poisoned land, shelters, and the long rebuilding among the ruins |
 | [ ] | **Minds that are made** | Machines that think, several of them at once, what peoples do with them, and what they do with peoples. Either side may rebel |
 | [ ] | **Blood and birth** | Every people has inborn traits that mix when peoples do. Children of two kinds, how they are treated, and the countries they found. Poisoned land changes what is born there |
 | [x] | **Ways to travel change** | From feet and beasts to wheels, sails, rails, engines, wings and what comes after. In late ages the old ways are gone from the map |

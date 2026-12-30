@@ -11,6 +11,8 @@ import {
   knowledge,
   people,
 } from './land';
+import { poison } from './after/poison';
+import { shelters } from './after/shelters';
 import { magic } from './magic';
 import { bands } from './bands';
 import { banners } from './banners';
@@ -59,6 +61,7 @@ export function step(w: World) {
   skies(w);
   calamities(w);
   soil(w);
+  poison(w);
   people(w);
   disease(w);
   knowledge(w);
@@ -103,6 +106,7 @@ export function step(w: World) {
   wonders(w);
   index(w);
   late(w);
+  shelters(w);
   beasts(w);
   heights(w);
   heavens(w);

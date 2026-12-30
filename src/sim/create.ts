@@ -1,3 +1,4 @@
+import { ashes } from './after/ashes';
 import { teach } from './teachings';
 import { OPEN } from './ground';
 import { apart } from './around';
@@ -260,6 +261,7 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
     w.dy[i] = gauss(w) * 0.1;
   }
   beginnings(w, cfg);
+  ashes(w);
   return w;
 }
 /** Draws the first peoples together: at 0 they share one valley, at 1 they stay where they were. */

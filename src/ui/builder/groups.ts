@@ -25,6 +25,12 @@ const share = (v: number) =>
 const LIGHT = ['Red', 'Orange', 'Yellow', 'White', 'Blue'];
 
 export const LINES: Record<Dial, Line> = {
+  ashes: {
+    name: 'An older world',
+    note: 'Somebody had this place before, and it ended badly. Ruins that knew everything, poisoned ground, shut doors',
+    say: v =>
+      v === 0 ? 'Nobody was here' : v < 1.2 ? 'It ended' : v < 2.2 ? 'It was crowded' : 'It was everywhere',
+  },
   form: {
     name: 'Shape',
     note: 'Sail far enough on a round world and you come home. A flat one has an edge',
@@ -212,7 +218,7 @@ export const GROUPS: { name: string; note: string; dials: Dial[] }[] = [
   {
     name: 'Fate',
     note: 'What nobody asked for.',
-    dials: ['disasters', 'plague', 'volcanoes', 'luck', 'heights'],
+    dials: ['disasters', 'plague', 'volcanoes', 'luck', 'heights', 'ashes'],
   },
 ];
 

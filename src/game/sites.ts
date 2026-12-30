@@ -5,7 +5,7 @@ import { CHOKE_NAME, FORT_NAME } from '../sim/forts';
 import { P } from '../sim/core';
 import type { World } from '../sim/types';
 
-export type SiteKind = 'camp' | 'fort' | 'mega';
+export type SiteKind = 'camp' | 'fort' | 'mega' | 'door';
 export interface Site {
   id: string;
   kind: SiteKind;
@@ -78,5 +78,28 @@ export const SITES: ((w: World) => Site[])[] = [
         `${(m.pop / 1000).toFixed(1)} million people live in it`,
       ],
     })),
+  w =>
+    (w.shelters ?? [])
+      .filter(s => !s.open || w.year - s.open < 120)
+      .map(s => ({
+        id: `door${s.id}`,
+        kind: 'door' as const,
+        look: s.open ? 1 : 0,
+        name: s.name,
+        cell: s.cell,
+        color: w.pol[s.by]?.color ?? 0x9aa39a,
+        lines: [
+          s.by
+            ? `A shelter under the ground, dug by ${P(w.pol[s.by])} in year ${s.y}`
+            : 'A shelter under the ground. Whoever dug it was gone before the first year',
+          s.open
+            ? `Its door opened in year ${s.open}, after ${s.open - s.shut!} years`
+            : s.found
+              ? `It was opened from outside in year ${s.found}. ${s.why}`
+              : s.shut
+                ? `The door has been shut for ${w.year - s.shut} years. Nobody up here knows whether anyone is still alive in it`
+                : 'It is empty, swept and stocked with tins',
+        ],
+      })),
 ];
 export const sitesOf = (w: World): Site[] => SITES.flatMap(f => f(w));

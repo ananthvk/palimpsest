@@ -79,7 +79,7 @@ function grow(w: World, b: Band) {
       'culture',
       first ? 2 : 0,
       first
-        ? `${b.name}, a clan of the ${C(w.cultures[b.cul])}, stays for the winter, and then for the next one. After ${b.walks} moves there is a village, the first in the world. ${b.lead} complains about the neighbours`
+        ? `${b.name}, a clan of the ${C(w.cultures[b.cul])}, stays for the winter, and then for the next one. ${b.walks ? `After ${b.walks === 1 ? 'one move' : `${b.walks} moves`}` : 'Without having moved once'} there is a village, the first in the world. ${b.lead} complains about the neighbours`
         : fresh(w, [
             `${b.name} has stopped walking. There are fields, a well and a dog that belongs to everyone`,
             `The clan of ${b.name} has not moved in ${still} years. It is a village now, whatever it calls itself`,

@@ -17,7 +17,7 @@ export interface CityV { id: number; name: string; cell: number; pop: number; fo
 export interface WarV { id: number; name: string; a: number[]; d: number[]; from: number }
 export interface Stats { pop: number; techs: number; wars: number; dead: number; states: number; warm: number }
 export interface Rec { year: number; l: Layers; cities: Uint8Array; pols: Float32Array }
-export interface Frame { t: 'frame'; year: number; live: Live; pols: PolV[]; culs: CulV[]; rels: RelV[]; cities: CityV[]; wars: WarV[]; routes: { path: number[]; sea: boolean; v: number }[]; battles: number[]; laws: number[]; ev: Ev[]; recs: Rec[]; stats: Stats; era: string; game: Game | null; pan: Pan | null; cards: PeopleCard[]; running: number }
+export interface Frame { t: 'frame'; year: number; live: Live; pols: PolV[]; culs: CulV[]; rels: RelV[]; cities: CityV[]; wars: WarV[]; routes: { path: number[]; sea: boolean; v: number }[]; battles: number[]; clash: number[]; laws: number[]; ev: Ev[]; recs: Rec[]; stats: Stats; era: string; game: Game | null; pan: Pan | null; cards: PeopleCard[]; running: number }
 export type ToWorker =
   | { t: 'new'; save: Save; port?: MessagePort } | { t: 'run'; speed: number } | { t: 'act'; k: PowerKey; c: number; a?: number; b?: number } | { t: 'branch'; year: number; luck?: number }
   | { t: 'ask'; id: number; kind: 'polity' | 'culture' | 'religion' | 'city' | 'cell' | 'words' | 'records' | 'houses'; ref: number } | { t: 'speak'; ids: number[] } | { t: 'boon'; key: string } | { t: 'endless' } | { t: 'law'; c: number } | { t: 'choose'; cul: number; name: string } | { t: 'redeal' } | { t: 'save' };

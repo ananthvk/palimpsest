@@ -84,7 +84,7 @@ self.onmessage = (e: MessageEvent<ToWorker>) => {
     case 'pact': if (!warming && w.pan?.phase === 'live') { const x: Act = { y: w.year, k: 'pact', c: d.c }, err = doAct(x); if (!err) save.acts.push(x); else send({ t: 'acted', err, k: 'calm' }); frame(); } break;
     case 'act': {
       if (warming) break; const pw = PW[d.k], cost = priceOf(game, pw); if (game && (game.phase !== 'live' || game.inf < cost)) { send({ t: 'acted', err: game.phase !== 'live' ? 'Speak your prophecies first.' : `That costs ${cost} influence. You have ${game.inf}.`, k: d.k }); break; }
-      const x: Act = { y: w.year, k: d.k, c: d.c, a: d.a, b: d.b }, err = doAct(x); if (!err) { save.acts.push(x); if (game) { game.inf -= cost; live(); } } send({ t: 'acted', err, k: d.k }); frame(); break;
+      const x: Act = { y: w.year, k: d.k, c: d.c, a: d.a, b: d.b }, err = doAct(x); if (!err) { save.acts.push(x); if (game) { game.inf -= cost; game.used = (game.used ?? 0) + 1; live(); } } send({ t: 'acted', err, k: d.k }); frame(); break;
     }
     case 'branch': {
       if (warming || game || w.pan) break; let k = keys.length - 1; while (k > 0 && keys[k].f.year > d.year) k--; keys.length = k + 1; w = thaw(keys[k].f, m); recs = []; evs = []; dead = []; save.acts = save.acts.filter(a => a.y <= d.year); const from = w.year; send({ t: 'cut', year: from }); culSent = 0; redo(from); if (from > 0) { keys[k] = keys[k]; } fast(d.year, 'Turning back', () => { if (d.luck) { const x: Act = { y: w.year, k: 'luck', c: d.luck }; doAct(x); save.acts.push(x); } }); break;

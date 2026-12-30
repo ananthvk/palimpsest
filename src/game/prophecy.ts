@@ -24,19 +24,26 @@ export const BOONS: Boon[] = [
   { key: 'martyr', name: 'Generous scribes', note: 'A broken prophecy still pays a third.' },
   { key: 'eyes', name: 'More stars', note: 'Three more prophecies to choose from.' },
   { key: 'hoard', name: 'Patient god', note: 'Unspent influence carries over in full.' },
+  { key: 'hand', name: 'First touch', note: 'The first miracle of every chapter is free.' },
+  { key: 'echo', name: 'Standing ovation', note: 'Each kept prophecy gives back 3 more influence.' },
+  { key: 'crow', name: 'Friend of crows', note: 'Prophecies of ruin pay a third more: falls, losses, splits and shrinking.' },
+  { key: 'laurel', name: 'Friend of kings', note: 'Prophecies of glory pay a third more: growth, conquest and new crowns.' },
+  { key: 'slow', name: 'Slow sand', note: 'Every chapter lasts 20 years longer.' },
+  { key: 'early', name: 'Ahead of the clock', note: 'A prophecy that comes true with 30 years to spare pays a third more.' },
   { key: 'trust', name: 'A true believer', note: 'Win back one lost candle.' },
 ];
 export interface Game {
   on: boolean; chapter: number; start: number; end: number; phase: 'choose' | 'live' | 'boon' | 'over' | 'won'; inf: number; candles: number; renown: number; got: number; need: number; slots: number;
-  hand: Prophecy[]; said: Prophecy[]; boons: string[]; offer: string[]; streak: number; rng: number; best: number; endless: boolean; past: Prophecy[];
+  hand: Prophecy[]; said: Prophecy[]; boons: string[]; offer: string[]; streak: number; rng: number; best: number; endless: boolean; /** Miracles worked this chapter. */ used?: number; past: Prophecy[];
 }
 export const SPAN = 70, CHAPTERS = 8, FIRST = 520;
 export const TARGET = (c: number) => Math.round(14 + 8.5 * (c - 1) + 1.6 * (c - 1) * (c - 1));
 export const newGame = (seed: number, year: number): Game => ({ on: true, chapter: 1, start: year, end: year + SPAN, phase: 'choose', inf: 12, candles: 3, renown: 0, got: 0, need: TARGET(1), slots: 3, hand: [], said: [], boons: [], offer: [], streak: 0, rng: hash(seed, 4242) | 0, best: 0, endless: false, past: [] });
 export const priceOf = (g: Game | null, p: Power): number => {
-  if (!g?.on) return 0; const h = (k: string) => g.boons.includes(k); let c = p.cost; if ((p.group === 'Land' && h('sickle')) || (p.group === 'People' && h('whisper')) || (p.group === 'Rulers' && h('puppet'))) c = Math.ceil(c / 2); if (p.group === 'Realms' && h('borders')) c = Math.max(1, c - 2); return c;
+  if (!g?.on) return 0; const h = (k: string) => g.boons.includes(k); if (h('hand') && !g.used) return 0; let c = p.cost; if ((p.group === 'Land' && h('sickle')) || (p.group === 'People' && h('whisper')) || (p.group === 'Rulers' && h('puppet'))) c = Math.ceil(c / 2); if (p.group === 'Realms' && h('borders')) c = Math.max(1, c - 2); return c;
 };
-export const payFor = (odds: number, g?: Game) => { const o = Math.max(0.03, Math.min(0.97, odds)); let p = 7 * Math.pow(1 / o, 0.57); if (g?.boons.includes('gambler') && o < 0.167) p *= 1.5; return Math.round(p); };
+const RUIN: Kind[] = ['fall', 'shrink', 'lose', 'split'], GLORY: Kind[] = ['grow', 'outgrow', 'capture', 'crown', 'kneel'];
+export const payFor = (odds: number, g?: Game, kind?: Kind) => { const o = Math.max(0.03, Math.min(0.97, odds)); let p = 7 * Math.pow(1 / o, 0.57); if (g?.boons.includes('gambler') && o < 0.167) p *= 1.5; if (g && kind && ((g.boons.includes('crow') && RUIN.includes(kind)) || (g.boons.includes('laurel') && GLORY.includes(kind)))) p *= 1.33; return Math.round(p); };
 
 /** 1 when it has come true, -1 when it no longer can, 0 while it is open. */
 export function judge(w: World, p: Prophecy): number {
@@ -87,13 +94,13 @@ export function deal(g: Game, c: Prophecy[], n: number): Prophecy[] {
   // A good hand has something safe, something fair and something mad.
   const usable = c.filter(p => p.odds < 0.93), bins = [usable.filter(p => p.odds > 0.45), usable.filter(p => p.odds <= 0.45 && p.odds > 0.12), usable.filter(p => p.odds <= 0.12)], want = [0, 1, 1, 2, 2, 0, 1, 2, 1, 2], out: Prophecy[] = [], kinds: Record<string, number> = {};
   for (let i = 0; out.length < n && i < 40; i++) { const b = bins[want[i % want.length]]; if (!b.length) continue; const p = b.splice(rint(g, b.length), 1)[0]; if ((kinds[p.kind] ?? 0) >= 2) continue; kinds[p.kind] = (kinds[p.kind] ?? 0) + 1; out.push(p); }
-  out.forEach((p, i) => { p.id = g.chapter * 100 + i; p.pay = payFor(p.odds, g); p.live = p.odds; }); return out.sort((a, b) => b.odds - a.odds);
+  out.forEach((p, i) => { p.id = g.chapter * 100 + i; p.pay = payFor(p.odds, g, p.kind); p.live = p.odds; }); return out.sort((a, b) => b.odds - a.odds);
 }
 /** Called after every year. Returns messages for the player. */
 export function advance(g: Game, w: World): { p: Prophecy; ok: boolean }[] {
   const news: { p: Prophecy; ok: boolean }[] = []; if (g.phase !== 'live') return news;
   for (const p of g.said) if (p.state === 'open') { const j = judge(w, p); if (!j) continue; p.state = j > 0 ? 'kept' : 'broken'; let v = 0;
-    if (j > 0) { v = p.pay * (g.boons.includes('streak') ? 1 + 0.12 * g.streak : 1); g.streak++; g.inf += Math.max(1, Math.round(p.pay / 9)); } else { g.streak = 0; if (g.boons.includes('martyr')) v = p.pay / 3; } p.pay = Math.round(v); g.got += p.pay; g.renown += p.pay; news.push({ p, ok: j > 0 }); }
+    if (j > 0) { v = p.pay * (g.boons.includes('streak') ? 1 + 0.12 * g.streak : 1) * (g.boons.includes('early') && p.by - w.year >= 30 ? 1.33 : 1); g.streak++; if (g.boons.includes('echo')) g.inf += 3; g.inf += Math.max(1, Math.round(p.pay / 9)); } else { g.streak = 0; if (g.boons.includes('martyr')) v = p.pay / 3; } p.pay = Math.round(v); g.got += p.pay; g.renown += p.pay; news.push({ p, ok: j > 0 }); }
   if (w.year >= g.end || (g.said.length > 0 && g.said.every(p => p.state !== 'open'))) endChapter(g); return news;
 }
 function endChapter(g: Game) {
@@ -102,7 +109,7 @@ function endChapter(g: Game) {
 }
 export function offer(g: Game) { const o = BOONS.filter(b => (b.key === 'trust' ? g.candles < 3 : !g.boons.includes(b.key) || b.key === 'well')); g.offer = []; while (g.offer.length < 3 && o.length) g.offer.push(o.splice(rint(g, o.length), 1)[0].key); g.phase = 'boon'; }
 export function nextChapter(g: Game, w: World, boon: string) {
-  if (boon === 'trust') g.candles = Math.min(3, g.candles + 1); else if (boon) g.boons.push(boon); g.chapter++; g.start = w.year; g.end = w.year + SPAN; g.phase = 'choose'; g.said = []; g.hand = []; g.got = 0; g.need = TARGET(g.chapter);
+  if (boon === 'trust') g.candles = Math.min(3, g.candles + 1); else if (boon) g.boons.push(boon); g.chapter++; g.used = 0; g.start = w.year; g.end = w.year + SPAN + (g.boons.includes('slow') ? 20 : 0); g.phase = 'choose'; g.said = []; g.hand = []; g.got = 0; g.need = TARGET(g.chapter);
   g.slots = 3 + (g.boons.includes('tongue') ? 1 : 0); g.inf = (g.boons.includes('hoard') ? g.inf : Math.floor(g.inf / 2)) + 10 + 4 * g.boons.filter(b => b === 'well').length;
 }
 export const handSize = (g: Game) => 6 + (g.boons.includes('eyes') ? 3 : 0);

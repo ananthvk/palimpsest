@@ -5,7 +5,7 @@ import { C, F, P, addRel, V, ev, fresh, know, learn } from './core';
 import { clamp, sq } from './dmath';
 import { disk } from './land';
 import { chance, pick } from './rng';
-import { TECHS, TK, canLearn, has } from './tech';
+import { TECHS, TK, canLearn, eraOf, has } from './tech';
 import type { City, World } from './types';
 
 /** Knowledge that lives in books and not in things. */
@@ -32,7 +32,7 @@ export function dig(w: World, c: City, sure = false): boolean {
   return false;
 }
 export function ruins(w: World) {
-  for (let k = 1; k < w.cities.length; k++) { const c = w.cities[k], i = c.cell; if (!c.dead) { c.k0 = ((c.k0 ?? 0) | w.k0[i]) >>> 0; c.k1 = ((c.k1 ?? 0) | w.k1[i]) >>> 0; c.cul = w.cul[i]; if (c.pop > c.peak * 0.4) c.rel = w.rel[i]; continue; }
+  for (let k = 1; k < w.cities.length; k++) { const c = w.cities[k], i = c.cell; if (!c.dead) { c.k0 = ((c.k0 ?? 0) | w.k0[i]) >>> 0; c.k1 = ((c.k1 ?? 0) | w.k1[i]) >>> 0; c.cul = w.cul[i]; const g = (c.rings ??= []); if (!g.length || c.pop > g[g.length - 1][1] * 1.4) g.push([w.year, Math.round(c.pop * 100) / 100, eraOf(w.k0[i], w.k1[i]), +know(w, i, TK.masonry)]); if (c.pop > c.peak * 0.4) c.rel = w.rel[i]; continue; }
     if (c.peak < 6 || w.year - c.dead < 40 || w.pop[i] < 1.5 || (c.dug && w.year - c.dug < 220)) continue; const cu = w.cultures[w.cul[i]]; if (cu.still) continue; if (chance(w, 0.0016 * (0.4 + cu.tr[4]) * (know(w, i, TK.science) ? 3 : 1))) dig(w, c); }
   // Scholars like a puzzle. A dead script gives way to a people who have science and time.
   if (w.year % 10 === 3) for (const o of w.cultures) if (o?.scr && !o.scr.read && o.died && w.year - o.died > 60) { if (w.cultures.some(q => q && !q.died && q.scr && reads(w, q.id, o.id))) continue; const t = w.cities.filter(c => c && c.cul === o.id && c.dead && c.peak > 6), s = w.cities.filter(c => c && !c.dead && c.pop > 60 && know(w, c.cell, TK.science)); if (!t.length || !s.length || !chance(w, 0.03)) continue; const a = pick(w, t), b = s.reduce((x, y) => (sq(w.m.sx[y.cell] - w.m.sx[a.cell]) + sq(w.m.sy[y.cell] - w.m.sy[a.cell]) < sq(w.m.sx[x.cell] - w.m.sx[a.cell]) + sq(w.m.sy[x.cell] - w.m.sy[a.cell]) ? y : x), s[0]); o.scr.read = w.year; ev(w, 'culture', 2, fresh(w, [`Scholars of ${V(b)} read the letters of the ${C(o)}, a people ${w.year - o.died} years gone`, `In ${V(b)}, someone who should have been asleep works out the letters of the ${C(o)}. No one had read them for ${w.year - o.died} years`, `The stones of ${V(a)} speak at last. ${V(b)} has read the letters of the lost ${C(o)}`]), b.cell); }

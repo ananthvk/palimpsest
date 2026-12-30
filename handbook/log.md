@@ -2,6 +2,9 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## City maps
+Asked for: a city map with streets and buildings, all generated. `game/plan.ts` lays quarters outward in a fixed order, so the same city can be drawn at any year of its life and the old town is always inside the new one. Real things come from the simulation: the size at each date, the tools of that date (a ruler appears with the Renaissance, factories and rail later), the direction of the sea, the river and each trading partner, the works, the seat, the faith, and the dead town underneath. Learned: record growth when it happens. A plan drawn only from today's size can say nothing about its past.
+
 ## Ruins, and land that wears out
 Asked for: remnants of civilisation, and new civilisation over old. Towns almost never died before: 1 in 450 over 2000 years. They needed a cause, so land now wears out (`sim/soil.ts`): thin, dry or salted soil that feeds a crowd for centuries fails, spreads to its neighbours, and rests for about 180 years. Around a fifth of towns now die. `sim/ruins.ts` does the rest: new towns prefer old stones, a dead town remembers all it knew, and digging can bring back crafts (by looking), ideas (only if the letters can be read), a dead faith, or gold. New power: Open a ruin. Learned: a mechanic about loss needs something that is truly lost. The first version found nothing to dig up, because neighbours had kept every skill.
 This changed the worlds behind old links.

@@ -46,3 +46,7 @@ The owner pointed to two public skill collections, both MIT: `leonxlnx/taste-ski
 `ui/Encyclopedia.tsx` is loaded only when opened. `render/life.ts` draws everything in it from the records in `nature`: plants by L-system or by curves, beasts as tubes along a spine with markings kept inside by drawing on a second sheet, stones as cut lumps and prisms, the world as a shaded ball. To see all of a world at once run `node scripts/plates.mjs 3 wild out.png beasts` (or `plants`, `rest`). To walk through the pages in the real game run `node scripts/pages.mjs`.
 
 In the Sandbox every page is open. In Pantheon a page is written when your worshippers live where the thing is found, and in the Oracle when people who can write do. `game/pages.ts` looks every ten years and keeps the list in the browser. It never touches the simulation.
+
+## City maps
+
+`ui/CityMap.tsx` opens from a city's panel. `game/view.ts` collects the facts (`planIn`), `game/plan.ts` turns them into quarters, streets, walls and houses, `render/plan.ts` draws them. Quarters are Voronoi cells around points on a loose spiral. Streets are shortest paths along their edges to the real trading partners. Houses are quarters cut in half again and again. After the Renaissance new quarters snap to a grid. Look at nine at once with `node scripts/cities.mjs 7 2300 out.png`.

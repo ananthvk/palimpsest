@@ -26,6 +26,7 @@ export class Engine {
     this.stale = true; const p = this.port; this.port = null; this.post({ t: 'new', save, port: p ?? undefined }, p ? [p] : []); this.bump();
   }
   /** One realm, people or faith whose story the player wants to hear in full. */
+  /** The city whose plan is open, or 0. */ plan = 0;
   follow: Sel | null = null; epitaph: { s: Sel; name: string; born: number; died: number; peak: number; why: string; heirs: { id: number; name: string }[] } | null = null;
   private track = fresh(); private looked = 0; private heard = 0;
   setFollow(s: Sel | null) { this.follow = s; this.epitaph = null; this.bump(); }

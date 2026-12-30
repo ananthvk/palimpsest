@@ -23,6 +23,8 @@ Ten map layers show realms, cultures, languages, faiths, knowledge, people, unre
 
 Every city has a view drawn from its real state: its landscape, size and tools, the roofs its people build, its wonders, and whatever is happening to it today.
 
+Realms carry arms, and a realm that breaks away keeps its parent's sign on a changed field. Rulers have faces, and a family's nose and hair run through its whole house.
+
 Every people has its own language with its own word order, related to its cousins by regular sound shifts. Touch one to read its proverbs, which only ever come from things that happened to it, and a song in its own tongue about someone or somewhere it lost. Every faith has its own story of the beginning, drawn from the land its founders knew, and holy days that mark real events.
 
 In any mode you can follow one realm, people or faith. You hear all its news, and when it ends, time stops for its epitaph and you choose whose story comes next.

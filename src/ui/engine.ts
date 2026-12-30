@@ -27,7 +27,7 @@ export class Engine {
   }
   /** One realm, people or faith whose story the player wants to hear in full. */
   follow: Sel | null = null; epitaph: { s: Sel; name: string; born: number; died: number; peak: number; why: string; heirs: { id: number; name: string }[] } | null = null;
-  private track = fresh(); private looked = 0;
+  private track = fresh(); private looked = 0; private heard = 0;
   setFollow(s: Sel | null) { this.follow = s; this.epitaph = null; this.bump(); }
   tag(s: Sel) { return `[[${{ polity: 'p', culture: 'c', religion: 'r', city: 't', cell: 'x' }[s.kind]}${s.id}|`; }
   nameOf(s: Sel) { return s.kind === 'polity' ? this.pols.get(s.id)?.name ?? '' : s.kind === 'culture' ? `the ${this.culs.get(s.id)?.name ?? ''}` : s.kind === 'religion' ? this.rels.get(s.id)?.name ?? '' : s.kind === 'city' ? this.cities.get(s.id)?.name ?? '' : ''; }
@@ -63,7 +63,9 @@ export class Engine {
     if (this.save?.trial && this.screen === 'play' && !this.progress) judge(this.save.trial, d);
     if (!this.arrived && !this.progress && this.screen === 'play' && (d.game || d.pan || (this.save?.mode === 'sandbox' && d.year >= this.save.year))) { this.arrived = true; const choosing = this.asked; if (innerWidth < 700) { const top = d.pols.filter(p => !p.died).sort((a, b) => b.cells - a.cells)[0]; this.go(choosing ? d.cards[0]?.home ?? -1 : top?.cap ?? -1); } else if (d.game || d.pan || this.save?.trial) this.fly = { x: this.m!.w / 2, y: this.m!.h / 2, z: Math.min((innerWidth - 390) / this.m!.w, (innerHeight - 160) / this.m!.h) * 1.04, t: performance.now() }; }
     const mine = this.follow ? this.tag(this.follow) : ''; if (mine && this.view === null) this.mourn();
-    const t = performance.now(); for (const e of d.ev) { if (e.k === 'era') { this.eras.push({ y: e.y, n: e.s }); } this.evs.push(e); if (this.screen === 'play' && !this.progress && this.view === null) { const slow = this.speed <= 10; if (e.c >= 0 && (e.i >= 2 || (slow && e.i >= 1))) this.pings.push({ c: e.c, t, big: e.i >= 2 }); if (!this.hush && (e.i >= 3 || (mine && e.i >= 1 && this.speed <= 40 && e.s.includes(mine)) || e.k === 'god' || (e.k === 'era') || (this.speed > 0 && this.speed <= 3 && e.i >= 2))) this.note(e.s, 'event', e.c, e.y); } } if (this.evs.length > 40000) this.evs.splice(0, 8000);
+    const t = performance.now(); for (const e of d.ev) { if (e.k === 'era') { this.eras.push({ y: e.y, n: e.s }); } this.evs.push(e); if (this.screen === 'play' && !this.progress && this.view === null) { const slow = this.speed <= 10; if (e.c >= 0 && (e.i >= 2 || (slow && e.i >= 1))) this.pings.push({ c: e.c, t, big: e.i >= 2 }); if (!this.hush && (e.i >= 3 || (mine && e.i >= 1 && this.speed <= 40 && e.s.includes(mine)) || e.k === 'god' || (e.k === 'era') || (this.speed > 0 && this.speed <= 3 && e.i >= 2))) this.note(e.k === 'era' ? `People will call these years ${/^The /.test(e.s) ? e.s.replace(/^The /, 'the ') : `the age of ${e.s}`}` : e.s, 'event', e.c, e.y); } } // In quiet years, let the best of the lesser news through, so the world is never silent for long.
+    if (this.notes.length) this.heard = t; else if (this.speed && !this.hush && this.screen === 'play' && !this.progress && this.view === null && t - this.heard > 3500) { const q = d.ev.filter(e => e.i === 2 && e.k !== 'god').pop(); if (q) { this.note(q.s, 'event', q.c, q.y); this.heard = t; } }
+    if (this.evs.length > 40000) this.evs.splice(0, 8000);
     if (this.screen === 'play' && !this.progress && t - this.looked > 700) { this.looked = t; for (const x of watch(this, this.track)) this.note(`Deed done: ${x.d.name}. ${x.d.note.replace(/\.$/, '')}: ${x.who}`, 'good'); }
     if (this.pings.length > 60) this.pings.splice(0, this.pings.length - 60);
   }

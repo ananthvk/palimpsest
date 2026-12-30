@@ -719,7 +719,7 @@ function ask(x: Sight, f: Party) {
         : fresh(w, [
             `${headOf(f)} asks ${r.name} of ${P(p)} for ${what}, and gets it`,
             `${r.name} of ${P(p)} gives ${kinName(f)} ${what}. It seemed cheaper than refusing`,
-            `After a long dinner in ${P(p)}, ${kinName(f)} has ${what}`,
+            `After a long dinner in ${P(p)}, the answer to ${kinName(f)} is yes: ${what}`,
           ]),
     );
     // Whoever wanted the same thing now has an enemy.

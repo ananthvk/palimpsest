@@ -69,6 +69,20 @@ export function sprawl(w: World) {
     m.peak = Math.max(m.peak, pop);
     next.push(m);
     if (!was) {
+      // Towns shrink and touch again. That is worth a word, and not the same wonder twice.
+      const key = `mega ${group[0].id}`;
+      const again = !!w.firsts[key] || !!w.firsts[`mega ${group[1].id}`];
+      for (const c of group) w.firsts[`mega ${c.id}`] ??= w.year;
+      if (again) {
+        ev(
+          w,
+          'city',
+          0,
+          `The gap between ${V(group[0])} and ${V(group[1])} is built over again. The old name for the whole of it was never quite forgotten: ${m.name}`,
+          s.cell,
+        );
+        continue;
+      }
       ev(
         w,
         'city',

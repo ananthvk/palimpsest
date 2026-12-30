@@ -6,6 +6,7 @@ import { hash01 } from '../sim/rng';
 import { useAnswer } from './extra';
 import { Rich } from './Inspector';
 import { E } from './engine';
+import { yearIn } from './text';
 import './css/dig.css';
 
 const WIDE = 344;
@@ -222,7 +223,7 @@ function About({ l, now }: { l: Layer; now: boolean }) {
         <ol className="ev told">
           {l.finds.map((f, i) => (
             <li key={i}>
-              <span className="when">{f.y}</span>
+              <span className="when">{yearIn(f.y)}</span>
               <span>
                 <Rich s={cap(f.says)} />.
               </span>

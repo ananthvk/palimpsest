@@ -1,8 +1,16 @@
-// What a world of fiction did before its first day. Its realms are old, so they already have coins, law books and
-// calendars. The usual laws make those, over some years that nobody counts, and then the first day comes.
+// What a world of fiction did before its first day. Its realms are old, so they already have coins, law books, calendars,
+// banners, furnaces, schools and drains. The usual laws make those, over some years that nobody counts, and then the first
+// day comes. Without this, a realm of three thousand years would build the first granary anywhere in its second spring.
+import { banners } from '../banners';
+import { building } from '../building';
 import { economy } from '../economy';
 import { heavens } from '../heavens';
+import { herbs } from '../herbs';
+import { learning } from '../learning';
+import { metals } from '../metals';
 import { statutes } from '../statutes';
+import { civics } from '../town';
+import { waste } from '../waste';
 import type { World } from '../types';
 import { under } from '../rules';
 
@@ -17,6 +25,13 @@ export function before(w: World) {
     under(w, 'economy', economy);
     under(w, 'statutes', statutes);
     under(w, 'heavens', heavens);
+    under(w, 'civics', civics);
+    under(w, 'waste', waste);
+    under(w, 'learning', learning);
+    under(w, 'metals', metals);
+    under(w, 'building', building);
+    under(w, 'banners', banners);
+    under(w, 'herbs', herbs);
   }
   w.year = now;
   // Nobody was there to see it.

@@ -3,7 +3,7 @@ import type { ArmyD, CivicD } from '../game/civic';
 import { useAnswer } from './extra';
 import { E, CLOSE } from './engine';
 import { Bar, Rich } from './Inspector';
-import { cap } from './text';
+import { cap, yearIn } from './text';
 
 export function CityLife({ id }: { id: number }) {
   const d = useAnswer<CivicD>('civic', id, 5);
@@ -32,7 +32,7 @@ export function CityLife({ id }: { id: number }) {
           <dl className="rules">
             {d.built.map(b => (
               <div key={b.name}>
-                <dt>{b.y}</dt>
+                <dt>{yearIn(b.y)}</dt>
                 <dd>
                   {cap(b.name)}, because {b.why}.
                 </dd>

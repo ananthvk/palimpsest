@@ -1,0 +1,36 @@
+section[data-fold='shut'] > :not(h3:first-child) {
+  display: none;
+}
+section[data-fold='open'],
+section[data-fold='shut'] {
+  margin-top: 0;
+  border-top: 1px solid #16313b22;
+}
+section[data-fold='open'] > h3,
+section[data-fold='shut'] > h3 {
+  position: relative;
+  min-height: 44px;
+  margin: 0;
+  padding: 11px 30px 9px 0;
+  cursor: pointer;
+}
+section[data-fold='open'] {
+  padding-bottom: 12px;
+}
+section[data-fold='open'] > h3::after,
+section[data-fold='shut'] > h3::after {
+  content: '';
+  position: absolute;
+  top: 17px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border: solid currentcolor;
+  border-width: 0 2px 2px 0;
+  opacity: 0.6;
+  transform: rotate(45deg);
+}
+section[data-fold='open'] > h3::after {
+  top: 21px;
+  transform: rotate(225deg);
+}

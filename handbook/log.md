@@ -174,6 +174,12 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Pages that fold on a phone, and towns with names of their own
+- **Folding.** The page of a large realm was about twenty screens long on a phone. Its sections now fold up to their headings, the first is open, and what somebody opens stays open on every page of that kind (`ui/folding.ts`). The sections themselves know nothing of it, so a new one folds too. On a wide screen nothing changes. The events in the chronicle at the end show ten, and the rest on request.
+- **Two towns, one name.** A language with few sounds ran out of short names. The younger town is now New, Upper, Lower or Little something.
+- **Towns that touch twice.** When great towns that had grown into one shrink and meet again, that is a small line and not the same wonder.
+- **Worlds from books are old on their first day.** They had coins and law books, and yet built the first granary anywhere in year 2 and won the first iron in year 5. Their towns, drains, schools, furnaces, herbs and banners now have the same eighty uncounted years behind them (`fiction/before.ts`).
+
 ## A chronicle that repeats itself far less
 - **What.** Sieges, ends of realms, tribute, revolts, burials, hungry armies, raids, declared wars, weddings and quarrels at court, vices and virtues of rulers, crimes in towns and the reasons for buildings are told in many more ways. Most are now two parts that are put together, so a handful of old lines became several hundred.
 - **Measured.** In a chronicle of 1,400 years the most used sentence of a court came 83 times and the most used one now comes about 54 times. In a chronicle from year 200 to 1,400 the most used sentence fell from 44 to about 25 in 1,200 years. The number of different shapes of sentence rose from 4,379 to over 5,500.

@@ -166,14 +166,23 @@ const hints = (w: World, i: number): Concept[] => {
   if (!h.length) h.push('valley', 'grain', 'market', 'fort');
   return h;
 };
+const taken = (w: World, name: string) => w.cities.some(c => c?.name === name);
+/** A language with few sounds runs out of short names. Then the younger town says which one it is, as people do. */
+function apartFrom(w: World, name: string): string {
+  if (!taken(w, name)) return name;
+  return (
+    ['New', 'Upper', 'Lower', 'Far', 'Little', 'Old'].map(k => `${k} ${name}`).find(n => !taken(w, n)) ?? name
+  );
+}
 export function addCity(w: World, i: number, by: number): City {
   const id = w.cities.length;
   const lang = w.cultures[w.cul[i]].lang;
   const real = isReal(w) ? cityName(w, i, lang) : w.cfg.fiction ? packTown(w, i) : undefined;
   let q = real ? { name: real, gloss: '' } : placeName(w, w.langs, lang, hints(w, i));
-  for (let k = 0; k < 8 && w.cities.some(c => c?.name === q.name); k++) {
+  for (let k = 0; k < 8 && taken(w, q.name); k++) {
     q = placeName(w, w.langs, lang, k > 3 ? [] : hints(w, i));
   }
+  q.name = apartFrom(w, q.name);
   const c: City = {
     id,
     name: q.name,
@@ -285,7 +294,7 @@ function adopt(w: World, p: Polity, c: City) {
       ? borrow(w.langs, L, c.name)
       : placeName(w, w.langs, L, hints(w, c.cell)).name;
   if (n === c.name || w.cities.some(q => q?.name === n)) {
-    n = placeName(w, w.langs, L, []).name;
+    n = apartFrom(w, placeName(w, w.langs, L, []).name);
   }
   c.past.push({ name: c.name, y: w.year });
   const old = c.name;

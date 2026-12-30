@@ -8,6 +8,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from '
 import { Dig } from './Dig';
 import { LastDay } from './Reasons';
 import { E, CLOSE, useEngine, type Sel } from './engine';
+import { useFolding } from './folding';
 import { css } from '../render/paint';
 import { GOV_LABEL, cap, millions, nature, when } from './text';
 import { Written } from './Written';
@@ -159,6 +160,7 @@ export function Inspector() {
   useEffect(() => {
     top.current?.parentElement?.scrollTo(0, 0);
   }, [at]);
+  useFolding(top, at);
   if (!e.sel) return null;
   const s = e.sel;
   const Own = PAGES[s.kind];

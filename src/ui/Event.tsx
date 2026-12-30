@@ -1,6 +1,6 @@
 // One event, opened: what happened, where, who was involved, what led to it and what came of it. All of it is read back
 // from the chronicle and the recorded map, so it can only say what was so.
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import type { Ev } from '../sim/types';
 import { css } from '../render/paint';
 import { SIGN, Sign } from './Events';
@@ -245,18 +245,26 @@ function Who({ letter, id, year }: { letter: string; id: number; year: number })
     </div>
   );
 }
-/** Every event about one thing, newest first, a page at a time. */
+const FEW = 10;
+const MANY = 200;
+/** The events about one thing, newest first: a few, and on request the rest. */
 export function PastOf({ tag }: { tag: string }) {
   const e = useEngine();
+  const [all, setAll] = useState(false);
   const list = e.evs
     .filter(x => x.s.includes(`[[${tag}|`))
-    .slice(-60)
+    .slice(-MANY)
     .reverse();
   if (!list.length) return null;
   return (
     <details open>
       <summary>In the chronicle</summary>
-      <Lines list={list} />
+      <Lines list={all ? list : list.slice(0, FEW)} />
+      {!all && list.length > FEW && (
+        <button onClick={() => setAll(true)}>
+          Show {list.length - FEW} more
+        </button>
+      )}
     </details>
   );
 }

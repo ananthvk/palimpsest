@@ -71,3 +71,6 @@ export function nature(name: string, t: [string, number][]): string {
 /** A year, or how long before the first year something was. */
 export const when = (y: number) =>
   y < 0 ? `about ${Math.round(-y / 10) * 10} years before the first` : `in year ${y}`;
+/** The same for a list or a heading. */
+export const since = (y: number) => (y < 0 ? 'from before the first year' : `since year ${y}`);
+export const yearIn = (y: number) => (y < 0 ? 'Before' : `${y}`);

@@ -5,7 +5,7 @@ import type { Form } from '../sim/economy/rules';
 import { Coin } from './Coin';
 import { useAnswer } from './extra';
 import { Rich } from './Inspector';
-import { millions } from './text';
+import { millions, since } from './text';
 
 const FORM: Record<Form, string> = {
   goods: 'Things people wanted anyway',
@@ -39,7 +39,7 @@ export function MoneyPage({ d, brief = false }: { d: MoneyD; brief?: boolean }) 
               : d.made
                 ? `${d.made[0].toUpperCase()}${d.made.slice(1)}`
                 : FORM[d.form]}
-            , since year {d.born}
+            , {since(d.born)}
             {d.died ? `, until ${d.died}` : ''}. From <Rich s={d.issuer} />.
           </p>
         </div>
@@ -175,7 +175,7 @@ export function Dues({ id }: { id: number }) {
     <section className="ruling">
       <h3>Money and dues</h3>
       <p>
-        <b>{d.name}</b>, since year {d.since}. {d.note}
+        <b>{d.name}</b>, {since(d.since)}. {d.note}
       </p>
       {d.why && (
         <p className="soft">

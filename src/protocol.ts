@@ -175,7 +175,8 @@ export interface Frame {
   /** Roads nobody keeps up any more. */ roads?: import('./sim/types').Road[];
 }
 export type ToWorker =
-  | { t: 'new'; save: Save; port?: MessagePort }
+  | { t: 'new'; save: Save; port?: MessagePort; /** Wake this kept world instead of making a new one. */ wake?: string }
+  | { t: 'sleep'; id: string }
   | { t: 'run'; speed: number; n?: number }
   | { t: 'act'; k: PowerKey; c: number; a?: number; b?: number }
   | { t: 'branch'; year: number; luck?: number }
@@ -202,7 +203,10 @@ export type FromWorker =
   | { t: 'acted'; err: string; k: string }
   | { t: 'fate'; p: Prophecy; ok: boolean }
   | { t: 'cut'; year: number }
-  | { t: 'save'; save: Save };
+  | { t: 'save'; save: Save }
+  /** The state of this year is being written. Everything up to it has been sent. */
+  | { t: 'sleeping'; year: number; save: Save }
+  | { t: 'slept'; ok: boolean };
 export type ToOracle =
   | { t: 'cfg'; cfg: MapConfig }
   | { t: 'cast'; key: string; f: Frozen; ps: Prophecy[]; runs: number; salt: number }

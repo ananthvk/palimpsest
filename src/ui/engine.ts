@@ -2,7 +2,9 @@ import { on, recall, remember } from './settings';
 import { PATIENT, USUAL, clampSpeed } from './pace';
 import { scene, judge, settled } from './Trial';
 import { useSyncExternalStore } from 'react';
-import { Archive } from './archive';
+import { Archive, type Past } from './archive';
+import { newId } from './worlds';
+import type { Cam } from '../render/overlay';
 import type {
   CultureD,
   ReligionD,
@@ -34,6 +36,15 @@ export interface Note {
   y: number;
   tone: 'event' | 'good' | 'bad' | 'plain';
   until: number;
+}
+/** Ways to begin other than from nothing. */
+interface Begin {
+  /** How old the world behind the title page is. */ behind?: number;
+  /** Its place on the shelf, when it has one. */ world?: { id: string; name: string; pieces: number };
+  /** What the page knew when the world was left. */ wake?: {
+    parts: ReturnType<Engine['told']>;
+    past: Past;
+  };
 }
 const SW = () => new Worker(new URL('../sim.worker.ts', import.meta.url), { type: 'module' });
 const OW = () => new Worker(new URL('../oracle.worker.ts', import.meta.url), { type: 'module' });
@@ -112,8 +123,11 @@ export class Engine {
     w: number;
     h: number;
   } | null = null;
-  /** `behind` is how old the world behind the title page is. */
-  start(save: Save, screen: 'title' | 'play', behind = 700) {
+  start(save: Save, screen: 'title' | 'play', { behind = 700, world, wake }: Begin = {}) {
+    this.world = screen === 'play' ? (world ?? { id: newId(), name: '', pieces: 0 }) : null;
+    this.view0 = null;
+    this.notNow?.(new Error('another world'));
+    this.asleep = null;
     this.f = null;
     this.track = { ...fresh(), graves: this.track.graves };
     this.follow = null;
@@ -146,8 +160,34 @@ export class Engine {
     this.stale = true;
     const p = this.port;
     this.port = null;
-    this.post({ t: 'new', save, port: p ?? undefined }, p ? [p] : []);
+    if (wake) {
+      const { pols, names, culs, rels, cities, evs, eras, order } = wake.parts;
+      Object.assign(this, { pols, names, culs, rels, cities, evs, eras, order, ar: Archive.of(wake.past) });
+    }
+    this.post(
+      { t: 'new', save, port: p ?? undefined, wake: wake ? this.world!.id : undefined },
+      p ? [p] : [],
+    );
     this.bump();
+  }
+  /** Everything the page has been told about the world and must know again when it wakes. */
+  told() {
+    const { pols, names, culs, rels, cities, evs, eras, order } = this;
+    return { pols, names, culs, rels, cities, evs, eras, order };
+  }
+  /** The kept world being played: its place on the shelf, its name, and how many pieces of its past are written. */
+  world: { id: string; name: string; pieces: number } | null = null;
+  /** Where the map looked when the world was last left. */ view0: Cam | null = null;
+  private asleep: ((x: { year: number; save: Save; written: Promise<boolean> }) => void) | null = null;
+  private notNow: ((why: Error) => void) | null = null;
+  private slept: ((ok: boolean) => void) | null = null;
+  /** Asks the simulation to write down its state. The answer comes when the page is level with it. */
+  sleep(id: string): Promise<{ year: number; save: Save; written: Promise<boolean> }> {
+    return new Promise((r, fail) => {
+      this.asleep = r;
+      this.notNow = fail;
+      this.post({ t: 'sleep', id });
+    });
   }
   /** One realm, people or faith whose story the player wants to hear in full. */
   /** The city whose plan is open, or 0. */ plan = 0;
@@ -262,6 +302,7 @@ export class Engine {
       case 'cut': {
         this.cutAt = d.year;
         this.ar.cut(d.year);
+        if (this.world) this.world.pieces = Math.min(this.world.pieces, this.ar.pieces - 1);
         this.evs = this.evs.filter(e => e.y <= d.year);
         this.eras = this.eras.filter(e => e.y <= d.year);
         const own = new Set<number>();
@@ -291,6 +332,16 @@ export class Engine {
         this.mapVer++;
         break;
       }
+      case 'sleeping': {
+        const written = new Promise<boolean>(r => (this.slept = r));
+        this.asleep?.({ year: d.year, save: d.save, written });
+        this.asleep = null;
+        return;
+      }
+      case 'slept':
+        this.slept?.(d.ok);
+        if (!d.ok) this.notNow?.(new Error('not now'));
+        return;
       case 'save':
         this.saved?.(d.save);
         this.saved = null;
@@ -332,7 +383,9 @@ export class Engine {
     ) {
       this.arrived = true;
       const choosing = this.asked;
-      if (innerWidth < 700) {
+      if (this.view0) {
+        // It opens as it was left.
+      } else if (innerWidth < 700) {
         const top = d.pols.filter(p => !p.died).sort((a, b) => b.cells - a.cells)[0];
         const on = this.save?.trial ? scene(this.save.trial, d) : -1;
         this.go(choosing ? (d.cards[0]?.home ?? -1) : on >= 0 ? on : (top?.cap ?? -1));
@@ -409,9 +462,9 @@ export class Engine {
       !this.progress &&
       this.view === null &&
       t - this.noted > 2400 &&
-      t - this.told > 26000
+      t - this.heardLast > 26000
     ) {
-      this.told = t;
+      this.heardLast = t;
       void this.hearsay();
     }
     if (this.screen === 'play' && !this.progress && this.view === null) {
@@ -467,7 +520,7 @@ export class Engine {
       if (k !== this.notes.length) this.bump();
     }, 7200);
   }
-  told = 0;
+  heardLast = 0;
   noted = 0;
   /** With nothing in the news, listen to what people say in the market. */
   async hearsay() {
@@ -717,48 +770,6 @@ export function makeSave(seed: number, shape: Shape, size: number, mode: Mode, l
   return { v: 1, cfg: { seed, shape, ...measure(shape, size), land }, acts: [], year, mode };
 }
 export const store = {
-  all(): Save[] {
-    try {
-      return JSON.parse(localStorage.getItem('elsewhen') ?? '[]');
-    } catch {
-      return [];
-    }
-  },
-  put(s: Save) {
-    try {
-      localStorage.setItem(
-        'elsewhen',
-        JSON.stringify([s, ...this.all().filter(x => x.name !== s.name)].slice(0, 12)),
-      );
-      return true;
-    } catch {
-      return false;
-    }
-  },
-  drop(n: string) {
-    localStorage.setItem('elsewhen', JSON.stringify(this.all().filter(x => x.name !== n)));
-  },
-  keep(s: Save) {
-    try {
-      localStorage.setItem('elsewhen-last', JSON.stringify(s));
-    } catch {
-      /* private window */
-    }
-  },
-  /** Drops the kept game if it is this world, played to its end. */
-  forget(s: Save | null) {
-    const kept = this.last();
-    if (kept && s && kept.mode === s.mode && kept.cfg.seed === s.cfg.seed) {
-      localStorage.removeItem('elsewhen-last');
-    }
-  },
-  last(): Save | null {
-    try {
-      return JSON.parse(localStorage.getItem('elsewhen-last') ?? 'null');
-    } catch {
-      return null;
-    }
-  },
   best(): number {
     return +(localStorage.getItem('elsewhen-best') ?? 0);
   },

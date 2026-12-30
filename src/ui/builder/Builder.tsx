@@ -51,7 +51,7 @@ export default function Builder(p: { first: MapConfig; play: Choices; close: () 
       E.start(
         { v: 1, cfg: { ...cfg, ...measure(cfg.shape, 0) }, acts: [], year: 0, mode: 'sandbox' },
         'title',
-        0,
+        { behind: 0 },
       );
     }, REST);
     return () => clearTimeout(t);

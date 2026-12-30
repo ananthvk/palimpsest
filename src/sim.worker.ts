@@ -15,6 +15,7 @@ import { monarchic, styleOf } from './sim/realm';
 import { CONCEPTS, godName, langDist, personName, word, wordFor } from './sim/language';
 import { ERAS, TECHS, bitcount, eraOf, has } from './sim/tech';
 import { TRAITS, type Ev, type World } from './sim/types';
+import { SIM, markOf, shelf, type Asleep, type Mark } from './shelf';
 import {
   FIRST,
   advance,
@@ -64,7 +65,8 @@ let speed = 0;
 let port: MessagePort | null = null;
 let game: Game | null = null;
 let epoch = 0;
-let keys: { f: Frozen; g: Game | null }[] = [];
+/** The world at the turn of each century, for turning back. Old ones that are safely on the shelf are not held here. */
+let keys: { y: number; f?: Frozen; g?: Game | null }[] = [];
 let recs: Rec[] = [];
 let evs: Ev[] = [];
 let credit = 0;
@@ -334,7 +336,7 @@ function tick() {
   for (const id of before) if (w.pol[id].died) dead.push(id);
   drain();
   if (w.year % REC === 0) record();
-  if (w.year % KEY === 0) keys.push({ f: freeze(w), g: game ? structuredClone(game) : null });
+  if (w.year % KEY === 0) keys.push({ y: w.year, f: freeze(w), g: game ? structuredClone(game) : null });
   if (game) {
     for (const n of advance(game, w)) {
       send({ t: 'fate', p: n.p, ok: n.ok });
@@ -515,6 +517,76 @@ function onOracle(d: FromOracle) {
   }
 }
 
+// ---- keeping
+/** The shelf this world is on, and the centuries of it that are written there. */
+let home = '';
+let written = new Set<number>();
+/** How many of the newest centuries stay at hand once they are written. */
+const AT_HAND = 3;
+async function sleep(id: string) {
+  if (home !== id) written = new Set();
+  home = id;
+  frame();
+  save.year = w.year;
+  const asleep: Asleep = {
+    year: w.year,
+    save: structuredClone(save),
+    now: freeze(w),
+    game: game ? structuredClone(game) : null,
+    marks: keys.map(k => k.y),
+  };
+  const fresh = keys.filter(k => k.f && !written.has(k.y));
+  const from = epoch;
+  send({ t: 'sleeping', year: w.year, save });
+  try {
+    await shelf.putParts(id, [
+      ...fresh.map(k => [markOf(k.y), { f: k.f, g: k.g ?? null }] as [string, unknown]),
+      [SIM, asleep],
+    ]);
+    if (from === epoch && home === id) {
+      for (const k of fresh) written.add(k.y);
+      for (const k of keys.slice(1, -AT_HAND)) if (written.has(k.y)) k.f = undefined;
+    }
+    send({ t: 'slept', ok: true });
+  } catch {
+    send({ t: 'slept', ok: false });
+  }
+}
+/** Picks a kept world up exactly where it was left. */
+async function wake(id: string) {
+  const mine = epoch;
+  const s = await shelf.part<Asleep>(id, SIM);
+  if (!s || mine !== epoch) return;
+  home = id;
+  written = new Set(s.marks);
+  // Anything the game has learned to remember since the world was kept begins empty.
+  w = { ...createWorld(save.cfg, m), ...thaw(s.now, m) };
+  save.acts = s.save.acts;
+  keys = s.marks.map(y => ({ y }));
+  if (!keys.length) keys.push({ y: w.year, f: freeze(w), g: null });
+  game = s.game;
+  ended = !!w.pan && w.pan.phase !== 'live';
+  index(w);
+  send({ t: 'progress', year: w.year, to: w.year, what: 'Waking the world' });
+  frame();
+  if (game?.phase === 'choose') draw();
+  else if (game) live();
+}
+/** Goes back to the last kept century before a year, fetching it from the shelf if it is not at hand. */
+async function turnBack(year: number, then: () => void) {
+  let k = keys.length - 1;
+  while (k > 0 && keys[k].y > year) k--;
+  const mine = ++epoch;
+  warming = true;
+  const mark = keys[k].f ?? (await shelf.part<Mark>(home, markOf(keys[k].y)).catch(() => undefined))?.f;
+  if (mine !== epoch) return;
+  warming = false;
+  w = mark ? thaw(mark, m) : createWorld(save.cfg, m);
+  keys.length = mark ? k + 1 : 0;
+  if (!mark) keys.push({ y: w.year, f: freeze(w), g: null });
+  written = new Set([...written].filter(y => y <= w.year));
+  then();
+}
 const orders = inOrder<ToWorker>(d => (d.t === 'new' ? d.save.cfg : undefined), obey);
 self.onmessage = (e: MessageEvent<ToWorker>) => orders(e.data);
 function obey(d: ToWorker) {
@@ -541,8 +613,13 @@ function obey(d: ToWorker) {
       send({ t: 'map', m });
       w = createWorld(save.cfg, m);
       port?.postMessage({ t: 'cfg', cfg: save.cfg });
+      home = '';
+      if (d.wake) {
+        void wake(d.wake);
+        break;
+      }
       record();
-      keys.push({ f: freeze(w), g: null });
+      keys.push({ y: w.year, f: freeze(w), g: null });
       if (save.mode === 'oracle' && save.game && save.year >= FIRST) {
         const g = save.game;
         fast(save.year, 'Finding your place', () => {
@@ -645,25 +722,22 @@ function obey(d: ToWorker) {
     }
     case 'branch': {
       if (warming || game || w.pan) break;
-      let k = keys.length - 1;
-      while (k > 0 && keys[k].f.year > d.year) k--;
-      keys.length = k + 1;
-      w = thaw(keys[k].f, m);
-      ripples = ripples.filter(r => r.y <= d.year && !r.now);
-      recs = [];
-      evs = [];
-      dead = [];
-      save.acts = save.acts.filter(a => a.y <= d.year);
-      const from = w.year;
-      send({ t: 'cut', year: from });
-      culSent = 0;
-      redo(from);
-      fast(d.year, 'Turning back', () => {
-        if (d.luck) {
+      void turnBack(d.year, () => {
+        ripples = ripples.filter(r => r.y <= d.year && !r.now);
+        recs = [];
+        evs = [];
+        dead = [];
+        save.acts = save.acts.filter(a => a.y <= d.year);
+        const from = w.year;
+        send({ t: 'cut', year: from });
+        culSent = 0;
+        redo(from);
+        fast(d.year, 'Turning back', () => {
+          if (!d.luck) return;
           const x: Act = { y: w.year, k: 'luck', c: d.luck };
           doAct(x);
           save.acts.push(x);
-        }
+        });
       });
       break;
     }
@@ -721,6 +795,10 @@ function obey(d: ToWorker) {
       });
       break;
     }
+    case 'sleep':
+      if (!warming) void sleep(d.id);
+      else send({ t: 'slept', ok: false });
+      break;
     case 'save':
       save.year = w.year;
       save.game = game ? structuredClone(game) : undefined;

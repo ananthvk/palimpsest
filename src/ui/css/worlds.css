@@ -1,0 +1,73 @@
+.worlds {
+  margin-top: 1.1rem;
+}
+.worlds h2 {
+  font-size: 1.15rem;
+  margin: 0 0 0.5rem;
+}
+.worlds ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 21rem;
+  overflow: auto;
+}
+.worlds li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  border-top: 1px solid rgba(23, 49, 59, 0.14);
+}
+.worlds .one {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  min-width: 0;
+  padding: 0.5rem 0;
+  text-align: left;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.worlds .one:hover b,
+.worlds .one:focus-visible b {
+  text-decoration: underline;
+}
+.worlds .one img,
+.worlds .blank {
+  flex: none;
+  width: 104px;
+  height: 62px;
+  border-radius: 5px;
+  background: #5f93a3;
+}
+.worlds .one > span {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+  font-weight: 400;
+}
+.worlds .one b {
+  font-size: 1.05rem;
+}
+.worlds small {
+  opacity: 0.75;
+}
+.worlds .acts {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: end;
+  padding: 0 0 0.7rem;
+}
+.worlds .acts label {
+  flex: 1 1 12rem;
+}
+.worlds .acts input {
+  width: 100%;
+}
+.worlds .bad {
+  background: #a8324a;
+  color: #fff;
+}

@@ -153,6 +153,7 @@ export class MapLoop {
     this.known.stamp = '';
     this.peaksFor = '';
     if (fresh) frameWorld(m, this.W, this.H);
+    if (fresh && E.view0) Object.assign(cam, E.view0);
   }
   private repaint(now: number) {
     const k = this.known;

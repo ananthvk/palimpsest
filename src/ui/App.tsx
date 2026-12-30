@@ -1,7 +1,8 @@
 import { TrialPanel, settled } from './Trial';
 import { Legend } from './Legend';
 import { Suspense, lazy, useEffect, useState } from 'react';
-import { E, decode, makeSave, store, useEngine } from './engine';
+import { E, decode, makeSave, useEngine } from './engine';
+import { drop, keep as keepWorld } from './worlds';
 import { MapView } from './MapView';
 import { Timeline } from './Timeline';
 import { Events } from './Events';
@@ -29,6 +30,8 @@ const finished = () =>
   E.f?.game?.phase === 'won' ||
   E.f?.pan?.phase === 'won' ||
   E.f?.pan?.phase === 'lost';
+/** Milliseconds between two times that the world is written down by itself. */
+const KEEP_EVERY = 25000;
 export function App() {
   const e = useEngine();
   const [tab, setTab] = useState<'none' | 'powers' | 'laws' | 'chronicle' | 'menu' | 'books' | 'ency'>(
@@ -87,12 +90,12 @@ export function App() {
         E.f.pan?.phase !== 'choose' &&
         !finished()
       ) {
-        void E.getSave().then(s => store.keep(s));
+        void keepWorld();
       } else if (E.screen === 'play' && finished()) {
-        store.forget(E.save);
+        if (E.world) void drop(E.world.id);
       }
     };
-    const t = setInterval(keep, 15000);
+    const t = setInterval(keep, KEEP_EVERY);
     addEventListener('visibilitychange', keep);
     return () => {
       clearInterval(t);

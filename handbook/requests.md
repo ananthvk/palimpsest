@@ -81,13 +81,20 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [ ] | **Dragons with a character** | Great creatures want things, bargain, hoard, sulk and choose |
 | [ ] | **Beasts with a nature** | In worlds with magic or made from nothing, ancient beasts may guard a people, help it, burn its cities or ask for a sacrifice every month. Heroes are sent after the worst. All of it from what the beast is and what was done to it, none of it written down in advance |
 | [ ] | **Houses at war** | Great houses inside one realm feud, ally and marry. Strong rulers hold them, weak ones do not. Councils and overlords |
-| [ ] | **Many worlds** | Follow several worlds, each with its own settings, listed on the title page and kept in the browser. Export one to a file and bring it back, with everything the player did to it. Old saves may break: the owner has said that is fine |
+| [x] | **Many worlds** | Follow several worlds, each with its own settings, listed on the title page and kept in the browser. Export one to a file and bring it back, with everything the player did to it. Old saves may break: the owner has said that is fine |
 | [ ] | **World events** | Click one for the whole story. And a log of all of them, to scroll through |
 | [ ] | **One faith, one people** | Rulers may allow only one faith or one culture. People of two peoples can leave a realm and found another together |
 | [ ] | **The past can be opened** | Click past rulers, dead cities, ruins and fallen realms and read their whole story |
-| [ ] | **Everything kept** | The state of the simulation itself is kept in the browser, so a world opens ready where it was left, with nothing worked out again |
+| [x] | **Everything kept** | The state of the simulation itself is kept in the browser, so a world opens ready where it was left, with nothing worked out again |
 | [ ] | **Every kind of calamity** | Floods, eruptions, storms, anything a real world has. Made worlds have kinds of their own, such as magic that blows up |
 | [x] | **One map, one question** | A map for everything that moves. The others show only their answer and the great cities |
+| [ ] | **No realm for ever** | After 3,000 years one country held everything. Find out why and make distance, neighbours and size tell |
+| [ ] | **Oil, coal and buried things** | Oil and other minerals that only later knowledge can find and use, and the changes they bring. True places on the Earth map |
+| [ ] | **New faiths from old thoughts** | Faiths and philosophies that grow from several others joined |
+| [ ] | **Rebels and traitors** | Rebellions with leaders, commanders who change sides, betrayals between allies |
+| [ ] | **After the last war** | Bombs that end an age, poisoned land, shelters, and the long rebuilding among the ruins |
+| [ ] | **Minds that are made** | Machines that think, several of them at once, what peoples do with them, and what they do with peoples. Either side may rebel |
+| [ ] | **Blood and birth** | Every people has inborn traits that mix when peoples do. Children of two kinds, how they are treated, and the countries they found. Poisoned land changes what is born there |
 | [ ] | **Learning from the enemy** | A weapon or craft used against you can be copied: captured, taken apart, understood |
 | [ ] | **Storms at sea** | Ships can be lost, from the weather and the water they cross |
 

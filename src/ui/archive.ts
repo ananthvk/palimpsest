@@ -3,6 +3,15 @@ interface Diff {
   i: Uint32Array;
   v: Uint16Array;
 }
+/** Two centuries of the past, the way they are kept between visits. Once full they never change. */
+export interface Piece {
+  years: number[];
+  diffs: Record<string, Diff>[];
+  full: Layers;
+  cities: Uint8Array[];
+  pols: Float32Array[];
+}
+export type Past = Piece[];
 const KEYS = ['own', 'cul', 'rel', 'pop', 'tech'] as const;
 const KF = 40;
 /** The whole past, stored as changes every five years with a full copy every two centuries. */
@@ -37,6 +46,40 @@ export class Archive {
     this.pols.push(r.pols);
     if (k % KF === 0) this.full.set(k, r.l);
     this.last = r.l;
+  }
+  get pieces() {
+    return Math.ceil(this.years.length / KF);
+  }
+  /** The past in pieces, from the piece `from` on. */
+  cutUp(from: number): [number, Piece][] {
+    const out: [number, Piece][] = [];
+    for (let k = from; k < this.pieces; k++) {
+      const [a, b] = [k * KF, (k + 1) * KF];
+      out.push([
+        k,
+        {
+          years: this.years.slice(a, b),
+          diffs: this.diffs.slice(a, b),
+          full: this.full.get(a)!,
+          cities: this.cities.slice(a, b),
+          pols: this.pols.slice(a, b),
+        },
+      ]);
+    }
+    return out;
+  }
+  /** Puts the pieces back together. */
+  static of(past: Past): Archive {
+    const a = new Archive();
+    past.forEach((p, k) => {
+      a.years.push(...p.years);
+      a.diffs.push(...p.diffs);
+      a.cities.push(...p.cities);
+      a.pols.push(...p.pols);
+      a.full.set(k * KF, p.full);
+    });
+    if (a.years.length) a.cut(a.years[a.years.length - 1]);
+    return a;
   }
   index(year: number) {
     let a = 0;

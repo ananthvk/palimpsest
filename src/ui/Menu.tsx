@@ -1,6 +1,8 @@
 // The menu: saving, sharing and leaving. Settings have a panel of their own.
 import { useEffect, useRef, useState } from 'react';
-import { E, encode, makeSave, store, useEngine } from './engine';
+import { exportWorld, keep, rename } from './worlds';
+import { E, encode, makeSave, useEngine } from './engine';
+import { shelf } from '../shelf';
 import { saveBook } from './book';
 import { showSettings } from './Settings';
 import { sound } from './sound';
@@ -9,13 +11,26 @@ import { savePicture, saveFilm } from './export';
 export function Menu({ close }: { close: () => void }) {
   const e = useEngine();
   const [msg, setMsg] = useState('');
-  const [name, setName] = useState(`World ${e.save?.cfg.seed ?? ''}`);
+  const [name, setName] = useState(e.world?.name ?? '');
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     ref.current?.focus();
     E.run(0);
   }, []);
   const g = !!e.f?.game;
+  const toFile = async () => {
+    setMsg('Writing the world down.');
+    await keep();
+    const w = (await shelf.worlds()).find(x => x.id === E.world?.id);
+    if (w) await exportWorld(w);
+    setMsg(w ? 'The file holds everything, your own deeds included.' : 'Let a year pass first.');
+  };
+  const leave = async () => {
+    await keep();
+    history.replaceState(null, '', location.pathname);
+    E.start(makeSave(Math.floor(Math.random() * 1e9), 'continents', 0, 'sandbox'), 'title');
+    close();
+  };
   return (
     <div className="veil" onClick={close}>
       <div
@@ -26,29 +41,19 @@ export function Menu({ close }: { close: () => void }) {
         aria-label="Menu"
         onClick={x => x.stopPropagation()}
       >
-        <h2>World {e.save?.cfg.seed}</h2>
-        {!g && (
-          <>
-            <label>
-              Save as
-              <span className="seed">
-                <input value={name} maxLength={40} onChange={x => setName(x.target.value)} />
-                <button
-                  onClick={async () => {
-                    const s = await E.getSave();
-                    setMsg(
-                      store.put({ ...s, name, when: Date.now() })
-                        ? 'Saved in this browser.'
-                        : 'This browser would not store the save. Copy the link instead.',
-                    );
-                  }}
-                >
-                  Save
-                </button>
-              </span>
-            </label>
-          </>
-        )}
+        <h2>{e.world?.name || `World ${e.save?.cfg.seed}`}</h2>
+        <label>
+          Name
+          <input
+            value={name}
+            maxLength={40}
+            placeholder="Named after its greatest people"
+            onChange={x => setName(x.target.value)}
+            onBlur={() => E.world && name.trim() && void rename(E.world, name.trim())}
+          />
+        </label>
+        <p className="hint">This world is kept in this browser as you play, and opens where you left it.</p>
+        <button onClick={() => void toFile()}>Save the world to a file</button>
         <button
           onClick={async () => {
             const s = await E.getSave();
@@ -105,7 +110,8 @@ export function Menu({ close }: { close: () => void }) {
           Settings
         </button>
         <p className="keys">
-          Space plays and pauses. Keys 1 to 9, and 0 for night, change the map layer. Escape puts a power
+          Space plays and pauses. Keys 1 to 9 and 0 change the map, and the comma and full stop step
+          through all of them. Escape puts a power
           down.
         </p>
         {msg && (
@@ -118,11 +124,7 @@ export function Menu({ close }: { close: () => void }) {
             Back to the world
           </button>
           <button
-            onClick={() => {
-              history.replaceState(null, '', location.pathname);
-              E.start(makeSave(Math.floor(Math.random() * 1e9), 'continents', 0, 'sandbox'), 'title');
-              close();
-            }}
+            onClick={() => void leave()}
           >
             Leave for the title page
           </button>

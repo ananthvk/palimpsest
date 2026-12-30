@@ -28,6 +28,13 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 
 **Learned.** Still things are painted on their own sheets once for each view, and only people are drawn every frame.
 
+## Worlds that keep
+- Every world played is kept in the browser and listed on the title page with a picture of how it was left. It opens at once, with the whole past, because the state itself is kept and not just the seed. Several can be followed side by side.
+- `src/shelf.ts` is the shelf (IndexedDB, since local storage holds about 5 MB and a world can take 100). The simulation writes its half (`sleep` and `wake` in `sim.worker.ts`), the page its half (`ui/worlds.ts`). They carry the same year, or the history is worked out again from the seed and the deeds.
+- Centuries that are safely written are let go from memory, so long histories take less of it.
+- A world can be saved to a file and brought back, on any machine, with everything the player did (`game/bundle.ts`: JSON, zipped).
+- When `World` gains a field, a world kept before wakes with that field as in a new world.
+
 ## One map, one question
 - A new first map, **World**, shows everything at once: armies, carts, ships, herds, ruins. Realms is now a plain political map.
 - Every other map shows its answer and the great cities only (`ui/map/busy.ts` says which maps are full). Trade keeps its roads, sea lanes and travellers.

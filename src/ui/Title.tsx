@@ -7,7 +7,8 @@ import type { Shape } from '../sim/terrain';
 import { results, today, trialOf } from '../game/trial';
 import { startTrial } from './Trial';
 import { showSettings } from './Settings';
-import { E, SHAPES, SIZES, store, useEngine } from './engine';
+import { Worlds } from './Worlds';
+import { E, SHAPES, SIZES, useEngine } from './engine';
 import { BEGINNINGS, RIVALS, STARTS, USUAL, anySeed, begin, seedOf, setupOf, type Start } from './starts';
 import { recall, remember } from './settings';
 import { millions } from './text';
@@ -78,6 +79,7 @@ export function Title() {
           A world that writes its own history. Peoples wander, tongues drift apart, prophets quarrel and
           kingdoms rise out of a few simple laws. Watch, or meddle.
         </p>
+        <Worlds />
         <div className="natures" role="radiogroup" aria-label="What kind of world">
           {KINDS.map(k => (
             <button key={k.key} role="radio" aria-checked={kind === k.key} onClick={() => choose(k)}>
@@ -98,7 +100,7 @@ export function Title() {
             <span>Weigh the planet, thicken the air, move the metals, draw the coast. Then play it.</span>
           </button>
         </div>
-        <Resume go={s => E.start(s, 'play')} />
+        <Daily />
         <details
           className="finer"
           open={recall('finer', false)}
@@ -188,53 +190,20 @@ export function Allow({ off, set }: { off: number; set: (v: number) => void }) {
     </div>
   );
 }
-/** Going on with something: the last world, today's challenge, a saved world. */
-function Resume({ go }: { go: (s: import('../protocol').Save) => void }) {
-  const [load, setLoad] = useState(false);
-  const [last] = useState(() => store.last());
-  const all = store.all();
+/** Today's challenge, and the tally of deeds. */
+function Daily() {
+  const best = results()[today()];
   return (
-    <>
-      <p className="more">
-        {last && (
-          <button className="strong" onClick={() => go(last)}>
-            Continue year {last.year}
-            {last.mode === 'oracle' && last.game ? `, Oracle chapter ${last.game.chapter}` : ''}
-            {last.mode === 'pantheon' && last.pick ? ` as ${last.pick[1] || 'a god'}` : ''}
-          </button>
-        )}
-        <button className="daily" onClick={() => startTrial()}>
-          Today's challenge: {trialOf(today()).goal.name.replace(/^(The|A) /, x => x.toLowerCase())}
-          {results()[today()] !== undefined ? `, done in ${results()[today()]}` : ''}
-        </button>
-        {all.length > 0 && (
-          <button onClick={() => setLoad(!load)} aria-expanded={load}>
-            Open a saved world
-          </button>
-        )}
-        {done().length > 0 && (
-          <span className="tally">
-            {done().length} of {DEEDS.length} deeds done
-          </span>
-        )}
-      </p>
-      {load && (
-        <ul className="saves">
-          {all.map(s => (
-            <li key={s.name}>
-              <button onClick={() => go(s)}>{s.name}</button>
-              <button
-                onClick={() => {
-                  store.drop(s.name!);
-                  setLoad(false);
-                }}
-              >
-                Delete
-              </button>
-            </li>
-          ))}
-        </ul>
+    <p className="more">
+      <button className="daily" onClick={() => startTrial()}>
+        Today's challenge: {trialOf(today()).goal.name.replace(/^(The|A) /, x => x.toLowerCase())}
+        {best !== undefined ? `, done in ${best}` : ''}
+      </button>
+      {done().length > 0 && (
+        <span className="tally">
+          {done().length} of {DEEDS.length} deeds done
+        </span>
       )}
-    </>
+    </p>
   );
 }

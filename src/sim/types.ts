@@ -110,6 +110,7 @@ export interface Ruler {
   virtue?: import('./vices').Virtue | '';
   great: boolean;
   at: number;
+  /** Years that a god has taken off the body. The birthday stays what it was. */ youth?: number;
   /** Set when the ruler is not a person at all: a beast of nature.beasts. */ beast?: number;
   /** Set when it is a machine that thinks: which, in w.machines. */ mind?: number;
   deeds: string[];

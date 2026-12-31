@@ -956,7 +956,7 @@ export function life(w: World, p: Polity, forced: boolean | string = false) {
   const r = p.ruler;
   /** The kind's own measure of years: at the same point in life an elf has seen six times as many as a human. */
   const pace = r.beast !== undefined ? w.m.nat!.beasts[r.beast].life / 75 : paceOf(w, r.cul);
-  const age = (w.year - r.born) / pace;
+  const age = (w.year - r.born - (r.youth ?? 0)) / pace;
   if (r.beast === undefined && age > 18 && age < 48 && r.kids < 5 && chance(w, 0.12 / pace)) r.kids++;
   if (!monarchic(p.gov) && p.gov !== 'theocracy') {
     if (w.year >= p.elect || age > 82 || forced) {
@@ -1467,6 +1467,8 @@ export function towns(w: World) {
         (p && p.cap === i ? dpow(p.pop + 1, 0.62) * 0.55 : 0));
     c.pop += (goal - c.pop) * 0.035;
     if (w.plag[i]) c.pop *= 0.94;
+    // When a province empties at a stroke, its town does not stand full in the middle of it.
+    c.pop = Math.min(c.pop, w.pop[i] * 1.4 + 4);
     if (c.pop > c.peak) c.peak = c.pop;
     c.trade *= 0.985;
     if (w.pop[i] < 0.5 && c.pop < 0.7 && w.year - c.founded > 60) {

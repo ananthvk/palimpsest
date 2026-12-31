@@ -1,0 +1,37 @@
+One number of a law, turned up and down: diplomacy.swallow 1,0.5 1-8 1200
+2026-12-31T11:00 UTC, commit 4613b91, way of measuring 61d278
+
+diplomacy.swallow: 8 worlds of 1200 years for each value
+
+         1     0.5   luck     good range    what
+        93      94   ±1.07                  score
+      0.19    0.18   ±0.01    0.01 to 0.15  grow.farm: growth of mankind before steam, % a year
+*     2.45    7.70   ±1.56    4 to 35       worst: worst fall within a century, % of mankind lost
+*     8.25    6.99   ±0.62    5 to 25       giant.usual: largest realm in a usual year, % of all land
+        18      14   ±2.26    10 to 38      giant.most: largest realm ever, % of all land
+        15      16   ±1.29    6 to 45       realms: realms, counted as if all were equally large
+      4.00    3.99   ±0.92    0 to 15       free: people nobody rules, late in the world, %
+      1.14    1.13   ±0.04    0.08 to 1     churn: land that changes hands, % a year
+        89      95   ±3.46    120 to 350    realm.life: mean life of a realm, years
+      1.15    1.09   ±0.04    0.65 to 1.3   realm.spread: spread of those lives against their mean
+        20      20   ±0.14    11 to 23      reign: mean reign, years
+      8.93    9.39   ±0.34    8 to 30       killed: monarchs who died by violence, %
+        59      60   ±1.81    45 to 160     house: mean time a house rules, years
+*     8.64    9.10   ±0.19    1.5 to 8      war.length: mean war, years
+*       51      55   ±1.42    12 to 50      war.share: time a realm of some size is at war, %
+      3.96    4.28   ±0.23    0.2 to 4      war.dead: dead in wars, % of people in a century
+      0.63    0.64   ±0.04    0.65 to 1.3   rank: steepness of town sizes by rank
+      6.27    6.48   ±0.60    3 to 20       urban.farm: people in towns before steam, %
+       566     553   ±87      60 to 1500    town.farm: largest town before steam, thousands
+        64      62   ±1.53    55 to 98      wet: towns at a river or a coast, %
+        25      30   ±8.34    10 to 50      faith.top: largest faith, % of people
+      8.50    9.50   ±1.30    3 to 25       faiths: faiths with more than 1% of people
+        27      28   ±2.60    5 to 35       peoples.top: largest people, % of all
+       642     646   ±20      500 to 4500   gap.print: years from writing to printing
+      5.20    4.82   ±0.33                  great events in a century
+        95     115   ±14                    longest time without one, years
+        19      20   ±2.19                  changes of the largest realm in 1000 years
+      2.63    1.50   ±0.71                  giants that fell within a century
+      0.75    0.75   ±0.35                  large realms that nearly ended and came back
+      4.25    3.80   ±0.25                  kinds of event, if all were equally common
+      0.20    0.22   ±0.01                  lines told before within 200 years, part

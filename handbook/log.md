@@ -2,6 +2,14 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Made-up worlds measured, and three things that could not be
+- The first scores of magic, fantasy and generated worlds: 90.2 for six of them, see `scores/`.
+- They showed a ruler who was crowned before his own birth. A god who chooses a ruler makes the body young again, and did it by moving the birthday. Now the birthday stays and `Ruler.youth` counts the years taken off, forty at most.
+- A town could hold more people than its province when the province emptied at a stroke. It empties with it now.
+- `scripts/controls.mjs` waited for the year 3000, which a slow machine does not reach in time. The year 900 has enough signs to press. The signs of events were never gone.
+- Halving how often a beaten realm vanishes whole does not make realms live clearly longer (89 and 95 years, luck explains 3.5). It makes wars longer and more of them, and fewer giants fall. So it stays as it is.
+- What gods say when they want a pact, a tribute or a bribe was one of two sentences each. `src/sim/overtures.ts` puts it together from why they come (their largest town, a war between their peoples, your last miracle, fewer candles), the terms, and how that kind of god takes its leave.
+
 ## A history of every score
 - The owner's rule: every evaluation stays in the repo with what had changed. `scripts/score/history.ts` writes each run into `scores/` and a table in `scores/README.md`. The other measuring scripts keep what they print.
 - The runs of Dec 31 were brought in from the files of that day. For runs marked with a plus the commit is the nearest one by the clock.

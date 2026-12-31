@@ -1,4 +1,5 @@
 // What a god can do. Powers bend one law in one place and let the rest of the world react.
+import { paceOf } from './race';
 import { SIGN, callsToFall } from './words/signs';
 import { NO } from './words/answers';
 import { NAME } from './words/names';
@@ -697,7 +698,9 @@ export function act(w: World, x: Act): string {
       q.mart = Math.max(q.mart, 0.95);
       q.stew = Math.max(q.stew, 0.9);
       q.amb = Math.max(q.amb, 0.95);
-      q.born = Math.max(q.born, w.year - 30);
+      // As fresh as at thirty again, but no god does that for ever.
+      const pace = paceOf(w, q.cul);
+      q.youth = clamp(w.year - q.born - 30 * pace, q.youth ?? 0, 40 * pace);
       q.kids = Math.max(1, q.kids);
       p!.legit = 1;
       p!.rot *= 0.4;

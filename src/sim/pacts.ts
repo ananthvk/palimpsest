@@ -3,6 +3,7 @@ import { SIGN } from './words/signs';
 import { soon } from './bends';
 import { pick, rint } from './rng';
 import { ev } from './core';
+import { overture } from './overtures';
 import type { PowerKey } from './powers';
 import type { God, Pan } from './pantheon';
 import type { World } from './types';
@@ -70,35 +71,23 @@ export function bargain(w: World, pan: Pan) {
   const years = 60 + 10 * rint(w, 4);
   let kind: Offer['kind'];
   let pay = 0;
-  let s: string;
+  let against: God | undefined;
   if (pan.league?.g === self(pan)) {
     kind = 'bribe';
     pay = 6 + rint(w, 5);
-    s = pick(w, [
-      `I swore an oath against you with the others. For ${pay} power I could forget it, for ${years} years`,
-      `The league bores me, and the others talk over me. ${pay} power, and I go home for ${years} years`,
-    ]);
   } else if (top && top.share > 0.26 && top.share > me.share * 1.1 && top.share > g.share * 1.1) {
     kind = 'pact';
-    s = `${top.name} is eating us both. Keep your miracles off my people for ${years} years, and I will keep mine off yours`;
+    against = top;
   } else if (me.share > g.share * 1.25) {
     kind = 'tribute';
     pay = Math.min(12, 5 + Math.round(me.share * 14));
-    s = pick(w, [
-      `You are large and I am tired. Take ${pay} power, and look elsewhere for ${years} years`,
-      `My priests have had enough of your miracles. ${pay} power for ${years} years of peace`,
-    ]);
   } else if (g.share > me.share * 1.3) {
     kind = 'threat';
     pay = Math.max(3, Math.min(9, Math.round(me.power * 0.4)));
-    s = pick(w, [
-      `Small gods should pay for the sky they use. ${pay} power, or you will feel my full attention`,
-      `I have plagues to spare. ${pay} power buys you ${years} years without them`,
-    ]);
   } else {
     kind = 'pact';
-    s = `We could waste a century on each other. Or we could not, for ${years} years`;
   }
+  const s = overture(w, pan, g, me, { kind, pay, years }, against);
   pan.offer = { g: g.id, kind, pay, years, until: w.year + 40, s };
   ev(w, 'god', 1, `${g.name} speaks to ${me.name}: ${s}`, -1);
 }

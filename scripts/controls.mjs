@@ -63,7 +63,7 @@ await get(() => window.elsewhen.arm(null));
 await part('.speedbox select').selectOption('2');
 say('picked 2 from the list', (await get(() => window.elsewhen.speed)) === 2);
 await get(() => window.elsewhen.run(400));
-await p.waitForFunction(() => window.elsewhen.f.year >= 3000, null, { timeout: 200000 });
+await p.waitForFunction(() => window.elsewhen.f.year >= 900, null, { timeout: 200000 });
 await get(() => window.elsewhen.run(0));
 await p.waitForTimeout(700);
 

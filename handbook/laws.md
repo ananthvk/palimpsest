@@ -1,6 +1,6 @@
 # Every law
 
-Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not edit it by hand. There are 75 laws. The code word is the key in that table and in `src/sim/step.ts`. A number is read with `num(w, 'key.name')`, and can be set on the page of laws in the game.
+Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not edit it by hand. There are 76 laws. The code word is the key in that table and in `src/sim/step.ts`. A number is read with `num(w, 'key.name')`, and can be set on the page of laws in the game.
 
 ## The sky and the ground
 
@@ -148,6 +148,14 @@ Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not e
 - `claims` 1, from 0 to 6. How often priests take a feast over
 - `bans` 1, from 0 to 8. How often a ruler forbids the feast of another people
 - `riots` 1, from 0 to 8. How often a feast day under foreign rule ends in stones
+
+**People who run** (`flight`, only in worlds with a nature of their own). A town that is sacked, starved, burned or told how to pray loses people by the road. They walk to a town that may let them in, live there in a quarter of their own and teach what they know. Some go home, some are driven on, and most are from there one day.
+
+- `run` 1, from 0 to 4. How many leave when something happens
+- `teach` 1, from 0 to 8. How often they teach the town something
+- `home` 1, from 0 to 6. How often some of them go home
+- `drive` 1, from 0 to 8. How often a town drives them out
+- `trade` 1, from 0 to 8. What relatives in other towns are worth to a market
 
 **The elves are leaving** (`westward`, only in worlds with middle-earth). Some elves take ship every year and do not come back. Once their rings have lost their power, many more do.
 

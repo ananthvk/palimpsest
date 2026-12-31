@@ -125,7 +125,10 @@ function forbid(w: World, h: Herbs, p: Polity, q: Habit, name: string) {
       ? `${p.ruler.name} of ${P(p)} forbids ${name}, although the temples pray with it. Priests are arrested with their pockets full`
       : fresh(w, [
           `One in ${one} people of ${P(p)} cannot start a day without ${name}. ${p.ruler.name} forbids it. The price doubles by evening`,
-          `${P(p)} burns eleven thousand chests of ${name} in public. People stand downwind`,
+          `${P(p)} burns every chest of ${name} it can find in public. People stand downwind`,
+          `${p.ruler.name} counts the empty workshops of ${P(p)}, asks what everybody is doing instead, and forbids ${name}`,
+          `It is against the law of ${P(p)} to own ${name} from tonight. This evening is very lively`,
+          `One in ${one} people of ${P(p)} takes ${name}. ${p.ruler.name} forbids it, and one in ${one} people is a criminal by morning`,
           `${p.ruler.name} of ${P(p)} makes ${name} a crime, after finding the palace guard asleep`,
         ]),
     p.cap,
@@ -171,6 +174,10 @@ function dark(w: World, h: Herbs, p: Polity, q: Habit, name: string, o: Polity |
           `In ${V(town)} there is a bakery that never bakes. It sells ${name}, and the watch has a key to the back door`,
           `Two families in ${V(town)} divide the streets between them, for the sale of ${name}. There are funerals about corners`,
           `A judge in ${V(town)} sends forty people to prison for ${name}, and goes home to have some`,
+          `The watch of ${V(town)} finds ${name} in a coffin, a cheese and a priest’s hat, and wonders what it did not find`,
+          `Everybody in ${V(town)} knows the house where ${name} is sold, except for the watch, which is there twice a week`,
+          `A boy in ${V(town)} earns more by whistling when the watch turns the corner than his father does by working. The house he stands in front of sells ${name}`,
+          `In ${V(town)} the price of ${name} is written on no wall and known to every child`,
         ]),
         town.cell,
       );

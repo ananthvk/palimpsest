@@ -361,6 +361,19 @@ export const RULES = {
     },
     needs: 'made up',
   },
+  flight: {
+    group: 'Peoples',
+    name: 'People who run',
+    says: 'A town that is sacked, starved, burned or told how to pray loses people by the road. They walk to a town that may let them in, live there in a quarter of their own and teach what they know. Some go home, some are driven on, and most are from there one day',
+    nums: {
+      run: [0, 4, 1, 'How many leave when something happens'],
+      teach: [0, 8, 1, 'How often they teach the town something'],
+      home: [0, 6, 1, 'How often some of them go home'],
+      drive: [0, 8, 1, 'How often a town drives them out'],
+      trade: [0, 8, 1, 'What relatives in other towns are worth to a market'],
+    },
+    needs: 'made up',
+  },
   relics: {
     group: 'Work and trade',
     name: 'Legendary things',

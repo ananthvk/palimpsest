@@ -174,6 +174,14 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## People who run
+
+- A new law, `flight` in `src/sim/flight/`. When a town is sacked, burned, starved, sick or told how to pray, part of it leaves. They look for a town that is near, large, quiet and full of people like themselves. Some die on the road, some are turned away at the first gate.
+- They live in a quarter named after the old town. They teach the town what they know if it is ready for it, are liked more or less, go home when it is quiet there, are driven out when the town is angry, or are from there one day. A people of another faith and speech can stay apart for centuries. That is worth something to the market.
+- Shown on the page of a town ("From elsewhere", with those who left it), on the page of a people ("Far from home"), as tents on the map for six years, and in the guide for writers.
+- Balance: in two worlds between 4 and 6 of 100 people alive had run at some time by year 1500, summed over all years. About one in ten dies on the way. It costs 1.1 ms of a year of 29 ms at year 1200.
+- Learned: the first version told all of it and filled the chronicle. Only large groups and one in four of the small ones are told now.
+
 ## The lines that came back hundreds of times
 
 - Four histories of 1,600 years were read with names and numbers taken out. "Is founded at" stood there 486 times, "ends, takes provinces from" 193 times, and 45 other lines more than 14 times. `src/sim/state-told.ts` now tells foundings, peaces, funerals, conversions, the end of a house and the birth of a people in parts, and `src/sim/divine/told.ts` does it for shrines. A founding looks at the river, the beach, the well, the pass and the herds. A funeral looks at the years, the wars and the land of the dead ruler.

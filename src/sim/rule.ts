@@ -229,7 +229,7 @@ export const REFORMS: Reform[] = [
     bar: 0.7,
     rate: 0.06,
     to: { owns: 'crown' },
-    tell: [p => `${p} takes its land back from the lords and pays its own soldiers`],
+    tell: [p => `${p} takes its land back from the lords and pays its own soldiers`, p => `A clerk in ${p} adds up what the lords cost. ${p} pays its own soldiers from now on`, p => `The lords of ${p} are thanked, and asked for the keys. The army is on wages`],
   },
   {
     when: (a, g) => crowned(g) && a.owns === 'crown' && !known(g, 'banking'),
@@ -237,7 +237,7 @@ export const REFORMS: Reform[] = [
     bar: 0.6,
     rate: 0.05,
     to: { owns: 'lords' },
-    tell: [p => `${p} pays its captains in land, because it has nothing else to pay them in`],
+    tell: [p => `${p} pays its captains in land, because it has nothing else to pay them in`, p => `There is no coin left in ${p}, so its captains are given villages`, p => `${p} hands out its fields to whoever will bring forty riders when called`],
   },
   {
     when: (a, g) => crowned(g) && a.who === 'one' && known(g, 'law'),
@@ -277,7 +277,7 @@ export const REFORMS: Reform[] = [
     bar: 0.5,
     rate: 0.08,
     to: { parts: 'commonwealth' },
-    tell: [p => `The lands of ${p} each open an assembly of their own. They keep one crown between them`],
+    tell: [p => `The lands of ${p} each open an assembly of their own. They keep one crown between them`, p => `Every land of ${p} wants its own hall to argue in, and gets one. The crown stays where it is`],
     big: true,
   },
   {
@@ -286,7 +286,7 @@ export const REFORMS: Reform[] = [
     bar: 0.75,
     rate: 0.07,
     to: { parts: 'federation' },
-    tell: [p => `${p} becomes a federation. Its provinces will write laws of their own`],
+    tell: [p => `${p} becomes a federation. Its provinces will write laws of their own`, p => `The provinces of ${p} are allowed to disagree by law. It is a federation`],
     big: true,
   },
   {
@@ -295,7 +295,7 @@ export const REFORMS: Reform[] = [
     bar: 0.85,
     rate: 0.05,
     to: { parts: 'unitary' },
-    tell: [p => `${p} ends the rights of its provinces. From today there is one law and one capital`],
+    tell: [p => `${p} ends the rights of its provinces. From today there is one law and one capital`, p => `The provincial halls of ${p} are locked, and the keys sent to the capital`, p => `${p} replaces many kinds of law with one, and the capital writes it`],
     big: true,
   },
   {
@@ -304,7 +304,7 @@ export const REFORMS: Reform[] = [
     bar: 1,
     rate: 0.06,
     to: { parts: 'confederation' },
-    tell: [p => `The provinces of ${p} take back everything but the flag. It is a confederation now`],
+    tell: [p => `The provinces of ${p} take back everything but the flag. It is a confederation now`, p => `The capital of ${p} is left with a flag, a clerk and a very large building. The provinces do the rest`],
   },
   {
     when: (a, g) => (free(g) || g.p.gov === 'republic') && a.who !== 'soldiers' && a.who !== 'machines',
@@ -325,7 +325,7 @@ export const REFORMS: Reform[] = [
     bar: 0.5,
     rate: 0.12,
     to: { who: 'many', how: 'vote' },
-    tell: [p => `The generals of ${p} go back to their barracks, and the ballot boxes are dusted`],
+    tell: [p => `The generals of ${p} go back to their barracks, and the ballot boxes are dusted`, p => `The generals of ${p} hold an election, and are surprised to find that they meant it`],
     big: true,
   },
   {
@@ -334,7 +334,7 @@ export const REFORMS: Reform[] = [
     bar: 0.7,
     rate: 0.09,
     to: { plan: 0.5 },
-    tell: [p => `${p} starts to pay for schools, doctors and old age out of one purse`],
+    tell: [p => `${p} starts to pay for schools, doctors and old age out of one purse`, p => `Being old, ill or six is no longer a private matter in ${p}. Everybody pays for it`],
   },
   {
     when: (a, g) => a.plan > 0.35 && a.owns === 'owners' && known(g, 'banking'),
@@ -353,7 +353,7 @@ export const REFORMS: Reform[] = [
     bar: 0.85,
     rate: 0.09,
     to: { owns: 'owners', plan: 0.3 },
-    tell: [p => `${p} lets people own shops again. The first queue is for the shop, not for the bread`],
+    tell: [p => `${p} lets people own shops again. The first queue is for the shop, not for the bread`, p => `A woman in ${p} opens a shop, and nobody arrests her. By spring the street is full of them`],
     big: true,
   },
   {
@@ -362,7 +362,7 @@ export const REFORMS: Reform[] = [
     bar: 0.85,
     rate: 0.06,
     to: { owns: 'owners', plan: 0.25 },
-    tell: [p => `The common workshops of ${p} are divided into shares, and the shares are soon sold`],
+    tell: [p => `The common workshops of ${p} are divided into shares, and the shares are soon sold`, p => `${p} sells its workshops. The buyers seem to have known the price beforehand`],
   },
   {
     when: a => (a.owns === 'commons' || a.owns === 'temple' || a.owns === 'crown') && a.who !== 'one',
@@ -370,7 +370,7 @@ export const REFORMS: Reform[] = [
     bar: 0.8,
     rate: 0.06,
     to: { owns: 'owners' },
-    tell: [p => `Land in ${p} may now be bought and sold like anything else, and fences follow`],
+    tell: [p => `Land in ${p} may now be bought and sold like anything else, and fences follow`, p => `A field in ${p} can have a price now, and a stranger can pay it`, p => `The common pasture of ${p} is measured, cut up and sold. The geese are the last to hear`],
   },
   {
     when: (a, g) => a.who === 'many' && !monarchic(g.p.gov) && known(g, 'coinage'),
@@ -378,7 +378,7 @@ export const REFORMS: Reform[] = [
     bar: 1.1,
     rate: 0.05,
     to: { who: 'guilds', how: 'wealth' },
-    tell: [p => `Votes in ${p} have a price now, and everyone knows it. The big houses of trade decide`],
+    tell: [p => `Votes in ${p} have a price now, and everyone knows it. The big houses of trade decide`, p => `Whoever pays for the roads in ${p} chooses where they go. The houses of trade are in charge`],
   },
   {
     when: (a, g) => (a.who === 'guilds' || a.who === 'few') && !monarchic(g.p.gov) && known(g, 'philosophy'),
@@ -386,7 +386,7 @@ export const REFORMS: Reform[] = [
     bar: 0.75,
     rate: 0.07,
     to: { who: 'many', how: 'vote' },
-    tell: [p => `The great families of ${p} give way, and everyone with a door of their own may vote`],
+    tell: [p => `The great families of ${p} give way, and everyone with a door of their own may vote`, p => `The great families of ${p} look out of the window and count the crowd. Afterwards the crowd may vote`],
   },
   {
     when: (a, g) => a.how === 'vote' && !monarchic(g.p.gov) && known(g, 'universities'),
@@ -394,7 +394,7 @@ export const REFORMS: Reform[] = [
     bar: 1.0,
     rate: 0.04,
     to: { who: 'scholars', how: 'exam' },
-    tell: [p => `${p} replaces its elections with an examination. There is a past paper on every wall`],
+    tell: [p => `${p} replaces its elections with an examination. There is a past paper on every wall`, p => `To govern ${p} one now has to pass a test. The first question is about grain`],
     big: true,
   },
   {
@@ -403,7 +403,7 @@ export const REFORMS: Reform[] = [
     bar: 0.5,
     rate: 0.09,
     to: { who: 'many', how: 'vote' },
-    tell: [p => `${p} fails its examiners, and holds an election`],
+    tell: [p => `${p} fails its examiners, and holds an election`, p => `Somebody asks who examined the examiners of ${p}. There is an election by summer`],
   },
   {
     when: (a, g) => !monarchic(g.p.gov) && a.who !== 'machines' && known(g, 'minds'),
@@ -411,7 +411,7 @@ export const REFORMS: Reform[] = [
     bar: 0.8,
     rate: 0.06,
     to: { who: 'machines', how: 'chosen', plan: 0.7 },
-    tell: [p => `${p} hands its budget to a machine for one year, and then forgets to ask for it back`],
+    tell: [p => `${p} gives its budget to a machine for one year, and then forgets to ask for it back`, p => `${p} lets a machine do the sums, then the plans, then the rest`],
     big: true,
   },
   {
@@ -420,7 +420,7 @@ export const REFORMS: Reform[] = [
     bar: 0.4,
     rate: 0.09,
     to: { who: 'many', how: 'vote', plan: 0.35 },
-    tell: [p => `${p} thanks its machine, and takes the keys back`],
+    tell: [p => `${p} thanks its machine, and takes the keys back`, p => `In ${p} people find that they miss being wrong. The machine is asked to stop deciding`],
     big: true,
   },
 ];
@@ -432,7 +432,7 @@ export const WONDERS: Reform[] = [
     bar: 1.0,
     rate: 0.06,
     to: { who: 'mages' },
-    tell: [p => `The mages of ${p} stop advising and start deciding`],
+    tell: [p => `The mages of ${p} stop advising and start deciding`, p => `The council of ${p} asks its mages for advice, and then notices that nobody has overruled them in years`],
     big: true,
   },
   {
@@ -441,7 +441,7 @@ export const WONDERS: Reform[] = [
     bar: 0.9,
     rate: 0.05,
     to: { who: 'dead' },
-    tell: [p => `${p} no longer trusts the living. From now on the dead are asked first`],
+    tell: [p => `${p} no longer trusts the living. From now on the dead are asked first`, p => `The last council of ${p} is buried, and goes on being asked`],
   },
   {
     when: a => a.who !== 'god',
@@ -449,7 +449,7 @@ export const WONDERS: Reform[] = [
     bar: 0.9,
     rate: 0.04,
     to: { who: 'god' },
-    tell: [p => `The highest seat in ${p} is left empty for a god. Someone still has to dust it`],
+    tell: [p => `The highest seat in ${p} is left empty for a god. Someone still has to dust it`, p => `${p} is ruled by a god now, through people who say what it meant`],
   },
   {
     when: a => a.who !== 'beast',
@@ -457,7 +457,7 @@ export const WONDERS: Reform[] = [
     bar: 0.8,
     rate: 0.04,
     to: { who: 'beast' },
-    tell: [p => `After one quarrel too many, ${p} lets a sacred animal choose. It chooses the left door`],
+    tell: [p => `After one quarrel too many, ${p} lets a sacred animal choose. It chooses the left door`, p => `${p} puts an animal on the seat of judgement. It has fewer relatives than the last one`],
   },
   {
     when: a => a.who !== 'one' && a.who !== 'many',
@@ -465,7 +465,7 @@ export const WONDERS: Reform[] = [
     bar: 0.7,
     rate: 0.04,
     to: { who: 'many' },
-    tell: [p => `People in ${p} say out loud that they could do it themselves, and then they do`],
+    tell: [p => `People in ${p} say out loud that they could do it themselves, and then they do`, p => `In ${p} the crowd outside the hall goes in, and sits down`, p => `Someone in ${p} proposes a show of hands. It is still going on when the old guard goes home`, p => `The square of ${p} decides something, and it is done. After that nobody asks anywhere else`],
   },
 ];
 

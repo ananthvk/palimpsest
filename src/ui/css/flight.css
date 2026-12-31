@@ -1,0 +1,14 @@
+.quarters {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.quarters li {
+  padding: 8px 0;
+}
+.quarters li + li {
+  border-top: 1px solid #d3dfdb;
+}
+.quarters p {
+  margin: 2px 0;
+}

@@ -3,6 +3,7 @@ import { CONCEPTS, personName, placeName, wordFor } from '../../sim/language';
 import { hash } from '../../sim/rng';
 import { TRAITS, type Culture, type World } from '../../sim/types';
 import { marriageOf } from '../family';
+import { abroad } from '../flight';
 import { feastInWords, feastsHere } from '../feasts';
 import { gamesHere, inWords } from '../games';
 import { lore } from '../lore';
@@ -37,6 +38,7 @@ export function peoples(w: World): string[] {
       const wed = marriageOf(w, c.id);
       const from = c.parents.map(i => w.cultures[i]?.name).filter(Boolean);
       const said = lore(w, c.id);
+      const far = abroad(w, c.id);
       return [
         `### The ${c.name}`,
         '',
@@ -60,6 +62,7 @@ export function peoples(w: World): string[] {
         ...gamesHere(w, c.id)
           .slice(0, 2)
           .map(g => point('They play', inWords(g).join('. '))),
+        ...(far ? [point('They live far from home too', `${count(far.people / 1000)} people in ${far.towns} other ${far.towns === 1 ? 'town' : 'towns'}. The largest: ${far.most[0].name} in ${far.most[0].town}. ${far.most[0].says.join('. ')}`)] : []),
         ...said.sayings.slice(0, 4).map(q => `- “${q.s}”: ${q.m.replace(/\.$/, '')}.`),
         '',
       ];

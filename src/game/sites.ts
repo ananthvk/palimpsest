@@ -17,7 +17,7 @@ import { packOf } from '../sim/fiction';
 import { upper } from '../sim/core';
 import type { World } from '../sim/types';
 
-export type SiteKind = 'haunt' | 'spirit' | 'den' | 'half' | 'spoiled' | 'camp' | 'fort' | 'mega' | 'door' | 'trial' | 'ring';
+export type SiteKind = 'haunt' | 'spirit' | 'den' | 'half' | 'spoiled' | 'camp' | 'fort' | 'mega' | 'door' | 'trial' | 'ring' | 'tents';
 export interface Site {
   id: string;
   kind: SiteKind;
@@ -229,6 +229,22 @@ export const SITES: ((w: World) => Site[])[] = [
           ],
         };
       }),
+  // Tents outside a town that has just taken people in. After some years they are a quarter, and part of the town.
+  w =>
+    (w.flight?.all ?? [])
+      .filter(q => !q.end && w.year - q.y < 6 && q.n > 1.5)
+      .map(q => ({
+        id: `tents${q.id}`,
+        kind: 'tents' as const,
+        look: q.n > 8 ? 2 : 1,
+        name: `Tents outside ${w.cities[q.to].name}`,
+        cell: w.cities[q.to].cell,
+        color: w.cultures[q.cul].color,
+        lines: [
+          `${(Math.round(q.n * 10) * 100).toLocaleString('en')} of the [[c${q.cul}|${w.cultures[q.cul].name}]], from [[t${q.from}|${w.cities[q.from].name}]]`,
+          `They came in ${q.y}. They left ${q.why}`,
+        ],
+      })),
   w => {
     const trials = packOf(w.cfg)?.stream?.trials;
     if (!trials) return [];

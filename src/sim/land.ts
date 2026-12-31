@@ -29,6 +29,7 @@ import { joined, lastPrayer, quakes } from './small-told';
 import { addCulture, traitsFor } from './create';
 import { creole, daughter, faithName, godName, langDist, personName, landName } from './language';
 import type { Culture, Religion, World } from './types';
+import type { StaticMap } from './terrain';
 import { fresh, ink, the, woven } from './core';
 import { burials } from './tellings';
 import { because, breeding, dawn } from './reasons';
@@ -130,24 +131,49 @@ export function nearCity(w: World, c: number): string {
   }
   return b ? V(w.cities[b]) : `the ${w.cultures[w.cul[c]]?.adj ?? 'empty'} country`;
 }
-export function disk(w: World, c: number, r: number, f: (i: number, fall: number) => void) {
-  const m = w.m;
+interface Ring {
+  cells: Int32Array;
+  fall: Float64Array;
+}
+/** The provinces around each province, by map and reach. A map never changes: digging makes a new one. */
+const rings = new WeakMap<StaticMap, Map<number, Ring[]>>();
+/** Larger circles, and those of an odd size, are asked for too seldom to be worth the room. */
+const WIDEST = 6;
+function ringAt(m: StaticMap, c: number, r: number): Ring {
   const x = m.sx[c];
   const y = m.sy[c];
   const x0 = Math.floor(x - r);
   const x1 = Math.floor(Math.min(x + r, x0 + m.w - 1));
   const y0 = Math.max(0, Math.floor(y - r));
   const y1 = Math.min(m.h - 1, Math.floor(y + r));
+  const cells: number[] = [];
+  const fall: number[] = [];
   for (let b = y0; b <= y1; b++) {
     for (let a = x0; a <= x1; a++) {
       const col = column(m, a);
       const i = b * m.w + col;
       if (col < 0 || !m.land[i]) continue;
-      // Squares all the way. This runs a few hundred thousand times a year.
       const d = sq(shorter(m, m.sx[i] - x)) + sq(m.sy[i] - y);
-      if (d <= r * r) f(i, 1 - d / (r * r));
+      if (d > r * r) continue;
+      cells.push(i);
+      fall.push(1 - d / (r * r));
     }
   }
+  return { cells: Int32Array.from(cells), fall: Float64Array.from(fall) };
+}
+/** Visits every province within `r` of one, with how near it is, from 1 here to 0 at the edge. */
+export function disk(w: World, c: number, r: number, f: (i: number, fall: number) => void) {
+  let ring: Ring;
+  if (r <= WIDEST && r % 0.5 === 0) {
+    let byReach = rings.get(w.m);
+    if (!byReach) rings.set(w.m, (byReach = new Map()));
+    let all = byReach.get(r);
+    if (!all) byReach.set(r, (all = []));
+    ring = all[c] ??= ringAt(w.m, c, r);
+  } else {
+    ring = ringAt(w.m, c, r);
+  }
+  for (let k = 0; k < ring.cells.length; k++) f(ring.cells[k], ring.fall[k]);
 }
 /** What those who live on their neighbours find around a cell, against 1. They take a little from everyone they find. */
 function feed(w: World, T: Tables, i: number, k: number): number {

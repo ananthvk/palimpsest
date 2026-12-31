@@ -62,12 +62,23 @@ export const quarterName = (w: World, q: Quarter): string => `Little ${w.cities[
 /** Few of them get into the chronicle: the large ones, and one in four of the rest. */
 const heard = (q: Quarter) => q.came > 6 || hash(q.id, q.from, 31) % 4 === 0;
 
+/** The battles of this year by the province they touch. Drawn up once a year, because every town asks. */
+const field = new Map<number, number>();
+function drawField(w: World) {
+  field.clear();
+  for (let k = 0; k < w.clash.length; k += 3) {
+    const cell = w.clash[k + 2];
+    if (!field.has(cell)) field.set(cell, k);
+    for (let d = 0; d < 8; d++) {
+      const j = w.m.nb[cell * 8 + d];
+      if (j >= 0 && !field.has(j)) field.set(j, k);
+    }
+  }
+}
 /** The two that fight here, if any do. */
 const fightAt = (w: World, cell: number): [Polity, Polity] | null => {
-  for (let k = 0; k < w.clash.length; k += 3) {
-    if (apart(w.m, w.clash[k + 2], cell) < 3) return [w.pol[w.clash[k]], w.pol[w.clash[k + 1]]];
-  }
-  return null;
+  const k = field.get(cell);
+  return k === undefined ? null : [w.pol[w.clash[k]], w.pol[w.clash[k + 1]]];
 };
 /** Comes after "They left". */
 const fled = (w: World, a: Polity, b: Polity) =>
@@ -278,6 +289,7 @@ function dwell(w: World, q: Quarter) {
 /** The law: who runs this year, and what becomes of those who ran before. */
 export function flight(w: World) {
   const s = (w.flight ??= { next: 1, ran: 0, died: 0, all: [], left: {} });
+  drawField(w);
   for (const q of [...s.all]) if (live(q)) dwell(w, q);
   for (const c of w.cities) if (c && !c.dead && c.pop > 3) flee(w, c);
   const over = s.all.length - s.all.filter(live).length - LAW.kept;

@@ -174,6 +174,12 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Circles are looked up, not measured
+
+- `disk` in `land.ts` visits every province within some reach. It measured the same circles again hundreds of thousands of times a year. It now remembers them for each map. Fingerprints of nine hundred years are the same as before.
+- People who flee look at a map of this year's battles, drawn once a year, and no longer compare every town with every battle. A battle now counts in its own province and the ones next to it. The law `flight` costs about half of what it did.
+- Measured with `scripts/laws-cost.ts`. The rest of the year is spread thinly over eighty laws, and no single one is worth a trick any more.
+
 ## Worlds that begin in modern times behave like it
 
 - A new state among people who can read about rights is a republic or a nation, declared in a town hall, not a clan with a chief. This also holds for empty lands late in any world.

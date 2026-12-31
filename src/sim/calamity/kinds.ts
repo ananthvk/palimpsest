@@ -144,6 +144,9 @@ export const CALAMITIES: Record<string, Calamity> = {
     says: at => [
       `The heat stands over ${at} for forty days. The wells go down, and tempers go up`,
       `Candles bend over in the windows of ${at}. The old are the first to go`,
+      `In ${at} the dogs lie in the fountains, and nobody sends them away`,
+      `It does not cool down at night any more in ${at}. People carry their beds onto the roofs, and the old are not carried down again`,
+      `The river at ${at} can be crossed in shoes. On its bed stands a stone that says: if you can read me, weep`,
     ],
   },
   locusts: {
@@ -156,6 +159,9 @@ export const CALAMITIES: Record<string, Calamity> = {
     tale: 'locusts',
     says: at => [
       `A brown cloud lands near ${at} and eats. When it leaves, it leaves the stones`,
+      `At noon it gets dark near ${at}, and the dark has wings. The fields are bare before anybody has found a drum to beat`,
+      `They come down on ${at} like rain and sound like fire. Afterwards even the broom handles have been gnawed`,
+      `Near ${at} the crop was the best in memory for eleven days. Then came the locusts`,
       `Locusts at ${at}. They eat the wheat, the thatch and a hat. After a week the people eat the locusts`,
     ],
   },
@@ -244,6 +250,9 @@ export const CALAMITIES: Record<string, Calamity> = {
     tale: 'flood',
     says: at => [
       `The moons stand in one line and pull together. The sea comes to ${at}, looks at the upper floors, and leaves in the morning`,
+      `All the moons are full at once over ${at}. It is very beautiful, and nobody looks behind them, where the sea is`,
+      `The tide at ${at} goes out until ships lie on their sides, and then remembers`,
+      `The moons agree for one night. At ${at} the harbour is in the second street by morning, with boats in it`,
     ],
   },
   mana: {
@@ -257,6 +266,10 @@ export const CALAMITIES: Record<string, Calamity> = {
     says: at => [
       `The magic in the ground at ${at} comes up all at once. For an hour everything that was ever said there is said again, aloud`,
       `A knot in the magic under ${at} bursts. The market lands upside down in a field, with the prices still on`,
+      `For one night in ${at} wishes come true, all of them, everybody's, at the same time. It takes a year to clear up`,
+      `At ${at} the magic slips. Shadows come loose and are found days later, some streets away`,
+      `Something under ${at} is wound too tight and lets go. The clocks run backwards, and so do three streets`,
+      `The copper at ${at} sings, then the glass, then the teeth. When it stops there is a hole where the well was`,
     ],
   },
   walkers: {

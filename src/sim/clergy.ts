@@ -515,6 +515,10 @@ function lives(w: World, r: Religion, s: See) {
             `The oldest temples meet after the death of ${was}. A list from ${p.ruler.name} of ${P(p)} lies on every chair. It has one name on it: ${headName(s)}`,
             `${was} is buried on one day, and ${headName(s)} is chosen on the next. ${P(p)} had paid for both`,
             `Nobody had heard of ${headName(s)} until ${was} died and ${p.ruler.name} of ${P(p)} mentioned the name`,
+      `${was} has died. ${p.ruler.name} of ${P(p)} weeps, and has ${headName(s)} brought in by the side door before noon`,
+      `${headName(s)} is the new head of the faith after ${was}, by the free choice of the temples and the wish of ${p.ruler.name}, in the other order`,
+      `After ${was} comes ${headName(s)}, who used to teach ${p.ruler.name} of ${P(p)} to read, and marks gently`,
+      `Three were thought of to follow ${was}. Two of them withdraw after dinner with ${p.ruler.name} of ${P(p)}. ${headName(s)} had not been invited, and is chosen`,
           ]),
     );
   }

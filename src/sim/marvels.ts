@@ -55,7 +55,16 @@ function genius(w: World) {
       w,
       'culture',
       cu.pop > 4000 ? 2 : 1,
-      `${who} of ${V(t)} writes the ${pick(w, ['Song', 'Book', 'Lament', 'Journey'])} of ${wordFor(w.langs, cu.lang, pick(w, ['sun', 'sea', 'king', 'mother', 'river'])).replace(/^./, x => x.toUpperCase())}. Every one of the ${C(cu)} knows it by heart`,
+      (() => {
+        const work = `the ${pick(w, ['Song', 'Book', 'Lament', 'Journey'])} of ${wordFor(w.langs, cu.lang, pick(w, ['sun', 'sea', 'king', 'mother', 'river'])).replace(/^./, x => x.toUpperCase())}`;
+        return fresh(w, [
+          `${who} of ${V(t)} writes ${work}. Every one of the ${C(cu)} knows it by heart`,
+          `${who} of ${V(t)} has written ${work}. Within a year the ${C(cu)} quote it to win arguments`,
+          `In ${V(t)} ${who} reads ${work} aloud, once, to nine people. Among the ${C(cu)} everybody's grandmother was one of the nine`,
+          `${work.replace(/^the/, 'The')} is finished in ${V(t)}. The ${C(cu)} name children after the people in it, also after the wicked ones. ${who} is asked to explain the end, and does not`,
+          `${who} of ${V(t)} was asked for a birthday verse and has written ${work}. The ${C(cu)} teach it to children before they can count`,
+        ]);
+      })(),
       i,
     );
   } else if (kind === 'sage') {
@@ -180,7 +189,14 @@ function voyage(w: World, i: number, who: string) {
       w,
       'trade',
       2,
-      `${who} sails from ${nearCity(w, i)} and after ${Math.max(3, Math.round(d / 9))} weeks at sea plants the flag of ${P(p)} on a far shore. The settlers call it ${name}`,
+      fresh(w, [
+        `${who} sails from ${nearCity(w, i)} and after ${Math.max(3, Math.round(d / 9))} weeks at sea plants the flag of ${P(p)} on a far shore. The settlers call it ${name}`,
+        `${Math.max(3, Math.round(d / 9))} weeks out of ${nearCity(w, i)} the water is green and smells of land. ${who} claims all of it for ${P(p)}, and calls it ${name} before going ashore`,
+        `The goats go ashore first. Then ${who} of ${nearCity(w, i)}, with the flag of ${P(p)}. The place is called ${name}`,
+        `${who} had promised the crew from ${nearCity(w, i)} to turn round after ten more days. On the ninth there are birds. ${P(p)} has a colony, ${name}`,
+        `${P(p)} owns a beach at the other end of the sea. ${who} of ${nearCity(w, i)} builds a fence on it, and names it ${name}`,
+        `${who} left ${nearCity(w, i)} with seeds, nails and a priest. On a far shore the nails are used first. ${name} belongs to ${P(p)}`,
+      ]),
       best,
     );
   } else {

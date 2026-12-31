@@ -482,7 +482,12 @@ function settle(w: World, pan: Pan, b: Bond) {
     say(
       w,
       2,
-      `After ${years} years ${A.name} and ${B.name} stop fighting. Neither can say who won, and nobody dares to ask`,
+      fresh(w, [
+        `After ${years} years ${A.name} and ${B.name} stop fighting. Neither can say who won, and nobody dares to ask`,
+        `${A.name} and ${B.name} have fought for ${years} years and are tired. The temples of both hold a feast of victory on the same day`,
+        `The war between ${A.name} and ${B.name} ends as weather does. After ${years} years it is simply not there in the morning`,
+        `After ${years} years ${A.name} and ${B.name} agree on one thing, which is that the other one started it. There is peace`,
+      ]),
     );
     return;
   }

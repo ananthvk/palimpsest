@@ -1,7 +1,7 @@
 // Art. When a town has more than it eats, somebody carves, weaves or paints. What they make it of comes from the country,
 // what they show is something that is really there or really happened, and how they show it is the manner of their school.
 // Schools rise against their teachers. Pieces are carried off, smashed for their faces, melted for spears, and forgotten.
-import { C, P, V, ev } from '../core';
+import { C, P, V, ev, fresh } from '../core';
 import { clamp } from '../dmath';
 import { R } from '../kinds';
 import { personName } from '../language';
@@ -376,8 +376,19 @@ function wear(w: World, x: Piece) {
           'war',
           loud(),
           home
-            ? `${P(w.pol[o])} brings ${what(x)} home to ${V(to)}. It is hung a little higher than before`
-            : `The soldiers of ${P(w.pol[o])} carry ${what(x)} from ${V(c)} to ${V(to)}. A pale square is left on the wall`,
+            ? fresh(w, [
+                `${P(w.pol[o])} brings ${what(x)} home to ${V(to)}. It is put up a little higher than before`,
+                `After a long time abroad ${what(x)} is back in ${V(to)}. Somebody has kept the old nail`,
+                `${V(to)} has ${what(x)} again. ${P(w.pol[o])} calls it justice, and charges for entry`,
+              ])
+            : fresh(w, [
+                `The soldiers of ${P(w.pol[o])} carry ${what(x)} from ${V(c)} to ${V(to)}. The place where it was stays empty`,
+                `${what(x)} leaves ${V(c)} in a crate, under straw. ${P(w.pol[o])} has made room for it in ${V(to)}`,
+                `An officer of ${P(w.pol[o])} signs a receipt for ${what(x)}, and takes it from ${V(c)} to ${V(to)}. ${V(c)} still has the receipt`,
+                `${P(w.pol[o])} says that ${what(x)} will be safer in ${V(to)}. ${V(c)} had not known that it was in danger`,
+                `In ${V(to)} people queue to see ${what(x)}. A sign says where it is from, ${V(c)}, and not how it came`,
+                `${what(x)} is taken from ${V(c)} to ${V(to)} by ${P(w.pol[o])}. A painter in ${V(c)} makes a copy, from memory and in anger`,
+              ]),
           to.cell,
         );
       }

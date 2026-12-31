@@ -174,6 +174,10 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## More ways to tell the common things
+
+- Plagues, new peoples, vassals, stolen art, colonies, great poems, bought heads of faith, dead gods' heavens, joined faiths, great works, wars of gods, locusts, heat, tides and loose magic got four to six more wordings each.
+
 ## Journeys, and the world as each people knows it
 
 - New law `journeys` (`src/sim/journeys/`). Somebody leaves a town to see what lies behind the part of the world their people knows. A ruler, a house of trade or a faith pays, or nobody does. They move over real ground, note what is really there, are held as spies by enemies, die of things that fit the place, stay somewhere, or come home.

@@ -83,6 +83,10 @@ export const BLOWS: Blow[] = [
       return fresh(w, [
         `${g.name} breathes on the fields around ${at}, and the grain turns black. It belonged to the people of ${v.name}`,
         `Nothing green is left near ${at}. ${g.name} has a long arm, and ${v.name} did not see it coming`,
+      `The seed at ${at} comes up grey. ${v.name} had promised those people a good year, and ${g.name} had heard it`,
+      `${g.name} walks once round the fields of ${at} at night. In the morning the birds go somewhere else. It was the bread of those who pray to ${v.name}`,
+      `At ${at} they bring the harvest home in one basket. They ask ${v.name} why. The answer is ${g.name}`,
+      `Milk turns and ears stay empty around ${at}. ${g.name} calls it a letter to ${v.name}`,
       ]);
     },
   },

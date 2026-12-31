@@ -1,7 +1,7 @@
 // Souls. What can think leaves one when it dies. After a while among the dead each goes back into the quiet, and is born
 // again. When the quiet is empty a new one has to grow, which is slow where many have been eaten. So the books always
 // balance: everybody who ever had a soul is alive, waiting, in a land that a god keeps, on the road, held, or eaten.
-import { F, ev, woven } from '../core';
+import { F, ev, fresh, woven } from '../core';
 import { placeForDead } from '../divine/told';
 import { clamp } from '../dmath';
 import { isReal } from '../real';
@@ -82,7 +82,12 @@ function build(w: World, s: Souls) {
         w,
         s,
         l,
-        `The last of the faithful of ${F(w.religions[l.rel])} is gone, and so is the place they were going to`,
+        fresh(w, [
+          `The last of the faithful of ${F(w.religions[l.rel])} is gone, and so is the place they were going to`,
+          `Nobody prays to ${F(w.religions[l.rel])} any more, and what was promised there cannot be kept up by the dead alone`,
+          `The hereafter of ${F(w.religions[l.rel])} was held up by people who thought of it. The last of them has stopped`,
+          `With nobody left who believes in ${F(w.religions[l.rel])}, its gates stand open and then there are no gates`,
+        ]),
       );
     } else if (!l.fell && w.religions[l.rel].died) l.fell = w.year;
   }

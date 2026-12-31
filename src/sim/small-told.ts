@@ -252,6 +252,10 @@ export const joined = (a: string, b: string, x: string): string[][] => [
     `Where ${a} and ${b} have used the same roof for long enough, the children pray to both at once. It gets a name, ${x}`,
     `Between ${a} and ${b} there is a country where nobody could say which of the two they hold. Now they can: ${x}`,
     `A priest of ${a} and a priest of ${b} quarrel over one altar and find that they agree. Both are thrown out, and begin ${x}`,
+      `For years people have gone to ${a} in the morning and to ${b} in the evening, to be on the safe side. The safe side has a name now: ${x}`,
+      `${x} takes the feasts of ${a} and the songs of ${b}. The fasts of both are found to be a misunderstanding`,
+      `A child asks why ${a} and ${b} say the same thing in different hats. It takes the grown ups eleven years to answer, and the answer is ${x}`,
+      `The holy books of ${a} and ${b} are bound together by a thrifty binder. Those who read it from end to end call themselves ${x}`,
   ],
 ];
 /** A kind of magic that nobody can do any more. `by` is the faith that saw to it, if one did. */

@@ -1446,6 +1446,10 @@ function splendour(w: World, p: Polity) {
       `After a generation of scaffolding, the ${nm.replace(` of ${c.name}`, '')} stands finished in ${V(c)}. ${p.ruler.name} of ${P(p)} cries at the opening`,
       `The ${nm.replace(` of ${c.name}`, '')} opens in ${V(c)}. It cost ${P(p)} three times what ${p.ruler.name} was told`,
       `${V(c)} has a new skyline: ${p.ruler.name} of ${P(p)} has finished the ${nm.replace(` of ${c.name}`, '')}`,
+      `The scaffolding comes down in ${V(c)}, and there is the ${nm.replace(` of ${c.name}`, '')}. ${p.ruler.name} of ${P(p)} makes a speech that nobody can hear over the pigeons`,
+      `${p.ruler.name} of ${P(p)} opens the ${nm.replace(` of ${c.name}`, '')} in ${V(c)}. The builder is asked never to build another like it, and thinks that this is praise`,
+      `The ${nm.replace(` of ${c.name}`, '')} in ${V(c)} is done. Some of the masons were born on it. ${P(p)} is proud, and poor`,
+      `${V(c)} has the ${nm.replace(` of ${c.name}`, '')} now, and nowhere to put the carts of those who come to see it. ${P(p)} had not thought of that`,
     ]),
     c.cell,
   );

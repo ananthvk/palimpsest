@@ -866,6 +866,11 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
           `${L.ruler.name} keeps the crown and loses the last word. ${P(L)} becomes a vassal of ${P(X)}`,
           `${L.ruler.name} sends salt, earth and a daughter to ${P(X)}. From now on ${P(L)} pays for its peace`,
           `The treaty is read aloud twice so ${L.ruler.name} can hear it. ${P(L)} becomes a vassal of ${P(X)}`,
+      `${P(L)} will pay every autumn, and ${P(X)} will call it a gift. ${L.ruler.name} is allowed to stay`,
+      `${L.ruler.name} is received by ${P(X)} on a lower chair. ${P(L)} is a vassal, and has a lower chair made for its own visitors`,
+      `The seal of ${P(L)} is still used. It is kept in a drawer of ${P(X)}`,
+      `${P(L)} may have no wars of its own any more. ${P(X)} will let ${L.ruler.name} know which ones to join`,
+      `A son of ${L.ruler.name} goes to live at the court of ${P(X)}, for his education. ${P(L)} understands, and does as it is told`,
         ]),
         L.cap,
       );

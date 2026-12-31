@@ -1,0 +1,26 @@
+{
+  "name": "V1",
+  "since": "2026-12-31",
+  "map": { "w": 132, "h": 82, "shape": "continents", "land": 0.38 },
+  "levels": {
+    "fast": [
+      { "nature": "earth", "seeds": [1, 4], "years": 400 },
+      { "nature": "magic", "seeds": [1, 1], "years": 300 },
+      { "nature": "fantasy", "seeds": [1, 1], "years": 300 }
+    ],
+    "normal": [
+      { "nature": "earth", "seeds": [1, 20], "years": 1500 },
+      { "nature": "magic", "seeds": [1, 3], "years": 1500 },
+      { "nature": "fantasy", "seeds": [1, 3], "years": 1500 },
+      { "nature": "generated", "seeds": [1, 4], "years": 1500 }
+    ],
+    "deep": [
+      { "nature": "earth", "seeds": [101, 150], "years": 1500 },
+      { "nature": "magic", "seeds": [101, 108], "years": 1500 },
+      { "nature": "fantasy", "seeds": [101, 108], "years": 1500 },
+      { "nature": "generated", "seeds": [101, 110], "years": 1500 },
+      { "nature": "earth", "seeds": [201, 204], "years": 6000 }
+    ]
+  },
+  "seal": "fa5c433530"
+}

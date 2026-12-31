@@ -2,6 +2,12 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## A fixed benchmark, and calmer wars
+- `bench/`: benchmark V1, with levels fast, normal and deep. Each run keeps every number of every world and is held against the last good run, seed by seed. Read `bench/README.md`. GitHub runs it (`.github/workflows`).
+- `scripts/score/strife.ts`: finer measures of war. A realm was at war half of the time, but only 6% of people lived where it was fought. What was off was the length: 8.4 years on average.
+- `readiness` in `src/sim/war.ts`: a war can end once somebody holds enough, once nothing has moved for years, or under a ruler who did not begin it. Number `diplomacy.peace`. Measured on 18 worlds: wars last 3.7 years, a realm is at war 32% of the time, realms live 104 years instead of 91, and nothing became duller.
+- `scripts/commit.sh` takes in what others pushed before it pushes.
+
 ## Icons come from one baked picture
 - The owner saw that the map draws its icons stroke by stroke and asked for them to be baked by a script. `npm run icons` paints 277 of them onto one sheet, and the map copies them from it. Icons in a realm's colour are put together once and kept. See interface.md.
 - `scripts/draws.mjs` is new and counts calls to the canvas. It showed something larger: towns, places and names were drawn again with every small movement, about 25 times a second, on a map that stood still. Now only when something changed.

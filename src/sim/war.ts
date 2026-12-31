@@ -735,6 +735,20 @@ export function widowed(w: World) {
     if (w.pol[W.a[0]].died || w.pol[W.d[0]].died) settleWar(w, W);
   }
 }
+/**
+ * How near a war is to its end for other reasons than exhaustion. Most wars are about one thing: once somebody has it, or once
+ * nothing has moved for years, there is little left to fight for. A new ruler did not begin it. Where a faith or a country of
+ * one's own is at stake, none of that counts for much, so a few wars go on for a very long time.
+ */
+function readiness(w: World, W: War, a: Polity, d: Polity, wonA: number, wonD: number): number {
+  const lead = Math.abs(wonA - wonD);
+  const settled = lead > 0.12 ? 0.24 + 0.6 * Math.min(1, lead) : 0;
+  const stuck = Math.min(0.6, 0.14 * (W.idle ?? 0));
+  const heirs = (a.ruler.from > W.from ? 0.12 : 0) + (d.ruler.from > W.from ? 0.12 : 0);
+  const talk = 0.5 + 0.5 * (a.ruler.dipl + d.ruler.dipl) - 0.3 * Math.max(a.ruler.amb, d.ruler.amb);
+  const stubborn = W.holy || W.cause === 'independence' || W.cause === 'succession' ? 0.35 : 1;
+  return (settled + stuck + heirs) * Math.max(0.2, talk) * stubborn * num(w, 'diplomacy.peace');
+}
 function settleWar(w: World, W: War) {
   const a = w.pol[W.a[0]];
   const d = w.pol[W.d[0]];
@@ -755,6 +769,8 @@ function settleWar(w: World, W: War) {
   }
   for (const q of W.d) for (const i of cellsOf(q)) if (w.occ[i] && W.a.includes(w.occ[i])) ta++;
   for (const q of W.a) for (const i of cellsOf(q)) if (w.occ[i] && W.d.includes(w.occ[i])) td++;
+  if (ta + td === W.takenA + W.takenD) W.idle = (W.idle ?? 0) + 1;
+  else W.idle = 0;
   W.takenA = ta;
   W.takenD = td;
   const dl = cellsOf(d.id).length;
@@ -764,7 +780,8 @@ function settleWar(w: World, W: War) {
   const x = Math.max(W.exA, W.exD);
   a.exhaust = Math.max(a.exhaust, Math.min(1, W.exA));
   d.exhaust = Math.max(d.exhaust, Math.min(1, W.exD));
-  if (x >= 1 || (yrs > 2 && chance(w, x * x * 0.28)) || yrs > 40) {
+  const tired = yrs > 2 ? x * x * 0.28 : 0;
+  if (x >= 1 || chance(w, tired + readiness(w, W, a, d, ta / dl, td / al)) || yrs > 40) {
     peace(w, W, ta > td * 1.2 && ta > 0 ? 'a' : td > ta * 1.2 ? 'd' : '', '');
   }
 }

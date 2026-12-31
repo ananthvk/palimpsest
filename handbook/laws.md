@@ -252,6 +252,7 @@ Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not e
 **Neighbours** (`diplomacy`, cannot be switched off). Fear, envy, old wars and marriages decide who fights whom.
 
 - `swallow` 1, from 0 to 3. How often a beaten realm vanishes whole, where 1 is usual
+- `peace` 1, from 0 to 5. How readily those at war come to terms before they are worn out, where 1 is usual
 - `temper` 1, from 0 to 5. How easily a ruler goes to war with a neighbour, where 1 is usual
 
 **Raids** (`raids`). Small fights short of war: cattle taken by night, a boundary stone moved by hand.

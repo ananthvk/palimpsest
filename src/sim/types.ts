@@ -309,6 +309,7 @@ export interface War {
   dead: number;
   holy: boolean;
   /** What it was fought over, if it was a thing. */ good?: string;
+  /** For how many years no land has changed hands. */ idle?: number;
   /** The last year its soldiers were said to starve. */ hungry?: number;
   /** What was foretold before it began. See divine/omens.ts. */ omen?: {
     k: number;

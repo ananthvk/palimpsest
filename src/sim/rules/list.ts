@@ -269,6 +269,7 @@ export const RULES = {
     core: true,
     nums: {
       swallow: [0, 3, 1, 'How often a beaten realm vanishes whole, where 1 is usual'],
+      peace: [0, 5, 1, 'How readily those at war come to terms before they are worn out, where 1 is usual'],
       temper: [0, 5, 1, 'How easily a ruler goes to war with a neighbour, where 1 is usual'],
     },
   },

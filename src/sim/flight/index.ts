@@ -5,6 +5,7 @@ import { apart } from '../around';
 import { C, F, P, V, addCul, addRel, ev, know, learn, woven } from '../core';
 import { clamp } from '../dmath';
 import { chance, hash, pick } from '../rng';
+import { thrive } from '../realm';
 import { num } from '../rules';
 import { PRE, TECHS } from '../tech';
 import type { City, World } from '../types';
@@ -257,7 +258,7 @@ function dwell(w: World, q: Quarter) {
     return;
   }
   // Somebody with a cousin in every harbour is good for trade.
-  if (q.keeps) town.trade *= 1 + 0.004 * num(w, 'flight.trade');
+  if (q.keeps) thrive(town, 0.004 * num(w, 'flight.trade'));
 }
 /** The law: who runs this year, and what becomes of those who ran before. */
 export function flight(w: World) {

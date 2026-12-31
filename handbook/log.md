@@ -174,6 +174,12 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## A market that fed on itself
+
+- For about an hour the live site had a fault: old quarters of people from elsewhere multiplied the trade of their town each year, with no limit, and with several of them in one town the trade grew for ever. By year 1600 one town had more trade than there is money.
+- `thrive` in `realm.ts` exists for exactly this: whatever helps a large market helps it less. The quarters and the lucky relics use it now.
+- Found by accident, while looking at numbers for something else. The stability script, the fuzz and `tests/sane.test.ts` now look at the largest market and the largest town.
+
 ## Soldiers for hire
 
 - A new law, `companies` in `src/sim/companies/`. A long war ends, the treasury is empty, and part of the army stays together under a captain. It looks for a realm at war that has money and is close enough, and adds to its strength, at most half again. Unpaid, it goes over to the enemy, takes its wages out of a town, is given land, or its captain takes the throne of a small realm. Idle, it shrinks, plunders, settles or is broken up. Two companies on two sides sometimes agree that nobody gets hurt.

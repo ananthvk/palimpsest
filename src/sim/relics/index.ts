@@ -13,6 +13,7 @@ import type { Master } from '../learning';
 import { metalName, metalOf } from '../metals';
 import { USES } from '../metals/uses';
 import { say, type Idea } from '../naming';
+import { thrive } from '../realm';
 import { chance, pick, rint, wpick } from '../rng';
 import { num } from '../rules';
 import { TK, has } from '../tech';
@@ -401,7 +402,7 @@ function withTown(w: World, x: Relic) {
     return;
   }
   const luck = has_(x, 'luck');
-  if (luck) c.trade *= 1 + 0.004 * luck;
+  if (luck) thrive(c, 0.004 * luck);
 }
 function withLine(w: World, x: Relic) {
   const h = w.bloods?.[x.keep.id - 1];

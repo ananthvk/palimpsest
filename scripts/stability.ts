@@ -27,6 +27,8 @@ interface Report {
   /** Places where a number is not a number. */
   broken: string[];
   replay: boolean;
+  /** The most trade that any town had. Above a few thousand something feeds on itself. */
+  market: number;
 }
 
 /** An event's wording without its names and numbers. */
@@ -44,7 +46,7 @@ function broken(x: unknown, path: string, out: string[], seen = new Set<unknown>
   if (ArrayBuffer.isView(x)) {
     const a = x as unknown as Float64Array;
     if ((x instanceof Float32Array || x instanceof Float64Array) && a.some(v => !Number.isFinite(v)))
-      out.push(path);
+      {out.push(path);}
     return;
   }
   const inside = x instanceof Map ? [...x] : Object.entries(x);
@@ -82,6 +84,7 @@ function watch(seed: number, nature: string, years: number): Report {
     mostUsed: 0,
     years,
     broken: [],
+    market: 0,
     replay: true,
   };
   const used = new Map<string, number>();
@@ -110,6 +113,7 @@ function watch(seed: number, nature: string, years: number): Report {
       r.top.push(Math.round((100 * Math.max(0, ...cells)) / Math.max(1, all)));
       r.realms.push(cells.length);
       r.people.push(Math.round(w.stats.pop / 1000));
+      for (const c of w.cities) if (c && !c.dead) r.market = Math.max(r.market, c.trade);
     }
     if (w.year % 1000 === 500) {
       broken(w, 'w', r.broken);
@@ -133,8 +137,9 @@ function complaints(r: Report): string[] {
   const giant = r.top.slice(2).filter(t => t > 60).length;
   if (giant > 1) out.push(`one realm held over 60% of the land at ${giant} readings`);
   if (r.realms.slice(2).some(n => n < 4))
-    out.push(`only ${Math.min(...r.realms.slice(2))} realms at some time`);
+    {out.push(`only ${Math.min(...r.realms.slice(2))} realms at some time`);}
   if (r.people.some((p, i) => i > 2 && p < 1)) out.push('almost nobody left alive at some time');
+  if (r.market > 3000) out.push(`a town had ${r.market.toFixed(0)} of trade, where a few hundred is a lot`);
   if (r.news > 26) out.push(`${r.news.toFixed(0)} events a year is more than anyone can read`);
   if (r.news < 1) out.push('hardly anything happens');
   if (r.mostUsed * 25 > r.years) out.push(`one sentence was used ${r.mostUsed} times`);

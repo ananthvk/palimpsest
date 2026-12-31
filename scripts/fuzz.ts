@@ -52,6 +52,7 @@ for (let s = s0; s < s0 + n; s++) {
     old = now;
     now = new Set();
     index(w);
+    for (const c of w.cities) if (c && !c.dead && !(c.pop >= 0 && c.trade < 5000)) B('market');
     // A write to no province at all leaves something that a copy of the world does not have.
     for (const [k, a] of Object.entries(w)) {
       if (ArrayBuffer.isView(a) && ('undefined' in a || 'NaN' in a || '-1' in a)) {

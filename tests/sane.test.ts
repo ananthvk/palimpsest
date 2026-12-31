@@ -16,6 +16,12 @@ describe('the world', () => {
       expect(w.cul[i]).toBeGreaterThan(0);
       if (w.own[i]) expect(w.pol[w.own[i]].died).toBe(0);
     }
+    // Whatever helps a market must help a large one less, or one town ends up with more trade than the world.
+    for (const c of w.cities) {
+      if (!c || c.dead) continue;
+      expect(c.trade, c.name).toBeLessThan(3000);
+      expect(c.pop, c.name).toBeLessThan(w.stats.pop * 0.25 + 100);
+    }
     const ghosts = map.landCells.filter(i => w.occ[i] && w.pol[w.occ[i]].died);
     step(w);
     for (const i of ghosts) expect(w.occ[i] && w.pol[w.occ[i]].died).toBeFalsy();

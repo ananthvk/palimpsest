@@ -9,6 +9,7 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 - A press on a map of one thing opens the page of the place as that map sees it (`ui/Here.tsx`, titles in `map/here.ts`). The general page is one press further. A town opens only where its dot is. Before, a press anywhere in its province opened a town that could not be seen.
 - `scripts/views.mjs` puts every map of one late world on one sheet, to look for crowding.
 - Learned: a title and the line beside the pointer must read the same layer, or they differ by a rounding. And a sentence about a biome must hold on every world: "wet winters" was wrong for a place whose rain falls in summer.
+
 ## A fixed benchmark, and calmer wars
 - `bench/`: benchmark V1, with levels fast, normal and deep. Each run keeps every number of every world and is held against the last good run, seed by seed. Read `bench/README.md`. GitHub runs it (`.github/workflows`).
 - `scripts/score/strife.ts`: finer measures of war. A realm was at war half of the time, but only 6% of people lived where it was fought. What was off was the length: 8.4 years on average.

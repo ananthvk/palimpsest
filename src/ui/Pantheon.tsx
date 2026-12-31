@@ -31,8 +31,8 @@ function Choose() {
       </header>
       <p>
         They will be the first to hear you. A god lives on worship: the more people pray to you, the more
-        miracles you can afford. Three other gods are choosing too. Win three in five souls before any of them
-        does.
+        miracles you can afford. Three other gods are choosing too. Win three in five of all souls, or lead
+        when the age of gods closes.
       </p>
       <ul className="cards">
         {cs.map(x => (

@@ -174,6 +174,15 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Worlds that begin in modern times behave like it
+
+- A new state among people who can read about rights is a republic or a nation, declared in a town hall, not a clan with a chief. This also holds for empty lands late in any world.
+- In the worlds of fiction nothing that everybody already knows is "the first anywhere": buildings, ways of fighting, villages. Lands away from the coast have also heard of boats, so nobody has to steal them or be given them by a god.
+- Clans no longer walk about where books are printed.
+- When a god sends a genius with something the same people already know elsewhere, it is told as a teacher who brings it.
+- Forts in the worlds of fiction are "Fort X", "X's Hold" or "X's Watch". Before, a fort of a king was only called by the name of the king, and the text said that somebody opened the king from inside.
+- Lesson: read the first sixty years of each ready world. The laws were written for a world that starts with a bonfire.
+
 ## What one people says about the others
 
 - The page of a people has a new part, "What they say about the others". Each saying grows out of something in the world: how the others differ most from them, the last war between them, a tall tale a traveller brought home, or a people nobody has been to see.

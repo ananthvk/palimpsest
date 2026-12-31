@@ -72,7 +72,8 @@ function grow(w: World, b: Band) {
   if (next <= b.stage) return;
   b.stage = (b.stage + 1) as Stage;
   if (b.stage === 3) {
-    const first = !w.firsts.village;
+    // A world can begin with towns in it, and then no village is the first.
+    const first = !w.firsts.village && w.cities.length < 2;
     if (first) w.firsts.village = w.year;
     ev(
       w,
@@ -103,6 +104,8 @@ export function bands(w: World) {
         j => (w.own[j] || w.city[j] ? 0 : w.pop[j]),
       );
       if (i === undefined || w.pop[i] < BANDS.least || all.length >= BANDS.most) continue;
+      // Whoever has printed books has post, a tax office and a street to live in.
+      if (know(w, i, TK.printing)) continue;
       if (all.some(b => !b.gone && apart(m, b.cell, i) < 14)) continue;
       begin(w, i);
     }

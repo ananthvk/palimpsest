@@ -98,7 +98,8 @@ export function packForm(w: World, gov: Gov, stem: string, adj: string, n: numbe
 function schooling(w: World, from: number) {
   for (const t of TECHS) {
     if (t.off || t.era > from || t.mana) continue;
-    for (const i of w.m.landCells) if (t.where !== 'coast' || w.m.coast[i]) learn(w, i, t.id);
+    // Also inland: nobody there needs a compass, but everybody has read about it.
+    for (const i of w.m.landCells) learn(w, i, t.id);
     w.firsts[t.key] = 1;
   }
 }

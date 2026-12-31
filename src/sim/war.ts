@@ -370,7 +370,7 @@ function riches(w: World, a: Polity, d: Polity): string {
   const n = pick(w, g);
   const x = n === 15 ? 'fishing grounds' : (w.m.nat?.goods ?? RESOURCES)[n].toLowerCase();
   return fresh(w, [
-    `it has ${x} and ${P(a)} has none`,
+    `it has ${x}, which cannot be found in ${P(a)}`,
     ...([1, 2, 3, 4, 6, 10, 13, 14].includes(n) ? [`there is ${x} under those hills`] : []),
     `it will not name a price for its ${x}`,
     `the merchants want ${x} and have stopped asking politely`,

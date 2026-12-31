@@ -61,6 +61,9 @@ const PLURAL: Record<string, string> = {
   embraces: 'embrace',
   chooses: 'choose',
   recognises: 'recognise',
+  was: 'were',
+  has: 'have',
+  goes: 'go',
 };
 /** The Clans of Vel march, the Kingdom of Vel marches. */
 /** Writes down that a city was hurt, for its map. The latest dozen are kept. */
@@ -76,7 +79,7 @@ export const scar = (w: World, c: City, harm: number, how: string) => {
 };
 export const agree = (s: string) =>
   s.replace(
-    /((?:^|[.:] )[Tt]he \[\[p\d+\|(?:Clans of [^\]]+|Free (?:Towns|Lands|Folk) of [^\]]+|[^\]]+ Tribes)\]\] )(is|moves its|rises again: its|marches|embraces|chooses|recognises|bends|stops|conquers|swallows|inherits|becomes|absorbs|burns|falls|breaks|drinks|leaves|learns|attacks|declares|takes|joins|closes|allows|sends|forbids)\b/g,
+    /((?:^|[.:] )[Tt]he \[\[p\d+\|(?:Clans of [^\]]+|Free (?:Towns|Lands|Folk) of [^\]]+|[^\]]+ Tribes)\]\] )(is|moves its|rises again: its|marches|embraces|chooses|recognises|bends|stops|conquers|swallows|inherits|becomes|absorbs|burns|falls|breaks|drinks|leaves|learns|attacks|declares|takes|joins|closes|allows|sends|forbids|ends|was|has|goes|gives|loses|builds|begins|pays|wins|starts)\b/g,
     (_, a: string, v: string) => a + (PLURAL[v] ?? v.slice(0, v.endsWith('sses') ? -2 : -1)),
   );
 /** Picks a line that has not been used lately, so the chronicle does not repeat itself. */

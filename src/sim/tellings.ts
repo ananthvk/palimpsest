@@ -39,7 +39,7 @@ export const lastTaken = (x: string, l: string) => [
     `${x} swallows the last of ${l}`,
     `The last province of ${l} goes to ${x}`,
     `${l} was down to one valley. Now the valley belongs to ${x}`,
-    `There is no ${l} any more. What was left of it belongs to ${x}`,
+    `${x} looks for the border with ${l}, and there is only the one behind it`,
     `${l} ends, and the end has a date and a signature from ${x}`,
     `The last garrison of ${l} opens its gate to ${x}`,
   ],

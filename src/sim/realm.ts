@@ -359,7 +359,12 @@ export function stateBirth(w: World) {
       cu.id,
       w.rel[i],
       i,
-      herd && !farm
+      // Whoever has read about rights does not start again with a chief.
+      know(w, i, TK.enlighten)
+        ? chance(w, 0.6)
+          ? 'nation'
+          : 'republic'
+        : herd && !farm
         ? 'horde'
         : herd && m.fert[i] < 0.4
           ? 'horde'
@@ -394,6 +399,7 @@ export function stateBirth(w: World) {
               dry: m.moist[i] < 0.27 && m.temp[i] > 0.4,
               high: m.rough[i] > 0.55,
               herds: p.gov === 'horde',
+              modern: know(w, i, TK.enlighten),
             }),
           ),
       i,

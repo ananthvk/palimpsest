@@ -152,7 +152,9 @@ function strike(w: World, i: number, r: R) {
     'trade',
     first ? 2 : 1,
     fresh(w, [
-      `Surveyors find ${good} under ${at}, where the ${C(w.cultures[w.cul[i]])} had grazed animals for ever. ${P(p)} buys the field from its owner before telling them why`,
+      know(w, i, TK.steam)
+        ? `Surveyors find ${good} under a field near ${at}. ${P(p)} buys it from its owner before telling them why`
+        : `Surveyors find ${good} under ${at}, where the ${C(w.cultures[w.cul[i]])} had grazed animals for ever. ${P(p)} buys the field from its owner before telling them why`,
       deepest
         ? `A machine looks down at ${at} from very high up and sees ${good}. Nobody had walked there with that thought in mind`
         : `A well dug for water near ${at} brings up ${good} instead. ${P(p)} puts a guard on it by evening`,

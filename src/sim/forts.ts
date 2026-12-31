@@ -6,7 +6,7 @@ import { P, cellsOf, ev, fresh, index, know, woven } from './core';
 import { walled } from './small-told';
 import { clamp } from './dmath';
 import { nearCity } from './land';
-import { chance } from './rng';
+import { chance, hash } from './rng';
 import { ownName } from './naming';
 import { TK } from './tech';
 import type { StaticMap } from './terrain';
@@ -144,7 +144,7 @@ function build(w: World, p: Polity) {
   const c = w.cultures[p.cul];
   const f: Fort = {
     id: ++w.fortId!,
-    name: ownName(w, c.lang, p.ruler.name),
+    name: fortName(w, c.lang, p.ruler.name),
     cell: best,
     y: w.year,
     by: p.id,
@@ -168,6 +168,12 @@ function build(w: World, p: Polity) {
     );
   }
   longWall(w, p);
+}
+/** In worlds of fiction a word for a country cannot be made from the name of a king, so the fort keeps the name as it is. */
+function fortName(w: World, lang: number, king: string): string {
+  if (!w.cfg.fiction) return ownName(w, lang, king);
+  const ways = [`Fort ${king}`, `${king}’s Hold`, `${king}’s Watch`];
+  return ways[hash(w.fortId!, w.cfg.seed) % ways.length];
 }
 /** Enough forts along one border get joined up. */
 function longWall(w: World, p: Polity) {

@@ -581,8 +581,13 @@ export function act(w: World, x: Act): string {
           disk(w, i, 3, j => {
             if (canLearn(w.k0[j], w.k1[j], t)) learn(w, j, t);
           });
+          const people = w.cul[i];
+          const name = TECHS[t].name.toLowerCase();
+          const old = w.cities.some(c => c && !c.dead && w.cul[c.cell] === people && know(w, c.cell, t));
           say(
-            `A genius is born near ${at}, and gives the ${C(w.cultures[w.cul[i]])} ${TECHS[t].name.toLowerCase()}`,
+            old
+              ? `A teacher walks into the country near ${at} and stays. The other ${C(w.cultures[people])} have known about ${name} for years, and now this country does too`
+              : `A genius is born near ${at}, and gives the ${C(w.cultures[people])} ${name}`,
           );
         }
       }

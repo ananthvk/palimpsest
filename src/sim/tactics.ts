@@ -426,7 +426,7 @@ export function tactics(w: World) {
         w,
         'war',
         first && p.cells > 30 ? 1 : 0,
-        `${fresh(w, [`${p.ruler.name} of ${P(p)} tries something new against ${P(q)}`, `${P(q)} expects the usual, and ${p.ruler.name} of ${P(p)} has had an idea`, `The army of ${P(p)} does not behave as ${P(q)} remembers`, `${p.ruler.name} of ${P(p)} draws in the sand before meeting ${P(q)}`, `Against ${P(q)} the captains of ${P(p)} do it differently`])}: ${WAYS[k].what.charAt(0).toLowerCase() + WAYS[k].what.slice(1)}. ${first ? 'Nobody has fought like that before' : fresh(w, ['It has been done elsewhere, but nobody here had heard', 'Others knew it long ago, and had not said', 'It turns out not to be the first time anywhere, only here'])}. People call it ${x.name}`,
+        `${fresh(w, [`${p.ruler.name} of ${P(p)} tries something new against ${P(q)}`, `${P(q)} expects the usual, and ${p.ruler.name} of ${P(p)} has had an idea`, `The army of ${P(p)} does not behave as ${P(q)} remembers`, `${p.ruler.name} of ${P(p)} draws in the sand before meeting ${P(q)}`, `Against ${P(q)} the captains of ${P(p)} do it differently`])}: ${WAYS[k].what.charAt(0).toLowerCase() + WAYS[k].what.slice(1)}. ${first ? 'Nobody has fought like that before' : fresh(w, ['It has been done elsewhere, but nobody here had heard', 'Others knew it long ago, and had not said', 'It turns out not to be the first time anywhere, only here'])}. ${fresh(w, ['People call it', 'The soldiers call it', 'In the songs it is', 'It goes into the books as'])} ${x.name}`,
         p.cap,
       );
     }

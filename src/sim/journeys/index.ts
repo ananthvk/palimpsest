@@ -333,7 +333,13 @@ function year(w: World, j: Journey) {
   const own = w.pol[holder(w, c.cell)];
   if (p && own && p !== own && foes(w, p.id, own.id) && chance(w, 0.3)) {
     j.held = w.year + 2 + rint(w, 4);
-    j.notes.push({ y: w.year, cell: next, s: `Arrested by ${P(p)} as a spy. I have shown them the drawings of birds. They are looking for the code` });
+    const before = j.notes.filter(q => q.s.startsWith('Arrested')).length;
+    const says = [
+      `Arrested by ${P(p)} as a spy. I have shown them the drawings of birds. They are looking for the code`,
+      `Arrested as a spy again, by ${P(p)} this time. I asked for the cell with the window`,
+      `Arrested by ${P(p)}. I have begun to give the prisons marks`,
+    ];
+    if (before < says.length) j.notes.push({ y: w.year, cell: next, s: says[before] });
   } else if (town && !town.dead && !j.after && rnd(w) < LAW.stays * (1.3 - j.who.amb)) {
     finish(w, j, 'stayed', `Stayed in ${V(town)}. There was somebody at the well`);
   }

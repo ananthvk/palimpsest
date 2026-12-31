@@ -9,9 +9,11 @@ export interface Seat {
   dry: boolean;
   high: boolean;
   /** They follow herds. */ herds: boolean;
+  /** They have read about rights, and expect a paper with some in it. */ modern: boolean;
 }
 /** A state is founded. `realm`, `town` and `who` are ready to be read, `kin` is the people. */
 export function founded(realm: string, town: string, who: string, kin: string, seat: Seat): Parts {
+  if (seat.modern) return declared(realm, town, who, kin, seat);
   const why = [
     '. It begins as a quarrel about who decides',
     '. The first law is about whose turn it is',
@@ -32,6 +34,30 @@ export function founded(realm: string, town: string, who: string, kin: string, s
       `Round ${town} the ${kin} have one chief and one name: ${who}, and ${realm}`,
       `${who} sits down on a high chair in ${town}, and there is ${realm}`,
       `The villages round ${town} swear to ${who}. Together they are ${realm}`,
+    ],
+    why,
+  ];
+}
+/** The same where people can read, vote and complain in print. */
+function declared(realm: string, town: string, who: string, kin: string, seat: Seat): Parts {
+  const why = [
+    '. The flag is ready before the budget is',
+    '. The first law is about who may change the others',
+    '. By evening it has a form for everything, and no money',
+    '. The anthem is agreed on the third ballot',
+    '. Its neighbours are still looking for it on the map',
+  ];
+  if (seat.coast) why.push('. The harbour gets a customs house before the school gets a roof');
+  if (seat.dry) why.push('. The first ministry is the one for water');
+  if (seat.high) why.push('. The road up is promised for next year');
+  if (seat.river) why.push('. The bridge is its only border post, and very busy');
+  return [
+    [
+      `In ${town} a hall full of ${kin} votes for a state of their own. It is ${realm}, and ${who} is asked to lead it`,
+      `${who} reads a paper aloud on the steps of the town hall in ${town}. At the end of it there is ${realm}`,
+      `Nobody had governed ${town} for a while, and it had been noticed. Now ${realm} does, under ${who}`,
+      `The ${kin} round ${town} write a constitution in eleven days. ${who} signs first, and ${realm} begins`,
+      `${realm} is declared in ${town}. ${who} takes the oath on a borrowed book`,
     ],
     why,
   ];

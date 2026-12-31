@@ -10,6 +10,8 @@ import { learning } from '../learning';
 import { metals } from '../metals';
 import { statutes } from '../statutes';
 import { civics } from '../town';
+import { BUILDINGS } from '../town/buildings';
+import { WAYS } from '../tactics';
 import { waste } from '../waste';
 import type { World } from '../types';
 import { under } from '../rules';
@@ -36,6 +38,11 @@ export function before(w: World) {
     under(w, 'herbs', herbs);
   }
   w.year = now;
+  // What these peoples can build stands somewhere already, also where the eighty years did not get to it.
+  for (const [key, q] of Object.entries(BUILDINGS)) {
+    if (!q.tech || w.firsts[q.tech]) w.firsts[`built ${key}`] ||= now || 1;
+  }
+  for (const [key, q] of Object.entries(WAYS)) if (!q.tech || w.firsts[q.tech]) w.firsts[`way ${key}`] ||= now || 1;
   // From steam on, everybody has been to a school that says what goes round what.
   if ((w.cfg.age?.from ?? 0) >= STEAM) {
     w.firsts.sun = now || 1;

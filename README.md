@@ -73,3 +73,13 @@ TypeScript, React for the panels, and hand-written WebGL 2 for the map. There is
 - `src/ui` is everything else.
 
 The [handbook](handbook/README.md) explains how it works, why it is built this way, and what comes next. `AGENTS.md` is the starting point for coding agents.
+
+## Inspired by
+
+Elsewhen grew out of things its author loves. None of their makers has anything to do with this project.
+
+- **Games:** RimWorld, Dwarf Fortress, Civilization, and the type chart of Pokémon.
+- **Books:** The Lord of the Rings by J. R. R. Tolkien, A Song of Ice and Fire by George R. R. Martin and its series Game of Thrones, and Lord of the Mysteries by Cuttlefish That Loves Diving.
+- **Web novels and comics:** Omniscient Reader's Viewpoint by singNsong, and Nebula's Civilization.
+
+The section Fiction has unofficial fan worlds after The Lord of the Rings, Lord of the Mysteries and Omniscient Reader's Viewpoint. Everything else in the game is its own.

@@ -19,6 +19,7 @@ npx tsx scripts/history.ts 42 2000               # read a history in the termina
 npx tsx scripts/fuzz.ts 100 2 1200               # random powers and laws, checks nothing breaks
 npm run score -- 1-4 3000 earth                 # judges long worlds by numbers, see handbook/scoring.md
 npx tsx scripts/stability.ts 1 2 1200              # many worlds side by side, reports what is out of range
+node scripts/monkey.mjs http://localhost:4173/ Sandbox phone 70 3   # presses things at random, reports errors
 npx tsx scripts/laws-page.ts                    # writes handbook/laws.md after a law changed
 npx tsx scripts/climate.ts                      # does the climate of the Earth map agree with the Earth
 ```
@@ -33,7 +34,7 @@ Pushing to `main` deploys to the live site in about a minute. There is no stagin
 4. **Nothing is scripted.** Do not make something happen at a date or to a chosen realm. Change a law, a cause or a chance, and let it follow.
 5. **Nothing is hard-coded where it could grow.** Names, myths, scripts, coins, laws and customs come from the land, the people and what happened to them. Everything about a world can be set in the world builder.
 6. **Say only what is true.** Every line of text the game shows about its world is read off the real state. No invented numbers or causes.
-7. **No real peoples.** Names, faiths, arms and faces must not copy a real culture, religion or place. There are two exceptions. One is the section "Fiction" (`src/sim/fiction/`), three worlds from books that the owner asked for by name, see [handbook/fiction.md](handbook/fiction.md). No other work may be named. The other is the mode "Our own past" (`src/sim/real/`), which the owner asked for too. There, real names are used and nothing may be made up about a living faith or a people: no tales, no traits, no jokes, and the same numbers for all.
+7. **No real peoples.** Names, faiths, arms and faces must not copy a real culture, religion or place. There are two exceptions. One is the section "Fiction" (`src/sim/fiction/`), three worlds from books that the owner asked for by name, see [handbook/fiction.md](handbook/fiction.md). No other work may be named in the code, the site or the handbook. The section "Inspired by" in `README.md` is the one place that credits other works, also at the owner's wish. The other is the mode "Our own past" (`src/sim/real/`), which the owner asked for too. There, real names are used and nothing may be made up about a living faith or a people: no tales, no traits, no jokes, and the same numbers for all.
 8. **Write plainly.** Short sentences, sentence case, dry humour. No dashes as punctuation, no all-caps labels, no jargon.
 9. Populations are in thousands.
 

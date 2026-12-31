@@ -17,7 +17,7 @@ MapView: WebGL land + 2D canvas           sends frames and answers           for
 - **Kept worlds** (`src/shelf.ts`): the page and the worker each put their half into the browser's IndexedDB, so a world opens where it was left. Small choices are in local storage through `remember` and `recall`. A world can be written to a file and read back.
 - **`src/gate.ts`** makes a worker wait when a world needs the data of the real Earth, which is loaded only then.
 - **The page keeps the chronicle, the worker does not.** An answer that needs events gets them with the question.
-- **Deploying:** Cloudflare Pages builds a push to `main`, unless its last commit says `[CF-Pages-Skip]` (`scripts/commit.sh` decides that, at most one build in 30 minutes), and puts it on https://history.328080.xyz and https://elsewhen-dl7.pages.dev. The check "Cloudflare Pages" on the commit in GitHub says whether it worked.
+- **Deploying:** by hand, and only when the owner asks. `npm run deploy` builds on the machine it runs on and uploads `dist` to the Cloudflare Pages project `elsewhen`, which serves https://history.328080.xyz and https://elsewhen-dl7.pages.dev. Automatic builds from GitHub are switched off, so a push changes nothing on the live site. It needs Wrangler logged in to the owner's account.
 - **Snapshots** (`src/sim/snapshot.ts`): the worker freezes the world now and then, so rewinding replays only a little.
 
 ## Where things are

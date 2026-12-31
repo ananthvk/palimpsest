@@ -264,7 +264,8 @@ So that nobody takes these for finished as asked, or for mistakes.
 - **Old saves and links** play out differently after a change to the laws. The owner accepts that for now.
 - **Local storage** became a database in the browser, because it holds too little.
 - **Going from one world to another after death** is not built. The owner called it an idea.
-| [x] | **Fewer builds** | Commit and push often, but make it live about once in 30 minutes, or at once when asked |
+| [x] | **Fewer builds** | Commit and push often, but make it live about once in 30 minutes, or at once when asked. Replaced by the next one |
+| [x] | **No automatic builds** | A push no longer builds or deploys. Deploy by hand, when the owner asks |
 | [x] | **One place for the text** | Texts stand in several places at once, in tests and scripts too, so a change misses some. A suggestion of the owner, with the how left to us. |
 | [x] | **Pull requests are fine** | Where they help, for big or parallel work. No duty |
 | [x] | **Keep every score** | A standing rule: each evaluation is saved in the repo with what changed, as a history, and never only in a chat. The scripts write it to `scores/` by themselves |

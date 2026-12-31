@@ -2,6 +2,10 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## A push no longer deploys
+
+- Automatic builds at Cloudflare are switched off. `npm run deploy` builds on our own machine and uploads the result, when the owner asks. `scripts/commit.sh` only checks, commits and pushes now, without `live` and `hold`.
+
 ## Rivers as people live with them
 
 - **Before this** a river was a border, some better soil and a cheaper road in one line of `findPath`. Nothing floated on it, nothing crossed it, and floods were one disaster among many. The owner called river travel fundamental, and it is: trade, towns, borders and wars all follow rivers.

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "deploy": "npm run build && npx wrangler pages deploy dist --project-name=elsewhen --branch=main",
     "prepare": "git config core.hooksPath .githooks || true",
     "check": "tsc --noEmit && tsc --noEmit -p tsconfig.sim.json && tsx scripts/icons-fresh.ts",
     "preview": "vite preview",

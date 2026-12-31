@@ -54,7 +54,7 @@ jobs:
             cp -r /tmp/kept/. .
             npx tsx bench/run.ts --page || true
             git add bench
-            git commit -qm "Benchmark of ${GITHUB_SHA::7}, $LEVEL" -m "$(tail -n 12 /tmp/bench.txt)" -m '[CF-Pages-Skip]'
+            git commit -qm "Benchmark of ${GITHUB_SHA::7}, $LEVEL" -m "$(tail -n 12 /tmp/bench.txt)"
             git push -q origin HEAD:main && exit 0
             sleep $((try * 5))
           done

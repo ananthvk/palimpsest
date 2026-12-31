@@ -40,7 +40,7 @@ The browser scripts drive a Chrome that is already on the computer. They look at
 
 ## Several at once
 
-**One agent alone** works straight on `main`, pushes each finished piece with `scripts/commit.sh` (it keeps the number of builds down), and pulls before it starts.
+**One agent alone** works straight on `main`, pushes each finished piece with `scripts/commit.sh`, and pulls before it starts.
 
 **Two or more at the same time:**
 
@@ -49,7 +49,7 @@ The browser scripts drive a Chrome that is already on the computer. They look at
 - **Say what you have taken.** Put your branch name behind the item in [roadmap.md](roadmap.md) and push that one line to `main` first. Take it out when you are done.
 - **Small and often.** Bring `main` into your branch every hour or so, and finish pieces in a day. New things go in new files with one line in a list, see [helpers.md](helpers.md).
 - **Notes go to `handbook/inbox/<topic>.md`,** not into `log.md`. Everybody writes at the top of the log, so it always collides. Whoever brings the branch to `main` runs `python3 scripts/land.py`, which files them.
-- **Only one lands at a time.** Bring in `main`, run `check`, `lint`, `test` and `build`, then push. There is no staging, a push that is built is the live site. Never force a push to `main`.
+- **Only one lands at a time.** Bring in `main`, run `check`, `lint`, `test` and `build`, then push. A push does not deploy, see [architecture.md](architecture.md). Never force a push to `main`.
 - **When rows in a handbook table collide, keep both.**
 - **One computer has only so many cores.** Scoring, tests and a browser at the same time make tests fail that are fine.
 

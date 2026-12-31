@@ -79,12 +79,12 @@ Each one says what else was possible, and why this was chosen. Look here before 
 
 ## Project
 
-- **A static site on Cloudflare Pages,** linked to the GitHub repo, so that a push is a deploy. The owner wanted no server. Everything a player keeps stays in their browser.
+- **A static site on Cloudflare Pages.** The owner wanted no server. Everything a player keeps stays in their browser. Not on Cloudflare Workers, though Cloudflare recommends that for new sites: Workers does not answer requests for a part of a static file, which Safari needs for the clips on the title page.
 - **Worlds are kept in IndexedDB, not in local storage** (`src/shelf.ts`). The owner said local storage, which holds about 5 MB, too little for one world. Settings and small choices do use local storage.
 - **TypeScript, React for the panels, nothing else at run time.** React because the panels are many and change often. The map and the simulation use no library.
 - **Prettier and ESLint decide the layout.** The owner could not read the first, condensed code. Readability counts as a feature.
-- **One build in 30 minutes at most** (Dec 31). The owner looks every few hours and found a build for each commit wasteful, but wants commits pushed often in case a machine is lost. A note in the commit message skips the build. A separate branch for the live site would have done it too, but needs a change of the settings at Cloudflare, and each agent would have to remember two branches.
-- **Straight to `main`.** One author at a time, deploys take a minute, and the tests are quick.
+- **No automatic builds** (Jan 1, 2027). Cloudflare allows 500 builds a month for the whole account. The site is built on our own machine and uploaded when the owner asks, which uses none of them. This replaced a build on push, at most one in 30 minutes.
+- **Straight to `main`.** One author at a time, and the tests are quick.
 - **Public repo named `palimpsest`, game named Elsewhen.** The first name was thought too obscure.
 - **How far a plague gets is luck and geography, not a setting.** Outbreaks differ a hundredfold on Earth. So most here come to nothing and a few change everything, which reads better than a steady number of middling ones.
 - **The scripts keep the scores, not the agent.** The owner wants a history of every evaluation. A rule that depends on somebody remembering is forgotten, so `score.ts` and the other measuring scripts write into `scores/` each time. A fingerprint of the way of measuring stands beside each score, so that a fairer ruler is not mistaken for a better world.

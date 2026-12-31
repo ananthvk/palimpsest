@@ -28,7 +28,9 @@ npm run icons                                   # bakes the map icons after a dr
 npx tsx scripts/climate.ts                      # does the climate of the Earth map agree with the Earth
 ```
 
-**Commit and push often, build seldom.** Use `bash scripts/commit.sh "Title" "What and why"`. It pushes to `main` every time, so that nothing is lost with a machine, but lets Cloudflare build the live site at most once in 30 minutes. Add `live` when the owner asks for it, or for the last commit of a session. A push with plain `git push` builds every time, unless the message holds `[CF-Pages-Skip]`. There is no staging, so run `check`, `lint`, `test` and `build` before a commit that goes live.
+**Commit and push often.** Use `bash scripts/commit.sh "Title" "What and why"`. It pushes to `main` every time, so that nothing is lost with a machine.
+
+**A push does not deploy.** Automatic builds at Cloudflare are switched off, so the live site stays as it is until somebody deploys by hand. Never tell the owner that something is live because it was pushed. Deploy only when the owner asks: be on an up to date `main`, run `check`, `lint` and `test`, then `npm run deploy`. It builds on this machine and uploads `dist`, and needs Wrangler logged in to the owner's Cloudflare account. If it is not, say so and leave it to the owner. There is no staging.
 
 ## Rules that are easy to break
 

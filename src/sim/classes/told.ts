@@ -22,22 +22,6 @@ export const stopped = (band: string, they: string, town: string, ask: string, s
   ],
   [`. ${still}`],
 ];
-export const won = (band: string, town: string, ask: string, weeks: number): string[] => [
-  `After ${weeks} weeks the masters of ${town} give in. ${band} get ${given(ask)}, and go back in with a band playing`,
-  `${band} have won. They get ${given(ask)}. In ${town} people who have never met shake hands on the street`,
-  `It takes ${weeks} weeks and somebody’s good silver. Then ${town} has peace, and ${band} have ${given(ask)}`,
-  `The masters of ${town} sign. On the paper is ${given(ask)}, in ink. The pen is kept under glass by ${band}`,
-];
-export const half = (band: string, town: string, weeks: number): string[] => [
-  `After ${weeks} weeks ${town} works again. ${band} have got half of it, and each side tells its children which half`,
-  `A judge, a priest and an innkeeper settle it in ${town}. ${band} go back for a little more than before`,
-  `In ${town} nobody has won, which both sides announce as a victory. ${band} keep the box on the table`,
-];
-export const starved = (band: string, town: string, weeks: number): string[] => [
-  `After ${weeks} weeks the soup is finished. ${band} go back to work in ${town} for less than before`,
-  `${band} hold out for ${weeks} weeks. In ${town} the pawnshop has all the wedding rings`,
-  `The masters of ${town} have brought in people from the villages, who are hungrier. After ${weeks} weeks it is over for ${band}`,
-];
 export const shot = (band: string, town: string, realm: string, head: string, dies: boolean): string[] => [
   `Soldiers of ${realm} are drawn up before the workers of ${town}. Nobody can say later who gave the order. ${dies ? `${head} is among the dead` : `${head} gets away over the roofs`}`,
   `${realm} sends riders into the crowd in ${town}. ${band} carry ${dies ? `${head} home on a door` : 'the dead home on doors'}`,

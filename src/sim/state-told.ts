@@ -167,7 +167,9 @@ export const newHouse = (old: string, house: string, who: string, realm: string)
     `. ${who} takes ${realm} before the funeral is over`,
     `. ${realm} passes to ${who}, who had the guards`,
     `. ${who} offers to look after ${realm}, and is not asked for how long`,
-    `. The council of ${realm} argues for nine days and picks ${who}, to be able to go home`,
+    `. The council of ${realm} argues until it is hoarse, and picks ${who} to be able to go home`,
+    `. ${who} has the best claim to ${realm} of those who are still there`,
+    `. Those who might have wanted ${realm} look at each other, and ${who} is quicker`,
     `. In the morning ${who} is wearing the crown of ${realm}, and it fits well enough`,
   ],
 ];

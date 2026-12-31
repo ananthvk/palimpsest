@@ -3,13 +3,14 @@
 import { PHRASE } from './words/phrases';
 import { chance, pick, wpick } from './rng';
 import { clamp } from './dmath';
-import { F, P, V, the, cellsOf, ev, forget, fresh, holder } from './core';
+import { F, P, V, the, cellsOf, ev, forget, fresh, holder, woven } from './core';
 import { TECHS, TK, has } from './tech';
 import { cap as upperFirst, wordFor, type Concept } from './language';
 import { INTRIGUE, loud, mortal, note, person, wrong, type Person } from './nobles';
 import { monarchic, relOf } from './realm';
 import { foundFaith } from './land';
 import { war } from './war';
+import { council } from './councils';
 import type { City, Polity, Religion, World } from './types';
 
 export interface Temple {
@@ -156,6 +157,32 @@ function measure(w: World, p: Polity, t: Temple, r: Religion, s?: See) {
   );
   t.grip += (clamp(t.throne - t.altar, -1, 1) - t.grip) * 0.3;
 }
+/** A crowning, and what was in the air while it lasted. */
+function blessing({ w, p, t, r, s }: Hall): string[][] {
+  const [who, realm, head] = [p.ruler.name, P(p), headName(s)];
+  const seat = V(townAt(w, s.at)!);
+  const air = [''];
+  if (t.grip < -0.15) air.push('. Everybody sees which of the two is kneeling', '. The oath has a sentence more than the last one had');
+  if (t.grip > 0.15) air.push('. The words of the prayer had been sent to the temple beforehand', '. The temple is told when to begin, and when to stop');
+  if (t.land > 0.12) air.push(`. The temples own ${Math.round(t.land * 100)}% of what the realm earns, and are thanked with more`);
+  else air.push('. The temple is thanked with a valley');
+  if (p.ruler.piety > 0.7) air.push(`. ${who} means every word of it`);
+  if (p.ruler.piety < 0.3) air.push(`. ${who} looks at the windows`);
+  if (p.legit < 0.35) air.push('. It was needed: not everybody had been sure', '. After that, the doubts are whispered');
+  if ((t.share ?? 1) < 0.4) air.push(`. Most people in the realm do not keep ${F(r)}, and it is a quiet day in the streets`);
+  if (s.at !== p.cap) air.push(`. The road from ${seat} was long, and so is the hymn`);
+  if (t.hurt && w.year - t.hurt.y < 60) air.push(`. Nobody mentions ${t.hurt.s}`);
+  if (s.anti) air.push(`. ${s.title} ${s.anti.name}, the other one, says that it does not count`);
+  return [
+    [
+      `${head} blesses ${who} as ruler of ${realm}`,
+      `${who} of ${realm} kneels before ${head} and gets up as a ruler by the will of ${r.god}`,
+      `${who} rules ${realm} with the blessing of ${head}`,
+      `${head} puts oil on the forehead of ${who} of ${realm}`,
+    ],
+    air,
+  ];
+}
 const DEEDS: { odds: (h: Hall) => number; act: (h: Hall) => void }[] = [
   {
     // A new ruler wants to be seen being blessed.
@@ -166,18 +193,14 @@ const DEEDS: { odds: (h: Hall) => number; act: (h: Hall) => void }[] = [
           : 0.1
         : 0,
     act: h => {
-      const { w, p, t, s } = h;
+      const { p, t } = h;
       t.crowned = p.ruler.from;
       p.legit = clamp(p.legit + 0.05);
       t.land = clamp(t.land + 0.01, 0, 0.35);
       court(
         h,
         h.s.past.length || p.cells > 330 ? 0 : 1,
-        fresh(w, [
-          `${headName(s)} blesses ${p.ruler.name} as ruler of ${P(p)}. The temple is thanked with a valley`,
-          `${p.ruler.name} of ${P(p)} kneels before ${headName(s)} for as short a time as is decent`,
-          `Oil, smoke and a very long hymn: ${p.ruler.name} rules ${P(p)} with the blessing of ${headName(s)}`,
-        ]),
+        woven(h.w, ...blessing(h)),
       );
     },
   },
@@ -352,7 +375,7 @@ function flee(w: World, r: Religion, s: See, why: string) {
     wide(w, r, 2),
     fresh(w, [
       `${headName(s)} leaves ${from ? V(from) : 'a dead city'} at night, because ${why}. ${F(r)} is ruled from ${V(to)} now`,
-      `${F(r)} moves its seat to ${V(to)}, because ${why}. The archives follow in forty carts`,
+      `${F(r)} moves its seat to ${V(to)}, because ${why}. The archives follow by cart`,
     ]),
   );
   return true;
@@ -398,28 +421,11 @@ const ACTS: {
     odds: (w, r, s) => (s.anti && w.year - s.anti.from > 12 ? 1.5 : 0.2 + 0.25 * r.hier),
     act: (w, r, s) => {
       const t = townAt(w, s.at)!;
-      const strict = s.head.loyal + s.head.amb > 1;
-      r.zeal = clamp(r.zeal + 0.07, 0.12, 1);
-      r.toler = clamp(r.toler + (strict ? -0.1 : 0.1), 0.02, 0.98);
-      if (s.anti && w.year - s.anti.from > 12) return heal(w, r, s);
-      say(
-        w,
-        s,
-        wide(w, r, 1),
-        strict
-          ? fresh(w, [
-              `${headName(s)} calls a council of ${F(r)} to ${V(t)}. It sits for two summers and agrees that others are wrong`,
-              `A council of ${F(r)} in ${V(t)} writes down what may not be said. It takes a second book to list it all`,
-              `Four hundred priests meet in ${V(t)}. ${headName(s)} speaks first and last, and ${F(r)} comes home narrower`,
-              `In ${V(t)} a council of ${F(r)} counts the ways to be wrong. ${headName(s)} signs the list and has it nailed to doors`,
-            ])
-          : fresh(w, [
-              `${headName(s)} calls a council of ${F(r)} to ${V(t)}. It decides, by a few votes, that strangers have souls`,
-              `A council of ${F(r)} in ${V(t)} forgives more than anyone expected, itself included`,
-              `${headName(s)} asks the council in ${V(t)} what would be lost by being kind. Nobody has an answer ready, and ${F(r)} softens`,
-              `The council of ${F(r)} in ${V(t)} ends early. The strictest priests ate the fish`,
-            ]),
-      );
+      if (s.anti && w.year - s.anti.from > 12) {
+        r.zeal = clamp(r.zeal + 0.07, 0.12, 1);
+        return heal(w, r, s);
+      }
+      say(w, s, wide(w, r, 1), council(w, r, s, t, headName(s)));
     },
   },
   {
@@ -446,7 +452,7 @@ const ACTS: {
         wide(w, r, 1),
         fresh(w, [
           `${headName(s)} bans every book on ${name}, and ${V(t)} burns its copies in the market. Nobody there will admit to remembering any of it`,
-          `The books on ${name} in ${V(t)} are piled up and lit, by order of ${headName(s)}. It is a cold night and a good fire`,
+          `The books on ${name} in ${V(t)} are piled up and lit, by order of ${headName(s)}. The readers are told to go home and think of something else`,
         ]),
         t.cell,
       );

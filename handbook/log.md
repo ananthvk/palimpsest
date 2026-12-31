@@ -2,6 +2,11 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## The most repeated lines give their reasons
+- `scripts/repeats.ts` showed which sentences a world says most often: how strikes end, crownings by the temple, pay-offs at court, coups, lifted bans on feasts. Each now has two halves, and the second is read off the world: hunger, trade, who won the last time, what was asked, what is not forgiven. A coup goes the way of those who make it: soldiers, merchants, priests, the poor, a house.
+- `src/sim/councils.ts`: a council of a faith meets about a question the faith has: a sickness, a faith that broke away, neighbours who pray elsewhere, a war among its own, new learning, empty temples, or what a rule means. The question also pushes towards strict or kind.
+- Two Earth worlds of 6,000 years score 95.8 with nothing out of control. Largest faith (56%) is a little larger than the good range.
+
 ## Random presses reach every page
 - `scripts/monkey.mjs` takes `--world "Middle-earth"` and `--open Lives`, and the mode `"Build a world"` stays in the world builder. Lives, the world builder (phone and desktop) and three worlds from books: nothing wrong.
 

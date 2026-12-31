@@ -12,7 +12,8 @@ import { num } from '../rules';
 import { TK, has } from '../tech';
 import type { City, Polity, World } from '../types';
 import { job, jobsIn } from './jobs';
-import { ENDS, banded, given, half, holds, shot, spread, starved, stopped, won, yields } from './told';
+import { ENDS, banded, given, holds, shot, spread, stopped, yields } from './told';
+import { halves, losses, wins, type Strike } from './settled';
 
 /** People of one trade in one town who hold together. */
 export interface Band {
@@ -138,22 +139,35 @@ function settle(w: World, c: City, b: Band, p: Polity | null) {
   ];
   const how = wpick(w, ways, q => q[1])![0];
   const level = c.pop > 60 ? 1 : 0;
+  const so: Strike = {
+    band: b.name,
+    town,
+    head: b.head.name,
+    ask,
+    weeks,
+    won: b.won,
+    lost: b.lost,
+    shotAt: !!b.dead,
+    hungry: hunger(c) > 0.12,
+    rich: c.trade > 25,
+    strong: b.strong > 0.5,
+  };
   if (how === 'won') {
     b.won++;
     b.strong = clamp(b.strong + 0.12);
     c.gap = clamp(gapOf(c) - 0.07);
     write(w, b, `Got ${given(ask)}`);
-    ev(w, 'city', level, upper(fresh(w, won(b.name, town, ask, weeks))), c.cell);
+    ev(w, 'city', level, upper(woven(w, ...wins(so))), c.cell);
   } else if (how === 'half') {
     c.gap = clamp(gapOf(c) - 0.025);
     b.strong = clamp(b.strong + 0.04);
     write(w, b, `Went back after ${weeks} weeks, for a little more than before`);
-    ev(w, 'city', 0, upper(fresh(w, half(b.name, town, weeks))), c.cell);
+    ev(w, 'city', 0, upper(woven(w, ...halves(so))), c.cell);
   } else if (how === 'starved') {
     b.lost++;
     b.strong = clamp(b.strong - 0.12);
     write(w, b, `Went back after ${weeks} weeks, for less`);
-    ev(w, 'city', 0, upper(fresh(w, starved(b.name, town, weeks))), c.cell);
+    ev(w, 'city', 0, upper(woven(w, ...losses(so))), c.cell);
   } else {
     const dies = chance(w, 0.35);
     b.lost++;

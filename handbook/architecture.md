@@ -47,7 +47,7 @@ MapView: WebGL land + 2D canvas           sends frames and answers           for
 | --- | --- |
 | `food/`, `energy/`, `waste/`, `economy/`, `metals/` | What is eaten and spoils, what is burnt, what is left over, what is worth something, what is dug and forged |
 | `town/`, `building/`, `sprawl.ts`, `heights.ts`, `forts.ts` | Houses of each kind, styles from the place, megacities, towns under and above the ground, forts |
-| `family/`, `court.ts`, `nobles.ts`, `intrigue.ts`, `rule.ts`, `statutes.ts`, `clergy.ts` | Dynasties and marriage, courts, houses, plots, forms of rule, laws of the land, temples |
+| `family/`, `court.ts`, `nobles.ts`, `intrigue.ts`, `rule.ts`, `statutes.ts`, `clergy.ts`, `councils.ts` | Dynasties and marriage, courts, houses, plots, forms of rule, laws of the land, temples |
 | `bands.ts`, `regions.ts`, `banners.ts`, `tactics.ts`, `raids.ts` | First bands, provinces, flags, ways of war, small fights |
 | `outlaws/`, `vices.ts`, `learning/`, `art/`, `relics/`, `herbs/`, `ills/` | Crime, sins of the powerful, schools, art, legendary things, plants, illnesses and cures |
 | `teachings.ts`, `thought/`, `heavens.ts`, `sky.ts` | What faiths ask, great turns of thought, stars and calendars |

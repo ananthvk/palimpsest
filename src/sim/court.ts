@@ -596,6 +596,63 @@ function feud(x: Sight, a: Party, b: Party, why: string) {
 }
 const upFirst = (s: string) => (s[0]?.toUpperCase() ?? '') + s.slice(1);
 
+/** A party is paid to be quiet. What it had wanted, or cannot forgive, stands beside the sum. */
+function paidOff(x: Sight, f: Party, before?: number): string[][] {
+  const { w, p } = x;
+  const [who, kin, realm] = [headOf(f), kinName(f), P(p)];
+  const why = [`. What they had wanted was ${wishText(w, f, p)}`, `. It is less than ${wishText(w, f, p)}, and it is taken`];
+  if (f.sore) why.push(`. It is meant to cover ${f.sore.s}`, `. ${upFirst(f.sore.s)} is not mentioned, but it is in the sum`);
+  if (before) why.push(`. The last such payment ran out in ${before}`);
+  if (f.power > 0.25) why.push('. Hardly anybody at court could have stopped them otherwise');
+  if (p.rot > 0.4) why.push('. It is written down as roof repairs, like the others');
+  if (f.head.amb > 0.65) why.push(`. ${f.head.name} takes it, and will be back`);
+  return [
+    [
+      `${x.r.name} of ${realm} pays off ${who}`,
+      `${who} comes to court angry in ${realm} and leaves with a pension`,
+      `${upFirst(kin)} is given silver by ${x.r.name} of ${realm}, and is quieter for it`,
+      `In ${realm} the treasury buys some years of peace from ${kin}`,
+    ],
+    why,
+  ];
+}
+/** How a party takes a palace depends on who they are. */
+const TAKEN: Record<PartyKind, (name: string, was: string, realm: string) => string[]> = {
+  soldiers: (n, was, p) => [
+    `The guards of ${p} change sides at dawn. ${n} has the palace, and ${was} has a head start`,
+    `${n} is asked by ${was} of ${p} why there are so many soldiers in the yard, and explains it`,
+  ],
+  merchants: (n, was, p) => [
+    `${n} asks the guards of ${p} what they earn, and doubles it. ${was} is shown out`,
+    `Every supplier of the palace of ${p} stops at the same hour. ${was} gives way by evening, and ${n} moves in`,
+  ],
+  priests: (n, was, p) => [
+    `The bells of ${p} ring at the wrong hour, and the gates are open. ${n} takes the throne from ${was} with a prayer`,
+    `${n} says in the temple that ${was} no longer rules ${p}. By evening it is so`,
+  ],
+  poor: (n, was, p) => [
+    `The crowd before the palace of ${p} does not go home. ${was} leaves through the kitchen, and ${n} comes in through the front`,
+    `${n} walks into the palace of ${p} with everybody who had been waiting outside it. ${was} is gone`,
+  ],
+  foreign: (n, was, p) => [
+    `${n} was a guest of ${p} until this morning. ${was} is now looking for a host`,
+    `Half the guards of ${p} speak the language of ${n}. ${was} learns that at dawn`,
+  ],
+  reformers: (n, was, p) => [
+    `${n} reads a paper aloud in the council of ${p}. At the last line ${was} no longer rules, and nobody calls the guards`,
+    `The council of ${p} meets without being asked to, and ${n} has the chair. ${was} is not consulted`,
+  ],
+  house: (n, was, p) => [
+    `${was} of ${p} goes hunting and comes home to find the gates shut. ${n} rules now`,
+    `${n} walks into the council of ${p} with forty cousins and walks out as its ruler. ${was} is not consulted`,
+    `At a dinner in ${p} all the servants turn out to work for the guest. ${n} rises from the table as ruler, and ${was} leaves without a coat`,
+  ],
+  pretender: (n, was, p) => [
+    `${n} had always said that the throne of ${p} was theirs. Today the guards say so too, and ${was} is out`,
+    `Somebody opens the gate of ${p} at night for ${n}. ${was} is told in the morning`,
+  ],
+};
+
 interface Move {
   key: string;
   odds: (x: Sight, f: Party) => number;
@@ -619,16 +676,13 @@ const MOVES: Move[] = [
       const { w, p } = x;
       p.gold -= p.income * 3;
       p.rot = clamp(p.rot + 0.01);
+      const before = f.bought;
       f.bought = w.year + 12 + rint(w, 12);
       f.mood += 0.3;
       tell(
         x,
         0,
-        fresh(w, [
-          `${x.r.name} of ${P(p)} pays off ${headOf(f)}. It is written down as roof repairs`,
-          `${headOf(f)} comes to court angry in ${P(p)} and leaves with a pension`,
-          `Something heavy is delivered to ${kinName(f)} at night. ${P(p)} is quieter for it`,
-        ]),
+        woven(w, ...paidOff(x, f, before)),
       );
     },
   },
@@ -868,11 +922,7 @@ function coup(x: Sight, f: Party, why: string) {
   tell(
     x,
     2,
-    `${fresh(w, [
-      `The guards of ${P(p)} change sides at dawn. ${name} has the palace, and ${was} has a head start`,
-      `${name} walks into the council of ${P(p)} with forty friends and walks out as its ruler. ${was} is not consulted`,
-      `${was} of ${P(p)} goes hunting and comes home to find the gates shut. ${name} rules now`,
-    ])}${why ? `. ${why}` : ''}`,
+    `${fresh(w, TAKEN[f.kind](name, was, P(p)))}${why ? `. ${why}` : ''}`,
   );
   if (monarchic(p.gov) && f.dyn !== line) {
     c.parties = c.parties.filter(q => q !== f);

@@ -33,6 +33,7 @@ Written by `scripts/score/history.ts`. Do not edit by hand. `npm run score` adds
 | [2026-12-31 10:35](2026-12-31-1035-37d1b75.json) | Great plagues, towns by the water, slower births | 37d1b75 | `61d278` | earth 1 to 8, 1500 years | 93.9 | 91 | 89 | 54 | 95 |
 | [2026-12-31 10:46](2026-12-31-1046-49b366e.json) | The version before the plagues, measured again the new way | 49b366e | `61d278` | earth 1 to 8, 1500 years | 89.9 | 87 | 78 | 55 | 115 |
 | [2026-12-31 10:54](2026-12-31-1054-4613b91.json) | Made-up worlds, the first time | 4613b91 | `61d278` | fantasy, generated, magic 1 to 2, 1500 years | 90.2 | 84 | 80 | 53 | 74 |
+| [2026-12-31 11:20](2026-12-31-1120-56e42b1.json) | Two worlds of 6,000 years, the first time | 56e42b1 | `61d278` | earth 1 to 2, 6000 years | 95.8 | 95 | 118 | 53 | 107 |
 
 ## Other measurements
 
@@ -42,3 +43,4 @@ Written by `scripts/score/history.ts`. Do not edit by hand. `npm run score` adds
 - [2026-12-31-1046-realm-ends.txt](2026-12-31-1046-realm-ends.txt): Why realms end: 5 1200
 - [2026-12-31-1100-sweep.txt](2026-12-31-1100-sweep.txt): One number of a law, turned up and down: diplomacy.swallow 1,0.5 1-8 1200
 - [2026-12-31-1106-sweep.txt](2026-12-31-1106-sweep.txt): One number of a law, turned up and down: diplomacy.temper 1,0.75 1-8 1200
+- [2026-12-31-1121-laws-cost.txt](2026-12-31-1121-laws-cost.txt): What each law costs in time: 1 1200 40 earth

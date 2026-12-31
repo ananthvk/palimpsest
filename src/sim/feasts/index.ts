@@ -289,6 +289,27 @@ function street(w: World, c: Culture, mine: Feast[], land: Land, cells: number[]
     );
   }
 }
+/** A ban is lifted. How it was kept, how long it stood and who lifts it are all known. */
+function allowed(w: World, p: Polity, f: Feast, since: number): string[][] {
+  const years = w.year - since;
+  const [realm, who] = [P(p), p.ruler.name];
+  const best = Math.max(0, ...Object.values(f.kept));
+  const after = [`. It had been forbidden for ${years} years`];
+  if (best > 0.6) after.push(`. The ${C(w.cultures[f.cul])} had not noticed that it was over`, '. It had been held in kitchens all that time');
+  else after.push('. Some have to be told how it goes', '. The old ones remember the songs, and the young ones the penalty');
+  if (p.ruler.from > since) after.push(`. The ban was older than the reign of ${who}`);
+  else after.push(`. ${who} had forbidden it, and now cannot say why`);
+  if (years > 40) after.push('. Hardly anybody alive has seen it done in the street');
+  return [
+    [
+      `${realm} allows ${f.name} again`,
+      `${who} of ${realm} lifts the ban on ${f.name}`,
+      `${f.name} may be kept in ${realm} once more`,
+      `The law against ${f.name} is struck out in ${realm}`,
+    ],
+    after,
+  ];
+}
 /** Realms that change their mind, and feasts that nobody is left to keep. */
 function tidy(w: World) {
   const { all, known, bans } = w.feasts!;
@@ -297,7 +318,7 @@ function tidy(w: World) {
     const f = all[bans[k].f - 1];
     if (!p.died && p.ruler.dipl <= 0.6 && w.year - bans[k].y < 70) continue;
     if (!p.died && Object.keys(f.kept).length) {
-      ev(w, 'culture', 0, `${P(p)} allows ${f.name} again. The ${C(w.cultures[f.cul])} had not noticed that it was over`, p.cap);
+      ev(w, 'culture', 0, woven(w, ...allowed(w, p, f, bans[k].y)), p.cap);
     }
     delete bans[k];
   }

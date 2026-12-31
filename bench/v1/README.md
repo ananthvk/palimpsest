@@ -6,6 +6,7 @@ Fixed since 2026-12-31, seal `fa5c433530`. A plus after a commit means that the 
 
 | When (UTC) | Level | What had changed | Commit | Simulation | Score | Worst world | Change of the same seeds (95%) | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [2026-12-31 15:50](runs/2026-12-31-1550-3eb9a39-normal.json) | normal | Towns say what they are really built of | 3eb9a39 | `3fbf843928` | 96.9 | 92 | 0.1 (-0.6 to 0.7) | broken | magic 3 has a ruler over a hundred years old, in 540: Okhaonga of Aozanzaongish Principality (57), 114 |
 | [2026-12-31 14:42](runs/2026-12-31-1442-33da741-normal.json) | normal | Vast faiths break by regions | 33da741 | `1ac10b03fe` | 96.8 | 91 | 0.0 (0.0 to 0.0) | same | Not a single world changed |
 | [2026-12-31 14:30](runs/2026-12-31-1430-81eaad6-normal.json) | normal | A finding of the benchmark is not a failure | 81eaad6 | `143016cbd3` | 96.5 | 92 | 0.2 (-0.3 to 0.8) | worse | Duller: giants that fell within a century, from 5.20 to 4.27. Better: fastest fifty years of growth after steam, % a year, from 0.312 to 0.594 |
 | [2026-12-31 14:25](runs/2026-12-31-1425-81eaad6-normal.json) | normal | Living faiths take turns to split, vast ones lose whole regions | 81eaad6+ | `8337616933` | 96.8 | 91 | 0.5 (-0.1 to 1.2) | broken, accepted | Accepted: The town with more people than its province is a flying city that had drifted over a desert, which the judges of V1 do not know. magic 3 has a town with more people than its province, in 1280: Muytl: 40 of 0 |
@@ -18,55 +19,55 @@ Fixed since 2026-12-31, seal `fa5c433530`. A plus after a commit means that the 
 
 ## Level normal, number by number
 
-The run of 2026-12-31 14:42 at 33da741, held against that of 2026-12-31 14:25 at 81eaad6. Each world by itself stands in [the file of the run](runs/2026-12-31-1442-33da741-normal.json).
+The run of 2026-12-31 15:50 at 3eb9a39, held against that of 2026-12-31 14:42 at 33da741. Each world by itself stands in [the file of the run](runs/2026-12-31-1550-3eb9a39-normal.json).
 
 | Mean of | All 30 worlds | Before | earth, 1500 years | magic, 1500 years | fantasy, 1500 years | generated, 1500 years |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Score** | 97 | 97 | 97 | 95 | 97 | 97 |
-| growth of mankind before steam, % a year | 0.17 | 0.17 | 0.18 | 0.19 | 0.17 | 0.15 |
-| fastest fifty years of growth after steam, % a year | 0.51 | 0.51 | 0.54 |  |  | 0.30 |
-| worst fall within a century, % of mankind lost | 5.33 | 5.33 | 5.04 | 5.50 | 7.74 | 4.82 |
-| largest realm in a usual year, % of all land | 9.57 | 9.57 | 9.59 | 9.77 | 9.83 | 9.13 |
-| largest realm ever, % of all land | 21 | 21 | 20 | 24 | 26 | 22 |
-| realms, counted as if all were equally large | 14 | 14 | 15 | 11 | 11 | 12 |
-| people nobody rules, late in the world, % | 1.12 | 1.12 | 1.01 | 1.31 | 1.06 | 1.59 |
-| land that changes hands, % a year | 0.96 | 0.96 | 0.94 | 1.13 | 0.97 | 0.97 |
-| mean life of a realm, years | 108 | 108 | 109 | 95 | 108 | 113 |
-| spread of those lives against their mean | 1.19 | 1.19 | 1.17 | 1.25 | 1.36 | 1.14 |
-| mean reign, years | 19 | 19 | 19 | 19 | 19 | 19 |
-| monarchs who died by violence, % | 7.92 | 7.92 | 7.48 | 8.84 | 9.34 | 8.35 |
-| mean time a house rules, years | 66 | 66 | 67 | 61 | 66 | 68 |
-| mean war, years | 3.74 | 3.74 | 3.71 | 3.89 | 3.71 | 3.80 |
-| time a realm of some size is at war, % | 35 | 35 | 35 | 39 | 33 | 34 |
-| people who live where a war is fought, % | 4.33 | 4.33 | 4.18 | 4.55 | 4.56 | 4.72 |
-| part of the war dead that fell in the deadliest tenth of wars, % | 46 | 46 | 45 | 45 | 49 | 45 |
-| dead in wars, % of people in a century | 3.38 | 3.38 | 3.27 | 3.71 | 3.53 | 3.56 |
-| steepness of town sizes by rank | 0.68 | 0.68 | 0.69 | 0.66 | 0.68 | 0.64 |
-| people in towns before steam, % | 7.05 | 7.05 | 6.65 | 8.00 | 8.48 | 7.22 |
-| people in towns long after steam, % | 33 | 33 | 33 |  |  |  |
-| largest town before steam, thousands | 887 | 887 | 831 | 1096 | 1177 | 790 |
-| largest town ever, thousands | 17368 | 17368 | 17368 |  |  |  |
-| towns at a river or a coast, % | 61 | 61 | 60 | 67 | 62 | 64 |
-| largest faith, % of people | 26 | 26 | 25 | 25 | 27 | 32 |
-| faiths with more than 1% of people | 11 | 11 | 11 | 12 | 13 | 10 |
-| largest people, % of all | 29 | 29 | 25 | 34 | 35 | 41 |
-| years from writing to printing | 720 | 720 | 720 |  |  |  |
-| years from printing to steam | 155 | 155 | 155 |  |  |  |
-| years from steam to the atom | 189 | 189 | 189 |  |  |  |
-| years with at least one war somewhere, % | 98 | 98 | 98 | 98 | 97 | 99 |
-| years with a large war, one that kills a thousandth of mankind, % | 54 | 54 | 51 | 63 | 57 | 59 |
-| large wars in a century | 12 | 12 | 11 | 15 | 13 | 13 |
-| people whose realm is at war, near or far, % | 39 | 39 | 39 | 42 | 39 | 38 |
-| time a realm of some size has a war on its own land, % | 27 | 27 | 26 | 29 | 26 | 27 |
-| ruled land where a war is fought, % | 5.24 | 5.24 | 5.16 | 5.56 | 4.99 | 5.58 |
-| great events in a century | 7.55 | 7.55 | 6.40 | 13 | 13 | 5.80 |
-| longest time without one, years | 102 | 102 | 106 | 68 | 58 | 139 |
-| changes of the largest realm in 1000 years | 19 | 19 | 20 | 19 | 12 | 18 |
-| giants that fell within a century | 5.00 | 5.00 | 5.35 | 5.00 | 4.67 | 3.50 |
-| large realms that nearly ended and came back | 2.13 | 2.13 | 2.00 | 3.00 | 2.33 | 2.00 |
-| kinds of event, if all were equally common | 5.22 | 5.22 | 4.81 | 6.70 | 7.01 | 4.85 |
-| lines told before within 200 years, part | 0.20 | 0.20 | 0.20 | 0.20 | 0.18 | 0.20 |
-| how far a world is from the others of its kind | 0.15 | 0.15 | 0.15 | 0.14 | 0.16 | 0.17 |
+| **Score** | 97 | 97 | 97 | 96 | 96 | 96 |
+| growth of mankind before steam, % a year | 0.18 | 0.17 | 0.18 | 0.19 | 0.18 | 0.18 |
+| fastest fifty years of growth after steam, % a year | 0.61 | 0.51 | 0.61 | 0.49 | 0.88 | 0.48 |
+| worst fall within a century, % of mankind lost | 5.24 | 5.33 | 4.53 | 6.76 | 9.02 | 4.81 |
+| largest realm in a usual year, % of all land | 9.27 | 9.57 | 9.27 | 11 | 8.22 | 8.82 |
+| largest realm ever, % of all land | 21 | 21 | 20 | 25 | 24 | 21 |
+| realms, counted as if all were equally large | 14 | 14 | 15 | 11 | 14 | 12 |
+| people nobody rules, late in the world, % | 1.14 | 1.12 | 1.07 | 0.99 | 0.89 | 1.82 |
+| land that changes hands, % a year | 0.96 | 0.96 | 0.98 | 0.86 | 0.98 | 0.92 |
+| mean life of a realm, years | 108 | 108 | 108 | 105 | 108 | 109 |
+| spread of those lives against their mean | 1.18 | 1.19 | 1.16 | 1.24 | 1.25 | 1.21 |
+| mean reign, years | 19 | 19 | 19 | 19 | 20 | 19 |
+| monarchs who died by violence, % | 8.11 | 7.92 | 7.93 | 9.83 | 8.05 | 7.79 |
+| mean time a house rules, years | 66 | 66 | 67 | 66 | 65 | 65 |
+| mean war, years | 3.74 | 3.74 | 3.73 | 3.77 | 3.71 | 3.78 |
+| time a realm of some size is at war, % | 35 | 35 | 35 | 33 | 33 | 34 |
+| people who live where a war is fought, % | 4.32 | 4.33 | 4.31 | 3.88 | 4.24 | 4.73 |
+| part of the war dead that fell in the deadliest tenth of wars, % | 47 | 46 | 46 | 48 | 54 | 48 |
+| dead in wars, % of people in a century | 3.47 | 3.38 | 3.44 | 3.24 | 3.66 | 3.66 |
+| steepness of town sizes by rank | 0.68 | 0.68 | 0.67 | 0.63 | 0.73 | 0.73 |
+| people in towns before steam, % | 7.02 | 7.05 | 6.64 | 8.97 | 7.50 | 7.14 |
+| people in towns long after steam, % | 33 | 33 | 33 |  | 35 |  |
+| largest town before steam, thousands | 928 | 887 | 864 | 953 | 1280 | 963 |
+| largest town ever, thousands | 19943 | 17368 | 18826 |  | 23295 |  |
+| towns at a river or a coast, % | 62 | 61 | 60 | 66 | 65 | 64 |
+| largest faith, % of people | 31 | 26 | 28 | 28 | 43 | 39 |
+| faiths with more than 1% of people | 9.80 | 11 | 10 | 9.67 | 9.00 | 7.25 |
+| largest people, % of all | 28 | 29 | 25 | 35 | 39 | 35 |
+| years from writing to printing | 680 | 720 | 680 |  |  |  |
+| years from printing to steam | 156 | 155 | 156 |  |  |  |
+| years from steam to the atom | 173 | 189 | 173 |  |  |  |
+| years with at least one war somewhere, % | 98 | 98 | 99 | 96 | 98 | 97 |
+| years with a large war, one that kills a thousandth of mankind, % | 56 | 54 | 54 | 57 | 57 | 65 |
+| large wars in a century | 12 | 12 | 11 | 14 | 13 | 15 |
+| people whose realm is at war, near or far, % | 39 | 39 | 39 | 38 | 38 | 39 |
+| time a realm of some size has a war on its own land, % | 26 | 27 | 27 | 25 | 25 | 27 |
+| ruled land where a war is fought, % | 5.24 | 5.24 | 5.30 | 4.66 | 4.93 | 5.58 |
+| great events in a century | 7.64 | 7.55 | 6.51 | 12 | 13 | 6.17 |
+| longest time without one, years | 120 | 102 | 136 | 65 | 62 | 121 |
+| changes of the largest realm in 1000 years | 18 | 19 | 18 | 17 | 20 | 17 |
+| giants that fell within a century | 4.63 | 5.00 | 4.55 | 5.67 | 4.33 | 4.50 |
+| large realms that nearly ended and came back | 2.43 | 2.13 | 2.55 | 2.33 | 2.00 | 2.25 |
+| kinds of event, if all were equally common | 5.24 | 5.22 | 4.65 | 7.33 | 6.94 | 5.35 |
+| lines told before within 200 years, part | 0.19 | 0.20 | 0.19 | 0.19 | 0.19 | 0.18 |
+| how far a world is from the others of its kind | 0.16 | 0.15 | 0.16 | 0.14 | 0.24 | 0.16 |
 
 ### What changed since then, seed by seed
 
@@ -74,16 +75,19 @@ Over 30 pairs of the same seed before and after. The true mean lies in the inter
 
 | | Mean change | Median | Standard deviation | 95% interval | Worst world | Worlds that gained |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Score** | +0.00 | +0.00 | 0.00 | +0.00 to +0.00 | +0.00 (earth 1) | 0% |
-| Drama: great events in a century | +0.00 | +0.00 | 0.00 | +0.00 to +0.00 | +0.00 (earth 1) | 0% |
-| Drama: longest time without one, years | +0.00 | +0.00 | 0.00 | +0.00 to +0.00 | +0.00 (earth 1) | 0% |
-| Drama: changes of the largest realm in 1000 years | +0.00 | +0.00 | 0.00 | +0.00 to +0.00 | +0.00 (earth 1) | 0% |
-| Drama: large realms that nearly ended and came back | +0.00 | +0.00 | 0.00 | +0.00 to +0.00 | +0.00 (earth 1) | 0% |
-| Drama: giants that fell within a century | +0.00 | +0.00 | 0.00 | +0.00 to +0.00 | +0.00 (earth 1) | 0% |
-| Drama: kinds of event, if all were equally common | +0.00 | +0.00 | 0.00 | +0.00 to +0.00 | +0.00 (earth 1) | 0% |
-| Drama: lines told before within 200 years, part | +0.00 | +0.00 | 0.00 | +0.00 to +0.00 | +0.00 (earth 1) | 0% |
-| Drama: how far a world is from the others of its kind | +0.00 | +0.00 | 0.00 | +0.00 to +0.00 | +0.00 (earth 1) | 0% |
-
+| **Score** | +0.07 | +0.35 | 1.81 | −0.60 to +0.75 | −3.45 (generated 3) | 53% |
+| Drama: great events in a century | +0.09 | +0.07 | 1.37 | −0.42 to +0.60 | −3.13 (fantasy 3) | 53% |
+| Drama: longest time without one, years | +18 | +14 | 47.02 | +0.44 to +36 | −73 (earth 10) | 60% |
+| Drama: changes of the largest realm in 1000 years | −0.33 | +0.67 | 5.98 | −2.57 to +1.90 | −18 (earth 15) | 53% |
+| Drama: large realms that nearly ended and came back | +0.30 | +0.00 | 2.04 | −0.46 to +1.06 | −3.00 (earth 2) | 47% |
+| Drama: giants that fell within a century | −0.37 | −0.50 | 2.92 | −1.46 to +0.72 | −5.00 (earth 4) | 37% |
+| Drama: kinds of event, if all were equally common | +0.02 | −0.13 | 0.62 | −0.22 to +0.25 | −1.11 (earth 13) | 47% |
+| Drama: lines told before within 200 years, part | −0.00 | −0.00 | 0.02 | −0.01 to +0.00 | −0.07 (earth 4) | 43% |
+| Drama: how far a world is from the others of its kind | +0.01 | +0.01 | 0.03 | −0.00 to +0.03 | −0.06 (generated 4) | 67% |
+| Grade: growth of mankind before steam, % a year | −0.03 | −0.01 | 0.13 | −0.07 to +0.02 | −0.31 (fantasy 2) | 43% |
+| Grade: fastest fifty years of growth after steam, % a year | +0.05 | +0.00 | 0.12 | −0.10 to +0.20 | +0.00 (earth 1) | 20% |
+| Grade: years from writing to printing | +0.03 | +0.00 | 0.07 | −0.01 to +0.06 | +0.00 (earth 1) | 18% |
+| Grade: years from printing to steam | −0.04 | +0.00 | 0.17 | −0.14 to +0.05 | −0.49 (earth 7) | 7% |
 
 ## Level deep, number by number
 

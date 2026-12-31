@@ -23,6 +23,7 @@ import {
   type Look,
   type Placed,
 } from '../../render/places';
+import { stamp } from '../../render/icons/sheet';
 import { gather, type Box, type Mark } from '../../render/marks';
 import { contours, heights, surf } from '../../render/topo';
 import { current, shadows, waves } from '../../render/water';
@@ -205,7 +206,6 @@ function findFights(s: Scene): Fight[] {
 function battles(s: Scene, k: Known) {
   const { g, m, calm, now } = s;
   const still = calm || !on('figures');
-  g.lineCap = 'round';
   for (const f of k.fights) {
     const c = f.cells[0];
     const x = s.X(m.sx[c]);
@@ -213,22 +213,11 @@ function battles(s: Scene, k: Known) {
     const q =
       Math.max(3, Math.min(9, s.cam.z * 0.24)) * (1 + 0.3 * Math.log2(1 + f.mass)) * (0.5 + 0.5 * f.p);
     const beat = still ? 0.8 : 0.5 + 0.5 * Math.sin(now / 160 + c);
-    const swords = () => {
-      g.beginPath();
-      for (const d of [-1, 1]) {
-        g.moveTo(x - q * d, y - q);
-        g.lineTo(x + q * d, y + q);
-        g.moveTo(x + q * d * 0.95, y + q * 0.35);
-        g.lineTo(x + q * d * 0.35, y + q * 0.95);
-      }
-      g.stroke();
-    };
-    g.strokeStyle = `rgba(247,244,236,${0.75 * f.p})`;
-    g.lineWidth = Math.max(3, q * 0.6);
-    swords();
-    g.strokeStyle = `rgba(150,24,44,${(0.45 + 0.5 * beat) * f.p})`;
-    g.lineWidth = Math.max(1.3, q * 0.26);
-    swords();
+    g.globalAlpha = 0.75 * f.p;
+    stamp(g, 'swords edge', x, y, q / 10);
+    g.globalAlpha = (0.45 + 0.5 * beat) * f.p;
+    stamp(g, 'swords', x, y, q / 10);
+    g.globalAlpha = 1;
     const sides = sideOf(c);
     things.push({
       id: `x${c}`,

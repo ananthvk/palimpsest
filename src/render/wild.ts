@@ -26,6 +26,11 @@ export const WILD = {
 };
 let art: typeof import('./life') | null = null;
 let asked = false;
+let ready = () => {};
+/** Tells the map to draw again once the pictures of beasts can be made. */
+export const whenAlive = (f: () => void) => {
+  ready = f;
+};
 const cache = new Map<string, HTMLCanvasElement>();
 const SW = 120;
 const SH = 92;
@@ -42,6 +47,7 @@ export function sprite(m: StaticMap, x: Beast): HTMLCanvasElement | null {
       asked = true;
       void import('./life').then(a => {
         art = a;
+        ready();
       });
     }
     return null;

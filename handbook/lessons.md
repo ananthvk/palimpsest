@@ -8,7 +8,7 @@ Things that cost time. Symptom first.
 - **A texture cannot be read while it is drawn into.** Unbind the bake textures first, or the bake is silently black.
 - **`preserveDrawingBuffer` is needed** for pictures and films.
 - **Graphics can be lost** on phones when switching apps. The map rebuilds itself on `webglcontextrestored`.
-- **Do not redraw when nothing changed.** `S.dirty` in MapView. A phone gets hot otherwise.
+- **Do not redraw when nothing changed.** `dirty` in `ui/map/loop.ts`. A phone gets hot otherwise. Once a list of extra layers was never empty, and all towns and names were drawn 25 times a second on a map that stood still. `scripts/draws.mjs` shows such a thing at once.
 
 ## Simulation
 

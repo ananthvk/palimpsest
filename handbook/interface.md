@@ -32,7 +32,16 @@ Alegreya for names, years and titles. Alegreya Sans for everything else. Avoid c
 
 ## Little figures
 
-`src/render/folk.ts` draws towns, people, carts, ships and soldiers as vector pictures, cached as small canvases with a pale rim so they read on any colour. Towns change with what the place knows (huts, halls, castles, chimneys, towers, domes) and grow through four sizes. Carriers and soldiers follow the knowledge of the land they come from. Overlapping towns collapse to a dot until you zoom in.
+`src/render/folk.ts` puts towns, people, carts, ships and soldiers on the map, with a pale rim so they read on any colour. Towns change with what the place knows (huts, halls, castles, chimneys, towers, domes) and grow through four sizes. Carriers and soldiers follow the knowledge of the land they come from. Overlapping towns collapse to a dot until you zoom in.
+
+**Icons are baked.** Every icon that looks the same in every world is drawn in code in `src/render/icons/drawings/`, by a script and not by the game. `npm run icons` paints them all once and writes `sheet.webp`, one picture with all of them, and `table.ts`, where each lies on it. The game copies them from there with `stamp` in `icons/sheet.ts`, one call for each. The drawings themselves are not part of the page.
+
+- **To change or add one:** edit or add a line in `drawings/`, run `npm run icons`, commit the sheet and the table with it. `tests/icons.test.ts` fails when the sheet is older than the drawings.
+- **Colours of realms.** The script draws each icon in black and in white. What differs is the part that takes a colour, and it lies on the sheet as a white shape. The game lays the colour over it the first time it is needed and keeps the result.
+- **Outlines that must not shrink** (camps, forts, lairs) are baked at a few sizes, see `sizes.ts`.
+- **What a world makes up itself** cannot be baked: plants, beasts, houses by people and climate. `woods.ts` and `wild.ts` draw each once and keep the picture. Lines, routes, names, waves and shoals are drawn as they are.
+
+**Sheets.** Names, towns and places lie on the top sheet, which is drawn again only when the world, the view, a setting or the power in hand changes, or a city sways in view. Something new there that moves by itself belongs on the middle one. `node scripts/draws.mjs` counts what each sheet asks of the canvas.
 
 ## Motion
 

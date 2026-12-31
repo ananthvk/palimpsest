@@ -73,6 +73,7 @@ MapView: WebGL land + 2D canvas           sends frames and answers           for
 | `src/futures/` | Possible futures: one run (`runs.ts`), who does which (`crew.ts`), and the helper that does it |
 | `src/render/gl.ts` | The land and borders, one shader. See below |
 | `src/render/overlay.ts`, `folk.ts`, `armies.ts`, `detail.ts`, `night.ts` | Rivers, labels, town icons, people, carts and ships, hosts, close-up woods and houses, night |
+| `src/render/icons/` | The standard icons, baked onto one sheet by `npm run icons`. See [interface.md](interface.md) |
 | `src/render/skyline.ts`, `plan.ts`, `city/` | Views of a city from the side, from above and at an angle |
 | `src/ui/` | Panels. `App.tsx` is the frame, `Inspector.tsx` the detail panel, `extra.tsx` the lists where new pages plug in, `builder/` the world builder |
 | `scripts/` | Headless tools and bots. The first line of each says how to use it |

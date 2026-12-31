@@ -14,6 +14,7 @@
     "playtest": "tsx scripts/playtest.ts",
     "lint": "eslint src scripts tests",
     "format": "eslint --fix src scripts tests && prettier --write \"src/**/*.{ts,tsx,css}\" \"scripts/**/*.{ts,mjs}\" \"tests/**/*.ts\" \"*.{js,ts,json}\"",
+    "icons": "tsx scripts/bake-icons.mjs",
     "hash": "tsx scripts/hash.ts"
   },
   "devDependencies": {

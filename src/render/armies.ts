@@ -3,6 +3,8 @@ import type { StaticMap } from '../sim/terrain';
 import type { Cam } from './overlay';
 import { css } from './paint';
 import { fig, soldier } from './folk';
+import { stamp as icon } from './icons/sheet';
+import { WAVES } from './icons/sizes';
 
 export interface Host {
   x: number;
@@ -109,8 +111,7 @@ export function drawHosts(
     mark(id, h, x, y);
     const k = Math.min(1.7, 0.75 + cam.z * 0.04 + Math.sqrt(h.big) * 0.012);
     const a = Math.min(1, (now - h.born) / 350, (1600 - (now - h.seen)) / 500);
-    const wave = calm ? 0 : Math.sin(now / 210 + h.big) * 1.3;
-    const f = -h.side;
+    const wave = calm ? 0 : Math.sin(now / 210 + h.big);
     g.save();
     g.globalAlpha = Math.max(0, a);
     if (cam.z > 6.5) {
@@ -130,34 +131,8 @@ export function drawHosts(
         );
       }
     }
-    g.translate(x, y);
-    g.scale(k, k);
-    g.lineJoin = 'round';
-    g.lineCap = 'round';
-    g.beginPath();
-    g.moveTo(0, 0);
-    g.lineTo(0, -19);
-    g.lineWidth = 4;
-    g.strokeStyle = 'rgba(246,247,238,.85)';
-    g.stroke();
-    g.lineWidth = 1.7;
-    g.strokeStyle = '#16313b';
-    g.stroke();
-    g.beginPath();
-    g.moveTo(0, -19);
-    g.quadraticCurveTo(f * 6, -20 + wave, f * 14, -17.5 - wave);
-    g.lineTo(f * 10.5, -13.5 - wave * 0.6);
-    g.lineTo(f * 14, -9.5 - wave);
-    g.quadraticCurveTo(f * 6, -11 + wave, 0, -9.5);
-    g.closePath();
-    g.lineWidth = 3.6;
-    g.strokeStyle = 'rgba(246,247,238,.85)';
-    g.stroke();
-    g.fillStyle = css(h.color);
-    g.fill();
-    g.lineWidth = 1.2;
-    g.strokeStyle = '#16313b';
-    g.stroke();
+    const swing = Math.round(((wave + 1) / 2) * (WAVES - 1));
+    icon(g, `banner ${swing}`, x, y, k, css(h.color), h.side > 0);
     g.restore();
   }
 }

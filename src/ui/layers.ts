@@ -24,7 +24,7 @@ export interface Scene {
 export type Layer = (s: Scene) => void;
 /** Drawn on the land, under towns and names. Redrawn as the map moves by itself, which it never does in the simple look. */
 export const UNDER: Layer[] = [stains, flows, wagons];
-/** Drawn over everything but the names' own page furniture. Redrawn as often as the ones above. */
+/** Drawn over everything but the names' own page furniture. Redrawn when the world or the view changes, or a city sways. */
 export const OVER: Layer[] = [graticule, highCities, sites];
 /**
  * Something on the screen that can be pressed: where it was last drawn and what it is. Layers fill the list as they draw.

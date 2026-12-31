@@ -2,6 +2,12 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## The first deep run of the benchmark
+
+- 80 worlds, 144,000 years of history, 96.0 on average, 48 minutes on GitHub, which wrote the result back by itself.
+- One thing that cannot be: a province of a realm that had ended. A city joined a republic, and the same year the republic was absorbed by its overlord. The absorbing went by the count of the land from earlier in the year and missed the city. Whoever takes over, splits or breaks up a realm now asks who holds what at this very moment (`landNow` in `core.ts`).
+- Also named: a ruler of 110 in a world of magic, most likely touched by a god like the two before, and three numbers that grew fast from very little (the bread of the largest town, the treasure of the richest realm). They grow with engines and level off with mankind.
+
 ## The late ages after mankind learned to grow
 
 - Four worlds of 3,000 years score 94.7. Realms live 129 years on average there, for the first time within the range taken from the Earth. The largest realm ever holds 45% of the land, a little much.

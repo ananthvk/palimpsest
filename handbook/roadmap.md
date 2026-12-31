@@ -16,7 +16,7 @@ Everything the owner asked for is built, apart from the open rows in [requests.m
 - [x] The long quiet stretches. The longest fell from 381 to 116 years, with the law `records` and fairer weddings
 - [x] Realms lived too short: every rising became a new country. Most are put down now (`src/sim/risings.ts`), and mean life went from 84 to 105 years over 1,500 years and 129 over 3,000
 - [x] Score made up worlds (generated, magic, fantasy): 90.2
-- [ ] Runs of 6,000 years
+- [x] Runs of 6,000 years: four of them are part of the deep level of the benchmark
 - [x] Random presses in Lives, the worlds from books and the world builder found nothing wrong
 - [ ] More short lists to replace: `grep -rn "pick(w, \[" src/sim` finds them. Next are games, magic lore, statutes and family lovers. Art, spies and the late ages are done
 - [ ] Speed over long games and on phones. No single law stands out, the cost is a long tail. Measure with `scripts/laws-cost.ts`

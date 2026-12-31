@@ -23,7 +23,7 @@ import { clamp, dexp, dpow } from './dmath';
 import { rnd, rint, gauss, chance, pick, wpick } from './rng';
 import { B, NL, bank, RES_VALUE, RESOURCES } from './terrain';
 import { TECHS, TK, eraOf, has } from './tech';
-import { C, F, P, V, the, cellsOf, ev, fresh, holder, ink, kin, know, woven } from './core';
+import { C, F, P, V, the, cellsOf, landNow, ev, fresh, holder, ink, kin, know, woven } from './core';
 import { isBack, risen } from './small-told';
 import { buried, converted, founded, newHouse, splitCrown, twoCrowns } from './state-told';
 import { because, decay, grudges } from './reasons';
@@ -708,7 +708,7 @@ export function mend(p: Polity, part: number) {
 
 /** When a rotten empire goes, it goes all at once: every governor with a city becomes a king. */
 export function collapse(w: World, p: Polity, why: string): number {
-  const cs = [...cellsOf(p.id)].filter(i => w.own[i] === p.id);
+  const cs = [...landNow(w, p.id)];
   if (cs.length < 40) return 0;
   const m = w.m;
   const seats: number[] = [p.cap];
@@ -1091,7 +1091,7 @@ export function life(w: World, p: Polity, forced: boolean | string = false) {
 }
 /** A realm breaks in two over a crown. `lead` is who takes the other half. With `fair` nobody fights about it. */
 export function civilWar(w: World, p: Polity, dead: string, lead?: Ruler, fair = false): Polity | null {
-  const cs = [...cellsOf(p.id)].filter(i => w.own[i] === p.id);
+  const cs = [...landNow(w, p.id)];
   if (cs.length < 14) return null;
   const cit = cs.filter(i => w.city[i] && i !== p.cap && w.dist[i] > 3);
   const s = cit.length

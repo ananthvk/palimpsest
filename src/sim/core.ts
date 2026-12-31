@@ -275,6 +275,8 @@ export function index(w: World) {
   for (const i of lc) idx.list[at[w.own[i]]++] = i;
 }
 export const cellsOf = (p: number) => idx.list.subarray(idx.start[p], idx.start[p + 1]);
+/** What a realm holds at this very moment. `cellsOf` is from the last count, and misses what was won since. */
+export const landNow = (w: World, p: number) => w.m.landCells.filter(i => w.own[i] === p);
 export const holder = (w: World, i: number) => w.occ[i] || w.own[i];
 export const rankOf = (w: World, a: number): number => {
   let n = 0;

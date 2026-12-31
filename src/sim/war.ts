@@ -29,7 +29,7 @@ import { clamp, dexp } from './dmath';
 import { rnd, rint, chance, pick, wpick } from './rng';
 import { NL, bank, RESOURCES } from './terrain';
 import { TECHS, TK, has } from './tech';
-import { know, addRel, index, F, P, V, cellsOf, ev, fresh, holder, nameOf, scar, the, woven } from './core';
+import { know, addRel, index, F, P, V, cellsOf, landNow, ev, fresh, holder, nameOf, scar, the, woven } from './core';
 import { langDist } from './language';
 import { RACES, kindOf, paceOf, regard, tables } from './race';
 import {
@@ -301,7 +301,7 @@ function vassal(w: World, p: Polity) {
       woven(w, ...absorbs(w, p, o, yrs)),
       p.cap,
     );
-    for (const i of [...cellsOf(p.id)]) if (w.own[i] === p.id) take(w, o, i, undefined);
+    for (const i of landNow(w, p.id)) take(w, o, i, undefined);
     end(w, p, absorbedInto(o.name));
     return;
   }
@@ -850,7 +850,7 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
     X.legit = clamp(X.legit + 0.08);
     L.legit = clamp(L.legit - 0.14);
     spoils(w, X, L, known);
-    const left = [...cellsOf(L.id)].filter(i => w.own[i] === L.id);
+    const left = [...landNow(w, L.id)];
     if (
       left.length &&
       (left.length < CRUMBS ||

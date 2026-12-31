@@ -352,16 +352,19 @@ function trouble(d: Desk): { q: Polity; why: string } | null {
   for (const id of d.p.relto.keys()) {
     const q = d.w.pol[id];
     if (!q || q.died || (q.wars && d.p.wars)) continue;
-    if (q.unrest > 0.4)
+    if (q.unrest > 0.4) {
       return { q, why: `is close to a revolt. ${q.ruler.name} has been seen counting the guards` };
-    if (d.w.plag[q.cap] > 0.03)
+    }
+    if (d.w.plag[q.cap] > 0.03) {
       return {
         q,
         why: 'has the sickness in its capital. The border posts have been told to stand further back',
       };
+    }
     if (q.wars > 1) return { q, why: `is fighting ${q.wars} wars at once, and has only one army` };
-    if (q.gold < -q.income * 2)
+    if (q.gold < -q.income * 2) {
       return { q, why: 'cannot pay what it owes. Its merchants ask for ours, and ours ask for cash' };
+    }
   }
   return null;
 }

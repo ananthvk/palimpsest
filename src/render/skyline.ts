@@ -1,5 +1,6 @@
 // A view of one city, drawn from its real state: the land around it, its size and tools, its people's way with roofs,
 import type { CityView } from '../game/shapes';
+import { STUFF } from '../sim/building/stuff';
 // its wonders, and whatever is happening to it today. The same city always has the same streets.
 export const VW = 344;
 export const VH = 172;
@@ -904,7 +905,7 @@ export function cityWords(v: CityView): string {
           : v.pop > 12
             ? 'A walled town'
             : 'A small town';
-  const built = [
+  const old = [
     'of thatch and mud',
     'of clay and timber',
     'of timber and stone',
@@ -916,7 +917,23 @@ export function cityWords(v: CityView): string {
     'of towers that never go dark',
     'of glass and gardens, with ships leaving for the sky',
     'of spires, at the foot of a road into the sky',
-  ][Math.min(10, v.era)];
+  ];
+  // What stands there is said as it is. Only what the tools of the time add to it goes by the age.
+  const light = [
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    ' and chimney smoke',
+    ' and electric light',
+    ', and never dark',
+    ', with ships leaving for the sky',
+    ', at the foot of a road into the sky',
+  ];
+  const age = Math.min(10, v.era);
+  const built = v.look ? `of ${STUFF[v.look.stuff].name}${light[age]}` : old[age];
   const where = v.sea
     ? 'by the sea'
     : v.river

@@ -2,6 +2,20 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Building changes with time, and no two towns share a skyline
+
+- The owner saw the same towers in every town at an angle, in every age. Two causes. In the simulation, the first style of a people (from about year 100) still held most of its towns in year 2500: old styles never lost their pull, and a new one could only be named in seven ways, after which no more were born. On the screen, every building on a steel frame was drawn as one blue box, whatever its style.
+- **Styles age** (`src/sim/building`). The older a style, the less it pulls. The young of a people take up its newest way once a second town has it. Seats of rulers and rich towns tire of a style first, and new tools give them a reason. A style is named after what is new about it or after the town where it began.
+- **Plain and ornate take turns.** Each style puts a little more on the walls than its parent, until there is no room left, and then its children take it off again (`dress`, `turn`). Nobody sets a date for it.
+- **Two peoples, one style.** Styles mix sooner where strangers rule. The walls and doors stay, the roof is the newcomers', and the colours of both are on the building. Only the ways of two different peoples mix. The chronicle said "put their roof on these walls" before without its being so. Now it is.
+- **Three more materials for tall houses:** brick on a steel frame, pressed timber where there are woods, printed earth where it is dry. Glass is chosen less where the sun is strong.
+- **Towers** (`src/render/city/towers.ts`) take their outline from the towers a people always built, their top from its roofs and their front from its patterns. Houses change with their age too: slits, then larger windows, floors that hang over the street, chimneys, marked floors, gardens on the roof.
+- The small side view of a town used a roof chosen once per language. It shows the real style now.
+- Taste has dice of its own (`diceFor`), so a change of fashion does not move wars and harvests from now on. This change itself does alter old worlds.
+- The caption under it said “of glass” in every late town. It names what the town is really built of now.
+- `scripts/town.mjs` opens the largest town in the real game at an angle, on a desktop or a phone.
+- `scripts/angles.mjs` puts the same towns at several years on one sheet, `scripts/towers.mjs` shows every kind of tower. Learned: look at a town in three ages side by side. One picture at a time never showed that nothing changed.
+
 ## The endless refining is over
 
 - The owner asked to stop once the game is at a reasonable level. The rules, the vision and the roadmap say so now, so that no other agent carries on by itself.

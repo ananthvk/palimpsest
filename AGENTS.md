@@ -41,6 +41,8 @@ npx tsx scripts/climate.ts                      # does the climate of the Earth 
 8. **Write plainly.** Short sentences, sentence case, dry humour. No dashes as punctuation, no all-caps labels, no jargon.
 9. Populations are in thousands.
 10. **Every sentence stands in one place.** Buttons, headings and shared phrases are in `src/words` and `src/sim/words`, names of laws and techs in their tables. Never compare with a sentence written out by hand. See [handbook/words.md](handbook/words.md).
+11. **Bake pictures, do not draw them as the game runs.** An icon that looks the same in every world goes into `src/render/icons/drawings` and is baked with `npm run icons`. One that depends on the world is drawn once and kept. **After every change to a drawing the icons must be baked again** and committed with it. A commit hook does it, `npm run check` and a test fail without it. See [handbook/interface.md](handbook/interface.md).
+12. **Draw again only what changed.** Towns, places and names stay as they are until the world, the view or a setting changes. Never redraw them because something else moves. Count with `node scripts/draws.mjs` before and after a change to the map.
 
 ## With every commit
 

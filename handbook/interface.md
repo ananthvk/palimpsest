@@ -36,7 +36,7 @@ Alegreya for names, years and titles. Alegreya Sans for everything else. Avoid c
 
 **Icons are baked.** Every icon that looks the same in every world is drawn in code in `src/render/icons/drawings/`, by a script and not by the game. `npm run icons` paints them all once and writes `sheet.webp`, one picture with all of them, and `table.ts`, where each lies on it. The game copies them from there with `stamp` in `icons/sheet.ts`, one call for each. The drawings themselves are not part of the page.
 
-- **To change or add one:** edit or add a line in `drawings/`, run `npm run icons`, commit the sheet and the table with it. `tests/icons.test.ts` fails when the sheet is older than the drawings.
+- **To change or add one:** edit or add a line in `drawings/`, run `npm run icons`, commit the sheet and the table with it. The commit hook in `.githooks/pre-commit` does this by itself for whoever forgets, and stops the commit when it cannot. `npm install` switches it on. `npm run check` and `tests/icons.test.ts` fail when the sheet is older than the drawings.
 - **Colours of realms.** The script draws each icon in black and in white. What differs is the part that takes a colour, and it lies on the sheet as a white shape. The game lays the colour over it the first time it is needed and keeps the result.
 - **Outlines that must not shrink** (camps, forts, lairs) are baked at a few sizes, see `sizes.ts`.
 - **What a world makes up itself** cannot be baked: plants, beasts, houses by people and climate. `woods.ts` and `wild.ts` draw each once and keep the picture. Lines, routes, names, waves and shoals are drawn as they are.

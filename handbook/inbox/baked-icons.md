@@ -4,3 +4,4 @@
 - A still map on a desktop screen, in the year 1100, zoom 16: about 4,450 calls to the canvas a drawing before and 1,080 after, 20 ms of script before and 5 ms after.
 - While dragging there is no difference that can be measured without a graphics card (`speed.mjs`, about 400 ms a frame before and after): nearly all of that time is the land itself. Not tried on a real phone.
 - Learned: do not write to a canvas that is drawn from in the same frame. A shared page for coloured icons made dragging slower, and small canvases did not.
+- The owner made it a rule: rules 11 and 12 in `AGENTS.md`. `.githooks/pre-commit` bakes again when a commit changes a drawing, `npm install` switches it on, and `npm run check` looks too.

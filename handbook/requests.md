@@ -250,6 +250,7 @@ Asked to go on without questions: finish the list above, then playtest, steady, 
 | [x] | **A guide for a player** | One file in plain words with everything the game does: [GUIDE.md](../GUIDE.md). Keep it true |
 | [x] | **Any agent can carry on** | The owner may use Claude Code, OpenCode and Codex, also at the same time. See [agents.md](agents.md) |
 | [x] | **Baked icons** | Standard icons (ships, fish, towns) should not be drawn stroke by stroke each time. A script makes one picture of them all, and those that take a colour are made once and kept, so that each is one draw call |
+| [x] | **Baking as a rule** | Future agents bake icons too and never draw them as the game runs, and names and towns are drawn again only when they change. The icons are baked again whenever a drawing changes, by a hook that does not depend on the tool |
 
 ## Built differently from what was asked
 

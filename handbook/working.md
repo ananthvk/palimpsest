@@ -17,6 +17,7 @@ The repo is the only memory. **Every wish of the owner becomes a row in [request
 - **Refine, do not pile up.** Since Dec 31 there are no new systems unless one matters a lot. The work is playtesting, better play, stability over thousands of years, and fewer contradictions.
 - **Procedural all the way.** A list of five things to pick one from is a debt. Let it follow from the land, the people and what happened to them. Everything is a law with a switch and numbers, and one more metal, species or gang is one more row of data.
 - **Realistic by default, playful in the game modes.** See [vision.md](vision.md).
+- **Bake and keep, do not draw again.** The owner wants pictures baked into the repo wherever they can be, those that depend on the world made once and kept, and nothing on the map drawn again unless it changed. Rules 11 and 12 in `AGENTS.md`.
 - **Judge by numbers, not by reading.** Long histories cost a lot to read. Score them, and read single lines only.
 - **The numbers are not the goal.** See [scoring.md](scoring.md). A world that scores well and bores is a failure.
 - **Be sparing.** Few helpers at once, and a cheaper model for simple jobs.

@@ -1,12 +1,15 @@
 // Is the Pantheon good to play? Not realism but pace: how often something asks for an answer, how long the empty stretches
 // are, whether the lead changes, whether somebody who was behind can still win, and whether playing well matters.
 // Usage: npx tsx scripts/pace.ts [seeds=1-4] [bots=passive,smart+] [bend=1, or 0 for the game without its bends]
+import { keepPrinted } from './score/history';
 import { fork } from 'node:child_process';
 import { index } from '../src/sim/core';
 import { createWorld } from '../src/sim/create';
 import { PAN_FIRST, choosePeople, openPantheon } from '../src/sim/pantheon';
 import { step } from '../src/sim/step';
 import { playYear, type Bot } from './play/bot';
+
+if (!process.send) keepPrinted('pace', `How fast a Pantheon game goes: ${process.argv.slice(2).join(' ')}`);
 
 interface Game {
   bot: Bot;

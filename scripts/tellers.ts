@@ -1,12 +1,15 @@
 // Does every teller keep its promise? Plays the same worlds with each teller and puts side by side what filled them:
 // events of each kind in a century, wars, realms, people. A row that is the same for all says that a teller changes nothing.
 // Usage: npx tsx scripts/tellers.ts [years=1500] [seeds=1,2] [teller,teller…=all]
+import { keepPrinted } from './score/history';
 import { MAPS } from './setup';
 import { fork } from 'node:child_process';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
 import { TELLERS, cleanTeller, type TellerKey } from '../src/sim/tellers';
 import type { MapConfig } from '../src/sim/terrain';
+
+if (!process.send) keepPrinted('tellers', `What each storyteller changes: ${process.argv.slice(2).join(' ')}`);
 
 type Row = Record<string, number>;
 

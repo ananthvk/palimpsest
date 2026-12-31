@@ -1,8 +1,11 @@
 // Why realms end, how long those lived that ended so, and how old realms are that still stand.
 // Usage: npx tsx scripts/realm-ends.ts [seed=1] [years=1500] [least provinces at their peak=12]
+import { keepPrinted } from './score/history';
 import { MAPS } from './setup';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
+
+if (!process.send) keepPrinted('realm-ends', `Why realms end: ${process.argv.slice(2).join(' ')}`);
 
 const [seed = 1, years = 1500, least = 12] = process.argv.slice(2).map(Number);
 const w = createWorld({ seed, ...MAPS.score });

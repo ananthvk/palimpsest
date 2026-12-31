@@ -2,6 +2,11 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## A history of every score
+- The owner's rule: every evaluation stays in the repo with what had changed. `scripts/score/history.ts` writes each run into `scores/` and a table in `scores/README.md`. The other measuring scripts keep what they print.
+- The runs of Dec 31 were brought in from the files of that day. For runs marked with a plus the commit is the nearest one by the clock.
+- Two sets of scores cannot be compared when the way of measuring changed, so each line carries a fingerprint of it.
+
 ## Great plagues, and a mankind that can shrink
 - Eight worlds measured side by side showed mankind growing for 1,300 years without one bad century. The cause was a mistake: a province caught a sickness with only the strength the neighbour had left, so every outbreak was over after five years, wherever it was.
 - `src/sim/ills/outbreak.ts`: a province that catches it starts afresh, and each outbreak has its own luck in how catching and how deadly it is. Most stay in ten provinces. About one in ten walks across half the world and kills 3 to 12% of mankind. People are safe from it for about forty years, not seventy, so it can come back in the lifetime of the children.
@@ -10,7 +15,7 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 - People have children a little more slowly (`LAW.growth` 0.018, was 0.022), so that a loss can still be seen a generation later.
 - Towns and first capitals are founded where a boat can land, if there is such a place next door.
 - A dead realm could keep an old promise and march to war. Fixed in `blocs.ts`.
-- The score: eight worlds of 1,500 years went from 80 to 94. Part of that is fairer measuring. A river counts when it is drawn on the map, the worst fall is taken from the height to the low, and smoke that multiplies in the first centuries of steam is history and not a mistake.
+- The score: eight worlds of 1,500 years went from 89.9 to 93.9 when both are measured the new way. Measured the old way the version before stood at 80.2, so most of that jump is a fairer ruler: a river counts when it is drawn on the map, the worst fall is taken from the height to the low, and smoke that multiplies in the first centuries of steam is history and not a mistake.
 
 ## Every sentence in one place
 - The owner saw that texts stood in several places, in tests and scripts too, so that a change missed some. Shared texts are now in `src/words` and `src/sim/words`, a page named after a law reads the name from the table of laws, and `tests/words.test.ts` fails when a sentence is written twice. [words.md](words.md) says what goes where.

@@ -1,5 +1,6 @@
 // Runs many worlds side by side and reports every number that has left its sensible range.
 // Usage: npx tsx scripts/stability.ts [first seed=1] [seeds=4] [years=2000] [natures=earth,magic,wild,fantasy,creatures] [at once=3]
+import { keepPrinted } from './score/history';
 import { MAPS } from './setup';
 import { fork } from 'node:child_process';
 import { createWorld } from '../src/sim/create';
@@ -7,6 +8,8 @@ import { freeze, thaw } from '../src/sim/snapshot';
 import { step } from '../src/sim/step';
 import type { MapConfig } from '../src/sim/terrain';
 import type { World } from '../src/sim/types';
+
+if (!process.send) keepPrinted('stability', `Many worlds side by side, what is out of range: ${process.argv.slice(2).join(' ')}`);
 
 interface Report {
   name: string;

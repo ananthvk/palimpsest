@@ -3,9 +3,12 @@
 // moved further than luck does. Use it before scripts/tune.ts, to learn which number is worth turning.
 // Usage: npx tsx scripts/sweep.ts <law.number> <values> [seeds=1-8] [years=1500] [natures=earth]
 //   npx tsx scripts/sweep.ts regions.pull 0.7,1,1.4 1-8 1500
+import { keepPrinted } from './score/history';
 import { DRAMA } from './score/drama';
 import { METRICS } from './score/metrics';
 import { judgeAll, type Card } from './score';
+
+if (!process.send) keepPrinted('sweep', `One number of a law, turned up and down: ${process.argv.slice(2).join(' ')}`);
 
 const [path, list = '', span = '1-8', years = '1500', natures = 'earth'] = process.argv.slice(2);
 const values = list.split(',').map(Number);

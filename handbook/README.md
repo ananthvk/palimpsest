@@ -10,7 +10,7 @@ Everything a person or an agent needs to carry on with this game. Written for so
 | [agents.md](agents.md) | Claude Code, OpenCode, Codex: what each reads, and how several share the repo |
 | [architecture.md](architecture.md) | How the pieces fit, how data flows, and where everything is |
 | [simulation.md](simulation.md) | How history emerges: state, order of a year, each law, and how to tune |
-| [scoring.md](scoring.md) | How long worlds are judged by numbers, without reading them |
+| [scoring.md](scoring.md) | How long worlds are judged by numbers, without reading them. Every result so far is in [scores/](../scores/README.md) |
 | [words.md](words.md) | Where each text of the game stands, and how to change one |
 | [laws.md](laws.md) | Every law of a world with its numbers. Written by a script from the table of laws |
 | [modes.md](modes.md) | Pantheon, Sandbox, Oracle, the daily challenge, and what makes each fun |

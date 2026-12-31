@@ -19,7 +19,7 @@ npm test               # laws hold, history replays exactly
 npx vite build && npx vite preview --port 4173   # the build the browser scripts expect
 npx tsx scripts/history.ts 42 2000               # read a history in the terminal
 npx tsx scripts/fuzz.ts 100 2 1200               # random powers and laws, checks nothing breaks
-npm run score -- 1-4 3000 earth                 # judges long worlds by numbers, see handbook/scoring.md
+npm run score -- 1-8 1500 earth --why "what changed"   # judges worlds by numbers and keeps the result in scores/
 npx tsx scripts/stability.ts 1 2 1200              # many worlds side by side, reports what is out of range
 node scripts/monkey.mjs http://localhost:4173/ Sandbox phone 70 3   # presses things at random, reports errors
 npx tsx scripts/laws-page.ts                    # writes handbook/laws.md after a law changed
@@ -44,6 +44,7 @@ npx tsx scripts/climate.ts                      # does the climate of the Earth 
 ## With every commit
 
 - **The repo is the only memory.** Every wish of the owner goes to `handbook/requests.md` and every decision, with its reason, to `handbook/decisions.md`, as it happens. Nothing may live only in a chat.
+- **Every score and measurement stays in the repo**, with what had changed. The scripts write it into [scores/](scores/README.md) by themselves: say what changed with `--why "…"` and commit the files. A number that is only in a chat does not count.
 - Commit the scripts you test and measure with to `scripts/`, with a line on top saying what they do and how to call them. The next agent needs them too.
 - Write a title line, a blank line, then a description in plain words: what changed and why. A title alone is not enough. This holds for every agent and subagent.
 - Add an entry to `handbook/log.md` saying what changed, why, and what was learned.

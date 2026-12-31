@@ -10,6 +10,15 @@ npm run score -- 1-4 3000 earth violence.odds=0.8            # with a law set di
 
 ```
 
+## Every result is kept
+
+Each run writes one file into `scores/` and one line into [scores/README.md](../scores/README.md): when, what had changed, which commit, which worlds, the score and the worst world. Commit them with the change. `sweep.ts`, `tune.ts`, `tellers.ts`, `stability.ts`, `worth.ts`, `pace.ts`, `laws-cost.ts` and `realm-ends.ts` keep what they print there too.
+
+- Say what changed: `npm run score -- 1-8 1500 earth --why "Great plagues"`. Without it the title of the last commit is taken.
+- Compare with an old run: `--against scores/2026-12-31-1035-37d1b75.json`.
+- The column "Measured by" is a fingerprint of the ranges, the checks and the sum. When it differs, two scores cannot be compared. After a change to the measuring, measure the version before it once more, as in the run called "measured again the new way".
+- It works from a second worktree too. The files land in the main copy.
+
 ## What it looks at
 
 1. **Numbers against the Earth** (`scripts/score/metrics.ts`). How long realms, reigns, houses and wars last, how large the largest realm gets, how town sizes fall off with rank, how many die in wars, how fast mankind grows, how far apart the great inventions come. Each has a good range and a wider one, with a note on where it comes from. Inside the good range is a 1, outside of the wide one a 0.

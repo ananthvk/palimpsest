@@ -1,9 +1,12 @@
 // What each law of the year costs. Usage: tsx scripts/laws-cost.ts <seed> <from> <years> [nature]
+import { keepPrinted } from './score/history';
 import { MAPS } from './setup';
 import { Session } from 'node:inspector/promises';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
 import type { NatureKind } from '../src/sim/nature';
+
+if (!process.send) keepPrinted('laws-cost', `What each law costs in time: ${process.argv.slice(2).join(' ')}`);
 
 const [seed, from, years] = process.argv.slice(2, 5).map(Number);
 const nature = process.argv[5] as NatureKind | undefined;

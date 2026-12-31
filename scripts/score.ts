@@ -1,5 +1,5 @@
 // Runs worlds for thousands of years and gives each a score, so that nobody has to read their histories.
-// Usage: npx tsx scripts/score.ts [seeds=1-4] [years=3000] [natures=earth] [law.number=value …] [teller=playwright] [--save file] [--against file]
+// Usage: npx tsx scripts/score.ts [seeds=1-4] [years=3000] [natures=earth] [law.number=value …] [teller=playwright] [--why "what changed"] [--save file] [--against file]
 import { MAPS } from './setup';
 import { fork } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -10,6 +10,7 @@ import type { MapConfig } from '../src/sim/terrain';
 import { drama, DRAMA, measure, note, openDiary, portrait, variety, type Drama } from './score/drama';
 import { begin, close, EVERY, read } from './score/ledger';
 import { grade, METRICS } from './score/metrics';
+import { keep } from './score/history';
 import { badNews, contradictions, runaway, sizes } from './score/nonsense';
 
 export interface Card {
@@ -112,6 +113,11 @@ export function judgeAll(
     for (let i = 0; i < Math.min(atOnce, jobs.length); i++) next();
   });
 }
+/** The worlds of an earlier run, from a file of --save or from the folder `scores`. */
+function cardsIn(file: string): Card[] {
+  const all = JSON.parse(readFileSync(file, 'utf8')) as Card[] | { cards: Card[] };
+  return Array.isArray(all) ? all : all.cards;
+}
 const mean = (a: number[]) => a.reduce((s, v) => s + v, 0) / Math.max(1, a.length);
 function print(cards: Card[], old?: Card[]) {
   const was = (key: string) => (old ? mean(old.flatMap(c => c.grades[key]?.g ?? [])) : NaN);
@@ -166,7 +172,7 @@ if (process.send) {
     const at = args.indexOf(name);
     return at < 0 ? undefined : args.splice(at, 2)[1];
   };
-  const [save, against] = [option('--save'), option('--against')];
+  const [save, against, why] = [option('--save'), option('--against'), option('--why')];
   const rules = Object.fromEntries(
     args
       .filter(a => a.includes('='))
@@ -178,6 +184,8 @@ if (process.send) {
     .split(',')
     .flatMap(n => Array.from({ length: to - from + 1 }, (_, i) => [from + i, n] as [number, string]));
   const cards = await judgeAll(jobs, +years, rules);
-  print(cards, against ? (JSON.parse(readFileSync(against, 'utf8')) as Card[]) : undefined);
+  print(cards, against ? cardsIn(against) : undefined);
   if (save) writeFileSync(save, JSON.stringify(cards));
+  // Every result stays in the repo, see scores/README.md.
+  keep(cards, +years, rules, why);
 }

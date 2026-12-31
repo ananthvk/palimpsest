@@ -1,5 +1,6 @@
 // What each miracle is worth in the Pantheon: the player's share of worship with it, less the share without it, 40 years on.
 // Usage: npx tsx scripts/worth.ts [seeds] [dice per case]
+import { keepPrinted } from './score/history';
 import { MAPS } from './setup';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
@@ -8,6 +9,8 @@ import { freeze, thaw } from '../src/sim/snapshot';
 import { MOVES } from '../src/sim/minds';
 import { PW, type PowerKey } from '../src/sim/powers';
 import { PAN_FIRST, choosePeople, miracle, openPantheon, panCost, plan } from '../src/sim/pantheon';
+
+if (!process.send) keepPrinted('worth', `What each miracle is worth: ${process.argv.slice(2).join(' ')}`);
 const [seeds = '1,2,3,4,5,6', D = '6'] = process.argv.slice(2);
 const sum = new Map<string, number[]>();
 const lead = new Map<string, number[]>();

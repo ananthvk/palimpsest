@@ -1,0 +1,52 @@
+A trial: towns and first capitals by the water. Four worlds, compared with the run of 10:28
+2026-12-31, on top of commit 84203fc
+
+earth 1: 84  (42 ms a year)
+earth 2: 92  (44 ms a year)
+earth 3: 91  (42 ms a year)
+earth 4: 75  (49 ms a year)
+
+grade  mean     each world                      good range   what
+  0.81    0.19   0.22 0.19 0.17 0.17             0.01 to 0.15 grow.farm: growth of mankind before steam, % a year (was 0.89)
+! 0.65    0.28   0.37 0.19                       0.4 to 2.2   grow.steam: fastest fifty years of growth after steam, % a year (was 0.53)
+! 0.20    0.00   0.00 0.00 0.00 0.00             4 to 35      worst: worst century, % of mankind lost
+  1.00    9.15   8.76 8.81 9.63 9.39             5 to 25      giant.usual: largest realm in a usual year, % of all land
+  1.00      17   18 15 20 14                     10 to 38     giant.most: largest realm ever, % of all land
+  1.00      14   11 15 11 18                     6 to 45      realms: realms, counted as if all were equally large
+  1.00    1.01   1.21 0.62 1.69 0.52             0 to 15      free: people nobody rules, late in the world, %
+  0.96    1.08   1.10 1.02 1.00 1.21             0.08 to 1    churn: land that changes hands, % a year
+! 0.59      87   88 89 91 80                     120 to 350   realm.life: mean life of a realm, years (was 0.54)
+  1.00    1.27   1.29 1.22 1.26 1.31             0.65 to 1.3  realm.spread: spread of those lives against their mean (was 0.90)
+  1.00      19   19 19 19 19                     11 to 23     reign: mean reign, years
+  1.00    9.64   8.78 9.41 10 10                 8 to 30      killed: monarchs who died by violence, %
+  1.00      59   60 59 59 57                     45 to 160    house: mean time a house rules, years
+  0.96    8.53   8.00 8.68 8.49 8.95             1.5 to 8     war.length: mean war, years
+  0.89      53   51 54 51 58                     12 to 50     war.share: time a realm of some size is at war, %
+  0.96    4.28   3.89 4.21 4.01 5.01             0.2 to 4     war.dead: dead in wars, % of people in a century
+  0.99    0.70   0.64 0.64 0.76 0.77             0.65 to 1.3  rank: steepness of town sizes by rank
+  1.00    6.47   7.55 7.03 5.96 5.36             3 to 20      urban.farm: people in towns before steam, %
+  1.00     658   742 682 649 561                 60 to 1500   town.farm: largest town before steam, thousands
+  0.82      51   58 50 49 48                     55 to 98     wet: towns at a river or a coast, %
+  1.00      30   15 21 39 44                     10 to 50     faith.top: largest faith, % of people
+  1.00      11   11 11 8.00 12                   3 to 25      faiths: faiths with more than 1% of people
+  1.00      24   26 27 21 21                     5 to 35      peoples.top: largest people, % of all
+  1.00     701   730 579 845 650                 500 to 4500  gap.print: years from writing to printing
+! 0.73      98   102 136 75 77                   120 to 1100  gap.steam: years from printing to steam (was 1.00)
+  1.00     257   243 270                         90 to 500    gap.atom: years from steam to the atom
+  runs away in earth 1: w.waste.made.smoke: 1.9e+2 5.6e+2 2.5e+3 2.1e+4
+  runs away in earth 1: w.waste.stayed.smoke: 1.9e+2 5.6e+2 1.9e+3 7.5e+3
+  runs away in earth 4: w.waste.made.sewage: 1.2e+3 3.0e+3 8.0e+3 2.9e+4
+  runs away in earth 4: w.waste.made.smoke: 1.2e+2 3.2e+2 8.5e+2 1.9e+4
+  runs away in earth 4: w.waste.stayed.smoke: 1.2e+2 3.2e+2 8.5e+2 7.4e+3
+
+Is it a story? Not part of the score. When these get worse, the game gets bland.
+     5.88 (was 6.10)  great events in a century
+   109.50 (was 120.25)  longest time without one, years
+    18.17 (was 22.33)  changes of the largest realm in 1000 years
+     4.75 (was 3.50)  giants that fell within a century
+     2.00 (was 1.38)  large realms that nearly ended and came back
+     4.77 (was 4.90)  kinds of event, if all were equally common
+     0.21 (was 0.21)  lines told before within 200 years, part
+     0.15 (was 0.15)  how far apart two worlds are
+
+Score 85.7, was 88.9

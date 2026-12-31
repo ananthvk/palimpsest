@@ -262,3 +262,4 @@ So that nobody takes these for finished as asked, or for mistakes.
 | [x] | **Fewer builds** | Commit and push often, but make it live about once in 30 minutes, or at once when asked |
 | [x] | **One place for the text** | Texts stand in several places at once, in tests and scripts too, so a change misses some. A suggestion of the owner, with the how left to us. |
 | [x] | **Pull requests are fine** | Where they help, for big or parallel work. No duty |
+| [x] | **Keep every score** | A standing rule: each evaluation is saved in the repo with what changed, as a history, and never only in a chat. The scripts write it to `scores/` by themselves |

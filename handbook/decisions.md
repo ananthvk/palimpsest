@@ -79,3 +79,4 @@ Each one says what else was possible, and why this was chosen. Look here before 
 - **Straight to `main`.** One author at a time, deploys take a minute, and the tests are quick.
 - **Public repo named `palimpsest`, game named Elsewhen.** The first name was thought too obscure.
 - **How far a plague gets is luck and geography, not a setting.** Outbreaks differ a hundredfold on Earth. So most here come to nothing and a few change everything, which reads better than a steady number of middling ones.
+- **The scripts keep the scores, not the agent.** The owner wants a history of every evaluation. A rule that depends on somebody remembering is forgotten, so `score.ts` and the other measuring scripts write into `scores/` each time. A fingerprint of the way of measuring stands beside each score, so that a fairer ruler is not mistaken for a better world.

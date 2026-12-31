@@ -1,0 +1,8 @@
+Why realms end: 1 1200
+2026-12-31T10:45 UTC, commit 37d1b75
+
+ 181  mean   72  half die by   44  Conquered by X 
+  34  mean  153  half die by  135  Absorbed into X 
+  17  mean  140  half die by  159  still stands
+  10  mean   85  half die by   94  Its last land went to the X 
+   1  mean   49  half die by   49  Its last land went to X 

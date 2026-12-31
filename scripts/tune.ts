@@ -3,9 +3,12 @@
 // What wins is judged once more on worlds it has never seen, because numbers can fit four worlds and no fifth.
 // Usage: npx tsx scripts/tune.ts <tries> <years> <seeds> <unseen seeds> law.number law.number … [--from law.number=value …]
 //   npx tsx scripts/tune.ts 20 3000 1-3 11-13 diplomacy.swallow regions.peace belief.odds
+import { keepPrinted } from './score/history';
 import { ODDS, RULES, type Rule, type RuleKey } from '../src/sim/rules/list';
 import { DRAMA, variety } from './score/drama';
 import { judgeAll, type Card } from './score';
+
+if (!process.send) keepPrinted('tune', `A search for better numbers: ${process.argv.slice(2).join(' ')}`);
 
 const [tries = '12', years = '3000', known = '1-3', unseen = '11-13', ...rest] = process.argv.slice(2);
 const cut = rest.indexOf('--from');

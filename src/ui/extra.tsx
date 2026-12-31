@@ -1,6 +1,7 @@
 // Extra sections for the inspector and the encyclopedia. Each system keeps its own file and adds one line here.
 import type { ComponentType } from 'react';
 import { RealmWars, WarPage, WarsPage } from './Wars';
+import { JourneyPage, JourneysPage, PeopleKnow, TownJourneys } from './Journeys';
 import { RealmDebts, TownHouses, TradersPage } from './Traders';
 import { RealmCompanies } from './Companies';
 import { PeopleAbroad, TownFlight } from './Flight';
@@ -110,6 +111,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
     PeopleSpeak,
     PeopleFeasts,
     PeoplePlay,
+    PeopleKnow,
     PeopleAbroad,
     PeopleArt,
     SmithyPart,
@@ -126,6 +128,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
     CityLife,
     TownMeets,
     TownFlight,
+    TownJourneys,
     TownHouses,
     TownWaste,
     TownStreets,
@@ -160,6 +163,7 @@ export const PAGES: Partial<Record<Sel['kind'], ComponentType<{ s: Sel }>>> = {
   stars: StarsPage,
   pair: PairPage,
   war: WarPage,
+  journey: JourneyPage,
 };
 export function More({ s }: { s: Sel }) {
   return (
@@ -183,6 +187,7 @@ export const TABS: {
   { key: 'scripts', name: 'Writing', when: madeUp, page: Scripts },
   { key: 'money', name: 'Money', page: Cabinet },
   { key: 'traders', name: 'Houses of trade', when: madeUp, page: TradersPage },
+  { key: 'journeys', name: 'Journeys', when: () => madeUp() && !!E.f?.year, page: JourneysPage },
   { key: 'sky', name: 'The sky', when: madeUp, page: SkyTab },
   { key: 'gods', name: 'Gods', when: madeUp, page: Gods },
   {

@@ -92,8 +92,30 @@ function fort(g: G, x: number, y: number, s: number, look: number, flag: string)
   g.fillStyle = flag;
   path(g, [x, top - s, x + s * 0.8, top - s * 0.75, x, top - s * 0.5]);
 }
+/** Somebody with a stick and a bundle, facing the way they go. */
+function traveller(g: G, x: number, y: number, s: number, look: number, fill: string) {
+  const to = look ? -1 : 1;
+  g.fillStyle = fill;
+  path(g, [x - s * 0.55, y, x - s * 0.3, y - s * 1.3, x + s * 0.3, y - s * 1.3, x + s * 0.55, y]);
+  g.fillStyle = '#f0dcc0';
+  g.beginPath();
+  g.arc(x, y - s * 1.65, s * 0.42, 0, 7);
+  g.fill();
+  g.stroke();
+  g.fillStyle = INK;
+  g.fillRect(x - s * 0.7, y - s * 1.95, s * 1.4, s * 0.2);
+  g.beginPath();
+  g.moveTo(x + to * s * 0.95, y);
+  g.lineTo(x + to * s * 0.8, y - s * 1.7);
+  g.stroke();
+  g.fillStyle = '#b98a4c';
+  g.beginPath();
+  g.arc(x - to * s * 0.75, y - s * 1.05, s * 0.36, 0, 7);
+  g.fill();
+  g.stroke();
+}
 /** Which are worth showing at this distance. Camps are few, so they show at once. */
-const least = { haunt: 8, spirit: 5, half: 0, den: 7, spoiled: 0, camp: 0, fort: 9, mega: 3, door: 5, trial: 0, ring: 6, tents: 6, company: 5 };
+const least = { haunt: 8, spirit: 5, half: 0, den: 7, spoiled: 0, camp: 0, fort: 9, mega: 3, door: 5, trial: 0, ring: 6, tents: 6, company: 5, traveller: 3 };
 export function sites(s: Scene) {
   if (!s.now2 || !busy() || E.screen === 'title' || !E.f!.sites?.length) return;
   const { g, m, cam, W, H, X, Y } = s;
@@ -117,6 +139,7 @@ export function sites(s: Scene) {
     else if (q.kind === 'den') den(g, x + r * 1.5, y, r * 0.8, q.look);
     else if (q.kind === 'spoiled') spoiled(g, x, y, r, q.look);
     else if (q.kind === 'door') door(g, x, y, r * 0.8, q.look);
+    else if (q.kind === 'traveller') traveller(g, x + r, y + r * 0.4, r * 0.8, q.look, css(q.color));
     else if (q.kind === 'tents') camp(g, x - r * 1.9, y + r, r * 0.6, q.look, css(q.color));
     else if (q.kind === 'company') hired(g, x + r * 1.6, y + r * 1.1, r * 0.62, css(q.color));
     else if (q.kind === 'trial') trial(g, x, y, r, (q.wide ?? 4) * cam.z);

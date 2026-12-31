@@ -403,6 +403,18 @@ export const RULES = {
     },
     needs: 'made up',
   },
+  journeys: {
+    group: 'Peoples',
+    name: 'Journeys',
+    says: 'Behind the lands a people knows, its map is empty. Now and then somebody goes to look, notes what is there, and comes home with a book, a new skill, or not at all. Whoever is missed is searched for. When people learn to fly it ends, because nothing is left to find',
+    nums: {
+      begin: [0, 6, 1, 'How often somebody sets out'],
+      danger: [0, 5, 1, 'How often somebody does not come back'],
+      learn: [0, 1.8, 1, 'How often they bring home something useful to know'],
+      worth: [0, 5, 1, 'What a journey is worth to the market at home'],
+    },
+    needs: 'made up',
+  },
   relics: {
     group: 'Work and trade',
     name: 'Legendary things',

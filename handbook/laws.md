@@ -1,6 +1,6 @@
 # Every law
 
-Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not edit it by hand. There are 78 laws. The code word is the key in that table and in `src/sim/step.ts`. A number is read with `num(w, 'key.name')`, and can be set on the page of laws in the game.
+Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not edit it by hand. There are 79 laws. The code word is the key in that table and in `src/sim/step.ts`. A number is read with `num(w, 'key.name')`, and can be set on the page of laws in the game.
 
 ## The sky and the ground
 
@@ -168,6 +168,13 @@ Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not e
 - `home` 1, from 0 to 6. How often some of them go home
 - `drive` 1, from 0 to 8. How often a town drives them out
 - `trade` 1, from 0 to 8. What relatives in other towns are worth to a market
+
+**Journeys** (`journeys`, only in worlds with a nature of their own). Behind the lands a people knows, its map is empty. Now and then somebody goes to look, notes what is there, and comes home with a book, a new skill, or not at all. Whoever is missed is searched for. When people learn to fly it ends, because nothing is left to find.
+
+- `begin` 1, from 0 to 6. How often somebody sets out
+- `danger` 1, from 0 to 5. How often somebody does not come back
+- `learn` 1, from 0 to 1.8. How often they bring home something useful to know
+- `worth` 1, from 0 to 5. What a journey is worth to the market at home
 
 **The elves are leaving** (`westward`, only in worlds with middle-earth). Some elves take ship every year and do not come back. Once their rings have lost their power, many more do.
 

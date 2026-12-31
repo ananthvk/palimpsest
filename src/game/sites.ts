@@ -13,12 +13,13 @@ import { Z, spirits } from '../sim/spirits';
 import { GIFTS, SPIRITS, called, type SpiritKey } from '../sim/spirits/kinds';
 import { P } from '../sim/core';
 import { SPOILED, marksOf } from '../sim/accidents/marks';
+import { travelling } from '../sim/journeys';
 import { companies } from '../sim/companies';
 import { packOf } from '../sim/fiction';
 import { upper } from '../sim/core';
 import type { World } from '../sim/types';
 
-export type SiteKind = 'haunt' | 'spirit' | 'den' | 'half' | 'spoiled' | 'camp' | 'fort' | 'mega' | 'door' | 'trial' | 'ring' | 'tents' | 'company';
+export type SiteKind = 'haunt' | 'spirit' | 'den' | 'half' | 'spoiled' | 'camp' | 'fort' | 'mega' | 'door' | 'trial' | 'ring' | 'tents' | 'company' | 'traveller';
 export interface Site {
   id: string;
   kind: SiteKind;
@@ -230,6 +231,20 @@ export const SITES: ((w: World) => Site[])[] = [
           ],
         };
       }),
+  w =>
+    travelling(w).map(j => ({
+      id: `journey${j.id}`,
+      kind: 'traveller' as const,
+      look: j.back ? 1 : 0,
+      name: j.who.name,
+      cell: j.at,
+      color: w.cultures[j.cul].color,
+      lines: [
+        `[[j${j.id}|${j.who.name}]] of [[t${j.home}|${w.cities[j.home].name}]] left in ${j.y} to see ${j.aim}`,
+        ...(j.held ? ['Held here as a spy'] : j.back ? ['On the way home'] : []),
+        ...j.notes.slice(-1).map(n => n.s),
+      ],
+    })),
   w =>
     companies(w)
       .filter(c => c.men > 0.5)

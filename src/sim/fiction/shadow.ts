@@ -205,7 +205,9 @@ function theRing(w: World, s: Shadow, d: Darkness) {
     const q = w.pol[id];
     return !serves(w, s, id) && (q.relto.get(s.realm)?.op ?? 0) < -0.3;
   }).length;
-  const hope = against * Math.min(1, friends / 8);
+  // And nobody walks it before things look bad enough.
+  const dread = clamp((s.peak - 30) / 40);
+  const hope = against * dread * Math.min(1, friends / 8);
   if (!chance(w, LAW.quest * hope * num(w, 'shadow.quest'))) return;
   const forge = cellAt(w.m, packOf(w.cfg)!.land, d.forge);
   one.gone = w.year;

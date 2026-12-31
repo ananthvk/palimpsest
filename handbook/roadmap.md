@@ -6,7 +6,7 @@ Update this with every commit. Top of the list is what to do next. Everything th
 
 - [ ] Speed over long games, on phones too. No single law stands out any more, the cost is a long tail. Measure with `scripts/laws-cost.ts`
 - [ ] Easy to read: the pages of realms and towns are very long on a phone
-- [ ] Late giants. In some worlds one realm still holds 60 to 70% of the land around year 2600. `scripts/stability.ts` finds them
+- [ ] Late centuries: read years 1500 to 2500 now and then. What is told too often there goes down by itself (`heed` in `src/sim/core.ts`), but new laws need several wordings from the start
 - [ ] Playtests of long worlds and of the worlds from books, then fix what reads badly
 
 ## Later

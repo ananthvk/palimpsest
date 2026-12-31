@@ -1,0 +1,31 @@
+/* Charts on old paper, and the notes of a traveller. */
+canvas.chart {
+  display: block;
+  width: 100%;
+  margin: 0.5rem 0 0.7rem;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px #0002;
+}
+.journey section {
+  margin-top: 0.9rem;
+}
+.journey dl {
+  margin: 0;
+}
+.journey dl > div {
+  display: grid;
+  grid-template-columns: 3.2rem 1fr;
+  padding: 0.28rem 0;
+}
+.journey dt {
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.journey dd {
+  margin: 0;
+  font-family: var(--serif);
+}
+.journey .tall dd {
+  color: var(--madder);
+  font-style: italic;
+}

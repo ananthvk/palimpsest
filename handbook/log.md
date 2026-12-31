@@ -174,6 +174,16 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Journeys, and the world as each people knows it
+
+- New law `journeys` (`src/sim/journeys/`). Somebody leaves a town to see what lies behind the part of the world their people knows. A ruler, a house of trade or a faith pays, or nobody does. They move over real ground, note what is really there, are held as spies by enemies, die of things that fit the place, stay somewhere, or come home.
+- Coming home widens what a people knows, may bring one skill that was ordinary elsewhere, and makes the home market a little richer. Whoever is missed for five years may be searched for, and found alive or not.
+- Some travellers exaggerate. The page shows the notes as they were, and at the press of a button what was told at home.
+- `src/ui/Chart.tsx` draws a map in ink on old paper from any set of ways or known squares. It is used on the page of a journey and on the page of a people.
+- Nobody sets out from a town that can fly. By then nothing is left behind the horizon.
+- Learned: a list of short remarks repeats within one book unless each book remembers what it has said.
+- Middle-earth: the ring is no longer unmade in the first years. Nobody takes up that road before the shadow has grown long. In 16 worlds the earliest is now year 20, it was year 2.
+
 ## News stops being news
 
 - Reading the years 1500 to 2300 of two worlds showed that late centuries repeated themselves far more than early ones: one line came back 177 times. An older measurement had stopped counting early and hid it.

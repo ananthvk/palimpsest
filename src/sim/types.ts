@@ -389,6 +389,7 @@ export interface World {
   /** Families that carry something. See bloodline/. */ bloods?: import('./bloodline').Line[];
   /** People who ran, and where they live now. See flight/. */ flight?: import('./flight').Flight;
   /** Soldiers for hire. See companies/. */ companies?: import('./companies').Companies;
+  /** Who stood before a court, and what came out later. See trials/. */ trials?: import('./trials').Trials;
   /** Strikes and those who were in them. See classes/. */ classes?: import('./classes').Classes;
   /** People who went to see what is there. See journeys/. */ journeys?: import('./journeys').Journeys;
   /** Houses of trade. See traders/. */ traders?: import('./traders').Traders;

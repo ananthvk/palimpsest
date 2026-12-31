@@ -71,6 +71,7 @@ import { flight } from './flight';
 import { traders } from './traders';
 import { journeys } from './journeys';
 import { classes } from './classes';
+import { trials } from './trials';
 import { freeCompanies } from './companies';
 import { games } from './games';
 import { building } from './building';
@@ -105,6 +106,7 @@ const MADE_UP = new Set<RuleKey>([
   'traders',
   'journeys',
   'classes',
+  'trials',
   'companies',
   'family',
   'souls',
@@ -188,6 +190,7 @@ const YEAR: Part[] = [
   ['traders', traders],
   ['journeys', journeys],
   ['classes', classes],
+  ['trials', trials],
   ['marvels', marvels],
   ['wonders', wonders],
   index,

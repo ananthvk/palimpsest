@@ -55,7 +55,8 @@ export type Sel = {
     | 'stars'
     | 'pair'
     | 'war'
-    | 'journey';
+    | 'journey'
+    | 'case';
   id: number;
 };
 export interface Note {

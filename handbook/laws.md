@@ -1,6 +1,6 @@
 # Every law
 
-Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not edit it by hand. There are 80 laws. The code word is the key in that table and in `src/sim/step.ts`. A number is read with `num(w, 'key.name')`, and can be set on the page of laws in the game.
+Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not edit it by hand. There are 81 laws. The code word is the key in that table and in `src/sim/step.ts`. A number is read with `num(w, 'key.name')`, and can be set on the page of laws in the game.
 
 ## The sky and the ground
 
@@ -226,6 +226,14 @@ Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not e
 **Leagues** (`leagues`). Realms bind themselves together, and fall out.
 
 **Banners** (`banners`). A realm makes a flag when it needs to be told apart.
+
+**Trials** (`trials`, only in worlds with a nature of their own). Now and then somebody stands before a court because of a law of the land. The world knows whether they did it, and the court only knows what it is told. A judge can be bought, a stranger is believed less, and pain makes people confess. A wrong verdict can come out after years, and then the law may change because of one name.
+
+- `often` 1, from 0 to 8. How many cases are heard of, where 1 is usual
+- `did` 1, from 0 to 1.5. How often the accused did it, where 1 is usual
+- `paid` 1, from 0 to 5. How often judges are paid
+- `out` 1, from 0 to 8. How often the truth comes out
+- `change` 1, from 0 to 2.5. How often a case changes the law
 
 ## War
 

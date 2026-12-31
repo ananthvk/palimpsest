@@ -40,6 +40,7 @@ const KIND: Record<string, Sel['kind']> = {
   e: 'plant',
   w: 'war',
   j: 'journey',
+  k: 'case',
 };
 export function Rich({ s }: { s: string }) {
   const parts = s.split(/(\[\[\w\d+\|[^\]]+\]\])/g);

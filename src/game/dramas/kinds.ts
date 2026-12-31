@@ -4,6 +4,7 @@
 import { livingPeoples } from '../living';
 import { captains, lenders, theKey } from './road';
 import { theBox } from './box';
+import { theWrongName } from './court';
 import { afterThem, theBook } from './horizon';
 import { C, F, P, V } from '../../sim/core';
 import type { Polity, Reign, War, World } from '../../sim/types';
@@ -705,6 +706,7 @@ const life: Finder = w =>
   );
 export const FINDERS: Finder[] = [
   theBox,
+  theWrongName,
   afterThem,
   theBook,
   returned,

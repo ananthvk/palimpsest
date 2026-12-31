@@ -1,0 +1,29 @@
+/* The page of a case: what was heard, sorted by whom it helps. */
+.case > div {
+  margin-top: 1rem;
+}
+.heard {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.heard li {
+  display: grid;
+  grid-template-columns: 4.6rem 1fr;
+  padding: 0.35rem 0;
+}
+.heard span {
+  color: var(--soft);
+}
+.heard .against span {
+  color: var(--madder);
+}
+.say {
+  display: flex;
+  gap: 0.6rem;
+}
+.say button {
+  flex: 1;
+  max-width: 12rem;
+  min-height: 2.75rem;
+}

@@ -552,6 +552,38 @@ function local(w: World, p: Polity, main: Code) {
 }
 
 // ---- For other systems
+/**
+ * Changes one law for a reason of its own, outside the usual weighing: to the stance `to`, or where that is empty to a
+ * punishment that is heavier or lighter by about `by`. Says whether anything changed.
+ */
+export function amend(w: World, p: Polity, c: Code, subject: string, to: string, by: number, why: string): boolean {
+  const k = AT[subject];
+  const was = c.laws[k];
+  if (!was) return false;
+  const g = ground(w, p);
+  const s = SUBJECTS[k];
+  let law: Law | null = null;
+  if (to) {
+    const i = s.stances.findIndex(x => x.key === to);
+    if (i === was[0] || !open(s.stances[i], g)) return false;
+    law = [i, s.stances[i].crime ? punish(g, s.stances[i].grave ?? s.grave, k, c) : 0, w.year, why, lawmaker(g)];
+  } else {
+    const at = PAINS[was[1]].at;
+    let bd = 9;
+    PAINS.forEach((x, i) => {
+      if (!i || (x.if && !x.if(g)) || (i === DEATH && spares(c)) || (x.at - at) * by <= 0) return;
+      const d = Math.abs(x.at - at - by);
+      if (d >= bd) return;
+      bd = d;
+      law = [was[0], i, w.year, why, lawmaker(g)];
+    });
+  }
+  if (!law) return false;
+  c.laws[k] = law;
+  spare(g, c);
+  c.fx = sumFx(c);
+  return true;
+}
 export const codeAt = (w: World, i: number): Code | null => {
   const c = w.law?.[i] ? w.codes?.[w.law[i]] : null;
   if (c) return c;

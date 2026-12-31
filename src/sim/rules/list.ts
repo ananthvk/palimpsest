@@ -403,6 +403,19 @@ export const RULES = {
     },
     needs: 'made up',
   },
+  trials: {
+    group: 'Power',
+    name: 'Trials',
+    says: 'Now and then somebody stands before a court because of a law of the land. The world knows whether they did it, and the court only knows what it is told. A judge can be bought, a stranger is believed less, and pain makes people confess. A wrong verdict can come out after years, and then the law may change because of one name',
+    nums: {
+      often: [0, 8, 1, 'How many cases are heard of, where 1 is usual'],
+      did: [0, 1.5, 1, 'How often the accused did it, where 1 is usual'],
+      paid: [0, 5, 1, 'How often judges are paid'],
+      out: [0, 8, 1, 'How often the truth comes out'],
+      change: [0, 2.5, 1, 'How often a case changes the law'],
+    },
+    needs: 'made up',
+  },
   classes: {
     group: 'Work and trade',
     name: 'Rich and poor',

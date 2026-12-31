@@ -42,6 +42,7 @@ import { believed } from './believed';
 import { counsel } from './counsel';
 import { feastsHere } from './feasts';
 import { allWars, realmWars, warPage } from './war';
+import { casePage, casesPage, realmCases, townCases } from './trials';
 import { journeyPage, journeysPage, townJourneys, worldKnown } from './journeys';
 import { classesPage, realmClasses, townClasses } from './classes';
 import { hearsayOf } from './hearsay';
@@ -161,6 +162,10 @@ export const ANSWERS: Record<string, Answer> = {
   classesPage,
   realmClasses,
   townClasses,
+  casePage,
+  casesPage,
+  realmCases,
+  townCases,
   journeyPage,
   journeysPage,
   worldKnown,

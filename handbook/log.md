@@ -174,6 +174,16 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Trials
+
+- New law `trials` (`src/sim/trials/`). Now and then somebody stands before a court because of a law that runs in that town. What they are charged with follows from the laws and from what is wrong there: hunger makes thieves, anger makes speeches.
+- The world settles first whether they did it. The court only hears hints, which point the right way more often than not. A stranger is believed less, a judge can be paid, and where the law allows torture people confess. Who judges is itself a law (`courts`).
+- A wrong verdict can come out years later. Then a realm may forbid forced confessions, end the death penalty or lower a punishment, with the name of the person as the reason in the book of laws. A crowd that thinks somebody guilty walked free can make a punishment heavier. This uses the new `amend` in `statutes.ts`.
+- It ties into gangs (their people are charged, and they pay judges) and strikes (whoever led a lost strike may be charged with what they said).
+- Every case has a page. It shows what was heard and asks the reader for a verdict before it says how it was. Towns, realms, the encyclopedia and the story finder ("The wrong name") show cases.
+- Tuning: the first version told of a case almost every year. Now it is about one in five years, and small fines are rarely told.
+- Lesson: sections on a page fold by themselves on a phone. Whatever appears as the answer to a press must not be a section.
+
 ## Circles are looked up, not measured
 
 - `disk` in `land.ts` visits every province within some reach. It measured the same circles again hundreds of thousands of times a year. It now remembers them for each map. Fingerprints of nine hundred years are the same as before.

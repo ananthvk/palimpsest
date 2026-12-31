@@ -1,6 +1,7 @@
 // Extra sections for the inspector and the encyclopedia. Each system keeps its own file and adds one line here.
 import type { ComponentType } from 'react';
 import { RealmWars, WarPage, WarsPage } from './Wars';
+import { CasePage, CasesPage, RealmCases, TownCases } from './Trials';
 import { JourneyPage, JourneysPage, PeopleKnow, TownJourneys } from './Journeys';
 import { ClassesPage, RealmClasses, TownClasses } from './Classes';
 import { PeopleSay } from './Hearsay';
@@ -78,7 +79,7 @@ type Section = ComponentType<{ id: number }>;
 /** Sections shown on each kind of page, by topic and in this order, before the history at the end. */
 export const SECTIONS: Partial<Record<Sel['kind'], [topic: string, sections: Section[]][]>> = {
   polity: [
-    ['Rule', [Rule, Laws, RealmFamily, CourtPart, RealmRegions, RealmShadows]],
+    ['Rule', [Rule, Laws, RealmCases, RealmFamily, CourtPart, RealmRegions, RealmShadows]],
     ['War and neighbours', [RealmWars, Army, RealmHost, RealmCompanies, FriendsPart]],
     ['Money and bread', [Dues, RealmClasses, RealmDebts, HearthPart]],
     ['Belief and marvels', [TemplePart, Believed, RealmFooting, RealmMagic, RealmMinds, RealmBlood, RealmRelics]],
@@ -92,7 +93,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], [topic: string, sections: Sec
   ],
   religion: [['What they hold', [Sacred, SacredPlant, SeePart]]],
   city: [
-    ['People', [LiveHere, Overheard, CityLife, TownMeets, TownFlight, TownJourneys, TownStreets]],
+    ['People', [LiveHere, Overheard, CityLife, TownMeets, TownCases, TownFlight, TownJourneys, TownStreets]],
     ['Today', [Gazette, CityGuards, TownWaste, CityMinds]],
     ['Work and trade', [TownClasses, Market, Larder, TownHouses, TownHands]],
     ['Built and kept', [TownBuild, CityArt, TownRelics, CityNames]],
@@ -119,6 +120,7 @@ export const PAGES: Partial<Record<Sel['kind'], ComponentType<{ s: Sel }>>> = {
   pair: PairPage,
   war: WarPage,
   journey: JourneyPage,
+  case: CasePage,
 };
 export function More({ s }: { s: Sel }) {
   return (
@@ -169,6 +171,7 @@ export const TABS: {
   { key: 'medicine', name: 'Medicine', page: MedicinePage },
   { key: 'energy', name: 'Energy', page: EnergyPage },
   { key: 'waste', name: 'What is left behind', page: WastePage },
+  { key: 'cases', name: 'Trials', when: () => madeUp() && !!E.f?.year, page: CasesPage },
   { key: 'outlaws', name: 'Outside the law', page: OutlawsPage },
   { key: 'woes', name: 'Calamities', page: Woes },
   { key: 'wars', name: 'Wars', when: () => !!E.f?.year, page: WarsPage },

@@ -100,7 +100,8 @@ export interface PackFaith {
 export interface Speech {
   men: string;
   women: string;
-  /** Ends the name of a town nobody has named. */ town: string;
+  /** What ends the name of a town nobody has named, with | between the choices. */ town: string;
+  /** What such a name can begin with, besides the name of its founder. */ land?: string;
 }
 /** What the pages about this world say. All of it is written for the game. */
 export interface About {

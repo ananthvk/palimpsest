@@ -271,3 +271,43 @@ export const artLost = (art: string, at: string, by: string): string[][] => [
         '. Nobody notices until somebody needs it',
       ],
 ];
+
+/** Forts along a border become one wall. */
+export const walled = (p: string, from: string, to: string, years: number): string[][] => [
+  from === to
+    ? [
+        `${p} joins its forts near ${from} into one long wall`,
+        `Around ${from} one can now walk from fort to fort without touching the ground. ${p} calls it the wall`,
+        `${p} closes the last gap between its forts near ${from}`,
+      ]
+    : [
+        `${p} joins its forts from ${from} to ${to} into one long wall`,
+        `One wall runs from ${from} to ${to} now, and ${p} is on the inside of it`,
+        `${p} closes the last gap in the wall between ${from} and ${to}`,
+        `A soldier of ${p} walks from ${from} to ${to} on top of a wall, to show that it can be done`,
+      ],
+  [
+    `. It took ${years} years, and most of the stone was carried by people who had no opinion about the border`,
+    `. Those who laid the first stones ${years} years ago are not there to see it`,
+    `. ${years} years of stone. The goats need a day to find a way round, and tell nobody`,
+    `. It has cost ${years} years and has eleven gates, and the smugglers have keys for four`,
+  ],
+];
+/** The people take a realm over. `n` is how many crowns next door are worried by it. */
+export const risen = (old: string, now: string, n: number): string[][] => [
+  [
+    `Revolution in ${old}. It is now ${now}`,
+    `The crowd before the palace of ${old} does not go home, and in the morning there is no palace to speak of. It is ${now} now`,
+    `The guards of ${old} are ordered to fire, and look at each other. By evening it is ${now}`,
+    `In ${old} the bread runs out on the same day as the patience. ${now} is read out from a balcony`,
+    `${old} is over. The new stamps say ${now}, and are still wet`,
+  ],
+  n > 1
+    ? [
+        `. ${n} neighbouring crowns sleep badly`,
+        `. ${n} neighbouring courts have their guards sworn in again, with a rise`,
+        `. In ${n} countries next door the news is forbidden, and known by lunch`,
+        `. The rulers of ${n} neighbouring realms suddenly take an interest in the price of bread`,
+      ]
+    : [''],
+];

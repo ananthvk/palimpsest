@@ -156,7 +156,7 @@ function strike(w: World, i: number, r: R) {
       deepest
         ? `A machine looks down at ${at} from very high up and sees ${good}. Nobody had walked there with that thought in mind`
         : `A well dug for water near ${at} brings up ${good} instead. ${P(p)} puts a guard on it by evening`,
-      `There is ${good} near ${at}, a great deal of it, and much deeper than anyone had been able to look`,
+      `Near ${at} lies a great deal of ${good}, much deeper than anyone had been able to look`,
     ]),
     i,
   );

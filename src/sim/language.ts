@@ -307,6 +307,12 @@ export function personName(w: HasRng, L: Lang[], id: number, fem: boolean): stri
     9,
   );
 }
+/** Puts a real first part and a real ending together and leaves both alone, where `join` would smooth them. */
+const glue = (a: string, b: string) => {
+  const same = a.slice(-1) === b[0];
+  const open = /[aeiouyëéíáú]$/.test(a) && /^[aeiouy]/.test(b);
+  return (same || open ? a.slice(0, -1) : a) + b;
+};
 export function placeName(
   w: HasRng,
   L: Lang[],
@@ -315,9 +321,14 @@ export function placeName(
 ): { name: string; gloss: string } {
   const real = L[id].real;
   if (real) {
+    const own = speechOf(real);
+    if (own?.land) {
+      const first = chance(w, 0.65) ? pick(w, own.land.split(' ')) : realName(w, real, false);
+      return { name: glue(first, pick(w, own.town.split('|'))), gloss: '' };
+    }
     const who = realName(w, real, false);
-    const end = speechOf(real)?.town ?? TOWN_ENDINGS[real];
-    return { name: end ? join(who, end) : `${who} Town`, gloss: '' };
+    const end = own?.town ?? TOWN_ENDINGS[real];
+    return { name: end ? glue(who, pick(w, end.split('|'))) : `${who} Town`, gloss: '' };
   }
   if (hints.length && chance(w, 0.6)) {
     const adj = pick(w, [

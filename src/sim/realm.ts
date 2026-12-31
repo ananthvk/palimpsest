@@ -16,7 +16,7 @@ import { rnd, rint, gauss, chance, pick, wpick } from './rng';
 import { B, NL, bank, R, RES_VALUE, RESOURCES } from './terrain';
 import { TECHS, TK, eraOf, has } from './tech';
 import { C, F, P, V, the, cellsOf, ev, fresh, holder, ink, kin, know, woven } from './core';
-import { isBack } from './small-told';
+import { isBack, risen } from './small-told';
 import { because, decay, grudges } from './reasons';
 import { breaksAway, newSeat } from './tellings';
 import { dial } from './make';
@@ -1334,7 +1334,7 @@ function government(w: World, p: Polity) {
       w,
       'state',
       2,
-      `Revolution in ${the(old)}. It is now ${P(p)}${n > 1 ? `, and ${n} neighbouring crowns sleep badly` : ''}${read}`,
+      `${woven(w, ...risen(the(old), P(p), n))}${read}`,
       p.cap,
     );
   } else if (p.cells > 20 && to === 'kingdom') {

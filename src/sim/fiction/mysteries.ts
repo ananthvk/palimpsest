@@ -217,18 +217,21 @@ export const MYSTERIES: Pack = {
     balam: {
       men: 'Achel Balan Canek Hunab Itzan Kabil Kinan Mayab Nakum Pacal Sahil Tazul Ukan Xaman Yaxkin Zamal',
       women: 'Akna Chelay Ixara Ixmal Itzel Kaya Nicte Nohema Sasil Xoca Yatzil Zazil Zuhay',
-      town: 'mal',
+      town: 'mal|tun|chel|nal|kab',
+      land: 'Bala Chak Ek Hol Ix Kan Lak Oxte Pal Sak Tik Uaxa Xun Yal',
     },
     feynapotter: {
       men: 'Alonso Benito Carlos Diego Emilio Felipe Gaspar Hernando Ignacio Jaime Lorenzo Mateo Nicolas Pablo Ramiro Sancho Tomas',
       women:
         'Alba Beatriz Carmela Dolores Elena Francisca Ines Juana Leonor Marisol Nieves Paloma Rosa Teresa Ximena',
-      town: 'ares',
+      town: 'ares|illa|osa|ada|ente',
+      land: 'Agu Alca Brav Corr Esper Flor Granad Mont Olive Palm Roj Ser Torr Verd',
     },
     islands: {
       men: 'Ando Baruk Danit Edmon Harun Jonat Kalat Marik Oben Ruvan Sefa Tamo Wilan Yusan',
       women: 'Amara Belit Danai Elin Hanit Kalani Luma Marisa Nela Oriel Runa Selit Tamsa',
-      town: ' Harbor',
+      town: ' Harbor| Quay| Reef| Landing| Bay',
+      land: 'Anchor Coral Drift Gull Lantern Oar Pearl Rum Salt Shark Tern Turtle Whale Wreck',
     },
   },
   peoples: [

@@ -2,7 +2,8 @@
 // it, because everyone has to go through. Realms put forts there and on borders they are afraid of, and an army has to
 // take the fort before it can go on.
 import { apart } from './around';
-import { P, cellsOf, ev, fresh, index, know } from './core';
+import { P, cellsOf, ev, fresh, index, know, woven } from './core';
+import { walled } from './small-told';
 import { clamp } from './dmath';
 import { nearCity } from './land';
 import { chance } from './rng';
@@ -185,7 +186,15 @@ function longWall(w: World, p: Polity) {
       w,
       'war',
       2,
-      `${P(p)} joins its forts from ${nearCity(w, chain[0].cell)} to ${nearCity(w, chain[chain.length - 1].cell)} into one long wall. It took ${w.year - Math.min(...chain.map(f => f.y))} years, and most of the stone was carried by people who had no opinion about the border`,
+      woven(
+        w,
+        ...walled(
+          P(p),
+          nearCity(w, chain[0].cell),
+          nearCity(w, chain[chain.length - 1].cell),
+          w.year - Math.min(...chain.map(f => f.y)),
+        ),
+      ),
       s.cell,
     );
     return;

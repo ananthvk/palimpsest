@@ -186,17 +186,20 @@ export const OMNISCIENT: Pack = {
     seoul: {
       men: 'Minjun Seojun Jihoon Donghyun Sungmin Hyunwoo Jaewon Yongho Kyungsoo Taemin Woojin Seungho Jinwoo Byungchul Sangwook',
       women: 'Jiwoo Seoyeon Minji Soojin Hyejin Yuna Eunji Haeun Nayoung Boram Mikyung Sohee Dahye Yerin',
-      town: 'ri',
+      town: 'ri|dong|san|ju|cheon|gok',
+      land: 'Baek Cheong Dae Gang Geum Hwa Jang Mun Nam Pyeong Song Ye Yang Seok Ha',
     },
     tokyo: {
       men: 'Haruto Sota Kenta Daiki Takumi Naoki Ryo Shinji Kazuya Hiroshi Makoto Tetsuya',
       women: 'Yui Aoi Sakura Hana Misaki Ayumi Naomi Keiko Mai Rina Emi Chihiro',
-      town: 'machi',
+      town: 'machi|mura|hama|saki|kawa|yama|da',
+      land: 'Aka Fuji Hara Ishi Kita Kuro Matsu Mine Naga Naka Nishi Oka Shira Taka Ume',
     },
     liaoning: {
       men: 'Wei Jun Lei Tao Ming Bo Hao Feng Peng Gang Chao Yong',
       women: 'Fang Na Min Jing Li Yan Juan Xiu Hui Ting Mei Lan',
-      town: 'zhen',
+      town: 'zhen|cun|zhuang|shan|he|kou',
+      land: 'Bai Da Dong Fu Gao Hei Hong Liu Long Ma Qing Shi Tai Xiao Yang',
     },
   },
   peoples: [

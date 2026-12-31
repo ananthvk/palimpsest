@@ -174,6 +174,14 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Worlds of fiction, read from end to end
+
+- New towns are named in the manner of each people, from words of the land as well as from founders, with several endings: Snowlow, Nettleford, Tatharlond, Whale Reef. There were too many Upper, Lower and New. Towns on the real Earth have more endings too, and real names are no longer smoothed: Alfredton, not Alfedton.
+- A colony of people with a real tongue no longer calls its land "eagle" in English.
+- In worlds that begin with steam or later nobody has to discover that the world goes round the sun.
+- Revolutions and long walls are told in more ways. A wall no longer runs from a town to the same town. The Free Towns take, not takes.
+- Learned: run these worlds with `scripts/fiction.ts`. A world made without the opening of its pack looks right and is not: elves died of old age in year one.
+
 ## A first move in the Pantheon, and fewer lines twice
 
 - For its first three miracles a new god is told one good thing to do: where people already half listen, where its own people live, who rules them. One press does it (`src/game/counsel.ts`). A playtester had not known where to begin.

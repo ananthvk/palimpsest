@@ -16,6 +16,8 @@ import { under } from '../rules';
 
 /** How many years the old habits had to form. */
 const YEARS = 80;
+/** The age in which nobody argues about the sun any more. */
+const STEAM = 5;
 
 export function before(w: World) {
   if (!w.fiction) return;
@@ -34,6 +36,11 @@ export function before(w: World) {
     under(w, 'herbs', herbs);
   }
   w.year = now;
+  // From steam on, everybody has been to a school that says what goes round what.
+  if ((w.cfg.age?.from ?? 0) >= STEAM) {
+    w.firsts.sun = now || 1;
+    for (const c of w.cultures) if (c?.stars) c.stars.sun = now || 1;
+  }
   // Nobody was there to see it.
   w.out.length = 0;
 }

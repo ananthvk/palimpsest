@@ -9,7 +9,7 @@ import { chance, pick, rint, wpick } from './rng';
 import { packAdjective } from './fiction/settle';
 import { C, P, V, addCul, addRel, cellsOf, ev, fresh, index, know, setFood } from './core';
 import { disk, invent, nearCity } from './land';
-import { adjective, landName, personName, wordFor } from './language';
+import { adjective, landName, personName, wordFor, placeName } from './language';
 import { rename, sailRange, secede, take } from './realm';
 import { TK } from './tech';
 import { NL } from './terrain';
@@ -169,6 +169,8 @@ function voyage(w: World, i: number, who: string) {
         ),
       );
     }
+    // A tongue whose words are not made up has no word for eagle that anybody could tell from ours.
+    if (w.langs[L].told) name = placeName(w, w.langs, L, []).name;
     if (isReal(w)) {
       name =
         realmName(w, best, w.cul[i], 900) ?? `New ${w.cities[w.city[p.cap]].name.replace(/^(New )+/, '')}`;

@@ -1,7 +1,8 @@
 // Accidents. A town has what can go wrong as soon as it has the thing itself. Whether it does depends on how carefully
 // people work, and care is learned the hard way: every disaster teaches the people it happens to, and those who only hear
 // about it a little. Generations that have never seen one forget.
-import { C, V, ev, fresh, scar } from '../core';
+import { C, V, ev, fresh, scar, woven } from '../core';
+import { afterwards } from '../small-told';
 import { clamp } from '../dmath';
 import { disk, nearCity, plague } from '../land';
 import { person } from '../nobles';
@@ -65,7 +66,7 @@ function learnCare(w: World, c: City, k: string, a: Accident) {
     if (other && other !== cul) add(other, CARE.told);
   }
   if (before < 0.15) {
-    ev(w, 'tech', 0, `After what happened in ${V(c)}, the ${C(w.cultures[cul])} have ${a.care}`, c.cell);
+    ev(w, 'tech', 0, woven(w, ...afterwards(V(c), C(w.cultures[cul]), a.care)), c.cell);
   }
 }
 export function accidents(w: World) {

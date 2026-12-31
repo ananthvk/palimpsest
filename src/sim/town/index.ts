@@ -1,5 +1,6 @@
 // Towns as places people live in: what they can get, what they have built because of it, and what goes wrong at night.
 import { ev, know, P, V, woven } from '../core';
+import { breadRunsOut } from '../small-told';
 import { lastYearsBread } from '../tellings';
 import { whyBuilt } from './whys';
 import { clamp, dlog } from '../dmath';
@@ -177,7 +178,7 @@ function lean(w: World, c: City, s: Civic) {
       w,
       'city',
       c.pop > 60 ? 1 : 0,
-      `Bread runs out in ${V(c)}. ${s.built.granary ? 'The granary was already empty' : 'There was no granary'}${p && p.cap === i ? `, and ${P(p)} hears about it from its own kitchen` : ''}`,
+      `${woven(w, ...breadRunsOut(V(c), !!s.built.granary))}${p && p.cap === i ? `, and ${P(p)} hears about it from its own kitchen` : ''}`,
       i,
     );
   }

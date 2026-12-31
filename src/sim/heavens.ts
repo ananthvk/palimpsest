@@ -11,7 +11,8 @@ import {
   realmOf,
   type Calendar,
 } from './calendar';
-import { C, F, P, V, addRel, cellsOf, ev, fresh, know as knows } from './core';
+import { C, F, P, V, addRel, cellsOf, ev, fresh, know as knows, woven } from './core';
+import { newDates } from './small-told';
 import { clamp } from './dmath';
 import { FIGURES, addFigure, borrowFigure, firstLore, inheritLore, signAt, type Fig } from './figures';
 import { invent, nearCity } from './land';
@@ -711,11 +712,7 @@ function adopt(w: World, x: Watch, c: Culture, g: HasRng, eager: number): boolea
       w,
       'culture',
       c.pop > w.stats.pop * 0.05 ? 1 : 0,
-      fresh(w, [
-        `The ${C(c)} take up ${name}, ${q.how}. Birthdays have to be worked out again`,
-        `The ${C(c)} go to bed in one year and wake up in another: they now keep ${name}, ${q.how}`,
-        `From today the ${C(c)} count their years by ${name}, ${q.how}. In the villages two dates are painted on every door`,
-      ]),
+      woven(w, ...newDates(C(c), name, q.how)),
       c.home,
     );
     return true;

@@ -174,6 +174,12 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Small news told in parts
+
+- The lines that came round most (ships lost, bread running out, cures, new calendars, letters in metal, holy plants, dying faiths, leaking heaps, marches, craft begun again) are now put together from parts in `src/sim/small-told.ts`. In a magic world of 2,000 years the most used sentence fell from 115 times to 36, elsewhere to between 32 and 57.
+- Twenty-eight more buildings have several reasons for being built. A reason may not speak of another town that already has one, because the line is also used for the first anywhere.
+- Learned: four test runs at once push three long tests over their limit of a minute. Run them alone before believing them.
+
 ## The fourth playtest
 
 Looked at house, land and realm pages, lives, stories, the world builder, the book of ages, the encyclopedia, the laws, the town news and the first minutes of the Oracle, the Pantheon and Among the gods, on a desktop and a phone.

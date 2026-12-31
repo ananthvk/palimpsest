@@ -2,7 +2,8 @@
 // letters from a parent, a holy book or a neighbour, and change them. What they write on follows from their land, their
 // tools and their trade (surfaces.ts), and every change of it is kept in `steps`, because each one bends the letters.
 // Uses no dice, so it can never alter a history.
-import { C, ev, know } from './core';
+import { C, ev, know, woven } from './core';
+import { lettersCast } from './small-told';
 import { hash, hash01 } from './rng';
 import { TK } from './tech';
 import { R } from './kinds';
@@ -377,7 +378,7 @@ function tell(w: World, cu: Culture, last: Step, to: Choice): string {
         `The ${C(cu)} give up ${old} for paper. It is lighter, cheaper, and burns better`,
       ]);
     case 'print':
-      return `Printers among the ${C(cu)} cast their letters in metal, and every copy of a letter is the same from now on`;
+      return woven(w, ...lettersCast(C(cu)));
     default:
       return '';
   }

@@ -1,6 +1,7 @@
 // What goes wrong in a town: thieves and swindlers when there is something to take, worse things when nobody is watching,
 // and crowds in the street when enough people have had enough. How often follows from hunger, crowding and the watch.
-import { P, V, ev, fresh } from '../core';
+import { P, V, ev, fresh, woven } from '../core';
+import { inTheStreets } from '../small-told';
 import { RIOTS } from '../tellings';
 import { clamp } from '../dmath';
 import { personName } from '../language';
@@ -210,7 +211,7 @@ function crowd(w: World, c: City, l: Life) {
       w,
       'city',
       c.pop > 150 ? 1 : 0,
-      `Half of ${V(c)} walks through the streets with signs about ${over}. Nobody is hurt, and ${p ? `${P(p)} promises to think about it` : 'nobody answers'}`,
+      woven(w, ...inTheStreets(V(c), over, p ? P(p) : '')),
       i,
     );
     return;

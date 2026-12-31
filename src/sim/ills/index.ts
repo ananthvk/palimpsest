@@ -1,7 +1,8 @@
 // Sicknesses of a world and the long business of finding out about them. While nobody knows the cause, people keep what
 // seems to help, which is not always what helps. Those who write down who died and where drop the bells first.
 import { skill } from '../learning';
-import { C, ev, fresh, know, woven } from '../core';
+import { C, ev, know, woven } from '../core';
+import { theyTry } from '../small-told';
 import { cureUndone } from '../tellings';
 import { clamp } from '../dmath';
 import { nearCity } from '../land';
@@ -122,10 +123,7 @@ export function ills(w: World) {
         first && p.odds < 1.5 ? 1 : 0,
         p.knows
           ? `Doctors of the ${C(c)} near ${nearCity(w, i)} work out ${p.name}. This time they know why it helps`
-          : fresh(w, [
-              `The ${C(c)} near ${nearCity(w, i)} begin ${p.name}, because ${p.belief}`,
-              `After the last burials the ${C(c)} near ${nearCity(w, i)} take to ${p.name}. The reason given is that ${p.belief}`,
-            ]),
+          : woven(w, ...theyTry(C(c), nearCity(w, i), p.name, p.belief)),
         i,
       );
     }

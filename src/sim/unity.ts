@@ -1,6 +1,7 @@
 // Rulers who want one faith, or one people, in the whole country, and what that does to those who are neither. Some bow,
 // some leave, and sometimes two peoples who had nothing in common but the decree walk out together and found a realm.
-import { C, F, P, addCul, addRel, cellsOf, ev, index } from './core';
+import { C, F, P, addCul, addRel, cellsOf, ev, index, woven } from './core';
+import { foundedTogether } from './small-told';
 import { clamp } from './dmath';
 import { secede } from './realm';
 import { chance, hash } from './rng';
@@ -92,7 +93,7 @@ function together(w: World, p: Polity, cs: Int32Array): boolean {
       w,
       'state',
       2,
-      `The ${C(a)} and the ${C(b)} have different gods for bread and no word in common for tomorrow. They walk out of ${P(p)} together and found ${P(q)}`,
+      woven(w, ...foundedTogether(C(a), C(b), P(p), P(q))),
       q.cap,
     );
     index(w);

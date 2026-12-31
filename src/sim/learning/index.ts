@@ -1,7 +1,8 @@
 // Knowledge lives in people, and people die. A master takes pupils, the pupils get most of it and add a little, and so a
 // craft walks through the centuries. Where a master dies with nobody taught, it ends there, and somebody has to work it
 // all out again. What a whole people can do is no more than what its masters can, times how many they reach.
-import { C, V, ev, know } from '../core';
+import { C, V, ev, know, woven } from '../core';
+import { beginsAgain } from '../small-told';
 import { clamp } from '../dmath';
 import { personName } from '../language';
 import { chance, gauss, pick, rint } from '../rng';
@@ -340,7 +341,7 @@ function folk(w: World, c: Culture, towns: City[], live: Map<string, Master[]>) 
           w,
           'tech',
           0,
-          `Nobody among the ${C(c)} is left to teach ${craft.name}. ${M(x)} of ${V(town)} begins again, from old things and broken ones`,
+          woven(w, ...beginsAgain(C(c), craft.name, M(x), V(town))),
           town.cell,
         );
       }

@@ -1,0 +1,210 @@
+// Small news that comes round often, told in parts so that the chronicle does not repeat itself. Each function returns the
+// parts for `woven`: one is picked from every list. Nothing here may claim more than the event that calls it knows.
+
+/** Ships that did not arrive. `many` is "3 ships" or "One ship". */
+export const lostAtSea = (many: string, one: boolean, a: string, b: string): string[][] => [
+  [
+    `${many} from ${a} to ${b} ${one ? 'sails' : 'sail'} into bad weather`,
+    `A storm sits down on the lane between ${a} and ${b}, and ${many.toLowerCase()} ${one ? 'is' : 'are'} under it`,
+    `${many} out of ${a} ${one ? 'is' : 'are'} expected in ${b}, and then ${one ? 'is' : 'are'} not`,
+    `Between ${a} and ${b} the sea closes over ${many.toLowerCase()}`,
+    `${many} from ${a} ${one ? 'leaves' : 'leave'} for ${b} on a fine morning, which does not last`,
+    `The lane from ${a} to ${b} takes ${many.toLowerCase()} this year`,
+  ],
+  [
+    '. Only the cargo arrives, over several months, on the beach',
+    '. The women on the quay count the sails coming home, and count again',
+    '. A lamp is left burning in the harbour for longer than there is a reason to',
+    '. The price of rope goes up, and so does that of sailors',
+    '. Those who stayed ashore that week with a bad stomach are bought drinks',
+    '. In the harbour they say that the wind had been wrong all day. They say it every time',
+    '. The merchants call it a loss, and have a column for it',
+    '. Somebody will find a barrel one day, and wonder',
+  ],
+];
+/** Printing fixes the shapes of the letters. */
+export const lettersCast = (people: string): string[][] => [
+  [
+    `Printers among the ${people} cast their letters in metal`,
+    `The ${people} begin to print, with letters cut in steel and poured in lead`,
+    `A workshop of the ${people} sets a page from little metal letters`,
+    `The letters of the ${people} are poured into moulds`,
+  ],
+  [
+    ', and every copy of a letter is the same from now on',
+    '. It is the end of beautiful handwriting, and the start of misprints',
+    '. A book now costs less than a cow, and the cow is worried',
+    '. The scribes come to look, and are very quiet on the way home',
+    '. Whoever cut them has decided for everybody what a letter looks like',
+  ],
+];
+/** The granary is empty, or there never was one. */
+export const breadRunsOut = (town: string, granary: boolean): string[][] => [
+  [
+    `Bread runs out in ${town}`,
+    `The ovens of ${town} go cold`,
+    `There is no flour left in ${town}`,
+    `In ${town} the bakers close, one street after another`,
+    `${town} eats its last bread, and then its seed corn`,
+  ],
+  granary
+    ? [
+        '. The granary was already empty',
+        '. The granary doors stand open, to show that there is no point in breaking them',
+        '. In the granary they are sweeping the floor, and eating what they sweep',
+      ]
+    : [
+        '. There was no granary',
+        '. A granary had been spoken of, and too dear',
+        '. Nobody had built a place to keep last year’s grain, because last year had been good',
+      ],
+];
+/** People try something against a sickness they do not understand. */
+export const theyTry = (people: string, near: string, cure: string, belief: string): string[][] => [
+  [
+    `The ${people} near ${near} begin ${cure}`,
+    `After the last burials the ${people} near ${near} take to ${cure}`,
+    `Near ${near} the ${people} are ${cure} now`,
+    `Someone among the ${people} near ${near} tries ${cure}, does not die, and has followers by the evening`,
+    `The healers of the ${people} near ${near} advise ${cure}`,
+  ],
+  [
+    `, because ${belief}`,
+    `. The reason given is that ${belief}`,
+    `. Everybody knows that ${belief}`,
+    `. It stands to reason, they say: ${belief}`,
+    `. Ask why, and you are told that ${belief}, slowly, as if to a child`,
+  ],
+];
+/** A faith takes a plant into its rites. `does` is what the plant does, as in "shows things that are not there". */
+export const holyPlant = (faith: string, plant: string, does: string): string[][] => [
+  [
+    `The priests of ${faith} begin to use ${plant} in the holy rooms`,
+    `${faith} takes ${plant} into its rites`,
+    `The priests of ${faith} have found out about ${plant}, and call it a gift`,
+    `On holy days there is ${plant} on the altars of ${faith}`,
+  ],
+  [
+    `. It ${does}. Nobody else may pick it`,
+    `. It ${does}, which is taken as an answer`,
+    `. It ${does}. The gardeners had known that for years, and had not thought it holy`,
+    `. It ${does}. Attendance goes up`,
+  ],
+];
+/** A people moves to another calendar. */
+export const newDates = (people: string, calendar: string, how: string): string[][] => [
+  [
+    `The ${people} take up ${calendar}, ${how}`,
+    `The ${people} go to bed in one year and wake up in another: they now keep ${calendar}, ${how}`,
+    `From today the ${people} count their years by ${calendar}, ${how}`,
+    `The ${people} give up their own dates and keep ${calendar}, ${how}`,
+  ],
+  [
+    '. Birthdays have to be worked out again',
+    '. In the villages two dates are painted on every door',
+    '. Debts fall due on a day that nobody can find',
+    '. The old go on counting the old way, under their breath',
+    '. Tenants ask, politely, what became of the missing days',
+    '. The feast days have moved, and the hens have not been told',
+  ],
+];
+/** One people found out the hard way, and changes how it works. `care` is a noun: "a law that ...", "props every two paces". */
+export const afterwards = (town: string, people: string, care: string): string[][] => [
+  [
+    `After what happened in ${town}, the ${people} have ${care}`,
+    `The ${people} have learnt something from ${town}. They have ${care}`,
+    `Nobody among the ${people} wants another ${town}. They now have ${care}`,
+    `${town} is not spoken of much, but the ${people} have ${care}`,
+  ],
+];
+/** The last master of a craft is gone, and somebody starts from nothing. */
+export const beginsAgain = (people: string, craft: string, who: string, town: string): string[][] => [
+  [
+    `Nobody among the ${people} is left to teach ${craft}`,
+    `The last of the ${people} who could teach ${craft} is dead`,
+    `Among the ${people} ${craft} is something that grandparents used to talk about`,
+  ],
+  [
+    `. ${who} of ${town} begins again, from old things and broken ones`,
+    `. ${who} of ${town} takes an old piece apart to see how it was done, and is not sure`,
+    `. ${who} of ${town} tries it alone, gets it wrong for some years, and then less wrong`,
+    `. ${who} of ${town} has no teacher and a great deal of patience`,
+  ],
+];
+/** A faith dies. */
+export const lastPrayer = (faith: string): string[][] => [
+  [
+    `No one is left to pray in ${faith}`,
+    `The last who prayed in ${faith} is buried, with the wrong words, by neighbours who meant well`,
+    `Somewhere the last prayer of ${faith} is said, and nobody knows that it was the last`,
+    `${faith} has nobody left. The gods of it, if there were any, have the evening off`,
+    `The door of the last house of ${faith} is shut, by somebody who only came for the bricks`,
+  ],
+];
+/** Two peoples walk out of a realm together. */
+export const foundedTogether = (a: string, b: string, from: string, to: string): string[][] => [
+  [
+    `The ${a} and the ${b} have different gods for bread and no word in common for tomorrow`,
+    `The ${a} and the ${b} have never agreed on anything, except about ${from}`,
+    `The ${a} bring the drums and the ${b} bring the ladders`,
+    `For years the ${a} and the ${b} have stood in the same queue in front of the same closed window`,
+    `The ${a} and the ${b} share a market, a river and a tax collector`,
+  ],
+  [
+    `. They walk out of ${from} together and found ${to}`,
+    `. Now they leave ${from}, side by side, and call it ${to}`,
+    `. Out of that comes ${to}, and ${from} is smaller by both of them`,
+    `. ${to} is theirs from today, and ${from} hears of it by letter, in two languages`,
+  ],
+];
+/** An old realm is back. */
+export const isBack = (name: string, from: string): string[][] => [
+  [
+    `${name} rises again`,
+    `The old flag of ${name} comes out from under the floorboards`,
+    `Songs kept ${name} alive, and now it has an army`,
+    `People take the old coins of ${name} out of the wall`,
+    `There is ${name} on the map again`,
+  ],
+  [
+    `. The soldiers of ${from} go home`,
+    `. ${from} has less land than it thought`,
+    `. Its people throw off ${from}`,
+    `. In the capital of ${from} they ask which province that was`,
+    `. Those who remember it for themselves are asked to sit in the front row, and there are not many`,
+  ],
+];
+/** A heap has poisoned the ground around it. */
+export const heapLeaks = (town: string): string[][] => [
+  [
+    `Something in the heap outside ${town} has been leaking for years`,
+    `The grass on the heap outside ${town} grows beautifully, and in one colour too many`,
+    `Dogs will not go near the heap outside ${town} any more`,
+    `The brook below the heap of ${town} has begun to foam`,
+  ],
+  [
+    '. The wells near it are shut, and so is the inquiry',
+    '. The land around it is spoiled',
+    '. Those who put it there had moved away, some of them quite recently',
+    '. The fields next to it are sold, at a very good price, to a stranger',
+  ],
+];
+/** A town that marches instead of rioting. `over` is a noun: "the war", "the taxes". */
+export const inTheStreets = (town: string, over: string, realm: string): string[][] => [
+  [
+    `Half of ${town} walks through the streets with signs about ${over}`,
+    `In ${town} they sit down on the bridge over ${over}, and will not get up`,
+    `The students of ${town} march about ${over}, and their teachers march behind them`,
+    `The shops of ${town} stay shut for a day. The notes on the doors are about ${over}`,
+    `A song about ${over} is sung in ${town} all night, by more people than know the words`,
+  ],
+  realm
+    ? [
+        `. Nobody is hurt, and ${realm} promises to think about it`,
+        `. ${realm} sends somebody to listen, who is seen to write things down`,
+        `. ${realm} says that it hears them, and shuts the window`,
+        '. The police bring tea. It is that sort of town',
+        '. By evening everybody has gone home, a little hoarse, and a little less angry',
+      ]
+    : ['. Nobody is hurt, and nobody answers', '. There is no government to be angry at, which spoils it somewhat'],
+];

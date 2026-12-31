@@ -1,6 +1,7 @@
 // Things that people cannot stop taking. A habit brings somebody gold and somebody else trouble. Rulers forbid it, which
 // makes it dearer and moves it into the dark. And now and then a country goes to war for the right to sell it.
-import { P, V, ev, fresh } from '../core';
+import { P, V, ev, fresh, woven, F } from '../core';
+import { holyPlant } from '../small-told';
 import { clamp } from '../dmath';
 import { nearCity } from '../land';
 import { apart } from '../around';
@@ -244,7 +245,7 @@ function hallow(w: World, r: Religion) {
     r.pop > 400 ? 1 : 0,
     r.folk
       ? `Those who speak with spirits near ${nearCity(w, i)} take ${what} before they do. It ${EFFECTS[strongest(w, key)].says}, and they come back with answers`
-      : `The priests of [[r${r.id}|${r.name}]] begin to use ${what} in the holy rooms. It ${EFFECTS[strongest(w, key)].says}. Nobody else may pick it`,
+      : woven(w, ...holyPlant(F(r), what, EFFECTS[strongest(w, key)].says)),
     i,
   );
 }

@@ -23,6 +23,7 @@ import { heed, spark, wide, weary } from './still';
 import { RACES, kindOf, mingle, tables, type Tables } from './race';
 import { TECHS, NT, TK, canLearn, has, bitcount } from './tech';
 import { P, C, F, V, LAW, addCul, addRel, ev, forget, holder, kin, know, learn, setFood } from './core';
+import { lastPrayer } from './small-told';
 import { addCulture, traitsFor } from './create';
 import { creole, daughter, faithName, godName, langDist, personName, landName } from './language';
 import type { Culture, Religion, World } from './types';
@@ -739,7 +740,7 @@ export function census(w: World) {
       if (r.pop > r.peak) r.peak = r.pop;
       if (r.cells === 0 && w.year > r.born + 5 && r.pop < Math.max(1, r.peak * 0.03)) {
         r.died = w.year;
-        if (!r.folk) ev(w, 'faith', 1, `No one is left to pray in ${F(r)}`, r.holy);
+        if (!r.folk) ev(w, 'faith', 1, woven(w, ...lastPrayer(F(r))), r.holy);
       }
     }
   }

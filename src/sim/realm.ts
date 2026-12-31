@@ -15,7 +15,8 @@ import { clamp, dexp, dpow } from './dmath';
 import { rnd, rint, gauss, chance, pick, wpick } from './rng';
 import { B, NL, bank, R, RES_VALUE, RESOURCES } from './terrain';
 import { TECHS, TK, eraOf, has } from './tech';
-import { C, F, P, V, the, cellsOf, ev, fresh, holder, ink, kin, know } from './core';
+import { C, F, P, V, the, cellsOf, ev, fresh, holder, ink, kin, know, woven } from './core';
+import { isBack } from './small-told';
 import { because, decay, grudges } from './reasons';
 import { breaksAway, newSeat } from './tellings';
 import { dial } from './make';
@@ -1226,11 +1227,7 @@ export function revolt(w: World, p: Polity, cs: Int32Array, force = -1) {
     'war',
     p.cells > 260 || (back && g.length > 20) ? 2 : 1,
     back
-      ? fresh(w, [
-          `${P(n)} rises again: its people throw off ${P(p)}`,
-          `The old flag of ${P(n)} comes out from under the floorboards, and the soldiers of ${P(p)} go home`,
-          `Songs kept ${P(n)} alive. Now it has an army again, and ${P(p)} has one province fewer than it thought`,
-        ])
+      ? woven(w, ...isBack(P(n), P(p)))
       : `${fresh(w, breaksAway(`The ${C(w.cultures[n.cul])}`, nearCity(w, s), P(p), P(n)))}${grievance(w, p, n, s)}`,
     s,
   );

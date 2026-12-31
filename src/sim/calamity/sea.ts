@@ -2,7 +2,8 @@
 // shore that nobody meant to visit.
 import { clamp } from '../dmath';
 import { chance, pick, rint, wpick } from '../rng';
-import { C, P, V, addCul, ev, fresh, know, learn } from '../core';
+import { C, P, V, addCul, ev, fresh, know, learn, woven } from '../core';
+import { lostAtSea } from '../small-told';
 import { NT, TK, canLearn, has } from '../tech';
 import { L } from '../laws';
 import { apart } from '../around';
@@ -38,11 +39,7 @@ function wreck(w: World, r: Route) {
     w,
     'trade',
     ships > 9 ? 1 : 0,
-    fresh(w, [
-      `${many} from ${V(a)} to ${V(b)} ${ships > 1 ? 'sail' : 'sails'} into bad weather, and only the cargo arrives, over several months, on the beach`,
-      `A storm sits down on the lane between ${V(a)} and ${V(b)}. ${many} ${ships > 1 ? 'do' : 'does'} not come out of it`,
-      `The women of ${V(a)} count the sails coming home from ${V(b)}, and count again. ${many} missing`,
-    ]),
+    woven(w, ...lostAtSea(many, ships < 2, V(a), V(b))),
     at,
   );
   if (chance(w, SEA.castaway)) washedUp(w, w.cul[a.cell], a.cell, at);

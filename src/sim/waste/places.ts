@@ -1,6 +1,7 @@
 // Where waste goes when it leaves a town: down the river, into the sea, or onto a heap. It is still there, and other
 // people live there.
-import { V, ev, fresh } from '../core';
+import { V, ev, fresh, woven } from '../core';
+import { heapLeaks } from '../small-told';
 import { clamp } from '../dmath';
 import { foul } from '../after/poison';
 import { disk } from '../land';
@@ -90,10 +91,7 @@ export function heaps(w: World) {
         w,
         'nature',
         2,
-        fresh(w, [
-          `Something in the heap outside ${V(c)} has been leaking for years. The wells near it are shut, and so is the inquiry`,
-          `The grass on the heap outside ${V(c)} grows beautifully, and in one colour too many. The land around it is spoiled`,
-        ]),
+        woven(w, ...heapLeaks(V(c))),
         h.cell,
       );
     }

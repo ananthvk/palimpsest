@@ -48,3 +48,6 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+.starthint {
+  margin: 0 0 10px;
+}

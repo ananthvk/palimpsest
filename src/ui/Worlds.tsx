@@ -15,36 +15,43 @@ const ago = (when: number) => {
   const days = Math.floor(hours / 24);
   return days === 1 ? 'yesterday' : `${days} days ago`;
 };
+/** The worlds already begun, if there are any. */
 export function Worlds() {
   const all = useWorlds();
-  const [say, setSay] = useState('');
   const [open, setOpen] = useState('');
-  const file = useRef<HTMLInputElement>(null);
-  const bring = async (from: Blob | string) => setSay((await importWorld(from)) || 'It is on the shelf now.');
+  if (!all.length) return null;
   return (
     <section className="worlds">
-      {all.length > 0 && <h2>Your worlds</h2>}
+      <h2>Your worlds</h2>
       <ul>
         {all.map(w => (
           <World key={w.id} w={w} open={open === w.id} toggle={() => setOpen(open === w.id ? '' : w.id)} />
         ))}
       </ul>
-      <p className="more">
-        <button onClick={() => file.current?.click()}>Bring in a world from a file</button>
-        <input
-          ref={file}
-          type="file"
-          accept=".elsewhen,.json,.txt,application/json"
-          hidden
-          onChange={x => {
-            const f = x.target.files?.[0];
-            x.target.value = '';
-            if (f) void bring(f);
-          }}
-        />
-        {say && <span role="status">{say}</span>}
-      </p>
     </section>
+  );
+}
+/** Takes in a world that was saved to a file. */
+export function BringIn() {
+  const [say, setSay] = useState('');
+  const file = useRef<HTMLInputElement>(null);
+  const bring = async (from: Blob | string) => setSay((await importWorld(from)) || 'It is on the shelf now.');
+  return (
+    <p className="more">
+      <button onClick={() => file.current?.click()}>Bring in a world from a file</button>
+      <input
+        ref={file}
+        type="file"
+        accept=".elsewhen,.json,.txt,application/json"
+        hidden
+        onChange={x => {
+          const f = x.target.files?.[0];
+          x.target.value = '';
+          if (f) void bring(f);
+        }}
+      />
+      {say && <span role="status">{say}</span>}
+    </p>
   );
 }
 function World({ w, open, toggle }: { w: Shelved; open: boolean; toggle: () => void }) {

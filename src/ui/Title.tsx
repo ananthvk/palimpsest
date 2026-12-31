@@ -12,7 +12,7 @@ import type { MapConfig, Shape } from '../sim/terrain';
 import { results, today, trialOf } from '../game/trial';
 import { startTrial } from './Trial';
 import { showSettings } from './Settings';
-import { Worlds } from './Worlds';
+import { BringIn, Worlds } from './Worlds';
 import { E, SHAPES, SIZES, useEngine } from './engine';
 import { BEGINNINGS, RIVALS, STARTS, USUAL, anySeed, begin, seedOf, setupOf, type Start } from './starts';
 import { recall, remember } from './settings';
@@ -142,6 +142,7 @@ export function Title() {
           kingdoms rise out of a few simple laws. Watch, or meddle.
         </p>
         <Worlds />
+        <h2 className="shelfname">A world</h2>
         <div className="natures" role="radiogroup" aria-label="What kind of world">
           {KINDS.filter(k => !k.fiction).map(k => (
             <button key={k.key} role="radio" aria-checked={kind === k.key} onClick={() => choose(k)}>
@@ -160,6 +161,8 @@ export function Title() {
           {world.fiction && <p>{world.note}</p>}
           <p className="unofficial">{UNOFFICIAL}</p>
         </div>
+        <h2 className="shelfname">How to play it</h2>
+        <p className="starthint">Press one to begin. New here? Take Sandbox.</p>
         <div className="starts">
           {STARTS.filter(s => (!world.real && !world.fiction) || PLAIN_STARTS.has(s.key)).map(s => (
             <button key={s.key} className={`big ${s.look ?? ''}`} onClick={() => go(s)}>
@@ -222,6 +225,7 @@ export function Title() {
           </fieldset>
           <Allow off={off} set={setOff} />
         </details>
+        <BringIn />
         <p className="more">
           <button onClick={() => showSettings(true)}>Settings</button>
           <a href="https://github.com/ananthvk/palimpsest">Source code</a>

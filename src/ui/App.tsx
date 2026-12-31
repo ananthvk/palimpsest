@@ -287,7 +287,7 @@ const HINT = {
     'When people pray to you, a gold marker shows where. Answering pays',
   ],
   gods: [
-    'There are no gods yet. Press Play, and open the panel on the right to see what people have begun to pray to',
+    'There are no gods yet. Press Play and watch the panel headed The gods, to see what people have begun to pray to',
     'Become a god in any year. What you were before decides what you can be god of',
     'Other gods can be robbed. A god with nothing left is gone, and its people may never notice who answers them',
   ],

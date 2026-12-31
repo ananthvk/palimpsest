@@ -2,6 +2,11 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## The endless refining is over
+
+- The owner asked to stop once the game is at a reasonable level. The rules, the vision and the roadmap say so now, so that no other agent carries on by itself.
+- `scripts/commit.sh` writes the page of the benchmark again when GitHub has pushed a newer one meanwhile, instead of stopping with a conflict.
+
 ## Vast faiths break again
 
 - The worlds of 6,000 years in the deep run ended with one faith holding up to 82% of mankind. The Earth never had much more than a third.

@@ -46,7 +46,7 @@ The owner changed course several times. Older messages, log entries and commits 
 | Earlier | Now |
 | --- | --- |
 | Go all out, many helpers at once | Few helpers. The work counts against the owner's ordinary plan, so spend with care and use a cheaper model for simple jobs |
-| Finish the list, then stop and wait | Keep refining without end until the owner says stop. A message in between is not a stop |
+| Keep refining without end | Since 31 December, 20:12 IST: stop at a reasonable level. Do what is asked, finish it, report, and wait |
 | Add any system that fits the vision, without asking | From 31 December: no new systems unless one matters a lot. Improve what is there |
 | Keep old saves and links working | Not needed for now. It is still a demo |
 | Never name the works that inspired it | Still so in the code, the site, the handbook and commits. Two exceptions: the three worlds from books, and the section "Inspired by" in the readme |

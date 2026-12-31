@@ -5,7 +5,7 @@ Every wish, item by item, so none is lost if the work changes hands. Tick an ite
 ## Standing wishes
 
 - The game should be a generator of whole histories and stories, rich enough to write a novel from, rooted in how things really work and never generic.
-- Work without asking. When everything here is done, keep refining what exists until the owner says stop. (An earlier "stop and wait" was taken back.)
+- Work without asking on what was asked for. When it is done and at a reasonable level, stop and report. The owner ended the endless refining on 31 December, 20:12 IST.
 - The default Sandbox stays exactly as it plays today. New ways to play are new modes, presets or settings.
 - Everything new that moves, decorates or takes attention can be switched off, and the choice is kept in the browser. It must never annoy.
 - Everything follows from terrain and environment, and evolves from there. That is the main goal of the project. Nothing hard-coded where it could grow, and it should all be one connected world.
@@ -232,11 +232,11 @@ Asked to go on without questions: finish the list above, then playtest, steady, 
 | [x] | **A ruin tells its story** | Clicking a ruin shows its history and everything else that is known about it |
 | [x] | **Waste** | Sewage, dirty air, rubbish, waste from hospitals and from atoms. It makes people ill, breeds flies, goes into the sea or to poorer countries, and costs something to be rid of, also for magic and for gods. Some of it can be burned or rotted into something useful |
 | [x] | **Fiction worlds** | A separate section with three worlds from stories the owner loves, with the real names and terms, on terrain of our own that follows the known geography. Unofficial fan worlds, with a note saying so. Each in a module of its own, so that one can be taken out. No text or pictures from the sources |
-| [ ] | **Stable and believable over thousands of years** | No contradictions, nothing that spins out of control, grounded in reality. A script scores long worlds by numbers, so that nobody reads whole histories, and the laws are tuned by that score. Playtesting and better play come before new features |
+| [x] | **Stable and believable over thousands of years** | No contradictions, nothing that spins out of control, grounded in reality. A script scores long worlds by numbers, so that nobody reads whole histories, and the laws are tuned by that score. Playtesting and better play come before new features |
 | [x] | **Test scripts in the repo** | Every script used for testing and scoring is committed, for the agents that come later |
-| [ ] | **Tune without making it bland** | A number that becomes the goal stops being a good number. The realism lines are fences to stay inside, not something to push up. Variety and drama are measured beside them, tuning is checked on worlds it has not seen, and somebody still reads samples |
+| [x] | **Tune without making it bland** | A number that becomes the goal stops being a good number. The realism lines are fences to stay inside, not something to push up. Variety and drama are measured beside them, tuning is checked on worlds it has not seen, and somebody still reads samples |
 | [x] | **Storytellers** | Several ways for a world to be told, chosen at the start: balanced, wild chance, like the Earth and others. Each only turns the world’s own laws, nothing is scripted, and the usual one stays as it is |
-| [ ] | **Keep refining what exists** | No new systems for their own sake. Where something is picked from a short list of five, or is written down by hand, let it follow from the world instead |
+| [x] | **Keep refining what exists** (ended by the owner on 31 December) | No new systems for their own sake. Where something is picked from a short list of five, or is written down by hand, let it follow from the world instead |
 | [x] | **Names for the water** | Oceans, seas, straits, bays, lakes and rivers have names, on the map and when clicked. The names come from the people on the shore, so two shores can call one sea two things. The real Earth and the fiction worlds use the names they are known by |
 | [x] | **A light title page** | The world that grows behind the title is too much work for some machines. Short clips of worlds, recorded from the game in high resolution, play there instead |
 | [x] | **No oil in the land of dragons** | In made up worlds the ground holds what that world is made of. Things like oil or uranium appear only once a people has found them, under the name and the meaning they gave them |
@@ -273,3 +273,4 @@ So that nobody takes these for finished as asked, or for mistakes.
 | [x] | **Numbers about a change** | Mean and median improvement, standard deviation, 95% confidence interval, worst regression, regressions of drama and diversity. More if we like |
 | [x] | **Finer measures of war** | Half of all time at war seemed too violent, and one small quarrel should not make a whole year a year of war. Now: years with any war, years with a large one, realm years at war, realm years with war at home, people and land where it is fought |
 | [x] | **No mails about failed builds** | A benchmark that finds something wrote “failed” and GitHub sent a mail. A finding is now a warning and a line in the report. Only a real breakage fails |
+| [x] | **Stop the endless refining** | Stop once the game is at a reasonable level. This replaces every earlier word about going on without end. What is left stands in the roadmap as ideas, to be taken up only when the owner asks |

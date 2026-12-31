@@ -4,6 +4,7 @@ Each one says what else was possible, and why this was chosen. Look here before 
 
 ## Simulation
 
+- **Refining stops here (31 December).** The owner's word: stop at a reasonable level. Ours is what counts as one: the benchmark scores 96.8 with no world below 91, nothing impossible is left that it can find, 80 other worlds score 96.0, worlds of 3,000 years 94.7, and all tests pass. More rounds would mostly chase the score.
 - **Cells, not agents.** People are densities on provinces. Agents would be livelier but far slower, and history at the scale of centuries needs thousands of years in minutes. The little walking figures on the map are only drawings.
 - **Everything replays from seed and acts.** It gives share links, saves, rewinding and honest odds for free. The price is that a change to the laws changes old worlds, and that browser maths cannot be used.
 - **Own maths functions.** Browsers may differ in the last bit of `Math.exp`, and one bit changes a history after a few centuries.

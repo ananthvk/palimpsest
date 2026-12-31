@@ -12,7 +12,7 @@ The repo is the only memory. **Every wish of the owner becomes a row in [request
 
 ## What the owner expects
 
-- **Work on your own.** Do not stop to ask. Decide, write down why, and carry on. A step that cannot be undone and was not asked for is the exception.
+- **Work on your own.** Do not stop to ask. Decide, write down why, and carry on. A step that cannot be undone and was not asked for is the exception. When the ask is done, stop and report: the owner does not want endless rounds of refining any more.
 - **Commit and push often, build seldom.** Push every piece, so that nothing is lost when a machine goes down. But the owner looks at the site every few hours, so a build for every commit is a waste: about one in 30 minutes is right. `scripts/commit.sh` sees to that by itself. When the owner asks to see something, build at once (`live`). This replaced "every piece goes live as soon as it works" on Dec 31. Small steps by one agent go straight to `main`. A big change, or one made while somebody else is working, may go through a branch and a pull request, which the agent merges itself once the checks pass (the owner lifted the rule against them on Dec 31). Branches do not build the site.
 - **Refine, do not pile up.** Since Dec 31 there are no new systems unless one matters a lot. The work is playtesting, better play, stability over thousands of years, and fewer contradictions.
 - **Procedural all the way.** A list of five things to pick one from is a debt. Let it follow from the land, the people and what happened to them. Everything is a law with a switch and numbers, and one more metal, species or gang is one more row of data.

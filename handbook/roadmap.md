@@ -1,16 +1,16 @@
 # Roadmap
 
-Update this with every commit. The top of the list is what to do next. How the work is done is in [working.md](working.md), every wish of the owner in [requests.md](requests.md), what was built and when in [log.md](log.md).
+Update this with every commit. Nothing here is to be started unless the owner asks for it. How the work is done is in [working.md](working.md), every wish of the owner in [requests.md](requests.md), what was built and when in [log.md](log.md).
 
 ## Where it stands (Dec 31)
 
-Everything the owner asked for is built, apart from the open rows in [requests.md](requests.md), which have no end: stable over thousands of years, tuned without getting bland, and refining what exists. The owner's last word on direction: looks good, few new features, more playtesting, stability and better play, for as long as it takes.
+Everything the owner asked for is built. On 31 December the owner ended the endless refining: the game is at a reasonable level, so **do not go on by yourself**. Take the next wish, finish it, report and stop. What stands below without a tick is a list of ideas and not a list of duties.
 
-- **Scores** for seeds 1 to 4 over 3,000 years average 94.7 of 100. The benchmark V1 (30 worlds of 1,500 years) stands at 96.4, see [bench/v1](../bench/v1/README.md).
+- **Scores** for seeds 1 to 4 over 3,000 years average 94.7 of 100. The benchmark V1 (30 worlds of 1,500 years) stands at 96.8, see [bench/v1](../bench/v1/README.md).
 - **Known weak spots in the numbers**: mankind grows a little too fast before steam (0.19% a year), the largest realm ever is too large (45% of the land), and towns are too alike in size late in the world.
 - **Random presses** over Sandbox, Oracle, Among the gods and Pantheon, on a desktop and a phone, found no errors.
 
-## Now, in this order
+## Done lately, and what could come next
 
 - [x] Do the storytellers feel different? They do since `diplomacy.temper`. `scripts/tellers.ts` compares them
 - [x] The long quiet stretches. The longest fell from 381 to 116 years, with the law `records` and fairer weddings

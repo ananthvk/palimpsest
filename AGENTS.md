@@ -2,7 +2,7 @@
 
 Elsewhen is a browser god game about emergent history. The repo is called `palimpsest`. It is live at https://history.328080.xyz.
 
-**Start with [handbook/README.md](handbook/README.md).** It says what the game is for, how it is built, why it is built that way, what went wrong before, and what comes next. Then read [handbook/working.md](handbook/working.md) for how the work is done and what the owner expects, and [handbook/roadmap.md](handbook/roadmap.md) to pick up the current work.
+**Start with [handbook/README.md](handbook/README.md).** It says what the game is for, how it is built, why it is built that way, what went wrong before, and what comes next. Then read [handbook/working.md](handbook/working.md) for how the work is done and what the owner expects, and [handbook/roadmap.md](handbook/roadmap.md) for what is done and what is left. **Work only on what the owner asks for, then stop and report.** The endless refining of December 2026 is over.
 
 Any agent can work here: Claude Code, OpenCode, Codex or another. The files under `.claude/skills` are plain instructions worth reading whatever tool you are. If you are not Claude Code, or if somebody else is working on the repo at the same time, read [handbook/agents.md](handbook/agents.md).
 

@@ -42,6 +42,7 @@ export function LinePage({ s }: { s: Sel }) {
           <div key={`${h.y}${h.name}`}>
             {d.claim ? h.name : <Bar n={h.name} v={h.v} />}
             <small>
+              {d.claim && ', '}
               {h.y}
               {h.rules && (
                 <>

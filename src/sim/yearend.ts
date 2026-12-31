@@ -17,5 +17,7 @@ export function yearEnd(w: World) {
     if (!land.length) landless(w, p);
     else if (w.own[p.cap] !== id) moveCapital(w, p, Int32Array.from(land));
   }
+  // Somebody may have lost their last field just now, in the middle of a war.
+  widowed(w);
   for (const c of w.cities) if (c && !c.dead && !c.high) c.pop = Math.min(c.pop, w.pop[c.cell] * WALLED);
 }

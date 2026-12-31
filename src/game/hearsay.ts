@@ -1,5 +1,6 @@
 // What one people says about the others. Every saying grows out of something real: how the others are, what was between them,
 // what a traveller wrote. What it grew out of is given with it, so that a writer has both the gossip and the grain in it.
+import { warTalk } from './hearsay-war';
 import { C, P, upper } from '../sim/core';
 import { knownTo, squareOf } from '../sim/journeys';
 import { hash } from '../sim/rng';
@@ -113,10 +114,7 @@ function sayings(w: World, us: Culture, them: Culture, said: Set<string>): Hears
     const long = w.year - q.from;
     out.push({
       of,
-      s:
-        long < 40
-          ? way(n >>> 3, ['Do not ask at our table about them. Somebody will leave the room', 'My uncle can show you where they came over the hill', 'They say that it was us who began. They would'], said)
-          : way(n >>> 3, ['Never turn your back on one of them. I do not know why. It is what one says', 'They still owe us a bridge', 'In their songs we lose that war, which is a pity for the songs'], said),
+      s: way(n >>> 3, warTalk({ war: q, theyBegan: began === 'they', since: q.to ? w.year - q.to : 0, over: !!q.to }), said),
       grain: `${foe ? upper(P(foe)) : 'One of their realms'} and one of ours fought ${q.to === q.from ? `in ${q.from}` : `from ${q.from}${q.to ? ` to ${q.to}` : ' on, and still do'}`}. ${began === 'they' ? 'Theirs' : 'Ours'} began it, ${ago(long)}`,
     });
   }

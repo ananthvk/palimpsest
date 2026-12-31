@@ -1,5 +1,6 @@
 // Laws of the land: climate, food, people, disease, knowledge, custom and belief. All of it works
 // cell by cell from what the neighbours are doing. Nothing here knows what an empire is.
+import { faithKind } from './faithkinds';
 import { hook } from './hooks';
 import { spared } from './food/hauling';
 import { isOn } from './rules';
@@ -952,15 +953,7 @@ export function foundFaith(
   const kind =
     p && !p.folk && how === 'schism'
       ? p.kind
-      : pick(w, [
-          'one god',
-          'one god',
-          'two powers',
-          'many gods',
-          'philosophy',
-          'mother goddess',
-          'world spirit',
-        ]);
+      : faithKind(w, cell);
   const god =
     how === 'schism' && p
       ? p.god

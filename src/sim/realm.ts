@@ -1,5 +1,6 @@
 // Laws of power: how a crowd becomes a state, how far its orders carry, who inherits it,
 // and what happens in the places that no longer listen.
+import { marksOf, thingsAt } from './placewords';
 import { danger, endOf, fallen } from './ends';
 import { spared } from './goingback';
 import { hooks } from './hooks';
@@ -17,7 +18,7 @@ import { fretOf, handy, levyOf, taxOf, townOf } from './economy';
 import { raise } from './wonders';
 import { clamp, dexp, dpow } from './dmath';
 import { rnd, rint, gauss, chance, pick, wpick } from './rng';
-import { B, NL, bank, R, RES_VALUE, RESOURCES } from './terrain';
+import { B, NL, bank, RES_VALUE, RESOURCES } from './terrain';
 import { TECHS, TK, eraOf, has } from './tech';
 import { C, F, P, V, the, cellsOf, ev, fresh, holder, ink, kin, know, woven } from './core';
 import { isBack, risen } from './small-told';
@@ -34,7 +35,7 @@ import { curb } from './town/supply';
 import { ownName } from './naming';
 import { mourn } from './divine/cult';
 import { RACES, kindOf, paceOf, raceOf, regard, tables } from './race';
-import { borrow, personName, placeName, type Concept, adjective, langDist } from './language';
+import { borrow, personName, placeName, adjective, langDist } from './language';
 import { packAdjective, packForm, packStem, packTown } from './fiction/settle';
 import { undying } from './fiction/shadow';
 import { disk, nearCity, region } from './land';
@@ -159,19 +160,6 @@ export function newDyn(w: World, cul: number, pol: number, name: string): number
   return id;
 }
 
-const hints = (w: World, i: number): Concept[] => {
-  const m = w.m;
-  const h: Concept[] = [];
-  if (m.flux[i] > 14) h.push('river', 'bridge', 'water');
-  if (m.coast[i]) h.push('sea');
-  if (m.trees[i] > 0.4) h.push('forest', 'oak');
-  if (m.elev[i] > 0.35) h.push('hill', 'stone');
-  if (m.rough[i] < 3 && m.toil[i] > 1.9) h.push('water');
-  if (w.res[i] === R.Salt) h.push('salt');
-  if (w.res[i] === R.Gold) h.push('gold');
-  if (!h.length) h.push('valley', 'grain', 'market', 'fort');
-  return h;
-};
 const taken = (w: World, name: string) => w.cities.some(c => c?.name === name);
 /** A language with few sounds runs out of short names. Then the younger town says which one it is, as people do. */
 function apartFrom(w: World, name: string): string {
@@ -184,9 +172,9 @@ export function addCity(w: World, i: number, by: number): City {
   const id = w.cities.length;
   const lang = w.cultures[w.cul[i]].lang;
   const real = isReal(w) ? cityName(w, i, lang) : w.cfg.fiction ? packTown(w, i) : undefined;
-  let q = real ? { name: real, gloss: '' } : placeName(w, w.langs, lang, hints(w, i));
+  let q = real ? { name: real, gloss: '' } : placeName(w, w.langs, lang, thingsAt(w, i), marksOf(w, i));
   for (let k = 0; k < 8 && taken(w, q.name); k++) {
-    q = placeName(w, w.langs, lang, k > 3 ? [] : hints(w, i));
+    q = placeName(w, w.langs, lang, k > 3 ? [] : thingsAt(w, i), marksOf(w, i));
   }
   q.name = apartFrom(w, q.name);
   const c: City = {
@@ -301,7 +289,7 @@ function adopt(w: World, p: Polity, c: City) {
     ? real
     : chance(w, 0.55)
       ? borrow(w.langs, L, c.name)
-      : placeName(w, w.langs, L, hints(w, c.cell)).name;
+      : placeName(w, w.langs, L, thingsAt(w, c.cell), marksOf(w, c.cell)).name;
   if (n === c.name || w.cities.some(q => q?.name === n)) {
     n = apartFrom(w, placeName(w, w.langs, L, []).name);
   }

@@ -5,8 +5,11 @@ import type { Thing } from '../layers';
 import { PW, fee } from '../../sim/powers';
 import { css } from '../../render/paint';
 
+/** Beside the pointer, on the side with room for it. An open page on the right takes room away. */
 const place = (x: number, y: number, W: number) => {
-  const right = x > W - 270;
+  const page = document.querySelector<HTMLElement>('aside.right');
+  const room = page && page.offsetLeft > 0 ? Math.min(W, page.offsetLeft) : W;
+  const right = x > room - 270;
   return { left: right ? undefined : x + 16, right: right ? W - x + 16 : undefined, top: y + 14 };
 };
 export function ThingTip({ x, y, t, W }: { x: number; y: number; t: Thing; W: number }) {

@@ -1420,11 +1420,12 @@ details summary {
   left: calc((100% - 380px) / 2 + 90px);
 }
 @media (max-width: 860px) {
-  .hints,
-  .right ~ .hints {
+  .hints {
     left: 50%;
     top: 148px;
   }
+  /* A page fills the lower half of a phone. The hints wait until it is closed. */
+  .right ~ .hints,
   .casting .hints {
     display: none;
   }

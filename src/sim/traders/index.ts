@@ -3,7 +3,7 @@
 // too many does not pay, and then everybody who had a paper with their name on it finds out what it is worth.
 import { P, V, ev as record, know, woven } from '../core';
 import { clamp } from '../dmath';
-import { heirTo, manner, note, person, type Person } from '../nobles';
+import { heirTo, manner, mortal, note, person, type Person } from '../nobles';
 import { thrive } from '../realm';
 import { enthrone } from '../rise';
 import { chance, hash, pick, rint, wpick } from '../rng';
@@ -255,7 +255,7 @@ function rules(w: World, h: House): boolean {
   return true;
 }
 function age(w: World, h: House) {
-  if (!chance(w, w.year - h.head.born > 62 ? 0.11 : 0.012)) return;
+  if (!chance(w, mortal(w, h.head) + 0.004)) return;
   h.past.push({ name: h.head.name, to: w.year });
   if (h.past.length > 12) h.past.shift();
   h.head = heirTo(w, h.head, h.cul, 24 + rint(w, 20));

@@ -60,6 +60,74 @@ export function pretexts(w: World, a: Polity, d: Polity): string[] {
   if (a.cells > d.cells * 4) o.push('it is small and it is next door', `on every map in ${me}’s rooms it is the piece that is missing`);
   return o;
 }
+/** The last war these two finished with each other, and whether `a` lost it. */
+function lastWar(w: World, a: Polity, d: Polity): { x: War; lost: boolean } | null {
+  for (let k = w.wars.length - 1; k > 0 && k > w.wars.length - 300; k--) {
+    const x = w.wars[k];
+    if (!x?.to) continue;
+    const led = x.a[0] === a.id && x.d[0] === d.id;
+    if (!led && !(x.d[0] === a.id && x.a[0] === d.id)) continue;
+    return { x, lost: led ? x.takenD > x.takenA : x.takenA > x.takenD };
+  }
+  return null;
+}
+const ago = (years: number) => (years < 2 ? 'last year' : `${years} years ago`);
+/** Land that was theirs: what lies there, who lives there, and how long they have been without it. */
+export function lostLand(w: World, a: Polity, d: Polity): string[] {
+  const o: string[] = [];
+  let [cells, kin, people] = [0, 0, 0];
+  const towns: number[] = [];
+  for (const i of cellsOf(d.id)) {
+    if (w.core[i] !== a.id) continue;
+    cells++;
+    people += w.pop[i];
+    if (w.cul[i] === a.cul) kin += w.pop[i];
+    if (w.city[i]) towns.push(w.city[i]);
+  }
+  towns.sort((x, y) => w.cities[y].pop - w.cities[x].pop);
+  const last = lastWar(w, a, d);
+  const big = towns.length ? w.cities[towns[0]] : null;
+  if (big) {
+    o.push(`it wants ${V(big)} back`, `${V(big)} was one of its towns, and is still on its maps`);
+    if (big.dead === 0 && w.cul[big.cell] === a.cul) o.push(`they still speak its language in ${V(big)}, and say so in letters`);
+  } else o.push(cells > 3 ? 'the land over the border used to be its own' : 'a few lost villages have not been forgotten');
+  if (towns.length > 2) o.push(`${towns.length} towns over the border were founded or kept by its own rulers`);
+  if (kin > people * 0.5 && people > 5) o.push(`most of the people it lost are ${C(w.cultures[a.cul])}, and wait to be asked`);
+  if (last?.lost) {
+    const years = w.year - last.x.to;
+    o.push(`it lost land there ${ago(years)}, and has thought of little else`);
+    if (years > 30) o.push(`nobody who signed the peace of ${last.x.to} is alive, and nobody else feels bound by it`);
+    else if (years < 15) o.push('the soldiers who lost it are still young enough to try again');
+  }
+  if (a.ruler.name && w.year - a.ruler.from < 6) o.push(`${a.ruler.name} is new, and promised it at the coronation`);
+  return o;
+}
+/** What was done to them, and by whom. */
+export function oldWounds(w: World, a: Polity, d: Polity): string[] {
+  const o: string[] = [];
+  const last = lastWar(w, a, d);
+  const rel = a.relto.get(d.id);
+  if (last) {
+    const years = w.year - last.x.to;
+    const dead = Math.round(last.x.dead);
+    if (dead > 1) o.push(`the ${dead},000 dead of the last war are still counted`, `the last war took ${dead},000 people, and neither side has agreed on whose fault it was`);
+    o.push(years > 25 ? `the children of the last war are old enough to carry something` : `the peace of ${last.x.to} was only a rest`);
+    if (last.lost) o.push(`it signed the peace of ${last.x.to} with its teeth shut`);
+    else o.push(`it won last time, ${ago(years)}, and does not think that was enough`);
+  }
+  for (const c of w.cities) {
+    if (!c || c.dead || w.own[c.cell] !== a.id) continue;
+    const scar = c.scars?.find(s => s[1] > 0.25 && last && s[0] >= last.x.from && s[0] <= last.x.to);
+    if (scar) {
+      o.push(`${V(c)} was wrecked in ${scar[0]}, and was not told why`);
+      break;
+    }
+  }
+  if (rel?.raids) o.push(`its cattle have been stolen ${rel.raids === 1 ? 'once' : `${rel.raids} times`}, and it knows by whom`);
+  for (const q of (rel?.past ?? []).slice(-2)) if (w.year - q.y > 1) o.push(`what happened in ${q.y} was never paid for`);
+  if (!o.length) o.push(`${a.ruler.name} and ${d.ruler.name} cannot be put in one room`);
+  return o;
+}
 /** What the new border means for those who live there. */
 export function aftermath(w: World, W: War, X: Polity, L: Polity, got: number): string[] {
   const o: string[] = [];

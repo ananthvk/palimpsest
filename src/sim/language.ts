@@ -272,6 +272,20 @@ export const CONCEPTS = [
   'winter',
   'oak',
   'eagle',
+  'reed',
+  'marsh',
+  'ford',
+  'bear',
+  'deer',
+  'fox',
+  'crane',
+  'ox',
+  'thorn',
+  'palm',
+  'cloud',
+  'thunder',
+  'clay',
+  'cliff',
 ] as const;
 export type Concept = (typeof CONCEPTS)[number];
 export const wordFor = (langs: Lang[], id: number, c: Concept): string =>
@@ -317,7 +331,8 @@ export function placeName(
   w: HasRng,
   L: Lang[],
   id: number,
-  hints: Concept[],
+  /** What is there. */ hints: Concept[],
+  /** What is remarkable about it. */ marks: Concept[] = [],
 ): { name: string; gloss: string } {
   const real = L[id].real;
   if (real) {
@@ -331,21 +346,9 @@ export function placeName(
     return { name: end ? glue(who, pick(w, end.split('|'))) : `${who} Town`, gloss: '' };
   }
   if (hints.length && chance(w, 0.6)) {
-    const adj = pick(w, [
-      'new',
-      'old',
-      'great',
-      'white',
-      'red',
-      'black',
-      'sun',
-      'wolf',
-      'star',
-      'eagle',
-      'king',
-      'god',
-    ] as Concept[]);
     const b = pick(w, hints);
+    const first = marks.filter(k => k !== b);
+    const adj = first.length ? pick(w, first) : 'new';
     const two = chance(w, 0.55);
     const n = two
       ? join(wordFor(L, id, adj), wordFor(L, id, b))

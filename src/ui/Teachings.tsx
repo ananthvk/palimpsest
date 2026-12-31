@@ -22,8 +22,7 @@ export function Teachings({ id }: { id: number }) {
       </dl>
       {d.sum.length > 0 && (
         <p className="hint">
-          Among those who keep it there is{' '}
-          {d.sum.map(x => `${x.much > 0.09 ? 'far ' : ''}${x.what}`).join(', ')}.
+          What it comes to: {d.sum.map(x => `${x.much > 0.09 ? 'far ' : ''}${x.what}`).join(', ')}.
         </p>
       )}
     </section>

@@ -2,6 +2,17 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Names, reasons and faiths that come from the place
+- **Town names** are made from what the founders saw: `src/sim/placewords.ts` reads the ground, the rivers, the animals, the realm and its wars. Before, the first half of a name was one of twelve words, whatever the place was like. Languages have fourteen more old words (reed, marsh, ford, bear, deer, fox, crane, ox, thorn, palm, cloud, thunder, clay, cliff), each with a picture that a sign can begin as.
+- **Reasons for war** over lost land and old defeats name the land and the war (`lostLand`, `oldWounds` in `pretexts.ts`).
+- **The kind of a new faith** follows from the place and the people that found it (`faithkinds.ts`).
+- **Late councils** are named after the town they sit in or the number that signed.
+- **Fixed:** a war could outlive a realm that lost its last field at the end of the year. The head of a trading house could reach 93 and then buy a throne, because very old ones died no more often than old ones.
+- **On screen:** the note at the pointer no longer covers an open page, and the first hints wait on a phone until the page is closed.
+- `scripts/monkey.mjs` presses things at random in the real game and reports errors, bad text and pages that run off the screen: `node scripts/monkey.mjs http://localhost:4173/ Sandbox phone 70 3`. The first eight runs over four modes found no errors. Its last screenshot still found three things to mend, so look at that too.
+- **What peoples say about old wars** is put together from the war itself: who began it, who lost land, who starved, how many died, how long ago it was, and so who is left to tell it (`src/game/hearsay-war.ts`). Before there were six sayings, and a test caught one of them twice in the same list.
+- `scripts/tellers.ts` plays the same worlds with every teller and puts side by side what filled them.
+
 ## Works that are about something
 
 - What a great poet writes is now about a thing that happened to that people, or that can be seen from the window: a war and who did not come back from it, a flood, a mad ruler, the refugees in the next street, a beast nearby (`src/sim/works.ts`). The more of it there was and the fresher it is, the likelier. The work is kept in `w.works`.

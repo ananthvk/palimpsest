@@ -63,7 +63,14 @@ function council(w: World) {
       x => x.pop,
     );
     if (!t) return;
-    const name = pick(w, ['Council of Realms', 'Assembly of Nations', 'Long Table', 'Parliament of Peoples']);
+    // It is called after the town that pays for the chairs, or after how many came.
+    const came = w.alive.length;
+    const name = pick(w, [
+      `Council of ${t.name}`,
+      `${t.name} Assembly`,
+      came < 100 ? `Table of the ${came}` : 'Hall of a Hundred Flags',
+      `Peace of ${t.name}`,
+    ]);
     l.council = { name, from: w.year, seat: t.id, broken: 0 };
     for (const x of [...w.active]) if (chance(w, 0.6)) peace(w, w.wars[x], '', 'Settled at the table');
     ev(

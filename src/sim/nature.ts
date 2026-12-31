@@ -1002,10 +1002,15 @@ export function local(m: StaticMap, s: string): string {
     eagle: () => low(by(x => (x.body.wings ? x.size : 0))),
     oak: () => low(n.plants.find(p => p.use === 'timber')),
     grain: () => low(n.plants.find(p => p.use === 'grain')),
+    bear: () => low(by(x => x.size * x.temper)),
+    ox: () => low(by(x => (x === n.mount ? 0 : x.tame * x.size))),
+    deer: () => low(by(x => (x.diet === 'meat' ? 0 : (1 - x.tame) * (1 - x.temper)))),
+    fox: () => low(by(x => (x.diet === 'meat' && x.size < 0.8 ? x.wits : 0))),
+    crane: () => low(by(x => (x.body.wings ? 1 / (1 + x.size) : 0))),
     iron: () => n.goods[R.Iron].toLowerCase(),
     gold: () => n.goods[R.Gold].toLowerCase(),
   };
-  return s.replace(/\b(horse|wolf|eagle|oak|grain|iron|gold)(s?)\b/g, (a, k: string, e: string) => {
+  return s.replace(/\b(horse|wolf|eagle|oak|bear|ox|deer|fox|crane|grain|iron|gold)(s?)\b/g, (a, k: string, e: string) => {
     const v = as[k]();
     return v ? v + e : a;
   });

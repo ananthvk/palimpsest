@@ -46,7 +46,7 @@ import {
   closeReign,
 } from './realm';
 import { nearCity } from './land';
-import { aftermath, pretexts } from './pretexts';
+import { aftermath, pretexts, lostLand, oldWounds } from './pretexts';
 import { aid } from './fiction/aid';
 import type { Ev, Polity, War, World } from './types';
 
@@ -521,7 +521,7 @@ export function war(w: World, a: Polity, d: Polity, why: string, causes?: Why): 
       w,
       'war',
       big ? 2 : 1,
-      `${fresh(w, [`${P(a)} marches on ${P(d)}`, `It is war between ${P(a)} and ${P(d)}`, `${P(a)} attacks ${P(d)}`, `The army of ${P(a)} crosses into ${P(d)}`, `${P(a)} declares war on ${P(d)}`])}: ${{ reclaim: fresh(w, ['it wants lost land back', 'the old maps still show it larger', 'its people across the border are waiting', 'its grandmothers still name the lost villages', 'the lost province still sends letters', 'a border drawn by the other side is not a border', 'schoolchildren there draw the country with a piece missing', 'somebody is still paying rent for a farm on the wrong side']), faith: fresh(w, holyReasons(F(w.religions[a.rel]), a.rel !== d.rel ? F(w.religions[d.rel]) : null)), revenge: fresh(w, ['old wounds have not healed', 'every child there knows what was done', 'the last peace was only a rest', 'there are too many empty chairs from last time', 'the list of the dead is read out every spring', 'nobody has forgotten who burned what', 'the veterans have sons now', 'it signed the last peace with its teeth shut']), riches: riches(w, a, d), land: greed(w, a, d), curse: 'heaven has put hatred in their hearts', omen: 'the sky has promised it' }[why] ?? 'no one remembers why'}`,
+      `${fresh(w, [`${P(a)} marches on ${P(d)}`, `It is war between ${P(a)} and ${P(d)}`, `${P(a)} attacks ${P(d)}`, `The army of ${P(a)} crosses into ${P(d)}`, `${P(a)} declares war on ${P(d)}`])}: ${{ reclaim: fresh(w, lostLand(w, a, d)), faith: fresh(w, holyReasons(F(w.religions[a.rel]), a.rel !== d.rel ? F(w.religions[d.rel]) : null)), revenge: fresh(w, oldWounds(w, a, d)), riches: riches(w, a, d), land: greed(w, a, d), curse: 'heaven has put hatred in their hearts', omen: 'the sky has promised it' }[why] ?? 'no one remembers why'}`,
       d.cap,
     );
     because(told, causes);

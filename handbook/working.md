@@ -51,8 +51,8 @@ Each script says on its first lines what it does and how to call it.
 | Does the text repeat? | `stale.ts`, `repeats.ts` |
 | Does the screen hold? | `monkey.mjs`, `steps.mjs`, `controls.mjs`, `pages.mjs`, `title.mjs` |
 | Do old worlds still play out the same? | `hash.ts` |
+| New clips for the title page | `clips.mjs` records them, about ten minutes each. `backdrop.mjs` watches them fade into each other |
 | What does the map ask of the canvas in a frame? | `draws.mjs`, `speed.mjs` |
-| New clips for the title page | `clips.mjs`. It needs the graphics to itself |
 
 ## Traps
 

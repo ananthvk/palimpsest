@@ -133,6 +133,9 @@ void main(){
   o=vec4(col,1.);
 }`;
 
+/** For scripts/clips.mjs: points for one province in the land that is drawn once, for a film that may take its time. */
+export const FILM = { fine: 0 };
+
 export interface Paint {
   id: Uint16Array;
   col: Uint8Array;
@@ -262,7 +265,7 @@ export class MapGL {
     if (this.baked) return true;
     const gl = this.gl;
     const D = Math.min(
-      this.light ? 9 : DENSITY,
+      FILM.fine || (this.light ? 9 : DENSITY),
       Math.floor(gl.getParameter(gl.MAX_TEXTURE_SIZE) / Math.max(this.w, this.h)),
     );
     const W = this.w * D;

@@ -10,6 +10,15 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 - `scripts/views.mjs` puts every map of one late world on one sheet, to look for crowding.
 - Learned: a title and the line beside the pointer must read the same layer, or they differ by a rounding. And a sentence about a biome must hold on every world: "wet winters" was wrong for a place whose rain falls in summer.
 
+## Calmer clips behind the title page
+- One clip was choppy, with names that jumped while the towns slid along. While a film was taken only the middle sheet of the map was drawn for every picture. The land, the towns' names and the names of realms followed the camera only when a year passed, twice a second. Measured from picture to picture, every fifteenth one differed six times as much as the others. In the new films no picture differs more than half again as much. Now `loop.ts` draws everything again whenever the camera has moved, whoever moved it.
+- Every shot is taken twice with the same camera and the same clock. One take shows every other change of the world, the other the changes in between, and the film fades back and forth. So borders, names and camps melt into the next ones. A take changes only while it cannot be seen.
+- The camera glides at one even speed and hardly zooms, because towns and names appear and vanish at certain zooms.
+- New scenes: mountains, woods and herds with the first camps (`wilds`), the first realms (`ages`), lights at night from 1750 on (`lights`), an early magic world (`magic`). Late ages are too full of signs for a background. The year moves on every one to three seconds, slowest where there are signs.
+- `Backdrop.tsx` lets the next clip fade in over the last two seconds of the one before, also when another kind of world is chosen.
+- Learned: drawing the land afresh takes almost three seconds a picture without a graphics card. `FILM.fine` in `gl.ts` draws it once, as finely as the film shows it, and then only moves it, which looks the same and takes a tenth of the time.
+- Learned: the map only knows that the camera moved when it moved it itself. A script that moves it was not seen.
+
 ## A fixed benchmark, and calmer wars
 - `bench/`: benchmark V1, with levels fast, normal and deep. Each run keeps every number of every world and is held against the last good run, seed by seed. Read `bench/README.md`. GitHub runs it (`.github/workflows`).
 - `scripts/score/strife.ts`: finer measures of war. A realm was at war half of the time, but only 6% of people lived where it was fought. What was off was the length: 8.4 years on average.

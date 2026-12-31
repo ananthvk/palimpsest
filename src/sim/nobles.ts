@@ -100,3 +100,9 @@ export type { HasRng };
 /** A party as it is named in a sentence. */
 export const kinName = (p: { kind: string; name: string }) =>
   p.kind === 'house' || p.kind === 'pretender' ? `the ${p.name}` : p.name;
+/** Whoever comes after somebody. Sons are named after grandfathers, but not after the one just buried. */
+export function heirTo(w: World, old: { name: string }, cul: number, age: number): Person {
+  let next = person(w, cul, age);
+  for (let k = 0; k < 4 && next.name === old.name; k++) next = person(w, cul, age);
+  return next;
+}

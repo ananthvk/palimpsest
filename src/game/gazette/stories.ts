@@ -2,6 +2,9 @@
 // would like it, and as it is. A new kind of news is a new entry. The plain version may hold only what the world holds.
 import { feastsOf, keeps, type Feast } from '../../sim/feasts';
 import { CUSTOMS } from '../../sim/feasts/kinds';
+import { hiredBy } from '../../sim/companies';
+import { does } from '../../sim/companies/told';
+import { quartersIn } from '../../sim/flight';
 import { outcome } from '../outcome';
 import { C, F, P, V, know, the } from '../../sim/core';
 import { TK } from '../../sim/tech';
@@ -34,6 +37,11 @@ const feastNow = (d: Desk): Feast | undefined =>
 /** The games of this town, if they were held last week. */
 const heldNow = (d: Desk) =>
   d.w.play?.meets.find(m => m.city === d.c.id && !m.died && m.last.length && d.w.year - m.last[m.last.length - 1].y < 2);
+/** Strangers who came to this town in the last two years. */
+const newcomers = (d: Desk) => quartersIn(d.w, d.c.id).find(q => d.w.year - q.y < 2 && q.came >= 0.5);
+/** A house of trade with an office here that has just failed. */
+const fallen = (d: Desk) =>
+  d.w.traders?.all.find(h => h.end && d.w.year - h.end.y < 2 && h.end.how.startsWith('Failed') && h.offices.includes(d.c.id));
 export const STORIES: Record<string, Story> = {
   war: {
     size: d => (warOf(d) ? 5 : 0),
@@ -143,6 +151,64 @@ export const STORIES: Record<string, Story> = {
           `${r.came} realms came to ${d.c.name} for ${link}, and have now seen what a well run country looks like. ${d.ruler} shook the hand of ${r.who} for a very long time`,
         ],
         [`${r.who} of ${P(d.w.pol[r.pol])} won the ${link} before ${r.came} realms.${r.s ? ` ${r.s}.` : ''} The inns were full, and so was the prison`],
+      ];
+    },
+  },
+  strangers: {
+    size: d => (newcomers(d) ? 3.2 : 0),
+    head: d => {
+      const from = d.w.cities[newcomers(d)!.from].name;
+      return [
+        ['Guests at the gate', 'Our town is generous again', `${from} sends us its people`],
+        [`Thousands arrive from ${from}`, `Strangers from ${from}`, 'No beds left'].map(s => (newcomers(d)!.came < 2 ? s.replace('Thousands', 'People') : s)),
+      ];
+    },
+    body: d => {
+      const q = newcomers(d)!;
+      const from = V(d.w.cities[q.from]);
+      return [
+        [
+          `${d.ruler} has let in people from ${from}, out of kindness. That they work for less has been noticed only afterwards`,
+          `People from ${from} have chosen our town over all others. Nobody here is surprised`,
+        ],
+        [`About ${dead(q.came)} people from ${from} are here since ${q.y}. They left ${q.why}`],
+      ];
+    },
+  },
+  bank: {
+    size: d => (fallen(d) ? 4.2 : 0),
+    head: () => [
+      ['No reason for concern', 'Please do not queue', 'Money is not everything'],
+      ['The money is gone', 'Doors shut, shutters down', 'Paper'],
+    ],
+    body: d => {
+      const h = fallen(d)!;
+      return [
+        [`The office of ${h.name} is closed for repairs. Those who stand in front of it are asked to stand somewhere else`],
+        [
+          `${h.name} has failed, after ${h.end!.y - h.y} years. It had an office here. Whoever holds its paper holds paper`,
+          `${h.name} cannot pay. It dealt in ${h.deals}, and in promises of kings`,
+        ],
+      ];
+    },
+  },
+  hired: {
+    size: d => (hiredBy(d.w, d.p.id).length ? 2.4 : 0),
+    head: d => {
+      const c = hiredBy(d.w, d.p.id)[0];
+      return [
+        [`${does(`The ${c.name}`, 'joins', 'join')} our cause`, 'Friends in boots', 'More volunteers'],
+        [`Who pays the ${c.name}?`, 'Soldiers for hire in the realm', 'They fight for whoever pays'],
+      ];
+    },
+    body: d => {
+      const c = hiredBy(d.w, d.p.id)[0];
+      const owed = d.w.year - c.paid;
+      return [
+        [`${c.captain.name} and the ${c.name} fight at our side because they believe in ${P(d.p)}. The wages are a formality`],
+        [
+          `${c.captain.name} and the ${c.name} have been in our pay since ${c.serves!.y}.${owed > 1 ? ` They were last paid ${owed} years ago.` : ''} ${c.broke ? 'They have left an employer in the middle of a war before' : 'So far they have never left an employer in the middle of a war'}`,
+        ],
       ];
     },
   },

@@ -174,6 +174,12 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## News and stories about the new laws
+
+- The story finder knows three more kinds of story: a quarter that still speaks of a town nobody alive has seen, a company for hire, and a house of trade. They are told from the records of the three, in `src/game/dramas/road.ts`.
+- The news of a town reports strangers at the gate, a failed house with an office there, and soldiers for hire, each as the ruler wants it told and as it is.
+- Whoever follows a captain or the head of a house no longer has the same name as the one just buried.
+
 ## Houses of trade
 
 - A new law, `traders` in `src/sim/traders/`. A family in a rich market with coins and writing puts cousins in the towns along the roads and lends to kings who are at war or short. Each has a fortune and a trust. A king who does not pay, an occupied office or a bad bet on a price takes trust away, and below a certain point people come for their money. When a house fails, every market it was in suffers, and so do the houses that shared a town with it.

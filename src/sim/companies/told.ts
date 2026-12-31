@@ -1,7 +1,8 @@
 // The news about soldiers for hire, in parts for `woven`. Names of companies come with their article.
 type Parts = string[][];
 /** The Long Road marches, the Red Spears march. */
-const does = (co: string, one: string, many: string) => `${co} ${/s$/.test(co) ? many : one}`;
+/** Some companies are one and some are many: the Red Company buries, the Red Spears bury. */
+export const does = (co: string, one: string, many: string) => `${co} ${/s$/.test(co) ? many : one}`;
 
 export const formed = (co: string, captain: string, manner: string, realm: string, war: string): Parts => [
   [

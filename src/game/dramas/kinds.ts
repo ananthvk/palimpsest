@@ -1,6 +1,7 @@
 // The shapes a good story can have, and how to find each in a history. A finder reads only the records of the world.
 // It gives back every place where the shape fits, how much is at stake there, and what the parts are. To teach the game
 // a new kind of story, add an entry to FINDERS.
+import { captains, lenders, theKey } from './road';
 import { C, F, P, V } from '../../sim/core';
 import type { Polity, Reign, War, World } from '../../sim/types';
 
@@ -31,7 +32,7 @@ const way = <T>(id: number, ways: T[]): T => ways[id % ways.length];
 const two = (id: number, all: string[]) => [all[id % all.length], all[(id + 1) % all.length]];
 /** A phrase that goes on in the middle of a sentence. Names inside it keep their capitals. */
 const low = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
-type Finder = (w: World) => Drama[];
+export type Finder = (w: World) => Drama[];
 interface Crown extends Reign {
   now?: boolean;
 }
@@ -665,4 +666,17 @@ const life: Finder = w =>
       };
     }),
   );
-export const FINDERS: Finder[] = [returned, shadow, court, feud, faith, town, small, landless, life];
+export const FINDERS: Finder[] = [
+  returned,
+  shadow,
+  court,
+  feud,
+  faith,
+  town,
+  small,
+  landless,
+  life,
+  theKey,
+  captains,
+  lenders,
+];

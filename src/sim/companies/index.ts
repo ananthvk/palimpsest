@@ -4,7 +4,7 @@
 import { apart } from '../around';
 import { P, V, ev as record, know, scar, woven } from '../core';
 import { clamp } from '../dmath';
-import { manner, note, person, type Person } from '../nobles';
+import { heirTo, manner, note, person, type Person } from '../nobles';
 import { foes } from '../realm';
 import { enthrone } from '../rise';
 import { chance, hash, pick, rint, wpick } from '../rng';
@@ -72,7 +72,7 @@ function named(w: World, cell: number): string {
   }
   return `Company of ${person(w, w.cul[cell]).name}`;
 }
-const write = (w: World, c: Company, s: string) => note(c.log, [w.year, s], 24);
+const write = (w: World, c: Company, s: string) => note(c.log, [w.year, s.replace(/^the /, 'The ')], 24);
 const the = (c: Company) => `the ${c.name}`;
 /** A sentence that begins with a company begins with a capital. */
 const ev = (w: World, kind: EvKind, level: Ev['i'], says: string, cell: number) =>
@@ -226,7 +226,7 @@ function serve(w: World, c: Company) {
   const p = w.pol[s.pol];
   if (p.died) {
     c.serves = undefined;
-    write(w, c, `There was no ${P(p)} left to send the bill to`);
+    write(w, c, `${P(p)} fell, and there was nobody left to send the bill to`);
     return;
   }
   const costs = fee(w, c, p);
@@ -294,7 +294,7 @@ function age(w: World, c: Company) {
   if (!chance(w, years > 60 ? 0.12 : c.serves ? 0.035 : 0.015)) return;
   c.past.push({ name: c.captain.name, to: w.year });
   const old = c.captain.name;
-  c.captain = person(w, c.cul, 27 + rint(w, 15));
+  c.captain = heirTo(w, c.captain, c.cul, 27 + rint(w, 15));
   c.captain.mart = clamp(c.captain.mart + 0.15);
   c.men *= 0.9;
   write(w, c, `${old} died, and ${c.captain.name} was chosen`);

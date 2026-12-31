@@ -3,7 +3,7 @@
 // too many does not pay, and then everybody who had a paper with their name on it finds out what it is worth.
 import { P, V, ev as record, know, woven } from '../core';
 import { clamp } from '../dmath';
-import { manner, note, person, type Person } from '../nobles';
+import { heirTo, manner, note, person, type Person } from '../nobles';
 import { thrive } from '../realm';
 import { enthrone } from '../rise';
 import { chance, hash, pick, rint, wpick } from '../rng';
@@ -67,7 +67,7 @@ export const owes = (w: World, pol: number): { h: House; loan: Loan }[] =>
 /** A sentence never begins with a small letter, and names of houses do not either. */
 const ev = (w: World, kind: EvKind, level: Ev['i'], says: string, cell: number) =>
   record(w, kind, level as 0 | 1 | 2 | 3, says, cell);
-const write = (w: World, h: House, s: string) => note(h.log, [w.year, s], 24);
+const write = (w: World, h: House, s: string) => note(h.log, [w.year, s.replace(/^the /, 'The ')], 24);
 const seatOf = (w: World, h: House): City => w.cities[h.seat];
 const realmOf = (w: World, c: City): Polity | null => (w.own[c.cell] ? w.pol[w.own[c.cell]] : null);
 const DEALS = ['wool', 'salt', 'grain', 'copper', 'cloth', 'timber', 'wine', 'wax', 'pepper', 'hides', 'paper', 'glass'];
@@ -258,7 +258,7 @@ function age(w: World, h: House) {
   if (!chance(w, w.year - h.head.born > 62 ? 0.11 : 0.012)) return;
   h.past.push({ name: h.head.name, to: w.year });
   if (h.past.length > 12) h.past.shift();
-  h.head = person(w, h.cul, 24 + rint(w, 20));
+  h.head = heirTo(w, h.head, h.cul, 24 + rint(w, 20));
   // The grandchildren of whoever made it like horses.
   if (h.past.length > 2 && h.head.wile < 0.35) {
     h.gold *= 0.6;

@@ -263,6 +263,8 @@ export interface City {
   rel?: number;
   over?: number;
   dug?: number;
+  /** How far apart rich and poor live in it, and who has banded together. See classes/. */ gap?: number;
+  band?: import('./classes').Band;
   /** How it grew: year, size, tools, and whether it could wall itself. */ rings?: [
     number,
     number,
@@ -387,6 +389,7 @@ export interface World {
   /** Families that carry something. See bloodline/. */ bloods?: import('./bloodline').Line[];
   /** People who ran, and where they live now. See flight/. */ flight?: import('./flight').Flight;
   /** Soldiers for hire. See companies/. */ companies?: import('./companies').Companies;
+  /** Strikes and those who were in them. See classes/. */ classes?: import('./classes').Classes;
   /** People who went to see what is there. See journeys/. */ journeys?: import('./journeys').Journeys;
   /** Houses of trade. See traders/. */ traders?: import('./traders').Traders;
   /** The days that peoples keep. See feasts/. */ feasts?: import('./feasts').Feasts;

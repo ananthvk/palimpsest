@@ -92,6 +92,24 @@ function fort(g: G, x: number, y: number, s: number, look: number, flag: string)
   g.fillStyle = flag;
   path(g, [x, top - s, x + s * 0.8, top - s * 0.75, x, top - s * 0.5]);
 }
+/** People who stand rather than walk, with a flag. */
+function crowd(g: G, x: number, y: number, s: number, flag: string) {
+  g.beginPath();
+  g.moveTo(x + s * 0.2, y);
+  g.lineTo(x + s * 0.2, y - s * 3);
+  g.stroke();
+  g.fillStyle = flag;
+  path(g, [x + s * 0.2, y - s * 3, x + s * 1.9, y - s * 2.6, x + s * 0.2, y - s * 2]);
+  for (const [dx, dy, coat] of [[-0.9, -0.25, '#8a6a4c'], [0.9, -0.25, '#4f6b74'], [0, 0, '#c9a46a']] as const) {
+    g.fillStyle = coat;
+    path(g, [x + (dx - 0.5) * s, y + dy * s, x + (dx - 0.35) * s, y + (dy - 1) * s, x + (dx + 0.35) * s, y + (dy - 1) * s, x + (dx + 0.5) * s, y + dy * s]);
+    g.fillStyle = '#f0dcc0';
+    g.beginPath();
+    g.arc(x + dx * s, y + (dy - 1.3) * s, s * 0.36, 0, 7);
+    g.fill();
+    g.stroke();
+  }
+}
 /** Somebody with a stick and a bundle, facing the way they go. */
 function traveller(g: G, x: number, y: number, s: number, look: number, fill: string) {
   const to = look ? -1 : 1;
@@ -115,7 +133,7 @@ function traveller(g: G, x: number, y: number, s: number, look: number, fill: st
   g.stroke();
 }
 /** Which are worth showing at this distance. Camps are few, so they show at once. */
-const least = { haunt: 8, spirit: 5, half: 0, den: 7, spoiled: 0, camp: 0, fort: 9, mega: 3, door: 5, trial: 0, ring: 6, tents: 6, company: 5, traveller: 3 };
+const least = { haunt: 8, spirit: 5, half: 0, den: 7, spoiled: 0, camp: 0, fort: 9, mega: 3, door: 5, trial: 0, ring: 6, tents: 6, company: 5, traveller: 3, strike: 4 };
 export function sites(s: Scene) {
   if (!s.now2 || !busy() || E.screen === 'title' || !E.f!.sites?.length) return;
   const { g, m, cam, W, H, X, Y } = s;
@@ -139,6 +157,7 @@ export function sites(s: Scene) {
     else if (q.kind === 'den') den(g, x + r * 1.5, y, r * 0.8, q.look);
     else if (q.kind === 'spoiled') spoiled(g, x, y, r, q.look);
     else if (q.kind === 'door') door(g, x, y, r * 0.8, q.look);
+    else if (q.kind === 'strike') crowd(g, x - r * 1.7, y + r * 0.9, r * 0.75, css(q.color));
     else if (q.kind === 'traveller') traveller(g, x + r, y + r * 0.4, r * 0.8, q.look, css(q.color));
     else if (q.kind === 'tents') camp(g, x - r * 1.9, y + r, r * 0.6, q.look, css(q.color));
     else if (q.kind === 'company') hired(g, x + r * 1.6, y + r * 1.1, r * 0.62, css(q.color));

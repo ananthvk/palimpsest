@@ -403,6 +403,18 @@ export const RULES = {
     },
     needs: 'made up',
   },
+  classes: {
+    group: 'Work and trade',
+    name: 'Rich and poor',
+    says: 'How far apart people live follows from who owns the land and who works it. Where the distance grows, people of one trade band together and stop working. They win, or starve, or are shot at, and sometimes a whole realm stands still. After a plague hands are dear',
+    nums: {
+      gap: [0, 2, 1, 'How uneven towns become'],
+      anger: [0, 5, 1, 'How much people mind'],
+      bands: [0, 5, 1, 'How often they band together and stop working'],
+      soldiers: [0, 4, 1, 'How often soldiers are sent'],
+    },
+    needs: 'made up',
+  },
   journeys: {
     group: 'Peoples',
     name: 'Journeys',

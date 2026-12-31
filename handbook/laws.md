@@ -1,6 +1,6 @@
 # Every law
 
-Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not edit it by hand. There are 79 laws. The code word is the key in that table and in `src/sim/step.ts`. A number is read with `num(w, 'key.name')`, and can be set on the page of laws in the game.
+Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not edit it by hand. There are 80 laws. The code word is the key in that table and in `src/sim/step.ts`. A number is read with `num(w, 'key.name')`, and can be set on the page of laws in the game.
 
 ## The sky and the ground
 
@@ -60,6 +60,13 @@ Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not e
 - `run` 1, from 0 to 6. How easily people come for their money when a house is doubted
 - `craze` 1, from 0 to 6. How often they bet on a price
 - `crash` 1, from 0 to 2. How hard a failure hits the markets
+
+**Rich and poor** (`classes`, only in worlds with a nature of their own). How far apart people live follows from who owns the land and who works it. Where the distance grows, people of one trade band together and stop working. They win, or starve, or are shot at, and sometimes a whole realm stands still. After a plague hands are dear.
+
+- `gap` 1, from 0 to 2. How uneven towns become
+- `anger` 1, from 0 to 5. How much people mind
+- `bands` 1, from 0 to 5. How often they band together and stop working
+- `soldiers` 1, from 0 to 4. How often soldiers are sent
 
 **Legendary things** (`relics`, only in worlds with a nature of their own). A great master makes one thing to be remembered by. It is inherited, stolen, lost and found, and everything that happens to it is written down.
 

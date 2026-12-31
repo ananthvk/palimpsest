@@ -13,13 +13,14 @@ import { Z, spirits } from '../sim/spirits';
 import { GIFTS, SPIRITS, called, type SpiritKey } from '../sim/spirits/kinds';
 import { P } from '../sim/core';
 import { SPOILED, marksOf } from '../sim/accidents/marks';
+import { bandsNow } from '../sim/classes';
 import { travelling } from '../sim/journeys';
 import { companies } from '../sim/companies';
 import { packOf } from '../sim/fiction';
 import { upper } from '../sim/core';
 import type { World } from '../sim/types';
 
-export type SiteKind = 'haunt' | 'spirit' | 'den' | 'half' | 'spoiled' | 'camp' | 'fort' | 'mega' | 'door' | 'trial' | 'ring' | 'tents' | 'company' | 'traveller';
+export type SiteKind = 'haunt' | 'spirit' | 'den' | 'half' | 'spoiled' | 'camp' | 'fort' | 'mega' | 'door' | 'trial' | 'ring' | 'tents' | 'company' | 'traveller' | 'strike';
 export interface Site {
   id: string;
   kind: SiteKind;
@@ -231,6 +232,19 @@ export const SITES: ((w: World) => Site[])[] = [
           ],
         };
       }),
+  // A town that has stopped working.
+  w =>
+    bandsNow(w)
+      .filter(c => c.band!.out)
+      .map(c => ({
+        id: `strike${c.id}`,
+        kind: 'strike' as const,
+        look: 0,
+        name: upper(c.band!.name),
+        cell: c.cell,
+        color: 0xb8322f,
+        lines: [`[[t${c.id}|${c.name}]] stands still since ${c.band!.out!.y}`, `They want ${c.band!.out!.ask}`],
+      })),
   w =>
     travelling(w).map(j => ({
       id: `journey${j.id}`,

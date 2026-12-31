@@ -174,6 +174,14 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Rich and poor
+
+- New law `classes` (`src/sim/classes/`). Each town has a distance between rich and poor. It follows from who owns the land in its realm (`economy/dues.ts`), how large the market is, and who holds together. A plague makes hands dear and closes it a little. Above a point people begin to mind, and unrest grows.
+- People of one trade that is really done in the town band together (`jobs.ts`: fourteen trades, one entry each), pay into a box, and stop working for things of their own, or for bread when there is none. They win, get half, are starved out, or soldiers fire on them, which depends on the ruler.
+- Where there are printers or telegraphs a strike can spread until a whole realm stands still, at most once in 45 years. If the ruler signs, it helps every town of the realm.
+- Pages: a section for towns and for realms, a tab in the encyclopedia, a crowd with a flag on the map, a new kind of story.
+- Learned: the first numbers gave a general strike somewhere every five years. Read the count, not only the lines.
+
 ## Long pages have topics
 
 - The sections of a page are grouped by topic in `SECTIONS` (`src/ui/extra.tsx`), so a new section also needs a topic. A row of those topics stays in sight at the top of the page, and a press goes there (`src/ui/Topics.tsx`). Topics with nothing to say do not show.

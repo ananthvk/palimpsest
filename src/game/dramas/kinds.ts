@@ -2,6 +2,7 @@
 // It gives back every place where the shape fits, how much is at stake there, and what the parts are. To teach the game
 // a new kind of story, add an entry to FINDERS.
 import { captains, lenders, theKey } from './road';
+import { theBox } from './box';
 import { afterThem, theBook } from './horizon';
 import { C, F, P, V } from '../../sim/core';
 import type { Polity, Reign, War, World } from '../../sim/types';
@@ -702,6 +703,7 @@ const life: Finder = w =>
     }),
   );
 export const FINDERS: Finder[] = [
+  theBox,
   afterThem,
   theBook,
   returned,

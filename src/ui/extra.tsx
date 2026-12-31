@@ -2,6 +2,7 @@
 import type { ComponentType } from 'react';
 import { RealmWars, WarPage, WarsPage } from './Wars';
 import { JourneyPage, JourneysPage, PeopleKnow, TownJourneys } from './Journeys';
+import { ClassesPage, RealmClasses, TownClasses } from './Classes';
 import { RealmDebts, TownHouses, TradersPage } from './Traders';
 import { RealmCompanies } from './Companies';
 import { PeopleAbroad, TownFlight } from './Flight';
@@ -78,7 +79,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], [topic: string, sections: Sec
   polity: [
     ['Rule', [Rule, Laws, RealmFamily, CourtPart, RealmRegions, RealmShadows]],
     ['War and neighbours', [RealmWars, Army, RealmHost, RealmCompanies, FriendsPart]],
-    ['Money and bread', [Dues, RealmDebts, HearthPart]],
+    ['Money and bread', [Dues, RealmClasses, RealmDebts, HearthPart]],
     ['Belief and marvels', [TemplePart, Believed, RealmFooting, RealmMagic, RealmMinds, RealmBlood, RealmRelics]],
     ['Names and manners', [RealmNames, RealmDress, HabitPart, CourtSky]],
   ],
@@ -92,7 +93,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], [topic: string, sections: Sec
   city: [
     ['People', [LiveHere, Overheard, CityLife, TownMeets, TownFlight, TownJourneys, TownStreets]],
     ['Today', [Gazette, CityGuards, TownWaste, CityMinds]],
-    ['Work and trade', [Market, Larder, TownHouses, TownHands]],
+    ['Work and trade', [TownClasses, Market, Larder, TownHouses, TownHands]],
     ['Built and kept', [TownBuild, CityArt, TownRelics, CityNames]],
   ],
   cell: [['This place', [GrowsHere, LifeHere, ClimateHere, LawHere]]],
@@ -145,6 +146,7 @@ export const TABS: {
   { key: 'scripts', name: 'Writing', when: madeUp, page: Scripts },
   { key: 'money', name: 'Money', page: Cabinet },
   { key: 'traders', name: 'Houses of trade', when: madeUp, page: TradersPage },
+  { key: 'classes', name: 'Rich and poor', when: () => madeUp() && !!E.f?.year, page: ClassesPage },
   { key: 'journeys', name: 'Journeys', when: () => madeUp() && !!E.f?.year, page: JourneysPage },
   { key: 'sky', name: 'The sky', when: madeUp, page: SkyTab },
   { key: 'gods', name: 'Gods', when: madeUp, page: Gods },

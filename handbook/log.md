@@ -174,6 +174,11 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Long pages have topics
+
+- The sections of a page are grouped by topic in `SECTIONS` (`src/ui/extra.tsx`), so a new section also needs a topic. A row of those topics stays in sight at the top of the page, and a press goes there (`src/ui/Topics.tsx`). Topics with nothing to say do not show.
+- On a phone a page can be enlarged to most of the screen. The game remembers it.
+
 ## Stories: two new kinds, and a page that does not read like one story
 
 - The story finder has two new kinds, in `src/game/dramas/horizon.ts`: somebody who left and somebody who went after them, and a traveller whose book is better than the journey was.

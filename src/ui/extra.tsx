@@ -73,76 +73,29 @@ export function useAnswer<T>(kind: string, ref: number, every = 1): T | null {
   return d.k === k ? d.v : null;
 }
 type Section = ComponentType<{ id: number }>;
-/** Sections shown on each kind of page, in this order, before the history at the end. */
-export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
+/** Sections shown on each kind of page, by topic and in this order, before the history at the end. */
+export const SECTIONS: Partial<Record<Sel['kind'], [topic: string, sections: Section[]][]>> = {
   polity: [
-    RealmNames,
-    RealmFamily,
-    RealmShadows,
-    RealmBlood,
-    RealmRelics,
-    RealmRegions,
-    RealmDress,
-    Rule,
-    Dues,
-    Laws,
-    CourtSky,
-    CourtPart,
-    FriendsPart,
-    TemplePart,
-    RealmFooting,
-    Army,
-    RealmWars,
-    RealmCompanies,
-    RealmDebts,
-    RealmHost,
-    HearthPart,
-    HabitPart,
-    RealmMinds,
-    RealmMagic,
-    Believed,
+    ['Rule', [Rule, Laws, RealmFamily, CourtPart, RealmRegions, RealmShadows]],
+    ['War and neighbours', [RealmWars, Army, RealmHost, RealmCompanies, FriendsPart]],
+    ['Money and bread', [Dues, RealmDebts, HearthPart]],
+    ['Belief and marvels', [TemplePart, Believed, RealmFooting, RealmMagic, RealmMinds, RealmBlood, RealmRelics]],
+    ['Names and manners', [RealmNames, RealmDress, HabitPart, CourtSky]],
   ],
   culture: [
-    Beside,
-    Ways,
-    PeopleMarry,
-    PeopleBuild,
-    PeopleLearn,
-    PeopleSpeak,
-    PeopleFeasts,
-    PeoplePlay,
-    PeopleKnow,
-    PeopleAbroad,
-    PeopleArt,
-    SmithyPart,
-    Birth,
-    PeopleMagic,
-    PeopleNames,
-    PeopleSky,
+    ['Daily life', [Beside, Ways, PeopleMarry, PeopleFeasts, PeoplePlay]],
+    ['Skills and arts', [PeopleLearn, PeopleBuild, SmithyPart, PeopleArt, PeopleMagic]],
+    ['Words and stories', [PeopleSpeak, Birth, PeopleNames, PeopleSky]],
+    ['The wider world', [PeopleKnow, PeopleAbroad]],
   ],
-  religion: [Sacred, SacredPlant, SeePart],
+  religion: [['What they hold', [Sacred, SacredPlant, SeePart]]],
   city: [
-    LiveHere,
-    Gazette,
-    Overheard,
-    CityLife,
-    TownMeets,
-    TownFlight,
-    TownJourneys,
-    TownHouses,
-    TownWaste,
-    TownStreets,
-    TownBuild,
-    TownHands,
-    TownRelics,
-    CityArt,
-    Larder,
-    CityMinds,
-    Market,
-    CityGuards,
-    CityNames,
+    ['People', [LiveHere, Overheard, CityLife, TownMeets, TownFlight, TownJourneys, TownStreets]],
+    ['Today', [Gazette, CityGuards, TownWaste, CityMinds]],
+    ['Work and trade', [Market, Larder, TownHouses, TownHands]],
+    ['Built and kept', [TownBuild, CityArt, TownRelics, CityNames]],
   ],
-  cell: [GrowsHere, LifeHere, ClimateHere, LawHere],
+  cell: [['This place', [GrowsHere, LifeHere, ClimateHere, LawHere]]],
 };
 /** Pages of their own for kinds of thing that the inspector does not know by heart. */
 export const PAGES: Partial<Record<Sel['kind'], ComponentType<{ s: Sel }>>> = {
@@ -168,8 +121,13 @@ export const PAGES: Partial<Record<Sel['kind'], ComponentType<{ s: Sel }>>> = {
 export function More({ s }: { s: Sel }) {
   return (
     <>
-      {SECTIONS[s.kind]?.map((C, i) => (
-        <C key={`${i}${s.id}`} id={s.id} />
+      {SECTIONS[s.kind]?.map(([topic, all]) => (
+        <div key={topic} className="topic" data-topic={topic}>
+          <h4>{topic}</h4>
+          {all.map((C, i) => (
+            <C key={`${i}${s.id}`} id={s.id} />
+          ))}
+        </div>
       ))}
     </>
   );

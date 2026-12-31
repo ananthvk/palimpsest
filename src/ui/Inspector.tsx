@@ -9,6 +9,7 @@ import { Dig } from './Dig';
 import { LastDay } from './Reasons';
 import { E, CLOSE, useEngine, type Sel } from './engine';
 import { useFolding } from './folding';
+import { Taller, Topics } from './Topics';
 import { css } from '../render/paint';
 import { GOV_LABEL, cap, millions, nature, when } from './text';
 import { Written, howWritten } from './Written';
@@ -195,8 +196,10 @@ export function Inspector() {
             {E.starred(s) ? 'Favourite' : 'Add to favourites'}
           </button>
         )}
+        <Taller />
         <button onClick={() => E.select(null)}>Close</button>
       </div>
+      <Topics page={top} />
       {e.view !== null && (
         <p className="hint">
           {e.then === null

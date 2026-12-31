@@ -8,6 +8,7 @@ import { P, V, scar, cellsOf, ev, fresh, index, learn, setFood } from './core';
 import { disk, invent } from './land';
 import { NT, TECHS, TK, has } from './tech';
 import { foul } from './after/poison';
+import { arkLeaves, tableEmpties, tableSet } from './late-told';
 import { takeCover } from './after/shelters';
 import { peace } from './war';
 import { wordFor } from './language';
@@ -76,12 +77,13 @@ function council(w: World) {
       `Peace of ${t.name}`,
     ]);
     l.council = { name, from: w.year, seat: t.id, broken: 0 };
+    const fought = w.active.length;
     for (const x of [...w.active]) if (chance(w, 0.6)) peace(w, w.wars[x], '', 'Settled at the table');
     ev(
       w,
       'state',
       3,
-      `Tired of counting the dead, ${w.alive.length} realms found the ${name} in ${V(t)}. The first session is spent on the shape of the table`,
+      `Tired of counting the dead, ${w.alive.length} realms found the ${name} in ${V(t)}. ${fresh(w, tableSet(w, t, fought - w.active.length))}`,
       t.cell,
     );
     return;
@@ -97,7 +99,7 @@ function council(w: World) {
       w,
       'state',
       3,
-      `The ${c.name} falls after ${w.year - c.from} years. ${hub.dead ? `${V(hub)} is gone, and no one agrees where to meet` : strong ? `${P(big)} leaves the table, and no one can make it come back` : pick(w, ['No one votes to end it. They simply stop coming', 'Its last resolution condemns everyone'])}`,
+      `The ${c.name} falls after ${w.year - c.from} years. ${fresh(w, tableEmpties(w, hub, strong ? big : null, w.year - c.from))}`,
       hub.cell,
     );
   }
@@ -375,13 +377,14 @@ function arks(w: World) {
       pick(w, k % 2 ? marksOf(w, c.cell) : thingsAt(w, c.cell)),
     ).replace(/^./, x => x.toUpperCase());
   }
+  const years = fast ? 25 + rint(w, 30) : 140 + rint(w, 220);
   (l.homes ??= []).push({
     name,
     cul: p.cul,
     from: w.cultures[p.cul].name,
     left: w.year,
     kind: rint(w, 4),
-    land: w.year + (fast ? 25 + rint(w, 30) : 140 + rint(w, 220)),
+    land: w.year + years,
     state: 0,
     n,
   });
@@ -389,7 +392,7 @@ function arks(w: World) {
     w,
     'tech',
     l.arks === 1 ? 3 : 2,
-    `${l.arks === 1 ? 'The first ark' : `Ark number ${l.arks}`} rises from ${V(c)} with ${heads(n)} people aboard, bound for a light they have named after ${star}. ${pick(w, ['No one now living will see it arrive', 'The whole city stands on its roofs', 'They took seeds, songs and one very old tree'])}`,
+    `${l.arks === 1 ? 'The first ark' : `Ark number ${l.arks}`} rises from ${V(c)} with ${heads(n)} people aboard, bound for a light they have named after ${star}. ${fresh(w, arkLeaves(w, c, years))}`,
     p.cap,
   );
 }

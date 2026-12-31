@@ -38,6 +38,7 @@ Written by `scripts/score/history.ts`. Do not edit by hand. `npm run score` adds
 | [2026-12-31 11:39](2026-12-31-1139-6677c66.json) | Rebels say why, wars over forbidden goods at most once in 80 years for a seller | 6677c66+ | `61d278` | earth 1 to 8, 1500 years | 93.2 | 90 | 82 | 55 | 124 |
 | [2026-12-31 12:14](2026-12-31-1214-2e04ba5.json) | First run with finer measures of war | 2e04ba5 | `a26055` | earth 1 to 4, 1200 years | 93.6 | 93 | 94 | 51 | 82 |
 | [2026-12-31 13:25](2026-12-31-1325-08ef99e.json) | Harvests of engines 2.5 times as strong, children live once there is medicine | 08ef99e+ | `a26055` | earth 1 to 6, 1900 years | 80.8 | 35 | 116 | 34 | 95 |
+| [2026-12-31 13:57](2026-12-31-1357-4dabaed.json) | Three thousand years after mankind learned to grow | 4dabaed+ | `644b96` | earth 1 to 4, 3000 years | 94.7 | 93 | 129 | 32 | 102 |
 
 ## Other measurements
 
@@ -54,3 +55,5 @@ Written by `scripts/score/history.ts`. Do not edit by hand. `npm run score` adds
 - [2026-12-31-1206-sweep.txt](2026-12-31-1206-sweep.txt): One number of a law, turned up and down: rule.risings 100,1,0.3,0.1 1-8 1200
 - [2026-12-31-1220-sweep.txt](2026-12-31-1220-sweep.txt): One number of a law, turned up and down: diplomacy.peace 0,1,2 1-6 1200
 - [2026-12-31-1320-sweep.txt](2026-12-31-1320-sweep.txt): One number of a law, turned up and down: energy.harvest 1,2.5 1-6 1900
+- [2026-12-31-1353-laws-cost.txt](2026-12-31-1353-laws-cost.txt): What each law costs in time: 2 1500 60
+- [2026-12-31-1354-laws-cost.txt](2026-12-31-1354-laws-cost.txt): What each law costs in time: 2 1500 60

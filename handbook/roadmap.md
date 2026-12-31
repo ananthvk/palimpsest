@@ -6,19 +6,19 @@ Update this with every commit. The top of the list is what to do next. How the w
 
 Everything the owner asked for is built, apart from the open rows in [requests.md](requests.md), which have no end: stable over thousands of years, tuned without getting bland, and refining what exists. The owner's last word on direction: looks good, few new features, more playtesting, stability and better play, for as long as it takes.
 
-- **Scores** for seeds 1 to 3 over 3,000 years average 91.2 of 100 (commit 34ca9cd). The storytellers score 89 to 94 and none runs away.
-- **Known weak spots in the numbers** (eight worlds of 1,500 years, 94 points): realms live 89 years on average there, 102 over 3,000 years, and should live 120 or more, and one of some size is at war 54% of the time, a little too often. Seed 3 becomes industrial late, and its smoke still grows at the end of the run, which counts as running away.
+- **Scores** for seeds 1 to 4 over 3,000 years average 94.7 of 100. The benchmark V1 (30 worlds of 1,500 years) stands at 96.4, see [bench/v1](../bench/v1/README.md).
+- **Known weak spots in the numbers**: mankind grows a little too fast before steam (0.19% a year), the largest realm ever is too large (45% of the land), and towns are too alike in size late in the world.
 - **Random presses** over Sandbox, Oracle, Among the gods and Pantheon, on a desktop and a phone, found no errors.
 
 ## Now, in this order
 
 - [x] Do the storytellers feel different? They do since `diplomacy.temper`. `scripts/tellers.ts` compares them
 - [x] The long quiet stretches. The longest fell from 381 to 116 years, with the law `records` and fairer weddings
-- [x] Realms lived too short: every rising became a new country. Most are put down now (`src/sim/risings.ts`), and mean life went from 84 to about 98 years over 1,200 years (118 in worlds of 6,000 years, measured before this). The range still asks for 120. It comes from empires that made the history books, so it may be asking too much
+- [x] Realms lived too short: every rising became a new country. Most are put down now (`src/sim/risings.ts`), and mean life went from 84 to 105 years over 1,500 years and 129 over 3,000
 - [x] Score made up worlds (generated, magic, fantasy): 90.2
 - [ ] Runs of 6,000 years
 - [x] Random presses in Lives, the worlds from books and the world builder found nothing wrong
-- [ ] More short lists to replace: `grep -rn "pick(w, \[" src/sim` finds them. Next are games, magic lore, statutes and family lovers. Art and spies are done
+- [ ] More short lists to replace: `grep -rn "pick(w, \[" src/sim` finds them. Next are games, magic lore, statutes and family lovers. Art, spies and the late ages are done
 - [ ] Speed over long games and on phones. No single law stands out, the cost is a long tail. Measure with `scripts/laws-cost.ts`
 
 ## Later

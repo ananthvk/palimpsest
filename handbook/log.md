@@ -2,6 +2,13 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## The late ages after mankind learned to grow
+
+- Four worlds of 3,000 years score 94.7. Realms live 129 years on average there, for the first time within the range taken from the Earth. The largest realm ever holds 45% of the land, a little much.
+- The workshop's hunt for numbers that run away now allows bread, smoke and armies to grow as fast as mankind does. V1 keeps its own rule, since it is sealed.
+- How a council of realms begins and ends, and how an ark leaves, is read off the world now (`src/sim/late-told.ts`): who is at war, who is strongest, how long the ark will be on its way, what stands around the town.
+- `scripts/laws-cost.ts` names functions without a name by file and line, and lists the dearest functions whichever law calls them. A late year takes 49 ms, and no function takes more than a twelfth of it.
+
 ## Mankind grows after steam
 
 - The benchmark graded one number of the usual world worst: the fastest fifty years of growth after steam, 0.3% a year, where the Earth reached 2. A world held barely three times as many people two centuries after the first engine as before it.

@@ -130,11 +130,15 @@ export function sizes(
   for (const [k, v] of inside) if (!SKIP.has(k)) sizes(v, `${path}.${k}`, out, depth + 1, seen);
   return out;
 }
-/** Numbers that at least tripled in each of the last three stretches and are no longer small. Years, dates and seeds do not. */
+/** Numbers that at least multiplied by 2.5 in each of the last three stretches and are no longer small. Years, dates and seeds
+ * do not. Where mankind itself multiplies, its bread, its smoke and its armies may grow as fast as it does. */
 export function runaway(marks: Record<string, number>[]): string[] {
   if (marks.length < 4) return [];
-  const [a, b, c, d] = marks.slice(-4);
-  return Object.keys(d)
-    .filter(k => d[k] > 1000 && a[k] > 1 && b[k] > 2.5 * a[k] && c[k] > 2.5 * b[k] && d[k] > 2.5 * c[k])
-    .map(k => `${k}: ${[a, b, c, d].map(q => q[k].toPrecision(2)).join(' ')}`);
+  const last = marks.slice(-4);
+  const heads = (m: Record<string, number>) => m['w.stats.pop'] || 1;
+  const wild = (k: string) =>
+    last.slice(1).every((now, i) => now[k] > 2.5 * last[i][k] * Math.max(1, heads(now) / heads(last[i])));
+  return Object.keys(last[3])
+    .filter(k => last[3][k] > 1000 && last[0][k] > 1 && wild(k))
+    .map(k => `${k}: ${last.map(q => q[k].toPrecision(2)).join(' ')}`);
 }

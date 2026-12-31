@@ -2,6 +2,13 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## A guide for the player
+
+- What: `GUIDE.md` tells in plain words everything the game does: worlds, ways to play, what is simulated, powers, maps, pages and stories. No file names and no technical details.
+- Why: the owner asked for one file to read to know all that is there. The handbook is for whoever builds the game.
+- When a feature comes or goes, or one of its counts changes (laws, powers, maps, settings, kinds of building), change the guide too.
+- Learned: the README still speaks of 27 powers and ten maps. The guide was counted from the tables in the code.
+
 ### Creation myths, and letters shaped by what they are written on
 
 **What.** Every faith, hearth rites included, now tells its own story of the beginning. It is put together from the country its founders lived in, a family of gods grown from that country, and one of eighteen ways a world can be made. The page of a faith shows the story, the family, and what the faith remembers of real droughts, plagues and miracles, with what really happened underneath. Letters now take their shape from their material: wedges in clay, straight cuts in wood, curves on leaves that would split. The encyclopedia has a page of writing that shows every family of letters.

@@ -4,6 +4,7 @@ Everything a person or an agent needs to carry on with this game. Written for so
 
 | Page | Read it for |
 | --- | --- |
+| [GUIDE.md](../GUIDE.md) | Everything the game does, in plain words for whoever plays it. No technical details |
 | [vision.md](vision.md) | What the game is for, what the owner asked for, and how to judge an idea |
 | [architecture.md](architecture.md) | How the pieces fit, how data flows, and where everything is |
 | [simulation.md](simulation.md) | How history emerges: state, order of a year, each law, and how to tune |

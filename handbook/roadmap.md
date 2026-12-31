@@ -36,4 +36,5 @@ Everything the owner asked for is built, apart from the open rows in [requests.m
 - Old links from before a simulation change lead to a different history
 - Sound has been measured (quiet, never clips) but never checked by ear by its author
 - Never tried on a real iPhone or a slow real phone by an agent. The way of drawing without WebGL 2 was made for the owner's phone and is not confirmed there
+- The switches for icons and the pages of the single maps (Dec 31) were tried on a screen the size of a phone, not on a real one
 - The year of one world runs on one core, see [decisions.md](decisions.md)

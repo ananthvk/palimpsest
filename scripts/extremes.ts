@@ -1,5 +1,6 @@
 // Takes each setting of the world builder to both ends and lets four centuries pass. Do people live, and does it matter?
 // Usage: npx tsx scripts/extremes.ts [years=400] [part=0] [of=1] [nature]
+import { MAPS } from './setup';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
 import { DIALS, DIAL_KEYS, type Make } from '../src/sim/make';
@@ -8,10 +9,7 @@ import type { MapConfig } from '../src/sim/terrain';
 const [years = '400', part = '0', of = '1', nature] = process.argv.slice(2);
 const cfg = (make?: Make): MapConfig => ({
   seed: 7,
-  w: 100,
-  h: 64,
-  shape: 'continents',
-  land: 0.38,
+  ...MAPS.small,
   ...(nature ? { nature: nature as 'wild' } : {}),
   ...(make ? { make } : {}),
 });

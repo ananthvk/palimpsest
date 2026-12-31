@@ -1,4 +1,6 @@
 // Extra sections for the inspector and the encyclopedia. Each system keeps its own file and adds one line here.
+import { PAGE } from '../words/pages';
+import { RULES } from '../sim/rules/list';
 import { PlaceWaters, TownWaters, WaterPage } from './Waters';
 import type { ComponentType } from 'react';
 import { RealmWars, WarPage, WarsPage } from './Wars';
@@ -84,7 +86,10 @@ export const SECTIONS: Partial<Record<Sel['kind'], [topic: string, sections: Sec
     ['Rule', [Rule, Laws, RealmCases, RealmFamily, CourtPart, RealmRegions, RealmShadows]],
     ['War and neighbours', [RealmWars, Army, RealmHost, RealmCompanies, FriendsPart]],
     ['Money and bread', [Dues, RealmClasses, RealmDebts, HearthPart]],
-    ['Belief and marvels', [TemplePart, Believed, RealmFooting, RealmMagic, RealmMinds, RealmBlood, RealmRelics]],
+    [
+      'Belief and marvels',
+      [TemplePart, Believed, RealmFooting, RealmMagic, RealmMinds, RealmBlood, RealmRelics],
+    ],
     ['Names and manners', [RealmNames, RealmDress, HabitPart, CourtSky]],
   ],
   culture: [
@@ -151,8 +156,8 @@ export const TABS: {
   { key: 'fiction', name: 'About this world', when: () => !!E.save?.cfg.fiction, page: FictionPage },
   { key: 'scripts', name: 'Writing', when: madeUp, page: Scripts },
   { key: 'money', name: 'Money', page: Cabinet },
-  { key: 'traders', name: 'Houses of trade', when: madeUp, page: TradersPage },
-  { key: 'classes', name: 'Rich and poor', when: () => madeUp() && !!E.f?.year, page: ClassesPage },
+  { key: 'traders', name: RULES.traders.name, when: madeUp, page: TradersPage },
+  { key: 'classes', name: RULES.classes.name, when: () => madeUp() && !!E.f?.year, page: ClassesPage },
   { key: 'journeys', name: 'Journeys', when: () => madeUp() && !!E.f?.year, page: JourneysPage },
   { key: 'sky', name: 'The sky', when: madeUp, page: SkyTab },
   { key: 'gods', name: 'Gods', when: madeUp, page: Gods },
@@ -163,19 +168,19 @@ export const TABS: {
     page: DeadPage,
   },
   { key: 'magic', name: 'Magic', when: () => !!E.m?.mana, page: MagicPage },
-  { key: 'minds', name: 'Machines that think', when: () => !!E.f?.minds, page: MachinesPage },
-  { key: 'questions', name: 'Great questions', page: Questions },
+  { key: 'minds', name: RULES.machines.name, when: () => !!E.f?.minds, page: MachinesPage },
+  { key: 'questions', name: PAGE.greatQuestions, page: Questions },
   { key: 'building', name: 'Ways to build', page: BuildingPage },
-  { key: 'learning', name: 'Masters and pupils', when: madeUp, page: LearningPage },
-  { key: 'relics', name: 'Legendary things', when: () => madeUp() && !!E.f?.year, page: RelicsPage },
+  { key: 'learning', name: RULES.learning.name, when: madeUp, page: LearningPage },
+  { key: 'relics', name: RULES.relics.name, when: () => madeUp() && !!E.f?.year, page: RelicsPage },
   { key: 'games', name: 'Games', when: () => madeUp() && !!E.f?.year, page: GamesTab },
   { key: 'art', name: 'Art', when: () => madeUp() && !!E.f?.year, page: ArtPage },
   { key: 'metals', name: 'Smiths and alloys', page: MetalPage },
   { key: 'medicine', name: 'Medicine', page: MedicinePage },
   { key: 'energy', name: 'Energy', page: EnergyPage },
-  { key: 'waste', name: 'What is left behind', page: WastePage },
+  { key: 'waste', name: RULES.waste.name, page: WastePage },
   { key: 'cases', name: 'Trials', when: () => madeUp() && !!E.f?.year, page: CasesPage },
-  { key: 'outlaws', name: 'Outside the law', page: OutlawsPage },
+  { key: 'outlaws', name: PAGE.outsideTheLaw, page: OutlawsPage },
   { key: 'woes', name: 'Calamities', page: Woes },
   { key: 'wars', name: 'Wars', when: () => !!E.f?.year, page: WarsPage },
   {

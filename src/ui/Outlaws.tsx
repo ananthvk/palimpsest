@@ -1,4 +1,5 @@
 // People outside the law: a page for each gang, the list of all of them, and who runs the streets of a town.
+import { PAGE } from '../words/pages';
 import type { GangCard, GangD, Underworld } from '../game/outlaws';
 import { E, useEngine, type Sel } from './engine';
 import { useAnswer } from './extra';
@@ -153,7 +154,7 @@ export function RealmShadows({ id }: { id: number }) {
   if (!d?.length) return null;
   return (
     <section>
-      <h3>Outside the law</h3>
+      <h3>{PAGE.outsideTheLaw}</h3>
       {d.map(s => (
         <p key={s}>
           <Rich s={cap(s)} />.

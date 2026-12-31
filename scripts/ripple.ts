@@ -1,4 +1,5 @@
 // How often does each power really change something? npx tsx scripts/ripple.ts <seed> <power> ...   "calm" where nobody is angry is a fair zero.
+import { MAPS } from './setup';
 import { buildMap } from '../src/sim/terrain';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
@@ -8,7 +9,7 @@ import { P, index } from '../src/sim/core';
 import { nearCity } from '../src/sim/land';
 import { AFTER, WHAT, WORLDS_RUN, glimpse, shade, verdict, type Ripple } from '../src/game/ripple';
 const seed = +process.argv[2];
-const cfg = { seed, w: 136, h: 86, shape: 'continents' as const, land: 0.38 };
+const cfg = { seed, ...MAPS.played };
 const m = buildMap(cfg);
 const w0 = createWorld(cfg, m);
 while (w0.year < 500) {

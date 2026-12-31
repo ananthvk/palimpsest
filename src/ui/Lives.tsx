@@ -1,4 +1,5 @@
 // Lives beside the history: a page to pick somebody, and a page that tells their life as it happens.
+import { PAGE } from '../words/pages';
 import { SAY } from '../words/screen';
 import { useEffect, useRef, useState } from 'react';
 import type { LifeD, LifeLine } from '../game/lives';
@@ -305,7 +306,7 @@ function Pages({ d, pace }: { d: LifeD; pace: number }) {
   const quarter = pace <= 1 ? 1 / pace / 4.4 : 0;
   return (
     <section className="lifestory">
-      <h3>{d.died ? 'The whole story' : 'The story so far'}</h3>
+      <h3>{d.died ? PAGE.wholeStory : 'The story so far'}</h3>
       {years.map(y => (
         <div key={y} className="lifeyear">
           <h4>

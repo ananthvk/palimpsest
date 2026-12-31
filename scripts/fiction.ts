@@ -1,6 +1,7 @@
 // Runs a world of fiction and prints how it goes, then checks that a thawed copy lives the same history.
 // PAGE=1 prints the page about the world at the end.
 // Usage: npx tsx scripts/fiction.ts <key> [years=300] [seed=7] [size=0]
+import { HOLES_IN_TELLING } from './setup';
 import { createWorld } from '../src/sim/create';
 import { openingOf, sizeOf, type FictionKey } from '../src/sim/fiction';
 import { fictionPage } from '../src/game/fiction';
@@ -43,7 +44,7 @@ for (let y = 0; y < years; y++) {
   if (y === years >> 1) half = freeze(w);
   step(w);
   for (const e of w.out) {
-    if (/undefined|NaN|\[\[\w+\|\]\]/.test(e.s)) console.log('BAD TEXT', e.s);
+    if (HOLES_IN_TELLING.test(e.s)) console.log('BAD TEXT', e.s);
     if (e.i >= least) console.log(e.y, plain(e.s));
   }
   w.out.length = 0;

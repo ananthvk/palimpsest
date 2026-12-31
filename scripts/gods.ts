@@ -1,4 +1,5 @@
 // The history of heaven in one world. npx tsx scripts/gods.ts <seed> <years> [nature] [lowest importance]
+import { MAPS } from './setup';
 import { buildMap } from '../src/sim/terrain';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
@@ -10,7 +11,7 @@ const seed = +(process.argv[2] ?? 1);
 const years = +(process.argv[3] ?? 1500);
 const nature = (process.argv[4] === '-' ? undefined : process.argv[4]) as NatureKind | undefined;
 const least = +(process.argv[5] ?? 2);
-const cfg = { seed, shape: 'continents' as const, w: 136, h: 86, land: 0.38, nature };
+const cfg = { seed, ...MAPS.played, nature };
 const w = createWorld(cfg, buildMap(cfg));
 if (!nature) openHeaven(w, 1, false, false);
 const plain = (s: string) => s.replace(/\[\[\w+\|([^\]]+)\]\]/g, '$1');

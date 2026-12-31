@@ -1,4 +1,6 @@
 // The encyclopedia of a world. Every picture is drawn on the spot from the record the simulation uses.
+import { RULES } from '../sim/rules/list';
+import { PAGE, lifeSpan } from '../words/pages';
 import { SAY } from '../words/screen';
 import { contest } from './god';
 import { Kindred } from './Kindred';
@@ -73,7 +75,7 @@ function Range({ biomes }: { biomes: number[] }) {
       id={`r${biomes.join()}`}
       w={m.w}
       h={m.h}
-      label="Where it lives"
+      label={PAGE.whereItLives}
       draw={g => {
         const c = document.createElement('canvas');
         c.width = m.w;
@@ -202,7 +204,7 @@ function BeastPage({ x, n }: { x: Beast; n: Nature }) {
                     : 'No',
           ],
           ['Lives', `About ${x.life} ${x.life === 1 ? 'year' : 'years'}`],
-          ['Found in', places(x.biomes)],
+          [PAGE.foundIn, places(x.biomes)],
         ]}
       />
       {x.monster && (
@@ -250,7 +252,7 @@ function BeastPage({ x, n }: { x: Beast; n: Nature }) {
           </p>
         </>
       )}
-      <h4>Where it lives</h4>
+      <h4>{PAGE.whereItLives}</h4>
       <Range biomes={x.biomes} />
     </article>
   );
@@ -314,15 +316,15 @@ function MatterPage({ q, n }: { q: Matter; n: Nature }) {
           ['Use', role[q.role]],
           ['Hardness', q.sides ? `${q.hard.toFixed(1)} of 10` : false],
           ['Melts at', q.kind === 'metal' || q.kind === 'salt' ? `${q.heat} degrees` : false],
-          ['Found in', `${cells.length} ${cells.length === 1 ? 'place' : 'places'} on this map`],
+          [PAGE.foundIn, `${cells.length} ${cells.length === 1 ? 'place' : 'places'} on this map`],
         ]}
       />
-      <h4>Where it lies</h4>
+      <h4>{PAGE.whereItLies}</h4>
       <Plate
         id={`rm${n.world}${q.role}`}
         w={m.w * 2}
         h={m.h * 2}
-        label="Where it lies"
+        label={PAGE.whereItLies}
         draw={g => {
           for (let i = 0; i < m.n; i++) {
             g.fillStyle = m.land[i] ? '#e1eae6' : '#bad0d3';
@@ -595,7 +597,7 @@ function Tree({ n }: { n: Nature }) {
   const X = (e: number) => 8 + (e / 60) * (W - 130);
   return (
     <div className="tree">
-      <svg viewBox={`0 0 ${W} ${rows.length * R + 34}`} role="img" aria-label="The tree of life">
+      <svg viewBox={`0 0 ${W} ${rows.length * R + 34}`} role="img" aria-label={PAGE.treeOfLife}>
         {[0, 10, 20, 30, 40, 50, 60].map(e => (
           <g key={e}>
             <path d={`M${X(e)} 14V${rows.length * R + 28}`} stroke="#cdd9d5" />
@@ -664,7 +666,11 @@ function TabRows({ tabs, tab, go }: { tabs: Page[]; tab: Tab; go: (t: Tab) => vo
     <nav className="shelves" aria-label="Pages">
       <div className="rowbtn">
         {groups.map(([name, here]) => (
-          <button key={name} aria-pressed={name === open[0]} onClick={() => name !== open[0] && go(here[0][0])}>
+          <button
+            key={name}
+            aria-pressed={name === open[0]}
+            onClick={() => name !== open[0] && go(here[0][0])}
+          >
             {name}
           </button>
         ))}
@@ -733,7 +739,7 @@ export default function Encyclopedia({ close: shut }: { close: () => void }) {
     ...(mons.length ? [['monsters', 'Monsters'] as [Tab, string]] : []),
     ['matter', 'Metals and stones'],
     ['folk', n.folk.length > 1 ? 'Kinds of people' : 'People'],
-    ['works', 'Great works'],
+    ['works', RULES.wonders.name],
     ...(E.f?.homes?.length ? [['beyond', 'Other worlds'] as [Tab, string]] : []),
     ...(n.story.length ? [['time', 'Deep time'] as [Tab, string]] : []),
     ...TABS.filter(t => !t.when || t.when()).map(t => [t.key, t.name] as [Tab, string]),
@@ -865,27 +871,29 @@ export default function Encyclopedia({ close: shut }: { close: () => void }) {
                   />
                 ))}
               {tab === 'matter' &&
-                n.matter.filter(q => !E.f?.nameless.includes(q.role)).map(q => (
-                  <Card
-                    key={q.role}
-                    k={`m${q.role}`}
-                    name={q.name}
-                    sub={
-                      q.kind === 'gem'
-                        ? 'A gem'
-                        : q.kind === 'metal'
-                          ? 'A metal'
-                          : q.kind === 'fuel'
-                            ? 'It burns'
-                            : q.kind === 'salt'
-                              ? 'A salt'
-                              : 'A building stone'
-                    }
-                    on={pick === q.role}
-                    open={() => setPick(pick === q.role ? null : q.role)}
-                    draw={g => matter(g, q, 230, 160)}
-                  />
-                ))}
+                n.matter
+                  .filter(q => !E.f?.nameless.includes(q.role))
+                  .map(q => (
+                    <Card
+                      key={q.role}
+                      k={`m${q.role}`}
+                      name={q.name}
+                      sub={
+                        q.kind === 'gem'
+                          ? 'A gem'
+                          : q.kind === 'metal'
+                            ? 'A metal'
+                            : q.kind === 'fuel'
+                              ? 'It burns'
+                              : q.kind === 'salt'
+                                ? 'A salt'
+                                : 'A building stone'
+                      }
+                      on={pick === q.role}
+                      open={() => setPick(pick === q.role ? null : q.role)}
+                      draw={g => matter(g, q, 230, 160)}
+                    />
+                  ))}
             </div>
             {xb && <BeastPage key={xb.id} x={xb} n={n} />}
             {xp && <PlantPage key={xp.id} p={xp} />}
@@ -938,7 +946,7 @@ export default function Encyclopedia({ close: shut }: { close: () => void }) {
                         draw={g => drawWork(g, 230, 160, workOf(x))}
                       />
                       <b>{x.q.name}</b>
-                      <span>{x.q.gone ? `Year ${x.q.y} to ${x.q.gone}` : `Since year ${x.q.y}`}</span>
+                      <span>{lifeSpan(x.q.y, x.q.gone)}</span>
                     </button>
                   ))}
                 </div>
@@ -965,7 +973,7 @@ export default function Encyclopedia({ close: shut }: { close: () => void }) {
                 </li>
               ))}
             </ol>
-            <h4>The tree of life</h4>
+            <h4>{PAGE.treeOfLife}</h4>
             <Tree n={n} />
           </>
         )}

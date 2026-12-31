@@ -1,5 +1,6 @@
 // Prints a fingerprint of a world after some years, to prove that a change left old worlds alone.
 // Usage: npx tsx scripts/hash.ts [years=500] [seeds=3] [nature: earth|magic|wild|all]
+import { MAPS } from './setup';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
 import type { MapConfig } from '../src/sim/terrain';
@@ -17,7 +18,7 @@ function fold(h: number, s: string) {
 
 for (const nature of natures) {
   for (let seed = 1; seed <= seeds; seed++) {
-    const cfg: MapConfig = { seed, w: 132, h: 82, shape: 'continents', land: 0.38 };
+    const cfg: MapConfig = { seed, ...MAPS.score };
     if (nature !== 'earth') cfg.nature = nature as MapConfig['nature'];
     const w = createWorld(cfg);
     let h = 2166136261;

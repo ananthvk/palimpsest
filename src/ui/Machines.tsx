@@ -1,4 +1,5 @@
 // The machines that think: a page in the encyclopedia, and a section for the towns and realms that have one.
+import { RULES } from '../sim/rules/list';
 import type { MindD } from '../game/wits';
 import { useAnswer } from './extra';
 import { Bar, Rich } from './Inspector';
@@ -82,7 +83,7 @@ function Section({ kind, id }: { kind: string; id: number }) {
   if (!all?.length) return null;
   return (
     <section>
-      <h3>{all.length > 1 ? 'Machines that think' : 'A machine that thinks'}</h3>
+      <h3>{all.length > 1 ? RULES.machines.name : 'A machine that thinks'}</h3>
       {all.map(q => (
         <One key={q.id} q={q} />
       ))}

@@ -1,3 +1,4 @@
+import { HOLES, holesOr } from '../scripts/setup';
 import { expect, it } from 'vitest';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
@@ -28,7 +29,7 @@ it('reads causes, layers and comparisons off a world without gaps or nonsense', 
       id => w.pol[id].name,
       () => true,
     )) {
-      expect(r.s).not.toMatch(/undefined|NaN|\[\[p\d+\|\]\]/);
+      expect(r.s).not.toMatch(holesOr(String.raw`\[\[p\d+\|\]\]`));
       expect(r.s.replace(/\[\[[^\]]*\]\]/g, 'X')).not.toMatch(/ {2}/);
       for (const o of r.behind) expect(o.y).toBeLessThanOrEqual(e.y);
     }
@@ -44,7 +45,7 @@ it('reads causes, layers and comparisons off a world without gaps or nonsense', 
       expect(l.to).toBeGreaterThanOrEqual(l.from);
       expect(l.thick).toBeGreaterThan(0);
       if (k) expect(l.to).toBe(layers[k - 1].from);
-      for (const f of l.finds) expect(f.says).not.toMatch(/undefined|NaN/);
+      for (const f of l.finds) expect(f.says).not.toMatch(HOLES);
     });
   }
   expect(dug).toBeGreaterThan(10);
@@ -52,5 +53,5 @@ it('reads causes, layers and comparisons off a world without gaps or nonsense', 
   const alive = w.cultures.filter(c => c && !c.died);
   const both = pairOf(w, pairId(alive[0].id, alive[1].id))!;
   expect(both.between.length).toBeGreaterThan(3);
-  expect(JSON.stringify(both)).not.toMatch(/undefined|NaN/);
+  expect(JSON.stringify(both)).not.toMatch(HOLES);
 });

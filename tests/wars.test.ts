@@ -1,4 +1,5 @@
 // Every war has a page that reads whole, and letters that nobody writes before writing exists.
+import { HOLES } from '../scripts/setup';
 import { expect, test } from 'vitest';
 import { allWars, realmWars, warPage } from '../src/game/war';
 import { createWorld } from '../src/sim/create';
@@ -17,7 +18,7 @@ test('wars leave letters behind', { timeout: 60000 }, () => {
   for (const x of wars) {
     const d = warPage(w, x.id)!;
     expect(d.letters.length).toBeGreaterThan(1);
-    expect(JSON.stringify(d)).not.toMatch(/undefined|NaN/);
+    expect(JSON.stringify(d)).not.toMatch(HOLES);
     for (const l of d.letters) {
       expect(l.y).toBeGreaterThanOrEqual(d.from);
       if (!w.firsts.writing || l.y < w.firsts.writing) expect(l.head).toMatch(/messenger|carried by/);

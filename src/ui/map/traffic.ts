@@ -1,5 +1,6 @@
 // Everything that travels: goods on the trade routes, aircraft, satellites, townsfolk, settlers and armies. Each one has a
 // name that lasts, so that it can be pressed and followed.
+import { PAGE } from '../../words/pages';
 import { E } from '../engine';
 import { things, type Scene, type Thing } from '../layers';
 import { isPicked } from './pick';
@@ -195,7 +196,7 @@ function trader(
     name: owner ? `${what} of ${E.pols.get(owner)?.stem ?? ''}` : what,
     ask: ['route', routeRef(r.a, r.b, q)],
     lines: () => journey(r, back, owner),
-    page: owner ? { say: 'Its realm', sel: { kind: 'polity', id: owner } } : undefined,
+    page: owner ? { say: PAGE.itsRealm, sel: { kind: 'polity', id: owner } } : undefined,
   };
 }
 function journey(r: Route, back: boolean, owner: number): string[] {
@@ -280,7 +281,7 @@ export function satellites(s: Scene) {
           ? `This realm keeps ${q.cities === 1 ? 'one city' : `${q.cities} cities`} in orbit`
           : 'This realm has learned to fly in space, but nobody lives up there yet',
       ],
-      page: { say: 'Its realm', sel: { kind: 'polity', id: q.pol } },
+      page: { say: PAGE.itsRealm, sel: { kind: 'polity', id: q.pol } },
     });
   }
 }
@@ -321,7 +322,7 @@ export function errands(s: Scene) {
             c,
             t >= 1 ? 'Busy outside the walls' : back ? 'Carrying things home' : 'Walking out to the fields',
           ),
-        page: { say: 'The city', sel: { kind: 'city', id: c.id } },
+        page: { say: PAGE.theCity, sel: { kind: 'city', id: c.id } },
       });
     }
   }
@@ -380,7 +381,7 @@ export function settlers(s: Scene) {
         ...(p ? [`They are [[c${p.id}|${p.name}]]`] : []),
         ...(c.gloss ? [`They called the place ${c.gloss}`] : []),
       ],
-      page: { say: 'The city', sel: { kind: 'city', id: c.id } },
+      page: { say: PAGE.theCity, sel: { kind: 'city', id: c.id } },
     });
   }
 }

@@ -1,4 +1,5 @@
 // People set out over land that exists, come home or do not, and leave a larger map behind.
+import { HOLES } from '../scripts/setup';
 import { expect, test } from 'vitest';
 import { journeyPage, journeysPage, townJourneys, worldKnown } from '../src/game/journeys';
 import { createWorld } from '../src/sim/create';
@@ -22,11 +23,13 @@ test('somebody goes to see what is there', { timeout: 120000 }, () => {
   for (const j of all) {
     const said = j.notes.map(n => n.s);
     expect(new Set(said).size).toBe(said.length);
-    expect(JSON.stringify(journeyPage(w, j.id))).not.toMatch(/undefined|NaN/);
+    expect(JSON.stringify(journeyPage(w, j.id))).not.toMatch(HOLES);
   }
   expect(journeysPage(w).length).toBe(all.length);
   expect(townJourneys(w, all[0].home).length).toBeGreaterThan(0);
-  const folk = Object.keys(w.journeys!.seen).map(k => worldKnown(w, +k)).filter(d => d);
+  const folk = Object.keys(w.journeys!.seen)
+    .map(k => worldKnown(w, +k))
+    .filter(d => d);
   expect(folk.length).toBeGreaterThan(0);
   for (const d of folk) expect(d!.part).toBeLessThanOrEqual(1);
   const later = thaw(freeze(w), w.m);

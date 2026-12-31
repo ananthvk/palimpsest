@@ -1,3 +1,4 @@
+import { PAGE } from '../words/pages';
 import { SAY } from '../words/screen';
 import { cleanTeller } from '../sim/tellers';
 import { cleanRules } from '../sim/rules';
@@ -18,7 +19,7 @@ export const SHAPES: { key: Shape; name: string }[] = [
   { key: 'archipelago', name: 'Islands' },
   { key: 'inland sea', name: 'Inland sea' },
   { key: 'two worlds', name: 'Two worlds' },
-  { key: 'earth', name: 'The real Earth' },
+  { key: 'earth', name: PAGE.realEarth },
   { key: 'drawn', name: 'Drawn by you' },
 ];
 export const SIZES = [

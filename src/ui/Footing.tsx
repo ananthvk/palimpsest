@@ -1,4 +1,5 @@
 // Where people stand between gods and engines: a rope pulled from both ends.
+import { RULES } from '../sim/rules/list';
 import type { ClashD, FootingD } from '../game/footing';
 import { useAnswer } from './extra';
 import { Rich } from './Inspector';
@@ -30,7 +31,7 @@ export function Clash() {
   if (!d) return null;
   return (
     <section className="clash">
-      <h3>Gods and engines</h3>
+      <h3>{RULES.engines.name}</h3>
       <p>
         Who knows how a thing is done needs no god to do it. Gods hear less where engines run, and engines are
         slower where gods watch.

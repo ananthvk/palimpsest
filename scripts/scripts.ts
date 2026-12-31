@@ -1,5 +1,6 @@
 // The letters of every people of a world on one sheet, each on the thing it is written on, and how some signs changed.
 // npx tsx scripts/scripts.ts <seed> <years> <out.html> [magic|wild]
+import { MAPS } from './setup';
 import { writeFileSync } from 'node:fs';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
@@ -10,7 +11,7 @@ import { drawSign, hand, page, pictured } from '../src/game/glyphs';
 import { rulesOf } from '../src/sim/surfaces';
 import { slate, slateSvg } from '../src/render/slate';
 const [seed, years, out, nature] = process.argv.slice(2);
-const cfg = { seed: +seed, w: 136, h: 86, shape: 'continents' as const, land: 0.38 };
+const cfg = { seed: +seed, ...MAPS.played };
 const w = createWorld(nature ? { ...cfg, nature: nature as NatureKind } : cfg);
 const said: string[] = [];
 while (w.year < +years) {

@@ -3,21 +3,12 @@
 // box, a page wider than the screen. Usage:
 // node scripts/monkey.mjs <url> [mode, part of its name] [wide|phone] [presses=150] [seed=1]
 import { SAY } from '../src/words/screen.ts';
-import { chromium } from 'playwright-core';
+import { openBrowser } from './browser.mjs';
 
 const [url = 'http://localhost:4173/', mode = SAY.sandbox, size = 'wide', presses = '150', seed = '1'] =
   process.argv.slice(2);
 const phone = size === 'phone';
-const browser = await chromium.launch({
-  executablePath: process.env.CHROME ?? '/usr/bin/google-chrome',
-  args: [
-    '--no-sandbox',
-    '--use-gl=angle',
-    '--use-angle=swiftshader',
-    '--enable-unsafe-swiftshader',
-    '--ignore-gpu-blocklist',
-  ],
-});
+const browser = await openBrowser();
 const context = await browser.newContext(
   phone
     ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 }
@@ -55,13 +46,20 @@ function look() {
     if (!n.parentElement?.offsetParent) continue;
     for (const s of signs) {
       const at = text.indexOf(s);
-      if (at > 0 || (at === 0 && s.length > 2)) out.push(`text: ${text.slice(Math.max(0, at - 40), at + 40)}`);
+      if (at > 0 || (at === 0 && s.length > 2)) {
+        out.push(`text: ${text.slice(Math.max(0, at - 40), at + 40)}`);
+      }
     }
   }
   for (const e of document.querySelectorAll('button, h1, h2, h3, dd')) {
     const r = e.getBoundingClientRect();
     const shown = r.width && r.left < innerWidth && r.top < innerHeight && r.bottom > 0;
-    if (shown && e.clientWidth && e.scrollWidth > e.clientWidth + 3 && getComputedStyle(e).overflow === 'visible') {
+    if (
+      shown &&
+      e.clientWidth &&
+      e.scrollWidth > e.clientWidth + 3 &&
+      getComputedStyle(e).overflow === 'visible'
+    ) {
       out.push(`sticks out: ${e.textContent.slice(0, 50)}`);
     }
   }
@@ -70,12 +68,16 @@ function look() {
   return out;
 }
 /** Things a monkey must not press, because they leave the game or make files. */
-const NOT = /download|export|save|share|copy|leave|title|new world|delete|forget|record|film|full screen|file/i;
+const NOT =
+  /download|export|save|share|copy|leave|title|new world|delete|forget|record|film|full screen|file/i;
 
 await page.goto(url);
 await page.waitForFunction(() => window.elsewhen);
 await page.waitForTimeout(1000);
-await page.getByRole('button', { name: new RegExp(mode) }).first().click();
+await page
+  .getByRole('button', { name: new RegExp(mode) })
+  .first()
+  .click();
 await page.waitForTimeout(3000);
 
 for (let k = 0; k < Number(presses); k++) {
@@ -85,7 +87,9 @@ for (let k = 0; k < Number(presses); k++) {
     if (roll < 7) {
       const all = await page.$$('button:visible:enabled, [role=radio]:visible, summary:visible');
       const e = all[dice(Math.max(1, all.length))];
-      const name = e ? ((await e.getAttribute('aria-label')) || (await e.innerText())).trim().slice(0, 60) : '';
+      const name = e
+        ? ((await e.getAttribute('aria-label')) || (await e.innerText())).trim().slice(0, 60)
+        : '';
       if (e && !NOT.test(name)) {
         last = name;
         await e.click({ timeout: 1200 });

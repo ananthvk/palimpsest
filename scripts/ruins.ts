@@ -1,8 +1,9 @@
 // How many towns die, how many are built over, and what is dug up. npx tsx scripts/ruins.ts <seed> <years>
+import { MAPS } from './setup';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
 const [s, y] = process.argv.slice(2).map(Number);
-const w = createWorld({ seed: s, w: 136, h: 86, shape: 'continents', land: 0.38 });
+const w = createWorld({ seed: s, ...MAPS.played });
 const said: string[] = [];
 const clean = (t: string) => t.replace(/\[\[\w+\|([^\]]+)\]\]/g, '$1');
 while (w.year < y) {

@@ -1,19 +1,10 @@
 // Pictures of the encyclopedia. node scripts/pages.mjs <earth|magic|wild> <sandbox|pantheon|oracle> <year> <wide|phone> [seed]
 import { SAY } from '../src/words/screen.ts';
-import { chromium } from 'playwright-core';
+import { startWorld, openBrowser, tellErrors } from './browser.mjs';
 const [kind = 'wild', mode = 'sandbox', year = '600', size = 'wide', seed = '77'] = process.argv.slice(2);
 const phone = size === 'phone';
 const out = t => `.shots/ency-${kind}-${mode}-${size}-${t}.png`;
-const b = await chromium.launch({
-  executablePath: process.env.CHROME ?? '/usr/bin/google-chrome',
-  args: [
-    '--no-sandbox',
-    '--use-gl=angle',
-    '--use-angle=swiftshader',
-    '--enable-unsafe-swiftshader',
-    '--ignore-gpu-blocklist',
-  ],
-});
+const b = await openBrowser();
 const p = await (
   await b.newContext(
     phone
@@ -21,16 +12,10 @@ const p = await (
       : { viewport: { width: 1366, height: 768 } },
   )
 ).newPage();
-p.on('pageerror', e => console.log('PAGE ERROR', e.message));
+tellErrors(p);
 await p.goto(process.env.URL ?? 'http://localhost:4173/');
 await p.waitForTimeout(1500);
-await p.getByRole('radio', { name: { earth: 'Earth', magic: /magic/, wild: /nothing/ }[kind] }).click();
-await p.getByLabel(SAY.seed).first().fill(seed);
-await p
-  .getByRole('button', { name: { sandbox: /Sandbox/, pantheon: /Pantheon/, oracle: /The Oracle/ }[mode] })
-  .first()
-  .click();
-await p.waitForFunction(() => window.elsewhen.f && !window.elsewhen.progress, null, { timeout: 90000 });
+await startWorld(p, { kind, mode, seed });
 await p.waitForTimeout(800);
 if (mode === 'pantheon') {
   const c = p.locator('.cards button, .choice button, .right button').first();

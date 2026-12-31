@@ -1,4 +1,5 @@
 // Every move in a world of fiction can be made, is refused without its choice, and is replayed the same.
+import { HOLES } from '../scripts/setup';
 import { expect, test } from 'vitest';
 import { createWorld } from '../src/sim/create';
 import { openingOf, sizeOf, type FictionKey } from '../src/sim/fiction';
@@ -16,7 +17,13 @@ const EXPECTED: Record<string, string[]> = {
 for (const [key, all] of Object.entries(EXPECTED)) {
   test(`moves in ${key}`, { timeout: 90000 }, () => {
     const k = key as FictionKey;
-    const w = createWorld({ seed: 3, shape: 'continents', land: 0.38, ...sizeOf(k, 0), ...openingOf(k) } as MapConfig);
+    const w = createWorld({
+      seed: 3,
+      shape: 'continents',
+      land: 0.38,
+      ...sizeOf(k, 0),
+      ...openingOf(k),
+    } as MapConfig);
     // Few years, or the ring may go into the fire without any help.
     for (let n = 0; n < 10; n++) step(w);
     const twin = thaw(freeze(w), w.m);
@@ -30,7 +37,7 @@ for (const [key, all] of Object.entries(EXPECTED)) {
       expect(makeMove(w, name, id)).toBe('');
       if (m!.picks) makeMove(twin, name, -7);
       expect(makeMove(twin, name, id)).toBe('');
-      expect(w.out.map(e => e.s).join()).not.toMatch(/undefined|NaN/);
+      expect(w.out.map(e => e.s).join()).not.toMatch(HOLES);
       step(w);
       step(twin);
     }
@@ -51,7 +58,13 @@ for (const [key, all] of Object.entries(EXPECTED)) {
 
 test('what stands on the map of a world of fiction can be listed in any year', () => {
   for (const key of ['middle-earth', 'mysteries', 'omniscient'] as const) {
-    const w = createWorld({ seed: 4, shape: 'continents', land: 0.38, ...sizeOf(key, 0), ...openingOf(key) } as MapConfig);
+    const w = createWorld({
+      seed: 4,
+      shape: 'continents',
+      land: 0.38,
+      ...sizeOf(key, 0),
+      ...openingOf(key),
+    } as MapConfig);
     const kinds = new Set<string>();
     for (let y = 0; y < 90; y++) {
       for (const s of sitesOf(w)) {

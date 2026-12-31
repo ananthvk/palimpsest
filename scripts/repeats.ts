@@ -1,13 +1,11 @@
 // Counts the sentences of a chronicle with the names taken out, most repeated first: npx tsx scripts/repeats.ts 5 1400
+import { MAPS } from './setup';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
 const [seed, years, nature] = process.argv.slice(2);
 const w = createWorld({
   seed: +seed,
-  w: 132,
-  h: 82,
-  shape: 'continents',
-  land: 0.38,
+  ...MAPS.score,
   ...(nature && nature !== '-' ? { nature: nature as 'magic' } : {}),
 });
 const seen = new Map<string, { times: number; loud: number }>();

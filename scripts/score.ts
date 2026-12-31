@@ -1,5 +1,6 @@
 // Runs worlds for thousands of years and gives each a score, so that nobody has to read their histories.
 // Usage: npx tsx scripts/score.ts [seeds=1-4] [years=3000] [natures=earth] [law.number=value …] [teller=playwright] [--save file] [--against file]
+import { MAPS } from './setup';
 import { fork } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { cleanTeller } from '../src/sim/tellers';
@@ -22,7 +23,7 @@ export interface Card {
   ms: number;
 }
 function judge(seed: number, nature: string, years: number, rules: Record<string, number>): Card {
-  const cfg: MapConfig = { seed, w: 132, h: 82, shape: 'continents', land: 0.38 };
+  const cfg: MapConfig = { seed, ...MAPS.score };
   const { teller, ...numbers } = rules as Record<string, unknown>;
   if (teller) cfg.teller = cleanTeller(teller);
   if (nature !== 'earth') cfg.nature = nature as MapConfig['nature'];
@@ -65,10 +66,24 @@ function judge(seed: number, nature: string, years: number, rules: Record<string
   }
   const wild = runaway(marks);
   const score = (100 * sum) / weight - 4 * (Object.keys(nonsense).length + wild.length);
-  return { name: `${nature} ${seed}`, score, grades, nonsense, runaway: wild, drama: drama(diary, years), portrait: portrait(l, years), ms };
+  return {
+    name: `${nature} ${seed}`,
+    score,
+    grades,
+    nonsense,
+    runaway: wild,
+    drama: drama(diary, years),
+    portrait: portrait(l, years),
+    ms,
+  };
 }
 /** Judges many worlds at once, one process each. */
-export function judgeAll(jobs: [seed: number, nature: string][], years: number, rules: Record<string, number>, atOnce = 4): Promise<Card[]> {
+export function judgeAll(
+  jobs: [seed: number, nature: string][],
+  years: number,
+  rules: Record<string, number>,
+  atOnce = 4,
+): Promise<Card[]> {
   const cards: Card[] = [];
   const todo = [...jobs];
   return new Promise(done => {
@@ -80,7 +95,11 @@ export function judgeAll(jobs: [seed: number, nature: string][], years: number, 
         return;
       }
       open++;
-      const child = fork(new URL(import.meta.url).pathname, [String(job[0]), String(years), job[1], JSON.stringify(rules)], { execArgv: process.execArgv });
+      const child = fork(
+        new URL(import.meta.url).pathname,
+        [String(job[0]), String(years), job[1], JSON.stringify(rules)],
+        { execArgv: process.execArgv },
+      );
       child.on('message', x => cards.push(x as Card));
       child.on('exit', code => {
         if (code) console.log(`${job[1]} ${job[0]} stopped with an error (${code})`);
@@ -102,7 +121,12 @@ function print(cards: Card[], old?: Card[]) {
     const g = mean(got.map(q => q.g));
     const change = old && Math.abs(g - was(m.key)) > 0.04 ? ` (was ${was(m.key).toFixed(2)})` : '';
     const f = (v: number) => (Math.abs(v) < 10 ? v.toFixed(2) : v.toFixed(0));
-    console.log(`${g < 0.75 ? '!' : ' '} ${g.toFixed(2)} ${f(mean(got.map(q => q.v))).padStart(7)}   ${got.map(q => f(q.v)).join(' ').padEnd(30)}  ${`${m.range[1]} to ${m.range[2]}`.padEnd(12)} ${m.key}: ${m.says}${change}`);
+    console.log(
+      `${g < 0.75 ? '!' : ' '} ${g.toFixed(2)} ${f(mean(got.map(q => q.v))).padStart(7)}   ${got
+        .map(q => f(q.v))
+        .join(' ')
+        .padEnd(30)}  ${`${m.range[1]} to ${m.range[2]}`.padEnd(12)} ${m.key}: ${m.says}${change}`,
+    );
   }
   const all = new Map<string, { n: number; worlds: number; example: string }>();
   for (const c of cards) {
@@ -119,11 +143,17 @@ function print(cards: Card[], old?: Card[]) {
   for (const d of DRAMA) {
     const [v, u] = [now, then].map(a => mean(a.map(c => c.drama![d.key])));
     const dull = then.length && (d.dull === 'low' ? v < u * 0.75 : v > u * 1.33);
-    console.log(`${dull ? '!' : ' '} ${v.toFixed(2).padStart(7)}${then.length ? ` (was ${u.toFixed(2)})` : ''}  ${d.says}`);
+    console.log(
+      `${dull ? '!' : ' '} ${v.toFixed(2).padStart(7)}${then.length ? ` (was ${u.toFixed(2)})` : ''}  ${d.says}`,
+    );
   }
   const [v, u] = [now, then].map(a => variety(a.map(c => c.portrait!)));
-  console.log(`${then.length && v < u * 0.85 ? '!' : ' '} ${v.toFixed(2).padStart(7)}${then.length ? ` (was ${u.toFixed(2)})` : ''}  how far apart two worlds are`);
-  console.log(`\nScore ${mean(cards.map(c => c.score)).toFixed(1)}${old ? `, was ${mean(old.map(c => c.score)).toFixed(1)}` : ''}`);
+  console.log(
+    `${then.length && v < u * 0.85 ? '!' : ' '} ${v.toFixed(2).padStart(7)}${then.length ? ` (was ${u.toFixed(2)})` : ''}  how far apart two worlds are`,
+  );
+  console.log(
+    `\nScore ${mean(cards.map(c => c.score)).toFixed(1)}${old ? `, was ${mean(old.map(c => c.score)).toFixed(1)}` : ''}`,
+  );
 }
 if (process.send) {
   const [seed, years, nature, rules] = process.argv.slice(2);
@@ -135,10 +165,16 @@ if (process.send) {
     return at < 0 ? undefined : args.splice(at, 2)[1];
   };
   const [save, against] = [option('--save'), option('--against')];
-  const rules = Object.fromEntries(args.filter(a => a.includes('=')).map(a => [a.split('=')[0], a.startsWith('teller=') ? a.split('=')[1] : +a.split('=')[1]])) as Record<string, number>;
+  const rules = Object.fromEntries(
+    args
+      .filter(a => a.includes('='))
+      .map(a => [a.split('=')[0], a.startsWith('teller=') ? a.split('=')[1] : +a.split('=')[1]]),
+  ) as Record<string, number>;
   const [seeds = '1-4', years = '3000', natures = 'earth'] = args.filter(a => !a.includes('='));
   const [from, to = from] = seeds.split('-').map(Number);
-  const jobs = natures.split(',').flatMap(n => Array.from({ length: to - from + 1 }, (_, i) => [from + i, n] as [number, string]));
+  const jobs = natures
+    .split(',')
+    .flatMap(n => Array.from({ length: to - from + 1 }, (_, i) => [from + i, n] as [number, string]));
   const cards = await judgeAll(jobs, +years, rules);
   print(cards, against ? (JSON.parse(readFileSync(against, 'utf8')) as Card[]) : undefined);
   if (save) writeFileSync(save, JSON.stringify(cards));

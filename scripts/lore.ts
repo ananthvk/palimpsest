@@ -1,10 +1,11 @@
 // Prints what each living people says and sings, and what each faith believes. Usage: tsx scripts/lore.ts <seed> <years>
+import { MAPS } from './setup';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
 import { lore } from '../src/game/lore';
 import { creed } from '../src/game/creed';
 const [s, y] = process.argv.slice(2).map(Number);
-const w = createWorld({ seed: s, w: 136, h: 86, shape: 'continents', land: 0.38 });
+const w = createWorld({ seed: s, ...MAPS.played });
 while (w.year < y) {
   step(w);
   w.out.length = 0;

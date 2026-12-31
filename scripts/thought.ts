@@ -1,4 +1,5 @@
 // When peoples change their minds about the great questions. Usage: tsx scripts/thought.ts <seed> <years> [round|flat]
+import { MAPS } from './setup';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
 import { plain } from '../src/sim/nobles';
@@ -7,10 +8,7 @@ import { QUESTIONS, QUESTION_KEYS } from '../src/sim/thought/questions';
 const flat = process.argv[4] === 'flat';
 const w = createWorld({
   seed: +(process.argv[2] ?? 7),
-  w: 176,
-  h: 110,
-  shape: 'continents',
-  land: 0.38,
+  ...MAPS.medium,
   ...(flat ? { nature: 'magic' as const, make: { form: 2 } } : {}),
 });
 for (let y = 0; y < +(process.argv[3] ?? 2000); y++) step(w);

@@ -1,4 +1,5 @@
 // The great questions: what peoples believe about the world, who said otherwise, and what the player alone can see.
+import { PAGE } from '../words/pages';
 import { useState } from 'react';
 import type { QuestionD, ThoughtD } from '../game/thought';
 import { useAnswer } from './extra';
@@ -122,7 +123,7 @@ export function Questions() {
   const q = d.questions[at] ?? d.questions[0];
   return (
     <div className="questions">
-      <nav aria-label="Great questions">
+      <nav aria-label={PAGE.greatQuestions}>
         {d.questions.map((x, i) => (
           <button
             key={x.key}

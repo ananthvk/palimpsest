@@ -1,4 +1,5 @@
 // The timeline's sums and the speed control's, which have no page in them.
+import { PAGE } from '../src/words/pages';
 import { describe, expect, it } from 'vitest';
 import { CHOICES, fromSlider, readSpeed, speedWords, toSlider } from '../src/ui/pace';
 import { follow, panTo, tickStep, wholeSpan, zoomAt, type Zoom } from '../src/ui/timeline/span';
@@ -52,7 +53,7 @@ describe('speed', () => {
   });
   it('is said in words', () => {
     expect(speedWords(0.25)).toBe('one year every 4 seconds');
-    expect(speedWords(1)).toBe('one year a second');
+    expect(speedWords(1)).toBe(PAGE.yearASecond);
     expect(speedWords(8)).toBe('8 years a second');
   });
 });

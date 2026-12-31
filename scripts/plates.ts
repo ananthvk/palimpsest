@@ -1,14 +1,12 @@
 // Draws every living thing of one world on one sheet. Run with: node scripts/plates.mjs <seed> <earth|magic|wild> <out.png> [beasts|plants|rest]
+import { MAPS } from './setup';
 import { buildMap } from '../src/sim/terrain';
 import { natureOf } from '../src/sim/nature';
 import { beast, globe, matter, person, plant } from '../src/render/life';
 (window as unknown as { plates: unknown }).plates = (seed: number, kind: string, what: string) => {
   const cfg = {
     seed,
-    shape: 'continents' as const,
-    w: 136,
-    h: 86,
-    land: 0.38,
+    ...MAPS.played,
     ...(kind === 'earth' ? {} : { nature: kind as 'magic' }),
   };
   const m = buildMap(cfg);

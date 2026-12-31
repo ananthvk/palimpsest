@@ -1,11 +1,12 @@
 // Reads the creation stories of a world. Usage: npx tsx scripts/myths.ts [seed=42] [years=900] [nature: earth|magic|wild] [how many=6]
+import { MAPS } from './setup';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
 import { mythFor } from '../src/game/myth/tell';
 import type { MapConfig } from '../src/sim/terrain';
 
 const [seed = '42', years = '900', nature = 'earth', most = '6'] = process.argv.slice(2);
-const cfg: MapConfig = { seed: +seed, w: 136, h: 86, shape: 'continents', land: 0.38 };
+const cfg: MapConfig = { seed: +seed, ...MAPS.played };
 if (nature !== 'earth') {
   cfg.nature = nature as MapConfig['nature'];
 }

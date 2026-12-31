@@ -1,4 +1,5 @@
 // NATURE=magic|wild, OFF=1..7 and FICTION=middle-earth set the kind of world. Throws random powers and laws at worlds and checks that nothing breaks. Usage: tsx scripts/fuzz.ts <firstSeed> <count> <years>
+import { HOLES_IN_TELLING, HOLES } from './setup';
 import { ready } from '../src/sim/earth';
 import { buildMap, type MapConfig } from '../src/sim/terrain';
 import { createWorld } from '../src/sim/create';
@@ -91,7 +92,7 @@ for (let s = s0; s < s0 + n; s++) {
       let h = 0;
       while (q && h++ < 40) q = w.pol[q].over;
       if (h >= 40) B('overloop');
-      if (!p.name || /undefined|NaN/.test(p.name)) B('name');
+      if (!p.name || HOLES.test(p.name)) B('name');
     }
     const nm = w.alive.map(i => w.pol[i].name);
     if (new Set(nm).size < nm.length) B('twins');
@@ -104,7 +105,7 @@ for (let s = s0; s < s0 + n; s++) {
   try {
     while (w.year < years) {
       step(w);
-      for (const e of w.out) if (/undefined|NaN|\[\[\w+\|\]\]|null/.test(e.s)) B('text: ' + e.s.slice(0, 80));
+      for (const e of w.out) if (HOLES_IN_TELLING.test(e.s)) B('text: ' + e.s.slice(0, 80));
       w.out.length = 0;
       if (R(5) === 0) {
         const l = R(6) === 0;
@@ -124,7 +125,7 @@ for (let s = s0; s < s0 + n; s++) {
         index(w);
         act(w, x);
         acts.push(x);
-        for (const e of w.out) if (/undefined|NaN/.test(e.s)) B('text: ' + e.s.slice(0, 80));
+        for (const e of w.out) if (HOLES.test(e.s)) B('text: ' + e.s.slice(0, 80));
         w.out.length = 0;
       }
       if (R(60) === 0) {

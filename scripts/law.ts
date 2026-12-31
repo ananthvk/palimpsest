@@ -1,4 +1,5 @@
 // Forms of rule and laws, read and counted. Usage: tsx scripts/law.ts <seed> <years> [magic|wild]
+import { MAPS } from './setup';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
 import { formOf } from '../src/sim/forms';
@@ -8,10 +9,7 @@ const [seed, years] = [+(process.argv[2] ?? 1), +(process.argv[3] ?? 1800)];
 const nature = process.argv[4] as 'magic' | undefined;
 const w = createWorld({
   seed,
-  w: 176,
-  h: 110,
-  shape: 'continents',
-  land: 0.38,
+  ...MAPS.medium,
   ...(nature ? { nature } : {}),
 });
 const plain = (s: string) => s.replace(/\[\[\w+\|([^\]]+)\]\]/g, '$1');

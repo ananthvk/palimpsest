@@ -1,4 +1,5 @@
 // News must take its time, arrive sooner where people know more, and leave the world as it was.
+import { MAPS, holesOr } from '../scripts/setup';
 import { expect, test } from 'vitest';
 import { newsWays, tidingsOf } from '../src/game/tidings';
 import { TK } from '../src/sim/tech';
@@ -8,7 +9,7 @@ import { step } from '../src/sim/step';
 import type { Ev } from '../src/sim/types';
 
 test('news travels, is late, and is whole', () => {
-  const w = createWorld({ seed: 42, w: 132, h: 82, shape: 'continents', land: 0.38 });
+  const w = createWorld({ seed: 42, ...MAPS.score });
   const evs: Ev[] = [];
   let came = 0;
   let changed = 0;
@@ -20,7 +21,7 @@ test('news travels, is late, and is whole', () => {
       if (!d) continue;
       came += d.came.length;
       changed += d.came.filter(t => t.heard).length;
-      expect(JSON.stringify(d)).not.toMatch(/undefined|NaN|null|\{at\}/);
+      expect(JSON.stringify(d)).not.toMatch(holesOr('null', String.raw`\{at\}`));
     }
     expect(w.rng).toBe(dice);
   };
@@ -37,6 +38,7 @@ test('news travels, is late, and is whole', () => {
   const before = newsWays(w, home).days;
   for (const i of w.m.landCells) learn(w, i, TK.telegraph);
   const after = newsWays(w, home).days;
-  const total = (all: Float32Array) => w.m.landCells.reduce((n, i) => n + (before[i] < Infinity ? all[i] : 0), 0);
+  const total = (all: Float32Array) =>
+    w.m.landCells.reduce((n, i) => n + (before[i] < Infinity ? all[i] : 0), 0);
   expect(total(after)).toBeLessThan(total(before) / 2);
 });

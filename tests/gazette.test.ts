@@ -1,3 +1,4 @@
+import { holesOr } from '../scripts/setup';
 import { expect, it } from 'vitest';
 import { gazette } from '../src/game/gazette';
 import { createWorld } from '../src/sim/create';
@@ -18,7 +19,7 @@ it('prints news that reads whole, bends only what it says it bends, and leaves t
       seen++;
       expect(d.items.length).toBeGreaterThan(0);
       for (const q of d.items) {
-        expect(`${q.head} ${q.says} ${q.truth}`).not.toMatch(/undefined|NaN|\{|null/);
+        expect(`${q.head} ${q.says} ${q.truth}`).not.toMatch(holesOr(String.raw`\{`, 'null'));
         if (!q.bent) expect(q.says).toBe(q.truth);
       }
       expect(gazette(w, c.id)).toEqual(d);

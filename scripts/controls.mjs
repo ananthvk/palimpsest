@@ -1,18 +1,9 @@
 // Works the timeline and the speed controls the way a person does, and says what broke. Usage: node scripts/controls.mjs <url> <outdir> <wide|phone>
 import { SAY } from '../src/words/screen.ts';
-import { chromium } from 'playwright-core';
+import { openBrowser, startWorld } from './browser.mjs';
 const [url = 'http://localhost:4173/', dir = '.shots', size = 'wide'] = process.argv.slice(2);
 const phone = size === 'phone';
-const b = await chromium.launch({
-  executablePath: process.env.CHROME ?? '/usr/bin/google-chrome',
-  args: [
-    '--no-sandbox',
-    '--use-gl=angle',
-    '--use-angle=swiftshader',
-    '--enable-unsafe-swiftshader',
-    '--ignore-gpu-blocklist',
-  ],
-});
+const b = await openBrowser();
 const ctx = await b.newContext(
   phone
     ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }
@@ -30,15 +21,8 @@ const say = (what, ok, more = '') => {
 };
 const get = f => p.evaluate(f);
 const shot = n => p.screenshot({ path: `${dir}/${size}-${n}.png` });
-const ready = () =>
-  p.waitForFunction(() => window.elsewhen.f && !window.elsewhen.progress, null, { timeout: 90000 });
 const start = async () => {
-  await p.getByLabel(SAY.seed).first().fill('77');
-  await p
-    .getByRole('button', { name: /Sandbox/ })
-    .first()
-    .click();
-  await ready();
+  await startWorld(p, {});
   const ok = p.getByRole('button', { name: SAY.gotIt });
   if (await ok.count()) await ok.first().click();
 };

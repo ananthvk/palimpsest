@@ -1,4 +1,5 @@
 // The book of ages, deeds, the epitaph, and the chronicle.
+import { PAGE } from '../words/pages';
 import { SAY } from '../words/screen';
 import { useEffect, useRef, useState } from 'react';
 import { E, useEngine, type Sel } from './engine';
@@ -175,13 +176,13 @@ const KINDS: { k: EvKind | 'all'; n: string }[] = [
   { k: 'god', n: 'Your deeds' },
 ];
 /** Events shown at a time. */
-const PAGE = 160;
+const PER_PAGE = 160;
 export function Chronicle() {
   const e = useEngine();
   const [k, setK] = useState<EvKind | 'all'>('all');
   const [lv, setLv] = useState(2);
   const [q, setQ] = useState('');
-  const [most, setMost] = useState(PAGE);
+  const [most, setMost] = useState(PER_PAGE);
   const y = e.view ?? 1e9;
   const low = q.toLowerCase();
   const a: typeof e.evs = [];
@@ -213,8 +214,8 @@ export function Chronicle() {
           <option value={0}>Every event</option>
         </select>
         <input
-          placeholder="Search names"
-          aria-label="Search names"
+          placeholder={PAGE.searchNames}
+          aria-label={PAGE.searchNames}
           value={q}
           onChange={x => setQ(x.target.value)}
         />
@@ -237,7 +238,7 @@ export function Chronicle() {
               </span>
             </li>
           ))}
-          {a.length === most && <Further key={most} more={() => setMost(most + PAGE)} />}
+          {a.length === most && <Further key={most} more={() => setMost(most + PER_PAGE)} />}
         </ol>
       )}
     </div>

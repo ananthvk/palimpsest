@@ -1,4 +1,5 @@
 // A faith's own account of the world: how it was made, by whom, and what they say about things that really happened.
+import { PAGE } from '../words/pages';
 import './css/myth.css';
 import type { CSSProperties } from 'react';
 import type { Myth as Told } from '../game/myth/tell';
@@ -14,7 +15,7 @@ const TIES = {
   mate: 'Married in',
   rival: 'The other side',
   servant: 'Does the work',
-  stranger: 'From elsewhere',
+  stranger: PAGE.fromElsewhere,
   elder: 'Older, and less busy',
 } as const;
 

@@ -1,4 +1,5 @@
 // Towns grow uneven within bounds, people band together over work that is done there, and all of it survives being saved.
+import { HOLES } from '../scripts/setup';
 import { expect, test } from 'vitest';
 import { classesPage, realmClasses, townClasses } from '../src/game/classes';
 import { bandsNow, gapOf } from '../src/sim/classes';
@@ -25,10 +26,10 @@ test('people of one trade hold together', { timeout: 120000 }, () => {
     if (!c || c.dead) continue;
     expect(gapOf(c)).toBeGreaterThanOrEqual(0);
     expect(gapOf(c)).toBeLessThan(0.95);
-    expect(JSON.stringify(townClasses(w, c.id))).not.toMatch(/undefined|NaN/);
+    expect(JSON.stringify(townClasses(w, c.id))).not.toMatch(HOLES);
   }
-  for (const id of w.alive) expect(JSON.stringify(realmClasses(w, id))).not.toMatch(/undefined|NaN/);
-  expect(JSON.stringify(classesPage(w))).not.toMatch(/undefined|NaN/);
+  for (const id of w.alive) expect(JSON.stringify(realmClasses(w, id))).not.toMatch(HOLES);
+  expect(JSON.stringify(classesPage(w))).not.toMatch(HOLES);
   const later = thaw(freeze(w), w.m);
   for (let k = 0; k < 40; k++) {
     step(w);

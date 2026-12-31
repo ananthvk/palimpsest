@@ -1,3 +1,4 @@
+import { lifeSpan } from '../words/pages';
 import { SAY } from '../words/screen';
 import type { CityView } from '../game/shapes';
 import { payer } from './god';
@@ -162,7 +163,6 @@ const Shares = ({
       ))}
   </div>
 );
-const span = (b: number, d: number) => (d ? `Year ${b} to ${d}` : `Since year ${b}`);
 
 export function Inspector() {
   const e = useEngine();
@@ -449,7 +449,7 @@ function Realm({ s }: { s: Sel }) {
         t={v.name}
         sub={
           <>
-            {v.form || GOV_LABEL[v.gov]}. {span(v.born, v.died)}.{v.died ? ` ${v.end}.` : ''}
+            {v.form || GOV_LABEL[v.gov]}. {lifeSpan(v.born, v.died)}.{v.died ? ` ${v.end}.` : ''}
           </>
         }
       />
@@ -1148,18 +1148,20 @@ function Buried({ d }: { d: CityD }) {
           'Nothing has been built on it since.'
         )}
       </p>
-      {!d.v.sunk && <p>
-        {d.buried.length ? (
-          <>
-            It knew things the people here do not: {d.buried.join(', ')}.{' '}
-            {d.readable
-              ? 'Its writing can still be read, so all of it could come back.'
-              : 'Nobody here can read its writing, so only what can be copied by eye could come back.'}
-          </>
-        ) : (
-          'The people here already know everything it knew.'
-        )}
-      </p>}
+      {!d.v.sunk && (
+        <p>
+          {d.buried.length ? (
+            <>
+              It knew things the people here do not: {d.buried.join(', ')}.{' '}
+              {d.readable
+                ? 'Its writing can still be read, so all of it could come back.'
+                : 'Nobody here can read its writing, so only what can be copied by eye could come back.'}
+            </>
+          ) : (
+            'The people here already know everything it knew.'
+          )}
+        </p>
+      )}
       {!E.f?.game && !payer(E.f) && !d.v.sunk && (
         <button
           onClick={() => {

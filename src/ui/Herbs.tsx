@@ -1,4 +1,5 @@
 // Plants up close: what each part does, who found out, and what came of it. And the page of sicknesses and cures.
+import { PAGE } from '../words/pages';
 import { nature } from '../game/nature';
 import type { HabitD, MedicineD, PlantD } from '../game/herbs';
 import { plant as drawPlant } from '../render/life';
@@ -136,7 +137,7 @@ export function HabitPart({ id }: { id: number }) {
         {d.from ? (
           <>
             {' '}
-            It comes from <Rich s={d.from} />, which lives well from it.
+            {PAGE.itComesFrom} <Rich s={d.from} />, which lives well from it.
           </>
         ) : (
           ' It is made at home.'

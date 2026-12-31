@@ -1,4 +1,5 @@
 // Prints what lives and lies in a world. npx tsx scripts/nature.ts <seed> <magic|wild> [years]
+import { MAPS } from './setup';
 import { buildMap, BIOMES } from '../src/sim/terrain';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
@@ -7,7 +8,7 @@ const seed = Number(process.argv[2] ?? 1);
 const nature = (process.argv[3] ?? 'wild') as 'magic' | 'wild';
 const Y = Number(process.argv[4] ?? 0);
 const t0 = performance.now();
-const cfg = { seed, shape: 'continents' as const, w: 176, h: 110, land: 0.38, nature };
+const cfg = { seed, ...MAPS.medium, nature };
 const m = buildMap(cfg);
 const n = m.nat!;
 const plain = (s: string) => s.replace(/\[\[\w\d+\|([^\]]+)\]\]/g, '$1');

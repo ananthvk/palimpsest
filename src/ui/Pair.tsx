@@ -1,4 +1,5 @@
 // The page that sets two peoples side by side, and the row of neighbours on the page of one that leads there.
+import { PAGE } from '../words/pages';
 import { useState } from 'react';
 import type { PairD } from '../game/pair';
 import { pairId } from '../game/refs';
@@ -81,10 +82,10 @@ export function PairPage({ s }: { s: Sel }) {
           <h3>{r.title}</h3>
           <div className="two">
             <p>
-              <Rich s={r.a || 'Nothing to tell'} />
+              <Rich s={r.a || PAGE.nothingToTell} />
             </p>
             <p>
-              <Rich s={r.b || 'Nothing to tell'} />
+              <Rich s={r.b || PAGE.nothingToTell} />
             </p>
           </div>
         </section>

@@ -1,4 +1,5 @@
 // The gods of a world where gods come and go: who they are, what they were, who may be next, and being one of them.
+import { PAGE } from '../words/pages';
 import type { WaitD } from '../game/waiting';
 import { upper } from '../sim/core';
 import { useEffect, useState } from 'react';
@@ -93,7 +94,7 @@ function Tale({ t, most = 5 }: { t: Told[]; most?: number }) {
           </li>
         ))}
       </ul>
-      {shown.length < t.length && <button onClick={() => setAll(true)}>The whole story</button>}
+      {shown.length < t.length && <button onClick={() => setAll(true)}>{PAGE.wholeStory}</button>}
     </>
   );
 }
@@ -220,14 +221,14 @@ function Table() {
             {cap(x.n)} <small>{t.why[at][x.j]}</small>
           </dd>
         ))}
-        {!wins.length && <dd>Nothing in particular</dd>}
+        {!wins.length && <dd>{PAGE.nothingSpecial}</dd>}
         <dt>Is weak against</dt>
         {loses.map(x => (
           <dd key={x.j}>
             {cap(x.n)} <small>{t.why[x.j][at]}</small>
           </dd>
         ))}
-        {!loses.length && <dd>Nothing in particular</dd>}
+        {!loses.length && <dd>{PAGE.nothingSpecial}</dd>}
         <dt>Cannot well be one god with</dt>
         <dd>{apart.length ? cap(listed(apart.map(x => x.n))) : 'It gets on with everything'}</dd>
       </dl>

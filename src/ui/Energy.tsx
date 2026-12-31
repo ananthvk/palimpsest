@@ -1,4 +1,5 @@
 // Where a world gets its power, who eats whom in a province, how a town keeps its food, and what a realm lacks.
+import { RULES } from '../sim/rules/list';
 import type { EnergyD, HearthD, LarderD, WebD } from '../game/energy';
 import { useAnswer } from './extra';
 import { Bar, Rich } from './Inspector';
@@ -104,7 +105,7 @@ export function LifeHere({ id }: { id: number }) {
   if (!d) return null;
   return (
     <section>
-      <h3>Who eats whom</h3>
+      <h3>{RULES.web.name}</h3>
       <div className="bars">
         {d.bars.map(([n, v]) => (
           <Bar key={n} n={n} v={Math.min(1, v)} />

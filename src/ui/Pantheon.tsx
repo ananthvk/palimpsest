@@ -1,3 +1,4 @@
+import { PAGE } from '../words/pages';
 import { SAY } from '../words/screen';
 import { upper } from '../sim/core';
 import { useEffect, useRef, useState } from 'react';
@@ -144,7 +145,7 @@ function Live({ pan }: { pan: Pan }) {
               {SAY.newWorld}
             </button>
             <button onClick={() => E.start({ ...E.save!, acts: [], pick: undefined, year: 0 }, 'play')}>
-              Try this one again
+              {PAGE.tryAgain}
             </button>
             <button
               onClick={() => {
@@ -154,7 +155,7 @@ function Live({ pan }: { pan: Pan }) {
             >
               Read your legend
             </button>
-            <button onClick={() => setSeen(true)}>Keep watching</button>
+            <button onClick={() => setSeen(true)}>{PAGE.keepWatching}</button>
           </div>
         </div>
       ) : (
@@ -349,13 +350,16 @@ function Counsel() {
   return (
     <section className="prayers" aria-label="What your priests advise">
       <div className="prayer">
-        <b className="who">{me.deeds ? 'Your priests have another idea' : 'What your priests would do first'}</b>
+        <b className="who">
+          {me.deeds ? 'Your priests have another idea' : 'What your priests would do first'}
+        </b>
         <p>
           <Rich s={d.s} />.
         </p>
         {poor && (
           <p className="gifts">
-            It costs {d.cost} power and you have {Math.floor(me.power)}. Press Play and let a few years of prayer add up.
+            It costs {d.cost} power and you have {Math.floor(me.power)}. Press Play and let a few years of
+            prayer add up.
           </p>
         )}
         <div className="rowbtn">

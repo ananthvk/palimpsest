@@ -1,19 +1,10 @@
 // Plays Pantheon through the real interface: presses the buttons, clicks the map. Usage: node scripts/play.mjs <url> <outdir> <seconds>
 import { SAY } from '../src/words/screen.ts';
-import { chromium } from 'playwright-core';
+import { openBrowser, tellErrors } from './browser.mjs';
 const [url, dir, secs] = process.argv.slice(2);
-const b = await chromium.launch({
-  executablePath: '/usr/bin/google-chrome',
-  args: [
-    '--no-sandbox',
-    '--use-gl=angle',
-    '--use-angle=swiftshader',
-    '--enable-unsafe-swiftshader',
-    '--ignore-gpu-blocklist',
-  ],
-});
+const b = await openBrowser();
 const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
-p.on('pageerror', e => console.log('pageerror:', e.message));
+tellErrors(p);
 const btn = n => p.getByRole('button', { name: n, exact: false }).first();
 await p.goto(url);
 await p.waitForTimeout(4000);

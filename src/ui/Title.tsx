@@ -1,4 +1,5 @@
 // The first page: what kind of world, and how to play it. One press starts. Everything finer is in the world builder.
+import { PAGE } from '../words/pages';
 import { SAY } from '../words/screen';
 import { Suspense, useState } from 'react';
 import { later } from './later';
@@ -39,7 +40,7 @@ const KINDS: {
   ...NATURES.map(n => ({ ...n, nature: n.key as string })),
   {
     key: 'earth',
-    name: 'The real Earth',
+    name: PAGE.realEarth,
     note: 'True coasts, mountains, rivers and climate, with ores where they really lie. The peoples are not ours, and nor is what they will do.',
     nature: '',
     shape: 'earth',
@@ -151,7 +152,7 @@ export function Title() {
           {world.fiction && <p>{world.note}</p>}
           <p className="unofficial">{UNOFFICIAL}</p>
         </div>
-        <h2 className="shelfname">Who tells it</h2>
+        <h2 className="shelfname">{PAGE.whoTellsIt}</h2>
         <div className="natures" role="radiogroup" aria-label="Who tells the history">
           {(Object.keys(TELLERS) as TellerKey[]).map(k => (
             <button
@@ -208,7 +209,7 @@ export function Title() {
             )}
             <Choice name="Size" value={size} list={SIZES.map((s, i) => [i, s.name])} set={v => setSize(+v)} />
             <Choice
-              name="Sandbox begins"
+              name={PAGE.sandboxBegins}
               value={play.from}
               list={BEGINNINGS.map(b => [b.year, b.name])}
               set={v => setPlay({ ...play, from: +v })}
@@ -224,7 +225,7 @@ export function Title() {
               set={a => setAge(a ?? null)}
             />
             <Choice
-              name="Rival gods"
+              name={PAGE.rivalGods}
               value={play.rivals}
               list={Object.entries(RIVALS).map(([k, r]) => [k, r.name])}
               set={v => setPlay({ ...play, rivals: v })}

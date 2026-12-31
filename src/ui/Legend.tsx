@@ -1,4 +1,5 @@
 // When a Pantheon game ends, its story is told back: turning points, habits, rivals. All of it is read off the record.
+import { PAGE } from '../words/pages';
 import { SAY } from '../words/screen';
 import { contest } from './god';
 import { useEffect, useRef, useState } from 'react';
@@ -313,9 +314,9 @@ export function Legend() {
               E.start({ ...E.save!, acts: [], pick: undefined, year: 0 }, 'play');
             }}
           >
-            Try this one again
+            {PAGE.tryAgain}
           </button>
-          <button onClick={close}>Keep watching</button>
+          <button onClick={close}>{PAGE.keepWatching}</button>
         </div>
       </div>
     </div>

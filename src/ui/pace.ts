@@ -1,3 +1,4 @@
+import { PAGE } from '../words/pages';
 // How fast time runs, in years a second: the limits, the slider's scale and the words for it. No page here, so tests can read it.
 export const SLOWEST = 0.1;
 export const QUICKEST = 1000;
@@ -27,8 +28,8 @@ export function readSpeed(t: string): number | null {
 }
 /** Above a hundred a computer may not keep up, so the words promise no more than "up to". */
 export function speedWords(s: number): string {
-  if (s === 1) return 'one year a second';
+  if (s === 1) return PAGE.yearASecond;
   if (s > 1) return `${s >= 100 ? 'up to ' : ''}${s} years a second`;
   const secs = +(1 / s).toFixed(1);
-  return secs === 1 ? 'one year a second' : `one year every ${secs} seconds`;
+  return secs === 1 ? PAGE.yearASecond : `one year every ${secs} seconds`;
 }

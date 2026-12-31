@@ -1,6 +1,10 @@
 // Things that cannot be true together. Each check looks at a world as it stands and names what is wrong with it.
+import { holesOr } from '../setup';
 import { raceOf } from '../../src/sim/race';
 import type { Ev, World } from '../../src/sim/types';
+
+/** A sentence with one of these was put together from something that was missing. */
+const BROKEN = holesOr(String.raw`\bnull\b`, 'Infinity', String.raw`\{\w+\}`);
 
 type Tell = (what: string, example: string) => void;
 const CHECKS: ((w: World, tell: Tell) => void)[] = [
@@ -18,9 +22,18 @@ const CHECKS: ((w: World, tell: Tell) => void)[] = [
       const r = p.ruler;
       const folk = w.m.nat?.folk[w.cultures[r.cul]?.kind ?? 0].life ?? 1;
       const odd = r.beast !== undefined || r.mind !== undefined || !!raceOf(w, r.cul);
-      if (!odd && w.year - r.born > 100 * Math.max(1, folk)) tell('a ruler over a hundred years old', `${r.name} of ${it}, ${w.year - r.born}`);
-      if (r.mind === undefined && (r.from > w.year || r.born > r.from)) tell('a ruler crowned before birth or in the future', `${r.name} of ${it}, born ${r.born}, crowned ${r.from}`);
-      if (r.dyn !== p.dyn && p.gov !== 'republic') tell('a ruler of another house than the ruling one', `${r.name} of ${it}`);
+      if (!odd && w.year - r.born > 100 * Math.max(1, folk)) {
+        tell('a ruler over a hundred years old', `${r.name} of ${it}, ${w.year - r.born}`);
+      }
+      if (r.mind === undefined && (r.from > w.year || r.born > r.from)) {
+        tell(
+          'a ruler crowned before birth or in the future',
+          `${r.name} of ${it}, born ${r.born}, crowned ${r.from}`,
+        );
+      }
+      if (r.dyn !== p.dyn && p.gov !== 'republic') {
+        tell('a ruler of another house than the ruling one', `${r.name} of ${it}`);
+      }
       if (w.dyn[p.dyn]?.to) tell('a ruling house that has ended', it);
       if (p.gold < -1e5 || !Number.isFinite(p.gold)) tell('a treasury out of all bounds', `${it}: ${p.gold}`);
     }
@@ -31,8 +44,12 @@ const CHECKS: ((w: World, tell: Tell) => void)[] = [
       if (w.own[i] && (!p || p.died)) tell('land that belongs to a dead realm', `${p?.name}`);
       if (!(w.pop[i] >= 0)) tell('a province with less than nobody', `${i}: ${w.pop[i]}`);
       if (w.pop[i] > 0.5 && !w.cultures[w.cul[i]]) tell('people of no people', `${i}`);
-      if (w.pop[i] > 0.5 && w.cultures[w.cul[i]]?.died) tell('people of a people that is gone', w.cultures[w.cul[i]].name);
-      if (w.pop[i] > 0.5 && w.religions[w.rel[i]]?.died) tell('believers in a faith that is gone', w.religions[w.rel[i]].name);
+      if (w.pop[i] > 0.5 && w.cultures[w.cul[i]]?.died) {
+        tell('people of a people that is gone', w.cultures[w.cul[i]].name);
+      }
+      if (w.pop[i] > 0.5 && w.religions[w.rel[i]]?.died) {
+        tell('believers in a faith that is gone', w.religions[w.rel[i]].name);
+      }
     }
   },
   function wars(w, tell) {
@@ -51,13 +68,22 @@ const CHECKS: ((w: World, tell: Tell) => void)[] = [
     for (const c of w.cities) {
       if (!c || c.dead) continue;
       if (!(c.pop > 0)) tell('a living town without people', c.name);
-      if (c.pop > w.pop[c.cell] * 1.5 + 5) tell('a town with more people than its province', `${c.name}: ${c.pop.toFixed(0)} of ${w.pop[c.cell].toFixed(0)}`);
+      if (c.pop > w.pop[c.cell] * 1.5 + 5) {
+        tell(
+          'a town with more people than its province',
+          `${c.name}: ${c.pop.toFixed(0)} of ${w.pop[c.cell].toFixed(0)}`,
+        );
+      }
       if (!w.m.land[c.cell] && !c.high) tell('a town in the sea', c.name);
       if (c.high) continue;
       if (at.has(c.cell)) tell('two towns in one place', `${c.name} and ${at.get(c.cell)}`);
       at.set(c.cell, c.name);
     }
-    for (const r of w.routes) if (w.cities[r.a]?.dead || w.cities[r.b]?.dead) tell('a route to a dead town', `${w.cities[r.a]?.name} to ${w.cities[r.b]?.name}`);
+    for (const r of w.routes) {
+      if (w.cities[r.a]?.dead || w.cities[r.b]?.dead) {
+        tell('a route to a dead town', `${w.cities[r.a]?.name} to ${w.cities[r.b]?.name}`);
+      }
+    }
   },
 ];
 /** Finds what is wrong now. */
@@ -66,7 +92,9 @@ export function contradictions(w: World, tell: Tell) {
 }
 /** Finds what the chronicle says that cannot be. It is asked about each event in the year it happens. */
 export function badNews(w: World, e: Ev, tell: Tell) {
-  if (/undefined|NaN|\bnull\b|Infinity|\{\w+\}/.test(e.s)) tell('a sentence with a hole in it', e.s.slice(0, 160));
+  if (BROKEN.test(e.s)) {
+    tell('a sentence with a hole in it', e.s.slice(0, 160));
+  }
   if (e.k !== 'war' && e.k !== 'state') return;
   const [, id] = /^\S*\[\[p(\d+)\|/.exec(e.s) ?? [];
   const p = id && w.pol[+id];
@@ -75,7 +103,13 @@ export function badNews(w: World, e: Ev, tell: Tell) {
 /** The map, the settings, dice, and crafts kept as bits, which are no amounts. */
 const SKIP = new Set(['m', 'cfg', 'rng', 'seed', 'k0', 'k1', 'k', 'chain', 'told']);
 /** Follows every number in a world by the place where it is kept, so that one that feeds on itself is found wherever it is. */
-export function sizes(x: unknown, path = 'w', out: Record<string, number> = {}, depth = 0, seen = new Set<unknown>()): Record<string, number> {
+export function sizes(
+  x: unknown,
+  path = 'w',
+  out: Record<string, number> = {},
+  depth = 0,
+  seen = new Set<unknown>(),
+): Record<string, number> {
   if (typeof x === 'number') {
     const v = Math.abs(x);
     if (!(out[path] >= v)) out[path] = v;
@@ -87,7 +121,12 @@ export function sizes(x: unknown, path = 'w', out: Record<string, number> = {}, 
     if (x instanceof Float32Array || x instanceof Float64Array) for (const v of x) sizes(v, path, out, 9);
     return out;
   }
-  const inside: [string, unknown][] = x instanceof Map ? [...x].map(([, v]) => ['*', v]) : Array.isArray(x) ? [...x].map(v => ['*', v]) : Object.entries(x).map(([k, v]) => [/^-?\d+$/.test(k) ? '*' : k, v]);
+  const inside: [string, unknown][] =
+    x instanceof Map
+      ? [...x].map(([, v]) => ['*', v])
+      : Array.isArray(x)
+        ? [...x].map(v => ['*', v])
+        : Object.entries(x).map(([k, v]) => [/^-?\d+$/.test(k) ? '*' : k, v]);
   for (const [k, v] of inside) if (!SKIP.has(k)) sizes(v, `${path}.${k}`, out, depth + 1, seen);
   return out;
 }

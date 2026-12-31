@@ -1,4 +1,5 @@
 // The kinds of magic a world has: a page in the encyclopedia, and a section for peoples and the realms they rule.
+import { PAGE, gotAway } from '../words/pages';
 import { useState } from 'react';
 import type { ArtD, Belief, MagicD } from '../game/arts';
 import { ACTS, METHODS } from '../sim/magic/parts';
@@ -74,8 +75,7 @@ function One({ a }: { a: ArtD }) {
           {a.how}. It costs {a.cost}.
         </p>
         <p>
-          <Rich s={a.found} />.{' '}
-          {a.wild > 0 && `It has got away from its masters ${a.wild === 1 ? 'once' : `${a.wild} times`}.`}
+          <Rich s={a.found} />. {a.wild > 0 && gotAway(a.wild)}
         </p>
         {a.built && (
           <p>
@@ -95,7 +95,7 @@ function One({ a }: { a: ArtD }) {
           <p>Nobody can do it any more{a.lost ? `, since ${a.lost}` : ''}.</p>
         )}
         <p>
-          <button onClick={() => open(a.id)}>What they believe, and what is true</button>
+          <button onClick={() => open(a.id)}>{PAGE.beliefAndTruth}</button>
         </p>
       </div>
     </article>
@@ -127,7 +127,7 @@ function Beliefs({ d }: { d: MagicD }) {
   const b = d.beliefs[Math.min(at, d.beliefs.length - 1)];
   return (
     <>
-      <h3>What they believe, and what is true</h3>
+      <h3>{PAGE.beliefAndTruth}</h3>
       {d.beliefs.length > 1 && (
         <div className="rowbtn">
           {d.beliefs.map((x, i) => (
@@ -206,7 +206,7 @@ export function ArtOfMagicPage({ s }: { s: Sel }) {
         <Beliefs d={d} />
       ) : (
         <>
-          <h3>What it was</h3>
+          <h3>{PAGE.whatItWas}</h3>
           <p>
             Nobody can do it any more{a.lost ? `, since ${a.lost}` : ''}. These are the answers nobody is left
             to give.
@@ -226,8 +226,7 @@ export function ArtOfMagicPage({ s }: { s: Sel }) {
         {d.holds}. {a.how}.
       </p>
       <p>
-        {d.draws}.
-        {a.wild > 0 && ` It has got away from its masters ${a.wild === 1 ? 'once' : `${a.wild} times`}.`}
+        {d.draws}.{a.wild > 0 && ` ${gotAway(a.wild)}`}
       </p>
       {d.spent.map(q => (
         <Bar key={q.people} n={`Used up among the ${q.people}`} v={q.v} />
@@ -271,7 +270,7 @@ export function PeopleMagic({ id }: { id: number }) {
               <Bar n={a.name} v={v} />
             </div>
             <p>{a.sums}.</p>
-            <button onClick={() => open(a.id)}>What they believe, and what is true</button>
+            <button onClick={() => open(a.id)}>{PAGE.beliefAndTruth}</button>
           </div>
         </div>
       ))}

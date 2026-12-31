@@ -1,14 +1,19 @@
 // Rich and poor: a page in the encyclopedia, how uneven a town is, and who in a realm has banded together.
+import { RULES } from '../sim/rules/list';
 import type { BandD, ClassesD, TownClassesD } from '../game/classes';
 import { useAnswer } from './extra';
 import { Bar, Rich } from './Inspector';
 import './css/flight.css';
 
 const RED = '#a8324a';
-const Gap = ({ gap }: { gap: number }) => <Bar n="How far apart they live" v={gap} c={gap > 0.5 ? RED : '#2f7f79'} />;
+const Gap = ({ gap }: { gap: number }) => (
+  <Bar n="How far apart they live" v={gap} c={gap > 0.5 ? RED : '#2f7f79'} />
+);
 const times = (n: number) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
 function One({ b, home }: { b: BandD; home?: boolean }) {
-  const past = [b.won && `won ${times(b.won)}`, b.lost && `lost ${times(b.lost)}`].filter(Boolean).join(' and ');
+  const past = [b.won && `won ${times(b.won)}`, b.lost && `lost ${times(b.lost)}`]
+    .filter(Boolean)
+    .join(' and ');
   return (
     <li>
       <b>{b.name}</b>
@@ -59,17 +64,18 @@ const Bands = ({ all, home }: { all: BandD[]; home?: boolean }) => (
     ))}
   </ul>
 );
-const Lines = ({ all }: { all: string[] }) => all.map(s => (
-  <p key={s}>
-    <Rich s={s} />.
-  </p>
-));
+const Lines = ({ all }: { all: string[] }) =>
+  all.map(s => (
+    <p key={s}>
+      <Rich s={s} />.
+    </p>
+  ));
 export function TownClasses({ id }: { id: number }) {
   const d = useAnswer<TownClassesD>('townClasses', id, 3);
   if (!d) return null;
   return (
     <section>
-      <h3>Rich and poor</h3>
+      <h3>{RULES.classes.name}</h3>
       <p>
         {d.says}. {d.why.length > 0 && `${d.why.join('. ')}.`}
       </p>
@@ -95,22 +101,23 @@ export function RealmClasses({ id }: { id: number }) {
     </section>
   );
 }
-const Towns = ({ all }: { all: ClassesD['far'] }) => all.map(t => (
-  <div key={t.town} className="row" style={{ maxWidth: 560 }}>
-    <Rich s={t.town} />
-    <span style={{ flex: '0 0 45%' }}>
-      <Bar n="" v={t.gap} c={t.gap > 0.5 ? RED : '#2f7f79'} />
-    </span>
-  </div>
-));
+const Towns = ({ all }: { all: ClassesD['far'] }) =>
+  all.map(t => (
+    <div key={t.town} className="row" style={{ maxWidth: 560 }}>
+      <Rich s={t.town} />
+      <span style={{ flex: '0 0 45%' }}>
+        <Bar n="" v={t.gap} c={t.gap > 0.5 ? RED : '#2f7f79'} />
+      </span>
+    </div>
+  ));
 export function ClassesPage() {
   const d = useAnswer<ClassesD>('classesPage', 0, 5);
   if (!d) return null;
   return (
     <>
       <p>
-        How far apart people live in a town follows from who owns the land and who only works on it. Where the distance grows,
-        those who do the same work pay into a box, and one day they stop working.
+        How far apart people live in a town follows from who owns the land and who only works on it. Where the
+        distance grows, those who do the same work pay into a box, and one day they stop working.
       </p>
       <h3>Furthest apart</h3>
       <Towns all={d.far} />

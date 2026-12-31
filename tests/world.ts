@@ -1,9 +1,10 @@
 // The small world that the tests share.
+import { MAPS } from '../scripts/setup';
 import { buildMap } from '../src/sim/terrain';
 import { step } from '../src/sim/step';
 import type { World } from '../src/sim/types';
 
-export const cfg = { seed: 11, w: 100, h: 64, shape: 'continents' as const, land: 0.38 };
+export const cfg = { seed: 11, ...MAPS.small };
 export const map = buildMap(cfg);
 export const run = (w: World, n: number) => {
   for (let i = 0; i < n; i++) {

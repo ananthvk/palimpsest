@@ -1,4 +1,5 @@
 // How different the ready-made worlds turn out. Usage: tsx scripts/worlds.ts <seed> <years> <key>
+import { MAPS } from './setup';
 import { buildMap } from '../src/sim/terrain';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
@@ -6,7 +7,7 @@ import { act } from '../src/sim/powers';
 import { WORLDS } from '../src/sim/laws';
 import { bitcount } from '../src/sim/tech';
 const [seed, years, key] = process.argv.slice(2);
-const cfg = { seed: +seed, w: 136, h: 86, shape: 'continents' as const, land: 0.38 };
+const cfg = { seed: +seed, ...MAPS.played };
 const w = createWorld(cfg, buildMap(cfg));
 WORLDS.find(q => q.key === key)!.set.forEach((v, i) => act(w, { y: 1, k: 'law', c: i * 10 + v }));
 let peak = 0;

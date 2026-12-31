@@ -1,12 +1,21 @@
 // Somebody who presses everything. Starts a game from the title page, then clicks buttons, links and the map at random, and
 // reports what no player should ever see: errors, "undefined", raw marks of the text engine, words that stick out of their
 // box, a page wider than the screen. Usage:
-// node scripts/monkey.mjs <url> [mode, part of its name] [wide|phone] [presses=150] [seed=1]
+// node scripts/monkey.mjs <url> [mode, part of its name] [wide|phone] [presses=150] [seed=1] [--world name] [--open button]
+// --world picks a world on the title page, such as "Middle-earth". --open presses a button first and comes back to it, so
+// that most presses fall on that page: --open Lives. The mode "Build a world" presses in the world builder.
 import { SAY } from '../src/words/screen.ts';
 import { openBrowser } from './browser.mjs';
 
+const args = process.argv.slice(2);
+/** Takes a named option out of the arguments. */
+function option(name) {
+  const at = args.indexOf(name);
+  return at < 0 ? '' : args.splice(at, 2)[1];
+}
+const [world, open] = [option('--world'), option('--open')];
 const [url = 'http://localhost:4173/', mode = SAY.sandbox, size = 'wide', presses = '150', seed = '1'] =
-  process.argv.slice(2);
+  args;
 const phone = size === 'phone';
 const browser = await openBrowser();
 const context = await browser.newContext(
@@ -74,14 +83,20 @@ const NOT =
 await page.goto(url);
 await page.waitForFunction(() => window.elsewhen);
 await page.waitForTimeout(1000);
+if (world) await page.locator('button', { hasText: world }).first().click();
 await page
-  .getByRole('button', { name: new RegExp(mode) })
+  .getByRole('button', { name: new RegExp(mode, 'i') })
   .first()
   .click();
 await page.waitForTimeout(3000);
 
 for (let k = 0; k < Number(presses); k++) {
   await page.waitForTimeout(200);
+  if (open && k % 12 === 0) {
+    await page.keyboard.press('Escape');
+    const door = page.getByRole('button', { name: open }).first();
+    await door.click({ timeout: 1500 }).catch(() => tell(`cannot open ${open}`));
+  }
   const roll = dice(10);
   try {
     if (roll < 7) {
@@ -109,7 +124,7 @@ for (let k = 0; k < Number(presses); k++) {
   }
   for (const bad of await page.evaluate(look)) tell(bad);
   // Now and then it lets go of whatever is open and lets time run.
-  if (k % 15 === 14) {
+  if (k % 15 === 14 && !/build/i.test(mode)) {
     await page.keyboard.press('Escape');
     const play = page.getByRole('button', { name: /^(Play|Go on|Continue)/ }).first();
     await play.click({ timeout: 800 }).catch(() => undefined);

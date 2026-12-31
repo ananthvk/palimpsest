@@ -2,6 +2,9 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Random presses reach every page
+- `scripts/monkey.mjs` takes `--world "Middle-earth"` and `--open Lives`, and the mode `"Build a world"` stays in the world builder. Lives, the world builder (phone and desktop) and three worlds from books: nothing wrong.
+
 ## Made-up worlds measured, and three things that could not be
 - The first scores of magic, fantasy and generated worlds: 90.2 for six of them, see `scores/`.
 - They showed a ruler who was crowned before his own birth. A god who chooses a ruler makes the body young again, and did it by moving the birthday. Now the birthday stays and `Ruler.youth` counts the years taken off, forty at most.

@@ -17,7 +17,7 @@ Everything the owner asked for is built, apart from the open rows in [requests.m
 - [ ] Realms live 89 years on average, the range asks for 120. Neither `diplomacy.swallow` nor `diplomacy.temper` moves that (sweeps in `scores/`), and turning them down makes duller worlds. Half of the conquered realms are younger than 44 years. Look at what holds a young realm together, not at how often it is attacked. The range comes from empires that made the history books, so it may be asking too much
 - [x] Score made up worlds (generated, magic, fantasy): 90.2
 - [ ] Runs of 6,000 years
-- [ ] Random presses in Lives, the worlds from books and the world builder
+- [x] Random presses in Lives, the worlds from books and the world builder found nothing wrong
 - [ ] More short lists to replace: `grep -rn "pick(w, \[" src/sim` finds them. Next are games, magic lore, statutes and family lovers. Art and spies are done
 - [ ] Speed over long games and on phones. No single law stands out, the cost is a long tail. Measure with `scripts/laws-cost.ts`
 

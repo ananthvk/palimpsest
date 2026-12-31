@@ -52,6 +52,8 @@ export interface Result {
 export interface Play {
   all: Game[];
   meets: Meet[];
+  /** The numbers of the games each people has, so that nobody has to look through all of them. */
+  known: Record<number, number[]>;
   /** A game a realm has forbidden, by realm. */ bans: Record<number, { g: number; y: number }>;
 }
 const EVERY = 4;
@@ -67,7 +69,8 @@ const LAW = {
 export const loves = (g: Game, cul: number) => g.fans[cul] ?? 0;
 /** The games of a people, the best loved first. */
 export const gamesOf = (w: World, cul: number): Game[] =>
-  (w.play?.all ?? [])
+  (w.play?.known[cul] ?? [])
+    .map(id => w.play!.all[id - 1])
     .filter(g => !g.died && loves(g, cul) > 0.08)
     .sort((a, b) => loves(b, cul) - loves(a, cul) || a.id - b.id);
 
@@ -89,11 +92,18 @@ const oddFor = (w: World, c: Culture, not: number[] = []) => {
   const all = ODD.map((_, i) => i).filter(i => !not.includes(i));
   return wpick(w, all, i => ODD[i].fit(w, c)) ?? all[0];
 };
+/** A people takes up a game. */
+function learns(w: World, g: Game, cul: number, love: number) {
+  g.fans[cul] = love;
+  const list = (w.play!.known[cul] ??= []);
+  if (!list.includes(g.id)) list.push(g.id);
+}
 function add(w: World, c: Culture, q: Pick<Game, 'ground' | 'thing' | 'aim' | 'side' | 'odd' | 'from' | 'bent'>, love: number) {
   const [name, gloss] = named(w, c, q);
   const all = w.play!.all;
   const g: Game = { ...q, id: all.length + 1, name, gloss, y: w.year, cul: c.id, fans: { [c.id]: love } };
   all.push(g);
+  learns(w, g, c.id, love);
   return g;
 }
 /** How many play on each side: a village, a crew, or two people with a grudge. */
@@ -186,18 +196,19 @@ function copy(w: World, c: Culture) {
   if (!far && chance(w, LAW.bend * num(w, 'games.bend'))) {
     const n = bend(w, c, g);
     ev(w, 'culture', 0, woven(w, ...itSpreads(C(c), C(w.cultures[other]), G(g), n.name === g.name ? '' : G(n), n.bent!)), c.home);
-  } else g.fans[c.id] = 0.2;
+  } else learns(w, g, c.id, 0.2);
 }
 /** A game is loved more where there is a place for it, and less where there are three others. */
-function season(w: World, c: Culture) {
+function season(w: World, c: Culture, arenas: number) {
   const mine = gamesOf(w, c.id);
-  const arenas = w.cities.filter(t => t && !t.dead && t.civic?.built.arena && w.cul[t.cell] === c.id).length;
   mine.forEach((g, k) => {
     const fit = clamp(GROUNDS[g.ground].fit(w, c), 0.15, 1);
     const goal = clamp(fit * (0.95 - 0.28 * k) + 0.06 * Math.min(4, arenas) + 0.15 * (hash01(g.id, c.id, 3) - 0.5));
     const v = loves(g, c.id);
     g.fans[c.id] = clamp(v + (goal - v) * 0.12);
-    if (g.fans[c.id] < 0.08) delete g.fans[c.id];
+    if (g.fans[c.id] >= 0.08) return;
+    delete g.fans[c.id];
+    w.play!.known[c.id] = w.play!.known[c.id].filter(id => id !== g.id);
   });
   if (mine.length < LAW.most && chance(w, LAW.invent * EVERY * (1.4 - 0.4 * mine.length) * (0.5 + c.tr[4]))) invent(w, c);
   if (mine.length < LAW.most + 1 && chance(w, LAW.copy * EVERY)) copy(w, c);
@@ -421,15 +432,23 @@ function bans(w: World) {
 function forgotten(w: World) {
   for (const g of w.play!.all) {
     if (g.died) continue;
-    for (const k in g.fans) if (w.cultures[k].died) delete g.fans[k];
+    for (const k in g.fans) {
+      if (!w.cultures[k].died) continue;
+      delete g.fans[k];
+      delete w.play!.known[k];
+    }
     if (!Object.keys(g.fans).length) g.died = w.year;
   }
 }
 export function games(w: World) {
-  if (!w.play) w.play = { all: [], meets: [], bans: {} };
+  if (!w.play) w.play = { all: [], meets: [], known: {}, bans: {} };
+  const arenas = new Map<number, number>();
+  for (const t of w.cities) {
+    if (t && !t.dead && t.civic?.built.arena) arenas.set(w.cul[t.cell], (arenas.get(w.cul[t.cell]) ?? 0) + 1);
+  }
   for (const c of w.cultures) {
     if (!c || c.died || c.pop < 20 || (w.year + c.id) % EVERY || w.langs[c.lang].real) continue;
-    if (hash(w.cfg.seed, c.id, 5) % 60 < w.year - c.born) season(w, c);
+    if (hash(w.cfg.seed, c.id, 5) % 60 < w.year - c.born) season(w, c, arenas.get(c.id) ?? 0);
   }
   found(w);
   for (const m of w.play.meets) if (!m.died) meet(w, m);

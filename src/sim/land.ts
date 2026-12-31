@@ -133,8 +133,9 @@ export function disk(w: World, c: number, r: number, f: (i: number, fall: number
       const col = column(m, a);
       const i = b * m.w + col;
       if (col < 0 || !m.land[i]) continue;
-      const d = Math.sqrt(sq(shorter(m, m.sx[i] - x)) + sq(m.sy[i] - y));
-      if (d <= r) f(i, 1 - sq(d / r));
+      // Squares all the way. This runs a few hundred thousand times a year.
+      const d = sq(shorter(m, m.sx[i] - x)) + sq(m.sy[i] - y);
+      if (d <= r * r) f(i, 1 - d / (r * r));
     }
   }
 }

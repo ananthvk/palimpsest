@@ -2,13 +2,14 @@
 import { contest } from '../god';
 import { E } from '../engine';
 import { watching } from '../watching';
+import { FILM } from '../../render/gl';
 import type { Cam } from '../../render/overlay';
 import { shorter } from '../../sim/around';
 import type { StaticMap } from '../../sim/terrain';
 import { current, setFollow } from './pick';
 
 export const cam: Cam = { x: 88, y: 55, z: 6 };
-Object.assign(window, { elsewhenCam: cam }); // for scripts/clips.mjs
+Object.assign(window, { elsewhenCam: cam, elsewhenFilm: FILM }); // for scripts/clips.mjs
 export const ZOOM = { most: 64, least: 2 };
 
 /** How small the world may get. A round one fills the width before it would be seen twice, unless the window is very wide. */

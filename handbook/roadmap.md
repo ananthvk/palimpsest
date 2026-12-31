@@ -14,7 +14,7 @@ Everything the owner asked for is built, apart from the open rows in [requests.m
 
 - [x] Do the storytellers feel different? They do since `diplomacy.temper`. `scripts/tellers.ts` compares them
 - [x] The long quiet stretches. The longest fell from 381 to 116 years, with the law `records` and fairer weddings
-- [ ] Realms live 89 years on average, the range asks for 120. Neither `diplomacy.swallow` nor `diplomacy.temper` moves that (sweeps in `scores/`), and turning them down makes duller worlds. Half of the conquered realms are younger than 44 years. Look at what holds a young realm together, not at how often it is attacked. The range comes from empires that made the history books, so it may be asking too much
+- [x] Realms lived too short: every rising became a new country. Most are put down now (`src/sim/risings.ts`), and mean life went from 84 to about 98 years over 1,200 years (118 in worlds of 6,000 years, measured before this). The range still asks for 120. It comes from empires that made the history books, so it may be asking too much
 - [x] Score made up worlds (generated, magic, fantasy): 90.2
 - [ ] Runs of 6,000 years
 - [x] Random presses in Lives, the worlds from books and the world builder found nothing wrong

@@ -27,6 +27,8 @@ import { C, F, P, V, the, cellsOf, ev, fresh, holder, ink, kin, know, woven } fr
 import { isBack, risen } from './small-told';
 import { buried, converted, founded, newHouse, splitCrown, twoCrowns } from './state-told';
 import { because, decay, grudges } from './reasons';
+import { grievance } from './grievances';
+import { holds, putDown } from './risings';
 import { breaksAway, newSeat } from './tellings';
 import { dial } from './make';
 import { wanted } from './seams';
@@ -1222,6 +1224,8 @@ export function revolt(w: World, p: Polity, cs: Int32Array, force = -1) {
     w.unrest[s] *= 0.6;
     return;
   }
+  const who = `The ${C(w.cultures[cu])}`;
+  if (!holds(w, p, g, s)) return putDown(w, p, g, s, who);
   const why = grudges(w, p, g);
   const n = secede(w, p, g, s, `Rose against ${the(p.name)}`);
   const back = n.how.startsWith('Restored');
@@ -1400,20 +1404,6 @@ function expand(w: World, p: Polity, cs: Int32Array) {
       }
     }
   }
-}
-/** What the rebels say it is about. */
-function grievance(w: World, p: Polity, n: Polity, s: number): string {
-  const o: string[] = [];
-  if (n.rel !== p.rel) o.push(`. They will not pray in ${F(w.religions[p.rel])}`);
-  if (n.cul !== p.cul) o.push('. They are tired of judges who need an interpreter');
-  if (p.rot > 0.5) o.push('. The tax collector came three times in one year');
-  if (p.exhaust > 0.4) o.push('. They have sent enough sons to war');
-  if (p.ruler.mad) {
-    o.push(`. ${p.ruler.name} had ordered them to stop using the letter ${pick(w, ['A', 'E', 'K', 'S'])}`);
-  }
-  if (w.boon[s] < 0.7) o.push('. There is no bread');
-  if (w.dist[s] > 14) o.push('. The capital is too far away to be believed in');
-  return o.length && chance(w, 0.6) ? pick(w, o) : '';
 }
 function splendour(w: World, p: Polity) {
   if (p.gold < 60 || p.wars || !chance(w, 0.007 * (0.5 + p.ruler.amb) * (p.golden ? 3 : 1))) return;

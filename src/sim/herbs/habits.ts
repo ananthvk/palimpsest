@@ -135,6 +135,9 @@ function forbid(w: World, h: Herbs, p: Polity, q: Habit, name: string) {
     p.cap,
   );
 }
+/** One such war is remembered for a long time by those who paid for it. */
+const foughtLately = (w: World, seller: Polity) =>
+  w.wars.some(x => x?.good && x.a[0] === seller.id && w.year - x.from < 80);
 /** What a ban does: some stop, some hide, and whoever sold it has an opinion. */
 function dark(w: World, h: Herbs, p: Polity, q: Habit, name: string, o: Polity | null) {
   if (o && q.share > 0.03 && !p.relto.get(o.id)?.ally && w.year - q.ban < 40) {
@@ -142,7 +145,7 @@ function dark(w: World, h: Herbs, p: Polity, q: Habit, name: string, o: Polity |
     const near =
       (p.relto.get(o.id)?.border ?? 0) > 0.5 ||
       apart(w.m, o.cap, p.cap) < sailRange(o.k0, o.k1) * sailRange(o.k0, o.k1) * 6;
-    if (near && might > 1.15 && chance(w, 0.35 * q.share * 5 * (0.3 + o.ruler.amb))) {
+    if (near && might > 1.15 && !foughtLately(w, o) && chance(w, 0.15 * q.share * 5 * (0.3 + o.ruler.amb))) {
       const W = war(w, o, p, 'goods');
       if (W) {
         W.good = name;
@@ -153,7 +156,9 @@ function dark(w: World, h: Herbs, p: Polity, q: Habit, name: string, o: Polity |
           'war',
           2,
           fresh(w, [
-            `${P(p)} will not buy ${name} any more. ${P(o)} lived well from that, and sends its fleet to explain free trade`,
+            `${P(p)} will not buy ${name} any more. ${P(o)} lived well from that, and sends ${(p.relto.get(o.id)?.border ?? 0) > 0.5 ? 'an army' : 'its fleet'} to explain free trade`,
+            `${P(p)} forbade ${name} in ${q.ban}, and ${P(o)} has counted every year what that costs. ${o.ruler.name} counts soldiers now`,
+            `${o.ruler.name} of ${P(o)} says that people in ${P(p)} should be free to buy ${name}. The soldiers who bring the news are many`,
             `The merchants of ${P(o)} have warehouses full of ${name} and nobody who may buy it. ${P(o)} marches on ${P(p)} to have the law changed`,
           ]),
           p.cap,

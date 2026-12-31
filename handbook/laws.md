@@ -205,6 +205,8 @@ Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not e
 
 **Rulers** (`rule`, cannot be switched off). Rulers age, choose, spend, die and are followed by somebody else.
 
+- `risings` 1, from 0 to 100. How often a rising becomes a country of its own, where 1 is usual and 0 is never
+
 **Law books** (`statutes`). Each realm keeps laws that came from its customs, its rulers and its accidents.
 
 **Plots at court** (`intrigue`). Houses scheme, spies listen, and somebody is always owed something.

@@ -1,0 +1,21 @@
+Why realms end: 5 1200
+2026-12-31T11:56 UTC, commit 6677c66, way of measuring 61d278
+
+How they began
+ 134  mean   81  half die by   57  Rose against the X 
+  59  mean   90  half die by   58  Split from X in the war over X crown
+  58  mean  101  half die by   64  Rose among the X 
+  28  mean  101  half die by   52  One of the realms that the X broke into
+  21  mean  109  half die by   82  Restored after 0 years
+   7  mean   21  half die by   11  Rose against X 
+   6  mean   90  half die by  108  Founded together by the X and the X 
+   5  mean  164  half die by  119  A share of X , left by X 
+   3  mean   18  half die by   21  One of the realms that X broke into
+   1  mean   82  half die by   82  Broke away from X 
+   1  mean  116  half die by  116  Settled by X in year 0 as a colony of X 
+How they ended
+ 248  mean   80  half die by   51  Conquered by X 
+  40  mean  128  half die by  116  still stands
+  29  mean  113  half die by   70  Absorbed into X 
+   4  mean  105  half die by  127  Its last land went to the X 
+   2  mean   83  half die by   90  Its last land went to X 

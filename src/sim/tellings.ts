@@ -102,6 +102,12 @@ export const breaksAway = (who: string, town: string, from: string, now: string)
   `A tax collector of ${from} is sent home from ${town} on foot and without his trousers. ${who} there call themselves ${now}`,
   `In ${town} the soldiers of ${from} are asked to choose, and most of them were born there. So begins ${now}`,
   `The letter that makes ${now} is read from a cart in ${town}. The reader’s voice shakes, and then ${from} is not mentioned again`,
+  `${town} closes its gates to ${from}. ${who} inside call themselves ${now}`,
+  `${now} begins in ${town}, where ${who.replace(/^The /, 'the ')} no longer obey ${from}`,
+  `The garrison of ${from} in ${town} may leave with its boots on. It is the first day of ${now}`,
+  `${who} meet in the fields outside ${town}. When they go home, ${from} is a neighbour and ${now} is a country`,
+  `${from} loses ${town}. ${who} there swear an oath to ${now}`,
+  `In ${town} the flag of ${from} comes down in the afternoon. ${who} had no other ready, and raise ${now} under a tablecloth`,
   `${from} sends ${town} a new governor. ${who} there have one already, and an army, and a name: ${now}`,
 ];
 /** What sickness does to an old faith. */

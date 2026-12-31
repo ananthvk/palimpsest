@@ -160,7 +160,7 @@ function measure(w: World, p: Polity, t: Temple, r: Religion, s?: See) {
 /** A crowning, and what was in the air while it lasted. */
 function blessing({ w, p, t, r, s }: Hall): string[][] {
   const [who, realm, head] = [p.ruler.name, P(p), headName(s)];
-  const seat = V(townAt(w, s.at)!);
+  const seat = townAt(w, s.at);
   const air = [''];
   if (t.grip < -0.15) air.push('. Everybody sees which of the two is kneeling', '. The oath has a sentence more than the last one had');
   if (t.grip > 0.15) air.push('. The words of the prayer had been sent to the temple beforehand', '. The temple is told when to begin, and when to stop');
@@ -170,7 +170,7 @@ function blessing({ w, p, t, r, s }: Hall): string[][] {
   if (p.ruler.piety < 0.3) air.push(`. ${who} looks at the windows`);
   if (p.legit < 0.35) air.push('. It was needed: not everybody had been sure', '. After that, the doubts are whispered');
   if ((t.share ?? 1) < 0.4) air.push(`. Most people in the realm do not keep ${F(r)}, and it is a quiet day in the streets`);
-  if (s.at !== p.cap) air.push(`. The road from ${seat} was long, and so is the hymn`);
+  if (seat && s.at !== p.cap) air.push(`. The road from ${V(seat)} was long, and so is the hymn`);
   if (t.hurt && w.year - t.hurt.y < 60) air.push(`. Nobody mentions ${t.hurt.s}`);
   if (s.anti) air.push(`. ${s.title} ${s.anti.name}, the other one, says that it does not count`);
   return [

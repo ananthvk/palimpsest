@@ -1,4 +1,5 @@
 // Laws of enmity: who grows to hate whom, when they fight, how fronts move and how peace is made.
+import { absorbs, kneels } from './bending';
 import { conqueredBy, absorbedInto } from './words/endings';
 import { num } from './rules';
 import { drawnPeace, toppled, wonPeace } from './state-told';
@@ -297,14 +298,7 @@ function vassal(w: World, p: Polity) {
       w,
       'state',
       p.cells > 50 ? 2 : 1,
-      fresh(w, [
-        `${P(o)} absorbs ${P(p)} after ${yrs} years of ${p.bond === 'union' ? 'shared rule' : 'overlordship'}`,
-        `The last office of ${P(p)} is closed after ${yrs} years beside ${P(o)}. The clerks are taken over, with their chairs`,
-        `${P(p)} becomes a province of ${P(o)}. It had felt like one for ${yrs} years`,
-        `The seal of ${P(p)} is sent to ${P(o)} in a box, ${yrs} years after the oath`,
-        `After ${yrs} years under ${P(o)}, no one in ${P(p)} notices the day the border posts come down`,
-        `A clerk crosses out ${P(p)} and writes ${P(o)}. It took ${yrs} years and no battle at all`,
-      ]),
+      woven(w, ...absorbs(w, p, o, yrs)),
       p.cap,
     );
     for (const i of [...cellsOf(p.id)]) if (w.own[i] === p.id) take(w, o, i, undefined);
@@ -321,8 +315,6 @@ function vassal(w: World, p: Polity) {
 }
 
 const ORD = ['', 'Second ', 'Third ', 'Fourth ', 'Fifth ', 'Sixth ', 'Seventh ', 'Eighth ', 'Ninth '];
-/** The reason given for a war of conquest, taken from how things actually stand. */
-/** Pick a line that has not been heard lately. */
 /** The last line of a realm's story. Old, brief and once great realms go differently. */
 function ending(w: World, X: Polity, L: Polity): string {
   const age = w.year - L.born;
@@ -333,7 +325,7 @@ function ending(w: World, X: Polity, L: Polity): string {
     `${P(X)} conquers ${P(L)}`,
     `${P(L)} falls to ${P(X)}`,
     `${P(X)} takes all of ${P(L)}`,
-    `${P(L)} is beaten, and belongs to ${P(X)}`,
+    `Beaten, ${P(L)} becomes a part of ${P(X)}`,
     `${P(L)} loses its last army to ${P(X)}`,
   ]);
   const o =
@@ -882,21 +874,7 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
         w,
         'war',
         L.cells > 80 ? 2 : 1,
-        fresh(w, [
-          `${L.ruler.name} kneels: ${P(L)} becomes a vassal of ${P(X)}`,
-          `${P(L)} may keep its flag, one step lower than that of ${P(X)}. ${L.ruler.name} has the step built`,
-          `${L.ruler.name} swears an oath to ${P(X)} with one hand, and holds on to a pillar with the other. ${P(L)} is a vassal now`,
-          `An envoy of ${P(X)} moves into the palace of ${L.ruler.name}, and into the better rooms. ${P(L)} answers to him from today`,
-          `The crown of ${P(L)} is carried to ${P(X)} on a cushion and carried back. ${L.ruler.name} wears it on loan`,
-          `${L.ruler.name} keeps the crown and loses the last word. ${P(L)} becomes a vassal of ${P(X)}`,
-          `${L.ruler.name} sends salt, earth and a daughter to ${P(X)}. From now on ${P(L)} pays for its peace`,
-          `The treaty is read aloud twice so ${L.ruler.name} can hear it. ${P(L)} becomes a vassal of ${P(X)}`,
-      `${P(L)} will pay every autumn, and ${P(X)} will call it a gift. ${L.ruler.name} is allowed to stay`,
-      `${L.ruler.name} is received by ${P(X)} on a lower chair. ${P(L)} is a vassal, and has a lower chair made for its own visitors`,
-      `The seal of ${P(L)} is still used. It is kept in a drawer of ${P(X)}`,
-      `${P(L)} may have no wars of its own any more. ${P(X)} will let ${L.ruler.name} know which ones to join`,
-      `A son of ${L.ruler.name} goes to live at the court of ${P(X)}, for his education. ${P(L)} understands, and does as it is told`,
-        ]),
+        woven(w, ...kneels(w, L, X)),
         L.cap,
       );
     } else {

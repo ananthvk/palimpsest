@@ -200,6 +200,9 @@ export const RULES = {
     name: 'Rulers',
     says: 'Rulers age, choose, spend, die and are followed by somebody else',
     core: true,
+    nums: {
+      risings: [0, 100, 1, 'How often a rising becomes a country of its own, where 1 is usual and 0 is never'],
+    },
   },
   statutes: {
     group: LAWS_ON.power,

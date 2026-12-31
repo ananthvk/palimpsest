@@ -34,6 +34,8 @@ Written by `scripts/score/history.ts`. Do not edit by hand. `npm run score` adds
 | [2026-12-31 10:46](2026-12-31-1046-49b366e.json) | The version before the plagues, measured again the new way | 49b366e | `61d278` | earth 1 to 8, 1500 years | 89.9 | 87 | 78 | 55 | 115 |
 | [2026-12-31 10:54](2026-12-31-1054-4613b91.json) | Made-up worlds, the first time | 4613b91 | `61d278` | fantasy, generated, magic 1 to 2, 1500 years | 90.2 | 84 | 80 | 53 | 74 |
 | [2026-12-31 11:20](2026-12-31-1120-56e42b1.json) | Two worlds of 6,000 years, the first time | 56e42b1 | `61d278` | earth 1 to 2, 6000 years | 95.8 | 95 | 118 | 53 | 107 |
+| [2026-12-31 11:36](2026-12-31-1136-6677c66.json) | Reasons in strikes, crownings, coups and councils (only text, and what councils decide) | 6677c66+ | `61d278` | earth 1 to 8, 1500 years | 94.3 | 92 | 87 | 54 | 113 |
+| [2026-12-31 11:39](2026-12-31-1139-6677c66.json) | Rebels say why, wars over forbidden goods at most once in 80 years for a seller | 6677c66+ | `61d278` | earth 1 to 8, 1500 years | 93.2 | 90 | 82 | 55 | 124 |
 
 ## Other measurements
 
@@ -44,3 +46,7 @@ Written by `scripts/score/history.ts`. Do not edit by hand. `npm run score` adds
 - [2026-12-31-1100-sweep.txt](2026-12-31-1100-sweep.txt): One number of a law, turned up and down: diplomacy.swallow 1,0.5 1-8 1200
 - [2026-12-31-1106-sweep.txt](2026-12-31-1106-sweep.txt): One number of a law, turned up and down: diplomacy.temper 1,0.75 1-8 1200
 - [2026-12-31-1121-laws-cost.txt](2026-12-31-1121-laws-cost.txt): What each law costs in time: 1 1200 40 earth
+- [2026-12-31-1155-sweep.txt](2026-12-31-1155-sweep.txt): One number of a law, turned up and down: diplomacy.hold 10,0.6,0.3,0.12 1-8 1200
+- [2026-12-31-1156-realm-ends.txt](2026-12-31-1156-realm-ends.txt): Why realms end: 5 1200
+- [2026-12-31-1158-realm-ends.txt](2026-12-31-1158-realm-ends.txt): Why realms end: 1 1200
+- [2026-12-31-1206-sweep.txt](2026-12-31-1206-sweep.txt): One number of a law, turned up and down: rule.risings 100,1,0.3,0.1 1-8 1200

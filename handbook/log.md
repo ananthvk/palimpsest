@@ -2,6 +2,22 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Icons come from one baked picture
+- The owner saw that the map draws its icons stroke by stroke and asked for them to be baked by a script. `npm run icons` paints 277 of them onto one sheet, and the map copies them from it. Icons in a realm's colour are put together once and kept. See interface.md.
+- `scripts/draws.mjs` is new and counts calls to the canvas. It showed something larger: towns, places and names were drawn again with every small movement, about 25 times a second, on a map that stood still. Now only when something changed.
+- A still map on a desktop screen, in the year 1100, zoom 16: about 4,450 calls to the canvas a drawing before and 1,080 after, 20 ms of script before and 5 ms after.
+- While dragging there is no difference that can be measured without a graphics card (`speed.mjs`, about 400 ms a frame before and after): nearly all of that time is the land itself. Not tried on a real phone.
+- Learned: do not write to a canvas that is drawn from in the same frame. A shared page for coloured icons made dragging slower, and small canvases did not.
+- The owner made it a rule: rules 11 and 12 in `AGENTS.md`. `.githooks/pre-commit` bakes again when a commit changes a drawing, `npm install` switches it on, and `npm run check` looks too.
+
+## Most risings are put down
+- Realms lived 82 to 86 years on average, too short beside real ones. First guess: a winner keeps too much land. Measured on 32 worlds (`diplomacy.hold`), no effect, taken out again. Second guess: the number of realms is steady, so their age depends on how many are born. Every rising became a country, and half of those that the old realm fought died within 15 years.
+- `src/sim/risings.ts`: a rising is weighed against what the crown can send: people, how well they hold together, distance, other wars, an empty treasury, a doubted ruler. Most are put down. That costs lives, is written into the scars of the town, and later rebels name the year. Mean life went from 84 to about 98 years, and nothing became duller except that fallen giants come back a little less often.
+- `src/sim/grievances.ts`: rebels say why, read off where they live. `src/sim/bending.ts`: how a beaten realm kneels, and how it is absorbed later.
+- Wars over forbidden goods: a seller fights one at most every 80 years.
+- `scripts/realm-ends.ts` also shows how realms begin.
+- Lesson: `townAt(...)!` crashed when the seat of a faith had no living town. Scoring many worlds found it, the tests did not.
+
 ## The most repeated lines give their reasons
 - `scripts/repeats.ts` showed which sentences a world says most often: how strikes end, crownings by the temple, pay-offs at court, coups, lifted bans on feasts. Each now has two halves, and the second is read off the world: hunger, trade, who won the last time, what was asked, what is not forgiven. A coup goes the way of those who make it: soldiers, merchants, priests, the poor, a house.
 - `src/sim/councils.ts`: a council of a faith meets about a question the faith has: a sickness, a faith that broke away, neighbours who pray elsewhere, a war among its own, new learning, empty temples, or what a rule means. The question also pushes towards strict or kind.

@@ -5,7 +5,7 @@ import { V, ev, know, scar, woven } from '../core';
 import { townBurns } from '../tellings';
 import { clamp } from '../dmath';
 import { isReal } from '../real';
-import { chance, pick, rint, wpick } from '../rng';
+import { chance, hash, pick, rint, rnd, wpick, type HasRng } from '../rng';
 import { num } from '../rules';
 import { TK, eraOf } from '../tech';
 import type { City, Culture, World } from '../types';
@@ -20,6 +20,10 @@ export interface Style {
   city: number;
   genes: Genes;
   /** The colour it likes best. */ hue: number;
+  /** The age of tools it was made for, 0 to 10. */ era: number;
+  /** How much is put on the walls, 0 for nothing and 1 for everything. */ dress: number;
+  /** Whether each new fashion adds to that, 1, or takes away, -1. */ turn: number;
+  /** The name of the people or peoples in its own name. */ root: string;
   from?: number[];
   why: string;
   /** The last year anybody lived in it. */ died?: number;
@@ -31,6 +35,9 @@ export interface Built {
   y: number;
   /** year, style, material, for every time it was built again. */ log: [number, number, string][];
 }
+/** Taste has dice of its own, thrown for one town in one year, so that a new fashion does not move wars and harvests. */
+type Dice = HasRng;
+const diceFor = (w: World, c: City): Dice => ({ rng: hash(w.cfg.seed, w.year, c.id) | 0 });
 const HUES = [
   0xb5473a, 0x2f6f8a, 0xd0a03a, 0x4f7f4a, 0x8a4f7a, 0xe6dcc4, 0x3a4a6a, 0xc9713f, 0x6f9a9a, 0x7a2f3a,
 ];
@@ -53,8 +60,8 @@ function placeOf(w: World, i: number, stuff: string): Place {
     era: eraOf(w.k0[i], w.k1[i]),
   };
 }
-const shape = (w: World, part: Part, p: Place) =>
-  wpick(w, keys(part), k => {
+const shape = (d: Dice, part: Part, p: Place) =>
+  wpick(d, keys(part), k => {
     const f = (PARTS[part] as Record<string, { fits: (p: Place) => number }>)[k].fits(p);
     return f * f;
   })!;
@@ -87,78 +94,116 @@ function add(w: World, s: Omit<Style, 'id' | 'most'>): Style {
   return n;
 }
 /** A style out of nothing but the place. */
-function native(w: World, c: City, stuff: string): Style {
+function native(w: World, c: City, stuff: string, d: Dice): Style {
   const cul = w.cultures[w.cul[c.cell]];
   const p = placeOf(w, c.cell, stuff);
-  const genes = Object.fromEntries((Object.keys(PARTS) as Part[]).map(k => [k, shape(w, k, p)])) as Genes;
+  const genes = Object.fromEntries((Object.keys(PARTS) as Part[]).map(k => [k, shape(d, k, p)])) as Genes;
   return add(w, {
-    name: cul.adj,
+    name: unused(w, [cul.adj, `${c.name} ${cul.adj}`]) || cul.adj,
+    root: cul.adj,
     cul: cul.id,
     y: w.year,
     city: c.id,
     genes,
-    hue: pick(w, HUES),
+    hue: pick(d, HUES),
+    era: p.era,
+    dress: genes.trim === 'plain' ? 0.1 : 0.2 + 0.3 * rnd(d),
+    turn: 1,
     why: `It came out of the country: ${STUFF[stuff].name}, the weather, and what the first builders thought was beautiful`,
   });
 }
-const NEW: Record<string, string[]> = { early: ['Later', 'High', 'Tall'], late: ['New', 'Bright', 'Bare'] };
-function named(w: World, base: string): string {
-  const era = Math.max(...w.alive.map(p => eraOf(w.k0[w.pol[p].cap], w.k1[w.pol[p].cap])), 0);
-  const words = NEW[era > 5 ? 'late' : 'early'];
-  const bare = base.replace(/^(Later|High|Tall|New|Bright|Bare) /, '');
-  const all = new Set(w.styles!.map(s => s.name));
-  return [...words, 'Second', 'Third', 'Last'].map(x => `${x} ${bare}`).find(n => !all.has(n)) ?? '';
+/** The first of these names that no style has had yet. */
+function unused(w: World, names: string[]): string {
+  const taken = new Set((w.styles ?? []).map(s => s.name));
+  return names.find(n => !taken.has(n)) ?? '';
 }
-/** An architect with an idea: one or two parts are thought again. */
-function fashion(w: World, c: City, old: Style, stuff: string): Style | null {
-  const name = named(w, old.name);
-  if (!name) return null;
+const adjOf = (genes: Genes, k: Part) => (PARTS[k] as Record<string, { adj: string }>)[genes[k]].adj;
+/** Children put a little more on the walls than their parents did, until there is no room left. Then theirs take it off. */
+function dressed(old: Style, d: Dice): Pick<Style, 'dress' | 'turn'> {
+  const dress = old.dress + old.turn * (0.18 + 0.3 * rnd(d));
+  if (dress > 1) return { dress: 1, turn: -1 };
+  if (dress < 0) return { dress: 0, turn: 1 };
+  // Some generations turn round before the end of the road.
+  return { dress, turn: chance(d, 0.2) ? -old.turn : old.turn };
+}
+/** An architect with an idea: some parts are thought again. New tools make more of them worth thinking about. */
+function fashion(w: World, c: City, old: Style, stuff: string, d: Dice): Style | null {
   const p = placeOf(w, c.cell, stuff);
   const genes = { ...old.genes };
   const parts = Object.keys(PARTS) as Part[];
-  const a = pick(w, parts);
-  for (const k of [a, pick(w, parts)]) genes[k] = shape(w, k, p) as never;
-  if (genes[a] === old.genes[a]) return null;
+  const first = pick(d, parts);
+  for (let k = 0; k < 2 + Math.min(2, Math.max(0, p.era - old.era)); k++) {
+    const part = k ? pick(d, parts) : first;
+    genes[part] = shape(d, part, p) as never;
+  }
+  if (genes[first] === old.genes[first]) return null;
+  const cul = w.cultures[w.cul[c.cell]];
+  // Whoever takes up the manner of others and changes it calls it their own.
+  const root = old.cul === cul.id || old.root.includes(cul.adj) ? old.root : cul.adj;
+  const others = parts.filter(k => genes[k] !== old.genes[k]);
+  const name = unused(w, [
+    ...others.map(k => `${adjOf(genes, k)} ${root}`),
+    `${c.name} ${root}`,
+    ...others.map(k => `${adjOf(genes, k)} ${c.name} ${root}`),
+  ]);
+  if (!name) return null;
   const s = add(w, {
     name,
-    cul: w.cul[c.cell],
+    root,
+    cul: cul.id,
     y: w.year,
     city: c.id,
     genes,
-    hue: chance(w, 0.5) ? pick(w, HUES) : old.hue,
+    hue: chance(d, 0.5) ? pick(d, HUES) : old.hue,
+    era: p.era,
+    ...dressed(old, d),
     from: [old.id],
-    why: `Somebody in ${V(c)} was tired of ${says(old, a)}`,
+    why:
+      p.era > old.era
+        ? `They had new tools in ${V(c)}, and saw no more sense in ${says(old, first)}`
+        : `Somebody in ${V(c)} was tired of ${says(old, first)}`,
   });
   ev(
     w,
     'culture',
-    c.pop > 60 && w.year > 600 && chance(w, 0.25) ? 1 : 0,
-    `They begin to build in a new way in ${V(c)}: ${says(s, a)}. It will be called ${name}. The old people call it something else`,
+    c.pop > 60 && w.year > 600 && chance(d, 0.12) ? 1 : 0,
+    `They begin to build in a new way in ${V(c)}: ${says(s, first)}. It will be called ${name}. The old people call it something else`,
     c.cell,
   );
   return s;
 }
 /** Two ways of building in one town, until nobody can say which door came from where. */
-function mixed(w: World, c: City, a: Style, b: Style): Style {
-  const old = w.styles!.find(s => s.from?.length === 2 && s.from.includes(a.id) && s.from.includes(b.id));
+function mixed(w: World, c: City, a: Style, b: Style, ruled: boolean, d: Dice): Style | null {
+  const old = w.styles!.find(
+    s => s.from?.length === 2 && s.from.includes(a.id) && s.from.includes(b.id) && w.year - s.y < 300,
+  );
   if (old) return old;
-  const genes = { ...a.genes };
-  for (const k of Object.keys(PARTS) as Part[]) if (chance(w, 0.5)) genes[k] = b.genes[k] as never;
-  const bare = (s: Style) => s.name.split(' ').pop()!;
+  // The walls stay and the roof is new. Which one gave the rest is luck.
+  const genes = { ...a.genes, roof: b.genes.roof };
+  for (const k of ['tower', 'trim'] as const) if (chance(d, 0.5)) genes[k] = b.genes[k] as never;
+  const both = `${a.root.split(' ')[0]} and ${b.root.split(' ').pop()}`;
+  const name = unused(w, [both, `${adjOf(genes, 'roof')} ${both}`, `${c.name} ${both}`]);
+  if (!name) return null;
   const s = add(w, {
-    name: `${bare(a)} and ${bare(b)}`,
+    name,
+    root: both,
     cul: w.cul[c.cell],
     y: w.year,
     city: c.id,
     genes,
-    hue: chance(w, 0.5) ? a.hue : b.hue,
+    hue: a.hue,
+    era: eraOf(w.k0[c.cell], w.k1[c.cell]),
+    dress: (a.dress + b.dress) / 2,
+    turn: b.turn,
     from: [a.id, b.id],
-    why: `In ${V(c)} two peoples built next to each other for so long that the houses married first`,
+    why: ruled
+      ? `${V(c)} was ruled by strangers, who wanted their own roofs over their heads. The walls stayed as they were`
+      : `In ${V(c)} the two ways of building stood next to each other for so long that the houses married first`,
   });
   ev(
     w,
     'culture',
-    c.pop > 40 && chance(w, 0.35) ? 1 : 0,
+    c.pop > 40 && chance(d, 0.35) ? 1 : 0,
     `The builders of ${V(c)} put ${says(b, 'roof')} on ${a.name} walls, and it stays up. Others come to look, and then to copy`,
     c.cell,
   );
@@ -167,20 +212,45 @@ function mixed(w: World, c: City, a: Style, b: Style): Style {
 const says = (s: Style, p: Part) => (PARTS[p] as Record<string, { says: string }>)[s.genes[p]].says;
 export const saysPart = says;
 
+/** How much a style still says to people. What every grandfather lived in says less each year. */
+function fresh(w: World, s: Style): number {
+  const age = ((w.year - s.y) / 260) * num(w, 'building.fashion');
+  return 1 / (1 + age * age);
+}
+/** What the young of a people build in: its newest way that has caught on in more than one town. */
+function newest(w: World, cul: number): Style | null {
+  const all = w.styles!;
+  for (let k = all.length - 1; k >= 0; k--) {
+    if (all[k].cul === cul && !all[k].died && all[k].most > 1) return all[k];
+  }
+  return null;
+}
+/** How likely it is that a town has had enough of a style. The seat of a ruler and rich towns can afford to. */
+function restless(w: World, c: City, s: Style): number {
+  const age = clamp((w.year - s.y - 60) / 300);
+  const tools = clamp((eraOf(w.k0[c.cell], w.k1[c.cell]) - s.era) * 0.3);
+  const p = w.own[c.cell] ? w.pol[w.own[c.cell]] : null;
+  const leads = p?.cap === c.cell ? 1 : rich(c) * 0.3;
+  const curious = 0.5 + w.cultures[w.cul[c.cell]].tr[4];
+  return clamp((age + tools) * leads * curious * 0.5 * num(w, 'building.fashion'), 0, 0.8);
+}
 /** Which manner a town takes when it is built again. */
 function manner(w: World, c: City, stuff: string): Style {
+  const d = diceFor(w, c);
   const cul = w.cultures[w.cul[c.cell]];
   const mine = styleAt(w, c);
   const home = cul.style ? last(w, cul.style) : null;
   if (!home) {
     const near = mine && !mine.died ? mine : null;
-    const s = near ?? native(w, c, stuff);
+    const s = near ?? native(w, c, stuff, d);
     cul.style = s.id;
     return s;
   }
   if (isReal(w)) return home;
-  const pull = new Map<Style, number>([[home, 2.2]]);
-  const more = (s: Style | null, v: number) => s && pull.set(s, (pull.get(s) ?? 0) + v);
+  const pull = new Map<Style, number>();
+  const more = (s: Style | null, v: number) => s && pull.set(s, (pull.get(s) ?? 0) + v * fresh(w, s));
+  more(home, 2.2);
+  more(newest(w, cul.id), 1);
   more(mine, 1.4);
   const p = w.own[c.cell] ? w.pol[w.own[c.cell]] : null;
   if (p && p.cap !== c.cell && w.city[p.cap]) more(styleAt(w, w.cities[w.city[p.cap]]), 0.4 + p.legit * 0.9);
@@ -194,15 +264,24 @@ function manner(w: World, c: City, stuff: string): Style {
     }
   }
   const all = [...pull].sort((a, b) => b[1] - a[1] || a[0].id - b[0].id);
-  const s = wpick(w, all, x => x[1])![0];
-  const other = mine && mine !== s ? mine : home !== s ? home : null;
-  const kin = (a: Style, b: Style) => a.from?.includes(b.id) || b.from?.includes(a.id);
-  if (other && !kin(s, other) && chance(w, 0.16 * num(w, 'building.mix'))) return mixed(w, c, other, s);
-  if (w.year - s.y > 180 && c.pop > 12 && chance(w, 0.1 + 0.3 * w.cultures[w.cul[c.cell]].tr[4])) {
-    return fashion(w, c, s, stuff) ?? s;
+  const s = wpick(d, all, x => x[1]) ?? all[0];
+  const taken = s[0];
+  // Where strangers rule, both ways of building stand in one street sooner than where they only trade.
+  const ruled = !!p && w.cul[p.cap] !== w.cul[c.cell];
+  const other = mine && mine !== taken ? mine : home !== taken ? home : null;
+  const strange = other && other.cul !== taken.cul && !akin(other, taken);
+  if (strange && chance(d, (ruled ? 0.3 : 0.16) * num(w, 'building.mix'))) {
+    const both = mixed(w, c, other, taken, ruled, d);
+    if (both) return both;
   }
-  return s;
+  if (c.pop > 12 && chance(d, restless(w, c, taken))) return fashion(w, c, taken, stuff, d) ?? taken;
+  return taken;
 }
+/** One came out of the other, or both already speak of the same people. */
+const akin = (a: Style, b: Style) =>
+  !!a.from?.includes(b.id) ||
+  !!b.from?.includes(a.id) ||
+  a.root.split(' and ').some(x => b.root.split(' and ').includes(x));
 function raise(w: World, c: City, stuff: string) {
   const s = manner(w, c, stuff);
   const b = (c.built ??= { stuff, style: s.id, y: w.year, log: [] });

@@ -27,6 +27,7 @@ export interface CityView {
   hills: boolean;
   pop: number;
   style: number;
+  /** What it is built of now and in which style. */ look?: import('./looks').Look | null;
   era: number;
   walls: boolean;
   sail: number;

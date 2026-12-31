@@ -3,6 +3,7 @@
 import type { Look } from '../../game/looks';
 import type { Pt } from '../../game/plan';
 import type { Genes } from '../../sim/building/shapes';
+import { STUFF } from '../../sim/building/stuff';
 import {
   block,
   cone,
@@ -22,7 +23,7 @@ import { up } from './tilt';
 import { css, grain, hex, mix, rgb, shade, type RGB } from './tint';
 
 type Roof = Genes['roof'];
-const MODERN = ['concrete', 'glass'];
+const framed = (l: Look) => !!STUFF[l.stuff]?.frame;
 const LEAF = hex('#7f9c5a');
 const ink = (q: Pen, c: string, w: number) => {
   q.g.strokeStyle = c;
@@ -30,6 +31,8 @@ const ink = (q: Pen, c: string, w: number) => {
 };
 /** What a roof is covered with, by the walls below it and the colour the style likes. */
 export function cover(l: Look, clay: RGB): RGB {
+  // Where two peoples built together, the roof came from the second one.
+  const hue = rgb(l.second ?? l.hue);
   switch (l.stuff) {
     case 'hide':
     case 'mud':
@@ -37,28 +40,33 @@ export function cover(l: Look, clay: RGB): RGB {
     case 'reed':
       return hex('#c2a75c');
     case 'wood':
-      return mix(hex('#8a7048'), rgb(l.hue), 0.22);
+      return mix(hex('#8a7048'), hue, 0.22);
     case 'living':
       return LEAF;
     case 'crystal':
       return shade(rgb(l.wall), 0.25);
     case 'glass':
-      return hex('#aebfc4');
+      return mix(hex('#aebfc4'), hue, 0.42);
     case 'concrete':
-      return hex('#c9c7be');
+      return mix(hex('#c9c7be'), hue, 0.38);
+    case 'pressed':
+      return mix(hex('#a98a5e'), hue, 0.4);
+    case 'printed':
+      return mix(hex('#d9bd94'), hue, 0.3);
     default:
-      return mix(clay, rgb(l.hue), 0.45);
+      return mix(clay, hue, 0.45);
   }
 }
 /** Common houses keep to roofs that keep the rain out. The rest is for those who want to be looked at. */
 export function plainRoof(l: Look, dry: boolean, r: number): Roof {
   const g = l.genes.roof;
-  if (MODERN.includes(l.stuff)) return 'flat';
+  // Steel does not care what is on top of it, so the old roof comes back only where people want to be seen with it.
+  if (framed(l)) return r < 0.12 + l.dress * 0.6 ? g : l.era >= 9 && r > 0.72 ? 'garden' : 'flat';
   if (l.stuff === 'crystal') return 'shard';
   if (l.stuff === 'living') return 'garden';
   if (l.stuff === 'reed' || l.stuff === 'hide') return 'cone';
   if (['flat', 'steep', 'gable', 'curled', 'cone'].includes(g) && r < 0.85) return g;
-  if (r > 0.82) return g;
+  if (r > 0.82 - l.dress * 0.4) return g;
   return dry ? 'flat' : 'gable';
 }
 const line = (p: Pt[]) => {
@@ -248,7 +256,7 @@ export function dressed(q: Pen, p: Pt[], h: number, l: Look, r: number, great = 
     };
     const at = (t: number, y: number) =>
       up([s.a[0] + (s.b[0] - s.a[0]) * t, s.a[1] + (s.b[1] - s.a[1]) * t], y);
-    if (l.stuff === 'glass' || l.stuff === 'concrete') {
+    if (framed(l)) {
       // Floors of windows.
       g.beginPath();
       for (let y = 0.45; y < h - 0.1; y += 0.42) line(y);
@@ -262,6 +270,7 @@ export function dressed(q: Pen, p: Pt[], h: number, l: Look, r: number, great = 
       }
       ink(q, css(wallOf(wall, s)), 0.1 * q.z);
       g.stroke();
+      if (l.genes.trim !== 'plain' && r < l.dress) trim(q, s, h, l.genes.trim, hue, at);
       return;
     }
     if (l.stuff === 'wood' && q.z > 7) {
@@ -281,9 +290,20 @@ export function dressed(q: Pen, p: Pt[], h: number, l: Look, r: number, great = 
       ink(q, css(shade(wall, -0.3), 0.35), 0.5);
       g.stroke();
     }
-    if (l.genes.trim !== 'plain' && (great || r > 0.45)) trim(q, s, h, l.genes.trim, hue, at);
+    if (l.genes.trim !== 'plain' && (great ? l.dress > 0.1 : r < 0.1 + l.dress)) {
+      trim(q, s, h, l.genes.trim, l.second && n % 2 ? rgb(l.second) : hue, at);
+    }
+    // From the Renaissance on, floors are marked on the outside by whoever can pay a mason.
+    if (l.era >= 5 && l.dress > 0.35 && q.z > 7) {
+      g.beginPath();
+      for (let y = 0.85; y < h - 0.3; y += 0.85) line(y);
+      ink(q, css(shade(wall, 0.4), 0.9), 0.06 * q.z);
+      g.stroke();
+    }
     const dark = css(shade(wall, -0.72));
-    const k = Math.max(1, Math.floor(s.long / (great ? 1 : 0.85)));
+    // Glass was dear for a long time. Old houses look out through a slit.
+    const pane = 0.14 + 0.02 * Math.min(7, l.era);
+    const k = Math.max(1, Math.floor(s.long / (great ? 1 : l.era < 2 ? 1.5 : l.era < 5 ? 0.95 : 0.75)));
     const floors = Math.max(1, Math.floor(h / 0.85));
     for (let fl = 0; fl < floors; fl++) {
       for (let i = 0; i < k; i++) {
@@ -292,7 +312,7 @@ export function dressed(q: Pen, p: Pt[], h: number, l: Look, r: number, great = 
         const y = fl * (h / floors);
         if (l.genes.plan === 'court' && !fl && !door && !great) continue;
         if (door) hole(q, s, x, 0.4, 0, Math.min(h * 0.72, 0.72), kind, css(shade(hue, -0.35)));
-        else hole(q, s, x, 0.22, y + 0.34, y + 0.62, kind, dark);
+        else hole(q, s, x, pane, y + 0.34, y + 0.4 + pane * 1.25, kind, dark);
       }
     }
   });

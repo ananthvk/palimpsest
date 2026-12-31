@@ -7,7 +7,7 @@ import { TK, eraOf } from '../sim/tech';
 import { hash } from '../sim/rng';
 import { earthBeasts, earthPlants } from '../sim/life';
 import { outdoors } from './art';
-import { buildIn } from './looks';
+import { buildIn, lookNow } from './looks';
 import type { PlanIn } from './plan';
 import type { City, World } from '../sim/types';
 
@@ -125,6 +125,7 @@ export function cityView(w: World, t: City): CityView {
     hills,
     pop: Math.round(2 ** (Math.round(Math.log2(1 + (t.dead ? t.peak * 0.7 : t.pop)) * 3) / 3) - 1),
     style: hash(w.langs[w.cultures[w.cul[i]]?.lang ?? t.lang].seed, 88) % 6,
+    look: lookNow(w, t),
     era: Math.min(10, eraOf(w.k0[i], w.k1[i])),
     walls: know(w, i, TK.masonry) && t.peak > 8,
     sail: +know(w, i, TK.boats) + +know(w, i, TK.sailing),

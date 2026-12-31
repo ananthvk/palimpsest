@@ -85,3 +85,5 @@ In the Sandbox every page is open. In Pantheon a page is written when your worsh
 ## City maps
 
 `ui/CityMap.tsx` opens from a city's panel. `game/view.ts` collects the facts (`planIn`), `game/plan.ts` turns them into quarters, streets, walls and houses, `render/plan.ts` draws them. Quarters are Voronoi cells around points on a loose spiral. Streets are shortest paths along their edges to the real trading partners. Houses are quarters cut in half again and again. After the Renaissance new quarters snap to a grid. Look at nine at once with `node scripts/cities.mjs 7 2300 out.png`.
+
+**What a quarter looks like** comes from `game/looks.ts`: style, material, and the age it was last built in. `render/city/roofing.ts` draws houses from it, `render/city/towers.ts` everything on a steel frame. A new roof, door, tower or pattern is a row in `sim/building/shapes.ts` and a case in those two files. A new material is a row in `sim/building/stuff.ts`, with `frame` when it can be stacked high. `node scripts/angles.mjs 42 900,1900 out.png` shows the same towns in several years, `node scripts/towers.mjs out.png` every kind of tower.

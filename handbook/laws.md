@@ -88,6 +88,7 @@ Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not e
 - `fire` 1, from 0 to 8. How often towns burn
 - `copy` 1, from 0 to 5. How much towns copy the towns they trade with
 - `mix` 1, from 0 to 6. How often two styles become a third
+- `fashion` 1, from 0 to 5. How soon people tire of a way of building
 
 **Cities that touch** (`sprawl`). Two great cities that grow into each other become one place with one name.
 

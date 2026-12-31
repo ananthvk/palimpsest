@@ -12,6 +12,7 @@ export interface Stuff {
   /** How good it is to live behind. */ worth: number;
   /** How much of it lies near a province, 0 to 1. */ here: (w: World, i: number) => number;
   tech?: string;
+  /** It hangs on a frame of steel, so a house of it can be as tall as somebody dares. */ frame?: boolean;
   color: number;
   /** What is said of a town that turns to it. */ says: string;
 }
@@ -116,18 +117,57 @@ export const STUFF: Record<string, Stuff> = {
     cost: 0.25,
     worth: 1,
     tech: 'steel',
+    frame: true,
     here: () => 0.9,
     color: 0xbdbcb4,
     says: 'It goes up in a year and looks a hundred years old by the next',
+  },
+  framed: {
+    name: 'brick on a steel frame',
+    lasts: 130,
+    burns: 0.04,
+    cost: 0.32,
+    worth: 1.12,
+    tech: 'steel',
+    frame: true,
+    here: (w, i) => 0.5 + 0.45 * clamp(w.m.moist[i]),
+    color: 0xb98264,
+    says: 'The bricks carry nothing any more, and nobody has told them',
+  },
+  pressed: {
+    name: 'pressed timber',
+    lasts: 110,
+    burns: 0.2,
+    cost: 0.38,
+    worth: 1.2,
+    tech: 'computers',
+    frame: true,
+    here: (w, i) => clamp(w.m.trees[i] * 1.4),
+    color: 0xc79b66,
+    says: 'Whole woods are glued together again, thirty floors high, and smell of resin',
+  },
+  printed: {
+    name: 'printed earth',
+    lasts: 120,
+    burns: 0,
+    cost: 0.25,
+    worth: 1.18,
+    tech: 'computers',
+    frame: true,
+    here: (w, i) => clamp(1.3 - w.m.moist[i] * 1.6) * clamp(w.m.temp[i] * 1.6),
+    color: 0xd9b48a,
+    says: 'A machine lays the old mud in thin rounds, and the walls are cool again',
   },
   glass: {
     name: 'glass and steel',
     lasts: 70,
     burns: 0.02,
     cost: 0.5,
-    worth: 1.25,
+    worth: 1.55,
     tech: 'towers',
-    here: () => 0.9,
+    frame: true,
+    // Behind glass a hot country becomes an oven.
+    here: (w, i) => 0.9 - 0.6 * clamp((w.m.temp[i] - 0.55) * 2.5) * (1 - w.m.moist[i] * 0.6),
     color: 0x9fbcc6,
     says: 'One can see everybody working, and they can see you watching',
   },

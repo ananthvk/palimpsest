@@ -496,6 +496,7 @@ export const RULES = {
       fire: [0, 8, 1, 'How often towns burn'],
       copy: [0, 5, 1, 'How much towns copy the towns they trade with'],
       mix: [0, 6, 1, 'How often two styles become a third'],
+      fashion: [0, 5, 1, 'How soon people tire of a way of building'],
     },
   },
   sprawl: {

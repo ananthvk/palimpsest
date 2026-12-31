@@ -90,3 +90,5 @@ Each one says what else was possible, and why this was chosen. Look here before 
 - **The deep level has other seeds than the normal one.** Laws get tuned until the normal seeds like them. Seeds that nobody looks at show whether that was real.
 - **War is measured in several ways.** By years nearly every world is always at war somewhere, which says nothing. The part of people who live where it is fought, and how unequal wars are, are graded. The others are only shown.
 - **Most wars end because somebody has what they wanted.** Before, a war ended only from exhaustion, so nearly all were long and alike. Wars of faith and of independence still go on, so a few are very long.
+- **Fashion is a law, the ages are not a list** (Dec 31). Architecture could have gone through a fixed row of periods for everybody. Instead each style swings between plain and ornate by its own history, and new tools only make a change likelier, so every people has periods of its own.
+- **Tall buildings follow the old style of their people.** Real towns of glass look alike the world over. The owner wants to see who built a town, so realism gives way a little here.

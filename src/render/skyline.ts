@@ -95,6 +95,21 @@ const ROOF = [
   ['#7a5a78', '#664a65'],
   ['#a8324a', '#8d283d'],
 ];
+/** Which of the roofs drawn below stands for a roof of a style. */
+const ROOF_OF: Record<string, number> = {
+  gable: 0,
+  garden: 1,
+  dome: 2,
+  onion: 2,
+  flat: 3,
+  steps: 3,
+  curled: 4,
+  steep: 5,
+  cone: 5,
+  shard: 5,
+};
+/** The outline of a tall building: 0 runs to a point, 1 leans, 2 is round on top. */
+const TALL_OF: Record<string, number> = { needle: 0, spire: 0, storeys: 0, square: 1, horns: 1, stub: 2 };
 export function drawCity(c: HTMLCanvasElement, v: CityView, scale = 2) {
   c.width = VW * scale;
   c.height = VH * scale;
@@ -240,10 +255,17 @@ export function drawCity(c: HTMLCanvasElement, v: CityView, scale = 2) {
   const big = Math.max(0, Math.min(1, Math.log2(1 + v.pop) / 11));
   const half = 42 + big * 116;
   const era = v.era;
-  const roof = (k: number) => ROOF[(v.style + (k % 3 === 2 ? 1 : 0)) % ROOF.length][k & 1];
+  const look = v.look;
+  const shape = look ? ROOF_OF[look.genes.roof] : v.style;
+  const cloth = look ? css(look.second ?? look.hue) : '';
+  const roof = (k: number) => {
+    const old = ROOF[(v.style + (k % 3 === 2 ? 1 : 0)) % ROOF.length][k & 1];
+    return look ? mix(mix(css(look.wall), cloth, 0.6), INK, (k % 3) * 0.08) : old;
+  };
   const house = (x: number, y: number, w: number, hh: number, back: boolean) => {
     const k = Math.floor(R() * 6);
-    const stuff = era >= 7 && k > 2 ? ['#b7d0d6', '#93b4bf', '#d6e2e2'][k - 3] : L.wall[k % 3];
+    const land = era >= 7 && k > 2 ? ['#b7d0d6', '#93b4bf', '#d6e2e2'][k - 3] : L.wall[k % 3];
+    const stuff = look ? mix(land, css(look.wall), 0.7) : land;
     const wall = back ? mix(stuff, sky, 0.35) : stuff;
     const rf = back ? mix(roof(k), sky, 0.35) : roof(k);
     const lw = back ? 0.6 : 0.9;
@@ -294,7 +316,9 @@ export function drawCity(c: HTMLCanvasElement, v: CityView, scale = 2) {
       }
     } else if (era >= 9 && (hh > 22 || k > 3)) {
       // Glass that leans, terraces that grow, and domes over the rest
-      const gl = ['#bfe0dc', '#9fc9d0', '#dfeae4', '#8fb7c6', '#cfe3cf', '#e9e4d2'][k];
+      const pane = ['#bfe0dc', '#9fc9d0', '#dfeae4', '#8fb7c6', '#cfe3cf', '#e9e4d2'][k];
+      const gl = look ? mix(pane, css(look.wall), 0.7) : pane;
+      const form = (look && k !== 5 ? TALL_OF[look.genes.tower] : undefined) ?? k % 3;
       const f = back ? mix(gl, sky, 0.4) : gl;
       const mid = x + w / 2;
       if (hh < 24) {
@@ -317,13 +341,13 @@ export function drawCity(c: HTMLCanvasElement, v: CityView, scale = 2) {
       }
       const H = hh * (era > 9 ? 1.5 : 1.25);
       const top = y - H;
-      if (k % 3 === 0) {
+      if (form === 0) {
         g.beginPath();
         g.moveTo(x, y);
         g.bezierCurveTo(x + w * 0.1, y - H * 0.5, x + w * 0.32, y - H * 0.8, mid, top);
         g.bezierCurveTo(x + w * 0.68, y - H * 0.8, x + w * 0.9, y - H * 0.5, x + w, y);
         g.closePath();
-      } else if (k % 3 === 1) {
+      } else if (form === 1) {
         g.beginPath();
         g.moveTo(x, y);
         g.lineTo(x + w * 0.12, top + w * 0.8);
@@ -356,7 +380,7 @@ export function drawCity(c: HTMLCanvasElement, v: CityView, scale = 2) {
         }
       }
       g.restore();
-      if (k % 3 === 0) {
+      if (form === 0) {
         g.beginPath();
         g.moveTo(mid, top);
         g.lineTo(mid, top - 9);
@@ -375,7 +399,7 @@ export function drawCity(c: HTMLCanvasElement, v: CityView, scale = 2) {
       if (hh > 44 && era >= 7) {
         box(x + w * 0.2, t - 4, w * 0.6, 4, wall, lw);
       } else {
-        switch (v.style) {
+        switch (shape) {
           case 0:
             poly([x - 1.5, t, x + w / 2, t - w * 0.55, x + w + 1.5, t], rf, INK, lw);
             break;
@@ -479,7 +503,7 @@ export function drawCity(c: HTMLCanvasElement, v: CityView, scale = 2) {
       return;
     }
     if (kind === 'temple') {
-      if (v.style === 3 || v.style === 5) {
+      if (shape === 3 || shape === 5) {
         for (let q = 0; q < 5; q++) {
           box(
             x - (18 - q * 3.6) * s,
@@ -490,7 +514,7 @@ export function drawCity(c: HTMLCanvasElement, v: CityView, scale = 2) {
           );
         }
         box(x - 3 * s, y - 42 * s, 6 * s, 7 * s, css(v.faith < 0 ? 0xeadfc8 : v.faith));
-      } else if (v.style === 4) {
+      } else if (shape === 4) {
         for (let q = 0; q < 4; q++) {
           box(x - (11 - q * 2) * s, y - (q + 1) * 10 * s, (22 - q * 4) * s, 10 * s, f);
           poly(

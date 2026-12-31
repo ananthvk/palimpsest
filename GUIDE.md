@@ -132,7 +132,7 @@ Some of this needs magic or gods, and some is left out where peoples are real. I
 
 - **Growth.** A town can only grow as large as its food, water and fuel allow. Food rots on the road, so roads, ships and ways to keep food matter.
 - **Buildings.** Towns build what they lack: a lighthouse after lost ships, drains after fever, walls and markets when they need them. There are 47 kinds, and great works that take longer than a life.
-- **Materials and style.** Wood burns, mud melts and stone stays. Styles travel, mix and go out of fashion.
+- **Materials and style.** Wood burns, mud melts and stone stays. Styles travel, mix and go out of fashion. Each generation puts more on its walls than the last, until its children take it all off again. Where two peoples meet, one gives the walls and the other the roof. Towers of later ages still show who built them.
 - **Waste.** Sewage, rubbish and smoke make people ill. Towns can bury them, burn them, clean them up, or pay somebody poorer to take them.
 - **Accidents.** Mines collapse, dams break, boilers burst and reactors fail, more often where people are angry or in a hurry.
 - **Ruins.** Dead towns stay in the ground. New towns stand on them, and what they knew can be dug up again.

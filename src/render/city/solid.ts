@@ -1,7 +1,9 @@
 // A whole town seen at an angle. Everything that stands is put in a list and drawn from the back of the picture to the
 // front, so that what is near covers what is far.
 import { len, type House, type Pt, type Ward } from '../../game/plan';
+import type { Look } from '../../game/looks';
 import type { Shop } from '../../game/trades';
+import { STUFF } from '../../sim/building/stuff';
 import { statue } from '../art';
 import { empty, facing, flagOf, grand, stands, wells, type Show, type View } from '../plan';
 import { block, cone, drum, faces, flag, grow, square, type Pen } from './blocks';
@@ -9,6 +11,7 @@ import { crown, type Species } from './crowns';
 import { broken, great, halt, seat, shrine, type Site } from './monuments';
 import { shapeOf, type G2 } from './roofs';
 import { cover, crownOf, dressed, plainRoof } from './roofing';
+import { tower } from './towers';
 import { stand, up, within } from './tilt';
 import { css, grain, hex, mix, rgb, shade, type RGB } from './tint';
 
@@ -17,6 +20,11 @@ const deep = (p: Pt) => p[0] + p[1];
 const AWNING = ['#a8324a', '#d9a322', '#2b6f73', '#efe6cf', '#c9713f', '#5f7f9c'];
 /** How high the walls of a house are. */
 const storeys = (h: House, w: Ward) => (w.use === 'towers' ? h.tall * 1.15 : 0.45 + h.tall * 0.62);
+/** What the tools of a time let people pile up, from huts to six floors with a stair. */
+const HIGHER = [0.8, 0.85, 0.95, 1, 1.1, 1.25, 1.4, 1.35];
+const higher = (l: Look) => (STUFF[l.stuff].frame ? 1.5 : HIGHER[Math.min(7, l.era)]);
+/** Ages in which every house has a fire of its own and a pipe to lead the smoke out. */
+const smokes = (l: Look) => l.era >= 4 && l.era <= 7 && !STUFF[l.stuff].frame;
 
 export function paintSolid(g: G2, s: Show, v: View) {
   stand(g, v);
@@ -98,7 +106,7 @@ function quarter(q: Pen, s: Show, w: Ward, all: Thing[]) {
     if (!stands(s, w, h, k)) return;
     const f2 = shapeOf(h);
     const r = grain(w.i + 9, k);
-    const high = storeys(h, w) * (l.stuff === 'glass' || l.stuff === 'concrete' ? 1.5 : 1);
+    const high = storeys(h, w) * higher(l);
     const burnt = f && grain(w.i, k + 31) > back * 1.15;
     if (burnt || bare) {
       if (!burnt || grain(w.i, k + 32) > 0.2) {
@@ -110,6 +118,10 @@ function quarter(q: Pen, s: Show, w: Ward, all: Thing[]) {
     const wall = shade(rgb(l.wall), (r - 0.5) * 0.16);
     const mine = { ...l, wall: (wall[0] << 16) | (wall[1] << 8) | wall[2] };
     const top = shade(shop?.t.tint ? mix(roof, hex(shop.t.tint), 0.5) : roof, (grain(k, w.i) - 0.5) * 0.18);
+    if (w.use === 'towers' && STUFF[l.stuff].frame) {
+      all.push([deep(f2.m), () => tower(q, h.p, high, l, roof, r)]);
+      return;
+    }
     all.push([
       deep(f2.m),
       () => {
@@ -122,9 +134,17 @@ function quarter(q: Pen, s: Show, w: Ward, all: Thing[]) {
         }
         const legs = l.genes.plan === 'legs' ? 0.4 : 0;
         if (legs) for (const c of grow(h.p, 0.85)) drum(q, c, 0.07, 0, legs, hex('#6b5138'));
-        block(q, h.p, legs, high + legs, wall, null);
-        if (!legs) dressed(q, h.p, high, mine, r);
-        crownOf(q, h.p, high + legs, kind, top, wall);
+        // Carpenters let the upper floor hang over the street, where the ground costs nothing.
+        const hangs = l.stuff === 'wood' && l.era >= 3 && !legs && high > 1.1;
+        const upper = hangs ? grow(h.p, 1.1) : h.p;
+        if (hangs) block(q, h.p, 0, high * 0.5, shade(wall, -0.12), null);
+        block(q, upper, hangs ? high * 0.5 : legs, high + legs, wall, null);
+        if (!legs) dressed(q, upper, high, mine, r);
+        crownOf(q, upper, high + legs, kind, top, wall);
+        if (smokes(l) && kind !== 'flat' && q.z > 4 && r < 0.7) {
+          const at: Pt = [f2.m[0] + f2.u[0] * f2.long * 0.22, f2.m[1] + f2.u[1] * f2.long * 0.22];
+          block(q, square(at, 0.1), high, high + f2.wide * 0.5 + 0.45, hex('#8c5a48'));
+        }
       },
     ]);
   });

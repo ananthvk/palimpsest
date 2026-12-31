@@ -1,11 +1,13 @@
 // A small picture of a style: a few houses, a temple and a tower on a patch of ground, for the pages that talk about it.
 import type { Look } from '../../game/looks';
 import type { Pt } from '../../game/plan';
+import { STUFF } from '../../sim/building/stuff';
 import { block, drum, grow, square, type Pen } from './blocks';
 import { shrine } from './monuments';
 import { trace } from './roofs';
 import { cover, crownOf, dressed, plainRoof, towerOf } from './roofing';
 import { up } from './tilt';
+import { tower } from './towers';
 import { grain, hex, rgb } from './tint';
 
 export function sample(g: CanvasRenderingContext2D, l: Look, W: number, H: number, dry = false) {
@@ -49,7 +51,7 @@ export function sample(g: CanvasRenderingContext2D, l: Look, W: number, H: numbe
       ] as Pt[]
     ).map(([x, y]): Pt => [m[0] + (x * c - y * s) * r, m[1] + (x * s + y * c) * r]);
     const legs = l.genes.plan === 'legs' ? 0.5 : 0;
-    const h = l.stuff === 'glass' || l.stuff === 'concrete' ? 2 + 3 * grain(k, 2) : 1.2;
+    const h = STUFF[l.stuff].frame ? 1.6 + 1.4 * grain(k, 2) : 1.2;
     all.push([
       m,
       () => {
@@ -60,7 +62,12 @@ export function sample(g: CanvasRenderingContext2D, l: Look, W: number, H: numbe
       },
     ]);
   });
-  all.push([[5.8, 5.4], () => towerOf(q, [5.8, 5.4], 0.8, 3.4, l, roof)]);
+  const high = STUFF[l.stuff].frame;
+  all.push([
+    high ? [5.4, -5.2] : [5.8, 5.4],
+    () =>
+      high ? tower(q, square([5.4, -5.2], 1.2), 7, l, roof, 0.1) : towerOf(q, [5.8, 5.4], 0.8, 3.4, l, roof),
+  ]);
   all.sort((a, b) => a[0][0] + a[0][1] - b[0][0] - b[0][1]);
   for (const [, f] of all) f();
   g.restore();

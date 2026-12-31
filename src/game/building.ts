@@ -4,7 +4,7 @@ import type { Style } from '../sim/building';
 import { DOORS, PLANS, ROOFS, TOWERS, TRIMS } from '../sim/building/shapes';
 import { STUFF } from '../sim/building/stuff';
 import type { World } from '../sim/types';
-import type { Look } from './looks';
+import { styleIn, type Look } from './looks';
 
 export interface StyleD {
   id: number;
@@ -24,7 +24,7 @@ export interface StyleD {
 }
 const spoken = (s: Style) => {
   const g = s.genes;
-  return `${ROOFS[g.roof].says[0].toUpperCase()}${ROOFS[g.roof].says.slice(1)}, ${DOORS[g.door].says}, ${TOWERS[g.tower].says}. ${PLANS[g.plan].says[0].toUpperCase()}${PLANS[g.plan].says.slice(1)}. On the walls, ${TRIMS[g.trim].says}`;
+  return `${ROOFS[g.roof].says[0].toUpperCase()}${ROOFS[g.roof].says.slice(1)}, ${DOORS[g.door].says}, ${TOWERS[g.tower].says}. ${PLANS[g.plan].says[0].toUpperCase()}${PLANS[g.plan].says.slice(1)}. ${s.dress < 0.25 ? 'The walls are almost bare' : `On the walls, ${s.dress > 0.75 && g.trim !== 'plain' ? 'wherever there is room, ' : ''}${TRIMS[g.trim].says}`}`;
 };
 function read(w: World, s: Style, n: number, stuff: string): StyleD {
   const at = w.cities[s.city].cell;
@@ -41,7 +41,7 @@ function read(w: World, s: Style, n: number, stuff: string): StyleD {
     looks: spoken(s),
     from: (s.from ?? []).map(i => w.styles![i - 1].name),
     led: w.styles!.filter(x => x.from?.includes(s.id)).map(x => x.name),
-    look: { name: s.name, genes: s.genes, hue: s.hue, stuff, wall: STUFF[stuff].color },
+    look: { ...styleIn(w, s), stuff, wall: STUFF[stuff].color, era: s.era },
     dry: w.m.moist[at] < 0.32,
   };
 }

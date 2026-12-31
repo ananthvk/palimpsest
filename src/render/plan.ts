@@ -2,7 +2,8 @@
 // The living part (render/city/crowd.ts, air.ts) moves between and above them. All drawing is in the units of the plan.
 import { isStrange, hasMana } from '../sim/nature';
 import { alive, len, near, type House, type Plan, type Pt, type Use, type Ward } from '../game/plan';
-import { lookOf, type Look } from '../game/looks';
+import { lookOf, painted, type Look } from '../game/looks';
+import { STUFF } from '../sim/building/stuff';
 import type { CityLife } from '../game/citylife';
 import { quarters, type Quarter } from '../game/places';
 import { shops, thenOf, type Shop, type Then } from '../game/trades';
@@ -118,17 +119,26 @@ export function show(
     style: styleOf(l, t, p.in.dry, p.in.seed),
     trees: species(l),
     fruit: orchard(l),
-    look: w => tallest(lookOf(p.in.build, w, year), w, t),
+    look: w => lookIn(p, w, t),
     ash,
     under,
     ground: wild ? mix(base, rgb(leaf), 0.22) : base,
   };
 }
-/** Towers only stand because of steel, whatever the houses around them are made of. */
-const tallest = (l: Look, w: Ward, t: Then): Look =>
-  w.use !== 'towers' || t.era < 7
-    ? l
-    : { ...l, stuff: t.has('towers') ? 'glass' : 'concrete', wall: t.has('towers') ? 0x9fbcc6 : 0xbdbcb4 };
+/** What a quarter looks like in the year that is shown, by the tools of the time when it was last built. */
+function lookIn(p: Plan, w: Ward, t: Then): Look {
+  const ageOf = (y: number) => {
+    let era = p.in.rings[0]?.[2] ?? t.era;
+    for (const r of p.in.rings) if (r[0] <= y) era = r[2];
+    return era;
+  };
+  const l = lookOf(p.in.build, w, t.year, ageOf);
+  if (w.use !== 'towers' || t.era < 7 || STUFF[l.stuff].frame || !p.in.build) return l;
+  // Towers only stand because of steel, whatever the houses around them are made of.
+  const frames = (p.in.build?.log ?? []).filter(e => e[0] <= t.year && STUFF[e[2]].frame).map(e => e[2]);
+  const stuff = frames.length ? frames[w.i % frames.length] : 'concrete';
+  return { ...l, stuff, wall: painted(stuff, l) };
+}
 /** Roofs from above, by what a town is built of. Null leaves it to the age. */
 const ABOVE: Record<string, Stuff[]> = {
   hide: ['hut'],
@@ -137,6 +147,9 @@ const ABOVE: Record<string, Stuff[]> = {
   wood: ['wood', 'thatch', 'wood'],
   concrete: ['deck'],
   glass: ['glass', 'deck'],
+  framed: ['deck', 'tile', 'deck'],
+  pressed: ['deck', 'wood'],
+  printed: ['mud', 'deck'],
   crystal: ['glass'],
   living: ['thatch'],
 };

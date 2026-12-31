@@ -32,6 +32,8 @@ export interface Prophecy {
   n: number;
   odds: number;
   live: number;
+  /** What the last deed did to its odds, once that has been measured. */
+  moved?: { k: PowerKey; y: number; from: number; to: number };
   pay: number;
   state: 'hand' | 'open' | 'kept' | 'broken';
   at: number;

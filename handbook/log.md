@@ -174,6 +174,13 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Clearer play in two modes
+
+- Oracle: after a miracle every open prophecy says what the deed did to it, as in "Anoint a hero in year 524 helped this one: from unlikely to very likely". It is measured, not guessed: the same 16 futures with the same dice are run from just before the deed and from just after it. Differences under three runs in sixteen are left out, because they are as likely to be luck.
+- Among the gods: the page where one chooses what one was before also lists the pasts that are not open yet and what would open them (`src/game/waiting.ts`). In year 0 there was one choice and no word about more.
+- Balance played again with bots, Pantheon, six worlds each: doing nothing loses all, miracles alone win one, answering prayers alone wins one, both together win all six. Oracle: skill earns about three times the renown of luck.
+- Learned: comparing two measurements taken in different years mostly compares dice.
+
 ## Small news told in parts
 
 - The lines that came round most (ships lost, bread running out, cures, new calendars, letters in metal, holy plants, dying faiths, leaking heaps, marches, craft begun again) are now put together from parts in `src/sim/small-told.ts`. In a magic world of 2,000 years the most used sentence fell from 115 times to 36, elsewhere to between 32 and 57.

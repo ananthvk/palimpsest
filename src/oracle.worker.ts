@@ -43,7 +43,7 @@ function obey(d: ToOracle) {
     });
   } else {
     // A newer reading of the same prophecies replaces one that is still being taken.
-    crew.forget(key => key === 'live');
+    crew.forget(key => key === 'live' || (d.key === 'before' && key === 'before'));
     crew.add(d.key, { kind: 'cast', f: d.f, ps: d.ps, salt: d.salt }, d.runs, true, seen => {
       const sum = d.ps.map((_, i) => (seen as number[][]).reduce((n, r) => n + r[i], 0));
       answer({ t: 'odds', key: d.key, odds: sum.map(s => (s + 0.35) / (d.runs + 0.7)), runs: d.runs });

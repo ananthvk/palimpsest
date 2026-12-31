@@ -353,6 +353,12 @@ function Said({ p, y }: { p: Prophecy; y: number }) {
               {p.pay} renown, {Math.max(0, p.by - y)} years left
             </b>
           </span>
+          {p.moved && (
+            <span className={`moved ${p.moved.to > p.moved.from ? 'up' : 'down'}`}>
+              {PW[p.moved.k].name} in year {p.moved.y} {p.moved.to > p.moved.from ? 'helped' : 'hurt'} this one:
+              from {odds(p.moved.from)} to {odds(p.moved.to)}
+            </span>
+          )}
           <span className="rowbtn helps">
             {helps(p).map(([k, c, a, b], i) => {
               const cost = priceOf(E.f!.game!, PW[k]);

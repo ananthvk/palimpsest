@@ -1,4 +1,5 @@
 // The gods of a world where gods come and go: who they are, what they were, who may be next, and being one of them.
+import type { WaitD } from '../game/waiting';
 import { upper } from '../sim/core';
 import { useEffect, useState } from 'react';
 import type { CultD, GodD, HeavenD, SeatD, TableD } from '../game/heaven';
@@ -478,6 +479,7 @@ function One({ g, d, theft }: { g: God; d: GodD; theft: number }) {
 /** Choosing what to have been. */
 function Birth({ close }: { close: () => void }) {
   const all = useAnswer<SeatD[]>('seats', 0, 1);
+  const later = useAnswer<WaitD[]>('waiting', 0, 1);
   const [code, setCode] = useState(-1);
   const [own, setOwn] = useState<number[]>([0]);
   const [name, setName] = useState('');
@@ -565,6 +567,19 @@ function Birth({ close }: { close: () => void }) {
           </li>
         ))}
       </ul>
+      {!!later?.length && (
+        <>
+          <h3>Not yet in this world</h3>
+          <p>You can become a god in any year. Let time run, and more pasts open.</p>
+          <ul className="notyet">
+            {later.map(x => (
+              <li key={x.what}>
+                <b>{x.what}.</b> {x.needs}.
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <button onClick={close}>Not now</button>
     </>
   );

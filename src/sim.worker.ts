@@ -11,7 +11,7 @@ import { sitesOf } from './game/sites';
 import { openHeaven } from './sim/divine';
 import { step } from './sim/step';
 import { local } from './sim/nature';
-import { POWERS, PW, type Act } from './sim/powers';
+import { POWERS, PW, type Act, type PowerKey } from './sim/powers';
 import { freeze, freezeLight, thaw, type Frozen } from './sim/snapshot';
 import { F, P, cellsOf, index, know, upper } from './sim/core';
 import { outcome } from './game/outcome';
@@ -381,7 +381,7 @@ function tick() {
     if (game.phase !== 'live' && speed) {
       speed = 0;
       frame();
-    } else if (game.phase === 'live' && w.year % 10 === 0) live();
+    } else if (game.phase === 'live' && w.year % 10 === 0 && !(deed && Math.abs(w.year - deed.y) < 20)) live();
   }
   if (ripples.length) tell();
   if (w.pan && !w.pan.free && w.pan.phase !== 'live' && !ended) {
@@ -491,6 +491,37 @@ function live() {
   liveIds = ps.map(p => p.id);
 }
 let liveIds: number[] = [];
+/**
+ * The last deed, whose effect on the prophecies is being measured. The same futures are run from just before it and from
+ * just after it, with the same dice, so that a difference is the work of the deed.
+ */
+let deed: { k: PowerKey; y: number; ids: number[]; before?: number[]; after?: number[] } | null = null;
+const DEED_RUNS = 16;
+/** Smaller differences than this are as likely to be luck. */
+const SURE = 0.17;
+function weigh(k: PowerKey, before: Frozen) {
+  const ps = game!.said.filter(p => p.state === 'open');
+  if (!ps.length || !port) return;
+  const both = { t: 'cast', ps, runs: DEED_RUNS, salt: w.year } as const;
+  deed = { k, y: w.year, ids: ps.map(p => p.id) };
+  liveIds = deed.ids;
+  port.postMessage({ ...both, key: 'before', f: before });
+  port.postMessage({ ...both, key: 'live', f: freezeLight(w) });
+}
+function weighed(key: string, odds: number[]) {
+  if (!deed || !game || odds.length !== deed.ids.length) return;
+  if (key === 'before') deed.before = odds;
+  else deed.after = odds;
+  const { k, y, ids, before, after } = deed;
+  if (!before || !after) return;
+  for (const p of game.said) {
+    const i = ids.indexOf(p.id);
+    if (i < 0) continue;
+    if (Math.abs(after[i] - before[i]) > SURE) p.moved = { k, y, from: before[i], to: after[i] };
+    else if (p.moved && p.moved.y < y - 10) delete p.moved;
+  }
+  deed = null;
+}
 let pool: ReturnType<typeof candidates> = [];
 function draw() {
   if (!game || !port) return;
@@ -540,6 +571,7 @@ function onOracle(d: FromOracle) {
     game.hand = deal(game, pool, handSize(game));
     frame();
   }
+  if (d.key === 'before' || d.key === 'live') weighed(d.key, d.odds);
   if (d.key === 'live') {
     for (const p of game.said) {
       const i = liveIds.indexOf(p.id);
@@ -819,6 +851,7 @@ function obey(d: ToWorker) {
         !bound() && ripples.length < 6 && !ripples.some(r => r.k === d.k && w.year - r.y < 10)
           ? freezeLight(w)
           : null;
+      const before = game ? (was ?? freezeLight(w)) : null;
       const err = doAct(x);
       if (!err) {
         save.acts.push(x);
@@ -826,7 +859,7 @@ function obey(d: ToWorker) {
         if (game) {
           game.inf -= cost;
           game.used = (game.used ?? 0) + 1;
-          live();
+          weigh(d.k, before!);
         }
       }
       send({ t: 'acted', err, k: d.k });

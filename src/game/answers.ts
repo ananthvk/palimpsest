@@ -39,6 +39,7 @@ import { dramas } from './dramas';
 import { callingsAt, lifeOf, livesOf } from './lives';
 import { believed } from './believed';
 import { heavenPage, seatsPage, tablePage } from './heaven';
+import { waitingPage } from './waiting';
 import { voices } from './voices';
 import { gangPage, shadows, streets, underworld } from './outlaws';
 import { bible } from './bible';
@@ -139,6 +140,7 @@ export const ANSWERS: Record<string, Answer> = {
   heaven: heavenPage,
   authorities: tablePage,
   seats: seatsPage,
+  waiting: waitingPage,
   sacred,
   civic: civicOf,
   arts: artsOf,
@@ -176,4 +178,5 @@ export const INVENTED = new Set([
   'cityNames',
   'heaven',
   'seats',
+  'waiting',
 ]);

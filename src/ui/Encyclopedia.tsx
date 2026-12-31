@@ -7,6 +7,7 @@ import { plainWear } from '../game/ways/wear';
 import { isStrange, hasMana } from '../sim/nature';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { TABS } from './extra';
+import './css/shelves.css';
 import { Plate } from './Plate';
 import { show } from './Inspector';
 import { E, CLOSE, useEngine } from './engine';
@@ -637,33 +638,61 @@ function Tree({ n }: { n: Nature }) {
     </div>
   );
 }
-/** The headings the tabs are filed under, for the list a phone shows. A tab not named here goes last. */
+/** The headings the pages are filed under. A page not named here goes under a heading of its own, at the end. */
 const GROUPS: [string, Tab[]][] = [
-  ['Land and life', ['world', 'beasts', 'plants', 'monsters', 'matter', 'time', 'beyond']],
-  ['People and what they make', ['folk', 'scripts', 'money', 'works', 'building', 'art', 'relics', 'metals']],
-  ['Belief and knowledge', ['gods', 'dead', 'magic', 'sky', 'questions', 'learning', 'medicine', 'minds']],
-  ['Troubles and powers', ['alliances', 'outlaws', 'woes', 'energy', 'waste']],
+  ['Land and life', ['fiction', 'world', 'beasts', 'plants', 'monsters', 'matter', 'woes', 'time', 'beyond']],
+  ['People', ['folk', 'classes', 'journeys', 'games', 'scripts', 'learning', 'questions']],
+  ['Things made', ['works', 'building', 'art', 'relics', 'metals', 'medicine', 'energy', 'waste', 'minds']],
+  ['Power and money', ['wars', 'alliances', 'cases', 'outlaws', 'money', 'traders']],
+  ['Belief', ['gods', 'sky', 'dead', 'magic']],
 ];
+type Page = [key: Tab, name: string];
+/** The pages there are, under their headings, without empty ones. */
+function filed(tabs: Page[]): [string, Page[]][] {
+  const known = GROUPS.flatMap(g => g[1]);
+  const rest = tabs.map(t => t[0]).filter(k => !known.includes(k));
+  return [...GROUPS, ['More', rest] as [string, Tab[]]]
+    .map(([name, keys]) => [name, tabs.filter(t => keys.includes(t[0]))] as [string, Page[]])
+    .filter(([, here]) => here.length);
+}
+/** On a wide screen: the headings, and below them the pages of the one that is open. */
+function TabRows({ tabs, tab, go }: { tabs: Page[]; tab: Tab; go: (t: Tab) => void }) {
+  const groups = filed(tabs);
+  const open = groups.find(([, here]) => here.some(t => t[0] === tab)) ?? groups[0];
+  return (
+    <nav className="shelves" aria-label="Pages">
+      <div className="rowbtn">
+        {groups.map(([name, here]) => (
+          <button key={name} aria-pressed={name === open[0]} onClick={() => name !== open[0] && go(here[0][0])}>
+            {name}
+          </button>
+        ))}
+      </div>
+      <div className="pages">
+        {open[1].map(([k, name]) => (
+          <button key={k} aria-current={k === tab ? 'page' : undefined} onClick={() => go(k)}>
+            {name}
+          </button>
+        ))}
+      </div>
+    </nav>
+  );
+}
 /** Two dozen buttons fill a phone, so there the pages are one grouped list. */
-function TabPicker({ tabs, tab, go }: { tabs: [Tab, string][]; tab: Tab; go: (t: Tab) => void }) {
-  const filed = GROUPS.flatMap(g => g[1]);
-  const rest = tabs.map(t => t[0]).filter(k => !filed.includes(k));
+function TabPicker({ tabs, tab, go }: { tabs: Page[]; tab: Tab; go: (t: Tab) => void }) {
   return (
     <label className="tabpick">
       Page
       <select value={tab} onChange={x => go(x.target.value as Tab)}>
-        {[...GROUPS, ['More', rest] as [string, Tab[]]].map(([name, keys]) => {
-          const here = tabs.filter(t => keys.includes(t[0]));
-          return here.length ? (
-            <optgroup key={name} label={name}>
-              {here.map(([k, t]) => (
-                <option key={k} value={k}>
-                  {t}
-                </option>
-              ))}
-            </optgroup>
-          ) : null;
-        })}
+        {filed(tabs).map(([name, here]) => (
+          <optgroup key={name} label={name}>
+            {here.map(([k, t]) => (
+              <option key={k} value={k}>
+                {t}
+              </option>
+            ))}
+          </optgroup>
+        ))}
       </select>
     </label>
   );
@@ -737,13 +766,7 @@ export default function Encyclopedia({ close: shut }: { close: () => void }) {
           <button onClick={shut}>Close</button>
         </header>
         <TabPicker tabs={tabs} tab={tab} go={go} />
-        <nav className="rowbtn">
-          {tabs.map(([k, t]) => (
-            <button key={k} aria-pressed={tab === k} onClick={() => go(k)}>
-              {t}
-            </button>
-          ))}
-        </nav>
+        <TabRows tabs={tabs} tab={tab} go={go} />
         {!E.pages.all && (
           <p className="found">
             {have} of {of} pages written. A page is written when{' '}

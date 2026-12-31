@@ -1,0 +1,27 @@
+/* The pages of the encyclopedia on a wide screen: headings, and the pages under the open one. */
+.shelves {
+  margin-bottom: 1rem;
+}
+.shelves .pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.3rem;
+  margin-top: 0.5rem;
+  border-bottom: 1px solid #1b323e2e;
+}
+.shelves .pages button {
+  all: unset;
+  padding: 0.55rem 0;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+}
+.shelves .pages button:hover {
+  border-color: #1b323e44;
+}
+.shelves .pages button[aria-current] {
+  font-weight: 700;
+  border-color: var(--saffron);
+}
+.shelves .pages button:focus-visible {
+  outline: 2px solid var(--saffron);
+}

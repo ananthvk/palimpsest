@@ -174,6 +174,10 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## The encyclopedia has shelves
+
+- Twenty-seven pages stood in one row of buttons. On a wide screen there are now five headings, and under them the pages of the one that is open. A phone keeps its grouped list. Both read the same table, `GROUPS` in `Encyclopedia.tsx`.
+
 ## A few loud lines in more ways
 
 - Read three worlds of seventeen hundred years. No line comes back more than about fourteen times in one world. The three loudest ones (a beast that is refused its tribute, a forbidden game, a heaven that falls) have more wordings now.

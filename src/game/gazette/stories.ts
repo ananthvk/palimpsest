@@ -90,7 +90,7 @@ export const STORIES: Record<string, Story> = {
           `The ${W.name} has ended exactly as ${d.ruler} always said it would. Nobody remembers when that was said, and nobody has asked`,
         ],
         [
-          `The ${W.name} is over. ${W.result ? `${outcome(w, W)}. ` : ''}It lasted ${W.to - W.from || 'less than one'} ${W.to - W.from > 1 ? 'years' : 'year'} and cost ${dead(W.dead)} lives`,
+          `The ${W.name} is over. ${W.result ? `${outcome(d.w, W)}. ` : ''}It lasted ${W.to - W.from || 'less than one'} ${W.to - W.from > 1 ? 'years' : 'year'} and cost ${dead(W.dead)} lives`,
         ],
       ];
     },

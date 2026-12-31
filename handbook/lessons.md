@@ -35,3 +35,24 @@ Chrome at phone width stops putting the WebGL canvas on the screen when a solid,
 - **A line used in every raid of every century** is worse than no line. Count with `scripts/repeats.ts`. Lines built from parts (`woven`) help more than longer lists, and picking each part by turns makes the lists march in step, so pick among the rested half by chance.
 - **Two files can want one name.** `src/sim/causes.ts` and a folder `causes/` are the same import. Look before naming a folder.
 - **Tests that live whole worlds** need a file of their own, or they wait for each other and run into the time limit.
+
+## Patterns that came back
+
+Taken from the "Learned" lines of [log.md](log.md), because each of them bit more than once.
+
+- **A bad number is nearly always a mistake in a law,** not a wrong setting. Look for the cause before turning a dial.
+- **A small fixed gift every year is never small** once ten systems give it. Take a share, not an amount. This is how giants became immortal.
+- **A limit on the cheap way does more for variety** than any bonus on the others. It was so for waste, for energy and for miracles.
+- **Gains without a price spread until everybody has all of them.** It was so for traits, magic, wings and wits.
+- **A state with no way out swallows every story.** Give each one a way back.
+- **The first version of a new law is far too loud.** 338 riots, forty tellings of one deed, a general strike every five years. Count before reading.
+- **Jokes picked one by one do not add up to an idea.** Start from one cause and let the rest follow.
+- **A line about a real cause beats ten lines to choose from.** The cause is never the same twice.
+- **A count is a poor stand-in for a fact.** Ask what a people knows, not how much.
+- **A search for the best player finds the worst rule.** Look at what the winners do. They had found one miracle to repeat.
+- **Choose on one set of worlds, measure on another.**
+- **Compare a dozen at once.** One people always looks fine. Twelve showed that all of them wore cotton.
+- **Measure distance with `apart`.** On a round world, distance by hand is wrong.
+- **A circle of imports can pass every test and still stop the built site.** Look at the build. Calls against the order of files go through `src/sim/hooks.ts`.
+- **Ask `isReal(w)` or `livingPeoples`** before anything is made up about a people or asked of its language.
+- **Another agent's report is a lead, not a finding.** Check each claim in the game first.

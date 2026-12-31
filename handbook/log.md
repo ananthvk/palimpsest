@@ -2,6 +2,13 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## The whole context is in the repo
+
+- What: `vision.md` has the owner's purpose in full and a table of which word is the latest. `decisions.md` has the reasons that were only in the chat. `requests.md` begins with the asks of the first two days and ends with what was built differently from what was asked. `lessons.md` gathers the mistakes that came back. `agents.md` is new, for Claude Code, OpenCode, Codex and several agents at once.
+- Why: the owner will go on with other agents, and wants none of them to need the chat.
+- **Fixed:** the hook that checks maths after an edit looked only at files directly in `src/sim`, not in its folders. The lint and the tests always looked at all.
+- Learned: wishes that replace each other are the hardest thing to read from a list. Write down which one holds.
+
 ## Names, reasons and faiths that come from the place
 - **Town names** are made from what the founders saw: `src/sim/placewords.ts` reads the ground, the rivers, the animals, the realm and its wars. Before, the first half of a name was one of twelve words, whatever the place was like. Languages have fourteen more old words (reed, marsh, ford, bear, deer, fox, crane, ox, thorn, palm, cloud, thunder, clay, cliff), each with a picture that a sign can begin as.
 - **Reasons for war** over lost land and old defeats name the land and the war (`lostLand`, `oldWounds` in `pretexts.ts`).
@@ -712,7 +719,7 @@ Drive the engine with `window.elsewhen.start` and `select` to reach pages quickl
 
 ### Middle-earth and the way to add others
 
-**What.** A section "Fiction" on the title page, a generic way to open a world from a file of data (`src/sim/fiction/`), Middle-earth as the first, two laws of its own, and a page "About this world". See [fiction.md](../fiction.md).
+**What.** A section "Fiction" on the title page, a generic way to open a world from a file of data (`src/sim/fiction/`), Middle-earth as the first, two laws of its own, and a page "About this world". See [fiction.md](fiction.md).
 
 **Why.** The owner wanted favourite books as playable worlds with their real names.
 
@@ -804,7 +811,7 @@ The same shape is used wherever something could run away: what holds a thing up 
 
 **What.** `src/sim/divine/things.ts` is a table of 22 things that people live with and end up talking to: a mountain, one that smokes, a river, a warm spring, an old wood, the sea, fog, ice, a dune that sings, a hole in a hill, a stone that fell, bees, locusts, spiders, crows, snakes, wolves, herds, a whale, a crossroads, a bell, a furnace. Each says where it is found and what a god out of it would be a god of. Six more ideas are prayed to: the moon, rain, wind, the fire in the kitchen, justice, sleep. Four authorities are new: the moon, the wind, the hearth, all that crawls. Worlds made from nothing use their own creatures, not bees.
 
-**Why.** Ananth played a pantheon and met trees and plants. Counted over six worlds he was right: 35 of 75 gods had been a wood or a plant, and forests were an authority of two gods in three, because beasts, blights and herbs all brought one along.
+**Why.** The owner played a pantheon and met trees and plants. Counted over six worlds that was right: 35 of 75 gods had been a wood or a plant, and forests were an authority of two gods in three, because beasts, blights and herbs all brought one along.
 
 **Now.** Over nine worlds no origin makes more than a fifth of the gods. What is prayed to already makes room for something else, so the second wood has a third of the chance of the first. Mean power and rank by origin lie close together, and none leads in all three runs.
 

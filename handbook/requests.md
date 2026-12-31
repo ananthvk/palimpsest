@@ -1,16 +1,46 @@
 # What the owner asked for
 
-The big list of 30 December, item by item, so none is lost if the work changes hands. Tick an item when it is live, and say where it is. Standing wishes come first because they apply to everything.
+Every wish, item by item, so none is lost if the work changes hands. Tick an item when it is live. **When the owner asks for something new, add a row here before starting on it.** Where two wishes disagree, the later one holds, see "Which word is the latest" in [vision.md](vision.md). Standing wishes come first because they apply to everything.
 
 ## Standing wishes
 
 - The game should be a generator of whole histories and stories, rich enough to write a novel from, rooted in how things really work and never generic.
-- Work without asking. When everything here is done, stop and wait for the owner.
+- Work without asking. When everything here is done, keep refining what exists until the owner says stop. (An earlier "stop and wait" was taken back.)
 - The default Sandbox stays exactly as it plays today. New ways to play are new modes, presets or settings.
 - Everything new that moves, decorates or takes attention can be switched off, and the choice is kept in the browser. It must never annoy.
 - Everything follows from terrain and environment, and evolves from there. That is the main goal of the project. Nothing hard-coded where it could grow, and it should all be one connected world.
 - Earth should be like Earth. The other worlds go crazy.
 - Every commit has a title, then a description that says what changed and why.
+- Put each piece live as soon as it works, so that the owner can look at it. Report back when a whole list is done, and name what was left out or simplified.
+- Whatever the owner says and whatever is decided is written down in this repo, so that any agent can carry on.
+
+## The first asks, 29 and 30 December
+
+| | Item | Notes |
+| --- | --- | --- |
+| [x] | **A history that writes itself** | Terrain, resources, peoples, faiths, enmity, trade and realms that form on their own. No fixed rules, only simple laws |
+| [x] | **Blending at borders** | Mixed cultures, faiths and tongues where realms meet |
+| [x] | **A map and a timeline of empires** | Who ruled what and when, and the map of any year |
+| [x] | **Play god, or watch** | A creative Sandbox, and at least one mode with a real game loop, found by playtesting |
+| [x] | **Every name generated** | People, kings, countries, everything |
+| [x] | **A static site in TypeScript** | No server, libraries of our choice, on Cloudflare Pages under the owner's domain |
+| [x] | **Borders that stay thin** | They grew thick and jagged while dragging on a phone |
+| [x] | **Pictures, not dots** | Better signs for towns, and people, carts and ships that move |
+| [x] | **From stone to the stars** | Ages up to nuclear weapons, space and beyond |
+| [x] | **Peoples that stand still** | Some stagnate, which invites the player. Discovery is partly luck. Both can be switched off |
+| [x] | **Worlds other than Earth** | One core of rules with presets: Earth, magic, everything generated |
+| [x] | **A sidebar of world events** | The most important ones, on screens with room |
+| [x] | **An encyclopedia** | Plants, beasts, metals, monsters, lands, with generated pictures. Blank at first in the games, filled by playing |
+| [x] | **City maps by algorithm** | Streets and buildings too |
+| [x] | **Remnants** | Ruins after a fall, and new civilisation over old |
+| [x] | **Scripts and samples of each language** | The interface stays English |
+| [x] | **A better looking interface** | With the advice of two public skill collections, see [interface.md](interface.md) |
+| [x] | **A handbook for agents** | Decisions, reasons, lessons, pointers to files, with `AGENTS.md`, `CLAUDE.md`, skills, hooks and helpers |
+| [x] | **Well optimised** | Three.js and Rust were suggestions. Both were measured and left out, see [decisions.md](decisions.md) |
+| [x] | **Difficulty, and cleverer rivals** | Five levels. The clever gods were bred offline by a genetic search |
+| open | **Rivals that learn from the player** | The owner's words can be read as "do" or "do not". Ask before building |
+| [x] | **The map on the owner's phone** | It said that WebGL 2 is missing. There is another way to draw now. The owner has not confirmed that it works there |
+| [x] | **A playtest report by another agent** | Used as advice. What held up was fixed |
 
 ## The list
 
@@ -175,11 +205,7 @@ Dictated on the afternoon of 30 December. It comes after the first list.
 | [x] | **Gifts and curses for the one you follow** | In the Sandbox, touch the person you follow: make them a genius, shower them with coins, hand them a rare material, send them a revelation, or curse them. Each has a price or a consequence in their life |
 | [x] | **Right names in the towns of the real Earth** | Quarters were called Hill and schools Wolf school. They are named by where they lie and what they are for |
 
-## Where the unfinished parts are
-
-Twelve helpers began on 30 December and were stopped halfway. The owner then asked for fewer helpers, so the rest is done one part at a time. Each part waits on its own branch, pushed to GitHub, and is merged when it works: `s/court`, `s/races`, `s/gods`. A branch that is merged is struck from this list.
-
-## Overnight, Dec 30 to 31
+## Overnight, Dec 30 to 31, and since
 
 Asked to go on without questions: finish the list above, then playtest, steady, tune and improve all night. A review by somebody else came with it, to be used where it makes sense.
 
@@ -219,3 +245,17 @@ Asked to go on without questions: finish the list above, then playtest, steady, 
 | [x] | **Land that sinks or rises is remembered** | When the ground is lowered under a town, it becomes a drowned ruin with its history, and the people know: refugees, news, memory, faith, myths, trade routes. The same for land that rises. |
 | [x] | **Credits** | The readme has a section that names the games, books and comics that inspired the game. Only there |
 | [ ] | **The repo remembers everything** | Every wish, thought and decision so far, the vision, the architecture and the core rules are written down here, and each new one as it comes, so that another agent can carry on from the repo alone. This one never ends |
+| [x] | **Trade routes that can be seen** | Roads and sea lanes where much is carried, thicker the more goes along them |
+| [x] | **Rain shadows and currents** | The owner asked whether mountains keep the rain and warm and cold water shape the coasts. They do, see the Winds and Climate maps and `src/sim/airs.ts` |
+| [x] | **A guide for a player** | One file in plain words with everything the game does: [GUIDE.md](../GUIDE.md). Keep it true |
+| [x] | **Any agent can carry on** | The owner may use Claude Code, OpenCode and Codex, also at the same time. See [agents.md](agents.md) |
+
+## Built differently from what was asked
+
+So that nobody takes these for finished as asked, or for mistakes.
+
+- **Maps of the worlds from books** follow the known geography but are our own drawings. The owner asked for exact ones.
+- **One world runs on one core.** Only possible futures are shared among cores. Measured, see [decisions.md](decisions.md).
+- **Old saves and links** play out differently after a change to the laws. The owner accepts that for now.
+- **Local storage** became a database in the browser, because it holds too little.
+- **Going from one world to another after death** is not built. The owner called it an idea.

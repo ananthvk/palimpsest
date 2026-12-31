@@ -1,6 +1,6 @@
 # Decisions
 
-Newest first within each group. Each one says what else was possible.
+Each one says what else was possible, and why this was chosen. Look here before undoing something that seems odd. Add a new one in the same commit as the work, and say whether it was the owner's word or ours, when that matters.
 
 ## Simulation
 
@@ -16,17 +16,53 @@ Newest first within each group. Each one says what else was possible.
 
 - **Many worlds at once, but one world on one core.** Whole futures are independent, so they are shared out among cores (`src/futures/`). One year of one world is not: about a hundred laws run in a fixed order, each reading what the one before it wrote, and none takes a tenth of the time (`scripts/laws-cost.ts`). Splitting it would mean shared memory, which needs special headers, and copying the world between cores several times a year, for a small gain. Making the laws cheaper gave more for less.
 
+- **Giants are broken by causes, not by a limit on size.** Twice the owner saw one realm hold the whole map. A cap would have been one line. Instead distance, difference, taxes and the lack of a common enemy make regions leave ([log.md](log.md), "Nobody holds the whole world for ever"). A large empire now and then is fine, one that lasts for ever is not.
+- **Climate is worked out once, when a world is made.** Wind, rain shadow and currents decide it, and simulating weather each year would cost much for little. On the real Earth map 14 of 22 places that were checked get exactly their Köppen class, the others a neighbouring one (`scripts/climate.ts`). Magic may bend the climate later, and rain that is called is taken from a neighbour.
+- **Coal and oil come from the deep past,** worked out once before year one, and not from dice. The owner's idea.
+- **In made up worlds, buried things have the names people give them,** and show only once somebody has found them. "Uranium" beside a dragon broke the mood. The other choice was to leave them out, but the ground should hold what physics puts there.
+- **Mana, not atoms, carries a magic world.** One world ran 95% on atoms. No source may take over everywhere, and a recovery after a fall takes another road, because the easy coal is gone.
+- **The world is round, the map is flat.** East and west are joined for everything, through `apart` in `around.ts`. Only the shape setting can give a world a true edge.
+- **What moves on the roads follows from what a people really knows,** never from a count of crafts. Counting gave wizards lorries.
+- **Tellers only turn the laws.** A storyteller makes things likelier or rarer and never makes one happen. "Nobody" is the default and leaves the laws as they stand. Names are our own.
+
+## Faiths, gods, magic and souls
+
+- **Worship is power,** one law for all. A hero, a king, a beast, a tree or a machine can climb by it, and falls when the prayers stop. The other choice was a fixed heaven, which is what the older Pantheon still has.
+- **Ideas give birth to gods, things do not wake up.** Who prays to the sun gets a god of the sun, with authority over light, paid from its worship. The sun itself is never touched. The owner was unsure here, this reading was ours.
+- **A god that holds too much splits.** The owner's idea, so that nobody runs away with the game. Signs come first, some divinity is lost into the world, and the player is bound by it too.
+- **Letting it out must not be a loop.** An unstable god can shed divinity through calamities. The owner feared that a huge god would do so for ever. So strain comes back faster with size, and each calamity costs more faith than the one before.
+- **What beats what follows from qualities.** Each authority has a few (hot or cold, still or moving) and the table is computed from them. So worlds from nothing get a table that makes sense, and one table decides both fights and which authorities can live in one god.
+- **Origins of gods are balanced by counting.** Nearly half had been plants. What is prayed to already makes room for something else.
+- **Souls are not spirits.** Souls are a ledger that balances, spirits are something that happened to somebody. Neither exists in Earth worlds. Rebirth and going back in time are off unless switched on. Moving to another world after death is an idea only.
+- **Faiths are built from kinds of teachings,** what is asked about food, fasts, burial, pictures, war and money. A mixture never carries the name of a real religion. Real faiths appear only in "Our own past", described and not judged.
+- **Magic has two pages,** what its people believe and what is true. The gap between them is where the stories are.
+- **Real peoples are left alone.** In "Our own past" they all have the same numbers, and laws that would make things up about them do not run (`MADE_UP` in `step.ts`, `livingPeoples` in `src/game/living.ts`).
+- **Worlds from books are packs of data** that can be taken out one by one, should a rights holder object. Names are facts and are used. Published maps and texts are other people's work and are not copied, although the owner asked for exact maps.
+
+## Judging and tuning
+
+- **A score from plain numbers, no machine learning.** The owner offered both. Ranges from real history can be read and argued with, a trained judge cannot. Many random worlds and a simple search (`scripts/tune.ts`) do the rest.
+- **Realism is a fence, not a goal.** The owner warned of Goodhart's law. Drama and variety are measured beside the score and never added to it, tuning is checked on seeds it has not seen, and somebody still reads samples. See [scoring.md](scoring.md).
+- **Made up worlds are not held to the pace of the Earth,** only to the shape of history.
+- **From an outside review** (December 30) these were taken up: tests over many seeds, "Why it happened", two peoples side by side, layers under a town, lives tied to large events, speed measured over long games. Reviews by others are advice and not orders, and the owner says so each time.
+
 ## Game
 
 - **Honest odds and honest consequences.** The Oracle runs the future. "What did my miracle change" compares worlds with and without it. Players notice when a game flatters them.
 - **Prayers and plots** exist because the middle of the Pantheon was empty: power filled up and there was no obvious thing to do. A real problem somewhere on the map is the best prompt.
 - **No tutorial.** Hints appear once, where they apply.
 
+- **A bend belongs to its mode.** Only `src/sim/bends.ts` may make a game kinder or faster than life, so that the stories of the default stay honest. See [vision.md](vision.md).
+- **The laws are open in the Sandbox and shut in the games** until the player allows cheats, and then the world is marked.
+- **A click never zooms out.** It goes near enough to see the thing, or only centres it.
+
 ## Drawing
 
 - **Raw WebGL, no three.js.** Suggested by the owner and measured. The map is one triangle with one shader, so there are no meshes, cameras or materials for three.js to manage. Our whole page is about 145 kB compressed, so three.js would roughly double the download, and the same shader would run at the same speed. It would earn its place if the game gained true 3D scenes.
 - **No Rust or WASM for now.** Measured with `scripts/profile.ts`: a year of a medium world takes 3 to 5 ms, in its own thread, so it never holds up the picture. The time is spread over some twenty functions with none above 13%, so there is no hot loop to move out. A rewrite of 200 kB of rules would buy perhaps twice the speed on the fastest setting only, and would cost a second language, a build chain and shared-memory copies. Reconsider if a world grows past about 60,000 provinces, or if the Oracle's futures need ten times more runs.
 - **Where the time really goes** (`scripts/speed.mjs`, phone size, processor slowed four times): almost all of it is filling pixels, under 15% is our script. So the work goes into drawing fewer pixels less often: baked land while moving, cached figures, close-up scenery drawn with a margin and then slid, text widths remembered.
+- **A second way to draw without WebGL 2.** The owner's phone refused it although the phone has it, probably after a crash of the graphics. Not confirmed on that phone yet.
+- **Clips behind the title page.** A live world made it lag. `scripts/clips.mjs` records them from the game. Phones get smaller, upright ones. The price is about 50 MB in the repo, so replace clips rather than adding more.
 - **Icons are drawn in code.** No image files, and they can take a realm's colours.
 - **Arms are inherited.** A realm that breaks away keeps its parent's sign on a new field, so families of realms can be seen.
 
@@ -34,5 +70,9 @@ Newest first within each group. Each one says what else was possible.
 
 ## Project
 
+- **A static site on Cloudflare Pages,** linked to the GitHub repo, so that a push is a deploy. The owner wanted no server. Everything a player keeps stays in their browser.
+- **Worlds are kept in IndexedDB, not in local storage** (`src/shelf.ts`). The owner said local storage, which holds about 5 MB, too little for one world. Settings and small choices do use local storage.
+- **TypeScript, React for the panels, nothing else at run time.** React because the panels are many and change often. The map and the simulation use no library.
+- **Prettier and ESLint decide the layout.** The owner could not read the first, condensed code. Readability counts as a feature.
 - **Straight to `main`.** One author at a time, deploys take a minute, and the tests are quick.
 - **Public repo named `palimpsest`, game named Elsewhen.** The first name was thought too obscure.

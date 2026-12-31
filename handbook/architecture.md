@@ -14,6 +14,10 @@ MapView: WebGL land + 2D canvas           sends frames and answers           for
 - **`E`** (`src/ui/engine.ts`) holds interface state: current frame, layers, selection, camera flights, notes. Components read it and re-render on `E.bump()`. It is also `window.elsewhen`, which the browser scripts use.
 - **`archive.ts`** keeps the past for the timeline: changes every five years and a full copy every two centuries.
 - **A world is `Save`**: config, list of acts, year, mode. `link.ts` packs it into a URL. Loading replays it.
+- **Kept worlds** (`src/shelf.ts`): the page and the worker each put their half into the browser's IndexedDB, so a world opens where it was left. Small choices are in local storage through `remember` and `recall`. A world can be written to a file and read back.
+- **`src/gate.ts`** makes a worker wait when a world needs the data of the real Earth, which is loaded only then.
+- **The page keeps the chronicle, the worker does not.** An answer that needs events gets them with the question.
+- **Deploying:** Cloudflare Pages builds every push to `main` and puts it on https://history.328080.xyz and https://elsewhen-dl7.pages.dev. The check "Cloudflare Pages" on the commit in GitHub says whether it worked.
 - **Snapshots** (`src/sim/snapshot.ts`): the worker freezes the world now and then, so rewinding replays only a little.
 
 ## Where things are
@@ -52,6 +56,12 @@ MapView: WebGL land + 2D canvas           sends frames and answers           for
 | `magic/`, `souls/`, `spirits/`, `after/`, `blood/`, `bloodline/`, `goingback.ts` | Powers beside nature, the dead, mixed blood, gifts that run in families |
 | `beasts.ts`, `beastmind.ts`, `peoples.ts`, `morekinds.ts`, `creatures.ts`, `fantasy.ts` | Great beasts, and every kind of people |
 | `machines/`, `late.ts`, `surfaces.ts` | Minds that are made, the last war, other worlds |
+| `tellers.ts`, `bends.ts` | Who tells the history, and what a game mode bends. Both only turn the numbers of laws |
+| `blocs.ts`, `spies.ts`, `companies/`, `traders/`, `classes/`, `flight/`, `trials/` | Alliances, spies, soldiers for hire, houses of trade, rich and poor, people who flee, courts |
+| `journeys/`, `feasts/`, `games/`, `works.ts`, `placewords.ts`, `faithkinds.ts` | Travellers, feasts, games, what poets write about, names of towns, what kind of faith a place gives |
+| `seams.ts`, `drowned.ts`, `around.ts` | What lies under the ground, towns under the sea, the way round the world |
+| `annals.ts`, `ends.ts` | What happened in each town, how rulers die |
+| `hooks.ts` | Calls that go against the order of the files. It imports nothing that runs |
 | `real/`, `earth*.ts`, `fiction/` | The real Earth, and the three worlds from books |
 | `lives/` | The people one follows. It reads the world and never changes it. `witness.ts` has the large events as one person sees them |
 
@@ -59,7 +69,7 @@ MapView: WebGL land + 2D canvas           sends frames and answers           for
 
 | Path | What |
 | --- | --- |
-| `src/game/` | Things read off a world: the Oracle, lore, creeds, story finder (`dramas/`), causes of an event (`reasons.ts`), two peoples compared (`pair.ts`), layers under a town (`dig.ts`). `answers.ts` lists what a panel can ask |
+| `src/game/` | Things read off a world: the Oracle, lore, creeds, story finder (`dramas/`), causes of an event (`reasons.ts`), two peoples compared (`pair.ts`), layers under a town (`dig.ts`). `answers.ts` lists what a panel can ask. Also names of waters (`waters.ts`), news and how fast it travels (`gazette/`, `tidings.ts`), what peoples say (`voices.ts`, `hearsay.ts`), creation myths (`myth/`), wars (`war/`), the guide for writers (`bible/`), and `living.ts`, which says when nothing may be made up |
 | `src/futures/` | Possible futures: one run (`runs.ts`), who does which (`crew.ts`), and the helper that does it |
 | `src/render/gl.ts` | The land and borders, one shader. See below |
 | `src/render/overlay.ts`, `folk.ts`, `armies.ts`, `detail.ts`, `night.ts` | Rivers, labels, town icons, people, carts and ships, hosts, close-up woods and houses, night |

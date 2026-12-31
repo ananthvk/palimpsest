@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 let s = '';
 for await (const d of process.stdin) s += d;
 const f = JSON.parse(s || '{}').tool_input?.file_path ?? '';
-if (!/src\/sim\/[^/]+\.ts$/.test(f)) process.exit(0);
+if (!/src\/sim\/.+\.ts$/.test(f)) process.exit(0);
 const bad = readFileSync(f, 'utf8')
   .split('\n')
   .flatMap((l, i) => {

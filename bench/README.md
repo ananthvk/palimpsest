@@ -26,6 +26,8 @@ Each world is held against the same world in the **last good run**. A changed la
 | worse | The score fell, one world fell by more than 12 points, or numbers got worse and nothing made up for it | no |
 | broken | A world stopped with an error, something cannot be true, or a number runs away | no |
 
+On GitHub a finding is not a failure: the result is written down, shown as a warning on the run, and nobody gets a mail. A run turns red only when a world stops with an error or the benchmark itself does (`FOUND` in `run.ts`).
+
 Later runs are held against the last good one, so a slow slide downhill is noticed too.
 
 For the score, for the grade of every number and for every number about drama and diversity, a run keeps the mean and the median change, the standard deviation, a 95% confidence interval, the world that lost most, the one that gained most, and how many gained. All of it stands on the page of the suite and in the file of the run.

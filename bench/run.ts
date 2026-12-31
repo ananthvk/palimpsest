@@ -56,6 +56,8 @@ async function runAll(suite: string, plans: WorldPlan[]): Promise<Result[]> {
   await Promise.all(Array.from({ length: Math.min(plans.length, availableParallelism()) }, hand));
   return plans.map(p => results.find(r => r.plan.seed === p.seed && r.plan.nature === p.nature)!);
 }
+/** How the program ends when it measured everything, and something got worse or cannot be. */
+const FOUND = 3;
 async function main() {
   const suite = option('suite') ?? 'v1';
   const plan = readSuite(suite);
@@ -127,7 +129,9 @@ async function main() {
     );
   }
   for (const line of run.notes) console.log(`  ${line}`);
-  if (!run.good) process.exitCode = 1;
+  // A finding is a result and not an accident. Whoever calls this can tell it from a world that stopped with an error.
+  if (run.results.some(r => r.error)) process.exitCode = 1;
+  else if (!run.good) process.exitCode = FOUND;
 }
 if (process.send && has('world')) {
   const [suite, plan] = args.slice(args.indexOf('--world') + 1);

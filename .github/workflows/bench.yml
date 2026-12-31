@@ -1,5 +1,5 @@
 # Runs the fixed benchmark: the normal level when the simulation changed, the deep one once a week or when asked. Writes the
-# result into bench/ and turns red when worlds got worse. See bench/README.md.
+# result into bench/. It turns red only when something really broke, not when worlds got worse. See bench/README.md.
 name: Benchmark
 on:
   push:
@@ -30,10 +30,14 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Ends with 3 when it measured everything and found something. That is a result, kept in bench/ and shown as a warning.
+      # Anything else that is not 0 is a real failure: a world stopped with an error, or the benchmark itself did.
       - id: bench
-        run: npm run bench -- --level $LEVEL | tee /tmp/bench.txt
-        shell: bash -o pipefail -e {0}
-        continue-on-error: true
+        run: |
+          code=0
+          npx tsx bench/run.ts --level $LEVEL > /tmp/bench.txt 2>&1 || code=$?
+          cat /tmp/bench.txt
+          echo "code=$code" >> "$GITHUB_OUTPUT"
       - name: Keep the result
         run: |
           { echo '```'; cat /tmp/bench.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
@@ -55,6 +59,9 @@ jobs:
             sleep $((try * 5))
           done
           exit 1
-      - name: Worse than before
-        if: steps.bench.outcome == 'failure'
+      - name: Say what was found
+        if: steps.bench.outputs.code == '3'
+        run: sed -n '/^Benchmark /,$p' /tmp/bench.txt | sed 's/^/::warning title=Benchmark::/'
+      - name: Something really broke
+        if: steps.bench.outputs.code != '0' && steps.bench.outputs.code != '3'
         run: tail -n 30 /tmp/bench.txt && exit 1

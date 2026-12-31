@@ -34,7 +34,8 @@ await p.screenshot({ path: out('world') });
 const picker = p.locator('.tabpick select');
 const tabs = await picker.locator('option').allTextContents();
 for (const t of tabs.slice(1)) {
-  await picker.selectOption({ label: t });
+  // The list is there on a wide screen too, only hidden.
+  await picker.selectOption({ label: t }, { force: true });
   await p.waitForTimeout(500);
   const c = p.locator('.plate:not(:disabled)');
   if (await c.count()) {

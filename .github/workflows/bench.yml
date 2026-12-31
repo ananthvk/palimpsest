@@ -1,0 +1,60 @@
+# Runs the fixed benchmark: the normal level when the simulation changed, the deep one once a week or when asked. Writes the
+# result into bench/ and turns red when worlds got worse. See bench/README.md.
+name: Benchmark
+on:
+  push:
+    branches: [main]
+    paths: ['src/sim/**', 'bench/*.ts', 'bench/v*/*.ts', 'bench/v*/suite.json']
+  schedule:
+    - cron: '20 21 * * 6'
+  workflow_dispatch:
+    inputs:
+      level:
+        type: choice
+        options: [normal, deep]
+        default: deep
+env:
+  LEVEL: ${{ github.event_name == 'push' && 'normal' || inputs.level || 'deep' }}
+permissions:
+  contents: write
+# While one runs, only the newest change waits behind it.
+concurrency: benchmark
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - id: bench
+        run: npm run bench -- --level $LEVEL | tee /tmp/bench.txt
+        shell: bash -o pipefail -e {0}
+        continue-on-error: true
+      - name: Keep the result
+        run: |
+          { echo '```'; cat /tmp/bench.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          git config user.name 'benchmark'
+          git config user.email 'benchmark@users.noreply.github.com'
+          mkdir /tmp/kept
+          for file in $(git ls-files --others --modified --exclude-standard -- 'bench/v*/runs'); do
+            mkdir -p "/tmp/kept/$(dirname "$file")" && cp "$file" "/tmp/kept/$file"
+          done
+          [ -n "$(ls /tmp/kept)" ] || exit 0
+          # Somebody may have pushed in the meantime. The runs are new files, and the page is written again from all of them.
+          for try in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            cp -r /tmp/kept/. .
+            npx tsx bench/run.ts --page || true
+            git add bench
+            git commit -qm "Benchmark of ${GITHUB_SHA::7}, $LEVEL" -m "$(tail -n 12 /tmp/bench.txt)" -m '[CF-Pages-Skip]'
+            git push -q origin HEAD:main && exit 0
+            sleep $((try * 5))
+          done
+          exit 1
+      - name: Worse than before
+        if: steps.bench.outcome == 'failure'
+        run: tail -n 30 /tmp/bench.txt && exit 1

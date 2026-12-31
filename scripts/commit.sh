@@ -32,5 +32,7 @@ $why"
 
 $TRAILERS"
 git commit -qm "$message"
+# Others push too, the benchmark among them.
+git pull -q --rebase origin main
 git push -q origin HEAD:main
 echo "$(git log -1 --format='%h %s') ($([ "$when" = live ] && echo 'the site is being built' || echo "no build, the last one was $minutes minutes ago"))"

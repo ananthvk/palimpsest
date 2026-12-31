@@ -9,7 +9,7 @@ import { step } from '../src/sim/step';
 import type { MapConfig } from '../src/sim/terrain';
 import { drama, DRAMA, measure, note, openDiary, portrait, variety, type Drama } from './score/drama';
 import { begin, close, EVERY, read } from './score/ledger';
-import { grade, METRICS } from './score/metrics';
+import { ASIDE, grade, METRICS } from './score/metrics';
 import { keep } from './score/history';
 import { badNews, contradictions, runaway, sizes } from './score/nonsense';
 
@@ -17,6 +17,7 @@ export interface Card {
   name: string;
   /** Mean of the grades, 0 to 100, less 4 for each kind of nonsense. */ score: number;
   grades: Record<string, { v: number; g: number }>;
+  /** Numbers that are shown and not graded. */ aside?: Record<string, number>;
   nonsense: Record<string, { n: number; example: string }>;
   runaway: string[];
   /** Is it a story, and is it another one than the next? Not part of the score. See drama.ts. */ drama?: Drama;
@@ -73,6 +74,7 @@ function judge(seed: number, nature: string, years: number, rules: Record<string
     name: `${nature} ${seed}`,
     score,
     grades,
+    aside: Object.fromEntries(ASIDE.map(m => [m.key, m.of(l)])),
     nonsense,
     runaway: wild,
     drama: drama(diary, years),
@@ -134,6 +136,14 @@ function print(cards: Card[], old?: Card[]) {
         .map(q => f(q.v))
         .join(' ')
         .padEnd(30)}  ${`${m.range[1]} to ${m.range[2]}`.padEnd(12)} ${m.key}: ${m.says}${change}`,
+    );
+  }
+  console.log('\nNot graded:');
+  for (const m of ASIDE) {
+    const [now, then] = [cards, old ?? []].map(a => a.flatMap(c => c.aside?.[m.key] ?? []));
+    const f = (v: number) => v.toFixed(Math.abs(v) < 10 ? 1 : 0);
+    console.log(
+      `       ${f(mean(now)).padStart(7)}   ${now.map(f).join(' ').padEnd(30)}  ${m.key}: ${m.says}${then.length ? ` (was ${f(mean(then))})` : ''}`,
     );
   }
   const all = new Map<string, { n: number; worlds: number; example: string }>();

@@ -12,6 +12,7 @@
     "test": "vitest run",
     "history": "tsx scripts/history.ts",
     "score": "tsx scripts/score.ts",
+    "bench": "tsx bench/run.ts",
     "playtest": "tsx scripts/playtest.ts",
     "lint": "eslint src scripts tests",
     "format": "eslint --fix src scripts tests && prettier --write \"src/**/*.{ts,tsx,css}\" \"scripts/**/*.{ts,mjs}\" \"tests/**/*.ts\" \"*.{js,ts,json}\"",

@@ -2,6 +2,7 @@
 // like it had ever been: the first town where nobody knows everybody, the war that outlived those who began it. A record is
 // told only when it leaves the last one far behind, so each is rarer than the one before, and none needs a date.
 import { F, P, V, ev, upper, woven } from './core';
+import { heads } from './amounts';
 import { num } from './rules';
 import type { EvKind, World } from './types';
 
@@ -26,11 +27,6 @@ interface Measure {
   /** What happened, what it means where it happened, and what is said of the old record. */
   tell: (now: Found, w: World) => string[][];
 }
-/** Thousands of people in words. */
-export const heads = (v: number) =>
-  v >= 1000
-    ? `${v >= 10000 ? Math.round(v / 1000) : Math.round(v / 100) / 10} million`
-    : `${Math.max(1, Math.round(v))},000`;
 function most<X>(all: Iterable<X>, value: (x: X) => number): X | null {
   let best: X | null = null;
   let top = 0;

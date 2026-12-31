@@ -6,18 +6,18 @@ Update this with every commit. The top of the list is what to do next. How the w
 
 Everything the owner asked for is built, apart from the open rows in [requests.md](requests.md), which have no end: stable over thousands of years, tuned without getting bland, and refining what exists. The owner's last word on direction: looks good, few new features, more playtesting, stability and better play, for as long as it takes.
 
-- **Scores** for seeds 1 to 3 over 3,000 years are near 90 of 100 (commit 8190efc: 97, 92, 81). The storytellers score 89 to 94 and none runs away.
-- **Known weak spots in the numbers:** too few towns lie at rivers or coasts (50%, should be 55 or more). The longest time without a great event is about 380 years. Seed 3 becomes industrial late, and its smoke still grows at the end of the run, which counts as running away.
+- **Scores** for seeds 1 to 3 over 3,000 years average 91.2 of 100 (commit 34ca9cd). The storytellers score 89 to 94 and none runs away.
+- **Known weak spots in the numbers:** too few towns lie at rivers or coasts (53%, should be 55 or more). Realms live 102 years on average and should live 120 or more, and one of some size is at war 54% of the time, a little too often. Seed 3 becomes industrial late, and its smoke still grows at the end of the run, which counts as running away.
 - **Random presses** over Sandbox, Oracle, Among the gods and Pantheon, on a desktop and a phone, found no errors.
 
 ## Now, in this order
 
-- [ ] Do the storytellers feel different? `scripts/tellers.ts` compares them. Each must do what its line on the title page promises
-- [ ] The long quiet stretches. Find the years with `scripts/score.ts` and see what is missing in them
+- [x] Do the storytellers feel different? They do since `diplomacy.temper`. `scripts/tellers.ts` compares them
+- [x] The long quiet stretches. The longest fell from 381 to 116 years, with the law `records` and fairer weddings
 - [ ] Search for better numbers with `scripts/tune.ts` (realm.life, war.share, churn, grow.farm), with drama as a floor
 - [ ] Score made up worlds (generated, magic, fantasy) and runs of 6,000 years
 - [ ] Random presses in Lives, the worlds from books and the world builder
-- [ ] More short lists to replace: `grep -rn "pick(w, \[" src/sim` finds them. Next are games, magic lore, statutes, spies, the art of a people
+- [ ] More short lists to replace: `grep -rn "pick(w, \[" src/sim` finds them. Next are games, magic lore, statutes and family lovers. Art and spies are done
 - [ ] Speed over long games and on phones. No single law stands out, the cost is a long tail. Measure with `scripts/laws-cost.ts`
 
 ## Later

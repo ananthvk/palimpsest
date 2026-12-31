@@ -3,10 +3,11 @@
 // failing and dying change the rules, sometimes towards the truth. Schools, letters and doubt help. A strict faith does not.
 import { F } from '../core';
 import { clamp } from '../dmath';
-import { chance, pick, rint } from '../rng';
+import { chance, pick } from '../rng';
 import { TK, has } from '../tech';
 import type { Culture, World } from '../types';
 import { FACT_KEYS, forceOf, type Fact } from './force';
+import { riteAt } from './rites';
 import { ASKED, QUESTIONS, SOURCES, type Question, type Source, type SourceKey } from './sources';
 
 /** A rule that is kept because something once happened. */
@@ -25,44 +26,6 @@ export interface Lore {
   rites: Rite[];
   /** What it learned, forgot and got wrong, with years. */ log: [number, string][];
 }
-const RITES: ((w: World, l: Lore) => [text: string, why: string])[] = [
-  () => ['Nobody works in the rain', 'It failed on a wet day'],
-  w => {
-    const d = pick(w, ['west', 'east', 'north', 'the sea', 'the mountains', 'home']);
-    return [`Whoever works must face ${d}`, `The first one it worked for happened to be facing ${d}`];
-  },
-  w => {
-    const n = 3 + rint(w, 7);
-    return [`Everything is done ${n} times`, `The first ${n - 1} times nothing happened`];
-  },
-  w => {
-    const n = 2 + rint(w, 6);
-    return [`Nobody eats for ${n} days before`, 'The one who had eaten well was the one who died'];
-  },
-  () => ['The left hand does the work', 'The right one was in a bandage when it first went well'],
-  (_, l) => [`Some ${l.fill.plant} is burned first`, 'It smelled of that on the day it went well'],
-  (_, l) => [
-    `It is not done while a ${l.fill.beast} is watching`,
-    'There was one on the wall when it went wrong',
-  ],
-  () => ['Nobody may speak until it is over', 'Somebody asked a question in the middle, and that was that'],
-  () => ['It is done barefoot', 'The shoes were what was left'],
-  w => {
-    const c = pick(w, ['red', 'white', 'grey', 'black', 'blue']);
-    return [
-      `Only ${c} cloth is worn`,
-      `A master in ${c} walked away from an accident that nobody else walked away from`,
-    ];
-  },
-  () => ['The youngest one present begins', 'A child had touched it first, by mistake'],
-  () => ['Whoever has buried somebody this year stays away', 'A widow was in the room when it failed'],
-  () => ['A door must be left open', 'The one time it was shut, they had to be dug out'],
-  () => ['The teacher’s name is said first', 'A pupil forgot to, and it went wrong'],
-  w => {
-    const d = 2 + rint(w, 10);
-    return [`It is never done on the ${d}th day of a month`, `Two accidents fell on the ${d}th`];
-  },
-];
 /** What it is called when a people finds one of the facts of force.ts out. */
 const REAL: Partial<Record<Fact, (f: ReturnType<typeof forceOf>) => [string, string]>> = {
   loud: f => [
@@ -120,8 +83,8 @@ const note = (w: World, l: Lore, s: string) => {
   l.log.push([w.year, s]);
   if (l.log.length > 40) l.log.splice(1, 1);
 };
-function newRite(w: World, l: Lore): Rite | null {
-  const [text, why] = pick(w, RITES)(w, l);
+function newRite(w: World, l: Lore, i: number): Rite | null {
+  const [text, why] = riteAt(w, i, l.fill);
   // One rule of each sort is enough.
   if (l.rites.some(r => r.text.slice(0, 14) === text.slice(0, 14))) return null;
   const r = { text, why, y: w.year };
@@ -129,9 +92,9 @@ function newRite(w: World, l: Lore): Rite | null {
   return r;
 }
 /** The first explanation, and the first rules, on the day somebody does it twice. */
-export function begin(w: World, words: Record<string, string>): Lore {
+export function begin(w: World, i: number, words: Record<string, string>): Lore {
   const l: Lore = { at: { what: 0, limit: 0, price: 0, fail: 0 }, fill: words, rites: [], log: [] };
-  for (let k = 0; k < 2; k++) newRite(w, l);
+  for (let k = 0; k < 2; k++) newRite(w, l, i);
   return l;
 }
 /** What is taught to strangers is not quite what is known at home. */
@@ -147,13 +110,13 @@ export function retell(w: World, l: Lore, words: Record<string, string>, from: s
   return o;
 }
 /** After something went wrong: a new rule, or, now and then, a new thought. */
-export function blame(w: World, l: Lore, c: Culture, source: SourceKey) {
+export function blame(w: World, l: Lore, c: Culture, i: number, source: SourceKey) {
   if (l.at.fail < 2 && chance(w, 0.12 + 0.35 * c.tr[4])) {
     l.at.fail++;
     note(w, l, `${CAUSE.fail[0]}. Since then they say: “${answer(source, l, 'fail')}”`);
     return;
   }
-  const r = newRite(w, l);
+  const r = newRite(w, l, i);
   if (r) note(w, l, `After an accident: ${r.text[0].toLowerCase()}${r.text.slice(1)}`);
 }
 /** Five years of trying. `v` is how well they can do it. */
@@ -197,7 +160,7 @@ export function ponder(w: World, l: Lore, c: Culture, i: number, v: number, sour
     l.rites = l.rites.filter(x => x !== r);
     note(w, l, `Somebody forgot a rule, “${r.text}”, and nothing changed. It was dropped`);
   } else if (l.rites.length < 6 && chance(w, 0.008)) {
-    const r = newRite(w, l);
+    const r = newRite(w, l, i);
     if (r) note(w, l, `${r.why}. A new rule: ${r.text[0].toLowerCase()}${r.text.slice(1)}`);
   }
   if (heavy && chance(w, 0.02 * strict.zeal)) {

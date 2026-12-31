@@ -297,6 +297,8 @@ export function vices(w: World) {
   for (const id of w.alive) {
     const p = w.pol[id];
     const r = p.ruler;
+    // A machine or a beast on a throne has no table to sit at too long, and no coach to envy.
+    if (r.mind !== undefined || r.beast !== undefined) continue;
     if (r.vice === undefined) habitsOf(w, r);
     if (w.year - r.from < 2 || !chance(w, VICE.shows)) continue;
     const habit =

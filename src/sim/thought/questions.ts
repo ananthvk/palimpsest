@@ -19,7 +19,7 @@ export interface Question {
   /** Who loses by the new answer. */ foe: 'temple' | 'guilds';
   /** The first to say it aloud, how it is told when a people changes its mind, and what is left of it. */
   first: (who: string, w: World) => string[];
-  turn: string[];
+  turn: (w: World) => string[];
 }
 const carries = (p: Polity, good: number) => ((p.goods >> good) & 1 ? 1 : 0);
 
@@ -51,7 +51,7 @@ export const QUESTIONS: Record<QuestionKey, Question> = {
             `${who} watches ships leave, sees the hull go before the sail, and draws a conclusion that nobody asked for`,
             `${who} measures the noon shadow in two towns and gets two answers. It takes a week to say aloud what that means`,
           ],
-    turn: ['The old maps are kept, for the decorations', 'Children now ask why nobody falls off'],
+    turn: w => ['The old maps are kept, for the decorations', w.m.round ? 'Children now ask why nobody falls off' : 'Children now ask who has looked over it'],
   },
   middle: {
     ask: 'Is the world the middle of everything?',
@@ -69,7 +69,7 @@ export const QUESTIONS: Record<QuestionKey, Question> = {
     first: who => [
       `${who} finds that the sums of the sky come out shorter if the sun stands still. ${who} does not publish at once`,
     ],
-    turn: ['The sky is much larger than it was, and nobody lives in the middle of it'],
+    turn: () => ['The sky is much larger than it was, and nobody lives in the middle of it'],
   },
   sickness: {
     ask: 'What makes people ill?',
@@ -89,7 +89,7 @@ export const QUESTIONS: Record<QuestionKey, Question> = {
     first: who => [
       `${who} counts the dead by street and well, and asks the doctors to wash their hands. The doctors are insulted`,
     ],
-    turn: ['Soap becomes a matter of policy', 'Midwives say that they said so'],
+    turn: () => ['Soap becomes a matter of policy', 'Midwives say that they said so'],
   },
   age: {
     ask: 'How old is the world?',
@@ -106,7 +106,7 @@ export const QUESTIONS: Record<QuestionKey, Question> = {
     first: who => [
       `${who} counts the layers in a cutting and runs out of numbers. There are shells near the top of a hill`,
     ],
-    turn: ['Miners shrug. They had been walking past it for years'],
+    turn: () => ['Miners shrug. They had been walking past it for years'],
   },
   kinds: {
     ask: 'Were living things always as they are?',
@@ -123,7 +123,7 @@ export const QUESTIONS: Record<QuestionKey, Question> = {
     first: who => [
       `${who} comes home from the far islands with crates of birds, and an idea that ${who} would rather not have had`,
     ],
-    turn: ['Family dinners become difficult', 'The family tree now has a good deal more fur in it'],
+    turn: () => ['Family dinners become difficult', 'The family tree now has a good deal more fur in it'],
   },
   machines: {
     ask: 'Should a machine do the work of a hand?',
@@ -139,7 +139,7 @@ export const QUESTIONS: Record<QuestionKey, Question> = {
     first: who => [
       `${who} opens a mill with one boiler and nine workers. Two hundred weavers stand outside and look at it`,
     ],
-    turn: ['The weavers are now called operators, and are paid by the hour', 'Everyone owns more shirts'],
+    turn: () => ['The weavers are now called operators, and are paid by the hour', 'Everyone owns more shirts'],
   },
 };
 export const QUESTION_KEYS = Object.keys(QUESTIONS) as QuestionKey[];

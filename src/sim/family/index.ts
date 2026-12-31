@@ -3,7 +3,7 @@
 // follow from the customs of the ruler's people, see customs.ts. Real peoples have none of this made up for them.
 import { ailment } from '../ends';
 import { somebody } from '../trades';
-import { P, V, cellsOf, ev, fresh } from '../core';
+import { P, V, cellsOf, ev, fresh, know } from '../core';
 import { clamp } from '../dmath';
 import { hooks } from '../hooks';
 import { personName } from '../language';
@@ -12,6 +12,7 @@ import { paceOf } from '../race';
 import { civilWar, closeReign, crown, monarchic, newRuler } from '../realm';
 import { chance, pick, rnd, wpick } from '../rng';
 import { num } from '../rules';
+import { TK } from '../tech';
 import type { Polity, Ruler, World } from '../types';
 import { FORMS, OUTSIDE, customOf, rethink } from './customs';
 
@@ -71,6 +72,34 @@ const kin = (w: World, f: Family, cul: number, fem: boolean, old: number): Kin =
   wit: rnd(w),
 });
 
+/** Somebody with a name in the realm, though not in a noble house. Which offices there are depends on what the realm has. */
+function standing(w: World, p: Polity): string {
+  const can = (t: number) => know(w, p.cap, t);
+  return pick(w, [
+    'nobody the court had heard of',
+    'the captain of the guard',
+    ...(can(TK.law) ? ['a judge'] : ['an elder']),
+    ...(can(TK.coinage) ? ['the keeper of the mint'] : ['a woman with forty cows']),
+    ...(can(TK.universities) ? ['a professor'] : []),
+    ...(w.m.coast[p.cap] ? ['a captain with two ships'] : []),
+    ...(p.ruler.won > 0 ? ['a general who had been useful'] : []),
+    ...(p.ruler.lost > 0 ? ['a widow of the last war'] : []),
+    ...(w.religions[p.rel].folk ? [] : [`a priest of ${w.religions[p.rel].god}`]),
+  ]);
+}
+/** Whom a ruler meets without leaving the house. */
+function atCourt(w: World, p: Polity): string[] {
+  const guests = [...p.relto].filter(([q, r]) => !w.pol[q].died && r.op > 0).map(([q]) => `an envoy of ${P(w.pol[q])} who stayed too long`);
+  const house = (w.courts?.[p.id]?.parties ?? []).filter(q => q.kind === 'house' && q.kin).map(q => `somebody of ${kinName(q)}`);
+  return [
+    'somebody from the kitchens',
+    p.ruler.fem ? 'a friend’s husband' : 'a friend’s wife',
+    ...guests.slice(0, 2),
+    ...house.slice(0, 2),
+    ...(p.ruler.lost + p.ruler.won > 0 ? ['a soldier’s widow'] : []),
+    ...(p.income > 5 ? ['a singer'] : []),
+  ];
+}
 /** Where a match comes from: a crown they are tied to, a house at court, or a town with somebody memorable in it. */
 function match(w: World, p: Polity, f: Family): string {
   const taken = (s: string) => f.mates.some(m => m.of === s);
@@ -86,7 +115,7 @@ function match(w: World, p: Polity, f: Family): string {
   const towns = [...cellsOf(p.id)].filter(i => w.city[i]).map(i => w.cities[w.city[i]]);
   const t = wpick(w, towns, c => c.pop);
   // Now and then somebody of standing, otherwise whoever that town has.
-  const trade = !t || chance(w, 0.3) ? pick(w, ['a judge', 'the captain of the guard', 'a widow with land', 'nobody the court had heard of']) : somebody(w, t);
+  const trade = !t || chance(w, 0.3) ? standing(w, p) : somebody(w, t);
   return `the ${child} of ${trade}${t ? ` in ${V(t)}` : ''}`;
 }
 function wed(w: World, p: Polity, f: Family) {
@@ -152,7 +181,7 @@ function born(w: World, p: Polity, f: Family) {
   const who =
     home && chance(w, 0.6)
       ? `${somebody(w, home)} in ${home.name}`
-      : pick(w, ['a singer', 'somebody from the kitchens', r.fem ? 'a friend’s husband' : 'a friend’s wife', 'an envoy who stayed too long', 'a soldier’s widow']);
+      : pick(w, atCourt(w, p));
   const k: Child = { ...kin(w, f, r.cul, fem, 0), by: 0, who, outside: true };
   if (share < 0.6 && chance(w, 0.5)) k.hidden = true;
   f.kids.push(k);

@@ -1,4 +1,5 @@
 // The daily challenge: one world, one aim, the same for everyone. Whoever needs the fewest miracles did it best.
+import { heads } from '../sim/amounts';
 import type { PowerKey } from '../sim/powers';
 import type { Shape } from '../sim/terrain';
 export const FROM = 400;
@@ -147,7 +148,7 @@ export const GOALS: Goal[] = [
       const v = c?.pop ?? 0;
       return {
         v,
-        now: c ? `${c.name} has ${Math.round(v)},000 people` : 'There are no cities',
+        now: c ? `${c.name} has ${heads(v)} people` : 'There are no cities',
         who: c?.name ?? '',
         id: c?.id,
       };

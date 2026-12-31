@@ -26,6 +26,16 @@ npm run score -- 1-4 3000 earth violence.odds=0.8            # with a law set di
 - Made up worlds are held to the same shape of history, not to the pace of invention. Lines marked `earthly` are left out there.
 - To add a line, add a row to `METRICS` or a function to `CHECKS`. The ranges are wide on purpose: a world may differ from the Earth, but its laws should not lead where no history has been.
 
+## Luck is louder than you think
+
+The same laws gave three worlds 91 points in one version and 84 in the next, where only the titles of paintings had changed: every roll of the dice after them fell differently. So never judge a law by three worlds. `scripts/sweep.ts` turns one number up and down over many worlds and puts a star only where the difference is larger than luck explains:
+
+```sh
+npx tsx scripts/sweep.ts regions.pull 0.7,1,1.4 1-8 1500
+```
+
+Use it to learn which number moves what, and `scripts/tune.ts` only after that, with six worlds or more.
+
 ## A score is not the game
 
 A world can score well and be dull. When a number becomes the goal, it stops measuring what it was for. So the script also measures how a world would read (`scripts/score/drama.ts`): how many great events a century has, the longest quiet, how often the leading realm changes, how many great realms fall and come back, how many kinds of event there are, how many lines repeat, and how different the worlds are from each other. **These never count towards the score.** They are printed below it and carry a `!` when they are duller than in the world compared against.

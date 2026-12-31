@@ -5,6 +5,8 @@ import { P, V, ev as record, fresh, the } from '../core';
 import { clamp } from '../dmath';
 import { herbName } from '../herbs';
 import { nearCity } from '../land';
+import { cap, type Concept } from '../language';
+import { marksOf, thingsAt } from '../placewords';
 import { byname } from './names';
 import { kinName, manner, mortal, note, person, plain, type Person } from '../nobles';
 import { houseFalls, life, monarchic, newDyn, newRuler, relOf, secede } from '../realm';
@@ -105,16 +107,19 @@ const PLACE_WORDS: Record<number, string[]> = {
   12: ['Mud', 'Reed'],
   13: ['Olive', 'Red'],
 };
+/** Marks of a place that a band can wear, too. */
+const LOOKS = new Set<Concept>(['new', 'old', 'great', 'white', 'winter', 'red', 'black', 'gold']);
 function nameFor(w: World, line: LineKey, boss: Person, cell: number): string {
   const many = pick(w, LINES[line].many);
   const place = plain(nearCity(w, cell));
   const roll = rint(w, 4);
   const taken = (s: string) => (w.gangs ?? []).some(g => g.name === s);
+  const colours = marksOf(w, cell).filter(x => LOOKS.has(x));
   const all = [
     `${boss.name}’s ${many}`,
     `the ${pick(w, PLACE_WORDS[w.m.biome[cell]] ?? ['Grey'])} ${many}`,
-    w.city[cell] ? `the ${many} of ${place}` : `the ${pick(w, ['Hill', 'Ford', 'Wood', 'Bridge'])} ${many}`,
-    `the ${pick(w, ['Seven', 'Nine', 'Forty', 'Three', 'Honest', 'Lost', 'Old', 'Late'])} ${many}`,
+    w.city[cell] ? `the ${many} of ${place}` : `the ${cap(pick(w, thingsAt(w, cell)))} ${many}`,
+    `the ${cap(pick(w, colours.length ? colours : ['old', 'new', 'nine']))} ${many}`,
   ];
   return [all[roll], ...all].find(s => !taken(s)) ?? `${boss.name}’s ${many}`;
 }

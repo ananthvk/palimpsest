@@ -1,6 +1,7 @@
 // What a realm says when it wants its neighbour's land. Everything here is read off the two realms: whose people live
 // across the border, whose river it is, who raided whom, what happened to the harvest. If there is nothing to say, the
 // realm says so. A new reason is one more line.
+import { heads } from './amounts';
 import { C, F, V, cellsOf, know } from './core';
 import { isReal } from './real';
 import { TK } from './tech';
@@ -110,7 +111,7 @@ export function oldWounds(w: World, a: Polity, d: Polity): string[] {
   if (last) {
     const years = w.year - last.x.to;
     const dead = Math.round(last.x.dead);
-    if (dead > 1) o.push(`the ${dead},000 dead of the last war are still counted`, `the last war took ${dead},000 people, and neither side has agreed on whose fault it was`);
+    if (dead > 1) o.push(`the ${heads(dead)} dead of the last war are still counted`, `the last war took ${heads(dead)} people, and neither side has agreed on whose fault it was`);
     o.push(years > 25 ? `the children of the last war are old enough to carry something` : `the peace of ${last.x.to} was only a rest`);
     if (last.lost) o.push(`it signed the peace of ${last.x.to} with its teeth shut`);
     else o.push(`it won last time, ${ago(years)}, and does not think that was enough`);
@@ -139,7 +140,7 @@ export function aftermath(w: World, W: War, X: Polity, L: Polity, got: number): 
   if (X.rel !== L.rel) o.push('The temples there are told for whom to pray');
   if (know(w, X.cap, TK.coinage)) o.push('The old coins are taken at half their weight');
   if (know(w, X.cap, TK.printing)) o.push('New maps are printed before the soldiers are home');
-  if (lives > 1) o.push(`That is ${lives},000 dead for each province`);
+  if (lives > 1) o.push(`That is ${heads(lives)} dead for each province`);
   if (years > 12) o.push('Some of the soldiers who march home were not born when it began');
   if (years < 2) o.push('The harvest is still brought in on time');
   if (X.unrest > 0.35) o.push('At home nobody cheers. They ask about the price of bread');

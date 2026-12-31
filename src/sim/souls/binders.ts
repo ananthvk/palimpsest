@@ -1,7 +1,7 @@
 // Those who use the dead. They need souls that nobody is looking after, a place where nobody looks, and a reason. The
 // dead they raise fight without pay. The best of them hide a piece of themselves, and then they are hard to be rid of.
 import { about } from '../divine/authority';
-import { P, V, ev, fresh } from '../core';
+import { P, V, ev, fresh, upper } from '../core';
 import { clamp } from '../dmath';
 import { nearCity } from '../land';
 import { know } from '../core';
@@ -9,6 +9,7 @@ import { manner, mortal, note, person, type Person } from '../nobles';
 import { chance, pick, rint, wpick } from '../rng';
 import { num } from '../rules';
 import { TK } from '../tech';
+import { somebody } from '../trades';
 import type { Polity, World } from '../types';
 import { haunting } from './haunts';
 
@@ -192,7 +193,7 @@ export function bind(w: World) {
     const v = b.vessel;
     if (v && (w.cities[v.city].dead || chance(w, 0.004 + 0.0004 * (w.year - v.y)))) {
       const c = w.cities[v.city];
-      const who = pick(w, ['A maid', 'A child', 'A thief', 'A cat', 'A mason', 'Somebody’s aunt']);
+      const who = c.dead ? '' : upper(somebody(w, c));
       end(
         w,
         b,

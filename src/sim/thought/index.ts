@@ -1,7 +1,7 @@
 // How peoples change their minds. Every few years each people weighs each great question again.
 import { clamp } from '../dmath';
 import { chance, pick } from '../rng';
-import { C, P, ev, fresh } from '../core';
+import { C, P, ev, fresh, woven } from '../core';
 import { has } from '../tech';
 import { note, person } from '../nobles';
 import { quake } from '../land';
@@ -102,12 +102,38 @@ function punish(w: World, p: Polity, k: QuestionKey) {
   if (p.cells > 60) keep(w, k, p.cul, s);
   ev(w, q.foe === 'guilds' ? 'culture' : 'faith', p.cells > 60 ? 1 : 0, s, p.cap);
 }
+/** Those who come after the first do not need the argument again. What is told is who they had it from, and how late they are. */
+function comeRound(w: World, p: Polity, k: QuestionKey, before: number): string {
+  const { views, log } = thoughtOf(w);
+  const own = C(w.cultures[p.cul]);
+  const ask = QUESTIONS[k].ask;
+  const taught = [...p.relto.keys()].map(id => w.pol[id]).filter(o => !o.died && o.cul !== p.cul && (views[k]![o.cul] ?? 0) >= SETTLED);
+  const near = taught.length ? C(w.cultures[taught.reduce((a, b) => (b.pop > a.pop ? b : a)).cul]) : '';
+  const since = log.find(x => x.k === k);
+  const late = since ? w.year - since.y : 0;
+  return woven(
+    w,
+    [
+      `“${ask}” The ${own} answer it the new way now`,
+      `“${ask}” is no longer a question among the ${own}`,
+      `“${ask}” has a new answer in the schools of ${P(p)}`,
+      ...(near ? [`“${ask}” The ${own} have the new answer from the ${near}`] : []),
+    ],
+    [
+      before === 1 ? '. One people had got there before them' : `. ${before} peoples had got there before them`,
+      ...(late > 20 ? [`, ${late} years after it was first asked out loud`] : []),
+      `. In ${P(p)} the old are allowed to keep the old one`,
+      ...(p.unrest > 0.4 ? [`. ${P(p)} has louder quarrels to attend to`] : []),
+      ...(w.religions[p.rel].folk ? [] : [`. The priests of ${w.religions[p.rel].god} say that they never said otherwise`]),
+    ],
+  );
+}
 function turn(w: World, p: Polity, k: QuestionKey) {
   const q = QUESTIONS[k];
   const c = w.cultures[p.cul];
   const before = thoughtOf(w).views[k]!.filter((v, id) => id !== c.id && v >= SETTLED).length;
   const now = q.now(w);
-  const s = `The ${C(c)} change their minds. ${now}. ${pick(w, q.turn)}`;
+  const s = before ? comeRound(w, p, k, before) : `The ${C(c)} change their minds. ${now}. ${pick(w, q.turn(w))}`;
   // A people that gave up one certainty holds the next a little looser.
   c.tr[2] = clamp(c.tr[2] + 0.03);
   if (q.foe === 'temple' && !w.religions[p.rel].folk) {

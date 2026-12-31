@@ -9,6 +9,7 @@ import { BuildingPage, PeopleBuild, TownBuild } from './Building';
 import { ArtPage, CityArt, PeopleArt, PiecePage } from './Art';
 import { RealmRelics, RelicPage, RelicsPage, TownRelics } from './Relics';
 import { LearningPage, MasterPage, PeopleLearn, TownHands } from './Learning';
+import { Gazette } from './Gazette';
 import { Overheard } from './Voices';
 import { GangPage, OutlawsPage, RealmShadows, TownStreets } from './Outlaws';
 import { DeadPage, RealmHost, SpiritPage } from './Afterlife';
@@ -105,6 +106,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
   religion: [Sacred, SacredPlant, SeePart],
   city: [
     LiveHere,
+    Gazette,
     Overheard,
     CityLife,
     TownWaste,

@@ -42,6 +42,7 @@ import { heavenPage, seatsPage, tablePage } from './heaven';
 import { voices } from './voices';
 import { gangPage, shadows, streets, underworld } from './outlaws';
 import { digOf } from './dig';
+import { gazette } from './gazette';
 import { neighbours, pairOf } from './pair';
 import { fictionPage } from './fiction';
 import { deadBook, hostPage, returnedOf, spiritPage } from './afterlife';
@@ -51,6 +52,7 @@ export const ANSWERS: Record<string, Answer> = {
   fiction: fictionPage,
   pair: pairOf,
   dig: digOf,
+  gazette,
   neighbours,
   gang: gangPage,
   dead: deadBook,

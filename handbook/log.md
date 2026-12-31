@@ -174,6 +174,12 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## The news of the day
+- **What.** Every town has news: a crier on a barrel, a notice on the wall, a printed sheet, a newspaper with columns, and in the late ages a feed. It tells of the war, the bread, the sickness, the new ruler, the neighbours, with prices and small notices.
+- **Bent, and by how much.** Who rules, whether there is a war, and what the ruler is like decide how freely people may write. In a lost war the army "has moved to better ground, which happens to be behind it". A button turns the page over and shows what is really the case.
+- **How.** `game/gazette/stories.ts` is a table. An entry says how large the news is and tells it twice, loyal and plain. The plain version holds only what the world holds. Reading the news changes nothing (`tests/gazette.test.ts`).
+- **Left out** in "Our own past", where nothing may be made up about real peoples.
+
 ## Speed in long games, measured
 - **A year late in history** (about 2,400, medium world, this shared machine) takes 41 ms, against 28 ms around year 1,000. No law takes more than a tenth of it. Towns are the largest part, because there are more of them.
 - **On a slowed phone screen** three quarters of the time is drawing by the graphics layer, which here is played by the processor and says little about a real phone. Our own code is about a seventh.

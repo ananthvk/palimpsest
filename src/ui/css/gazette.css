@@ -1,0 +1,130 @@
+.press {
+  margin: 6px 0 10px;
+  padding: 14px 16px 12px;
+  background: #f3f2ea;
+  color: #23262a;
+  box-shadow: 0 0 0 1px #16313b2b;
+  font-size: 0.93em;
+  line-height: 1.4;
+}
+.press header {
+  display: grid;
+  gap: 1px;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 3px double #23262a;
+  text-align: center;
+}
+.press header b {
+  font: 800 1.75em/1.05 var(--serif);
+}
+.press header span {
+  font-size: 0.86em;
+  opacity: 0.75;
+}
+.press h4 {
+  margin: 0 0 3px;
+  font: 800 1.12em/1.15 var(--serif);
+  text-wrap: balance;
+}
+.press .lead h4 {
+  font-size: 1.55em;
+}
+.press article {
+  break-inside: avoid;
+  padding-bottom: 11px;
+}
+.press article p {
+  margin: 0;
+}
+.press article small {
+  opacity: 0.65;
+}
+.press .turned p {
+  background: #d9a32238;
+  box-shadow: 0 0 0 3px #d9a32238;
+}
+.press dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 0 0 8px;
+  padding: 7px 0;
+  border: solid #23262a55;
+  border-width: 1px 0;
+}
+.press dl div {
+  display: flex;
+  gap: 5px;
+}
+.press dt {
+  font-weight: 700;
+}
+.press dt::after {
+  content: ':';
+}
+.press dd {
+  margin: 0;
+}
+.press ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  columns: 2 130px;
+  column-gap: 16px;
+  font-size: 0.92em;
+}
+.press li {
+  break-inside: avoid;
+  padding-bottom: 6px;
+}
+/* Paper news runs in columns, the older kinds do not. */
+.press.paper .columns {
+  columns: 2 140px;
+  column-gap: 18px;
+  column-rule: 1px solid #23262a33;
+}
+.press.paper .lead {
+  column-span: all;
+}
+.press.crier {
+  background: #e4d6b8;
+  border-radius: 3px;
+}
+.press.crier header {
+  border-bottom: 0;
+  margin-bottom: 4px;
+}
+.press.wall {
+  background: #e9dfc6;
+  transform: rotate(-0.5deg);
+}
+.press.sheet {
+  background: #efe9d8;
+}
+.press.net {
+  background: #14242c;
+  color: #dbe9ea;
+  border-radius: 10px;
+}
+.press.net p a,
+.press.net p button {
+  color: #8fd0cf;
+}
+.press.net header {
+  border-bottom: 1px solid #dbe9ea44;
+  text-align: left;
+}
+.press.net header b,
+.press.net h4 {
+  font-family: var(--sans);
+}
+.press.net article {
+  margin-bottom: 8px;
+  padding: 9px 11px;
+  background: #1f343e;
+  border-radius: 8px;
+}
+.press.net dl {
+  border-color: #dbe9ea44;
+}

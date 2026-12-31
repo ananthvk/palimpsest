@@ -33,6 +33,8 @@ const HOURS: Rule<string>[] = [
   ['in smoke', s => s.can(TK.steam) && s.large],
 ];
 const COUNT = ['Two', 'Three', 'Four'];
+/** A time of day or year as this town knows it: by one lamp, in the first snow. */
+export const hour = (w: World, c: City): string => pick(w, open(HOURS, look(w, c)));
 /** People of the town, seen by one of them. */
 export function everyday(w: World, c: City): string {
   const s = look(w, c);
@@ -77,6 +79,8 @@ const WEATHER: Rule<string>[] = [
   ['in the last light'],
   ['in a year without rain', s => s.hungry && s.dry],
 ];
+/** A spot outside a town, without the weather. */
+export const place = (w: World, c: City): string => pick(w, open(PLACES, look(w, c)));
 /** The country around a town. */
 export function country(w: World, c: City): string {
   const s = look(w, c);

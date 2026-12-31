@@ -2,6 +2,11 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Titles of pictures come from who was painted
+- Pictures of rulers, gods, battles, bad years, plants and beasts had three or four titles to pick from. `src/sim/art/sitters.ts` now weighs what fits: a ruler who lost looks away, a hungry war is remembered by its soup, a god who bears a sword belongs to a faith that does.
+- Score of the last version: 91.2, was 89.7. The longest time without a great event fell from 381 to 116 years, mostly thanks to the records. No contradictions.
+- The check for numbers without limit skips `w.records`, because a record copies an amount that is followed elsewhere.
+
 ## Never before
 - **Records** (law `records`, `src/sim/records.ts`): the largest town, realm and faith, the deadliest and the longest war, the longest reign. The world is told when something goes far beyond the last one, with who held it before. Each takes more than the one before, so they get rarer by themselves. The first 500 years were too quiet: seed 3 had no great event between year 54 and 510, and has none missing for longer than 163 years now.
 - **A mistake in `woven`:** a list of wordings that nobody had heard for long only ever gave its first half, because all of them counted as equally rested and the list was cut in two. With two wordings the second never came. Every law that builds its lines from parts has twice the variety now.

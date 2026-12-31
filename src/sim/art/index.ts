@@ -13,6 +13,7 @@ import { num } from '../rules';
 import { eraOf } from '../tech';
 import type { City, Culture, World } from '../types';
 import { BODIES, LINES, SPACES, freshManner, type Manner } from './manner';
+import { battleTitle, beastTitle, godTitle, plagueTitle, plantTitle, rulerTitle } from './sitters';
 import { country, everyday, patterned, view } from './titles';
 import { MEDIA, can, type Medium, type MediumKey } from './media';
 
@@ -150,15 +151,13 @@ function themes(w: World, c: City): Theme[] {
     o.push({ topic, of, title, weight });
   const veil = faceless(w, i);
   if (p && !veil && p.ruler.beast === undefined) {
-    const r = p.ruler;
     const w2 = p.cap === i ? 1.4 : 0.5;
     add(
       'ruler',
       p.id,
-      pick(w, [r.name, `${r.name} at the age of ${w.year - r.born}`, `${r.name}, standing`]),
+      rulerTitle(w, c, p),
       w2 * (0.5 + p.legit * 0.6),
     );
-    if (r.won > 0) add('ruler', p.id, `${r.name}, who won`, w2 * 0.8);
   }
   const rel = w.religions[w.rel[i]];
   if (rel) {
@@ -167,12 +166,7 @@ function themes(w: World, c: City): Theme[] {
       rel.id,
       veil
         ? `The name of ${rel.god}`
-        : pick(w, [
-            rel.god,
-            `${rel.god}, listening`,
-            `${rel.god} giving the law`,
-            `${rel.god} before the first morning`,
-          ]),
+        : godTitle(w, c, rel),
       0.6 + rel.zeal,
     );
   }
@@ -183,11 +177,7 @@ function themes(w: World, c: City): Theme[] {
       add(
         'battle',
         x.id,
-        pick(w, [
-          `The ${x.name}`,
-          `The last day of the ${x.name}`,
-          `Those who did not come back from the ${x.name}`,
-        ]),
+        battleTitle(w, c, x, x.a.includes(p.id)),
         0.4 + loud,
       );
     }
@@ -196,7 +186,7 @@ function themes(w: World, c: City): Theme[] {
     add(
       'plague',
       w.rel[i],
-      pick(w, ['The empty street', 'Death and the baker', `The bad year in ${c.name}`]),
+      plagueTitle(w, c),
       1,
     );
   }
@@ -225,14 +215,14 @@ function themes(w: World, c: City): Theme[] {
   const plants = plantsHere(w, i);
   if (plants.length) {
     const x = pick(w, plants);
-    add('plant', x.id, pick(w, [x.name, `${x.name} in a bowl`, `Study of ${x.name.toLowerCase()}`]), 0.35);
+    add('plant', x.id, plantTitle(w, c, x.name), 0.35);
   }
   for (const b of w.m.nat?.beasts ?? []) {
     if (!b.died && b.biomes.includes(w.m.biome[i]) && b.folk === undefined && chance(w, 0.2)) {
       add(
         'beast',
         b.id,
-        pick(w, [b.name, `Hunting the ${b.name}`, `The ${b.name} at rest`]),
+        beastTitle(w, c, b.name, !!b.monster),
         b.monster ? 0.9 : 0.3,
       );
     }

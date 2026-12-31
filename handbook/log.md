@@ -174,6 +174,11 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## The lines that came back hundreds of times
+
+- Four histories of 1,600 years were read with names and numbers taken out. "Is founded at" stood there 486 times, "ends, takes provinces from" 193 times, and 45 other lines more than 14 times. `src/sim/state-told.ts` now tells foundings, peaces, funerals, conversions, the end of a house and the birth of a people in parts, and `src/sim/divine/told.ts` does it for shrines. A founding looks at the river, the beach, the well, the pass and the herds. A funeral looks at the years, the wars and the land of the dead ruler.
+- The most common line now comes back 23 times in the same four histories.
+
 ## First sermons that fit the place
 
 - The birth of a faith was the line that came back most in five long histories: one of nine, always, and "comes down from the hills" was said on plains too. `src/sim/sermon.ts` now looks at where the founder stands: a mountain, a desert, a beach, a river, a forest, pasture, winter, an angry town, armies nearby, a very large town or a very small one. It then quotes the first rule of the faith, and says how it is taken, by the side of life the rule is about.

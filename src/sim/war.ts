@@ -1,4 +1,5 @@
 // Laws of enmity: who grows to hate whom, when they fight, how fronts move and how peace is made.
+import { drawnPeace, toppled, wonPeace } from './state-told';
 import { appetite, because, strength, type Why } from './reasons';
 import { bends, capitalFalls, lastTaken, lettingGo, holyReasons, paysNoMore } from './tellings';
 import { skill } from './learning';
@@ -802,6 +803,7 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
   let res = note || 'White peace';
   const decided = win ? strength(w, X, L, ws, ls) : undefined;
   let told: Ev | null = null;
+  const known = `the ${W.name}`.replace(/^the the /i, 'the ');
   const seen = A.peak + D.peak > 60;
   if (win && !L.died && !X.died) {
     X.ruler.won++;
@@ -810,7 +812,7 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
     X.exhaust *= 0.35;
     X.legit = clamp(X.legit + 0.08);
     L.legit = clamp(L.legit - 0.14);
-    spoils(w, X, L, `the ${W.name}`.replace(/^the the /i, 'the '));
+    spoils(w, X, L, known);
     const left = [...cellsOf(L.id)].filter(i => w.own[i] === L.id);
     if (
       left.length &&
@@ -862,12 +864,13 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
       );
     } else {
       res = `${X.name} wins${got ? ' land' : ''}`;
+      const took = !got ? 'tribute' : got === 1 ? 'one province' : `${got} provinces`;
       if (seen || got > 12) {
         told = ev(
           w,
           'war',
           got > 55 ? 2 : 1,
-          `The ${W.name} ends. ${P(X)} takes ${got ? `${got} provinces` : 'tribute'} from ${P(L)}`,
+          woven(w, ...wonPeace(known, P(X), P(L), took, w.year - W.from)),
           L.cap,
         );
       }
@@ -885,12 +888,12 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
         w,
         'ruler',
         1,
-        `Defeated, ${old.name} of ${P(L)} is dragged from the palace. ${n.name} is made ${styleOf(L)}`,
+        woven(w, ...toppled(old.name, P(L), n.name, styleOf(L))),
         L.cap,
       );
     }
   } else if (seen && !note) {
-    ev(w, 'war', 1, `The ${W.name} ends with nothing gained after ${w.year - W.from} years`, D.cap);
+    ev(w, 'war', 1, woven(w, ...drawnPeace(known, P(A), P(D), w.year - W.from)), D.cap);
   }
   W.result = res;
   reckon(w, W, win);

@@ -1,7 +1,8 @@
 // Souls. What can think leaves one when it dies. After a while among the dead each goes back into the quiet, and is born
 // again. When the quiet is empty a new one has to grow, which is slow where many have been eaten. So the books always
 // balance: everybody who ever had a soul is alive, waiting, in a land that a god keeps, on the road, held, or eaten.
-import { F, ev } from '../core';
+import { F, ev, woven } from '../core';
+import { placeForDead } from '../divine/told';
 import { clamp } from '../dmath';
 import { isReal } from '../real';
 import { num } from '../rules';
@@ -65,7 +66,7 @@ function build(w: World, s: Souls) {
           w,
           'god',
           1,
-          `${g!.name} makes a place for the dead of ${F(r)}. The first ones to arrive are asked to excuse the state it is in`,
+          woven(w, ...placeForDead(g!.name, F(r))),
           -1,
         );
       }

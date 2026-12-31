@@ -17,6 +17,7 @@ import { B, NL, bank, R, RES_VALUE, RESOURCES } from './terrain';
 import { TECHS, TK, eraOf, has } from './tech';
 import { C, F, P, V, the, cellsOf, ev, fresh, holder, ink, kin, know, woven } from './core';
 import { isBack, risen } from './small-told';
+import { buried, converted, founded, newHouse } from './state-told';
 import { because, decay, grudges } from './reasons';
 import { breaksAway, newSeat } from './tellings';
 import { dial } from './make';
@@ -378,7 +379,16 @@ export function stateBirth(w: World) {
       first ? 3 : 1,
       first
         ? `At ${V(c)}, ${w.dyn[p.dyn].name.slice(9)} makes neighbours kneel. ${P(p)} is the first state in the world`
-        : `${P(p)} is founded at ${V(c)} by ${p.ruler.name}`,
+        : woven(
+            w,
+            ...founded(P(p), V(c), p.ruler.name, C(cu), {
+              river: m.flux[i] > 14,
+              coast: m.coast[i] > 0,
+              dry: m.moist[i] < 0.27 && m.temp[i] > 0.4,
+              high: m.rough[i] > 0.55,
+              herds: p.gov === 'horde',
+            }),
+          ),
       i,
     );
     return;
@@ -1012,7 +1022,8 @@ export function life(w: World, p: Polity, forced: boolean | string = false) {
   closeReign(w, p, how);
   const last = p.reigns[p.reigns.length - 1];
   if (last.ep && p.cells > 60) {
-    ev(w, 'ruler', 1, `${old.name} ${last.ep}, ruler of ${P(p)}, is dead (${how})`, p.cap);
+    const life = { years: w.year - old.from, won: old.won, lost: old.lost, from: old.at, to: p.cells };
+    ev(w, 'ruler', 1, woven(w, ...buried(`${old.name} ${last.ep}`, P(p), how, life)), p.cap);
   }
   if (p.gov === 'theocracy') {
     const n = newRuler(w, p.cul, p.dyn, 50 + rint(w, 18));
@@ -1072,12 +1083,7 @@ export function life(w: World, p: Polity, forced: boolean | string = false) {
       w,
       'ruler',
       p.cells > 90 ? 2 : 1,
-      fresh(w, [
-        `The ${od} ends with ${old.name}. ${who} seizes ${P(p)}`,
-        `${old.name} was the last of the ${od}. ${who} was nearest to the throne of ${P(p)}, and sat down`,
-        `No child, no cousin, no one: the ${od} is finished. ${who} takes ${P(p)} before the funeral is over`,
-        `The ${od} runs out of heirs, and ${P(p)} passes to ${who}, who had the guards`,
-      ]),
+      woven(w, ...newHouse(old.name, od, who, P(p))),
       p.cap,
     );
   }
@@ -1260,7 +1266,7 @@ function faithOfRuler(w: World, p: Polity, _s: Map<number, number>) {
     p.rel = r.id;
     if (!r.folk) {
       p.legit = clamp(p.legit + 0.08);
-      ev(w, 'faith', p.cells > 60 ? 2 : 1, `${p.ruler.name} of ${P(p)} embraces ${F(r)}`, p.cap);
+      ev(w, 'faith', p.cells > 60 ? 2 : 1, woven(w, ...converted(p.ruler.name, P(p), F(r))), p.cap);
     }
   }
 }

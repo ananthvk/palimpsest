@@ -1,6 +1,7 @@
 // Laws of the land: climate, food, people, disease, knowledge, custom and belief. All of it works
 // cell by cell from what the neighbours are doing. Nothing here knows what an empire is.
 import { hook } from './hooks';
+import { drifted } from './state-told';
 import { sermon } from './sermon';
 import { skill } from './learning';
 import { isReal } from './real';
@@ -808,12 +809,7 @@ export function ethnogenesis(w: World) {
           w,
           'culture',
           1,
-          pick(w, [
-            `The speech of ${nearCity(w, home)} has drifted so far that its people are now called ${C(n)}, no longer ${C(c)}`,
-            `Traders from ${nearCity(w, home)} need an interpreter to talk to other ${C(c)}. They call themselves ${C(n)} now`,
-            `Cut off from the other ${C(c)}, the people of ${nearCity(w, home)} have become ${C(n)}`,
-            `In ${nearCity(w, home)}, children no longer understand the old ${c.name} songs. They are ${C(n)}`,
-          ]),
+          woven(w, ...drifted(nearCity(w, home), C(c), C(n))),
           home,
         );
       }

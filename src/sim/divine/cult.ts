@@ -1,7 +1,8 @@
 // Things people pray to that are not gods, or not yet: a dragon, a dead king, a mountain that smokes, a ruined city. Fear
 // and gratitude feed a cult and forgetting starves it. Where gods are more than belief, enough worship makes a new one.
 import { apart } from '../around';
-import { C, P, V, ev, fresh, know } from '../core';
+import { C, P, V, ev, fresh, know, woven } from '../core';
+import { nearlyGod, shrine } from './told';
 import { clamp } from '../dmath';
 import { B } from '../kinds';
 import { nearCity } from '../land';
@@ -422,8 +423,8 @@ export function growCult(w: World, c: Cult, most: number): boolean {
     const lines = [
       '',
       `The ${who} have songs about ${c.name}, and the songs have started asking for things`,
-      `${c.name} has a shrine near ${at}, and someone whose whole work is to sweep it`,
-      `Sick people are carried to ${c.name} near ${at}, and some walk home. It is not a god. It is not far from one either`,
+      next === 2 ? woven(w, ...shrine(c.name, at)) : '',
+      next === 3 ? woven(w, ...nearlyGod(c.name, at)) : '',
     ];
     // Asked long enough, a plant begins to answer.
     if (c.was === 'plant' && next === 2) {

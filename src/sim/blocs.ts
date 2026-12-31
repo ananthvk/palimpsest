@@ -350,7 +350,7 @@ function call(w: World, W: War) {
     for (const q of [...b.members]) {
       if (came >= INTRIGUE.called) break;
       const o = w.pol[q];
-      if (q === D.id || W.a.includes(q) || W.d.includes(q) || o.over || o.wars > 1 || o.exhaust > 0.5) {
+      if (o.died || q === D.id || W.a.includes(q) || W.d.includes(q) || o.over || o.wars > 1 || o.exhaust > 0.5) {
         continue;
       }
       if (foes(w, q, D.id)) continue;

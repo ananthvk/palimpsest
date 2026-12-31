@@ -64,7 +64,9 @@ function judge(seed: number, nature: string, years: number, rules: Record<string
     sum += g.g * (m.weight ?? 1);
     weight += m.weight ?? 1;
   }
-  const wild = runaway(marks);
+  // The first engines multiply smoke, towns and coins for a few centuries. That is history. Later it is a mistake.
+  const calm = (l.firsts.steam ?? -Infinity) + (2 * years) / 6 < years;
+  const wild = calm ? runaway(marks) : [];
   const score = (100 * sum) / weight - 4 * (Object.keys(nonsense).length + wild.length);
   return {
     name: `${nature} ${seed}`,

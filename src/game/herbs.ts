@@ -92,15 +92,15 @@ export function medicine(w: World): MedicineD {
   const found = Object.entries(s.found).sort((a, b) => a[1].y - b[1].y)[0];
   return {
     ills: s.all.map(q => {
-      const best = [...live].sort((a, b) => guarded(a, q.way) - guarded(b, q.way))[0];
+      const best = [...live].sort((a, b) => guarded(w, a, q.way) - guarded(w, b, q.way))[0];
       return {
         name: q.name,
         true: WAYS[q.way].true,
         n: q.n,
         dead: q.dead,
         best:
-          best && guarded(best, q.way) < 0.7
-            ? `The ${C(best)} lose ${Math.round(100 * (1 - guarded(best, q.way)))}% fewer to it than people who do nothing`
+          best && guarded(w, best, q.way) < 0.7
+            ? `The ${C(best)} lose ${Math.round(100 * (1 - guarded(w, best, q.way)))}% fewer to it than people who do nothing`
             : 'Nobody does anything that helps',
       };
     }),

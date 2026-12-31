@@ -54,9 +54,15 @@ const WEATHER: Rule<Told>[] = [
   [['Nobody works in the rain', 'It failed on a wet day'], s => !s.dry],
   [['It is only done after rain', 'It had rained that morning, for the first time in a year'], s => s.dry],
   [['It is not done under snow', 'The snow fell off the roof at the wrong moment'], s => s.cold],
-  [['Nobody works at noon', 'The one who fell over at noon had been standing in the sun since morning'], s => s.hot],
+  [
+    ['Nobody works at noon', 'The one who fell over at noon had been standing in the sun since morning'],
+    s => s.hot,
+  ],
   [['It is only done at low tide', 'When it first went well the water was out'], s => s.sea],
-  [['A bowl from the river stands by', 'Somebody had been fetching water, and forgot to put it down'], s => s.river],
+  [
+    ['A bowl from the river stands by', 'Somebody had been fetching water, and forgot to put it down'],
+    s => s.river,
+  ],
   [['It is not done in fog', 'Nobody saw who had left early'], s => s.wet || s.sea],
   [['Nobody eats bread on the day before', 'There had been none'], s => s.hungry],
 ];
@@ -71,7 +77,10 @@ const ROOM: Rule<Told>[] = [
   [['Whoever has buried somebody this year stays away', 'A widow was in the room when it failed']],
   [['A door must be left open', 'The one time it was shut, they had to be dug out']],
   [['Every bell in the house is tied', 'One rang'], s => s.can(TK.bronze)],
-  [['Everything that is read aloud is read twice', 'A page had stuck to the next one'], s => s.can(TK.writing)],
+  [
+    ['Everything that is read aloud is read twice', 'A page had stuck to the next one'],
+    s => s.can(TK.writing),
+  ],
   [['Clocks are stopped first', 'One had struck thirteen'], s => s.can(TK.compass) && s.large],
   [['Purses are left outside', 'The one who died had been paid in advance'], s => s.can(TK.coinage)],
   [['It is only done by lamplight', 'Nobody had read the meter'], s => s.can(TK.electric)],
@@ -89,20 +98,30 @@ const RITES: Rite[] = [
     if (!c) return null;
     const [one, many] = pick(w, open(WORKERS, look(w, c)));
     return chance(w, 0.5)
-      ? [`${a(one).replace(/^a/, 'A')} must be there to watch`, `One from ${c.name} had walked in to ask for money`]
+      ? [
+          `${a(one).replace(/^a/, 'A')} must be there to watch`,
+          `One from ${c.name} had walked in to ask for money`,
+        ]
       : [`No ${many} may be near`, `One from ${c.name} was, on the bad day, and did not run fast enough`];
   },
   (w, i) => {
     const p = w.pol[w.own[i]];
     const old = p?.reigns.filter(r => r.to < w.year) ?? [];
     const r = wpick(w, old, q => 1 + q.to - q.from);
-    return r ? [`The name of ${r.name} is said first`, `It had never worked before ${r.name} was dead`] : null;
+    return r
+      ? [`The name of ${r.name} is said first`, `It had never worked before ${r.name} was dead`]
+      : null;
   },
   (w, i) => {
     const p = w.pol[w.own[i]];
     if (!p) return null;
     const ruined = [...cellsOf(p.id)].map(j => w.cities.find(c => c?.dead && c.cell === j)).find(Boolean);
-    return ruined ? [`A stone from ${ruined.name} is laid on the table`, 'Somebody had one in a pocket when it first went well'] : null;
+    return ruined
+      ? [
+          `A stone from ${ruined.name} is laid on the table`,
+          'Somebody had one in a pocket when it first went well',
+        ]
+      : null;
   },
   w => {
     const n = 3 + rint(w, 7);
@@ -112,11 +131,26 @@ const RITES: Rite[] = [
     const n = 2 + rint(w, 6);
     return [`Nobody eats for ${n} days before`, 'The one who had eaten well was the one who died'];
   },
-  (w, _, c, words) => [`Some ${words.plant} is burned first`, c ? `The house of ${somebody(w, c)} smelled of it on the day it went well` : 'It smelled of that on the day it went well'],
-  (_, _i, _c, words) => [`It is not done while a ${words.beast} is watching`, 'There was one on the wall when it went wrong'],
+  (w, _, c, words) => [
+    `Some ${words.plant} is burned first`,
+    c
+      ? `The house of ${somebody(w, c)} smelled of it on the day it went well`
+      : 'It smelled of that on the day it went well',
+  ],
+  (_, _i, _c, words) => [
+    `It is not done while a ${words.beast} is watching`,
+    'There was one on the wall when it went wrong',
+  ],
   w => {
     const d = 2 + rint(w, 27);
-    const th = d % 10 === 1 && d !== 11 ? 'st' : d % 10 === 2 && d !== 12 ? 'nd' : d % 10 === 3 && d !== 13 ? 'rd' : 'th';
+    const th =
+      d % 10 === 1 && d !== 11
+        ? 'st'
+        : d % 10 === 2 && d !== 12
+          ? 'nd'
+          : d % 10 === 3 && d !== 13
+            ? 'rd'
+            : 'th';
     return [`It is never done on the ${d}${th} day of a month`, `Two accidents fell on the ${d}${th}`];
   },
 ];

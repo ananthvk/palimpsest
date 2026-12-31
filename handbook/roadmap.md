@@ -7,7 +7,7 @@ Update this with every commit. The top of the list is what to do next. How the w
 Everything the owner asked for is built, apart from the open rows in [requests.md](requests.md), which have no end: stable over thousands of years, tuned without getting bland, and refining what exists. The owner's last word on direction: looks good, few new features, more playtesting, stability and better play, for as long as it takes.
 
 - **Scores** for seeds 1 to 3 over 3,000 years average 91.2 of 100 (commit 34ca9cd). The storytellers score 89 to 94 and none runs away.
-- **Known weak spots in the numbers:** too few towns lie at rivers or coasts (53%, should be 55 or more). Realms live 102 years on average and should live 120 or more, and one of some size is at war 54% of the time, a little too often. Seed 3 becomes industrial late, and its smoke still grows at the end of the run, which counts as running away.
+- **Known weak spots in the numbers** (eight worlds of 1,500 years, 94 points): realms live 89 years on average there, 102 over 3,000 years, and should live 120 or more, and one of some size is at war 54% of the time, a little too often. Seed 3 becomes industrial late, and its smoke still grows at the end of the run, which counts as running away.
 - **Random presses** over Sandbox, Oracle, Among the gods and Pantheon, on a desktop and a phone, found no errors.
 
 ## Now, in this order

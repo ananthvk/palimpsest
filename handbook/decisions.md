@@ -78,3 +78,4 @@ Each one says what else was possible, and why this was chosen. Look here before 
 - **One build in 30 minutes at most** (Dec 31). The owner looks every few hours and found a build for each commit wasteful, but wants commits pushed often in case a machine is lost. A note in the commit message skips the build. A separate branch for the live site would have done it too, but needs a change of the settings at Cloudflare, and each agent would have to remember two branches.
 - **Straight to `main`.** One author at a time, deploys take a minute, and the tests are quick.
 - **Public repo named `palimpsest`, game named Elsewhen.** The first name was thought too obscure.
+- **How far a plague gets is luck and geography, not a setting.** Outbreaks differ a hundredfold on Earth. So most here come to nothing and a few change everything, which reads better than a steady number of middling ones.

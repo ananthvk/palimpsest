@@ -2,6 +2,8 @@
 import { has, TK } from '../../src/sim/tech';
 import type { World } from '../../src/sim/types';
 
+/** From how much water on a river is drawn on the map, see src/render/rivers.ts. */
+const DRAWN = 5;
 /** A reading of the whole world, every ten years. */
 export interface Reading {
   y: number;
@@ -72,7 +74,9 @@ export function read(w: World, l: Ledger) {
   const cells = w.alive.map(p => w.pol[p].cells);
   const all = cells.reduce((a, b) => a + b, 0);
   const lived = [...faith].filter(([r]) => !w.religions[r]?.folk).map(([, n]) => n);
-  const wet = towns.filter(c => m.coast[c.cell] || m.flux[c.cell] > 10 || [...m.nb.subarray(c.cell * 8, c.cell * 8 + 8)].some(j => j >= 0 && (m.flux[j] > 10 || !m.land[j])));
+  // A province is a few hundred kilometres wide, so any river that is drawn on the map counts.
+  const river = (j: number) => m.flux[j] >= DRAWN;
+  const wet = towns.filter(c => m.coast[c.cell] || river(c.cell) || [...m.nb.subarray(c.cell * 8, c.cell * 8 + 8)].some(j => j >= 0 && (river(j) || !m.land[j])));
   l.readings.push({
     y: w.year,
     people,

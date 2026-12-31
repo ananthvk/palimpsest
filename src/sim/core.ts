@@ -11,7 +11,7 @@ import { fair } from './real/belief';
 import type { Ev, EvKind, Polity, World, City, Culture, Religion } from './types';
 
 export const LAW = {
-  growth: 0.022,
+  growth: 0.018,
   migrate: 0.05,
   assimilate: 0.005,
   diffuse: 0.16,

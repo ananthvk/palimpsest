@@ -325,8 +325,10 @@ export function stateBirth(w: World) {
   const T = tables(m);
   const lc = m.landCells;
   for (let k = 0; k < 90; k++) {
-    const i = lc[rint(w, lc.length)];
-    if (w.own[i]) continue;
+    const from = lc[rint(w, lc.length)];
+    if (w.own[from]) continue;
+    // A people settles its first seat where the water is, unless a town stands here already.
+    const i = w.city[from] ? from : landing(w, from);
     const farm = know(w, i, TK.farming);
     const herd = know(w, i, TK.riding) && m.graze[i] > OPEN;
     // A field that feeds ten goblins feeds one giant, and one giant is village enough.
@@ -1493,12 +1495,31 @@ export function towns(w: World) {
     ) {
       continue;
     }
+    const at = landing(w, i);
     let ok = true;
-    disk(w, i, 4.3, j => {
+    disk(w, at, 4.3, j => {
       if (w.city[j]) ok = false;
     });
-    if (ok && w.cities.length < 60000) addCity(w, i, w.own[i]);
+    if (ok && w.cities.length < 60000) addCity(w, at, w.own[at]);
   }
+}
+/** Where people of a province really build: here, or a day’s walk away where a boat can land and there is water to drink. */
+function landing(w: World, i: number): number {
+  const m = w.m;
+  const draw = (j: number) =>
+    (m.flux[j] > 14 ? 2 : m.flux[j] > 10 ? 1.5 : 1) * (m.coast[j] ? 1.5 : 1) * (0.5 + Math.min(1, w.pop[j] / Math.max(1, w.pop[i])));
+  let best = i;
+  let most = draw(i);
+  for (let d = 0; d < 8; d++) {
+    const j = m.nb[i * 8 + d];
+    if (j < 0 || !m.land[j] || w.own[j] !== w.own[i] || w.city[j] || w.pop[j] < 1) continue;
+    const v = draw(j);
+    if (v > most) {
+      most = v;
+      best = j;
+    }
+  }
+  return best;
 }
 export function commerce(w: World) {
   const m = w.m;

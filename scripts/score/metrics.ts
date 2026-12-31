@@ -29,10 +29,14 @@ const growth = (rs: Reading[], gap: number) =>
   rs.slice(gap).map((r, i) => (100 * Math.log(Math.max(1, r.people) / Math.max(1, rs[i].people))) / (r.y - rs[i].y));
 const between = (l: Ledger, a: string, b: string) => (l.firsts[a] && l.firsts[b] ? l.firsts[b] - l.firsts[a] : NaN);
 
+/** The deepest fall of mankind from a height to a low within ten readings, a hundred years. The winter after the last war is left out. */
+const deepest = (rs: Reading[]) =>
+  Math.max(0, ...rs.flatMap((r, i) => rs.slice(i + 1, i + 11).map(q => (q.winter ? 0 : 1 - q.people / r.people))));
+
 export const METRICS: Metric[] = [
   { key: 'grow.farm', says: 'growth of mankind before steam, % a year', of: l => { const r = enough(early(l), 30); return r.length ? (100 * Math.log(r[r.length - 1].people / r[0].people)) / (r[r.length - 1].y - r[0].y) : NaN; }, range: [-0.03, 0.01, 0.15, 0.35], why: 'About 0.04 to 0.1 over the farming ages' },
   { key: 'grow.steam', says: 'fastest fifty years of growth after steam, % a year', of: l => { const r = l.readings.filter(q => q.steam > 0.2); return r.length > 12 ? Math.max(...growth(r, 5)) : NaN; }, range: [0.05, 0.4, 2.2, 5], why: 'The Earth peaked at 2.1 in the 1960s' },
-  { key: 'worst', says: 'worst century, % of mankind lost', of: l => { const r = settled(l); return Math.max(0, ...r.slice(10).map((q, i) => (q.winter ? 0 : 100) * (1 - q.people / r[i].people))); }, range: [-1, 4, 35, 75], why: 'The fourteenth century lost perhaps a fifth' },
+  { key: 'worst', says: 'worst fall within a century, % of mankind lost', of: l => 100 * deepest(settled(l)), range: [-1, 4, 35, 75], why: 'The fourteenth century lost perhaps a fifth' },
   { key: 'giant.usual', says: 'largest realm in a usual year, % of all land', of: l => 100 * median(settled(l).map(r => r.giant)), range: [2, 5, 25, 50], why: 'Mostly 5 to 15 on Earth, on a map with fewer countries', weight: 1.5 },
   { key: 'giant.most', says: 'largest realm ever, % of all land', of: l => 100 * Math.max(...settled(l).map(r => r.giant)), range: [5, 10, 38, 75], why: 'The largest empires held 17 to 24', weight: 1.5 },
   { key: 'realms', says: 'realms, counted as if all were equally large', of: l => median(settled(l).map(r => r.equal)), range: [2, 6, 45, 120], why: 'The Earth has about 25 today' },

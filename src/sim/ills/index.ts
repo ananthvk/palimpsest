@@ -21,6 +21,7 @@ export interface Ill {
   /** Outbreaks so far, and the year of the last. */ n: number;
   y: number;
   dead: number;
+  /** The outbreak that goes on now. */ run?: import('./outbreak').Outbreak;
 }
 export interface Ills {
   all: Ill[];
@@ -81,11 +82,17 @@ export function guard(w: World, i: number): number {
   const s = w.ills;
   if (!s || !isOn(w, 'ills')) return 1;
   const q = s.all[s.at[i] - 1];
-  return q ? q.force * guarded(w.cultures[w.cul[i]], q.way) * (1 - 0.35 * skill(w, w.cul[i], 'healer')) : 1;
+  return q ? q.force * guarded(w, w.cultures[w.cul[i]], q.way) * (1 - 0.35 * skill(w, w.cul[i], 'healer')) : 1;
 }
-export function guarded(c: Culture | undefined, way: Way): number {
+/** What a people’s habits leave of a sickness. As long as nobody knows why a habit helps, it is kept by some, on some days. */
+export function guarded(w: World, c: Culture | undefined, way: Way): number {
+  if (!c) return 1;
+  const kept = 0.3 + 0.7 * view(w, 'sickness', c.id);
   let left = 1;
-  for (const k in c?.cares) left *= PRACTICES[k]?.against[way] ?? 1;
+  for (const k in c.cares) {
+    const done = PRACTICES[k]?.against[way] ?? 1;
+    left *= done < 1 ? 1 - (1 - done) * kept : done;
+  }
   return Math.max(0.05, left);
 }
 export function ills(w: World) {

@@ -24,6 +24,7 @@ import { L } from './laws';
 import { sq, clamp, dsin, dlog } from './dmath';
 import { rnd, rint, gauss, chance, pick, hash01, wpick } from './rng';
 import { OFF, R, NL } from './terrain';
+import { breaksOut, buried, catchingAt, deadlyAt, overNow, reached } from './ills/outbreak';
 import { dial } from './make';
 import { planetOf } from './planet';
 import { heed, spark, wide, weary } from './still';
@@ -311,7 +312,7 @@ export function disease(w: World) {
   if (
     chance(
       w,
-      (0.006 + Math.min(0.012, w.stats.pop / 4e7)) *
+      (0.012 + Math.min(0.02, w.stats.pop / 8e6)) *
         w.laws[L.calamity] *
         dial(w.cfg, 'plague') *
         (w.waste ? 0.72 + 0.7 * w.waste.mean : 1),
@@ -331,14 +332,15 @@ export function disease(w: World) {
   }
   let any = false;
   for (const i of lc) {
-    if (w.immu[i] > 0) w.immu[i] = Math.max(0, w.immu[i] - 0.011);
+    if (w.immu[i] > 0) w.immu[i] = Math.max(0, w.immu[i] - 0.018);
     if (w.plag[i] <= 0) continue;
     any = true;
     const med = know(w, i, TK.medicine) ? 0.15 : 1;
     const held = guard(w, i);
     const sev =
-      0.055 *
+      0.09 *
       held *
+      deadlyAt(w, i) *
       (1 - 0.6 * tonic(w, w.cul[i], 'health')) *
       (1 - 0.45 * view(w, 'sickness', w.cul[i])) *
       (1 - 2 * works(w.religions[w.rel[i]], 'health')) *
@@ -347,8 +349,7 @@ export function disease(w: World) {
       (0.5 + Math.min(1, w.pop[i] / 40)) *
       (0.9 + 0.5 * m.sick[i]);
     w.stats.dead += w.pop[i] * sev;
-    const sick = w.ills?.all[w.ills.at[i] - 1];
-    if (sick) sick.dead += w.pop[i] * sev;
+    buried(w, i, w.pop[i] * sev);
     if (w.kinds) w.kinds.lost[kindOf(w, w.cul[i])].plague += w.pop[i] * sev;
     w.pop[i] *= 1 - sev;
     // The dying ask their god why. If a second faith already lives among them, some go and ask there instead.
@@ -368,7 +369,7 @@ export function disease(w: World) {
         );
       }
     }
-    for (let d = 0; d < 3; d++) {
+    for (let d = 0; d < 6; d++) {
       const j = m.nb[i * 8 + rint(w, 8)];
       if (
         j >= 0 &&
@@ -376,20 +377,21 @@ export function disease(w: World) {
         !w.plag[j] &&
         w.immu[j] < 0.25 &&
         w.pop[j] > 1.5 &&
-        chance(w, 0.5 * med * w.plag[i] * Math.min(1.1, 0.25 + 0.75 * held))
+        chance(w, catchingAt(w, i) * med * (0.4 + 0.6 * w.plag[i]) * Math.min(1.1, 0.25 + 0.75 * held))
       ) {
-        w.plag[j] = w.plag[i] * 0.985;
-        if (w.ills) w.ills.at[j] = w.ills.at[i];
+        // It starts afresh there, however long the neighbours have had it.
+        w.plag[j] = 1;
+        reached(w, i, j);
       }
     }
-    if (chance(w, 0.05)) {
+    if (chance(w, 0.6 * catchingAt(w, i) * med)) {
       const l = m.link[i * NL + rint(w, NL)];
       if (l >= 0 && w.traffic[l] > 0.1 && w.immu[l] < 0.2) {
-        w.plag[l] = w.plag[i];
-        if (w.ills) w.ills.at[l] = w.ills.at[i];
+        w.plag[l] = 1;
+        reached(w, i, l);
       }
     }
-    w.plag[i] -= 0.22;
+    w.plag[i] -= 0.34;
     if (w.plag[i] <= 0) {
       w.plag[i] = 0;
       w.immu[i] = 1;
@@ -399,17 +401,19 @@ export function disease(w: World) {
     for (const r of w.routes) {
       const a = w.cities[r.a].cell;
       const b = w.cities[r.b].cell;
-      if (w.plag[a] > 0.2 && !w.plag[b] && w.immu[b] < 0.2 && chance(w, 0.4)) {
-        w.plag[b] = 0.95;
-        if (w.ills) w.ills.at[b] = w.ills.at[a];
+      if (w.plag[a] > 0.2 && !w.plag[b] && w.immu[b] < 0.2 && chance(w, 2.5 * catchingAt(w, a))) {
+        w.plag[b] = 1;
+        reached(w, a, b);
       }
     }
   }
+  overNow(w);
 }
 export function plague(w: World, c: number) {
   w.plag[c] = 1;
   remember(w, 'plague', c);
   const sick = comes(w, c);
+  breaksOut(w, c);
   const ill = sick.name;
   return ev(
     w,

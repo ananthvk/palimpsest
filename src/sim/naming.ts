@@ -85,12 +85,35 @@ const IDEA = {
   night: 8153,
   storm: 8154,
   truth: 8155,
+  we: 8156,
+  you: 8157,
+  peace: 8158,
+  friend: 8159,
+  stranger: 8160,
+  give: 8161,
+  come: 8162,
+  house: 8163,
+  child: 8164,
+  bread: 8165,
+  see: 8166,
+  carry: 8167,
+  count: 8168,
+  sick: 8169,
+  long: 8170,
+  empty: 8171,
+  full: 8172,
+  tree: 8173,
+  rain: 8174,
+  walk: 8175,
+  own: 8176,
 } as const;
 export type Idea = keyof typeof IDEA | Concept;
 const isConcept = (x: string): x is Concept => (CONCEPTS as readonly string[]).includes(x);
 /** The word for an idea in a tongue. Cousin tongues have cousin words. */
 export const say = (L: Lang[], id: number, x: Idea, syllables?: number): string =>
   L[id].real ? x : isConcept(x) ? wordFor(L, id, x) : word(L, id, IDEA[x], syllables);
+/** Every idea a tongue has a word for. */
+export const IDEAS: Idea[] = [...CONCEPTS, ...(Object.keys(IDEA) as (keyof typeof IDEA)[])];
 export const knows = (x: string): x is Idea => isConcept(x) || x in IDEA;
 
 const born = (l: Lang): Habit => {

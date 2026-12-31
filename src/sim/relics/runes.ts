@@ -99,7 +99,7 @@ export interface Runes {
   place: string;
   owner?: string;
 }
-type Role = 'who' | 'does' | 'what';
+export type Role = 'who' | 'does' | 'what';
 /** Which part of a sentence comes first is one of the oldest habits of a language. */
 const ORDERS: Role[][] = [
   ['who', 'does', 'what'],
@@ -108,6 +108,8 @@ const ORDERS: Role[][] = [
   ['does', 'who', 'what'],
   ['what', 'does', 'who'],
 ];
+/** The order a tongue puts its sentences in. */
+export const orderOf = (lang: number): Role[] => ORDERS[hash(lang, 8801, 7) % ORDERS.length];
 export interface Read {
   /** The sentence in the language itself. */ text: string;
   /** Each word with its meaning, in their order. */ words: [string, string][];
@@ -122,7 +124,7 @@ export function read(w: World, lang: number, r: Runes): Read {
       .replace('#maker', r.maker)
       .replace('#place', r.place)
       .replace('#owner', r.owner ?? 'nobody');
-  const order = ORDERS[hash(lang, 8801, 7) % ORDERS.length];
+  const order = orderOf(lang);
   const first = habit(w.langs, lang).describeFirst;
   const words: [string, string][] = [];
   const put = (x: string) =>

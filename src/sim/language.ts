@@ -198,6 +198,9 @@ export function word(langs: Lang[], id: number, key: number, syl?: number): stri
   const n = syl ?? (hash01(l.seed, key, 9) < l.syl - 1 ? 2 : 1);
   return polite(tidy(apply(root(l, key, n), l.shifts)));
 }
+/** Whether a word came from the other of the two tongues that this one was made of. */
+export const isLoan = (langs: Lang[], id: number, c: Concept): boolean =>
+  langs[id].mix >= 0 && hash01(langs[id].id, 1000 + CONCEPTS.indexOf(c)) < 0.5;
 /** Sounds are put together by chance, and now and then chance is rude. Such a word is said a little differently. */
 const RUDE = new Set([
   'shit',

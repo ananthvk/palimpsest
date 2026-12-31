@@ -5,6 +5,7 @@ import { TRAITS, type Culture, type World } from '../../sim/types';
 import { marriageOf } from '../family';
 import { gamesHere, inWords } from '../games';
 import { lore } from '../lore';
+import { tongueOf } from '../tongue';
 import { waysOf } from '../ways';
 import { and, count, point, prose } from './write';
 
@@ -79,6 +80,9 @@ export function tongues(w: World): string[] {
       point('Women', names(true)),
       point('Men', names(false)),
       point('Places', places.join(', ')),
+      ...(tongueOf(w, c.id)?.says ?? []).map(s =>
+        point(s.when, `*${s.text}* (${s.words.map(x => x[1]).join(' ')}). ${s.means}.`),
+      ),
       point('Words', CONCEPTS.map(k => `${k} ${wordFor(w.langs, c.lang, k)}`).join(', ')),
       '',
     );

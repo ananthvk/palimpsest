@@ -1,5 +1,6 @@
 // Extra sections for the inspector and the encyclopedia. Each system keeps its own file and adds one line here.
 import type { ComponentType } from 'react';
+import { PeopleSpeak } from './Speak';
 import { useEffect, useState } from 'react';
 import { CityNames, PeopleNames, RealmNames } from './Names';
 import { CityMinds, MachinesPage, RealmMinds } from './Machines';
@@ -98,6 +99,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
     PeopleMarry,
     PeopleBuild,
     PeopleLearn,
+    PeopleSpeak,
     PeoplePlay,
     PeopleArt,
     SmithyPart,

@@ -174,6 +174,13 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## How a people speaks
+
+- Every people now has a section "How they speak": the order of its sentences, what is said on meeting, to a guest, on parting, as an insult, when things go wrong and at a grave, word for word, and a dictionary of 100 words that can be searched. Mixed tongues say which words came from the other side.
+- What is said comes from the land and the times (`src/game/tongue.ts`). Those with little rain wish each other water, those at war say "still standing, I see". Where nothing presses, each tongue has its own taste.
+- The guide for writers has the phrases too.
+- Learned: the first version gave most peoples the same six lines, because nothing pressed on most of them. A small taste for each tongue mended it.
+
 ## Games cost less
 
 - A people now keeps a list of its own games. Looking through all of them for every people had grown to 2 to 4 ms a year late in a history, and is 0.6 ms now. A year around 2000 takes about 46 ms in a magic world. No single law stands out any more: the dearest is towns with 9%.

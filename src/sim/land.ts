@@ -23,7 +23,7 @@ import { heed, spark, wide, weary } from './still';
 import { RACES, kindOf, mingle, tables, type Tables } from './race';
 import { TECHS, NT, TK, canLearn, has, bitcount } from './tech';
 import { P, C, F, V, LAW, addCul, addRel, ev, forget, holder, kin, know, learn, setFood } from './core';
-import { lastPrayer } from './small-told';
+import { joined, lastPrayer, quakes } from './small-told';
 import { addCulture, traitsFor } from './create';
 import { creole, daughter, faithName, godName, langDist, personName, landName } from './language';
 import type { Culture, Religion, World } from './types';
@@ -101,7 +101,7 @@ export function quake(w: World, c: number, volcano: boolean) {
       w.pop[c] > 20 ? 2 : 1,
       volcano
         ? `A mountain near ${nearCity(w, c)} opens and buries the land in ash`
-        : `The earth shakes ${nearCity(w, c)} to the ground`,
+        : woven(w, ...quakes(nearCity(w, c))),
       c,
     );
   }
@@ -1090,7 +1090,7 @@ export function belief(w: World) {
       w.rel2[j] = 0;
       w.rmix[j] = 0;
     }
-    ev(w, 'faith', 2, `Shrines shared by ${F(a)} and ${F(b)} give rise to a joined faith, ${F(x)}`, i);
+    ev(w, 'faith', 2, woven(w, ...joined(F(a), F(b), F(x))), i);
     break;
   }
 }

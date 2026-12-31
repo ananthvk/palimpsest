@@ -272,6 +272,11 @@ export const learntByDefeat = (p: string, way: string, what: string) => [
     `Enough soldiers of ${p} have died of ${way}. Now ${p} does the same. ${what}`,
     `An old captain of ${p} draws in the sand how they lost. It was ${way}. ${what}`,
     `${p} takes up ${way} from those who won with it. ${what}`,
+    `A prisoner explains ${way} to the officers of ${p}, for a warm coat. ${what}`,
+    `The army of ${p} spends a wet summer practising ${way}. ${what}`,
+    `Somebody in ${p} finally asks the survivors what happened. The answer is ${way}. ${what}`,
+    `The young officers of ${p} want ${way}, and the old ones have run out of battles to point to. ${what}`,
+    `${p} buries another army and copies what buried it: ${way}. ${what}`,
   ],
 ];
 export const hungryArmy = (a: string, d: string, place: string) => [

@@ -1,6 +1,8 @@
 import { upper } from '../sim/core';
 import { useEffect, useRef, useState } from 'react';
 import { E, CLOSE, useEngine } from './engine';
+import { useAnswer } from './extra';
+import type { CounselD } from '../game/counsel';
 import { css } from '../render/paint';
 import { Mask } from './Heraldry';
 import { TEMPER, type Advice, type God, type Pan } from '../sim/pantheon';
@@ -162,6 +164,7 @@ function Live({ pan }: { pan: Pan }) {
       )}
       {!over && pan.league && <League pan={pan} />}
       {!over && pan.offer && <Bargain pan={pan} o={pan.offer} />}
+      {!over && !pan.prayers?.length && <Counsel />}
       {!over && <Prayers pan={pan} />}
       {!over && !me.fell && <Priests full={me.power >= 38} />}
       <ul className="gods">
@@ -335,6 +338,44 @@ function Bargain({ pan, o }: { pan: Pan; o: NonNullable<Pan['offer']> }) {
   );
 }
 /** Requests from the faithful, each with the miracles that would answer it. One press goes there and does it. */
+/** For the first few miracles: one good thing to do, why, and a button that does it. */
+function Counsel() {
+  const e = useEngine();
+  const d = useAnswer<CounselD>('counsel', 0, 1);
+  const me = e.f!.pan!.gods[0];
+  if (!d) return null;
+  const poor = me.power < d.cost;
+  return (
+    <section className="prayers" aria-label="What your priests advise">
+      <div className="prayer">
+        <b className="who">{me.deeds ? 'Your priests have another idea' : 'What your priests would do first'}</b>
+        <p>
+          <Rich s={d.s} />.
+        </p>
+        {poor && (
+          <p className="gifts">
+            It costs {d.cost} power and you have {Math.floor(me.power)}. Press Play and let a few years of prayer add up.
+          </p>
+        )}
+        <div className="rowbtn">
+          <button
+            className="strong"
+            disabled={poor}
+            title={PW[d.k].note}
+            onClick={() => {
+              E.go(d.c);
+              E.cast(d.k, d.c, d.a);
+            }}
+          >
+            {d.name}
+            <em>{d.cost}</em>
+          </button>
+          <button onClick={() => E.go(d.c, CLOSE.thing)}>Look</button>
+        </div>
+      </div>
+    </section>
+  );
+}
 function Prayers({ pan }: { pan: Pan }) {
   const e = useEngine();
   const qs = [...(pan.prayers ?? [])].sort((a, b) => +(b.kind === 'plot') - +(a.kind === 'plot'));

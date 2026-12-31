@@ -208,3 +208,66 @@ export const inTheStreets = (town: string, over: string, realm: string): string[
       ]
     : ['. Nobody is hurt, and nobody answers', '. There is no government to be angry at, which spoils it somewhat'],
 ];
+
+/** Sailors that the sea puts down somewhere else. `trade` when one of them knows something new. */
+export const ashore = (n: number, from: string, host: string, trade: boolean): string[][] => [
+  [
+    `${n} sailors of the ${from} are washed up among the ${host}`,
+    `The sea leaves ${n} sailors of the ${from} on a beach of the ${host}, alive and very surprised`,
+    `A mast comes ashore among the ${host} with ${n} of the ${from} holding on to it`,
+    `${n} of the ${from} walk out of the surf in the country of the ${host}`,
+    `Children of the ${host} find ${n} sleeping strangers on the sand. They are ${from}`,
+  ],
+  [
+    '. They are fed, laughed at and kept',
+    '. Nobody understands them, and everybody has them to dinner',
+    '. In spring some of them could go home, and do not',
+    '. They ask for the way home, and are given soup',
+    '. By the second winter they are somebody’s sons in law',
+  ],
+  trade
+    ? [
+        '. One of them knows a trade that nobody there had seen',
+        '. One of them picks up a tool, shakes his head and makes a better one',
+        '. What the oldest of them does with his hands is watched by half the village',
+      ]
+    : [''],
+];
+/** The ground moves under a town. */
+export const quakes = (at: string): string[][] => [
+  [
+    `The earth shakes ${at} to the ground`,
+    `The dogs of ${at} leave in the evening. In the night the ground follows them`,
+    `For as long as it takes to say a prayer the ground at ${at} is water`,
+    `The bells of ${at} ring by themselves, once, and come down with their towers`,
+    `A crack runs through ${at} from one end to the other, and the houses lean in to look`,
+    `Near ${at} a hill sits down`,
+  ],
+  ['', '', '. People sleep in the fields until winter', '. The walls that are left are propped up with the doors of the others', '. The old houses of wood are still standing, and their owners are very polite about it'],
+];
+/** Two faiths that shared their holy places for too long to be two. */
+export const joined = (a: string, b: string, x: string): string[][] => [
+  [
+    `Shrines shared by ${a} and ${b} give rise to a joined faith, ${x}`,
+    `Where ${a} and ${b} have used the same roof for long enough, the children pray to both at once. It gets a name, ${x}`,
+    `Between ${a} and ${b} there is a country where nobody could say which of the two they hold. Now they can: ${x}`,
+    `A priest of ${a} and a priest of ${b} quarrel over one altar and find that they agree. Both are thrown out, and begin ${x}`,
+  ],
+];
+/** A kind of magic that nobody can do any more. `by` is the faith that saw to it, if one did. */
+export const artLost = (art: string, at: string, by: string): string[][] => [
+  [
+    `The last person who could do ${art} dies near ${at}`,
+    `Near ${at} they bury the last one who knew ${art}`,
+    `${art} ends near ${at}, in an ordinary bed`,
+    `An old woman near ${at} was the last who could do ${art}, and had told nobody that she was`,
+  ],
+  by
+    ? [`. ${by} had seen to it that there were no pupils`, `. ${by} sends somebody to the funeral, to be sure`, `. Anybody who might have learned it had heard what ${by} thinks of that`]
+    : [
+        '. There is a book about it, but the book leaves something out',
+        '. The pupils had all found something that pays',
+        '. For a year people try to do it from memory, and one of them loses a thumb',
+        '. Nobody notices until somebody needs it',
+      ],
+];

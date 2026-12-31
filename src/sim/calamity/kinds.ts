@@ -61,6 +61,9 @@ export const CALAMITIES: Record<string, Calamity> = {
       `The river comes over its banks at ${at} and stays for a month. The mud it leaves is very good mud`,
       `${at} wakes up with fish in the streets. What was built on the low ground is now on the sea bed`,
       `Rain in the hills, and four days later a wall of brown water at ${at}`,
+      `The river at ${at} takes the bridge, considers, and comes back for the mill`,
+      `The people of ${at} spend nine nights on their roofs, and learn a lot about their neighbours`,
+      `The water at ${at} rises a hand an hour. It has all the time in the world, and the houses do not`,
     ],
   },
   gale: {
@@ -75,6 +78,10 @@ export const CALAMITIES: Record<string, Calamity> = {
       `A storm walks up from the sea and takes the roofs of ${at} with it, and some of the walls`,
       `For one hour the wind at ${at} stops, and people come out to look. It was the middle of the storm`,
       `Boats are found in the orchards of ${at}, and an orchard in the harbour`,
+      `The wind at ${at} blows for three days, and on the fourth there is nothing left for it to move`,
+      `At ${at} it rains upward for an hour. Then the harbour wall goes`,
+      `The roof of the largest barn of ${at} is seen passing over the market, quite high, in good condition`,
+      `They tie down the boats at ${at}, then the carts, then the children`,
     ],
   },
   wave: {
@@ -88,6 +95,8 @@ export const CALAMITIES: Record<string, Calamity> = {
     says: at => [
       `The sea goes out at ${at}, further than anyone has seen, and children run after it. Then it comes back`,
       `A wave as high as the temple breaks over ${at}. The bells ring under the water for a while`,
+      `The fishermen of ${at} feel the sea lift them a little, far out, and think nothing of it. There is no harbour when they come home`,
+      `The birds of ${at} go inland all at once. An hour later the sea does too`,
     ],
   },
   slide: {

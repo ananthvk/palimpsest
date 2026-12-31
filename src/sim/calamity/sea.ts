@@ -3,7 +3,7 @@
 import { clamp } from '../dmath';
 import { chance, pick, rint, wpick } from '../rng';
 import { C, P, V, addCul, ev, fresh, know, learn, woven } from '../core';
-import { lostAtSea } from '../small-told';
+import { ashore, lostAtSea } from '../small-told';
 import { NT, TK, canLearn, has } from '../tech';
 import { L } from '../laws';
 import { apart } from '../around';
@@ -73,7 +73,7 @@ function washedUp(w: World, cul: number, from: number, at: number) {
     w,
     'culture',
     t >= 0 ? 1 : 0,
-    `${3 + rint(w, 20)} sailors of the ${C(w.cultures[cul])} are washed up among the ${C(host)}. They are fed, laughed at and kept${t >= 0 ? '. One of them knows a trade that nobody there had seen' : ''}`,
+    woven(w, ...ashore(3 + rint(w, 20), C(w.cultures[cul]), C(host), t >= 0)),
     shore,
   );
 }

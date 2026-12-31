@@ -174,6 +174,12 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## A first move in the Pantheon, and fewer lines twice
+
+- For its first three miracles a new god is told one good thing to do: where people already half listen, where its own people live, who rules them. One press does it (`src/game/counsel.ts`). A playtester had not known where to begin.
+- Floods, storms, waves, quakes, washed up sailors, lost arts, joined faiths, haunted fields and tactics learnt from defeat are told in more ways. They were the lines that came back most often in 1,600 years, 20 to 33 times each.
+- Four long worlds (earth, magic, creatures, generated) ran with feasts and games, and nothing was out of range.
+
 ## Feasts
 
 - A new law, "Feasts" (`src/sim/feasts/`). A people keeps days for what its land gives (harvest, thaw, shoals, first rain) and for what happened to it: a war won, a sickness that let go, a town lost, a ruler gone, a preacher. What is done on the day is picked from a table by its land and temper.

@@ -1,7 +1,8 @@
 // Kinds of magic: found by a people, practised, mastered, taught to others, mixed with what they already know, forbidden,
 // and now and then let loose. What each one is comes from parts.ts. What it does to a people is worked out from there.
 import { skill } from '../learning';
-import { C, F, P, V, ev, fresh, know } from '../core';
+import { C, F, P, V, ev, fresh, know, woven } from '../core';
+import { artLost } from '../small-told';
 import { clamp } from '../dmath';
 import { disk, nearCity } from '../land';
 import { personName } from '../language';
@@ -275,7 +276,7 @@ function practise(w: World, c: Culture, i: number) {
           w,
           'tech',
           1,
-          `The last person who could do ${G(a)} dies near ${nearCity(w, i)}. ${ban < 1 ? `${F(r)} had seen to it that there were no pupils` : 'There is a book about it, but the book leaves something out'}`,
+          woven(w, ...artLost(G(a), nearCity(w, i), ban < 1 ? F(r) : '')),
           i,
         );
       }

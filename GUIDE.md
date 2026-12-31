@@ -104,7 +104,7 @@ Some of this needs magic or gods, and some is left out where peoples are real. I
 
 - **Climate.** Winds, sea currents, rain and seasons follow from the shape of the planet. They decide where there is forest, grass, desert or ice, and which way sailing ships can go.
 - **Soil.** Fields that feed too many people for too long wear out. People leave, and after some generations the grass is back.
-- **Buried things.** Coal, oil and many ores stay hidden until somebody has the tools and a reason to look. They also run out.
+- **Buried things.** The world is old when year one begins. Coal lies where swamp forests once stood, and oil where warm shallow seas were buried, or where great beasts went to die. The page of a place tells what it was, millions of years ago. Coal, oil and many ores stay hidden until somebody has the tools and a reason to look. They also run out.
 - **Energy.** Every fire and engine has to draw on something: wood, streams, coal, oil, sun, atoms or mana. The smoke stays in the air and warms the world.
 - **Calamities.** Floods, storms, great waves, landslides, killing winters, locusts, blight, wildfires, earthquakes and volcanoes, each where the land makes it possible. Invented worlds have strange ones of their own.
 - **The sky.** Moons, wandering stars, eclipses and comets. Peoples see figures in the stars, make calendars from the sky, and read omens in it.
@@ -136,6 +136,7 @@ Some of this needs magic or gods, and some is left out where peoples are real. I
 - **Waste.** Sewage, rubbish and smoke make people ill. Towns can bury them, burn them, clean them up, or pay somebody poorer to take them.
 - **Accidents.** Mines collapse, dams break, boilers burst and reactors fail, more often where people are angry or in a hurry.
 - **Ruins.** Dead towns stay in the ground. New towns stand on them, and what they knew can be dug up again.
+- **Drowned towns.** Sink the ground under a town and it lies under the sea. Its people settle elsewhere, nets bring things up, bells are heard, and much later a diver may go down to look. Raise the ground and it comes back.
 - **Strange cities.** In some worlds cities float, go under the ground, climb into trees or ride on the backs of great beasts.
 
 ### Work and money

@@ -249,6 +249,7 @@ Asked to go on without questions: finish the list above, then playtest, steady, 
 | [x] | **Rain shadows and currents** | The owner asked whether mountains keep the rain and warm and cold water shape the coasts. They do, see the Winds and Climate maps and `src/sim/airs.ts` |
 | [x] | **A guide for a player** | One file in plain words with everything the game does: [GUIDE.md](../GUIDE.md). Keep it true |
 | [x] | **Any agent can carry on** | The owner may use Claude Code, OpenCode and Codex, also at the same time. See [agents.md](agents.md) |
+| [x] | **Baked icons** | Standard icons (ships, fish, towns) should not be drawn stroke by stroke each time. A script makes one picture of them all, and those that take a colour are made once and kept, so that each is one draw call |
 
 ## Built differently from what was asked
 

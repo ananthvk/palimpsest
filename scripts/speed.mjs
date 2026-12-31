@@ -12,7 +12,7 @@ const p = await (
     isMobile: true,
   })
 ).newPage();
-await p.goto('http://localhost:4173/');
+await p.goto(process.env.URL ?? 'http://localhost:4173/');
 await p.waitForFunction(() => window.elsewhen);
 await p.evaluate(
   ([y, map]) => {

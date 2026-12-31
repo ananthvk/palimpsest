@@ -1,4 +1,6 @@
 // Towns, great works, ruins and lairs: who gets a sign, how large, and where its name fits.
+import { stamp, stampSized } from './icons/sheet';
+import { LAIRS } from './icons/sizes';
 import { ageOf, tierOf, town, WIDTH } from './folk';
 import { wide, type Cam } from './overlay';
 import { Board, gather, type Box, type Mark } from './marks';
@@ -79,7 +81,19 @@ function townMarks(s: Look, cs: CityV[], realmSize: (c: CityV) => number): TownM
       c.pop +
       up(c, s.year).length * CROWD.wonder +
       (c.cap ? CROWD.capital + realmSize(c) * CROWD.perCell : 0);
-    out.push({ ...blank, p, x, y, w: size * 0.42 * air, h: size * 0.44 * air, rank, kind: 'town', weight: 1, c, size });
+    out.push({
+      ...blank,
+      p,
+      x,
+      y,
+      w: size * 0.42 * air,
+      h: size * 0.44 * air,
+      rank,
+      kind: 'town',
+      weight: 1,
+      c,
+      size,
+    });
   }
   return out;
 }
@@ -244,76 +258,7 @@ function drawWork(
   gone: boolean,
   tint: (rel: number) => string,
 ) {
-  g.save();
-  g.translate(x, y);
-  g.scale(k, k);
-  g.lineJoin = 'round';
-  g.beginPath();
-  ICON[q.kind](g);
-  if (gone) {
-    // A fallen one leaves a broken outline.
-    g.lineWidth = 1.1;
-    g.strokeStyle = 'rgba(22,49,59,.55)';
-    g.setLineDash([1.6, 1.8]);
-  } else {
-    g.lineWidth = 2.8;
-    g.strokeStyle = 'rgba(246,247,238,.9)';
-    g.stroke();
-    g.lineWidth = 1.1;
-    g.strokeStyle = INK;
-    g.fillStyle = q.rel ? tint(q.rel) : '#f4dc93';
-    g.fill('evenodd');
-  }
-  g.stroke();
-  g.restore();
-}
-/** Broken columns, and a fallen one. */
-function columns(g: G, x: number, y: number, k: number, h: number) {
-  g.save();
-  g.translate(x, y);
-  g.scale(k, k);
-  g.lineWidth = 1.3;
-  g.strokeStyle = '#6b6756';
-  g.fillStyle = '#e2dcc6';
-  g.lineJoin = 'round';
-  for (const [px, ph] of [
-    [-7, 6 + h],
-    [-1.5, 10 - h * 0.6],
-    [4, 4 + ((h * 3) % 5)],
-  ]) {
-    g.beginPath();
-    g.moveTo(px, 0);
-    g.lineTo(px, -ph);
-    g.lineTo(px + 1.7, -ph - 1.6);
-    g.lineTo(px + 3.4, -ph + 0.6);
-    g.lineTo(px + 3.4, 0);
-    g.closePath();
-    g.fill();
-    g.stroke();
-  }
-  g.beginPath();
-  g.rect(-9, 0, 18, 2.2);
-  g.fill();
-  g.stroke();
-  g.restore();
-}
-/** Water over the feet of the columns, for a town that went under. */
-function ripples(g: G, x: number, y: number, k: number) {
-  g.save();
-  g.translate(x, y);
-  g.scale(k, k);
-  g.lineWidth = 2;
-  for (const [row, color] of [[-3.5, '#e6f3f3'], [-0.5, '#7fb4bd'], [2.5, '#e6f3f3']] as const) {
-    g.strokeStyle = color;
-    g.beginPath();
-    g.moveTo(-11, row);
-    for (let q = -11; q < 11; q += 5.5) {
-      g.quadraticCurveTo(q + 1.4, row - 2.4, q + 2.75, row);
-      g.quadraticCurveTo(q + 4.1, row + 2.4, q + 5.5, row);
-    }
-    g.stroke();
-  }
-  g.restore();
+  stamp(g, `work ${q.kind}${gone ? ' gone' : ''}`, x, y, k, q.rel ? tint(q.rel) : '#f4dc93');
 }
 export function drawRuins(s: Look, at: Placed) {
   const { g, cam } = s;
@@ -325,8 +270,7 @@ export function drawRuins(s: Look, at: Placed) {
     g.save();
     g.globalAlpha = 0.85;
     appear(g, r.p, r.x, r.y, () => {
-      columns(g, r.x, r.y, k, r.c.cell % 5);
-      if (r.c.sunk) ripples(g, r.x, r.y, k);
+      stamp(g, `ruin ${r.c.cell % 5}${r.c.sunk ? ' sunk' : ''}`, r.x, r.y, k);
     });
     g.restore();
     if (cam.z < 11 || r.p < 0.7) continue;
@@ -343,13 +287,7 @@ export function drawLairs(s: Look, at: Placed, picture: (q: Lair) => HTMLCanvasE
     const box: Box = [x - r, y - r, x + r, y + r];
     if (l.p > 0.5) at.board.add(box);
     appear(g, l.p, x, y, () => {
-      g.fillStyle = '#eef3ef';
-      g.strokeStyle = '#a8324a';
-      g.lineWidth = 2.4;
-      g.beginPath();
-      g.arc(x, y, r, 0, 6.3);
-      g.fill();
-      g.stroke();
+      stampSized(g, 'lair', LAIRS, x, y, r);
       const s = picture(l.q);
       if (s) g.drawImage(s, x - r * 0.92, y - r * 0.72, r * 1.84, (r * 1.84 * s.height) / s.width);
     });
@@ -359,66 +297,3 @@ export function drawLairs(s: Look, at: Placed, picture: (q: Lair) => HTMLCanvasE
     if (spot) words(s, l.q.name, spot[0], spot[1], '#7a1f33', 'rgba(247,248,240,.86)');
   }
 }
-
-const ICON: Record<string, (g: G) => void> = {
-  // drawn in a box from -5,-10 to 5,0
-  temple: g => {
-    g.moveTo(-5, 0);
-    g.lineTo(-5, -4.5);
-    g.lineTo(0, -10);
-    g.lineTo(5, -4.5);
-    g.lineTo(5, 0);
-    g.lineTo(1.2, 0);
-    g.lineTo(1.2, -3);
-    g.lineTo(-1.2, -3);
-    g.lineTo(-1.2, 0);
-    g.closePath();
-  },
-  learning: g => {
-    g.moveTo(-2.6, 0);
-    g.lineTo(-2, -7.5);
-    g.lineTo(-3.4, -7.5);
-    g.lineTo(0, -11);
-    g.lineTo(3.4, -7.5);
-    g.lineTo(2, -7.5);
-    g.lineTo(2.6, 0);
-    g.closePath();
-  },
-  garden: g => {
-    g.moveTo(-5.5, 0);
-    g.lineTo(-5.5, -3);
-    g.lineTo(-3.4, -3);
-    g.lineTo(-3.4, -6);
-    g.lineTo(-1.6, -6);
-    g.lineTo(-1.6, -9);
-    g.lineTo(1.6, -9);
-    g.lineTo(1.6, -6);
-    g.lineTo(3.4, -6);
-    g.lineTo(3.4, -3);
-    g.lineTo(5.5, -3);
-    g.lineTo(5.5, 0);
-    g.closePath();
-  },
-  harbour: g => {
-    g.moveTo(-3.6, 0);
-    g.lineTo(-1.8, -7);
-    g.lineTo(-3, -7);
-    g.lineTo(-3, -10);
-    g.lineTo(3, -10);
-    g.lineTo(3, -7);
-    g.lineTo(1.8, -7);
-    g.lineTo(3.6, 0);
-    g.closePath();
-  },
-  glory: g => {
-    g.moveTo(-5, 0);
-    g.lineTo(-5, -8);
-    g.lineTo(5, -8);
-    g.lineTo(5, 0);
-    g.lineTo(2.2, 0);
-    g.lineTo(2.2, -3);
-    g.arc(0, -3, 2.2, 0, Math.PI, true);
-    g.lineTo(-2.2, 0);
-    g.closePath();
-  },
-};

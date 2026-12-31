@@ -1,14 +1,17 @@
 // Decides, sixty times a second, what has to be drawn again and what can stay. Drawing nothing is the best frame there is.
 import { askWaters } from './waters';
 import { E } from '../engine';
-import { OVER, UNDER, things, type Scene, type Thing } from '../layers';
-import { look, on, recall, remember, still } from '../settings';
+import { UNDER, things, type Scene, type Thing } from '../layers';
+import { look, on, onSettings, recall, remember, still } from '../settings';
 import { overlay } from '../overlays';
 import { LandView } from '../../render/landview';
 import { paintMap } from '../../render/paint';
 import { fitLabels } from '../../render/overlay';
 import { buildRivers } from '../../render/rivers';
 import { marching } from '../../render/armies';
+import { swaying } from '../../render/highmap';
+import { whenBaked } from '../../render/icons/sheet';
+import { whenAlive } from '../../render/wild';
 import { whenGrown } from '../../render/woods';
 import type { Peak } from '../../game/movers';
 import { cam, cam as at, frameWorld, hold, steer } from './camera';
@@ -98,6 +101,8 @@ export class MapLoop {
   private restAt = 0;
   /** 0 moving, 1 about to be drawn finely, 2 fine. */ private sharp: 0 | 1 | 2 = 0;
   private ro: ResizeObserver;
+  /** Stops listening to the settings. */ private forget: () => void;
+  /** The power in hand and where it points, as last drawn. */ private aimed = '';
   /** For tests of speed: how often each sheet was drawn, and the time it took. */
   count = { land: 0, mid: 0, top: 0, ms: 0, midMs: 0 };
 
@@ -123,15 +128,20 @@ export class MapLoop {
     this.ro = new ResizeObserver(() => this.size());
     this.ro.observe(at.box);
     this.size();
-    whenGrown(() => {
+    const redraw = () => {
       regrow();
       this.dirty = true;
-    });
+    };
+    whenGrown(redraw);
+    whenBaked(redraw);
+    whenAlive(redraw);
+    this.forget = onSettings(redraw);
     this.raf = requestAnimationFrame(this.frame);
   }
   stop() {
     cancelAnimationFrame(this.raf);
     this.ro.disconnect();
+    this.forget();
     this.gl.close();
   }
   /** Everything on the screen that can be pressed, uppermost first. */
@@ -185,7 +195,7 @@ export class MapLoop {
   private repaint(now: number) {
     const k = this.known;
     const kinds = `${on('woods')}${on('relief')}${on('figures')}${on('wild')}${on('water')}${on('clouds')}`;
-    const stamp = `${E.mode}|${E.view ?? `n${E.f!.year}`}|${E.ver}|${E.speed > 0}|${kinds}`;
+    const stamp = `${E.mode}|${E.view ?? `n${E.f!.year}`}|${E.ver}|${E.speed > 0}|${E.screen}|${kinds}`;
     if (stamp === k.stamp) return;
     k.stamp = stamp;
     const l = E.layers()!;
@@ -232,7 +242,7 @@ export class MapLoop {
   /** Small things that move by themselves, drawn a little less often. */
   private ambient(now: number) {
     if (this.calm || E.screen !== 'play') return false;
-    const extra = look() !== 'simple' && UNDER.length + OVER.length > 0;
+    const extra = look() !== 'simple' && UNDER.length > 0;
     const war = on('figures') && (marching() || E.f!.battles.length > 0);
     if (!extra && !war && !lively(cam.z, this.calm)) return false;
     const gap = E.mode === 'night' || E.speed > HURRY ? PACE.night : this.finger ? PACE.finger : PACE.mouse;
@@ -270,6 +280,11 @@ export class MapLoop {
       this.sharp = 1;
       if (this.coarse < 1) this.size();
       else this.dirty = true;
+    }
+    const aimed = `${E.busy}|${E.power}|${E.aim}|${E.first}|${E.spade?.wide}`;
+    if (aimed !== this.aimed) {
+      this.aimed = aimed;
+      this.dirty = true;
     }
     const urgent = this.urgent();
     if (this.late && !this.dirty) {
@@ -363,7 +378,7 @@ export class MapLoop {
     this.known.hover = this.hover;
     if (all) this.sheet(this.pens.low, now, (s, n) => drawLow(s, this.known, deviceScale(), n === 0));
     // The top comes first, because it decides where battles gather. The sheets lie in their own order anyway.
-    if (all || OVER.length || (urgent && E.busy)) {
+    if (all || (urgent && E.busy) || (!this.calm && swaying())) {
       things.length = 0;
       this.known.fights = [];
       this.known.taken = [];

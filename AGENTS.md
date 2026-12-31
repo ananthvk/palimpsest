@@ -23,6 +23,7 @@ npm run score -- 1-8 1500 earth --why "what changed"   # judges worlds by number
 npx tsx scripts/stability.ts 1 2 1200              # many worlds side by side, reports what is out of range
 node scripts/monkey.mjs http://localhost:4173/ Sandbox phone 70 3   # presses things at random, reports errors
 npx tsx scripts/laws-page.ts                    # writes handbook/laws.md after a law changed
+npm run icons                                   # bakes the map icons after a drawing in src/render/icons changed
 npx tsx scripts/climate.ts                      # does the climate of the Earth map agree with the Earth
 ```
 

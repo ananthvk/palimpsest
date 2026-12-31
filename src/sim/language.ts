@@ -280,11 +280,15 @@ const nice = (gen: () => string, lo = 4, hi = 10): string => {
   return cap(s);
 };
 
-/** A real first name, from the list of the people who speak this tongue. */
-function realName(w: HasRng, pool: string, fem: boolean): string {
+/** The first names of men and of women among the people who speak this tongue. */
+export function firstNames(pool: string): [string[], string[]] {
   const own = speechOf(pool);
   const [men, women] = own ? [own.men, own.women] : FIRST_NAMES[pool];
-  return pick(w, (fem ? women : men).split(' '));
+  return [men.split(' '), women.split(' ')];
+}
+/** A real first name, from the list of the people who speak this tongue. */
+function realName(w: HasRng, pool: string, fem: boolean): string {
+  return pick(w, firstNames(pool)[fem ? 1 : 0]);
 }
 export function personName(w: HasRng, L: Lang[], id: number, fem: boolean): string {
   const real = L[id].real;

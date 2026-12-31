@@ -8,7 +8,7 @@ import type { AuthKey } from '../divine/authority';
 import { AUTHORITIES, authority } from '../divine/authority';
 import { bond, skyOf } from '../heaven';
 import { nearCity } from '../land';
-import { personName } from '../language';
+import { firstNames, personName } from '../language';
 import { awaken, count, type God, type Pan } from '../pantheon';
 import { chance, pick, rint, wpick } from '../rng';
 import { num } from '../rules';
@@ -210,6 +210,20 @@ function enlist(w: World, s: Stream, p: { name: string; god?: string }, city: nu
   if (star) star.backs = x.id;
   return x.id;
 }
+/**
+ * The name, or the next one in the books that nobody alive is using. It rolls no dice, so the
+ * rest of the history is as it was. The people's own list is tried first, then the other lists.
+ */
+function unused(s: Stream, pack: Pack, pool: string, name: string): string {
+  const taken = new Set(s.people.map(x => x.name));
+  if (!taken.has(name)) return name;
+  const own = firstNames(pool);
+  const list = own.find(names => names.includes(name)) ?? own[0];
+  const at = list.indexOf(name) + 1;
+  const others = Object.keys(pack.speech ?? {}).flatMap(key => firstNames(key).flat());
+  const inTurn = [list.slice(at), list.slice(0, at), own.flat(), others].flat();
+  return inTurn.find(other => !taken.has(other)) ?? name;
+}
 /** A scenario falls on a town and everything around it. */
 function open(w: World, s: Stream, d: Broadcast) {
   if (s.running.length >= LAW.most || (s.n && !chance(w, LAW.open * num(w, 'stream.often')))) return;
@@ -231,9 +245,11 @@ function open(w: World, s: Stream, d: Broadcast) {
   }
   const lang = w.cultures[w.cul[town.cell]].lang;
   for (let k = 0; k < LAW.cast; k++) {
+    const born = personName(w, w.langs, lang, chance(w, 0.5));
+    const pool = w.langs[lang].real;
     const x = {
       id: ++s.id,
-      name: personName(w, w.langs, lang, chance(w, 0.5)),
+      name: pool ? unused(s, packOf(w.cfg)!, pool, born) : born,
       city: town.id,
       born: w.year - 17 - rint(w, 25),
       god: 0,

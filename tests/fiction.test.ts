@@ -65,3 +65,14 @@ describe('the paths of the Beyonders', () => {
     }
   }, 60000);
 });
+
+describe('the incarnations', () => {
+  it('never share a first name while they are alive', () => {
+    const w = open('omniscient');
+    for (let year = 0; year < 120; year++) {
+      pass(w, 1);
+      const names = w.fiction!.stream!.people.map(x => x.name);
+      expect(new Set(names).size).toBe(names.length);
+    }
+  }, 60000);
+});

@@ -3,6 +3,7 @@ import type { ComponentType } from 'react';
 import { RealmWars, WarPage, WarsPage } from './Wars';
 import { JourneyPage, JourneysPage, PeopleKnow, TownJourneys } from './Journeys';
 import { ClassesPage, RealmClasses, TownClasses } from './Classes';
+import { PeopleSay } from './Hearsay';
 import { RealmDebts, TownHouses, TradersPage } from './Traders';
 import { RealmCompanies } from './Companies';
 import { PeopleAbroad, TownFlight } from './Flight';
@@ -87,7 +88,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], [topic: string, sections: Sec
     ['Daily life', [Beside, Ways, PeopleMarry, PeopleFeasts, PeoplePlay]],
     ['Skills and arts', [PeopleLearn, PeopleBuild, SmithyPart, PeopleArt, PeopleMagic]],
     ['Words and stories', [PeopleSpeak, Birth, PeopleNames, PeopleSky]],
-    ['The wider world', [PeopleKnow, PeopleAbroad]],
+    ['The wider world', [PeopleKnow, PeopleSay, PeopleAbroad]],
   ],
   religion: [['What they hold', [Sacred, SacredPlant, SeePart]]],
   city: [

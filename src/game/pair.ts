@@ -3,7 +3,7 @@
 import { C, know } from '../sim/core';
 import { moneyAt } from '../sim/economy';
 import { langDist, wordFor } from '../sim/language';
-import { isReal } from '../sim/real';
+import { livingPeoples } from './living';
 import { local } from '../sim/nature';
 import { TECHS } from '../sim/tech';
 import { TRAITS, type Culture, type World } from '../sim/types';
@@ -178,7 +178,7 @@ export function pairOf(w: World, ref: number): PairD | null {
   const a = w.cultures[Math.floor(ref / 65536)];
   const b = w.cultures[ref % 65536];
   if (!a || !b || a === b || a.died || b.died) return null;
-  const real = isReal(w);
+  const real = livingPeoples(w);
   const rows = ROWS.map(([title, tell]) => ({
     title,
     a: upperFirst(tell(w, a) ?? ''),

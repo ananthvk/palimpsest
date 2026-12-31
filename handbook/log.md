@@ -174,6 +174,13 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## What one people says about the others
+
+- The page of a people has a new part, "What they say about the others". Each saying grows out of something in the world: how the others differ most from them, the last war between them, a tall tale a traveller brought home, or a people nobody has been to see.
+- A button shows what there is to each saying. A writer gets the gossip and the truth beside it.
+- Left out wherever the peoples are real: in "Our own past", and in the world of fiction that is set on the Earth of today. That world also showed made up traits, dress, marriage customs and tales for real peoples. It does not any more. The rule is one function, `livingPeoples` in `src/game/living.ts`.
+- Files: `src/game/hearsay.ts` (the sayings, one table per trait), `src/ui/Hearsay.tsx`. It reads the world and changes nothing, so old links stay the same.
+
 ## Worlds that begin at year 0 could stay frozen
 
 - Pressing a world before the title screen had finished its own 700 years left the worker believing that it was still warming up. Worlds that begin later cleared that by themselves. Those that begin at year 0 (the worlds of fiction, "Among the gods") never moved. On a slow phone this must have happened nearly every time.

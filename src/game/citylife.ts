@@ -1,5 +1,6 @@
 // What the people in the streets of a city plan need to know: what year by year was true there. Everything is read off
 // the world and its town records (sim/annals.ts), so a cart in year 600 is a cart that year 600 had.
+import { livingPeoples } from './living';
 import { isReal } from '../sim/real';
 import type { NatureKind } from '../sim/nature';
 import { holder, know, the } from '../sim/core';
@@ -167,5 +168,5 @@ export function cityNow(w: World, ref: number): CityNow | null {
   const c = w.cities[ref];
   if (!c) return null;
   // Tales are made up about the people who live there, so a town with a real name tells none.
-  return { plan: planIn(w, c), life: cityLife(w, c), tales: isReal(w) ? [] : lore(w, c) };
+  return { plan: planIn(w, c), life: cityLife(w, c), tales: livingPeoples(w) ? [] : lore(w, c) };
 }

@@ -117,6 +117,7 @@ export interface Pack {
     era: string;
     first: number;
   };
+  /** Set where the peoples are real ones. Nothing is made up about them then. */ living?: true;
   /** Settings that every world of this pack has. */ setup: Partial<MapConfig>;
   /** How much the fields give, where 1 is usual. Less makes an empty country. */ plenty?: number;
   /** Names for classes of state, with {stem} and {adj} where the name goes. */

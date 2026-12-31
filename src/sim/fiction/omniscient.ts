@@ -202,6 +202,7 @@ export const OMNISCIENT: Pack = {
       land: 'Bai Da Dong Fu Gao Hei Hong Liu Long Ma Qing Shi Tai Xiao Yang',
     },
   },
+  living: true,
   peoples: [
     {
       name: 'Koreans',

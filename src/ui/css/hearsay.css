@@ -1,0 +1,14 @@
+.hearsay > div {
+  margin-top: 0.9rem;
+}
+.hearsay p {
+  margin: 0;
+}
+.hearsay blockquote {
+  margin: 0.25rem 0 0.45rem;
+}
+.hearsay small {
+  display: block;
+  margin-top: 0.1rem;
+  opacity: 0.75;
+}

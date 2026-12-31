@@ -1,8 +1,8 @@
 // The family of a ruler and the customs of a people, read off for their pages.
+import { livingPeoples } from './living';
 import { FORMS, HEIRS, HOMES, OUTSIDE, PAYS, customOf } from '../sim/family/customs';
 import { familyOf, type Child, type Kin } from '../sim/family';
 import { paceOf } from '../sim/race';
-import { isReal } from '../sim/real';
 import { isOn } from '../sim/rules';
 import type { World } from '../sim/types';
 
@@ -66,7 +66,7 @@ export function familyPage(w: World, id: number): FamilyD | null {
 /** How the people itself marries and inherits. */
 export function marriageOf(w: World, cul: number) {
   const c = w.cultures[cul];
-  if (!c || c.died || isReal(w) || !isOn(w, 'family') || !c.wed) return null;
+  if (!c || c.died || livingPeoples(w) || !isOn(w, 'family') || !c.wed) return null;
   const q = c.wed;
   return {
     says: [

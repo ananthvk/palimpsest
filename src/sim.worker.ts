@@ -45,6 +45,7 @@ import { faithOf, isReal } from './sim/real';
 import { ANSWERS, INVENTED } from './game/answers';
 import { canFly, isLifted, inSpace } from './game/movers';
 import { lore } from './game/lore';
+import { OF_PEOPLES, livingPeoples } from './game/living';
 import { unbound } from './protocol';
 import type {
   HouseD,
@@ -1237,6 +1238,7 @@ function readers(c: number): CultureD['script'] {
 }
 function answer(kind: string, ref: number): unknown {
   if (isReal(w) && INVENTED.has(kind)) return null;
+  if (OF_PEOPLES.has(kind) && livingPeoples(w)) return null;
   if (kind.startsWith('known ')) return known(kind.slice(6), ref);
   if (ANSWERS[kind]) return ANSWERS[kind](w, ref);
   if (kind === 'polity') {
@@ -1329,7 +1331,7 @@ function answer(kind: string, ref: number): unknown {
       .slice(0, 4);
     const g = { rng: ref * 77 };
     // What is made up about invented peoples is not said of real ones.
-    const real = isReal(w);
+    const real = livingPeoples(w);
     return {
       v: culV(ref),
       traits: real ? [] : TRAITS.map((t, i) => [t, c.tr[i]]),

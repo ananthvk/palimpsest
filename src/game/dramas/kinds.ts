@@ -1,6 +1,7 @@
 // The shapes a good story can have, and how to find each in a history. A finder reads only the records of the world.
 // It gives back every place where the shape fits, how much is at stake there, and what the parts are. To teach the game
 // a new kind of story, add an entry to FINDERS.
+import { livingPeoples } from '../living';
 import { captains, lenders, theKey } from './road';
 import { theBox } from './box';
 import { afterThem, theBook } from './horizon';
@@ -601,7 +602,7 @@ const landless: Finder = w =>
   some(
     w.cultures.map(c => {
       // Real peoples get no invented lines.
-      if (!c || c.died || c.pop < 40 || w.cfg.real) return null;
+      if (!c || c.died || c.pop < 40 || livingPeoples(w)) return null;
       const had = w.pol.filter(p => p && p.cul === c.id);
       if (!had.length || had.some(p => !p.died)) return null;
       const last = had.reduce((a, b) => (b.died > a.died ? b : a));

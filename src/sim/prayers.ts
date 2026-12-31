@@ -1,4 +1,5 @@
 // What worshippers ask of the player's god. Every prayer starts from something that is really happening to them.
+import { SIGN } from './words/signs';
 import { soon } from './bends';
 import { apart } from './around';
 import { chance, rint, wpick } from './rng';
@@ -255,7 +256,7 @@ function strike(w: World, pan: Pan, id: number) {
     w,
     'god',
     3,
-    `The gods strike as one. ${P(p)} breaks, and in ${nearCity(w, c)} people begin to whisper of ${F(w.religions[o.rel])}`,
+    `${SIGN.strike}. ${P(p)} breaks, and in ${nearCity(w, c)} people begin to whisper of ${F(w.religions[o.rel])}`,
     c,
   );
 }
@@ -290,7 +291,7 @@ export function menace(w: World, pan: Pan) {
     y: w.year,
     until: w.year + 25,
   });
-  ev(w, 'god', 2, `The sky darkens over ${P(p)}. The other gods mean to strike there within 25 years`, p.cap);
+  ev(w, 'god', 2, `${SIGN.darkens} over ${P(p)}. The other gods mean to strike there within 25 years`, p.cap);
 }
 /** Once a year: drop what has passed, mourn what was ignored, listen for something new. */
 export function listen(w: World, pan: Pan) {
@@ -331,7 +332,7 @@ export function listen(w: World, pan: Pan) {
   pan.nextPrayer = w.year + soon(w, 22 + rint(w, 22));
   pan.lastKind = x.kind;
   qs.push({ ...x, id: ++pan.prayerId!, y: w.year, until: w.year + PRAYER_YEARS });
-  ev(w, 'god', 1, `A prayer reaches ${mine(pan).name}: ${x.s}`, x.c);
+  ev(w, 'god', 1, `${SIGN.prayer} ${mine(pan).name}: ${x.s}`, x.c);
 }
 /** Clever gods listen at the player's doors. A prayer left hanging long enough may be answered by someone else. */
 function poach(w: World, pan: Pan) {

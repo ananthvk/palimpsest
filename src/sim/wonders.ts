@@ -1,4 +1,5 @@
 // Great works. Each kind bends one law around its city for as long as it stands, and all of them fall in the end.
+import { WORK } from './words/names';
 import { clamp } from './dmath';
 import { chance, pick, wpick } from './rng';
 import { F, P, addRel, ev, fresh } from './core';
@@ -34,24 +35,24 @@ export interface Wonder {
 }
 const WORKS: Record<WonderKind, string[]> = {
   temple: [
-    'Sun Temple',
-    'Silent Cathedral',
-    'Golden Dome',
-    'Black Pyramid',
-    'Stair of Prayers',
-    'White Pagoda',
+    WORK.sunTemple,
+    WORK.silentCathedral,
+    WORK.goldenDome,
+    WORK.blackPyramid,
+    WORK.stairOfPrayers,
+    WORK.whitePagoda,
   ],
-  learning: ['Great Library', 'Star Tower', 'Moon Observatory', 'House of Questions'],
-  garden: ['Hanging Terraces', 'Garden of Glass', 'Thousand Fountains'],
-  harbour: ['Lighthouse', 'Colossus', 'Canal of Kings'],
-  glory: ['Hall of a Thousand Pillars', 'Labyrinth', 'Long Bridge', 'Bronze Gate', 'Tomb of Kings'],
+  learning: [WORK.greatLibrary, WORK.starTower, WORK.moonObservatory, WORK.houseOfQuestions],
+  garden: [WORK.hangingTerraces, WORK.gardenOfGlass, WORK.thousandFountains],
+  harbour: [WORK.lighthouse, WORK.colossus, WORK.canalOfKings],
+  glory: [WORK.hallOfAThousandPillars, WORK.labyrinth, WORK.longBridge, WORK.bronzeGate, WORK.tombOfKings],
 };
 /** On the real Earth a work gets no name that nobody ever gave it. */
 const PLAIN: Record<WonderKind, string[]> = {
   temple: ['Great Temple', 'New Temple'],
   learning: ['Library', 'Observatory'],
   garden: ['Gardens'],
-  harbour: ['Lighthouse', 'Harbour'],
+  harbour: [WORK.lighthouse, 'Harbour'],
   glory: ['Great Hall', 'Great Bridge', 'Great Gate', 'Great Wall'],
 };
 export const standing = (c: City) => c.wonders.filter(q => !q.gone);

@@ -2,6 +2,7 @@
 // and drank from the wound, or made a friend of one, or were born where the ground hums, or are the grandchild of somebody
 // who became a god. It thins with every generation unless two such families marry. Now and then a child has all of it.
 // Other families only say so.
+import { houseOf } from '../words/phrases';
 import { P, V, ev } from '../core';
 import { clamp } from '../dmath';
 import { personName } from '../language';
@@ -91,7 +92,7 @@ function taste(w: World, q: Lair, b: Beast, p: Polity, who: string, end: 'slew' 
   const x = start(
     w,
     {
-      house: royal ? w.dyn[p.dyn].name : `House of ${name}`,
+      house: royal ? w.dyn[p.dyn].name : houseOf(name),
       source: end === 'slew' ? 'drank' : 'friend',
       of: beast,
       first: name,

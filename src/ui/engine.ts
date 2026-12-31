@@ -1,3 +1,4 @@
+import { PAGE } from '../words/pages';
 import type { Voice } from '../game/voices';
 import { contest } from './god';
 import { on, recall, remember } from './settings';
@@ -247,7 +248,7 @@ export class Engine {
     this.arrived = this.asked = false;
     this.legend = undefined;
     this.mode = save.mode === 'pantheon' && screen === 'play' ? 'faiths' : this.pane ? 'land' : 'live';
-    this.progress = { year: 0, to: 1, what: 'Raising mountains' };
+    this.progress = { year: 0, to: 1, what: PAGE.raising };
     this.stale = true;
     const p = this.port;
     this.port = null;
@@ -662,7 +663,14 @@ export class Engine {
     const id = this.n++;
     return new Promise(r => {
       this.asks.set(id, d => r(d as T | null));
-      this.post({ t: 'ask', id, kind, ref, at: this.then ?? undefined, evs: kind === 'tidings' ? this.late() : undefined });
+      this.post({
+        t: 'ask',
+        id,
+        kind,
+        ref,
+        at: this.then ?? undefined,
+        evs: kind === 'tidings' ? this.late() : undefined,
+      });
     });
   }
   /** Looks at eight possible futures of a realm. */

@@ -1,6 +1,7 @@
 // The Pantheon sandbox: gods with a life of their own. They like and dislike each other for reasons that can be read off
 // the world, go to war and make pacts, grow with worship, fade without it, and grow jealous when the player has
 // favourites. The ordinary Pantheon never comes here.
+import { tooDear } from './words/answers';
 import { might } from './divine/ranks';
 import { matchup } from './divine/matchup';
 import { lastBlow } from './divine/mortality';
@@ -461,7 +462,7 @@ function land(w: World, pan: Pan, g: God, v: God, q: Blow, c: number): boolean {
 export function strikeWith(w: World, pan: Pan, g: God, v: God, k: number): string {
   const q = BLOWS[k];
   if (!q) return 'No such blow.';
-  if (g.power < q.cost) return `That costs ${q.cost} divine points. You have ${Math.floor(g.power)}.`;
+  if (g.power < q.cost) return tooDear(q.cost, g.power);
   const c = aimOf(w, pan, g, v, q);
   if (c < 0 || !land(w, pan, g, v, q, c)) {
     return `${v.name} has nothing that ${q.name.toLowerCase()} could hit.`;

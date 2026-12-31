@@ -1,4 +1,5 @@
 // The menu: saving, sharing and leaving. Settings have a panel of their own.
+import { SAY } from '../words/screen';
 import { useEffect, useRef, useState } from 'react';
 import { exportWorld, keep, rename } from './worlds';
 import { E, encode, useEngine } from './engine';
@@ -39,7 +40,7 @@ export function Menu({ close }: { close: () => void }) {
         ref={ref}
         tabIndex={-1}
         role="dialog"
-        aria-label="Menu"
+        aria-label={SAY.menu}
         onClick={x => x.stopPropagation()}
       >
         <h2>{e.world?.name || `World ${e.save?.cfg.seed}`}</h2>
@@ -126,7 +127,7 @@ export function Menu({ close }: { close: () => void }) {
             showSettings(true);
           }}
         >
-          Settings
+          {SAY.settings}
         </button>
         <p className="keys">
           Space plays and pauses. Keys 1 to 9 and 0 change the map, and the comma and full stop step through

@@ -1,6 +1,7 @@
 // The peoples of a world where nothing looks like you. Some come out of deep time: whatever beast had the wits, with
 // whatever body it had, sea and sky included. The rest are not beasts at all: threads under a forest, plants that walk,
 // stones that think slowly, clouds of small things that are one person. How they live follows from what they are.
+import { PHRASE } from './words/phrases';
 import { clamp } from './dmath';
 import { chance, gauss, hash, pick, rint, rnd, wpick, type HasRng } from './rng';
 import { B } from './kinds';
@@ -236,8 +237,8 @@ const PLANS: Plan[] = [
       nest: 'pool',
       food: 'silt',
       wedding: 'A royal mingling',
-      siblings: 'Halves of one self',
-      deaths: ['dried out', 'was spilled', 'dissolved in its sleep', 'froze and was dropped'],
+      siblings: PHRASE.halves,
+      deaths: ['dried out', 'was spilled', PHRASE.inItsSleep, PHRASE.froze],
     },
   },
   {

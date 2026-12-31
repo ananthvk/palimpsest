@@ -1,6 +1,7 @@
 // A second try. The player lets a dead ruler open their eyes on the first day of the reign, with everything that is going
 // to happen already in their head. The history before that day stays as it is. What follows is written again, by somebody
 // who has read it. The engine turns the world back first, and then this happens to it.
+import { DIED } from './words/endings';
 import { P, ev } from './core';
 import { clamp } from './dmath';
 import { hash } from './rng';
@@ -30,15 +31,15 @@ export function goBack(w: World, pol: number, ends: number, how: string): string
   return '';
 }
 const first = (how: string) =>
-  /poison|mushroom/.test(how)
+  DIED.poison.test(how)
     ? 'The cook is let go before breakfast'
-    : /murder|stabbed|throne room|cousin/.test(how)
+    : DIED.murder.test(how)
       ? 'By noon three people have been sent abroad, with a pension, and do not know why'
-      : /battle/.test(how)
+      : DIED.battle.test(how)
         ? 'The first order is for better helmets'
-        : /horse|mount|thrown|kicked/.test(how)
+        : DIED.horse.test(how)
           ? 'The horse is given to a friend of the family who is not liked'
-          : /drown/.test(how)
+          : DIED.drowned.test(how)
             ? 'The first order is for a bridge'
             : 'The first order is to bring every map there is';
 /** They know the day. Nothing that only comes by chance will find them before it. */

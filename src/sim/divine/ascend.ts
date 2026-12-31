@@ -1,5 +1,6 @@
 // How something becomes a god: a cult that was believed in enough, a faith whose god finally answers, or a player who
 // arrives. Whatever it was before, it keeps its name, its tale and the authorities that fit it.
+import { NO } from '../words/answers';
 import { THING_KEYS, lineOf, thingOf, type ThingKey } from './things';
 import { apart } from '../around';
 import { F } from '../core';
@@ -326,7 +327,7 @@ export function arrive(w: World, pan: Pan, a: number, b: number, name: string): 
     power: Math.max(3, s.points - price),
     line: risen(s.was, nm, nearCity(w, s.cell), s.what),
   });
-  if (!g) return 'Nothing answers.';
+  if (!g) return NO.answer;
   const c = s.cult ? w.divine!.cults.find(x => x.id === s.cult) : null;
   if (c) c.rose = w.year;
   g.player = true;

@@ -1,11 +1,12 @@
 // What each law does when pushed to its ends. Usage: tsx scripts/laws.ts <seed> <years>
+import { MAPS } from './setup';
 import { buildMap } from '../src/sim/terrain';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
 import { act } from '../src/sim/powers';
 import { KNOBS } from '../src/sim/laws';
 const [seed = '5', years = '900', only] = process.argv.slice(2);
-const cfg = { seed: +seed, w: 136, h: 86, shape: 'continents' as const, land: 0.38 };
+const cfg = { seed: +seed, ...MAPS.played };
 const m = buildMap(cfg);
 for (let k = 0; k < KNOBS.length; k++) {
   for (const v of [0, 3, 6]) {

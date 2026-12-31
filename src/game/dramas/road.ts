@@ -1,4 +1,6 @@
 // Stories of people who belong to no realm: a quarter of strangers, a company for hire, a house that lends.
+import { RULES } from '../../sim/rules/list';
+import { PAGE } from '../../words/pages';
 import { C, P, V } from '../../sim/core';
 import type { Company } from '../../sim/companies';
 import { quarterName, type Quarter } from '../../sim/flight';
@@ -52,7 +54,7 @@ export const theKey: Finder = w =>
       const home = q.end?.how === 'home';
       return {
         key: `quarter${q.id}`,
-        kind: 'Far from home',
+        kind: PAGE.farFromHome,
         title: way(hash(q.id, q.y, 7), [quarterName(w, q), `The road from ${w.cities[q.from].name}`, 'A house nobody has seen']),
         line: way(hash(q.id, q.y, 9), [
 `In ${q.y} they left ${from} ${q.why}, and settled in ${to}. A lifetime later their grandchildren still talk about the old streets as if they had walked there this morning`,
@@ -85,7 +87,7 @@ export const theKey: Finder = w =>
             text: `The last people who saw ${from} with their own eyes are dead. The quarter goes on speaking of it`,
           },
           {
-            name: q.end ? 'The end of it' : 'Today',
+            name: q.end ? PAGE.theEnd : 'Today',
             from: until,
             to: until,
             text: q.end ? ENDS[q.end.how](from, to) : `They are still in ${to}, and it is still not settled whether that is home`,
@@ -109,7 +111,7 @@ export const captains: Finder = w =>
       const until = c.end?.y ?? w.year;
       return {
         key: `company${c.id}`,
-        kind: 'Soldiers for hire',
+        kind: RULES.companies.name,
         title: way(hash(c.id, c.y, 5), [`The ${c.name}`, 'Paid until autumn', 'Somebody else’s war']),
         line: `The ${c.name} began as an army that nobody had paid. ${crowned(c) ? 'It ended on a throne' : c.broke ? 'It fought for whoever did better, and sometimes changed its mind in the middle' : 'It kept its word to people who did not always keep theirs'}`,
         pull: 0.9 + (crowned(c) ? 1.4 : 0) + Math.min(0.9, c.broke * 0.3) + Math.min(0.5, c.log.length / 48),

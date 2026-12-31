@@ -1,5 +1,6 @@
 // Draws maps as plain pictures, without a browser: country, rivers and goods. For looking at many settings at once.
 // Usage: npx tsx scripts/mapshot.ts out.ppm '{"shape":"earth","w":196,"h":98}' '{"make":{"moons":4}}' ...
+import { MAPS } from './setup';
 import { writeFileSync } from 'node:fs';
 import { buildMap, type MapConfig } from '../src/sim/terrain';
 import { ready } from '../src/sim/earth';
@@ -13,7 +14,7 @@ const [out, ...specs] = process.argv.slice(2);
 const Z = 4;
 const tiles: { w: number; h: number; px: Uint8Array }[] = [];
 for (const s of specs.length ? specs : ['{}']) {
-  const cfg: MapConfig = { seed: 7, w: 136, h: 86, shape: 'continents', land: 0.38, ...JSON.parse(s) };
+  const cfg: MapConfig = { seed: 7, ...MAPS.played, ...JSON.parse(s) };
   await ready(cfg);
   const t = performance.now();
   const m = buildMap(cfg);

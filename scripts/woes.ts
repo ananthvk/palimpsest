@@ -1,4 +1,5 @@
 // What calamities a world suffers. Usage: tsx scripts/woes.ts <seed> <years> [magic|wild]
+import { MAPS } from './setup';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
 import { plain } from '../src/sim/nobles';
@@ -7,10 +8,7 @@ import { logOf } from '../src/sim/calamity/log';
 const nature = process.argv[4] as 'magic' | 'wild' | undefined;
 const w = createWorld({
   seed: +(process.argv[2] ?? 7),
-  w: 176,
-  h: 110,
-  shape: 'continents',
-  land: 0.38,
+  ...MAPS.medium,
   ...(nature ? { nature } : {}),
 });
 const seen: Record<string, string> = {};

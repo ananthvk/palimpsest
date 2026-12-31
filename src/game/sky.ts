@@ -1,4 +1,5 @@
 // What the panels can ask about the sky: the figures of a people, its calendar, and what was seen and believed.
+import { SIGN } from '../sim/words/signs';
 import {
   calendarDate,
   calendarOf,
@@ -127,7 +128,7 @@ export function skyD(w: World, ref: number): SkyD | null {
       .filter(p => !p.gone && w.cul[w.cities[p.city].cell] === c.id)
       .map(p => ({ id: p.city, name: w.cities[p.city].name, y: p.y })),
     seen: (w.heavens?.seen ?? [])
-      .filter(x => x.cul === c.id && !x.s.startsWith('The sun went out over'))
+      .filter(x => x.cul === c.id && !x.s.startsWith(SIGN.eclipse))
       .slice(-6)
       .reverse()
       .map(x => ({ y: x.y, s: x.s })),

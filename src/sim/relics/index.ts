@@ -2,6 +2,7 @@
 // metal of a certain mine, or from a star, with words cut into it. After that it only has to be carried. Heirs inherit it,
 // winners take it, beasts lie on it, rivers and dead towns hide it, and someone digging a well finds it again. Everything
 // a page says about such a thing was written down on the day it happened.
+import { DIED } from '../words/endings';
 import { P, V, ev, upper, fresh, idx } from '../core';
 import { clamp } from '../dmath';
 import { L as Line_, type Line } from '../bloodline';
@@ -296,7 +297,7 @@ function withRealm(w: World, x: Relic) {
     const past = p.reigns[p.reigns.length - 1];
     const before = x.bearer;
     x.bearer = p.ruler.name;
-    if (f.fight > 0.5 && past?.name === before && /battle/.test(past?.how ?? '')) {
+    if (f.fight > 0.5 && past?.name === before && DIED.battle.test(past?.how ?? '')) {
       x.fame = clamp(x.fame + 0.08);
       if (chance(w, 0.45)) {
         lose(w, x, p.cap, `Lost on the field where ${before} fell`);

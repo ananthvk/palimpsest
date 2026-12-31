@@ -1,4 +1,5 @@
 // Feasts come from the land and from what happened, lose their reason, and survive being saved.
+import { holesOr } from '../scripts/setup';
 import { expect, test } from 'vitest';
 import { feastsHere, feastInWords } from '../src/game/feasts';
 import { createWorld } from '../src/sim/create';
@@ -22,7 +23,7 @@ test('peoples keep days, and forget why', { timeout: 90000 }, () => {
     for (const f of feastsHere(w, c.id)) {
       expect(f.at).toBeGreaterThanOrEqual(0);
       expect(f.at).toBeLessThan(1);
-      expect(feastInWords(f)).not.toMatch(/undefined|NaN|\.\./);
+      expect(feastInWords(f)).not.toMatch(holesOr(String.raw`\.\.`));
     }
   }
   const later = thaw(freeze(w), w.m);

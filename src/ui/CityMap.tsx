@@ -1,5 +1,7 @@
 // One city from above, with its people in the streets and a year to slide. Drag to move, pinch or scroll to come closer,
 // tap a quarter, a workshop, a person or a story to ask about it.
+import { PAGE } from '../words/pages';
+import { SAY } from '../words/screen';
 import { E } from './engine';
 import './css/city.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -42,12 +44,12 @@ export default function CityMap({ id, close }: { id: number; close: () => void }
         ref={box}
         tabIndex={-1}
         role="dialog"
-        aria-label="City map"
+        aria-label={PAGE.cityMap}
         onClick={x => x.stopPropagation()}
       >
         <header>
-          <h2>{d?.life.name ?? 'City map'}</h2>
-          <button onClick={close}>Close</button>
+          <h2>{d?.life.name ?? PAGE.cityMap}</h2>
+          <button onClick={close}>{SAY.close}</button>
         </header>
         {d && <Town d={d} />}
       </div>

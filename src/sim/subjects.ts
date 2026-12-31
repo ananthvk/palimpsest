@@ -1,5 +1,7 @@
 // What laws are about. Each subject has a few stances a realm can take. `lean` says what speaks for a stance, in the facts
 // of causes.ts, and the strongest of those becomes the reason that is shown. Nothing here happens by date or by name.
+import { NAME } from './words/names';
+import { MATTERS } from './words/groups';
 import type { Fx } from './axes';
 import type { Ground, Lean } from './causes';
 
@@ -25,18 +27,7 @@ export interface Subject {
   /** A change here is talked about. */ loud?: boolean;
   stances: Stance[];
 }
-export const GROUPS = [
-  'Life and limb',
-  'Property and money',
-  'Family',
-  'Work and standing',
-  'Land and beasts',
-  'Faith',
-  'Speech and learning',
-  'The state',
-  'Machines and the sky',
-  'Older powers',
-] as const;
+export const GROUPS = Object.values(MATTERS);
 export type Group = (typeof GROUPS)[number];
 
 const f = (g: Ground, k: string) => g.f[k] ?? 0;
@@ -57,7 +48,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'murder',
     name: 'Killing',
-    group: 'Life and limb',
+    group: MATTERS.life,
     deed: 'killing',
     grave: 1,
     first: true,
@@ -85,7 +76,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'duel',
     name: 'Duels',
-    group: 'Life and limb',
+    group: MATTERS.life,
     deed: 'fighting a duel',
     grave: 0.4,
     stances: [
@@ -107,7 +98,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'death',
     name: 'The death penalty',
-    group: 'Life and limb',
+    group: MATTERS.life,
     grave: 0,
     needs: 'law',
     loud: true,
@@ -138,7 +129,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'torture',
     name: 'Forced confession',
-    group: 'Life and limb',
+    group: MATTERS.life,
     grave: 0,
     needs: 'law',
     stances: [
@@ -159,7 +150,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'arms',
     name: 'Carrying weapons',
-    group: 'Life and limb',
+    group: MATTERS.life,
     deed: 'carrying a weapon in town',
     grave: 0.35,
     stances: [
@@ -182,7 +173,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'drink',
     name: 'Strong drink',
-    group: 'Life and limb',
+    group: MATTERS.life,
     deed: 'selling strong drink',
     grave: 0.25,
     stances: [
@@ -204,7 +195,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'sick',
     name: 'Sickness',
-    group: 'Life and limb',
+    group: MATTERS.life,
     deed: 'leaving a house marked for sickness',
     grave: 0.45,
     if: g => !!f(g, 'sick') || !!f(g, 't.medicine'),
@@ -229,7 +220,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'theft',
     name: 'Theft',
-    group: 'Property and money',
+    group: MATTERS.property,
     deed: 'stealing',
     grave: 0.5,
     first: true,
@@ -259,7 +250,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'debt',
     name: 'Unpaid debts',
-    group: 'Property and money',
+    group: MATTERS.property,
     deed: 'not paying a debt',
     grave: 0.35,
     needs: 'writing',
@@ -293,7 +284,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'usury',
     name: 'Lending at interest',
-    group: 'Property and money',
+    group: MATTERS.property,
     deed: 'lending at interest',
     grave: 0.3,
     needs: 'coinage',
@@ -328,7 +319,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'weights',
     name: 'Weights and measures',
-    group: 'Property and money',
+    group: MATTERS.property,
     deed: 'using a false weight',
     grave: 0.3,
     stances: [
@@ -348,7 +339,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'tariff',
     name: 'Goods at the border',
-    group: 'Property and money',
+    group: MATTERS.property,
     deed: 'smuggling',
     grave: 0.35,
     needs: 'writing',
@@ -377,7 +368,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'coin',
     name: 'False coins',
-    group: 'Property and money',
+    group: MATTERS.property,
     deed: 'making false coins',
     grave: 0.7,
     needs: 'coinage',
@@ -398,7 +389,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'luxury',
     name: 'Fine clothes',
-    group: 'Property and money',
+    group: MATTERS.property,
     deed: 'dressing above one’s rank',
     grave: 0.15,
     stances: [
@@ -426,7 +417,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'inherit',
     name: 'Inheritance',
-    group: 'Family',
+    group: MATTERS.family,
     grave: 0,
     first: true,
     stances: [
@@ -458,7 +449,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'marriage',
     name: 'Marriage',
-    group: 'Family',
+    group: MATTERS.family,
     deed: 'marrying without the family’s consent',
     grave: 0.25,
     first: true,
@@ -482,7 +473,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'mixed',
     name: 'Marrying outsiders',
-    group: 'Family',
+    group: MATTERS.family,
     deed: 'marrying someone of another faith',
     grave: 0.35,
     if: g => !!f(g, 'creed'),
@@ -494,7 +485,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'born',
     name: 'Those born different',
-    group: 'Work and standing',
+    group: MATTERS.work,
     deed: 'hiding what one’s mother was',
     grave: 0.3,
     stances: [
@@ -520,7 +511,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'divorce',
     name: 'Divorce',
-    group: 'Family',
+    group: MATTERS.family,
     deed: 'leaving a marriage',
     grave: 0.3,
     stances: [
@@ -542,7 +533,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'orphans',
     name: 'Children without parents',
-    group: 'Family',
+    group: MATTERS.family,
     grave: 0,
     stances: [
       st('kin', 'The nearest kin must take them in', { always: 0.4 }),
@@ -566,7 +557,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'slavery',
     name: 'Slavery',
-    group: 'Work and standing',
+    group: MATTERS.work,
     deed: 'keeping a person as property',
     grave: 0.8,
     needs: 'farming',
@@ -616,7 +607,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'serfs',
     name: 'Leaving the land',
-    group: 'Work and standing',
+    group: MATTERS.work,
     deed: 'leaving the estate one was born on',
     grave: 0.4,
     needs: 'farming',
@@ -647,7 +638,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'guilds',
     name: 'Guilds and trades',
-    group: 'Work and standing',
+    group: MATTERS.work,
     deed: 'working at a trade without belonging to its guild',
     grave: 0.2,
     stances: [
@@ -686,7 +677,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'hours',
     name: 'The working day',
-    group: 'Work and standing',
+    group: MATTERS.work,
     deed: 'keeping workers past the bell',
     grave: 0.2,
     needs: 'universities',
@@ -715,7 +706,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'children',
     name: 'Children at work',
-    group: 'Work and standing',
+    group: MATTERS.work,
     deed: 'putting a child to work',
     grave: 0.4,
     needs: 'universities',
@@ -733,7 +724,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'travel',
     name: 'Travel',
-    group: 'Work and standing',
+    group: MATTERS.work,
     deed: 'travelling without papers',
     grave: 0.2,
     needs: 'writing',
@@ -761,7 +752,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'strangers',
     name: 'Foreigners',
-    group: 'Work and standing',
+    group: MATTERS.work,
     deed: 'staying in the country as a foreigner',
     grave: 0.3,
     stances: [
@@ -793,8 +784,8 @@ export const SUBJECTS: Subject[] = [
   // ---- Land and beasts
   {
     key: 'land',
-    name: 'Who owns the land',
-    group: 'Land and beasts',
+    name: NAME.whoOwnsLand,
+    group: MATTERS.land,
     grave: 0,
     first: true,
     stances: [
@@ -816,7 +807,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'forest',
     name: 'Cutting trees',
-    group: 'Land and beasts',
+    group: MATTERS.land,
     deed: 'felling a tree without leave',
     grave: 0.25,
     stances: [
@@ -845,7 +836,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'hunting',
     name: 'Hunting',
-    group: 'Land and beasts',
+    group: MATTERS.land,
     deed: 'hunting without leave',
     grave: 0.25,
     first: true,
@@ -868,7 +859,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'water',
     name: 'Water',
-    group: 'Land and beasts',
+    group: MATTERS.land,
     deed: 'opening a sluice at night',
     grave: 0.35,
     needs: 'irrigation',
@@ -891,7 +882,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'meat',
     name: 'Eating animals',
-    group: 'Land and beasts',
+    group: MATTERS.land,
     deed: 'eating meat',
     grave: 0.25,
     stances: [
@@ -910,7 +901,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'heresy',
     name: 'Other faiths',
-    group: 'Faith',
+    group: MATTERS.faith,
     deed: 'holding another faith',
     grave: 0.6,
     if: g => !!f(g, 'creed'),
@@ -945,7 +936,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'leaving',
     name: 'Leaving the faith',
-    group: 'Faith',
+    group: MATTERS.faith,
     deed: 'leaving the faith',
     grave: 0.5,
     if: g => !!f(g, 'creed'),
@@ -963,7 +954,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'blasphemy',
     name: 'Mocking the gods',
-    group: 'Faith',
+    group: MATTERS.faith,
     deed: 'mocking the gods',
     grave: 0.45,
     first: true,
@@ -986,7 +977,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'tithe',
     name: 'Temple tax',
-    group: 'Faith',
+    group: MATTERS.faith,
     deed: 'holding back the temple’s share',
     grave: 0.3,
     if: g => !!f(g, 'creed'),
@@ -1009,7 +1000,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'holyday',
     name: 'The day of rest',
-    group: 'Faith',
+    group: MATTERS.faith,
     deed: 'working on the holy day',
     grave: 0.2,
     stances: [
@@ -1037,7 +1028,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'images',
     name: 'Pictures of gods',
-    group: 'Faith',
+    group: MATTERS.faith,
     deed: 'making a picture of a god',
     grave: 0.35,
     stances: [
@@ -1049,7 +1040,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'burial',
     name: 'The dead',
-    group: 'Faith',
+    group: MATTERS.faith,
     deed: 'burying the dead in the wrong way',
     grave: 0.25,
     first: true,
@@ -1074,7 +1065,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'speech',
     name: 'Speaking against the ruler',
-    group: 'Speech and learning',
+    group: MATTERS.speech,
     deed: 'speaking against the government',
     grave: 0.45,
     loud: true,
@@ -1105,7 +1096,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'printing',
     name: 'Printing',
-    group: 'Speech and learning',
+    group: MATTERS.speech,
     deed: 'printing without a licence',
     grave: 0.35,
     needs: 'printing',
@@ -1134,7 +1125,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'schools',
     name: 'Schools',
-    group: 'Speech and learning',
+    group: MATTERS.speech,
     deed: 'keeping a child from school',
     grave: 0.15,
     needs: 'writing',
@@ -1159,7 +1150,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'tongue',
     name: 'The language of the courts',
-    group: 'Speech and learning',
+    group: MATTERS.speech,
     deed: 'pleading in the wrong language',
     grave: 0.15,
     needs: 'writing',
@@ -1182,7 +1173,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'magic',
     name: 'Witchcraft',
-    group: 'Speech and learning',
+    group: MATTERS.speech,
     deed: 'casting a spell',
     grave: 0.5,
     if: g => !f(g, 'mana') && !g.w.m.nat?.mana && !f(g, 't.electric'),
@@ -1208,7 +1199,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'votes',
     name: 'Who may vote',
-    group: 'The state',
+    group: MATTERS.state,
     grave: 0,
     loud: true,
     stances: [
@@ -1249,7 +1240,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'service',
     name: 'Service in arms',
-    group: 'The state',
+    group: MATTERS.state,
     deed: 'refusing to serve in the army',
     grave: 0.5,
     stances: [
@@ -1277,7 +1268,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'courts',
     name: 'Who judges',
-    group: 'The state',
+    group: MATTERS.state,
     grave: 0,
     first: true,
     stances: [
@@ -1301,7 +1292,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'bribes',
     name: 'Bribes',
-    group: 'The state',
+    group: MATTERS.state,
     deed: 'paying a judge',
     grave: 0.4,
     needs: 'writing',
@@ -1323,7 +1314,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'treason',
     name: 'Rebellion',
-    group: 'The state',
+    group: MATTERS.state,
     deed: 'raising a banner against the government',
     grave: 0.95,
     stances: [
@@ -1345,7 +1336,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'poor',
     name: 'Those who have nothing',
-    group: 'The state',
+    group: MATTERS.state,
     deed: 'begging',
     grave: 0.15,
     stances: [
@@ -1379,7 +1370,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'smoke',
     name: 'Smoke',
-    group: 'Machines and the sky',
+    group: MATTERS.machines,
     deed: 'letting a chimney smoke',
     grave: 0.2,
     needs: 'steam',
@@ -1397,7 +1388,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'engines',
     name: 'Machines that replace people',
-    group: 'Machines and the sky',
+    group: MATTERS.machines,
     deed: 'breaking a machine',
     grave: 0.35,
     needs: 'steam',
@@ -1425,7 +1416,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'aircraft',
     name: 'Flying machines',
-    group: 'Machines and the sky',
+    group: MATTERS.machines,
     deed: 'flying without permission',
     grave: 0.35,
     needs: 'flight',
@@ -1442,7 +1433,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'airwaves',
     name: 'Broadcasting',
-    group: 'Machines and the sky',
+    group: MATTERS.machines,
     deed: 'broadcasting without leave',
     grave: 0.3,
     needs: 'radio',
@@ -1469,7 +1460,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'data',
     name: 'What machines know about people',
-    group: 'Machines and the sky',
+    group: MATTERS.machines,
     deed: 'keeping files on people in secret',
     grave: 0.35,
     needs: 'computers',
@@ -1498,7 +1489,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'minds',
     name: 'Thinking machines',
-    group: 'Machines and the sky',
+    group: MATTERS.machines,
     deed: 'switching off a machine that asked not to be',
     grave: 0.6,
     needs: 'minds',
@@ -1523,7 +1514,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'genes',
     name: 'Changing the unborn',
-    group: 'Machines and the sky',
+    group: MATTERS.machines,
     deed: 'editing a child',
     grave: 0.5,
     needs: 'genes',
@@ -1536,7 +1527,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'orbit',
     name: 'Who owns the sky',
-    group: 'Machines and the sky',
+    group: MATTERS.machines,
     deed: 'claiming a piece of the sky',
     grave: 0.3,
     needs: 'space',
@@ -1555,7 +1546,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'mana',
     name: 'Drawing mana',
-    group: 'Older powers',
+    group: MATTERS.powers,
     deed: 'drawing mana without leave',
     grave: 0.45,
     needs: 'sight',
@@ -1585,7 +1576,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'sight',
     name: 'Children with the sight',
-    group: 'Older powers',
+    group: MATTERS.powers,
     deed: 'hiding a child who has the sight',
     grave: 0.35,
     needs: 'sight',
@@ -1604,7 +1595,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'monsters',
     name: 'Monsters',
-    group: 'Older powers',
+    group: MATTERS.powers,
     deed: 'waking a monster',
     grave: 0.6,
     if: g => !!f(g, 'lair'),
@@ -1628,7 +1619,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'golems',
     name: 'Walking stone',
-    group: 'Older powers',
+    group: MATTERS.powers,
     deed: 'making a golem without a permit',
     grave: 0.4,
     needs: 'golem',
@@ -1657,7 +1648,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'raising',
     name: 'Raising the dead',
-    group: 'Older powers',
+    group: MATTERS.powers,
     deed: 'raising the dead',
     grave: 0.8,
     needs: 'unquiet',
@@ -1682,7 +1673,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'gates',
     name: 'Standing gates',
-    group: 'Older powers',
+    group: MATTERS.powers,
     deed: 'stepping through a gate unseen',
     grave: 0.35,
     needs: 'gates',
@@ -1706,7 +1697,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'moon',
     name: 'Moon nights',
-    group: 'Older powers',
+    group: MATTERS.powers,
     deed: 'working under a full moon',
     grave: 0.2,
     if: g => other(g) && !!g.w.m.nat?.moons.length,
@@ -1730,7 +1721,7 @@ export const SUBJECTS: Subject[] = [
   {
     key: 'sacred',
     name: 'Sacred animals',
-    group: 'Older powers',
+    group: MATTERS.powers,
     deed: 'harming the sacred animal',
     grave: 0.6,
     if: g => other(g),

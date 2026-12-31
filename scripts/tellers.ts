@@ -1,6 +1,7 @@
 // Does every teller keep its promise? Plays the same worlds with each teller and puts side by side what filled them:
 // events of each kind in a century, wars, realms, people. A row that is the same for all says that a teller changes nothing.
 // Usage: npx tsx scripts/tellers.ts [years=1500] [seeds=1,2] [teller,teller…=all]
+import { MAPS } from './setup';
 import { fork } from 'node:child_process';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
@@ -11,7 +12,7 @@ type Row = Record<string, number>;
 
 /** One world, told by one teller, in numbers for each century. */
 function play(teller: string, seed: number, years: number): Row {
-  const cfg: MapConfig = { seed, w: 132, h: 82, shape: 'continents', land: 0.38, teller: cleanTeller(teller) };
+  const cfg: MapConfig = { seed, ...MAPS.score, teller: cleanTeller(teller) };
   const w = createWorld(cfg);
   const row: Row = {};
   const add = (key: string, by: number) => (row[key] = (row[key] ?? 0) + by);

@@ -1,4 +1,5 @@
 // The family behind a crown, drawn as a small tree, and how a people marries.
+import { RULES } from '../sim/rules/list';
 import type { FamilyD, KinD } from '../game/family';
 import { useAnswer } from './extra';
 import { Rich } from './Inspector';
@@ -80,7 +81,7 @@ export function PeopleMarry({ id }: { id: number }) {
   if (!d) return null;
   return (
     <section>
-      <h3>Marriage and inheritance</h3>
+      <h3>{RULES.family.name}</h3>
       {d.says.map(s => (
         <p key={s}>{s}.</p>
       ))}

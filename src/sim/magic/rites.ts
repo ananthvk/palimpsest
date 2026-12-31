@@ -60,11 +60,13 @@ const WEATHER: Rule<Told>[] = [
   [['It is not done in fog', 'Nobody saw who had left early'], s => s.wet || s.sea],
   [['Nobody eats bread on the day before', 'There had been none'], s => s.hungry],
 ];
+/** A rule that fits anywhere. */
+const SILENCE: Told = ['Nobody may speak until it is over', 'Somebody asked a question in the middle, and that was that'];
 /** What was in the room, as far as people here can have such a thing. */
 const ROOM: Rule<Told>[] = [
   [['It is done barefoot', 'The shoes were what was left']],
   [['The left hand does the work', 'The right one was in a bandage when it first went well']],
-  [['Nobody may speak until it is over', 'Somebody asked a question in the middle, and that was that']],
+  [SILENCE],
   [['The youngest one present begins', 'A child had touched it first, by mistake']],
   [['Whoever has buried somebody this year stays away', 'A widow was in the room when it failed']],
   [['A door must be left open', 'The one time it was shut, they had to be dug out']],
@@ -125,5 +127,5 @@ export function riteAt(w: World, i: number, words: Words): Told {
     const told = pick(w, RITES)(w, i, c, words);
     if (told) return told;
   }
-  return ['Nobody may speak until it is over', 'Somebody asked a question in the middle, and that was that'];
+  return SILENCE;
 }

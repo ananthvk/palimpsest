@@ -1,5 +1,6 @@
 // What goes wrong in a town: thieves and swindlers when there is something to take, worse things when nobody is watching,
 // and crowds in the street when enough people have had enough. How often follows from hunger, crowding and the watch.
+import { PHRASE } from '../words/phrases';
 import { P, V, ev, fresh, woven } from '../core';
 import { inTheStreets } from '../small-told';
 import { RIOTS } from '../tellings';
@@ -193,16 +194,16 @@ function crowd(w: World, c: City, l: Life) {
   const p = w.own[i] ? w.pol[w.own[i]] : null;
   const over =
     l.hunger > 0.45
-      ? 'the price of bread'
+      ? PHRASE.priceOfBread
       : l.thirst > 0.6
-        ? 'who gets the water'
+        ? PHRASE.whoGetsWater
         : l.war > 0.7
           ? 'the war'
           : l.strangers > 0.4
-            ? 'who the town belongs to'
+            ? PHRASE.whoseTown
             : l.faith > 0.6
               ? 'a sermon'
-              : 'the taxes';
+              : PHRASE.taxes;
   const calm = l.era >= 6 && l.open > 0.45;
   if (calm) {
     w.unrest[i] = clamp(w.unrest[i] - 0.18);

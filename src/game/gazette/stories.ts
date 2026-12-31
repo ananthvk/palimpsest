@@ -1,5 +1,6 @@
 // What makes the news. Each entry looks at the world and says how large the news is, then tells it twice: as those in power
 // would like it, and as it is. A new kind of news is a new entry. The plain version may hold only what the world holds.
+import { keptBecause } from '../../sim/words/phrases';
 import { feastsOf, keeps, type Feast } from '../../sim/feasts';
 import { CUSTOMS } from '../../sim/feasts/kinds';
 import { hiredBy } from '../../sim/companies';
@@ -127,7 +128,7 @@ export const STORIES: Record<string, Story> = {
         f.does.map(k => `${CUSTOMS[k].s}`),
         last
           ? [`Readers ask what the day is for. As everybody knows, ${last.s}. A letter that claimed something else has not been printed`]
-          : [`It is kept because ${f.why}`, `For our younger readers: it is because ${f.why}`],
+          : [keptBecause(f.why), `For our younger readers: it is because ${f.why}`],
       ];
     },
   },

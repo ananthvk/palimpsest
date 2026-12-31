@@ -1,4 +1,5 @@
 // The story of a box on a table: people of one trade who paid a coin a week into it, and what became of that.
+import { PAGE } from '../../words/pages';
 import { V } from '../../sim/core';
 import { job } from '../../sim/classes/jobs';
 import { manner } from '../../sim/nobles';
@@ -36,7 +37,7 @@ export const theBox: Finder = w =>
           { who: 'A master', what: 'who began as one of them, and remembers it when it suits' },
           { who: 'A soldier', what: `whose sister works in ${c.name}` },
         ],
-        acts: [act('A coin a week', b.log.slice(0, half)), act(how ? 'The end of it' : 'So far', b.log.slice(half)), ...(how ? [{ name: 'The box', from: y, to: y, text: how }] : [])],
+        acts: [act('A coin a week', b.log.slice(0, half)), act(how ? PAGE.theEnd : 'So far', b.log.slice(half)), ...(how ? [{ name: 'The box', from: y, to: y, text: how }] : [])],
         asks: 'How long can one be right on an empty stomach?',
         eyes: [`the one who keeps the key of the box`, `a child in ${c.name}, who carries soup to the gate`],
         tags: [`band${c.id}`],

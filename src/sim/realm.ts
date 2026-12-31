@@ -1,5 +1,8 @@
 // Laws of power: how a crowd becomes a state, how far its orders carry, who inherits it,
 // and what happens in the places that no longer listen.
+import { houseOf } from './words/phrases';
+import { RULE_NAMES } from './words/names';
+import { END, TAKEN } from './words/endings';
 import { marksOf, thingsAt } from './placewords';
 import { danger, endOf, fallen } from './ends';
 import { spared } from './goingback';
@@ -45,16 +48,16 @@ import { STATUTES } from './statutes';
 import type { City, Gov, Polity, Rel, Ruler, World } from './types';
 
 export const GOV: Record<Gov, { reach: number; levy: number; tax: number; label: string }> = {
-  tribe: { reach: 0.7, levy: 1.35, tax: 0.5, label: 'Tribal confederacy' },
-  'city-state': { reach: 0.8, levy: 1.1, tax: 1.2, label: 'City-state' },
-  chiefdom: { reach: 0.85, levy: 1.2, tax: 0.7, label: 'Chiefdom' },
-  kingdom: { reach: 1, levy: 1, tax: 1, label: 'Kingdom' },
-  empire: { reach: 1.4, levy: 1, tax: 1.1, label: 'Empire' },
-  republic: { reach: 0.95, levy: 0.95, tax: 1.3, label: 'Republic' },
-  theocracy: { reach: 1, levy: 0.95, tax: 1, label: 'Theocracy' },
-  horde: { reach: 1.35, levy: 2.1, tax: 0.55, label: 'Horde' },
-  nation: { reach: 1.1, levy: 1.35, tax: 1.35, label: 'Nation-state' },
-  union: { reach: 1.15, levy: 1.2, tax: 1.25, label: 'Union of republics' },
+  tribe: { reach: 0.7, levy: 1.35, tax: 0.5, label: RULE_NAMES.tribe },
+  'city-state': { reach: 0.8, levy: 1.1, tax: 1.2, label: RULE_NAMES['city-state'] },
+  chiefdom: { reach: 0.85, levy: 1.2, tax: 0.7, label: RULE_NAMES.chiefdom },
+  kingdom: { reach: 1, levy: 1, tax: 1, label: RULE_NAMES.kingdom },
+  empire: { reach: 1.4, levy: 1, tax: 1.1, label: RULE_NAMES.empire },
+  republic: { reach: 0.95, levy: 0.95, tax: 1.3, label: RULE_NAMES.republic },
+  theocracy: { reach: 1, levy: 0.95, tax: 1, label: RULE_NAMES.theocracy },
+  horde: { reach: 1.35, levy: 2.1, tax: 0.55, label: RULE_NAMES.horde },
+  nation: { reach: 1.1, levy: 1.35, tax: 1.35, label: RULE_NAMES.nation },
+  union: { reach: 1.15, levy: 1.2, tax: 1.25, label: RULE_NAMES.union },
 };
 export const monarchic = (g: Gov) => g !== 'republic' && g !== 'nation' && g !== 'union' && g !== 'theocracy';
 export function fullName(g: Gov, stem: string, adj: string, v: number): string {
@@ -156,7 +159,7 @@ function greatness(w: World, p: Polity) {
 }
 export function newDyn(w: World, cul: number, pol: number, name: string): number {
   const id = w.dyn.length;
-  w.dyn.push({ id, name: `House of ${name}`, cul, from: w.year, to: 0, pol });
+  w.dyn.push({ id, name: houseOf(name), cul, from: w.year, to: 0, pol });
   return id;
 }
 
@@ -854,7 +857,7 @@ export function end(w: World, p: Polity, why: string) {
   if (p.died) return;
   p.died = w.year;
   p.end = why;
-  closeReign(w, p, 'lost the throne');
+  closeReign(w, p, END.lostThrone);
   houseFalls(w, p.dyn, p.id);
   w.alive = w.alive.filter(x => x !== p.id);
   for (const q of w.alive) {
@@ -870,7 +873,7 @@ export function end(w: World, p: Polity, why: string) {
     if (W.a[0] !== p.id) W.a = W.a.filter(y => y !== p.id);
     if (W.d[0] !== p.id) W.d = W.d.filter(y => y !== p.id);
   }
-  if (p.peak > 8 && !/^(Conquered|Absorbed)/.test(why)) {
+  if (p.peak > 8 && !TAKEN.test(why)) {
     ev(
       w,
       'state',
@@ -955,7 +958,7 @@ export function life(w: World, p: Polity, forced: boolean | string = false) {
   if (r.beast === undefined && age > 18 && age < 48 && r.kids < 5 && chance(w, 0.12 / pace)) r.kids++;
   if (!monarchic(p.gov) && p.gov !== 'theocracy') {
     if (w.year >= p.elect || age > 82 || forced) {
-      closeReign(w, p, forced ? (typeof forced === 'string' ? forced : 'struck down') : 'left office');
+      closeReign(w, p, forced ? (typeof forced === 'string' ? forced : 'struck down') : END.leftOffice);
       p.elect = w.year + termOf(p);
       const n = hooks.heir(w, p) ?? newRuler(w, p.cul, p.dyn, 42 + rint(w, 20));
       n.dyn = p.dyn;
@@ -988,7 +991,7 @@ export function life(w: World, p: Polity, forced: boolean | string = false) {
   const how = forced
     ? typeof forced === 'string'
       ? forced
-      : 'struck down by heaven'
+      : END.heaven
     : plagued && chance(w, 0.5)
       ? 'plague'
       : p.wars && chance(w, r.mart * 0.35)

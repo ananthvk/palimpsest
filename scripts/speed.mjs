@@ -1,16 +1,8 @@
 // Frame times and main-thread hot spots at phone size with a slowed processor. Usage: node scripts/speed.mjs [slowdown] [zoom] [speed] [year]
-import { chromium } from 'playwright-core';
+import { MAPS } from './setup.ts';
+import { openBrowser } from './browser.mjs';
 const [slow = 4, zoom = 9, speed = 8, year = 1100] = process.argv.slice(2).map(Number);
-const b = await chromium.launch({
-  executablePath: process.env.CHROME ?? '/usr/bin/google-chrome',
-  args: [
-    '--no-sandbox',
-    '--use-gl=angle',
-    '--use-angle=swiftshader',
-    '--enable-unsafe-swiftshader',
-    '--ignore-gpu-blocklist',
-  ],
-});
+const b = await openBrowser();
 const p = await (
   await b.newContext({
     viewport: { width: 390, height: 844 },
@@ -21,12 +13,15 @@ const p = await (
   })
 ).newPage();
 await p.goto('http://localhost:4173/');
-await p.waitForFunction(() => window.elsewhen?.f);
-await p.evaluate(y => {
-  for (const mode of ['sandbox', 'gods']) localStorage.setItem(`elsewhen-hint-${mode}`, '1');
-  const cfg = { seed: 77, w: 132, h: 82, shape: 'continents', land: 0.38 };
-  window.elsewhen.start({ v: 1, cfg, acts: [], year: y, mode: 'sandbox' }, 'play');
-}, year);
+await p.waitForFunction(() => window.elsewhen);
+await p.evaluate(
+  ([y, map]) => {
+    for (const mode of ['sandbox', 'gods']) localStorage.setItem(`elsewhen-hint-${mode}`, '1');
+    const cfg = { seed: 77, ...map };
+    window.elsewhen.start({ v: 1, cfg, acts: [], year: y, mode: 'sandbox' }, 'play');
+  },
+  [year, MAPS.score],
+);
 await p.waitForTimeout(500);
 await p.waitForFunction(() => window.elsewhen.f && !window.elsewhen.progress, null, { timeout: 90000 });
 await p.evaluate(z => {

@@ -1,4 +1,5 @@
 // The news of the day in a town. It looks like what it was printed on, and it can be turned over to see what is true.
+import { PAGE } from '../words/pages';
 import { useState } from 'react';
 import type { GazetteD, Item } from '../game/gazette';
 import { useAnswer } from './extra';
@@ -31,7 +32,7 @@ export function Gazette({ id }: { id: number }) {
   const bent = d.items.filter(q => q.bent).length;
   return (
     <section className="gazette">
-      <h3>{d.medium === 'crier' ? 'What the crier says' : 'In the news'}</h3>
+      <h3>{d.medium === 'crier' ? 'What the crier says' : PAGE.inTheNews}</h3>
       <div className={`press ${d.medium}`}>
         <header>
           <b>{d.name}</b>

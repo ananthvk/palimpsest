@@ -1,5 +1,6 @@
 // What a people says and sings. Proverbs come only from things that happened to them or their ancestors. The song is
 // written in their own language, with that language's own word order, and is about one real thing they remember.
+import { END, DIED } from '../sim/words/endings';
 import { hash, hash01 } from '../sim/rng';
 import { P } from '../sim/core';
 import { cap, word, wordFor, type Concept } from '../sim/language';
@@ -105,7 +106,7 @@ function sayings(w: World, c: number, kin: Map<number, number>): Said[] {
       const n = `${r.name}${r.ep ? ` ${r.ep}` : ''}`;
       const L = r.to - r.from;
       const k = p.id * 997 + r.from;
-      if (r.how === 'choked at a feast') {
+      if (r.how === END.feast) {
         add(
           'eat',
           k,
@@ -118,7 +119,7 @@ function sayings(w: World, c: number, kin: Map<number, number>): Said[] {
           `Slow down. ${n} of ${P(p)} choked at a feast in year ${r.to}`,
         );
       }
-      if (r.how === 'poisoned by a mushroom, or a cousin') {
+      if (/mushroom/.test(r.how)) {
         add(
           'mush',
           k,
@@ -131,7 +132,7 @@ function sayings(w: World, c: number, kin: Map<number, number>): Said[] {
           `How ${n} of ${P(p)} died in year ${r.to}, no one ever agreed`,
         );
       }
-      if (r.how === 'struck down by heaven') {
+      if (r.how === END.heaven) {
         add(
           'sky',
           k,
@@ -140,7 +141,7 @@ function sayings(w: World, c: number, kin: Map<number, number>): Said[] {
           `Luck runs out. Lightning found ${n} of ${P(p)} in year ${r.to}`,
         );
       }
-      if (r.how === 'drowned crossing a river') {
+      if (DIED.drowned.test(r.how)) {
         add(
           'ford',
           k,
@@ -298,15 +299,15 @@ function song(w: World, c: number, kin: Map<number, number>): Lore['song'] {
       offer(f * Math.sqrt(p.peak) * 1.1, p.stem, 'realm', `${P(p)}, which fell in year ${p.died}`);
     }
     for (const r of p.reigns) {
-      if (/^fell in battle/.test(r.how) || /Great/.test(r.ep)) {
+      if (r.how.startsWith(END.battle) || /Great/.test(r.ep)) {
         offer(
           f *
-            (/^fell in battle/.test(r.how) ? 13 : 10) *
+            (r.how.startsWith(END.battle) ? 13 : 10) *
             Math.sqrt(1 + (r.to - r.from) / 20) *
             (p.peak > 60 ? 1 : 0.5),
           r.name,
           'ruler',
-          `${r.name}${r.ep ? ` ${r.ep}` : ''} of ${P(p)}, who ${/^fell in battle/.test(r.how) ? 'fell in battle' : 'died'} in year ${r.to}`,
+          `${r.name}${r.ep ? ` ${r.ep}` : ''} of ${P(p)}, who ${r.how.startsWith(END.battle) ? END.battle : 'died'} in year ${r.to}`,
         );
       }
     }

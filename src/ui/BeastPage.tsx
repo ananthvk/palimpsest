@@ -1,5 +1,7 @@
 // The life of one great beast: what it is, what it is like, how it lives, and everybody who went up there.
-import { STANCE, TOLL, type BeastD } from '../game/bestiary';
+import { ASKS } from '../sim/words/names';
+import { SAY } from '../words/screen';
+import { STANCE, type BeastD } from '../game/bestiary';
 import { character } from '../sim/beastmind';
 import type { Mind } from '../sim/beastmind';
 import { beast } from '../render/life';
@@ -32,7 +34,7 @@ const killed = (n: number) =>
 
 export function BeastPage({ s }: { s: Sel }) {
   const d = useAnswer<BeastD>('beast', s.id);
-  if (!d) return <p>Loading</p>;
+  if (!d) return <p>{SAY.loading}</p>;
   const { q } = d;
   const kind = nature(E.m!).beasts[q.beast];
   const wild = kind.monster!;
@@ -55,7 +57,7 @@ export function BeastPage({ s }: { s: Sel }) {
       </p>
       {d.payer && q.pact && (
         <p>
-          <Rich s={d.payer} /> has given it {TOLL[q.pact.takes]} since year {q.pact.since}.
+          <Rich s={d.payer} /> has given it {ASKS[q.pact.takes]} since year {q.pact.since}.
         </p>
       )}
       {d.ward && q.ward && (

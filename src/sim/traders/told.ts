@@ -1,4 +1,5 @@
 // The news about houses of trade, in parts for `woven`. A house is a "they".
+import { beginningOf } from '../words/phrases';
 type Parts = string[][];
 
 export const founded = (house: string, head: string, town: string, deals: string): Parts => [
@@ -10,7 +11,7 @@ export const founded = (house: string, head: string, town: string, deals: string
   ],
   [
     `. ${house} open for business`,
-    `. It is the beginning of ${house}`,
+    beginningOf(house),
     `. The neighbours think that ${house} will not last the winter`,
     `. They are ${house}`,
   ],

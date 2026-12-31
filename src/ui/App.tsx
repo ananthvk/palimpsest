@@ -1,3 +1,4 @@
+import { SAY } from '../words/screen';
 import { openDramas } from './Dramas';
 import { RulesPage } from './Rules';
 import { openLives } from './Lives';
@@ -129,7 +130,7 @@ export function App() {
                 aria-expanded={tab === 'powers'}
                 onClick={() => setTab(tab === 'powers' ? 'none' : 'powers')}
               >
-                Powers{e.f?.game && <em>{e.f.game.inf}</em>}
+                {SAY.powers}{e.f?.game && <em>{e.f.game.inf}</em>}
                 {payer(e.f) && <em>{Math.floor(payer(e.f)!.power)}</em>}
               </button>
               <button
@@ -140,20 +141,20 @@ export function App() {
                   setTab(tab === 'chronicle' ? 'none' : 'chronicle');
                 }}
               >
-                Chronicle
+                {SAY.chronicle}
               </button>
               <button className="tabbtn" onClick={() => setTab('books')}>
-                Book of ages
+                {SAY.bookOfAges}
               </button>
               <button className="tabbtn" onClick={() => setTab('ency')}>
-                Encyclopedia
+                {SAY.encyclopedia}
               </button>
               <button className="tabbtn" onClick={() => openLives()}>
-                Lives
+                {SAY.lives}
               </button>
               {!!e.save?.stars?.length && (
                 <button className="tabbtn" onClick={() => E.select({ kind: 'stars', id: 0 })}>
-                  Favourites
+                  {SAY.favourites}
                 </button>
               )}
               <button className="tabbtn" onClick={openDramas}>
@@ -200,7 +201,7 @@ export function App() {
             >
               {right === 'oracle' && (
                 <button className="fold" aria-expanded={!fold} onClick={() => setFold(!fold)}>
-                  {fold ? `Show${asks ? `, ${asks} waiting` : ''}` : 'Hide'}
+                  {fold ? `Show${asks ? `, ${asks} waiting` : ''}` : SAY.hide}
                 </button>
               )}
               {right === 'insp' ? (
@@ -323,7 +324,7 @@ function Hints() {
           setOff({ ...off, [m]: true });
         }}
       >
-        Got it
+        {SAY.gotIt}
       </button>
     </div>
   );

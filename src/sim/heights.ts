@@ -4,6 +4,8 @@
 //
 // Such a city is an ordinary city with a note on it (`City.high`), so that war, trade and faith treat it as they treat any
 // other. It keeps standing on a province: the one under its shadow, or the one above its roof. Earth has none of this.
+import { cameUp } from './words/phrases';
+import { END } from './words/endings';
 import { OPEN } from './ground';
 import { apart } from './around';
 import { dial } from './make';
@@ -488,7 +490,7 @@ function below(w: World, c: City, h: High) {
   const p = realmAt(w, c);
   c.pop *= 0.997;
   const last = c.scars?.[c.scars.length - 1];
-  if (last && last[0] === w.year && last[2] === 'in the last war') {
+  if (last && last[0] === w.year && last[2] === END.lastWar) {
     c.pop *= 5;
     ev(
       w,
@@ -642,18 +644,9 @@ function reopen(w: World, c: City, h: High, years: number) {
   }
   let realm: Polity | null = null;
   if (p && !cells.includes(p.cap)) {
-    realm = secede(w, p, cells, at, `Came up out of the ground after ${years} years`);
+    realm = secede(w, p, cells, at, cameUp(years));
   } else if (!p) {
-    realm = blank(
-      w,
-      cu.id,
-      q.rel,
-      at,
-      'city-state',
-      c.name,
-      0,
-      `Came up out of the ground after ${years} years`,
-    );
+    realm = blank(w, cu.id, q.rel, at, 'city-state', c.name, 0, cameUp(years));
     w.dist[at] = 0;
     for (const j of cells) take(w, realm, j, j === at ? undefined : at);
   }
@@ -707,7 +700,7 @@ function inTrees(w: World, c: City, h: High) {
         `${V(c)} moves to the ground after ${w.year - h.y} years in the trees. Children fall over, having never walked on anything that keeps still`,
       ]).replace(
         'There is a railway to catch',
-        know(w, i, TK.railways) ? 'There is a railway to catch' : 'There is work on the ground',
+        train => (know(w, i, TK.railways) ? train : 'There is work on the ground'),
       ),
       i,
     );

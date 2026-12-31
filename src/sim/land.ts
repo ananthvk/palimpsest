@@ -1,5 +1,6 @@
 // Laws of the land: climate, food, people, disease, knowledge, custom and belief. All of it works
 // cell by cell from what the neighbours are doing. Nothing here knows what an empire is.
+import { preachedBy } from './words/phrases';
 import { gatheringName, splitName, type Newborn } from './faithwords';
 import { faithKind } from './faithkinds';
 import { hook } from './hooks';
@@ -1132,7 +1133,7 @@ export function belief(w: World) {
 }
 export function prophet(w: World, i: number, force: boolean): Religion {
   const x = foundFaith(w, i, [w.religions[w.rel[i]]], 'prophet', force);
-  x.how = `Preached by ${x.founder} in year ${w.year}`;
+  x.how = preachedBy(x.founder, w.year);
   disk(w, i, force ? 5 : 3, (j, f) => {
     if (w.pop[j] > 0.3) addRel(w, j, x.id, (force ? 0.95 : 0.8) * (0.4 + f * 0.6));
   });

@@ -1,5 +1,6 @@
 // What a form of rule is called. On Earth the familiar names, each only where it makes sense. Elsewhere the names grow
 // out of the answers themselves and out of what lives in that world, so that two worlds never share a constitution.
+import { RULE_NAMES } from './words/names';
 import { hash } from './rng';
 import { natureKey } from './nature';
 import { monarchic } from './realm';
@@ -18,15 +19,19 @@ const low = (s: string) => s[0].toLowerCase() + s.slice(1);
 function familiar(a: Axes, gov: Gov): string {
   switch (gov) {
     case 'tribe':
-      return 'Tribal confederacy';
+      return RULE_NAMES.tribe;
     case 'horde':
-      return 'Horde';
+      return RULE_NAMES.horde;
     case 'chiefdom':
-      return a.owns === 'lords' ? 'Chiefdom of lords' : 'Chiefdom';
+      return a.owns === 'lords' ? 'Chiefdom of lords' : RULE_NAMES.chiefdom;
     case 'city-state':
-      return a.who === 'guilds' ? 'Merchant city' : a.who === 'many' ? 'Citizen city' : 'City-state';
+      return a.who === 'guilds'
+        ? 'Merchant city'
+        : a.who === 'many'
+          ? 'Citizen city'
+          : RULE_NAMES['city-state'];
     case 'theocracy':
-      return 'Theocracy';
+      return RULE_NAMES.theocracy;
     case 'kingdom':
     case 'empire':
       return crowned(a, gov === 'empire');
@@ -59,7 +64,7 @@ function ungoverned(a: Axes, early: boolean): string {
     case 'scholars':
       return 'Rule by examination';
     case 'priests':
-      return 'Theocracy';
+      return RULE_NAMES.theocracy;
     case 'one':
       return 'Dictatorship';
     case 'few':

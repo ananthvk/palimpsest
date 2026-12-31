@@ -1,4 +1,5 @@
 // What a power does to its target, year by year: median provinces with the deed / without it, and how many of 10 worlds the realm survives. npx tsx scripts/powers.ts <seed> <power> ...
+import { MAPS } from './setup';
 import { buildMap } from '../src/sim/terrain';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
@@ -7,7 +8,7 @@ import { freeze, thaw } from '../src/sim/snapshot';
 import { index } from '../src/sim/core';
 import { hash } from '../src/sim/rng';
 const seed = +process.argv[2];
-const cfg = { seed, w: 136, h: 86, shape: 'continents' as const, land: 0.38 };
+const cfg = { seed, ...MAPS.played };
 const m = buildMap(cfg);
 const w0 = createWorld(cfg, m);
 while (w0.year < 600) {

@@ -23,6 +23,7 @@ Each one says what else was possible, and why this was chosen. Look here before 
 - **Mana, not atoms, carries a magic world.** One world ran 95% on atoms. No source may take over everywhere, and a recovery after a fall takes another road, because the easy coal is gone.
 - **The world is round, the map is flat.** East and west are joined for everything, through `apart` in `around.ts`. Only the shape setting can give a world a true edge.
 - **What moves on the roads follows from what a people really knows,** never from a count of crafts. Counting gave wizards lorries.
+- **Shared words in one place, a law's own words beside the law.** The owner suggested one directory for all strings, so that a change is made once, and left the how to us. Of about 12,600 texts some 350 stood in more than one place. Those moved to `src/words` and `src/sim/words`, and a test keeps it so. The rest stay with the law that says them, because one has to see there what is true when it is said. See [words.md](words.md).
 - **Tellers only turn the laws.** A storyteller makes things likelier or rarer and never makes one happen. "Nobody" is the default and leaves the laws as they stand. Names are our own.
 
 ## Faiths, gods, magic and souls

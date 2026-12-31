@@ -1,3 +1,4 @@
+import { MAPS } from '../scripts/setup';
 import { describe, expect, it } from 'vitest';
 import { cityNames, peopleNames, realmNames } from '../src/game/names';
 import { createWorld } from '../src/sim/create';
@@ -7,7 +8,7 @@ import { freeze, thaw } from '../src/sim/snapshot';
 import { step } from '../src/sim/step';
 import type { World } from '../src/sim/types';
 
-const cfg = { seed: 5, w: 100, h: 64, shape: 'continents' as const, land: 0.38, nature: 'wild' as const };
+const cfg = { seed: 5, ...MAPS.small, nature: 'wild' as const };
 const run = (w: World, n: number) => {
   for (let i = 0; i < n; i++) {
     step(w);

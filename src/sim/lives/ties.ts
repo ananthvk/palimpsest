@@ -1,6 +1,7 @@
 // People who are already in the history: rulers, masters and whoever else the world keeps by name. When one of them is
 // followed, the history says what happens to them and when they die, and the life only tells it from nearby.
 // To make another kind of person followable, add an entry to TIES.
+import { END, LIVED_ON } from '../words/endings';
 import { P, V } from '../core';
 import { clamp } from '../dmath';
 import { masterOf } from '../learning';
@@ -36,8 +37,6 @@ const lately = (x: Scene, key: string, now: number) => {
   x.l.last[key] = now;
   return now - was;
 };
-/** Rulers who lose the chair and keep their head. Everything else a reign can end with is a death. */
-const ALIVE = /^(left office|lost the throne|overthrown|removed|deposed|driven out|put aside|was thanked)/;
 function reigning(x: Scene, r: Ruler) {
   const { w, l } = x;
   const p = x.realm!;
@@ -168,8 +167,8 @@ export const TIES = {
         return '';
       }
       const reign = [...p.reigns].reverse().find(q => q.name === l.name);
-      const how = reign?.how ?? 'a cause nobody wrote down';
-      if (!ALIVE.test(how)) {
+      const how = reign?.how ?? END.unknown;
+      if (!LIVED_ON.test(how)) {
         if (!p.died) l.last.heir = p.id;
         return how;
       }
@@ -181,11 +180,11 @@ export const TIES = {
       tell(
         x,
         3,
-        `{n} ${how.startsWith('was') ? how : how === 'left office' ? 'leaves office' : `is no longer ruler of ${P(p)}: ${how}`}. {He} has not carried {his} own bags since {he} was small`,
+        `{n} ${how.startsWith('was') ? how : how === END.leftOffice ? 'leaves office' : `is no longer ruler of ${P(p)}: ${how}`}. {He} has not carried {his} own bags since {he} was small`,
         undefined,
         true,
       );
-      joy(x, how === 'left office' ? 0.1 : -0.3);
+      joy(x, how === END.leftOffice ? 0.1 : -0.3);
       return '';
     },
   },
@@ -214,7 +213,7 @@ export const TIES = {
     year: (x: Scene, of: number) => {
       const { w, l } = x;
       const m = masterOf(w, of);
-      if (!m) return 'a cause nobody wrote down';
+      if (!m) return END.unknown;
       l.cell = w.cities[m.city].cell;
       for (const q of w.learning!.masters) {
         if (q.of !== of || q.died || l.people.some(p => p.name === q.name)) continue;
@@ -238,7 +237,7 @@ export const TIES = {
         );
         l.works++;
       }
-      return m.died ? (m.how ?? 'old age') : '';
+      return m.died ? (m.how ?? END.oldAge) : '';
     },
   },
   boss: {
@@ -334,7 +333,7 @@ export const TIES = {
         return '';
       }
       const k = inHouse(w, of);
-      if (k?.died) return k.how ?? 'a cause nobody wrote down';
+      if (k?.died) return k.how ?? END.unknown;
       if (k && !p.died) {
         if (!k.gone) l.cell = p.cap;
         else if (!l.last.left) {

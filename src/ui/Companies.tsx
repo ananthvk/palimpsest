@@ -1,4 +1,5 @@
 // Soldiers for hire, on the page of a realm.
+import { RULES } from '../sim/rules/list';
 import type { CompaniesD, CompanyD } from '../game/companies';
 import { useAnswer } from './extra';
 import { Rich } from './Inspector';
@@ -32,7 +33,7 @@ export function RealmCompanies({ id }: { id: number }) {
   if (!d) return null;
   return (
     <section>
-      <h3>Soldiers for hire</h3>
+      <h3>{RULES.companies.name}</h3>
       {d.hired.length > 0 && (
         <>
           <p>It pays strangers to fight. They make its army stronger by {d.help} parts of a hundred.</p>

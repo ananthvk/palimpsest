@@ -1,6 +1,7 @@
 // The family behind a crown: who is married to whom, whose children they are, which of them counts, and what they do to each
 // other when there is something to inherit. How many may marry, what a child born outside is worth and who comes next
 // follow from the customs of the ruler's people, see customs.ts. Real peoples have none of this made up for them.
+import { END } from '../words/endings';
 import { ailment } from '../ends';
 import { somebody } from '../trades';
 import { P, V, cellsOf, ev, fresh, know } from '../core';
@@ -210,7 +211,7 @@ function year(w: World, p: Polity, f: Family) {
         ? 'a fever'
         : a < 45
           ? ailment(w, p, a)
-          : 'old age';
+          : END.oldAge;
     if (f.kids.includes(k as Child) && !(k as Child).outside) {
       r.kids = Math.max(0, r.kids - 1);
       note(f.log, [w.year, `${k.name} dies at ${Math.round(a)}, of ${k.how}`], 24);

@@ -1,4 +1,5 @@
 // The timeline under the map. Drag to look at the past, scroll or pinch to stretch time, press a sign to go to what happened.
+import { SAY } from '../words/screen';
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { E, CLOSE, useEngine } from './engine';
 import { on, useSettings } from './settings';
@@ -264,7 +265,7 @@ export function Timeline() {
       <div className="zoomers">
         {zoom && (
           <button className="unzoom" title="Or press the timeline twice" onClick={() => setZoom(null)}>
-            Whole history
+            {SAY.wholeHistory}
           </button>
         )}
         <button className="grow" onClick={() => setBig(!big)} aria-expanded={big}>

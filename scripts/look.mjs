@@ -1,5 +1,6 @@
 // One picture of one moment. NATURE=magic or wild picks the kind of world. Usage: node scripts/look.mjs <sandbox|pantheon|oracle> <year> <out.png> [phone|wide] [zoom] [seed] [js to run first]
-import { chromium } from 'playwright-core';
+import { SAY } from '../src/words/screen.ts';
+import { startWorld, openBrowser, tellErrors } from './browser.mjs';
 const [
   mode = 'sandbox',
   year = '600',
@@ -10,16 +11,7 @@ const [
   js = '',
 ] = process.argv.slice(2);
 const phone = size === 'phone';
-const b = await chromium.launch({
-  executablePath: process.env.CHROME ?? '/usr/bin/google-chrome',
-  args: [
-    '--no-sandbox',
-    '--use-gl=angle',
-    '--use-angle=swiftshader',
-    '--enable-unsafe-swiftshader',
-    '--ignore-gpu-blocklist',
-  ],
-});
+const b = await openBrowser();
 const p = await (
   await b.newContext(
     phone
@@ -27,7 +19,7 @@ const p = await (
       : { viewport: { width: 1366, height: 768 } },
   )
 ).newPage();
-p.on('pageerror', e => console.log('PAGE ERROR', e.message));
+tellErrors(p);
 await p.goto(process.env.URL ?? 'http://localhost:4173/');
 await p.waitForTimeout(2000);
 if (year === '0') {
@@ -35,17 +27,10 @@ if (year === '0') {
   await b.close();
   process.exit();
 }
-if (process.env.NATURE) {
-  await p.getByRole('radio', { name: { magic: /magic/, wild: /nothing/ }[process.env.NATURE] }).click();
-}
-await p.getByLabel('Seed').first().fill(seed);
-await p
-  .getByRole('button', { name: { sandbox: /Sandbox/, pantheon: /Pantheon/, oracle: /The Oracle/ }[mode] })
-  .first()
-  .click();
+await startWorld(p, { kind: process.env.NATURE, mode, seed });
 await p.waitForFunction(() => window.elsewhen.f && !window.elsewhen.progress, null, { timeout: 90000 });
 await p.waitForTimeout(1200);
-const ok = p.getByRole('button', { name: 'Got it' });
+const ok = p.getByRole('button', { name: SAY.gotIt });
 if (await ok.count()) await ok.first().click();
 await p.evaluate(() => window.elsewhen.run(400));
 await p.waitForFunction(y => window.elsewhen.f.year >= y, +year, { timeout: 110000 });

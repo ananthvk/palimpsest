@@ -1,4 +1,5 @@
 // Courts: cases rest on laws that exist, some verdicts are wrong, and some of those come out and change the law.
+import { HOLES } from '../scripts/setup';
 import { expect, test } from 'vitest';
 import { casePage, casesPage } from '../src/game/trials';
 import { theWrongName } from '../src/game/dramas/court';
@@ -25,8 +26,8 @@ test('courts judge by what they are told', { timeout: 120000 }, () => {
     expect(SUBJECTS[c.law].deed).toBeTruthy();
     expect(c.judge).not.toBe(c.who.name);
     if (c.out) expect(c.did).toBe(false);
-    expect(JSON.stringify(casePage(w, c.id))).not.toMatch(/undefined|NaN/);
+    expect(JSON.stringify(casePage(w, c.id))).not.toMatch(HOLES);
   }
   expect(casesPage(w).length).toBe(all.length);
-  expect(JSON.stringify(theWrongName(w))).not.toMatch(/undefined|NaN/);
+  expect(JSON.stringify(theWrongName(w))).not.toMatch(HOLES);
 });

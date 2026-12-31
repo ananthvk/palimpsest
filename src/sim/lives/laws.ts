@@ -1,5 +1,6 @@
 // The laws of one life. Each says how likely something is this year, given who the person is and what goes on around
 // them, and what follows. Nothing here has a date. To add something that can happen to people, add an entry.
+import { PHRASE } from '../words/phrases';
 import { FORMS, OUTSIDE, customOf } from '../family/customs';
 import { isReal } from '../real';
 import { isOn } from '../rules';
@@ -93,7 +94,7 @@ const CHILDHOOD: LifeLaw[] = [
     odds: x => (x.age < 13 && kin(x, 'mother').length ? 0.16 : 0),
     rest: 2,
     does: x => {
-      const p = meet(x, 'sibling', 'grew up in the same bed', 0, 0.5);
+      const p = meet(x, 'sibling', PHRASE.sameBed, 0, 0.5);
       tell(
         x,
         2,

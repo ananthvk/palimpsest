@@ -1,17 +1,9 @@
 // Works the timeline and the speed controls the way a person does, and says what broke. Usage: node scripts/controls.mjs <url> <outdir> <wide|phone>
-import { chromium } from 'playwright-core';
+import { SAY } from '../src/words/screen.ts';
+import { openBrowser, startWorld } from './browser.mjs';
 const [url = 'http://localhost:4173/', dir = '.shots', size = 'wide'] = process.argv.slice(2);
 const phone = size === 'phone';
-const b = await chromium.launch({
-  executablePath: process.env.CHROME ?? '/usr/bin/google-chrome',
-  args: [
-    '--no-sandbox',
-    '--use-gl=angle',
-    '--use-angle=swiftshader',
-    '--enable-unsafe-swiftshader',
-    '--ignore-gpu-blocklist',
-  ],
-});
+const b = await openBrowser();
 const ctx = await b.newContext(
   phone
     ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }
@@ -29,16 +21,9 @@ const say = (what, ok, more = '') => {
 };
 const get = f => p.evaluate(f);
 const shot = n => p.screenshot({ path: `${dir}/${size}-${n}.png` });
-const ready = () =>
-  p.waitForFunction(() => window.elsewhen.f && !window.elsewhen.progress, null, { timeout: 90000 });
 const start = async () => {
-  await p.getByLabel('Seed').first().fill('77');
-  await p
-    .getByRole('button', { name: /Sandbox/ })
-    .first()
-    .click();
-  await ready();
-  const ok = p.getByRole('button', { name: 'Got it' });
+  await startWorld(p, {});
+  const ok = p.getByRole('button', { name: SAY.gotIt });
   if (await ok.count()) await ok.first().click();
 };
 await p.goto(url);
@@ -57,7 +42,7 @@ await part('.speedbox input').fill('0.5');
 await part('.speedbox input').press('Enter');
 say('typed 0.5', (await get(() => window.elsewhen.wish)) === 0.5);
 await shot('speed');
-await p.getByRole('button', { name: 'Play', exact: true }).click();
+await p.getByRole('button', { name: SAY.play, exact: true }).click();
 const y0 = await get(() => window.elsewhen.f.year);
 await p.waitForTimeout(6300);
 const y1 = await get(() => window.elsewhen.f.year);
@@ -158,7 +143,7 @@ else {
 }
 await p.waitForTimeout(200);
 say('the bar pans', was !== (await p.locator('.panbar i').getAttribute('style')));
-if (phone) await p.getByRole('button', { name: 'Whole history' }).click();
+if (phone) await p.getByRole('button', { name: SAY.wholeHistory }).click();
 else await p.mouse.dblclick(...at(0.3));
 await p.waitForTimeout(300);
 say('back to the whole history', (await p.locator('.panbar').count()) === 0);
@@ -178,11 +163,11 @@ if (!phone) {
 // Settings: open, change, reload, still there.
 if (phone) {
   await open();
-  await p.getByRole('button', { name: 'All settings' }).click();
-} else await p.getByRole('button', { name: 'Settings', exact: true }).click();
-await p.getByRole('button', { name: 'Hold still' }).click();
-await p.getByRole('button', { name: 'Large', exact: true }).click();
-await p.locator('.switch', { hasText: 'World events' }).click();
+  await p.getByRole('button', { name: SAY.allSettings }).click();
+} else await p.getByRole('button', { name: SAY.settings, exact: true }).click();
+await p.getByRole('button', { name: SAY.holdStill }).click();
+await p.getByRole('button', { name: SAY.large, exact: true }).click();
+await p.locator('.switch', { hasText: SAY.worldEvents }).click();
 await p.waitForTimeout(300);
 await shot('settings');
 say('holds still', await get(() => document.documentElement.classList.contains('calm')));
@@ -195,9 +180,9 @@ say('speed is kept', (await get(() => window.elsewhen.wish)) === 2);
 say('events stay away', (await p.locator('.events').count()) === 0);
 if (phone) {
   await open();
-  await p.getByRole('button', { name: 'All settings' }).click();
-} else await p.getByRole('button', { name: 'Settings', exact: true }).click();
-await p.getByRole('button', { name: 'Put everything back' }).click();
+  await p.getByRole('button', { name: SAY.allSettings }).click();
+} else await p.getByRole('button', { name: SAY.settings, exact: true }).click();
+await p.getByRole('button', { name: SAY.putBack }).click();
 say(
   'put back',
   await get(() => window.elsewhen.wish === 8 && !document.documentElement.classList.contains('calm')),

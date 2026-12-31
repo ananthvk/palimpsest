@@ -1,4 +1,5 @@
 // Houses of trade: a page in the encyclopedia, who has an office in a town, and whom a realm owes.
+import { RULES } from '../sim/rules/list';
 import type { HouseD, TradersD } from '../game/traders';
 import { useAnswer } from './extra';
 import { Bar, Rich } from './Inspector';
@@ -57,8 +58,8 @@ export function TradersPage() {
   return (
     <>
       <p>
-        Families who found out that money can travel without anybody carrying it. Most of what they lend belongs to other
-        people, so they live as long as they are trusted.
+        Families who found out that money can travel without anybody carrying it. Most of what they lend
+        belongs to other people, so they live as long as they are trusted.
       </p>
       {d.now.length ? (
         <ul className="quarters">
@@ -87,7 +88,7 @@ export function TownHouses({ id }: { id: number }) {
   if (!all?.length) return null;
   return (
     <section>
-      <h3>Houses of trade</h3>
+      <h3>{RULES.traders.name}</h3>
       <ul className="quarters">
         {all.map(h => (
           <One key={h.id} h={h} />

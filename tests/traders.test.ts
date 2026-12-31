@@ -1,4 +1,5 @@
 // Houses of trade lend real money, end in one of four ways, and survive being saved.
+import { HOLES, holesOr } from '../scripts/setup';
 import { expect, test } from 'vitest';
 import { realmDebts, tradersPage } from '../src/game/traders';
 import { createWorld } from '../src/sim/create';
@@ -23,8 +24,8 @@ test('money travels, and sometimes does not come back', { timeout: 120000 }, () 
   }
   expect(loans).toBeGreaterThan(10);
   expect(w.traders!.all.some(h => h.end)).toBe(true);
-  expect(JSON.stringify(tradersPage(w))).not.toMatch(/undefined|NaN|null/);
-  for (const id of w.alive) expect(realmDebts(w, id).join()).not.toMatch(/undefined|NaN/);
+  expect(JSON.stringify(tradersPage(w))).not.toMatch(holesOr('null'));
+  for (const id of w.alive) expect(realmDebts(w, id).join()).not.toMatch(HOLES);
   const later = thaw(freeze(w), w.m);
   for (let k = 0; k < 40; k++) {
     step(w);

@@ -1,4 +1,6 @@
 // The world builder. Every setting of a world on one side, the land it makes on the other, drawn again after each change.
+import { PAGE } from '../../words/pages';
+import { SAY } from '../../words/screen';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { DIALS, cleanMake, type Dial, type Make } from '../../sim/make';
 import { NATURES } from '../../sim/nature';
@@ -69,7 +71,7 @@ export default function Builder(p: { first: MapConfig; play: Choices; close: () 
         <fieldset className="basics">
           <legend className="hide">The world</legend>
           <label>
-            Seed
+            {SAY.seed}
             <span className="seed">
               <input
                 value={seed}
@@ -97,14 +99,14 @@ export default function Builder(p: { first: MapConfig; play: Choices; close: () 
             set={v => change({ nature: (v || undefined) as MapConfig['nature'] })}
           />
           <Choice
-            name="Who tells it"
+            name={PAGE.whoTellsIt}
             value={cfg.teller ?? 'plain'}
             list={Object.entries(TELLERS).map(([k, t]) => [k, t.name])}
             set={v => change({ teller: cleanTeller(v) })}
           />
           <AgePick age={cfg.age} set={age => change({ age })} />
           <Choice
-            name="Shape"
+            name={SAY.shape}
             value={cfg.shape}
             list={SHAPES.map(s => [s.key, s.name])}
             set={v => change({ shape: v as Shape })}
@@ -158,13 +160,13 @@ export default function Builder(p: { first: MapConfig; play: Choices; close: () 
           <Allow off={cfg.off ?? 0} set={off => change({ off: off || undefined })} />
           <fieldset className="basics">
             <Choice
-              name="Sandbox begins"
+              name={PAGE.sandboxBegins}
               value={play.from}
               list={BEGINNINGS.map(b => [b.year, b.name])}
               set={v => setPlay({ ...play, from: +v })}
             />
             <Choice
-              name="Rival gods"
+              name={PAGE.rivalGods}
               value={play.rivals}
               list={Object.entries(RIVALS).map(([k, r]) => [k, r.name])}
               set={v => setPlay({ ...play, rivals: v })}
@@ -268,7 +270,7 @@ function Economy({ rules, set }: { rules: MapConfig['economy']; set: (r: MapConf
         <Slide
           key={s.key}
           name={s.name}
-          words={now[s.key] === 1 ? 'As usual' : now[s.key] < 1 ? s.lo : s.hi}
+          words={now[s.key] === 1 ? SAY.asUsual : now[s.key] < 1 ? s.lo : s.hi}
           at={
             now[s.key] <= 1
               ? (0.5 * (now[s.key] - s.min)) / (1 - s.min)
@@ -491,7 +493,7 @@ function Meanings({ cfg }: { cfg: MapConfig }) {
 function Facts() {
   const e = useEngine();
   const m = e.m;
-  if (!m || e.progress) return <p className="landfacts">Raising mountains</p>;
+  if (!m || e.progress) return <p className="landfacts">{PAGE.raising}</p>;
   const cells = m.land.length;
   let land = 0;
   let good = 0;

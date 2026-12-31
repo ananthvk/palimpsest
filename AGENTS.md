@@ -39,6 +39,7 @@ npx tsx scripts/climate.ts                      # does the climate of the Earth 
 7. **No real peoples.** Names, faiths, arms and faces must not copy a real culture, religion or place. There are two exceptions. One is the section "Fiction" (`src/sim/fiction/`), three worlds from books that the owner asked for by name, see [handbook/fiction.md](handbook/fiction.md). No other work may be named in the code, the site or the handbook. The section "Inspired by" in `README.md` is the one place that credits other works, also at the owner's wish. The other is the mode "Our own past" (`src/sim/real/`), which the owner asked for too. There, real names are used and nothing may be made up about a living faith or a people: no tales, no traits, no jokes, and the same numbers for all.
 8. **Write plainly.** Short sentences, sentence case, dry humour. No dashes as punctuation, no all-caps labels, no jargon.
 9. Populations are in thousands.
+10. **Every sentence stands in one place.** Buttons, headings and shared phrases are in `src/words` and `src/sim/words`, names of laws and techs in their tables. Never compare with a sentence written out by hand. See [handbook/words.md](handbook/words.md).
 
 ## With every commit
 

@@ -2,6 +2,12 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Every sentence in one place
+- The owner saw that texts stood in several places, in tests and scripts too, so that a change missed some. Shared texts are now in `src/words` and `src/sim/words`, a page named after a law reads the name from the table of laws, and `tests/words.test.ts` fails when a sentence is written twice. [words.md](words.md) says what goes where.
+- Tests and scripts share their worlds and their check for broken text (`scripts/setup.ts`), and one way to open Chrome and start a world (`scripts/browser.mjs`). `scripts/move-text.ts` does the moving.
+- **Found on the way:** the proverbs about a drowned ruler and about the cousin with the mushrooms waited for sentences that had been reworded, and were never told. A play about a realm that was swallowed peacefully could not name who took it. Both work again. `pages.mjs`, `look.mjs`, `controls.mjs`, `title.mjs` and `steps.mjs` could not get past the title page since it was redesigned, and do now.
+- No world changed: the fingerprints of nine worlds over 500 years are the same as before.
+
 ## Fewer short lists, and numbers of people said one way
 - A rule of magic now comes from what was there that day (`src/sim/magic/rites.ts`): the way the sea lies, the weather of the country, a tradesman of the nearest town, a dead ruler. All of it is read off the province.
 - Whoever marries into a ruling house, or meets a ruler outside the marriage, comes from what the realm has: a judge only where there is written law, an envoy only from a friend.

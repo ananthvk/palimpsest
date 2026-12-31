@@ -1,32 +1,25 @@
 // Plays Pantheon through the real interface: presses the buttons, clicks the map. Usage: node scripts/play.mjs <url> <outdir> <seconds>
-import { chromium } from 'playwright-core';
+import { NAME } from '../src/sim/words/names.ts';
+import { SAY } from '../src/words/screen.ts';
+import { openBrowser, tellErrors } from './browser.mjs';
 const [url, dir, secs] = process.argv.slice(2);
-const b = await chromium.launch({
-  executablePath: '/usr/bin/google-chrome',
-  args: [
-    '--no-sandbox',
-    '--use-gl=angle',
-    '--use-angle=swiftshader',
-    '--enable-unsafe-swiftshader',
-    '--ignore-gpu-blocklist',
-  ],
-});
+const b = await openBrowser();
 const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
-p.on('pageerror', e => console.log('pageerror:', e.message));
+tellErrors(p);
 const btn = n => p.getByRole('button', { name: n, exact: false }).first();
 await p.goto(url);
 await p.waitForTimeout(4000);
 if (process.env.RIVALS) {
   await p.locator('select', { has: p.locator('option[value=both]') }).selectOption(process.env.RIVALS);
 }
-await btn('Pantheon').click();
+await btn(SAY.pantheon).click();
 await p.waitForSelector('.prop', { timeout: 30000 });
 await p.locator('.prop').first().click();
 await btn('Speak to').click();
 await p.waitForTimeout(800);
-await btn('Powers').click();
-await btn('Got it').click();
-await btn(process.env.SPEED ?? 'Fast').click();
+await btn(SAY.powers).click();
+await btn(SAY.gotIt).click();
+await btn(process.env.SPEED ?? SAY.fast).click();
 const t0 = Date.now();
 let n = 0;
 let shots = 0;
@@ -80,7 +73,7 @@ while (Date.now() - t0 < +secs * 1000) {
   if (s.power >= 10 && s.c >= 0) {
     await p.evaluate(c => window.elsewhen.go(c, undefined), s.c);
     await p.waitForTimeout(900);
-    const arm = p.locator('button', { hasText: 'Turn hearts' }).first();
+    const arm = p.locator('button', { hasText: NAME.turnHearts }).first();
     if ((await arm.count()) && (await arm.isEnabled())) {
       await arm.click({ timeout: 3000 }).catch(() => {});
       await p.mouse.click(530, 370);

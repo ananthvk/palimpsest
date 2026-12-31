@@ -1,4 +1,6 @@
 // The book of ages, deeds, the epitaph, and the chronicle.
+import { PAGE } from '../words/pages';
+import { SAY } from '../words/screen';
 import { useEffect, useRef, useState } from 'react';
 import { E, useEngine, type Sel } from './engine';
 import { openEvent } from './Event';
@@ -112,15 +114,15 @@ export function Books({ close }: { close: () => void }) {
       <div
         className="menu book"
         role="dialog"
-        aria-label="Book of ages"
+        aria-label={SAY.bookOfAges}
         onClickCapture={x => {
           if ((x.target as HTMLElement).closest('.ref, .twig, .seat')) setTimeout(close, 0);
         }}
         onClick={x => x.stopPropagation()}
       >
         <header>
-          <h2>Book of ages</h2>
-          <button onClick={close}>Close</button>
+          <h2>{SAY.bookOfAges}</h2>
+          <button onClick={close}>{SAY.close}</button>
         </header>
         <div className="rowbtn">
           <button aria-pressed={tab === 'records'} onClick={() => setTab('records')}>
@@ -174,13 +176,13 @@ const KINDS: { k: EvKind | 'all'; n: string }[] = [
   { k: 'god', n: 'Your deeds' },
 ];
 /** Events shown at a time. */
-const PAGE = 160;
+const PER_PAGE = 160;
 export function Chronicle() {
   const e = useEngine();
   const [k, setK] = useState<EvKind | 'all'>('all');
   const [lv, setLv] = useState(2);
   const [q, setQ] = useState('');
-  const [most, setMost] = useState(PAGE);
+  const [most, setMost] = useState(PER_PAGE);
   const y = e.view ?? 1e9;
   const low = q.toLowerCase();
   const a: typeof e.evs = [];
@@ -197,7 +199,7 @@ export function Chronicle() {
   }
   return (
     <div className="chronicle">
-      <h2>Chronicle</h2>
+      <h2>{SAY.chronicle}</h2>
       <div className="filters">
         <select aria-label="Kind of event" value={k} onChange={x => setK(x.target.value as EvKind)}>
           {KINDS.map(x => (
@@ -212,8 +214,8 @@ export function Chronicle() {
           <option value={0}>Every event</option>
         </select>
         <input
-          placeholder="Search names"
-          aria-label="Search names"
+          placeholder={PAGE.searchNames}
+          aria-label={PAGE.searchNames}
           value={q}
           onChange={x => setQ(x.target.value)}
         />
@@ -227,7 +229,7 @@ export function Chronicle() {
               {x.k === 'era' ? (
                 <time>{x.y}</time>
               ) : (
-                <button className="when" title="Open this event" onClick={() => openEvent(x)}>
+                <button className="when" title={SAY.openEvent} onClick={() => openEvent(x)}>
                   {x.y}
                 </button>
               )}
@@ -236,7 +238,7 @@ export function Chronicle() {
               </span>
             </li>
           ))}
-          {a.length === most && <Further key={most} more={() => setMost(most + PAGE)} />}
+          {a.length === most && <Further key={most} more={() => setMost(most + PER_PAGE)} />}
         </ol>
       )}
     </div>

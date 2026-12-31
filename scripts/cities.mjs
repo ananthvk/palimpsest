@@ -1,6 +1,7 @@
 // Plans of several cities of one world on one sheet, with their people in the streets.
 // node scripts/cities.mjs <seed> <year> <out.png> [columns] [skip] [nature] [zoom] [hour 0 to 24] [how many]
-import { chromium } from 'playwright-core';
+import { MAPS } from './setup.ts';
+import { openBrowser, tellErrors } from './browser.mjs';
 import { build } from 'esbuild';
 const [
   seed = '42',
@@ -21,7 +22,7 @@ import { plan } from './src/game/plan';
 import { show, paintBuilt, paintGround, namePlan } from './src/render/plan';
 import { Crowd } from './src/render/city/crowd';
 window.go = (seed, year, cols, skip, nature, zoom, hour, most) => {
-  const w = createWorld({ seed, w: 136, h: 86, shape: 'continents', land: 0.38, ...(nature ? { nature } : {}) });
+  const w = createWorld({ seed, ...${JSON.stringify(MAPS.played)}, ...(nature ? { nature } : {}) });
   while (w.year < year) { step(w); w.out.length = 0; }
   const a = w.cities.filter(c => c && !c.dead).sort((x, y) => y.pop - x.pop);
   const over = a.filter(c => c.over).slice(0, 1);
@@ -68,12 +69,9 @@ const r = await build({
   write: false,
   format: 'iife',
 });
-const b = await chromium.launch({
-  executablePath: process.env.CHROME ?? '/usr/bin/google-chrome',
-  args: ['--no-sandbox'],
-});
+const b = await openBrowser(false);
 const p = await b.newPage({ viewport: { width: 1520, height: 900 } });
-p.on('pageerror', e => console.log('PAGE ERROR', e.message));
+tellErrors(p);
 await p.setContent('<body style="margin:0;background:#eef3ef"></body>');
 await p.addScriptTag({ content: r.outputFiles[0].text });
 console.log(

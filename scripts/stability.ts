@@ -1,5 +1,6 @@
 // Runs many worlds side by side and reports every number that has left its sensible range.
 // Usage: npx tsx scripts/stability.ts [first seed=1] [seeds=4] [years=2000] [natures=earth,magic,wild,fantasy,creatures] [at once=3]
+import { MAPS } from './setup';
 import { fork } from 'node:child_process';
 import { createWorld } from '../src/sim/create';
 import { freeze, thaw } from '../src/sim/snapshot';
@@ -45,8 +46,9 @@ function broken(x: unknown, path: string, out: string[], seen = new Set<unknown>
   seen.add(x);
   if (ArrayBuffer.isView(x)) {
     const a = x as unknown as Float64Array;
-    if ((x instanceof Float32Array || x instanceof Float64Array) && a.some(v => !Number.isFinite(v)))
-      {out.push(path);}
+    if ((x instanceof Float32Array || x instanceof Float64Array) && a.some(v => !Number.isFinite(v))) {
+      out.push(path);
+    }
     return;
   }
   const inside = x instanceof Map ? [...x] : Object.entries(x);
@@ -68,7 +70,7 @@ function replays(w: World): boolean {
 }
 
 function watch(seed: number, nature: string, years: number): Report {
-  const cfg: MapConfig = { seed, w: 132, h: 82, shape: 'continents', land: 0.38 };
+  const cfg: MapConfig = { seed, ...MAPS.score };
   if (nature !== 'earth') cfg.nature = nature as MapConfig['nature'];
   const w = createWorld(cfg);
   const r: Report = {
@@ -136,8 +138,9 @@ function complaints(r: Report): string[] {
   if (r.broken.length) out.push(`has numbers that are not numbers: ${r.broken.join(', ')}`);
   const giant = r.top.slice(2).filter(t => t > 60).length;
   if (giant > 1) out.push(`one realm held over 60% of the land at ${giant} readings`);
-  if (r.realms.slice(2).some(n => n < 4))
-    {out.push(`only ${Math.min(...r.realms.slice(2))} realms at some time`);}
+  if (r.realms.slice(2).some(n => n < 4)) {
+    out.push(`only ${Math.min(...r.realms.slice(2))} realms at some time`);
+  }
   if (r.people.some((p, i) => i > 2 && p < 1)) out.push('almost nobody left alive at some time');
   if (r.market > 3000) out.push(`a town had ${r.market.toFixed(0)} of trade, where a few hundred is a lot`);
   if (r.news > 26) out.push(`${r.news.toFixed(0)} events a year is more than anyone can read`);

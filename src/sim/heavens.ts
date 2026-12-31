@@ -1,6 +1,8 @@
 // Those who watch the sky. Every people has stories in the stars. Towns with writing keep lists, lists become astrology,
 // and long lists become astronomy, which foretells eclipses, steers ships and mends calendars. What is seen is real and
 // comes from sky.ts. What it means is up to the people, and what they do about it can move a crown, a creed or a war.
+import { firstWordsOf } from './words/phrases';
+import { SIGN } from './words/signs';
 import {
   CALENDAR,
   calendarOf,
@@ -374,7 +376,7 @@ function darkness(w: World, x: Watch, s: Shadow, g: HasRng) {
     .filter(p => shaded(s, (p.cap % m.w) / m.w, Math.floor(p.cap / m.w) / m.h))
     .sort((a, b) => b.cells - a.cells)[0];
   if (seat) judge(w, x, 'eclipse', seat, 1.3 * rare, g);
-  else note(w, x, 'eclipse', cul, `The sun went out over the ${C(w.cultures[cul])}, and came back`);
+  else note(w, x, 'eclipse', cul, `${SIGN.eclipse} the ${C(w.cultures[cul])}, and came back`);
 }
 /** The first time someone names the day beforehand, the sky stops being a voice and becomes a clock. */
 function foretell(w: World, x: Watch, culs: number[], g: HasRng) {
@@ -733,7 +735,7 @@ function creedCalendar(w: World, x: Watch, g: HasRng) {
       y: w.year,
       years: 'era',
       epoch: r.born,
-      since: `the first words of ${F(r)}`,
+      since: firstWordsOf(F(r)),
       mended: [],
       faith: r.id,
     };

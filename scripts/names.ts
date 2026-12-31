@@ -1,11 +1,12 @@
 // Prints what countries are called, at home and abroad, to read whether the names make sense.
 // Usage: npx tsx scripts/names.ts [seed=3] [years=1200] [nature: earth|magic|wild]
+import { MAPS } from './setup';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
 import type { MapConfig } from '../src/sim/terrain';
 
 const [seed = '3', years = '1200', nature = 'earth'] = process.argv.slice(2);
-const cfg: MapConfig = { seed: +seed, w: 132, h: 82, shape: 'continents', land: 0.38 };
+const cfg: MapConfig = { seed: +seed, ...MAPS.score };
 if (nature !== 'earth') cfg.nature = nature as MapConfig['nature'];
 const w = createWorld(cfg);
 const plain = (s: string) => s.replace(/\[\[\w\d+\|([^\]]+)\]\]/g, '$1');

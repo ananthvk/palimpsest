@@ -1,4 +1,5 @@
 // Who lives in a fantasy or creature world, and how they fare. npx tsx scripts/races.ts <seed> <fantasy|creatures> [years] [lowest importance to print, 9 for none]
+import { MAPS } from './setup';
 import { buildMap } from '../src/sim/terrain';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
@@ -8,7 +9,7 @@ const seed = +(process.argv[2] ?? 1);
 const nature = (process.argv[3] ?? 'fantasy') as NatureKind;
 const years = +(process.argv[4] ?? 1500);
 const least = +(process.argv[5] ?? 9);
-const cfg = { seed, shape: 'continents' as const, w: 176, h: 110, land: 0.38, nature };
+const cfg = { seed, ...MAPS.medium, nature };
 const m = buildMap(cfg);
 const folk = m.nat!.folk;
 console.log(`World ${m.nat!.world}, seed ${seed}`);

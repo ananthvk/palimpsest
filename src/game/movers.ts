@@ -1,4 +1,6 @@
 // What the simulation knows about something that moves on the map: a ship, a cart, an army. And what a mountain is called.
+import { inYears } from '../sim/words/time';
+import { PAGE } from '../words/pages';
 import type { Told } from './shapes';
 import { heads } from '../sim/amounts';
 import { gainOf } from '../sim/magic';
@@ -36,7 +38,6 @@ const HULLS: Concept[] = [
 ];
 const list = (a: string[]) =>
   a.length < 2 ? (a[0] ?? '') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
-const years = (n: number) => (n < 1 ? 'less than a year' : n === 1 ? 'one year' : `${n} years`);
 
 function goodsOf(w: World, cell: number): number {
   return w.own[cell] ? w.pol[w.own[cell]].goods : 0;
@@ -60,9 +61,9 @@ export function route(w: World, ref: number): Told | null {
   if (home.length) lines.push(`Brings ${list(home.slice(0, 4))} back to ${V(a)}`);
   if (!out.length && !home.length) lines.push('Neither end has a treasure the other lacks');
   const paved = w.roads?.find(q => (q.a === a.id && q.b === b.id) || (q.a === b.id && q.b === a.id));
-  lines.push(`This route has been open for ${years(w.year - r.born)}`);
+  lines.push(`This route has been open for ${inYears(w.year - r.born)}`);
   if (paved && w.year - paved.born > 60) {
-    lines.push(`The road under it was paved ${years(w.year - paved.born)} ago`);
+    lines.push(`The road under it was paved ${inYears(w.year - paved.born)} ago`);
   }
   const lang = w.cultures[w.cul[a.cell]]?.lang;
   if (nth === MOST_TRAVELLERS) return { lines: [...lines, 'Both ends know how to fly'] };
@@ -79,7 +80,7 @@ export function host(w: World, id: number): Told | null {
   const r = p.ruler;
   const men = Math.round(p.man);
   const lines = [
-    `${P(p)} can call up about ${men > 0 ? heads(men) : 'a few hundred'} people`,
+    `${P(p)} can call up about ${men > 0 ? heads(men) : PAGE.aFewHundred} people`,
     `Sent by ${title(p.gov, r.fem)} ${r.name}, ${w.year - r.born} years old${r.mart > 0.72 ? ', who is good at war' : r.mart < 0.28 ? ', who is bad at war' : ''}`,
   ];
   if ((p.hired ?? 0) > w.year) lines.push('Some of them are hired swords');

@@ -3,6 +3,7 @@
 //   low:  rivers, woods, roads
 //   mid:  water, animals, travellers, armies, battles, the lights of the night
 //   top:  towns, ruins, lairs, names, and marks the player must see
+import { PAGE } from '../../words/pages';
 import { when } from '../text';
 import { E } from '../engine';
 import { busy } from './busy';
@@ -236,10 +237,10 @@ function battles(s: Scene, k: Known) {
       r: q + 2,
       at: [m.sx[c], m.sy[c]],
       name: f.count > 0.6 ? `${Math.round(f.count) + 1} battles` : 'A battle',
-      lines: () =>
-        sides
-          ? [`${tagP(sides[0])} attacks ${tagP(sides[1])}`, `Fought in year ${E.f!.year}`]
-          : [`Fought in year ${E.f!.year}`],
+      lines: () => [
+        ...(sides ? [`${tagP(sides[0])} attacks ${tagP(sides[1])}`] : []),
+        `Fought in year ${E.f!.year}`,
+      ],
     });
   }
 }
@@ -336,7 +337,7 @@ function markRuins(look: Look, at: Placed) {
       lines: () => [
         `Founded ${when(c.founded)}, abandoned ${when(c.dead)} after ${c.dead - c.founded} years`,
       ],
-      page: { say: 'Its whole story', sel: { kind: 'city', id: c.id } },
+      page: { say: PAGE.itsStory, sel: { kind: 'city', id: c.id } },
       straight: true,
     });
   }
@@ -361,11 +362,11 @@ function markWorks(look: Look, at: Placed) {
           ? `${q.fate ? q.fate[0].toUpperCase() + q.fate.slice(1) : 'Lost'} in year ${q.gone}, after ${q.gone - q.y} years`
           : `Has stood for ${Math.max(0, Math.round(E.year) - q.y)} years`,
       ],
-      page: { say: 'The city', sel: { kind: 'city', id: c.id } },
+      page: { say: PAGE.theCity, sel: { kind: 'city', id: c.id } },
     });
   }
 }
-const thousands = (n: number) => (n >= 1 ? `${Math.round(n).toLocaleString('en')},000` : 'a few hundred');
+const thousands = (n: number) => (n >= 1 ? `${Math.round(n).toLocaleString('en')},000` : PAGE.aFewHundred);
 function lairThing(s: Scene, l: LairMark): Thing {
   const { q } = l;
   const b = nature(s.m).beasts[q.beast];
@@ -386,7 +387,7 @@ function lairThing(s: Scene, l: LairMark): Thing {
       ...(q.tried ? [`${q.tried === 1 ? 'One hunt' : `${q.tried} hunts`} went up and failed`] : []),
       ...(q.hoard > 1 ? ['It sits on stolen gold'] : []),
     ],
-    page: { say: 'Its whole story', sel: { kind: 'beast', id: q.id } },
+    page: { say: PAGE.itsStory, sel: { kind: 'beast', id: q.id } },
   };
 }
 /** Peaks, and heights along the lines. */

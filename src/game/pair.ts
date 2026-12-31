@@ -29,13 +29,15 @@ const line = (w: World, c: Culture) => {
   for (const id of all) for (const p of w.cultures[id]?.parents ?? []) if (!all.includes(p)) all.push(p);
   return all;
 };
+const cameFrom = (child: Culture, parent: Culture) =>
+  `The ${C(child)} come from the ${C(parent)}, and became a people of their own in ${child.born}`;
 function origin(w: World, a: Culture, b: Culture): string {
   const [x, y] = [line(w, a), line(w, b)];
   if (x.includes(b.id)) {
-    return `The ${C(a)} come from the ${C(b)}, and became a people of their own in ${a.born}`;
+    return cameFrom(a, b);
   }
   if (y.includes(a.id)) {
-    return `The ${C(b)} come from the ${C(a)}, and became a people of their own in ${b.born}`;
+    return cameFrom(b, a);
   }
   const both = x.find(id => y.includes(id));
   return both
@@ -73,10 +75,11 @@ function ground(w: World, a: Culture, b: Culture): string[] {
     }
   }
   const provinces = (n: number) => (n === 1 ? 'one province' : `${n} provinces`);
+  const rules = (over: Culture, cells: number, under: Culture) => `The ${C(over)} rule over ${provinces(cells)} of the ${C(under)}`;
   return [
     touch ? `They live next to each other along ${provinces(touch)}` : 'Their lands do not touch',
-    ...(aUnderB ? [`The ${C(b)} rule over ${provinces(aUnderB)} of the ${C(a)}`] : []),
-    ...(bUnderA ? [`The ${C(a)} rule over ${provinces(bUnderA)} of the ${C(b)}`] : []),
+    ...(aUnderB ? [rules(b, aUnderB, a)] : []),
+    ...(bUnderA ? [rules(a, bUnderA, b)] : []),
   ];
 }
 function wars(w: World, a: Culture, b: Culture): string {

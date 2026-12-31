@@ -1,4 +1,5 @@
 // What each law of the year costs. Usage: tsx scripts/laws-cost.ts <seed> <from> <years> [nature]
+import { MAPS } from './setup';
 import { Session } from 'node:inspector/promises';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
@@ -8,10 +9,7 @@ const [seed, from, years] = process.argv.slice(2, 5).map(Number);
 const nature = process.argv[5] as NatureKind | undefined;
 const w = createWorld({
   seed,
-  shape: 'continents',
-  w: 132,
-  h: 82,
-  land: 0.38,
+  ...MAPS.score,
   ...(nature ? { nature } : {}),
 });
 while (w.year < from) step(w);

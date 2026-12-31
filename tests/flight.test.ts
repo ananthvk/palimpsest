@@ -1,4 +1,5 @@
 // People run from what happens to a town, live in quarters elsewhere, and are not lost on the way to a saved world.
+import { holesOr } from '../scripts/setup';
 import { expect, test } from 'vitest';
 import { abroad, townFlight } from '../src/game/flight';
 import { createWorld } from '../src/sim/create';
@@ -25,7 +26,7 @@ test('people run, settle, teach, go home and are remembered', { timeout: 90000 }
     for (const q of quartersIn(w, c.id)) expect(q.n).toBeGreaterThan(0);
     const { here, left } = townFlight(w, c.id);
     for (const q of [...here, ...left]) {
-      expect(`${q.name} ${q.town} ${q.end ?? ''} ${q.says.join(' ')}`).not.toMatch(/undefined|NaN|\.\./);
+      expect(`${q.name} ${q.town} ${q.end ?? ''} ${q.says.join(' ')}`).not.toMatch(holesOr(String.raw`\.\.`));
     }
   }
   expect(w.cultures.some(c => c && !c.died && abroad(w, c.id))).toBe(true);

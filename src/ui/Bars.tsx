@@ -1,4 +1,6 @@
 // The bars around the map: year and numbers above, map layers, and time controls.
+import { NAME } from '../sim/words/names';
+import { SAY } from '../words/screen';
 import { contest } from './god';
 import { SheetKey } from './SheetKey';
 import { useEffect, useRef, useState } from 'react';
@@ -14,7 +16,7 @@ import { SettingsIcon, showSettings } from './Settings';
 const SPEEDS = [
   { s: 2, n: 'Slow' },
   { s: 8, n: 'Steady' },
-  { s: 30, n: 'Fast' },
+  { s: 30, n: SAY.fast },
   { s: 1000, n: 'Fastest' },
 ];
 /** The four buttons also start time. The slider and the box only set the speed. */
@@ -30,8 +32,8 @@ export function TopBar({ menu }: { menu: () => void }) {
   const past = e.view !== null;
   return (
     <header className="top">
-      <button className="brand" onClick={menu} aria-label="Menu">
-        Elsewhen
+      <button className="brand" onClick={menu} aria-label={SAY.menu}>
+        {SAY.title}
       </button>
       <div className="year">
         <b>Year {Math.round(e.year)}</b>
@@ -40,7 +42,7 @@ export function TopBar({ menu }: { menu: () => void }) {
             <>
               {/* A phone drops the name of the age, which would push the year under the maps. */}
               <span className="pastage">
-                {[...e.eras].reverse().find(q => q.y <= e.year)?.n ?? 'The Age of First Fields'},{' '}
+                {[...e.eras].reverse().find(q => q.y <= e.year)?.n ?? NAME.firstAge},{' '}
               </span>
               looking back
             </>
@@ -74,9 +76,9 @@ export function TopBar({ menu }: { menu: () => void }) {
               if (p) E.go(p.cap);
             }}
           >
-            Following {e.nameOf(e.follow)}
+            {SAY.following} {e.nameOf(e.follow)}
           </button>
-          <button aria-label="Stop following" onClick={() => E.setFollow(null)}>
+          <button aria-label={SAY.stopFollowing} onClick={() => E.setFollow(null)}>
             Stop
           </button>
         </span>
@@ -185,7 +187,7 @@ export function Transport() {
   return (
     <div className="transport">
       <button className="play" disabled={stop || !!e.progress} onClick={() => E.toggle()}>
-        {e.speed ? 'Pause' : 'Play'}
+        {e.speed ? SAY.pause : SAY.play}
       </button>
       {SPEEDS.map(x => (
         <button key={x.s} disabled={stop} aria-pressed={e.speed === x.s} onClick={() => start(x.s)}>
@@ -201,9 +203,9 @@ export function Transport() {
         {e.playing ? 'Stop replay' : 'Replay'}
       </button>
       <button className="replay" aria-pressed={sound.on} onClick={() => sound.toggle()}>
-        Sound
+        {SAY.sound}
       </button>
-      <button className="gear" aria-label="Settings" title="Settings" onClick={() => showSettings(true)}>
+      <button className="gear" aria-label={SAY.settings} title={SAY.settings} onClick={() => showSettings(true)}>
         <SettingsIcon />
       </button>
     </div>

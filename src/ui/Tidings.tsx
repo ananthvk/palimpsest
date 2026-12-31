@@ -1,4 +1,5 @@
 // What a town has heard of the wide world, how late, and what it had become on the way.
+import { PHRASE } from '../sim/words/phrases';
 import { useState } from 'react';
 import type { TidingsD } from '../game/tidings';
 import { useAnswer } from './extra';
@@ -19,7 +20,7 @@ export function TownHears({ id }: { id: number }) {
         {d.far && (
           <>
             {' '}
-            The farthest place it comes from is <Rich s={d.far.town} />, and it is {d.far.after === 'the same day' ? 'here the same day' : `${d.far.after} old when it gets here`}.
+            The farthest place it comes from is <Rich s={d.far.town} />, and it is {d.far.after === PHRASE.sameDay ? 'here the same day' : `${d.far.after} old when it gets here`}.
           </>
         )}
       </p>
@@ -37,7 +38,7 @@ export function TownHears({ id }: { id: number }) {
                 In truth: <Rich s={t.s.replace(/\.?$/, '.')} />{' '}
               </>
             )}
-            {t.after === 'the same day' ? `Heard the same day, in ${t.y}` : `From ${t.y}. It took ${t.after}${passed(t.mouths)}`}.
+            {t.after === PHRASE.sameDay ? `Heard the same day, in ${t.y}` : `From ${t.y}. It took ${t.after}${passed(t.mouths)}`}.
           </small>
         </blockquote>
       ))}

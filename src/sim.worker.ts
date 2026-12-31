@@ -1,3 +1,4 @@
+import { PAGE } from './words/pages';
 import { bendOf } from './sim/bends';
 import { USE, wanted } from './sim/seams';
 import { R } from './sim/kinds';
@@ -290,7 +291,9 @@ function frame() {
     rules: w.rules && { ...w.rules },
     bend: bendOf(w)?.says,
     telling: w.telling && { laws: { ...w.telling.laws }, mood: w.telling.mood, since: w.telling.since },
-    nameless: w.m.mana ? Object.entries(USE).flatMap(([r, t]) => (w.m.landCells.some(i => know(w, i, t)) ? [] : [+r])) : [],
+    nameless: w.m.mana
+      ? Object.entries(USE).flatMap(([r, t]) => (w.m.landCells.some(i => know(w, i, t)) ? [] : [+r]))
+      : [],
     cheats: w.cheats,
     // Their long memories are asked for when somebody opens their page.
     lairs: w.lairs?.map(q => ({ ...q, life: [], foes: [] })),
@@ -387,7 +390,8 @@ function tick() {
     if (game.phase !== 'live' && speed) {
       speed = 0;
       frame();
-    } else if (game.phase === 'live' && w.year % 10 === 0 && !(deed && Math.abs(w.year - deed.y) < 20)) live();
+    } else if (game.phase === 'live' && w.year % 10 === 0 && !(deed && Math.abs(w.year - deed.y) < 20))
+      {live();}
   }
   if (ripples.length) tell();
   if (w.pan && !w.pan.free && w.pan.phase !== 'live' && !ended) {
@@ -675,7 +679,8 @@ async function answerThen(id: number, kind: string, ref: number, year: number, l
 }
 /** Whether there is such a thing in the world yet. Only for the kinds that a page would otherwise fill in from today. */
 function known(kind: string, ref: number): boolean {
-  const list = kind === 'polity' ? w.pol : kind === 'culture' ? w.cultures : kind === 'religion' ? w.religions : null;
+  const list =
+    kind === 'polity' ? w.pol : kind === 'culture' ? w.cultures : kind === 'religion' ? w.religions : null;
   if (kind === 'city') return !!w.cities[ref];
   return !list || !!list[ref];
 }
@@ -717,7 +722,7 @@ function obey(d: ToWorker) {
       game = null;
       ended = false;
       ripples = [];
-      send({ t: 'progress', year: 0, to: 1, what: 'Raising mountains' });
+      send({ t: 'progress', year: 0, to: 1, what: PAGE.raising });
       m = buildMap(save.cfg);
       shown = m;
       send({ t: 'map', m });
@@ -757,16 +762,16 @@ function obey(d: ToWorker) {
           choosePeople(w, p[0], p[1]);
           drain();
           redo(w.year);
-          if (save.year > w.year) fast(save.year, 'Replaying history', () => {});
+          if (save.year > w.year) fast(save.year, PAGE.replaying, () => {});
           else frame();
         });
       } else if (save.mode === 'gods') {
         openHeaven(w, save.hard ?? 1, !!save.wise, !!save.fair);
         redo(0);
         if (save.year > 0) {
-          fast(save.year, save.acts.length ? 'Replaying history' : 'Letting history happen', () => {});
+          fast(save.year, save.acts.length ? PAGE.replaying : 'Letting history happen', () => {});
         } else frame();
-      } else if (save.year > 0) fast(save.year, 'Replaying history', () => {});
+      } else if (save.year > 0) fast(save.year, PAGE.replaying, () => {});
       else frame();
       break;
     }

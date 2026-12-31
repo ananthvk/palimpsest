@@ -1,11 +1,12 @@
 // Follows the cities that are not on the ground: how many, how long they last and what is said about them.
 // Usage: npx tsx scripts/heights.ts [seed=1] [years=2400] [nature: magic|wild]
+import { MAPS } from './setup';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
 import type { MapConfig } from '../src/sim/terrain';
 
 const [seed = '1', years = '2400', nature = 'magic'] = process.argv.slice(2);
-const cfg: MapConfig = { seed: +seed, w: 132, h: 82, shape: 'continents', land: 0.38 };
+const cfg: MapConfig = { seed: +seed, ...MAPS.score };
 cfg.nature = nature as MapConfig['nature'];
 const w = createWorld(cfg);
 const plain = (s: string) => s.replace(/\[\[\w\d+\|([^\]]+)\]\]/g, '$1');

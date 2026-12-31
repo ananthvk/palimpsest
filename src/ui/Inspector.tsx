@@ -1,3 +1,6 @@
+import { NAME, RULE_NAMES } from '../sim/words/names';
+import { lifeSpan, PAGE } from '../words/pages';
+import { SAY } from '../words/screen';
 import type { CityView } from '../game/shapes';
 import { payer } from './god';
 import { Teachings } from './Teachings';
@@ -11,7 +14,7 @@ import { E, CLOSE, useEngine, type Sel } from './engine';
 import { useFolding } from './folding';
 import { Taller, Topics } from './Topics';
 import { css } from '../render/paint';
-import { GOV_LABEL, cap, millions, nature, when } from './text';
+import { cap, millions, nature, when } from './text';
 import { Written, howWritten } from './Written';
 import { Hand } from './Letters';
 import type { StarsD, CellD, CityD, CultureD, PolityD, ReligionD } from '../protocol';
@@ -161,7 +164,6 @@ const Shares = ({
       ))}
   </div>
 );
-const span = (b: number, d: number) => (d ? `Year ${b} to ${d}` : `Since year ${b}`);
 
 export function Inspector() {
   const e = useEngine();
@@ -186,7 +188,7 @@ export function Inspector() {
             title="Hear all its news, and stop when it ends"
             onClick={() => E.setFollow(same(e.follow, s) ? null : s)}
           >
-            {same(e.follow, s) ? 'Following' : 'Follow'}
+            {same(e.follow, s) ? SAY.following : SAY.follow}
           </button>
         )}
         {s.kind !== 'stars' && !((s.kind === 'life' || s.kind === 'drama') && !s.id) && (
@@ -199,7 +201,7 @@ export function Inspector() {
           </button>
         )}
         <Taller />
-        <button onClick={() => E.select(null)}>Close</button>
+        <button onClick={() => E.select(null)}>{SAY.close}</button>
       </div>
       <Topics page={top} />
       {e.view !== null && (
@@ -431,7 +433,7 @@ function Stars({ id }: { id: number }) {
 function Realm({ s }: { s: Sel }) {
   const d = useDetail<PolityD>(s);
   const v = d?.v ?? E.pols.get(s.id);
-  if (!v) return <p>Loading</p>;
+  if (!v) return <p>{SAY.loading}</p>;
   const c = E.culs.get(v.cul);
   const r = E.rels.get(v.rel);
   const o = v.over ? E.pols.get(v.over) : null;
@@ -448,7 +450,7 @@ function Realm({ s }: { s: Sel }) {
         t={v.name}
         sub={
           <>
-            {v.form || GOV_LABEL[v.gov]}. {span(v.born, v.died)}.{v.died ? ` ${v.end}.` : ''}
+            {v.form || RULE_NAMES[v.gov]}. {lifeSpan(v.born, v.died)}.{v.died ? ` ${v.end}.` : ''}
           </>
         }
       />
@@ -493,7 +495,7 @@ function Realm({ s }: { s: Sel }) {
           </div>
           {d && d.sky > 0 && (
             <div>
-              <dt>Cities in orbit</dt>
+              <dt>{NAME.orbit}</dt>
               <dd>{d.sky}</dd>
             </div>
           )}
@@ -694,7 +696,7 @@ const STILL: Record<string, string> = {
 function Culture({ s }: { s: Sel }) {
   const d = useDetail<CultureD>(s);
   const v = d?.v ?? E.culs.get(s.id);
-  if (!v) return <p>Loading</p>;
+  if (!v) return <p>{SAY.loading}</p>;
   const pr = v.parents.map(p => E.culs.get(p)).filter(x => !!x);
   return (
     <>
@@ -852,7 +854,7 @@ function Culture({ s }: { s: Sel }) {
 function Faith({ s }: { s: Sel }) {
   const d = useDetail<ReligionD>(s);
   const v = d?.v ?? E.rels.get(s.id);
-  if (!v) return <p>Loading</p>;
+  if (!v) return <p>{SAY.loading}</p>;
   const pr = v.parents.map(p => E.rels.get(p)).filter(x => !!x);
   return (
     <>
@@ -991,7 +993,7 @@ const whereabouts = (cell: number | undefined) =>
 function City({ s }: { s: Sel }) {
   const d = useDetail<CityD>(s);
   const v = d?.v ?? E.cities.get(s.id);
-  if (!v) return <p>Loading</p>;
+  if (!v) return <p>{SAY.loading}</p>;
   return (
     <>
       <Head
@@ -1123,7 +1125,7 @@ function City({ s }: { s: Sel }) {
 function Buried({ d }: { d: CityD }) {
   return (
     <section>
-      <h3>What is left</h3>
+      <h3>{PAGE.whatIsLeft}</h3>
       <p>
         {d.builders ? (
           <>
@@ -1147,18 +1149,20 @@ function Buried({ d }: { d: CityD }) {
           'Nothing has been built on it since.'
         )}
       </p>
-      {!d.v.sunk && <p>
-        {d.buried.length ? (
-          <>
-            It knew things the people here do not: {d.buried.join(', ')}.{' '}
-            {d.readable
-              ? 'Its writing can still be read, so all of it could come back.'
-              : 'Nobody here can read its writing, so only what can be copied by eye could come back.'}
-          </>
-        ) : (
-          'The people here already know everything it knew.'
-        )}
-      </p>}
+      {!d.v.sunk && (
+        <p>
+          {d.buried.length ? (
+            <>
+              It knew things the people here do not: {d.buried.join(', ')}.{' '}
+              {d.readable
+                ? 'Its writing can still be read, so all of it could come back.'
+                : 'Nobody here can read its writing, so only what can be copied by eye could come back.'}
+            </>
+          ) : (
+            'The people here already know everything it knew.'
+          )}
+        </p>
+      )}
       {!E.f?.game && !payer(E.f) && !d.v.sunk && (
         <button
           onClick={() => {
@@ -1285,7 +1289,7 @@ function Land({ s }: { s: Sel }) {
       )}
       {d.ruins.length > 0 && (
         <section>
-          <h3>Under the ground</h3>
+          <h3>{PAGE.underGround}</h3>
           {d.ruins.map(q => (
             <div className="row" key={q.id}>
               <Go k="city" id={q.id}>

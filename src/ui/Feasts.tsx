@@ -1,4 +1,5 @@
 // The days a people keeps, on its page: a year drawn as a strip with a flag for each feast, and what each is about.
+import { PAGE } from '../words/pages';
 import { useState } from 'react';
 import type { FeastD } from '../game/feasts';
 import { useAnswer } from './extra';
@@ -41,7 +42,7 @@ function One({ f }: { f: FeastD }) {
             </dd>
           </div>
           <div>
-            <dt>What it was</dt>
+            <dt>{PAGE.whatItWas}</dt>
             <dd>
               <Rich s={big(f.why)} />.
             </dd>

@@ -1,5 +1,5 @@
 // What the pages say about a great beast: how it lives now, and what became of those who went to see it.
-import type { Lair, Foe, Stance, Toll } from '../sim/beastmind';
+import type { Lair, Foe, Stance } from '../sim/beastmind';
 import type { World } from '../sim/types';
 
 export const STANCE: Record<Stance, string> = {
@@ -8,12 +8,6 @@ export const STANCE: Record<Stance, string> = {
   tribute: 'is paid to stay at home',
   guards: 'watches over the people around it',
   sleeps: 'is asleep',
-};
-export const TOLL: Record<Toll, string> = {
-  gold: 'its weight in gold every year',
-  lives: 'one young person every spring',
-  company: 'a singer to keep it company, every winter',
-  herds: 'the best of the herds every autumn',
 };
 const ENDS: Record<Foe['why'], Partial<Record<Foe['end'], string>>> = {
   kill: {

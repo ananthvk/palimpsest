@@ -1,4 +1,5 @@
 // What the pages say about the days a people keeps: when, how, what it is for, and what they believe it is for.
+import { keptBecause } from '../sim/words/phrases';
 import { C, P } from '../sim/core';
 import { calendarDate, calendarOf, layoutOf, monthsOf, seasonAt } from '../sim/calendar';
 import { fallsAt, feastsOf, keeps, type Feast } from '../sim/feasts';
@@ -78,6 +79,6 @@ export const feastsHere = (w: World, cul: number): FeastD[] => {
 /** For the guide: one feast in a few sentences. */
 export function feastInWords(f: FeastD): string {
   const last = f.told[f.told.length - 1];
-  const why = last ? `They say it is because ${last.s}. In truth it is because ${f.why}` : `It is kept because ${f.why}`;
+  const why = last ? `They say it is because ${last.s}. In truth it is because ${f.why}` : keptBecause(f.why);
   return [`${f.name} (${f.gloss})`, f.when, ...f.does, why, ...f.notes].map(s => s.replace(/\.$/, '')).join('. ');
 }

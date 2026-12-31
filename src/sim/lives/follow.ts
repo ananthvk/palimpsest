@@ -1,5 +1,7 @@
 // Following somebody who is already in a story: a mother, a rival, a pupil, or a ruler or master from the history. Two
 // lives that know each other share one truth: who died in one is dead in the other, and a child of one marriage is born once.
+import { PHRASE } from '../words/phrases';
+import { NO } from '../words/answers';
 import { clamp } from '../dmath';
 import { gauss, pick } from '../rng';
 import type { World } from '../types';
@@ -43,7 +45,7 @@ function copy(from: Life, p: Person, to: Life, role: Role) {
 export function followRelation(w: World, lifeId: number, personId: number): string {
   const l = find(w, lifeId);
   const p = l?.people.find(q => q.id === personId);
-  if (!l || !p) return 'Nobody by that name is known.';
+  if (!l || !p) return NO.nobody;
   if (p.died) return `${p.name} is dead. The story of ${l.name} has what is left.`;
   if (p.tie) return followKnown(w, p.tie[0], p.tie[1]);
   const full = room(w);
@@ -73,7 +75,7 @@ export function followRelation(w: World, lifeId: number, personId: number): stri
     n.last.calling = n.last.first = w.year;
   }
   if (x.age > 10 && !n.people.some(q => q.role === 'friend')) {
-    meet(x, 'friend', 'known since they were small', x.age, 0.5);
+    meet(x, 'friend', PHRASE.sinceSmall, x.age, 0.5);
   }
   tell(
     x,

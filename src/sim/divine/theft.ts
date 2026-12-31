@@ -1,5 +1,6 @@
 // Gods rob gods. An authority can be taken by force or by stealth, and a god with none left is unmade. Whoever took the
 // last one may put on the dead god's face, and go on answering its prayers. Some of the faithful notice in the end.
+import { doesNotHave, tooDear } from '../words/answers';
 import { F, ev, fresh, know } from '../core';
 import { clamp } from '../dmath';
 import { blame, bond, declare, feeling, forget, foeOf, seat } from '../heaven';
@@ -44,9 +45,9 @@ export function odds(g: God, v: God, w: World): number {
 }
 export function steal(w: World, pan: Pan, g: God, v: God, k: AuthKey): string {
   const held = v.auth?.find(h => h.k === k);
-  if (!held) return `${v.name} does not have that.`;
+  if (!held) return doesNotHave(v.name);
   if ((g.auth?.length ?? 0) >= THEFT.most) return 'No god can hold more than that.';
-  if (g.power < THEFT.cost) return `That costs ${THEFT.cost} divine points. You have ${Math.floor(g.power)}.`;
+  if (g.power < THEFT.cost) return tooDear(THEFT.cost, g.power);
   const p = odds(g, v, w);
   g.power -= THEFT.cost;
   g.deeds++;

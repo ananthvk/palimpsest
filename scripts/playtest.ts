@@ -1,4 +1,5 @@
 // Plays the Oracle game with bots, to see whether skill matters. Usage: tsx scripts/playtest.ts <bot> <seeds> [runs]
+import { MAPS } from './setup';
 import { buildMap } from '../src/sim/terrain';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
@@ -125,10 +126,7 @@ const ease: Partial<Record<Prophecy['kind'], number>> = {
 for (const s of seeds.split(',').map(Number)) {
   const cfg = {
     seed: s,
-    w: 136,
-    h: 86,
-    shape: 'continents' as const,
-    land: 0.38,
+    ...MAPS.played,
     ...(process.env.NATURE ? { nature: process.env.NATURE as 'magic' } : {}),
   };
   const m = buildMap(cfg);

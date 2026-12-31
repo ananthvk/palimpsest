@@ -1,5 +1,6 @@
 // How a ruler dies. Nobody draws a line from a hat: what is likely depends on the winter, the river, the age, the craft
 // of the doctors, what grows by the wayside, and on who at court would be glad of it. A new way to die is one entry below.
+import { END, drownedAt } from './words/endings';
 import { know, the } from './core';
 import { clamp } from './dmath';
 import { bounty, partName } from './herbs/parts';
@@ -50,8 +51,8 @@ const ENDS: End[] = [
   { odds: s => 0.7 * (1 - s.cure), says: () => ['a bad tooth', 'a cut that went black', 'bad water', 'a stone, and the man who came to take it out'] },
   { odds: s => 0.6 * s.cure * (0.3 + old(s)), says: () => ['a heart that stopped', 'a growth the doctors found too late', 'a stroke, in the middle of a sentence'] },
   { odds: s => (s.r.fem && s.age > 15 && s.age < 44 ? 1.6 * (1 - s.cure) : 0), says: () => ['died in childbed', 'died in childbed, and the child too'] },
-  { odds: s => (s.p.gold > 60 ? 0.35 : 0.1) * (1.3 - s.r.stew), says: () => ['choked at a feast', 'too much supper', 'drank a bet and won it'] },
-  { odds: s => (s.river ? 0.35 * (1.4 - s.age / 80) : 0), says: s => [`drowned crossing the river at ${seat(s)}`, 'went through the ice, or so the ferryman says', 'a boat that turned over'].filter(q => s.cold > 0.5 || !q.includes('ice')) },
+  { odds: s => (s.p.gold > 60 ? 0.35 : 0.1) * (1.3 - s.r.stew), says: () => [END.feast, 'too much supper', 'drank a bet and won it'] },
+  { odds: s => (s.river ? 0.35 * (1.4 - s.age / 80) : 0), says: s => [drownedAt(seat(s)), 'went through the ice, or so the ferryman says', 'a boat that turned over'].filter(q => s.cold > 0.5 || !q.includes('ice')) },
   { odds: s => (s.coast && s.knows('sailing') ? 0.3 : 0), says: () => ['lost at sea within sight of the harbour', 'went down with a ship on the way home'] },
   { odds: s => (s.mount ? 0.45 * (1.5 - s.age / 60) : 0), says: s => [`thrown by a ${s.mount}`, `kicked by a ${s.mount}`, `fell with the ${s.mount} on a frozen road`].filter(q => s.cold > 0.4 || !q.includes('frozen')) },
   { odds: s => 0.45 * s.wild * young(s), says: s => ['killed on a hunt by what was hunted', 'an arrow on a hunt, meant for something else', `went into the woods behind ${seat(s)} and was found in spring`] },
@@ -116,7 +117,7 @@ export function danger(w: World, p: Polity): number {
 /** Falls in battle, and against whom. */
 export function fallen(w: World, p: Polity): string {
   const W = w.active.map(x => w.wars[x]).find(q => q.a.includes(p.id) || q.d.includes(p.id));
-  if (!W) return 'fell in battle';
+  if (!W) return END.battle;
   const foe = w.pol[(W.a.includes(p.id) ? W.d : W.a)[0]];
   return `fell in battle against ${the(foe.name)}`;
 }

@@ -1,14 +1,12 @@
 // Does one realm ever swallow the world? Prints the largest realm's share of the land every hundred years, and what broke it.
 // Use: npx tsx scripts/giants.ts '{"seed":1,"w":196,"h":98,"shape":"earth","real":true}' 3200
+import { MAPS } from './setup';
 import { createWorld } from '../src/sim/create';
 import { ready } from '../src/sim/earth';
 import { step } from '../src/sim/step';
 const config = {
   seed: 1,
-  w: 132,
-  h: 82,
-  shape: 'continents',
-  land: 0.38,
+  ...MAPS.score,
   ...JSON.parse(process.argv[2] ?? '{}'),
 };
 const years = +(process.argv[3] ?? 3200);

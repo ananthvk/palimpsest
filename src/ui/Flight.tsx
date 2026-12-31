@@ -1,4 +1,5 @@
 // People from elsewhere, on the page of a town, and people who live elsewhere, on the page of a people.
+import { PAGE } from '../words/pages';
 import type { AbroadD, QuarterD, TownFlightD } from '../game/flight';
 import { useAnswer } from './extra';
 import { Bar, Rich } from './Inspector';
@@ -33,7 +34,7 @@ export function TownFlight({ id }: { id: number }) {
   const once = d.here.filter(q => q.end);
   return (
     <section>
-      <h3>From elsewhere</h3>
+      <h3>{PAGE.fromElsewhere}</h3>
       {now.length ? (
         <ul className="quarters">
           {now.map(q => (
@@ -71,7 +72,7 @@ export function PeopleAbroad({ id }: { id: number }) {
   if (!d) return null;
   return (
     <section>
-      <h3>Far from home</h3>
+      <h3>{PAGE.farFromHome}</h3>
       <p>
         {d.people.toLocaleString('en')} of them live among other peoples, in{' '}
         {d.towns === 1 ? 'one town' : `${d.towns} towns`}, because they or their forebears had to run.

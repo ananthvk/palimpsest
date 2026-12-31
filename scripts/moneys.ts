@@ -1,4 +1,5 @@
 // Reads the history of money in a world. Usage: npx tsx scripts/moneys.ts [seed=42] [years=2000] [nature: earth|magic|wild] [lines: 0 table only, 1 news, 2 every story]
+import { MAPS } from './setup';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
 import { regionsOf } from '../src/sim/economy/regions';
@@ -6,7 +7,7 @@ import { NG, goodsOf } from '../src/sim/economy/goods';
 import type { MapConfig } from '../src/sim/terrain';
 
 const [seed = '42', years = '2000', nature = 'earth', lines = '1'] = process.argv.slice(2);
-const cfg: MapConfig = { seed: +seed, w: 176, h: 110, shape: 'continents', land: 0.38 };
+const cfg: MapConfig = { seed: +seed, ...MAPS.medium };
 if (nature !== 'earth') cfg.nature = nature as MapConfig['nature'];
 const w = createWorld(cfg);
 const R = regionsOf(w.m);

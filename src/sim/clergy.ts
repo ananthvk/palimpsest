@@ -1,5 +1,6 @@
 // Temple and throne. A faith that likes order ends up with one person at the top, who has a seat, a purse and opinions.
 // Every ruler who keeps that faith has to live with them. Who bends depends on land, on faith and on how firm the crown sits.
+import { PHRASE } from './words/phrases';
 import { chance, pick, wpick } from './rng';
 import { clamp } from './dmath';
 import { F, P, V, the, cellsOf, ev, forget, fresh, holder } from './core';
@@ -104,7 +105,7 @@ function raiseSee(w: World, r: Religion) {
     ...titled(w, r),
     head: person(w, r.cul, 50),
     from: w.year,
-    how: 'chosen by the oldest temples',
+    how: PHRASE.oldestTemples,
     at: home.cell,
     born: w.year,
     past: [],
@@ -497,7 +498,7 @@ function lives(w: World, r: Religion, s: See) {
   nextHead(
     w,
     s,
-    bent ? `chosen in ${p.name}, by people ${p.ruler.name} had chosen first` : 'chosen by the oldest temples',
+    bent ? `chosen in ${p.name}, by people ${p.ruler.name} had chosen first` : PHRASE.oldestTemples,
   );
   if (bent || killed) {
     say(

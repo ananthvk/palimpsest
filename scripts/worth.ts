@@ -1,5 +1,6 @@
 // What each miracle is worth in the Pantheon: the player's share of worship with it, less the share without it, 40 years on.
 // Usage: npx tsx scripts/worth.ts [seeds] [dice per case]
+import { MAPS } from './setup';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
 import { index } from '../src/sim/core';
@@ -11,7 +12,7 @@ const [seeds = '1,2,3,4,5,6', D = '6'] = process.argv.slice(2);
 const sum = new Map<string, number[]>();
 const lead = new Map<string, number[]>();
 for (const s of seeds.split(',').map(Number)) {
-  const w = createWorld({ seed: s, w: 100, h: 64, shape: 'continents', land: 0.38 });
+  const w = createWorld({ seed: s, ...MAPS.small });
   const go = (x: typeof w, n: number) => {
     for (let i = 0; i < n; i++) {
       step(x);

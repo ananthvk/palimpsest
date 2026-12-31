@@ -1,4 +1,6 @@
 // Realms and towns as they stand today.
+import { nameMeans } from '../../sim/words/phrases';
+import { PAGE } from '../../words/pages';
 import { P } from '../../sim/core';
 import { styled } from '../../sim/forms';
 import type { World } from '../../sim/types';
@@ -83,7 +85,7 @@ export function towns(w: World): string[] {
         '',
         prose([
           `${count(c.pop)} people, founded in year ${c.founded}${p && w.own[c.cell] ? `, in ${P(p)}` : ''}`,
-          c.gloss && `The name means ${c.gloss}`,
+          c.gloss && nameMeans(c.gloss),
           c.past.length ? `It used to be called ${and(c.past.slice(-3).map(q => q.name))}` : '',
           now?.crime,
         ]),
@@ -92,7 +94,7 @@ export function towns(w: World): string[] {
         ...townLore(w, c)
           .slice(0, 3)
           .map(t => point(t.title, `${t.said} In truth: ${t.truth}`)),
-        ...(news ? [point('In the news', news.items.slice(0, 2).map(q => q.head).join('. '))] : []),
+        ...(news ? [point(PAGE.inTheNews, news.items.slice(0, 2).map(q => q.head).join('. '))] : []),
         '',
       ];
     });

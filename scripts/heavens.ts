@@ -1,5 +1,6 @@
 // What peoples make of the sky: figures, calendars and signs over a whole history.
 // NATURE=magic|wild picks the kind of world. Usage: tsx scripts/heavens.ts <seed> <years>
+import { MAPS } from './setup';
 import { buildMap, type MapConfig } from '../src/sim/terrain';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
@@ -20,10 +21,7 @@ const seed = +(process.argv[2] ?? 42);
 const years = +(process.argv[3] ?? 1500);
 const cfg: MapConfig = {
   seed,
-  w: 176,
-  h: 110,
-  shape: 'continents',
-  land: 0.38,
+  ...MAPS.medium,
   ...(process.env.NATURE ? { nature: process.env.NATURE as 'magic' } : {}),
 };
 const plain = (s: string) => s.replace(/\[\[\w+\|([^\]]+)\]\]/g, '$1');

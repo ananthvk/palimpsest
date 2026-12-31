@@ -1,5 +1,6 @@
 // The same thing happens many times in a long history. Here are the ways of telling the things that happen most, so that
 // a chronicle does not read like a form. Every line may only say what is true whenever that thing happens.
+import { PHRASE } from './words/phrases';
 import type { World } from './types';
 
 /** A capital falls. */
@@ -330,11 +331,11 @@ export const raidWon = (p: string, q: string, place: string, n: string, herds: b
 ];
 export const RIOTS = {
   start: {
-    'the price of bread': [
+    [PHRASE.priceOfBread]: [
       'A baker in CITY puts up the price in the middle of the queue',
       'A woman in CITY holds up a loaf the size of a fist, and the whole market follows her',
     ],
-    'who gets the water': [
+    [PHRASE.whoGetsWater]: [
       'Somebody puts a lock on a well in CITY',
       'In CITY the fountain in front of the rich houses is still running',
     ],
@@ -342,7 +343,7 @@ export const RIOTS = {
       'A list of the dead is read out in CITY, and takes an hour',
       'The recruiters come to CITY a third time, for the younger brothers',
     ],
-    'who the town belongs to': [
+    [PHRASE.whoseTown]: [
       'A song is sung in the wrong language in an inn in CITY',
       'Two funerals meet in one street in CITY, and neither gives way',
     ],
@@ -350,7 +351,7 @@ export const RIOTS = {
       'A priest in CITY asks from the steps who has sinned most, and people begin to point',
       'Somebody in CITY laughs during a prayer',
     ],
-    'the taxes': [
+    [PHRASE.taxes]: [
       'The tax man of CITY counts the windows, and then the doors',
       'A cobbler in CITY pays his tax in nails, one by one, and is hit for it',
     ],

@@ -1,5 +1,6 @@
 // A world where knowledge stops, or takes another road. Wars, faiths, dynasties, trade and art go on as ever. Only the list
 // of what can be found out is another one. To add a road, add a row to ROADS.
+import { NAME } from './words/names';
 import { learn } from './core';
 import { ERAS, TECHS, type Tech } from './tech';
 import type { MapConfig } from './terrain';
@@ -40,7 +41,7 @@ export const ROADS = {
     },
   },
   green: {
-    name: 'Sun and gardens',
+    name: NAME.sunAndGardens,
     note: 'Glass comes early and coal hardly at all. Nobody finds out what is inside an atom, or nobody says so.',
     until: 9,
     from: 5,

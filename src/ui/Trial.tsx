@@ -1,4 +1,5 @@
 // The daily challenge, beside the map: the aim, how near it is, and what it cost.
+import { PAGE } from '../words/pages';
 import { useState } from 'react';
 import { E, useEngine } from './engine';
 import { FROM, keep, results, streak, today, trialOf, type Sight } from '../game/trial';
@@ -74,7 +75,7 @@ export function judge(t: Trial, f: Frame) {
   } else if (f.year >= FROM + goal.years) {
     t.lost = true;
     E.run(0);
-    E.note('Time is up', 'bad');
+    E.note(PAGE.timeIsUp, 'bad');
   }
 }
 export const settled = () => {
@@ -135,7 +136,7 @@ export function TrialPanel() {
         </div>
       ) : t.lost ? (
         <div className="callout">
-          <h3>Time is up</h3>
+          <h3>{PAGE.timeIsUp}</h3>
           <p>
             Year {end} has come and the world went its own way. It will do the same again unless you change
             something sooner.

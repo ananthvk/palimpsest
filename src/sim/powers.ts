@@ -1,4 +1,7 @@
 // What a god can do. Powers bend one law in one place and let the rest of the world react.
+import { SIGN, callsToFall } from './words/signs';
+import { NO } from './words/answers';
+import { NAME } from './words/names';
 import { makeMove } from './fiction/hand';
 import { starfall } from './metals';
 import { goBack } from './goingback';
@@ -116,7 +119,7 @@ export const POWERS: Power[] = [
   },
   {
     key: 'meteor',
-    name: 'Falling star',
+    name: NAME.fallingStar,
     group: 'Land',
     target: 'cell',
     cost: 12,
@@ -172,7 +175,7 @@ export const POWERS: Power[] = [
   },
   {
     key: 'convert',
-    name: 'Turn hearts',
+    name: NAME.turnHearts,
     group: 'People',
     target: 'cell',
     cost: 3,
@@ -470,7 +473,7 @@ export function act(w: World, x: Act): string {
   const r = PW[x.k].r ?? 0;
   if (i >= 0 && !m.land[i]) return 'That is open sea. Pick a place on land.';
   const p = x.a && x.k !== 'reveal' ? w.pol[x.a] : i >= 0 && w.own[i] ? w.pol[w.own[i]] : null;
-  if (PW[x.k].target !== 'cell' && (!p || p.died)) return 'No realm rules there. Pick land inside a border.';
+  if (PW[x.k].target !== 'cell' && (!p || p.died)) return NO.noRealm;
   // A rival's everyday miracles are only news when they land among the player's own people.
   const say = (t: string | string[], c = i, lv = 2) => {
     const s = typeof t === 'string' ? t : fresh(w, t);
@@ -531,7 +534,7 @@ export function act(w: World, x: Act): string {
       quake(w, i, false);
       break;
     case 'volcano':
-      say(`A mountain wakes near ${at}`, i, 1);
+      say(`${SIGN.mountain} near ${at}`, i, 1);
       quake(w, i, true);
       break;
     case 'meteor':
@@ -546,7 +549,7 @@ export function act(w: World, x: Act): string {
           if (f > 0.1) scar(w, w.cities[w.city[j]], 0.95 * f, 'when the star fell');
         }
       });
-      say(`A star falls on ${at}. The sky burns for three days`, i, 3);
+      say(`${SIGN.star} ${at}. The sky burns for three days`, i, 3);
       break;
     case 'reveal':
       return reveal(w, i, x.a ?? 0, t => say(t));
@@ -753,7 +756,7 @@ export function act(w: World, x: Act): string {
       if (!q || q.died || q.id === p!.id) return 'A war needs two different realms.';
       relOf(p!, q.id).truce = 0;
       p!.exhaust = Math.min(p!.exhaust, 0.2);
-      if (!war(w, p!, q, 'curse')) return 'They are already at war.';
+      if (!war(w, p!, q, 'curse')) return NO.alreadyAtWar;
       break;
     }
     case 'peace': {
@@ -792,7 +795,7 @@ export function act(w: World, x: Act): string {
       if (!nm) return `${t.name} has no room for another wonder.`;
       disk(w, t.cell, r, (j, q) => addRel(w, j, f, 0.12 + 0.6 * q));
       say(
-        `In one night the ${nm} rises in ${V(t)}, and every door in it opens for ${F(w.religions[f])}`,
+        `${SIGN.temple} ${nm} rises in ${V(t)}, and every door in it opens for ${F(w.religions[f])}`,
         t.cell,
       );
       break;
@@ -834,7 +837,7 @@ export function act(w: World, x: Act): string {
         w.unrest[j] = clamp(w.unrest[j] + 0.12);
       }
       say(
-        `${F(w.religions[f])} calls for ${P(p!)} to fall. ${n === 1 ? 'One realm answers' : `${n} realms answer`}, and some inside its own walls hope they win`,
+        `${callsToFall(F(w.religions[f]), P(p!))}. ${n === 1 ? 'One realm answers' : `${n} realms answer`}, and some inside its own walls hope they win`,
         p!.cap,
         3,
       );

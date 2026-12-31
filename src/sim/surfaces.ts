@@ -1,6 +1,7 @@
 // What there is to write on, in any world. The list is grown from the plants, beasts and stones of that world, so a
 // people of the dunes of a red sun writes on what grows there. Each surface is a few physical numbers and a tool, and
 // the shape of the letters follows from those numbers alone. See rulesOf.
+import { PHRASE } from './words/phrases';
 import { isStrange, hasMana } from './nature';
 import { clamp } from './dmath';
 import { hash01 } from './rng';
@@ -221,24 +222,22 @@ function fromPlant(p: Plant, wild: boolean): Surface[] {
   // Leaves big enough to write on need heat and rain, except under other suns.
   const big = p.form === 'palm' || wild ? p.biomes : p.biomes.filter(b => HOT_WET.includes(b));
   if (leafy.length && p.height > 0.9 && p.form !== 'cap' && big.length) {
-    o.push(
-      made('leaf', p.id, `strips of ${n} leaf`, 'a sharp point, with soot rubbed in after', big, p.leaf),
-    );
+    o.push(made('leaf', p.id, `strips of ${n} leaf`, PHRASE.sharpPoint, big, p.leaf));
   }
   if (p.form === 'cap' && p.height > 0.9) {
-    o.push(made('hide', p.id + 1000, `the dried skin of the ${n}`, 'a split pen', p.biomes, p.bark));
+    o.push(made('hide', p.id + 1000, `the dried skin of the ${n}`, PHRASE.splitPen, p.biomes, p.bark));
   }
   if (p.form === 'tree' || p.form === 'fir') {
     const wet = p.biomes.filter(b => HOT_WET.includes(b));
     if (wet.length) {
-      o.push(made('leaf', p.id, `${n} leaves`, 'a sharp point, with soot rubbed in after', wet, p.leaf));
+      o.push(made('leaf', p.id, `${n} leaves`, PHRASE.sharpPoint, wet, p.leaf));
     } else if (p.use === 'timber') o.push(made('wood', p.id, `staves of ${n}`, 'a knife', p.biomes, p.bark));
     else if (hash01(p.seed, 3) < 0.5) {
       o.push(made('bark', p.id, `${n} bark`, 'a bone point', p.biomes, p.bark));
     } else o.push(made('slips', p.id, `thin slips of ${n}`, 'a soft brush', p.biomes, p.bark));
   }
   if (p.form === 'grass' && !p.use && p.biomes.some(b => b === B.Marsh || b === B.Shallows)) {
-    o.push(made('reed', p.id, `pressed ${n} stems`, 'a split pen', [B.Marsh], p.bark));
+    o.push(made('reed', p.id, `pressed ${n} stems`, PHRASE.splitPen, [B.Marsh], p.bark));
   }
   if (p.form === 'bush' && !p.use) {
     o.push(made('cloth', p.id, `${n} cloth`, 'a soft brush', p.biomes, 0xe9e2cf));
@@ -268,7 +267,14 @@ function fromBeast(b: Beast, wing: boolean): Surface[] {
     o.push(
       b.body.hide === 'scales' || b.body.hide === 'plates'
         ? made('bone', b.id, `the ${b.body.hide} of the ${n}`, 'a knife', b.biomes, b.body.c2)
-        : made('hide', b.id, `scraped ${n} hide`, wing ? 'a cut feather' : 'a split pen', b.biomes, 0xe6d6b4),
+        : made(
+            'hide',
+            b.id,
+            `scraped ${n} hide`,
+            wing ? 'a cut feather' : PHRASE.splitPen,
+            b.biomes,
+            0xe6d6b4,
+          ),
     );
     if (b.body.hide === 'fur' && b.size > 1.8) {
       o.push(made('bone', b.id, `${n} shoulder bones`, 'a knife', b.biomes, 0xe8dfc8));

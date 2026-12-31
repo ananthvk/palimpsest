@@ -1,4 +1,5 @@
 // What the pages about energy, food and hunger show, read off the world.
+import { PAGE } from '../words/pages';
 import { P } from '../sim/core';
 import { SOURCES, matter } from '../sim/energy/choices';
 import { TECHS, TK } from '../sim/tech';
@@ -89,7 +90,7 @@ export function webAt(w: World, i: number): WebD | null {
       ['Wild plants left', q.green[i]],
       ['Grazers', q.herds[i]],
       ['Hunters', q.hunters[i]],
-      ...(e ? [['Woods still standing', e.wood[i]] as [string, number]] : []),
+      ...(e ? [[PAGE.woodsLeft, e.wood[i]] as [string, number]] : []),
     ],
     says:
       q.herds[i] < 0.15

@@ -1,4 +1,6 @@
 // The first page: what kind of world, and how to play it. One press starts. Everything finer is in the world builder.
+import { PAGE } from '../words/pages';
+import { SAY } from '../words/screen';
 import { Suspense, useState } from 'react';
 import { later } from './later';
 import { ROADS, type Age, type RoadKey } from '../sim/ages';
@@ -38,7 +40,7 @@ const KINDS: {
   ...NATURES.map(n => ({ ...n, nature: n.key as string })),
   {
     key: 'earth',
-    name: 'The real Earth',
+    name: PAGE.realEarth,
     note: 'True coasts, mountains, rivers and climate, with ores where they really lie. The peoples are not ours, and nor is what they will do.',
     nature: '',
     shape: 'earth',
@@ -125,7 +127,7 @@ export function Title() {
     <main className="title">
       <Backdrop kind={kind} />
       <div className="card">
-        <h1>Elsewhen</h1>
+        <h1>{SAY.title}</h1>
         <p className="lede">
           A world that writes its own history. Peoples wander, tongues drift apart, prophets quarrel and
           kingdoms rise out of a few simple laws. Watch, or meddle.
@@ -150,7 +152,7 @@ export function Title() {
           {world.fiction && <p>{world.note}</p>}
           <p className="unofficial">{UNOFFICIAL}</p>
         </div>
-        <h2 className="shelfname">Who tells it</h2>
+        <h2 className="shelfname">{PAGE.whoTellsIt}</h2>
         <div className="natures" role="radiogroup" aria-label="Who tells the history">
           {(Object.keys(TELLERS) as TellerKey[]).map(k => (
             <button
@@ -191,7 +193,7 @@ export function Title() {
           <fieldset>
             <legend className="hide">The world</legend>
             <label>
-              Seed
+              {SAY.seed}
               <span className="seed">
                 <input value={seed} maxLength={24} onChange={x => setSeed(x.target.value)} />
                 <button onClick={() => setSeed(anySeed())}>Reroll</button>
@@ -199,7 +201,7 @@ export function Title() {
             </label>
             {!world.fiction && (
               <Choice
-                name="Shape"
+                name={SAY.shape}
                 value={shape}
                 list={SHAPES.filter(s => s.key !== 'drawn').map(s => [s.key, s.name])}
                 set={v => setShape(v as Shape)}
@@ -207,7 +209,7 @@ export function Title() {
             )}
             <Choice name="Size" value={size} list={SIZES.map((s, i) => [i, s.name])} set={v => setSize(+v)} />
             <Choice
-              name="Sandbox begins"
+              name={PAGE.sandboxBegins}
               value={play.from}
               list={BEGINNINGS.map(b => [b.year, b.name])}
               set={v => setPlay({ ...play, from: +v })}
@@ -223,7 +225,7 @@ export function Title() {
               set={a => setAge(a ?? null)}
             />
             <Choice
-              name="Rival gods"
+              name={PAGE.rivalGods}
               value={play.rivals}
               list={Object.entries(RIVALS).map(([k, r]) => [k, r.name])}
               set={v => setPlay({ ...play, rivals: v })}
@@ -233,7 +235,7 @@ export function Title() {
         </details>
         <BringIn />
         <p className="more">
-          <button onClick={() => showSettings(true)}>Settings</button>
+          <button onClick={() => showSettings(true)}>{SAY.settings}</button>
           <a href="https://github.com/ananthvk/palimpsest">Source code</a>
         </p>
       </div>

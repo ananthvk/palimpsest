@@ -1,4 +1,5 @@
 // Games on the page: one game, the games of a people, the meetings a town holds, and the list of them all.
+import { PAGE } from '../words/pages';
 import { useState } from 'react';
 import type { GameCard, GameD, GamesD, MeetD } from '../game/games';
 import { E, type Sel } from './engine';
@@ -35,12 +36,7 @@ function Meeting({ m, where }: { m: MeetD; where: 'town' | 'game' }) {
       <p>
         <Rich s={where === 'town' ? m.game : m.town} />, every {m.every} years since {m.since}, because{' '}
         <Rich s={m.why} />. {m.held === 1 ? 'Held once.' : `Held ${m.held} times.`}
-        {m.over && (
-          <>
-            {' '}
-            {m.over}.
-          </>
-        )}
+        {m.over && <> {m.over}.</>}
       </p>
       {!!m.best.length && (
         <p>
@@ -83,7 +79,7 @@ export function GamePage({ s }: { s: Sel }) {
       <What g={g} />
       {g.from && (
         <p>
-          It comes from <Rich s={g.from.name} />. {g.from.bent}.
+          {PAGE.itComesFrom} <Rich s={g.from.name} />. {g.from.bent}.
         </p>
       )}
       {!!g.loved.length && (
@@ -150,8 +146,8 @@ export function GamesTab() {
   return (
     <>
       <p>
-        {d.made === 1 ? 'One game has' : `${d.made} games have`} been made up in this world, each from the ground its
-        people live on. Neighbours copy them and get a rule wrong. The most played come first.
+        {d.made === 1 ? 'One game has' : `${d.made} games have`} been made up in this world, each from the
+        ground its people live on. Neighbours copy them and get a rule wrong. The most played come first.
       </p>
       {!!d.meets.length && <h3>Where realms meet</h3>}
       {d.meets.map(m => (

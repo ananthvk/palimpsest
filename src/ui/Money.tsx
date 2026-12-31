@@ -1,4 +1,5 @@
 // Money and dues in the panels: what a city pays with, what a realm is owed, and a page of every money there ever was.
+import { NAME } from '../sim/words/names';
 import { useState } from 'react';
 import type { CoinD, DuesD, MarketD, MoneyD } from '../game/moneybook';
 import type { Form } from '../sim/economy/rules';
@@ -184,7 +185,7 @@ export function Dues({ id }: { id: number }) {
       )}
       <dl>
         <div>
-          <dt>Who owns the land</dt>
+          <dt>{NAME.whoOwnsLand}</dt>
           <dd>{d.land}.</dd>
         </div>
         <div>

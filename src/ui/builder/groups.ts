@@ -1,5 +1,7 @@
 // The words of the world builder: which settings stand together, what they are called, and how a value is read aloud.
 // A new setting is a line in sim/make.ts and a line here. The type check fails if either is missing.
+import { PAGE } from '../../words/pages';
+import { SAY } from '../../words/screen';
 import { DIALS, type Dial } from '../../sim/make';
 
 export interface Line {
@@ -9,12 +11,12 @@ export interface Line {
   /** Whole numbers only. */ whole?: boolean;
 }
 const one = (v: number) => String(+v.toFixed(v < 10 ? 1 : 0));
-const times = (v: number) => (v === 0 ? 'None' : v === 1 ? 'As usual' : `${+v.toFixed(2)} times`);
+const times = (v: number) => (v === 0 ? 'None' : v === 1 ? SAY.asUsual : `${+v.toFixed(2)} times`);
 const share = (v: number) =>
   v === 0
     ? 'None'
     : v === 1
-      ? 'As usual'
+      ? SAY.asUsual
       : v < 0.5
         ? 'Rare'
         : v < 1
@@ -37,7 +39,7 @@ export const LINES: Record<Dial, Line> = {
     say: v => (v === 0 ? 'None' : v < 1.5 ? 'A little' : v < 2.4 ? 'Strong' : 'Very strong'),
   },
   form: {
-    name: 'Shape',
+    name: SAY.shape,
     note: 'Sail far enough on a round world and you come home. A flat one has an edge',
     say: v => ['As chance has it', 'Round', 'Flat'][Math.round(v)],
     whole: true,
@@ -153,7 +155,7 @@ export const LINES: Record<Dial, Line> = {
   life: {
     name: 'Length of life',
     note: 'Rulers live longer, and so do grudges',
-    say: v => (v === 1 ? 'As usual' : `${one(v)} times`),
+    say: v => (v === 1 ? SAY.asUsual : `${one(v)} times`),
   },
   births: { name: 'Births', note: 'How quickly empty land fills' },
   disasters: { name: 'Disasters', note: 'Droughts, floods and quakes' },
@@ -205,7 +207,7 @@ export const GROUPS: { name: string; note: string; dials: Dial[] }[] = [
     dials: ['continents', 'islands', 'sea', 'coast', 'mountains', 'rough', 'rivers', 'rain', 'desert', 'ice'],
   },
   {
-    name: 'Under the ground',
+    name: PAGE.underGround,
     note: 'What can be dug up. Everything made of it waits for it.',
     dials: ['copper', 'iron', 'gold', 'silver', 'gems', 'stone', 'salt', 'coal', 'oil', 'soil', 'mana'],
   },

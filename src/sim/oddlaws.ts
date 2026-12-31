@@ -1,6 +1,7 @@
 // Laws that only make sense where they were made. Used in worlds that are not Earth. Each is built from something that is
 // really there: a beast in these hills, a plant, a moon, a body, a ruin, a ruler who should not have been one. If the
 // thing is missing, the law cannot be written.
+import { teachingOf } from './words/phrases';
 import { isStrange } from './nature';
 import { F, V, the } from './core';
 import { hash, pick } from './rng';
@@ -340,7 +341,7 @@ const MAKERS: Maker[] = [
     return s
       ? [
           `${r.god} is named as an heir in every will, and has never come to collect`,
-          `it is a teaching of ${F(r)} that ${low(s[0])}${s.slice(1)}`,
+          teachingOf(F(r), s),
           0.2,
         ]
       : null;

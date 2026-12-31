@@ -1,4 +1,5 @@
 // A small card about one thing on the map. It moves along with it.
+import { SAY } from '../../words/screen';
 import { useEffect, type RefObject } from 'react';
 import { E, useEngine } from '../engine';
 import { Rich, show } from '../Inspector';
@@ -30,7 +31,7 @@ export function Card({ at }: { at: RefObject<HTMLDivElement | null> }) {
       onPointerMove={stop}
       onPointerUp={stop}
     >
-      <button className="shut" aria-label="Close" onClick={() => pick(null)}>
+      <button className="shut" aria-label={SAY.close} onClick={() => pick(null)}>
         <svg viewBox="0 0 12 12" aria-hidden="true">
           <path d="M2 2l8 8M10 2l-8 8" />
         </svg>
@@ -48,7 +49,7 @@ export function Card({ at }: { at: RefObject<HTMLDivElement | null> }) {
       <div className="acts">
         {thing.at && !p.lost && (
           <button aria-pressed={p.follow} onClick={() => setFollow(!p.follow)}>
-            {p.follow ? 'Stop following' : 'Follow'}
+            {p.follow ? SAY.stopFollowing : SAY.follow}
           </button>
         )}
         {thing.page && <button onClick={() => show(thing.page!.sel)}>{thing.page.say}</button>}

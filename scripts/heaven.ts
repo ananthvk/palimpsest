@@ -1,6 +1,7 @@
 // The Pantheon sandbox without a screen: random orders to the gods, then the same history again from a saved moment.
 // Usage: npx tsx scripts/heaven.ts <firstSeed> <count> <years> [fuzz|watch|read] [gods=4] [hard=1.1]
 // fuzz gives random orders and miracles, watch leaves the gods alone, read also prints what the chronicle says of them.
+import { MAPS, HOLES_IN_TELLING } from './setup';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
 import { PAN_FIRST, choosePeople, openPantheon, perform } from '../src/sim/pantheon';
@@ -77,7 +78,7 @@ const TELL = /heaven|cast|speaks, and the|at war,|sky|jealous|counting|promise|p
 
 for (let s = s0; s < s0 + n; s++) {
   seed = s * 7919 + 1;
-  const cfg = { seed: s, w: 136, h: 86, shape: 'continents' as const, land: 0.38 };
+  const cfg = { seed: s, ...MAPS.played };
   const w = createWorld(cfg);
   const bad = new Map<string, number>();
   const acts: Act[] = [];
@@ -88,7 +89,7 @@ for (let s = s0; s < s0 + n; s++) {
   const half = PAN_FIRST + ((years - PAN_FIRST) >> 1);
   const drain = () => {
     for (const e of w.out) {
-      if (/undefined|NaN|null|\[object/.test(e.s)) bad.set(e.s.slice(0, 90), 1);
+      if (HOLES_IN_TELLING.test(e.s)) bad.set(e.s.slice(0, 90), 1);
       if (e.k !== 'god') continue;
       mark(`level${e.i}`);
       if (/War in heaven|are at war, because|sky splits/.test(e.s)) mark('wars');

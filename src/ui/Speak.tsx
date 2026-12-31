@@ -1,4 +1,5 @@
 // How a people speaks, on its page: its sentences, what is said and when, and a dictionary that can be searched.
+import { PAGE } from '../words/pages';
 import { useState } from 'react';
 import type { TongueD } from '../game/tongue';
 import { useAnswer } from './extra';
@@ -35,7 +36,7 @@ export function PeopleSpeak({ id }: { id: number }) {
   if (!d) return null;
   return (
     <section>
-      <h3>How they speak</h3>
+      <h3>{PAGE.howTheySpeak}</h3>
       <p>
         {d.order} {d.describe}
         {d.article && (

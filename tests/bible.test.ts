@@ -1,4 +1,5 @@
 // The guide for writers must be writable for every sort of world, at any age, and must leave the world alone.
+import { holesOr } from '../scripts/setup';
 import { expect, test } from 'vitest';
 import { bible } from '../src/game/bible';
 import { createWorld } from '../src/sim/create';
@@ -25,7 +26,8 @@ for (const [name, cfg, years] of WORLDS) {
     const dice = w.rng;
     const text = bible(w);
     expect(w.rng).toBe(dice);
-    for (const t of [empty, text]) expect(t).not.toMatch(/undefined|NaN|\[object|\[\[|\*\*\*\*/);
+    for (const t of [empty, text])
+      {expect(t).not.toMatch(holesOr(String.raw`\[object`, String.raw`\[\[`, String.raw`\*\*\*\*`));}
     expect(text).toContain('## Realms');
     expect(text.length).toBeGreaterThan(3000);
   });

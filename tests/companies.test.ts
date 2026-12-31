@@ -1,4 +1,5 @@
 // Soldiers for hire come out of real armies, are paid by realms that exist, and survive being saved.
+import { HOLES } from '../scripts/setup';
 import { expect, test } from 'vitest';
 import { realmCompanies } from '../src/game/companies';
 import { createWorld } from '../src/sim/create';
@@ -24,7 +25,7 @@ test('armies without wages find work', { timeout: 120000 }, () => {
   expect(w.companies!.next).toBeGreaterThan(5);
   expect(served).toBeGreaterThan(20);
   expect(companies(w).length).toBeLessThan(16);
-  for (const p of w.pol) if (p) expect(JSON.stringify(realmCompanies(w, p.id))).not.toMatch(/undefined|NaN/);
+  for (const p of w.pol) if (p) expect(JSON.stringify(realmCompanies(w, p.id))).not.toMatch(HOLES);
   const later = thaw(freeze(w), w.m);
   for (let k = 0; k < 40; k++) {
     step(w);

@@ -330,7 +330,7 @@ Object.assign(STORIES, {
     head: d => {
       const q = the(trouble(d)!.q.name);
       return [
-        [`Pity ${q}`, `${q} is finished`, 'It is worse elsewhere'],
+        [`Pity ${q}`, `The end of ${q}`, 'It is worse elsewhere'],
         [`Trouble in ${q}`, `News from ${q}`],
       ];
     },

@@ -2,6 +2,7 @@
 // It gives back every place where the shape fits, how much is at stake there, and what the parts are. To teach the game
 // a new kind of story, add an entry to FINDERS.
 import { captains, lenders, theKey } from './road';
+import { afterThem, theBook } from './horizon';
 import { C, F, P, V } from '../../sim/core';
 import type { Polity, Reign, War, World } from '../../sim/types';
 
@@ -104,7 +105,11 @@ const returned: Finder = w =>
           `The road back to ${old.stem}`,
           `${old.stem}, twice`,
         ]),
-        line: `${P(old)} is wiped off the map${by ? ` by ${P(by)}` : ''}. For ${years(gone)} it exists only in songs and in what grandparents say when the door is shut. Then it has an army`,
+        line: way(n.id >> 1, [
+`${P(old)} is wiped off the map${by ? ` by ${P(by)}` : ''}. For ${years(gone)} it exists only in songs and in what grandparents say when the door is shut. Then it has an army`,
+`${by ? `${P(by)} wins, and ` : ''}${P(old)} is over. ${years(gone)} later a country with the same name asks for its border back`,
+`${P(old)} is gone, and the maps are printed without it. It takes ${years(gone)}. Then the old flag comes out of a mattress`,
+]),
         pull:
           1.1 +
           Math.min(1, gone / 120) +
@@ -184,7 +189,11 @@ const shadow: Finder = w =>
           `The house that ${great.name} built`,
           `What ${great.name} left`,
         ]),
-        line: `${full(great)} makes ${P(p)} larger than anybody thought a country could be. ${years(left)} after ${his(great)} death there is no such country`,
+        line: way(p.id >> 1, [
+`${full(great)} makes ${P(p)} larger than anybody thought a country could be. ${years(left)} after ${his(great)} death there is no such country`,
+`${full(great)} leaves ${P(p)} so large that nobody can lift it. It stands for ${years(left)}`,
+`Everybody in ${P(p)} remembers ${full(great)}. That is the trouble. Whoever comes next is measured against a statue, for ${years(left)}, and then there is no country`,
+]),
         pull: 1.2 + p.peak / 260 + bad * 0.16 + (90 - left) / 120,
         from: great.from,
         to: p.died,
@@ -253,7 +262,11 @@ const court: Finder = w =>
           `${p.stem} buries another one`,
           `Long live whoever it is in ${p.stem}`,
         ]),
-        line: `Between ${a.to} and ${z.to}, ${many(best.length, 'ruler')} of ${P(p)} come to a bad end. Each of them knew about the one before`,
+        line: way(p.id >> 1, [
+`Between ${a.to} and ${z.to}, ${many(best.length, 'ruler')} of ${P(p)} come to a bad end. Each of them knew about the one before`,
+`${many(best.length, 'ruler')} of ${P(p)} die in ways that are written down in few words, between ${a.to} and ${z.to}. The throne is never empty for long`,
+`In ${P(p)} it is dangerous to be poor, and more dangerous to be crowned. From ${a.to} to ${z.to} it happens to ${many(best.length, 'ruler')}`,
+]),
         pull: 0.7 + best.length * 0.32 + houses.length * 0.14 + best.filter(r => r.mad).length * 0.2,
         from: a.from,
         to: z.to,
@@ -311,7 +324,11 @@ const feud: Finder = w => {
           `The other side of ${b.stem}`,
           `Good neighbours, ${a.stem} and ${b.stem}`,
         ]),
-        line: `${P(a)} and ${P(b)} fight ${wars.length} wars in ${years(to - from)}. By the last one the reason for the first is a school question`,
+        line: way(a.id >> 1, [
+`${P(a)} and ${P(b)} fight ${wars.length} wars in ${years(to - from)}. By the last one the reason for the first is a school question`,
+`${wars.length} times in ${years(to - from)} ${P(a)} and ${P(b)} go to war. In between they marry, trade and count each other’s horses`,
+`A border, two countries and ${years(to - from)}. ${P(a)} and ${P(b)} fight over it ${wars.length} times. The people who live on it learn both anthems`,
+]),
         pull: 0.8 + wars.length * 0.2 + Math.min(1, dead / 900) + (lastOf ? 0.6 : 0),
         from,
         to,
@@ -374,6 +391,7 @@ const faith: Finder = w =>
       const kids = w.religions.filter(q => q && !q.folk && q.parents.includes(r.id));
       const town = w.cities[w.city[r.holy]];
       const split = kids[0];
+      const at = town ? ` in ${V(town)}` : '';
       return {
         key: `faith${r.id}`,
         kind: 'A belief',
@@ -382,7 +400,16 @@ const faith: Finder = w =>
           `The first listeners of ${r.founder}`,
           `${r.founder} and the second book`,
         ]),
-        line: `${r.founder} tells a few people in ${town ? V(town) : 'a village'} something that ${F(r)} still repeats, ${years(w.year - r.born)} later. It is not quite what was said`,
+        line: r.died
+          ? way(r.id >> 1, [
+              `${r.founder} tells a few people${at} something, and it becomes ${F(r)}. In ${r.died} the last one who believes it dies, and it is a story again`,
+              `${F(r)} begins${at} with ${r.founder} and one good evening. It lasts ${years(r.died - r.born)}, and then it is over`,
+            ])
+          : way(r.id >> 1, [
+              `${r.founder} tells a few people${at} something that ${F(r)} still repeats, ${years(w.year - r.born)} later. It is not quite what was said`,
+              `What ${r.founder} meant is a matter of dispute. What came of it is ${F(r)}, ${homes} realms that prayed that way${kids.length ? `, and ${many(kids.length, 'faith')} that began by disagreeing` : ''}`,
+              `It starts${at}, with ${r.founder}, who does not want to found anything. ${years(w.year - r.born)} later ${F(r)} has rules about what ${r.founder} would have wanted`,
+            ]),
         pull: 0.9 + Math.min(1, r.peak / 60000) + kids.length * 0.2 + homes * 0.03 + (r.died ? 0.4 : 0),
         from: r.born,
         to: r.died || w.year,
@@ -451,7 +478,11 @@ const town: Finder = w =>
           `Two towns, one hill: ${c.name}`,
           `The kitchen below ${c.name}`,
         ]),
-        line: `${V(old)} had ${Math.round(old.peak)} thousand people and then none. ${years(gap)} later somebody digs a well for ${V(c)} and finds a kitchen`,
+        line: way(c.id >> 1, [
+`${V(old)} had ${Math.round(old.peak)} thousand people and then none. ${years(gap)} later somebody digs a well for ${V(c)} and finds a kitchen`,
+`Under the cellars of ${V(c)} there are other cellars. They belong to ${V(old)}, which had ${Math.round(old.peak)} thousand people once, ${years(gap)} before anybody dug here again`,
+`Nobody chose the place for ${V(c)} because of ${V(old)}. They chose it for the water, and so had ${V(old)}, ${years(gap)} earlier, and all of its ${Math.round(old.peak)} thousand people`,
+]),
         pull: 0.7 + Math.min(0.9, old.peak / 90) + Math.min(0.7, gap / 500) + (old.wonders.length ? 0.3 : 0),
         from: old.founded,
         to: w.year,
@@ -583,7 +614,11 @@ const landless: Finder = w =>
           `A flag folded small`,
           `The ${c.name} are still here`,
         ]),
-        line: `The ${C(c)} have not ruled themselves since ${last.died}. There are still ${Math.round(c.pop).toLocaleString('en')} thousand of them, and they still count in their own words`,
+        line: way(c.id >> 1, [
+`The ${C(c)} have not ruled themselves since ${last.died}. There are still ${Math.round(c.pop).toLocaleString('en')} thousand of them, and they still count in their own words`,
+`${Math.round(c.pop).toLocaleString('en')} thousand ${C(c)} live under other people’s flags, and have since ${last.died}. At home they still use the old word for home`,
+`The ${C(c)} had a country until ${last.died}. Now they have ${Math.round(c.pop).toLocaleString('en')} thousand people, a language, and a great many opinions about the ones in charge`,
+]),
         pull: 0.9 + Math.min(1, gone / 400) + Math.min(0.5, had.length * 0.1),
         from: last.born,
         to: w.year,
@@ -667,6 +702,8 @@ const life: Finder = w =>
     }),
   );
 export const FINDERS: Finder[] = [
+  afterThem,
+  theBook,
   returned,
   shadow,
   court,

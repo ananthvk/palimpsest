@@ -174,6 +174,12 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Stories: two new kinds, and a page that does not read like one story
+
+- The story finder has two new kinds, in `src/game/dramas/horizon.ts`: somebody who left and somebody who went after them, and a traveller whose book is better than the journey was.
+- Every kind of story now has two to four ways to say what it is about. A kind that has just been told steps back in the list. A faith that has died is no longer said to be still repeating anything.
+- Poisoned ground is only a hint on the map of everything. The map of the land shows it in full.
+
 ## More ways to tell the common things
 
 - Plagues, new peoples, vassals, stolen art, colonies, great poems, bought heads of faith, dead gods' heavens, joined faiths, great works, wars of gods, locusts, heat, tides and loose magic got four to six more wordings each.

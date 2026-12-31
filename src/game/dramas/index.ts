@@ -5,6 +5,8 @@ import { FINDERS, type Drama } from './kinds';
 
 export type { Drama } from './kinds';
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** Every sentence begins with a capital, also one that begins with a number in words. */
+const sentences = (s: string) => upper(cap(s)).replace(/([.?!] )([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase());
 const MOST = 14;
 const number = (key: string) => {
   let n = 7;
@@ -14,10 +16,24 @@ const number = (key: string) => {
 const neat = (d: Drama): Drama => ({
   ...d,
   id: number(d.key),
-  line: upper(cap(d.line)),
+  line: sentences(d.line),
   cast: d.cast.map(c => ({ who: cap(c.who), what: c.what })),
-  acts: d.acts.map(a => ({ ...a, to: Math.max(a.from, a.to), text: upper(cap(a.text)) })),
+  acts: d.acts.map(a => ({ ...a, to: Math.max(a.from, a.to), text: sentences(a.text) })),
 });
+/** Strongest first, but a kind that has just been told steps back, so that a page never reads like one story. */
+function mixed(all: Drama[]): Drama[] {
+  const left = [...all];
+  const out: Drama[] = [];
+  const told: Record<string, number> = {};
+  const worth = (d: Drama) => d.pull - (told[d.kind] ?? 0) * 0.8 - (out.at(-1)?.kind === d.kind ? 1 : 0);
+  while (left.length) {
+    const best = left.reduce((a, b) => (worth(b) > worth(a) ? b : a));
+    left.splice(left.indexOf(best), 1);
+    out.push(best);
+    told[best.kind] = (told[best.kind] ?? 0) + 1;
+  }
+  return out;
+}
 /** The best dramas of this world, strongest first, with no two about the same thing. */
 export function dramas(w: World): Drama[] {
   const heaps = FINDERS.map(find => find(w).sort((a, b) => b.pull - a.pull || a.from - b.from));
@@ -37,5 +53,5 @@ export function dramas(w: World): Drama[] {
       out.push(d);
     }
   }
-  return out.sort((a, b) => b.pull - a.pull).map(neat);
+  return mixed(out).map(neat);
 }

@@ -54,7 +54,11 @@ export const theKey: Finder = w =>
         key: `quarter${q.id}`,
         kind: 'Far from home',
         title: way(hash(q.id, q.y, 7), [quarterName(w, q), `The road from ${w.cities[q.from].name}`, 'A house nobody has seen']),
-        line: `In ${q.y} they left ${from} ${q.why}, and settled in ${to}. A lifetime later their grandchildren still talk about the old streets as if they had walked there this morning`,
+        line: way(hash(q.id, q.y, 9), [
+`In ${q.y} they left ${from} ${q.why}, and settled in ${to}. A lifetime later their grandchildren still talk about the old streets as if they had walked there this morning`,
+          `A quarter of ${to} is named after ${from}, which most of the people in it have never seen. Their families left it in ${q.y}, ${q.why}`,
+          `In ${to} there are doors that are painted as doors were painted in ${from}. That was in ${q.y}, before they left it ${q.why}.`,
+        ]),
         pull: 1 + (home ? 1.3 : 0) + q.gave.length * 0.2 + Math.min(0.7, (until - q.y) / 300) + Math.min(0.5, q.came / 40),
         from: q.y,
         to: until,

@@ -6,6 +6,7 @@ Fixed since 2026-12-31, seal `fa5c433530`. A plus after a commit means that the 
 
 | When (UTC) | Level | What had changed | Commit | Simulation | Score | Worst world | Change of the same seeds (95%) | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [2026-12-31 14:30](runs/2026-12-31-1430-81eaad6-normal.json) | normal | A finding of the benchmark is not a failure | 81eaad6 | `143016cbd3` | 96.5 | 92 | 0.2 (-0.3 to 0.8) | worse | Duller: giants that fell within a century, from 5.20 to 4.27. Better: fastest fifty years of growth after steam, % a year, from 0.312 to 0.594 |
 | [2026-12-31 14:16](runs/2026-12-31-1416-3afd3ed-normal.json) | normal | Nobody is forgotten when a realm is absorbed | 3afd3ed | `143016cbd3` | 96.5 | 92 | 0.2 (-0.3 to 0.8) | worse | Duller: giants that fell within a century, from 5.20 to 4.27. Better: fastest fifty years of growth after steam, % a year, from 0.312 to 0.594 |
 | [2026-12-31 14:04](runs/2026-12-31-1404-4dabaed-normal.json) | normal | Mankind grows after steam | 4dabaed | `f7907c6bc2` | 96.5 | 92 | 0.2 (-0.3 to 0.8) | worse | Duller: giants that fell within a century, from 5.20 to 4.27. Better: fastest fifty years of growth after steam, % a year, from 0.312 to 0.625 |
 | [2026-12-31 13:32](runs/2026-12-31-1332-08ef99e-normal.json) | normal | Fields give 2.5 times as much once engines, power and made fertiliser reach them, children live once there is medicine, the sea takes four times as much dirt | 08ef99e+ | `dd83c7bb3f` | 96.4 | 92 | 0.1 (-0.6 to 0.8) | broken | fantasy 1 has believers in a faith that is gone, in 1220: Path of Umun |
@@ -15,7 +16,7 @@ Fixed since 2026-12-31, seal `fa5c433530`. A plus after a commit means that the 
 
 ## Level normal, number by number
 
-The run of 2026-12-31 14:16 at 3afd3ed, held against that of 2026-12-31 12:55 at c6a41f0. Each world by itself stands in [the file of the run](runs/2026-12-31-1416-3afd3ed-normal.json).
+The run of 2026-12-31 14:30 at 81eaad6, held against that of 2026-12-31 12:55 at c6a41f0. Each world by itself stands in [the file of the run](runs/2026-12-31-1430-81eaad6-normal.json).
 
 | Mean of | All 30 worlds | Before | earth, 1500 years | magic, 1500 years | fantasy, 1500 years | generated, 1500 years |
 | --- | --- | --- | --- | --- | --- | --- |

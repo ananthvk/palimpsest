@@ -219,6 +219,9 @@ function found(w: World, c: City) {
         ? `Children in ${V(to)} are found playing with things from the hospitals of ${V(c)}. ${P(o)} sends the next load back, with a letter`
         : `The smell of ${V(c)} turns up in ${V(to)}, where nobody ordered it. ${P(o)} sends the next load back, with a letter`,
       `Somebody in ${V(to)} opens a barrel from ${V(c)} that is marked as paint. ${P(o)} asks ${P(p)} what else is not paint`,
+      `Barrels from ${V(c)} are delivered at night to ${V(to)}. Somebody has begun to stay up. ${P(o)} would like to talk about it`,
+      `The meeting in ${V(to)} about what comes from ${V(c)} has to be held upwind of it. ${P(o)} votes with handkerchiefs`,
+      `${V(to)} names a hill after ${V(c)}, since it is made of it. ${P(p)} does not come to the ceremony`,
       `A clerk in ${V(to)} adds up what has arrived from ${V(c)} in ten years, and what was paid for it, and reads both numbers aloud in the square`,
     ]),
     to.cell,

@@ -373,6 +373,9 @@ function tell(w: World, cu: Culture, last: Step, to: Choice): string {
       ]);
     case 'paper':
       return pick([
+        `A sheet of paper costs the ${C(cu)} less than a hen now, and shopping lists survive from that year`,
+        `The ${C(cu)} have paper. For the first time a letter can be thrown away and written again`,
+        `Merchants bring paper to the ${C(cu)}. The priests say that it will not last, and write that down on it`,
         `The ${C(cu)} now write on paper, and their letters learn to run`,
         `Paper reaches the clerks of the ${C(cu)}, who begin to write faster than they think`,
         `The ${C(cu)} give up ${old} for paper. It is lighter, cheaper, and burns better`,

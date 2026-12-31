@@ -188,6 +188,9 @@ export const CALAMITIES: Record<string, Calamity> = {
     skill: TK.medicine,
     says: at => [
       `The herds near ${at} lie down and do not get up. The richest families are poor by summer`,
+      `A trader brings one cheap cow to ${at}. By harvest there is not one left to milk`,
+      `In the villages near ${at} the pits are dug with spades, because nothing is left to pull a plough`,
+      `The byres around ${at} are quiet. Children ask where everybody is`,
       `Every animal with horns dies around ${at}. People pull the ploughs themselves`,
     ],
   },

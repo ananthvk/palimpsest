@@ -57,6 +57,8 @@ export function banners(w: World) {
           `${P(p)} takes a banner, because ${WHY[why]}`,
           `Because ${WHY[why]}, ${P(p)} has a banner sewn. The first one is upside down`,
           `Because ${WHY[why]}, ${P(p)} chooses a banner. Whoever chose the colours is thanked, and not asked again`,
+          `${P(p)} hangs a cloth on a pole, because ${WHY[why]}. By evening people are ready to die for it`,
+          `Three widows in ${P(p)} sew a banner, because ${WHY[why]}. One of them has sewn something small into the hem`,
           `${P(p)} has a banner now, because ${WHY[why]}. There is an argument about the colour`,
         ]),
         p.cap,

@@ -8,12 +8,20 @@ export const arrived = (n: number, from: string, to: string, why: string): Parts
     `${to} wakes up to ${count(n)} strangers at the gate. They left ${from} ${why}`,
     `The road from ${from} is full. They left ${why}, and about ${count(n)} get as far as ${to}`,
     `About ${count(n)} people of ${from} left ${why}. ${to} counts them twice, because of the children`,
+    `First a few, with good luggage. Then about ${count(n)}, with none. They left ${from} ${why}, and ${to} is as far as it goes`,
+    `A line of people comes over the hill towards ${to}, and does not end until evening. About ${count(n)}, from ${from}. They left ${why}`,
+    `${to} has about ${count(n)} guests. They left ${from} ${why}, and are asked about it so often that one of them does all the telling`,
+    `“Only for a week,” they say in ${to}, about ${count(n)} of them. They left ${from} ${why}`,
     `They left ${from} ${why}, with what fits on a cart. About ${count(n)} of them are in ${to} now`,
   ],
   [
     '. The first night they sleep in the market',
     '. Somebody has brought a door, and nothing to put it in',
     '. The price of a room doubles, and so does that of bread',
+    '. The well has to be drawn by turns',
+    '. An innkeeper takes in eleven of them and will hear no more about it',
+    '. Children learn each other’s swear words by noon',
+    '. A goat has come the whole way too, and is the calmest of them',
     '. The bakers work through the night, and not all of them send a bill',
     '. They say that it is only until spring',
     '. A field outside the wall fills up with tents',
@@ -24,6 +32,8 @@ export const turnedAway = (town: string, from: string): Parts => [
   [
     `${town} shuts its gates to the people of ${from}`,
     `The people of ${from} are told at ${town} that there is no room`,
+    `${town} has room for armies, but not for the people of ${from}`,
+    `The people of ${from} stand before ${town} for three days. The gate has never been so well guarded`,
     `At ${town} a clerk explains to the people of ${from} which paper they are missing`,
   ],
   ['. They walk on', '. Some bread is thrown from the wall, and they walk on', '. It rains, and they walk on'],
@@ -70,6 +80,8 @@ export const keepsKey = (quarter: string, town: string, home: string, people: st
   [
     `Nobody in ${quarter} in ${town} has ever seen ${home}`,
     `Everybody who walked from ${home} to ${town} is dead by now`,
+    `The last one in ${town} who had seen ${home} is buried in ${quarter}`,
+    `In ${quarter} in ${town} children draw ${home}, larger than it can have been`,
     `The ${people} of ${quarter} have been in ${town} for longer than some of its walls`,
   ],
   [

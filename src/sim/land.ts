@@ -60,7 +60,15 @@ export function climate(w: World) {
         w.boon[i] *= good ? 1 + 0.35 * f : 1 - 0.6 * f * (know(w, i, TK.irrigation) ? 0.6 : 1);
       });
       if (!good && w.pop[c] > 15) remember(w, 'drought', c);
-      if (!good && w.pop[c] > 15) ev(w, 'nature', 0, `Drought grips the lands around ${nearCity(w, c)}`, c);
+      if (!good && w.pop[c] > 15) {ev(w, 'nature', 0, fresh(w, [
+        `Drought grips the lands around ${nearCity(w, c)}`,
+        `No rain near ${nearCity(w, c)} since spring. The river shows its stones`,
+        `Near ${nearCity(w, c)} the wells give mud, and then a sound`,
+        `Around ${nearCity(w, c)} the clouds come, look, and go on`,
+        `The earth near ${nearCity(w, c)} has cracks that a foot fits into`,
+        `Near ${nearCity(w, c)} they carry the holy things round the dry fields. It does not help the fields`,
+        `Cattle from around ${nearCity(w, c)} are sold for the price of the hide`,
+      ]), c);}
     }
   }
   const shakes = 0.65 * harm + 0.35 * fire;

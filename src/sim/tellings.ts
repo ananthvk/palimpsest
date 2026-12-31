@@ -170,6 +170,8 @@ export const newSeat = (p: string, town: string, old: string | null, lost: strin
   old && lost
     ? [
         `With ${old} in the hands of ${lost}, ${p} is ruled from ${town}`,
+        `${old} is lost to ${lost}. In ${town} a school is cleared, and ${p} is governed from the small desks`,
+        `In ${town} the rents double. ${p} has moved in, since ${old} belongs to ${lost}`,
         `${p} unpacks what it saved of its archives in ${town}. ${old} belongs to ${lost} now`,
         `The court of ${p} arrives in ${town} at night. ${lost} sleeps in ${old}`,
         `${town} is the seat of ${p} from today. In letters they still write ${old}`,

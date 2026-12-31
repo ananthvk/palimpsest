@@ -174,6 +174,11 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Refugees say what they ran from
+
+- People who flee now name the two armies, the winter or the sickness they left, in some fifteen ways, and only large groups are news for the whole world. Droughts, cattle plagues, paper, banners and new capitals got more wordings.
+- Over 1,600 years in five worlds 29 to 33% of late lines use a wording that was used before. It was 43% this morning.
+
 ## Rich and poor
 
 - New law `classes` (`src/sim/classes/`). Each town has a distance between rich and poor. It follows from who owns the land in its realm (`economy/dues.ts`), how large the market is, and who holds together. A plague makes hands dear and closes it a little. Above a point people begin to mind, and unrest grows.

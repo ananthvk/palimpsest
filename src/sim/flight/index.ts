@@ -2,13 +2,13 @@
 // town that seems best and may let them in, and live there beside the others. They bring what their hands know and what
 // their priests say. Some go home, some are driven on, most are slowly forgotten to be from elsewhere, and a few never are.
 import { apart } from '../around';
-import { C, F, P, V, addCul, addRel, ev, know, learn, woven } from '../core';
+import { C, F, P, V, addCul, addRel, ev, fresh, know, learn, woven } from '../core';
 import { clamp } from '../dmath';
 import { chance, hash, pick } from '../rng';
 import { thrive } from '../realm';
 import { num } from '../rules';
 import { PRE, TECHS } from '../tech';
-import type { City, World } from '../types';
+import type { City, World, Polity } from '../types';
 import { arrived, drivenOut, keepsKey, melted, sentBack, taught, turnedAway, wentHome } from './told';
 
 export type Fate = 'melted' | 'home' | 'driven' | 'lost';
@@ -62,18 +62,33 @@ export const quarterName = (w: World, q: Quarter): string => `Little ${w.cities[
 /** Few of them get into the chronicle: the large ones, and one in four of the rest. */
 const heard = (q: Quarter) => q.came > 6 || hash(q.id, q.from, 31) % 4 === 0;
 
-const fightAt = (w: World, cell: number) => {
-  for (let k = 2; k < w.clash.length; k += 3) if (apart(w.m, w.clash[k], cell) < 3) return true;
-  return false;
+/** The two that fight here, if any do. */
+const fightAt = (w: World, cell: number): [Polity, Polity] | null => {
+  for (let k = 0; k < w.clash.length; k += 3) {
+    if (apart(w.m, w.clash[k + 2], cell) < 3) return [w.pol[w.clash[k]], w.pol[w.clash[k + 1]]];
+  }
+  return null;
 };
+/** Comes after "They left". */
+const fled = (w: World, a: Polity, b: Polity) =>
+  fresh(w, [
+    `when ${P(a)} and ${P(b)} met under its walls`,
+    `before ${P(a)} and ${P(b)} had finished with each other`,
+    `when the soldiers of ${P(a)} slept in their beds`,
+    `because of the war between ${P(a)} and ${P(b)}, in which nobody had asked them`,
+    `when ${P(b)} camped on the young wheat`,
+    `on the night that ${P(a)} brought up the ladders`,
+    `after ${P(b)} had taken the horses, the grain and the bell`,
+  ]);
 /** Why many would leave a town this year, and how large a part of them. */
 function reason(w: World, c: City): { why: string; share: number; by?: number } | null {
   const i = c.cell;
   const last = c.scars?.[c.scars.length - 1];
   if (last && last[0] === w.year && last[1] >= 0.2) return { why: last[2], share: 0.08 + 0.25 * last[1] };
-  if (w.clash.length && fightAt(w, i) && chance(w, 0.12)) return { why: 'when armies met under its walls', share: 0.08 };
-  if (w.boon[i] < 0.72 && (c.civic?.grain ?? 1) <= 0.25 && chance(w, 0.12)) return { why: 'when the bread ran out', share: 0.07 };
-  if (w.plag[i] > 0 && chance(w, 0.03)) return { why: 'when the sickness came', share: 0.08 };
+  const armies = w.clash.length ? fightAt(w, i) : null;
+  if (armies && chance(w, 0.12)) return { why: fled(w, ...armies), share: 0.08 };
+  if (w.boon[i] < 0.72 && (c.civic?.grain ?? 1) <= 0.25 && chance(w, 0.12)) return { why: fresh(w, ['when the bread ran out', 'after a winter on acorns and bark', 'when the seed corn had been eaten', 'because the harvest had failed and the next one was a year away']), share: 0.07 };
+  if (w.plag[i] > 0 && chance(w, 0.03)) return { why: fresh(w, ['when the sickness came', 'before the gates were shut against the sickness', 'when every third door had a mark on it']), share: 0.08 };
   const p = w.own[i] ? w.pol[w.own[i]] : null;
   if (!p || p.rel === w.rel[i] || p.ruler.piety < 0.6 || !chance(w, 0.006)) return null;
   const creed = w.religions[p.rel];
@@ -181,7 +196,7 @@ function flee(w: World, c: City) {
   c.pop *= 1 - share * 0.7;
   if (q.y !== w.year) return;
   if (!heard(q)) return;
-  const big = n > 45 ? 2 : n > 12 ? 1 : 0;
+  const big = n > 60 ? 2 : n > 20 ? 1 : 0;
   ev(w, 'city', big, woven(w, ...arrived(Math.round(q.n * 10) * 100, V(c), V(w.cities[q.to]), r.why)), w.cities[q.to].cell);
 }
 /** Something they know and the town does not, if the town knows what it is built on. */

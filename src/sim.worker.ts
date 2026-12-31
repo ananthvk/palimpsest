@@ -698,6 +698,8 @@ function obey(d: ToWorker) {
         port.onmessage = x => onOracle(x.data);
       }
       epoch++;
+      // The world before this one may have been cut off in the middle of its past.
+      warming = false;
       save = d.save;
       save.acts = [...save.acts];
       speed = 0;

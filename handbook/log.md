@@ -174,6 +174,12 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Worlds that begin at year 0 could stay frozen
+
+- Pressing a world before the title screen had finished its own 700 years left the worker believing that it was still warming up. Worlds that begin later cleared that by themselves. Those that begin at year 0 (the worlds of fiction, "Among the gods") never moved. On a slow phone this must have happened nearly every time.
+- Fixed in `src/sim.worker.ts`, and `tests/worker.test.ts` now talks to the worker as the page does.
+- Learned: start worlds in the browser scripts by pressing the buttons of the title page, not only through `elsewhen.start`.
+
 ## Refugees say what they ran from
 
 - People who flee now name the two armies, the winter or the sickness they left, in some fifteen ways, and only large groups are news for the whole world. Droughts, cattle plagues, paper, banners and new capitals got more wordings.

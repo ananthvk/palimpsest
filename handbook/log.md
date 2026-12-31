@@ -174,6 +174,12 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Scenarios and rings on the map
+
+- In the worlds of fiction the map shows what is going on: a dashed circle and a notice over each running scenario, as wide as the law reaches, and a gold band over the town where rings are kept. Hover or click for what it asks, when it ends, or which ring it is.
+- They are two more entries in `src/game/sites.ts`. A realm keeps its rings in one town, so it gets one mark for all of them.
+- Learned: the capital of a realm is a cell, not the number of a town. A test now lists everything on the map in all three worlds for 90 years.
+
 ## Moves of your own in the worlds of fiction
 
 - The page "About this world" has a part "What you can do here". In Middle-earth: put the One Ring somewhere else, bring it to the fire, strengthen or weaken the shadow, keep the elven ships in the harbour, and let the shadow come back once it has fallen. In Lord of the Mysteries: hand somebody the next potion, make somebody lose control, start a stranger on a path, let a sealed artifact out. In the world of the Star Stream: open a scenario, send coins, pay the probability of a constellation, silence one.

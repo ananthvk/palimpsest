@@ -13,9 +13,11 @@ import { Z, spirits } from '../sim/spirits';
 import { GIFTS, SPIRITS, called, type SpiritKey } from '../sim/spirits/kinds';
 import { P } from '../sim/core';
 import { SPOILED, marksOf } from '../sim/accidents/marks';
+import { packOf } from '../sim/fiction';
+import { upper } from '../sim/core';
 import type { World } from '../sim/types';
 
-export type SiteKind = 'haunt' | 'spirit' | 'den' | 'half' | 'spoiled' | 'camp' | 'fort' | 'mega' | 'door';
+export type SiteKind = 'haunt' | 'spirit' | 'den' | 'half' | 'spoiled' | 'camp' | 'fort' | 'mega' | 'door' | 'trial' | 'ring';
 export interface Site {
   id: string;
   kind: SiteKind;
@@ -24,6 +26,7 @@ export interface Site {
   cell: number;
   color: number;
   /** Other provinces it reaches to. */ to?: number[];
+  /** How far around it something goes on, in provinces. */ wide?: number;
   lines: string[];
 }
 const LOOK = { camp: 0, fort: 1, castle: 2, star: 3, base: 4 };
@@ -226,5 +229,41 @@ export const SITES: ((w: World) => Site[])[] = [
           ],
         };
       }),
+  w => {
+    const trials = packOf(w.cfg)?.stream?.trials;
+    if (!trials) return [];
+    return (w.fiction?.stream?.running ?? []).map(r => {
+      const t = trials[r.trial];
+      return {
+        id: `trial${r.n}`,
+        kind: 'trial' as const,
+        look: 0,
+        name: `Scenario ${r.n}: ${t.name}`,
+        cell: r.cell,
+        color: 0x7fd8ff,
+        wide: t.far,
+        lines: [
+          `${upper(t.asks)}. It began in ${r.from} and ends in ${r.until}`,
+          `Whoever comes out of it has a story, and ${t.pays} coins`,
+        ],
+      };
+    });
+  },
+  w => {
+    const kept = (w.fiction?.shadow?.rings ?? []).filter(r => !r.gone && r.holder && !w.pol[r.holder].died);
+    // One mark for each realm that keeps any, because they are all kept in the same town.
+    return [...new Set(kept.map(r => r.holder))].map(id => {
+      const here = kept.filter(r => r.holder === id);
+      return {
+        id: `ring${id}`,
+        kind: 'ring' as const,
+        look: here.some(r => r.kind === 'one') ? 1 : 0,
+        name: here.map(r => r.name).join(', '),
+        cell: w.pol[id].cap,
+        color: 0xe8c14e,
+        lines: [`Kept by ${P(w.pol[id])}`, ...here.map(r => `${r.name}. ${upper(r.gives)}`)],
+      };
+    });
+  },
 ];
 export const sitesOf = (w: World): Site[] => SITES.flatMap(f => f(w));

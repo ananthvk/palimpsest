@@ -93,7 +93,7 @@ function fort(g: G, x: number, y: number, s: number, look: number, flag: string)
   path(g, [x, top - s, x + s * 0.8, top - s * 0.75, x, top - s * 0.5]);
 }
 /** Which are worth showing at this distance. Camps are few, so they show at once. */
-const least = { haunt: 8, spirit: 5, half: 0, den: 7, spoiled: 0, camp: 0, fort: 9, mega: 3, door: 5 };
+const least = { haunt: 8, spirit: 5, half: 0, den: 7, spoiled: 0, camp: 0, fort: 9, mega: 3, door: 5, trial: 0, ring: 6 };
 export function sites(s: Scene) {
   if (!s.now2 || !busy() || E.screen === 'title' || !E.f!.sites?.length) return;
   const { g, m, cam, W, H, X, Y } = s;
@@ -117,6 +117,8 @@ export function sites(s: Scene) {
     else if (q.kind === 'den') den(g, x + r * 1.5, y, r * 0.8, q.look);
     else if (q.kind === 'spoiled') spoiled(g, x, y, r, q.look);
     else if (q.kind === 'door') door(g, x, y, r * 0.8, q.look);
+    else if (q.kind === 'trial') trial(g, x, y, r, (q.wide ?? 4) * cam.z);
+    else if (q.kind === 'ring') ring(g, x, y - r * 2.6, r * (q.look ? 0.62 : 0.45), !!q.look);
     else spread(g, x, y, ends, q, cam.z);
     things.push({
       id: q.id,
@@ -392,4 +394,37 @@ function spread(g: G, x: number, y: number, ends: number[][], q: Site, z: number
   g.fillStyle = '#5a3d1c';
   g.strokeText(q.name, x, y - z * 1.5 - 16);
   g.fillText(q.name, x, y - z * 1.5 - 16);
+}
+/** A scenario: the ground it covers, and the notice that hangs over it. */
+function trial(g: G, x: number, y: number, s: number, reach: number) {
+  g.save();
+  g.fillStyle = 'rgba(127, 216, 255, .16)';
+  g.strokeStyle = 'rgba(22, 74, 104, .8)';
+  g.setLineDash([7, 5]);
+  g.beginPath();
+  g.arc(x, y, reach, 0, 7);
+  g.fill();
+  g.stroke();
+  g.restore();
+  g.fillStyle = '#123a52';
+  path(g, [x - s * 1.1, y - s * 2, x + s * 1.1, y - s * 2, x + s * 1.1, y - s * 0.5, x - s * 1.1, y - s * 0.5]);
+  g.fillStyle = '#a9e6ff';
+  for (const [line, long] of [1.7, 1.35, 1].map((up, k) => [up, [1.6, 1.6, 0.9][k]])) {
+    g.fillRect(x - s * 0.8, y - s * line, s * long, s * 0.16);
+  }
+}
+/** A plain gold band, larger for the one that matters. */
+function ring(g: G, x: number, y: number, s: number, great: boolean) {
+  g.save();
+  for (const [color, wide] of [
+    [INK, s * 0.75],
+    [great ? '#ffd24a' : '#e9dca6', s * 0.42],
+  ] as const) {
+    g.strokeStyle = color;
+    g.lineWidth = wide;
+    g.beginPath();
+    g.ellipse(x, y, s, s * 0.8, 0, 0, 7);
+    g.stroke();
+  }
+  g.restore();
 }

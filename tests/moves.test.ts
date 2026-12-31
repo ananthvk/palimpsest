@@ -2,6 +2,7 @@
 import { expect, test } from 'vitest';
 import { createWorld } from '../src/sim/create';
 import { openingOf, sizeOf, type FictionKey } from '../src/sim/fiction';
+import { sitesOf } from '../src/game/sites';
 import { makeMove, movesOf } from '../src/sim/fiction/hand';
 import { freeze, thaw } from '../src/sim/snapshot';
 import { step } from '../src/sim/step';
@@ -46,3 +47,19 @@ for (const [key, all] of Object.entries(EXPECTED)) {
     expect(twin.rng).toBe(w.rng);
   });
 }
+
+test('what stands on the map of a world of fiction can be listed in any year', () => {
+  for (const key of ['middle-earth', 'mysteries', 'omniscient'] as const) {
+    const w = createWorld({ seed: 4, shape: 'continents', land: 0.38, ...sizeOf(key, 0), ...openingOf(key) } as MapConfig);
+    const kinds = new Set<string>();
+    for (let y = 0; y < 90; y++) {
+      for (const s of sitesOf(w)) {
+        expect(w.m.land[s.cell], s.name).toBeDefined();
+        kinds.add(s.kind);
+      }
+      step(w);
+    }
+    if (key === 'middle-earth') expect(kinds).toContain('ring');
+    if (key === 'omniscient') expect(kinds).toContain('trial');
+  }
+}, 60000);

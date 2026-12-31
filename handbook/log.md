@@ -174,6 +174,12 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## A score for long worlds
+
+- `npm run score` runs worlds for thousands of years and judges them by 28 numbers with ranges from the history of the Earth, by things that cannot be, and by amounts that run away. See [scoring.md](scoring.md).
+- First result, four worlds of 3,000 years: 51 of 100. What pulls it down: realms live 80 years where 200 is usual, wars kill several times too many, towns stay at 8% of the people after steam, printing and steam can arrive in the same year, two of four worlds lost nearly nine tenths of mankind in one century, and nine kinds of nonsense.
+- `scripts/steps.mjs` and `scripts/title.mjs` drive the game in a browser. They were kept outside of the repo until now.
+
 ## Watch
 
 - A button Watch in the sandboxes. Everything but the map goes away. The map flies to where something happens, time crawls while one reads it, and then runs on to the next thing. Look closer opens the page of that event.

@@ -17,6 +17,7 @@ npm test               # laws hold, history replays exactly
 npx vite build && npx vite preview --port 4173   # the build the browser scripts expect
 npx tsx scripts/history.ts 42 2000               # read a history in the terminal
 npx tsx scripts/fuzz.ts 100 2 1200               # random powers and laws, checks nothing breaks
+npm run score -- 1-4 3000 earth                 # judges long worlds by numbers, see handbook/scoring.md
 npx tsx scripts/stability.ts 1 2 1200              # many worlds side by side, reports what is out of range
 npx tsx scripts/laws-page.ts                    # writes handbook/laws.md after a law changed
 npx tsx scripts/climate.ts                      # does the climate of the Earth map agree with the Earth
@@ -38,6 +39,7 @@ Pushing to `main` deploys to the live site in about a minute. There is no stagin
 
 ## With every commit
 
+- Commit the scripts you test and measure with to `scripts/`, with a line on top saying what they do and how to call them. The next agent needs them too.
 - Write a title line, a blank line, then a description in plain words: what changed and why. A title alone is not enough. This holds for every agent and subagent.
 - Add an entry to `handbook/log.md` saying what changed, why, and what was learned.
 - Update `handbook/roadmap.md`, and any handbook page the change makes untrue.

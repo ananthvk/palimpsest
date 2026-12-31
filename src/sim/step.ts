@@ -70,6 +70,7 @@ import { bloodlines } from './bloodline';
 import { learning } from './learning';
 import { relics } from './relics';
 import { feasts } from './feasts';
+import { drowned } from './drowned';
 import { flight } from './flight';
 import { traders } from './traders';
 import { journeys } from './journeys';
@@ -106,6 +107,7 @@ const MADE_UP = new Set<RuleKey>([
   'games',
   'feasts',
   'flight',
+  'drowned',
   'traders',
   'journeys',
   'classes',
@@ -178,6 +180,7 @@ const YEAR: Part[] = [
   towns,
   ['civics', civics],
   ['flight', flight],
+  ['drowned', drowned],
   ['waste', waste],
   ['learning', learning],
   ['metals', metals],

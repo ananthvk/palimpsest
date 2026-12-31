@@ -36,6 +36,7 @@ export interface CityView {
   siege: boolean;
   plague: boolean;
   dead: boolean;
+  /** Dead, and under the sea. */ sunk?: boolean;
   golden: boolean;
   wonders: { kind: string; gone: boolean }[];
 }

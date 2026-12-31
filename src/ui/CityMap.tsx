@@ -291,7 +291,7 @@ function City({ s, d, year }: { s: Show; d: CityNow; year: number }) {
     <>
       <p>
         {t.dead
-          ? `Abandoned in year ${q.dead}.`
+          ? `${q.sunk ? 'Under the sea since' : 'Abandoned in'} year ${q.dead}.`
           : year >= q.now
             ? `${folk(q.pop)} people today.`
             : ring

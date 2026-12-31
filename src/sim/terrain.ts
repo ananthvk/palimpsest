@@ -22,6 +22,7 @@ import {
   type Beds,
 } from './earth';
 import { groundOf } from './ground';
+import { oldWorld, shows } from './oldworld';
 import { drawnBase } from './drawn';
 import { packOf } from './fiction';
 import { mountainAt, planClimate, planGoods, planHeights, planRivers } from './fiction/land';
@@ -666,6 +667,7 @@ function soils(m: StaticMap, N: Noise, g: { rng: number }, more: number[], plane
   const fierce = 0.3 * (dial(m.cfg, 'wildness') - 1);
   const { w, n } = m;
   const lc: number[] = [];
+  const before = real ? null : oldWorld(m);
   const near = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     if (m.land[i]) {
@@ -767,8 +769,9 @@ function soils(m: StaticMap, N: Noise, g: { rng: number }, more: number[], plane
       [R.Dyes, 0.03 * hot * (1 - parched)],
       [R.Furs, 0.03 * cold + 0.09 * cold * g1.trees],
       [R.Wine, 0.11 * sunny],
-      [R.Coal, 0.006 + 0.024 * bogs],
-      [R.Oil, 0.005 + 0.045 * basin],
+      // On the Earth we know where they are. Elsewhere they lie where the old swamps and seas were.
+      [R.Coal, before ? Math.min(0.1, 0.01 * shows(before.coal, i)) : 0.006 + 0.024 * bogs],
+      [R.Oil, before ? Math.min(0.12, 0.034 * shows(before.oil, i)) : 0.005 + 0.045 * basin],
       [R.Fish, m.coast[i] ? 0.09 : 0],
     ];
     let acc = 0;

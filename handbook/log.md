@@ -181,6 +181,26 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Coal and oil from the deep past
+
+- `src/sim/oldworld.ts` walks from 560 million years before year 0 to today when a map is made: seas rise and fall, the crust drifts through other climates, mountains are not there yet. Coal is laid where a wet forest stood just above the sea, oil on the floor of a warm shallow sea. What is covered lasts, what is lifted wears away, and where plates fold the ground the oil is gone.
+- The same numbers decide what shows at the surface (`soils` in `terrain.ts`), what waits deeper and how deep (`deep` in `seams.ts`), and what the page of a place says about its past (`src/game/oldground.ts`). So the text cannot disagree with the map.
+- In worlds with magic great beasts go to a few places to die, and what is left of them is what those peoples burn. Where the world has extinct beasts, the page names one.
+- The real Earth keeps its true fields. A dug map keeps what lay in old ground.
+- `scripts/old-world.ts` prints how much of each there is, how deep and how old, and draws it.
+
+## Land that sinks is remembered
+
+- Before, a town whose ground was lowered was deleted from the map with one line. Now it is under the sea (`sunk` on the town, `src/sim/drowned.ts`, law "Towns under the sea").
+- On the day: those who got out settle in the town that will have them, in a quarter of their own (`runFrom` in `flight/`). The faith of the shore explains it, the ruler is trusted less, and merchants count the ways that are gone.
+- For centuries: boats row out as long as somebody is alive who lived there, nets bring up tools of the trades the town had, lost relics come up, bells are heard, scholars prove that it never existed, and with steam a diver goes to look. What the town knew and the shore does not is learnt then.
+- It enters myths (`sunk` and `risen` in `game/myth/deeds.ts`), cults, the list of calamities and the page of the town, which is drawn with the water over it. When the ground is raised again the town comes back, and the descendants come to see it.
+
+## Fewer lists, more causes
+
+- Secrets of crafts come from the craft, the people and the place (`learning/secrets.ts`), names of outlaws from the country they hide in and what they are known for (`outlaws/names.ts`), and reasons for war from what really lies between two realms (`pretexts.ts`): kin over the border, a river, raids, old grief, a bad harvest, arms.
+- Two things that could not be: allies at war, because an alliance could be sworn during a war, and a ruler of one house in a realm of another, because a shared crown passed on without its house. Both are fixed, and the score would report them.
+
 ## Names on the water
 
 - What: oceans, seas, gulfs, bays, straits, lakes and great rivers have names on the map, and a page each when pressed: who calls it what and why, who holds the shore, which towns lie on it, which waters join it. Town and province pages say which waters they lie on.

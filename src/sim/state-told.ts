@@ -63,7 +63,7 @@ function declared(realm: string, town: string, who: string, kin: string, seat: S
   ];
 }
 /** A war ends and land changes hands. `took` is "14 provinces", "one province" or "tribute". */
-export const wonPeace = (war: string, winner: string, loser: string, took: string, years: number): Parts => [
+export const wonPeace = (war: string, winner: string, loser: string, took: string, years: number, after: string[] = []): Parts => [
   [
     `${war} ends. ${winner} takes ${took} from ${loser}`,
     `${loser} asks for terms, and ${war} ends. ${winner} takes ${took}`,
@@ -76,11 +76,8 @@ export const wonPeace = (war: string, winner: string, loser: string, took: strin
     ? ['', '. It is paid every spring, with a face', '. The first cart is weighed twice', '. No border moves']
     : [
         '',
-        '',
-        '. The maps are drawn again, and the taxes sooner',
-        '. The people there learn a new anthem',
-        '. The border stones are moved at night, to spare feelings',
         '. The new governor asks where everything is',
+        ...after.map(x => `. ${x}`),
       ],
 ];
 /** A war ends where it began. */

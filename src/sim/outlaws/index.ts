@@ -5,6 +5,7 @@ import { P, V, ev as record, fresh, the } from '../core';
 import { clamp } from '../dmath';
 import { herbName } from '../herbs';
 import { nearCity } from '../land';
+import { byname } from './names';
 import { kinName, manner, mortal, note, person, plain, type Person } from '../nobles';
 import { houseFalls, life, monarchic, newDyn, newRuler, relOf, secede } from '../realm';
 import { chance, hash, pick, rint, rnd, wpick } from '../rng';
@@ -90,24 +91,6 @@ const near = (w: World, at: Map<number, Route[]>, cell: number): Route[] => {
   for (let d = 0; d < 8; d++) for (const r of at.get(w.m.nb[cell * 8 + d]) ?? []) all.add(r);
   return [...all];
 };
-const ALIAS = [
-  'the Quiet',
-  'No Hat',
-  'the Aunt',
-  'Nine Fingers',
-  'the Tailor',
-  'Half Price',
-  'the Saint',
-  'Slow Tuesday',
-  'the Schoolteacher',
-  'Old Milk',
-  'the Heron',
-  'Two Coats',
-  'the Widow’s Friend',
-  'Sunday',
-  'the Bookkeeper',
-  'Left Boot',
-];
 const PLACE_WORDS: Record<number, string[]> = {
   2: ['White', 'Frost'],
   3: ['Grey', 'Wind'],
@@ -144,7 +127,7 @@ function begin(w: World, x: Look, line: LineKey) {
     id: all.length + 1,
     name: nameFor(w, line, boss, x.cell),
     boss,
-    alias: pick(w, ALIAS),
+    alias: byname(w, x.cell),
     cul,
     born: w.year,
     cell: x.cell,
@@ -343,7 +326,7 @@ function follow(w: World, g: Gang, how: string): boolean {
   g.past.push({ name: g.boss.name, to: w.year, how });
   if (g.men < 0.6 || chance(w, 0.25)) return false;
   g.boss = person(w, g.cul, 24 + rint(w, 20));
-  g.alias = pick(w, ALIAS);
+  g.alias = byname(w, g.cell);
   g.men *= 0.75;
   g.heat *= 0.7;
   note(g.log, [w.year, `${g.boss.name}, called ${g.alias}, ${manner(g.boss)}, takes over`], 30);

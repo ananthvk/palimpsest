@@ -381,6 +381,12 @@ export const RULES = {
     },
     needs: 'made up',
   },
+  drowned: {
+    group: 'Peoples',
+    name: 'Towns under the sea',
+    says: 'Where the ground sank with a town on it, the town is still there. Survivors settle elsewhere, nets catch on roofs, scholars come to doubt it, and one day a diver goes to look',
+    needs: 'made up',
+  },
   flight: {
     group: 'Peoples',
     name: 'People who run',

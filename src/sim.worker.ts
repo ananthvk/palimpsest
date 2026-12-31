@@ -1,3 +1,4 @@
+import { bendOf } from './sim/bends';
 import { USE, wanted } from './sim/seams';
 import { R } from './sim/kinds';
 import { buried, reads } from './sim/ruins';
@@ -201,6 +202,7 @@ const cityV = (id: number): CityV => {
     pop: c.pop,
     founded: c.founded,
     dead: c.dead,
+    sunk: c.sunk?.y,
     hauls: w.m.mana ? haulsOf(c.cell) : undefined,
     cap: !!w.own[c.cell] && w.pol[w.own[c.cell]].cap === c.cell,
     wonders: c.wonders,
@@ -286,6 +288,7 @@ function frame() {
     battles: w.battles.slice(0, 200),
     laws: w.laws.slice(),
     rules: w.rules && { ...w.rules },
+    bend: bendOf(w)?.says,
     telling: w.telling && { laws: { ...w.telling.laws }, mood: w.telling.mood, since: w.telling.since },
     nameless: w.m.mana ? Object.entries(USE).flatMap(([r, t]) => (w.m.landCells.some(i => know(w, i, t)) ? [] : [+r])) : [],
     cheats: w.cheats,

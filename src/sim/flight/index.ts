@@ -189,6 +189,19 @@ function travel(w: World, c: City, x: Party): Quarter | null {
   s.all.push(q);
   return q;
 }
+/** Those who got out of a town that is not there any more, and stand on the shore. Returns the town they end up in, or 0. */
+export function runFrom(w: World, c: City, shore: number, ran: number, why: string): number {
+  const s = (w.flight ??= { next: 1, ran: 0, died: 0, all: [], left: {} });
+  const n = Math.min(ran, w.pop[shore] * 0.9);
+  if (n < LAW.few) return 0;
+  const from: City = { ...c, cell: shore };
+  const cul = c.cul || w.cul[shore];
+  const q = travel(w, from, { n, cul, rel: c.rel || w.rel[shore], why, k0: c.k0 ?? w.k0[shore], k1: c.k1 ?? w.k1[shore], from: c.id });
+  if (!q) return 0;
+  s.left[c.id] = w.year;
+  w.pop[shore] -= n;
+  return q.to;
+}
 function flee(w: World, c: City) {
   const s = w.flight!;
   if (w.year - (s.left[c.id] ?? -99) < LAW.calm) return;

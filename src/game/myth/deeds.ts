@@ -58,6 +58,23 @@ const TOLD: Partial<Record<TaleKind, Told>> = {
       (g, at) => `${g} washed ${at} because it had been asked for rain by two neighbours at the same time`,
     ],
   },
+  sunk: {
+    by: ['sea', 'death', 'mountain', 'moon'],
+    real: 'land that sank into the sea, and a town with it',
+    told: [
+      (g, at) => `${g} had been promised ${at}, long ago, by somebody who thought it would never come up`,
+      (g, at) => `${g} asked ${at} to be quiet for one night. It was a feast day`,
+      (g, at) => `${g} liked ${at} so much that nobody else was to have it`,
+    ],
+  },
+  risen: {
+    by: ['sea', 'mountain', 'moon', 'craft'],
+    real: 'land that came up out of the sea',
+    told: [
+      (g, at) => `${g} had left something at the bottom near ${at}, and lifted the whole sea floor to look for it`,
+      (g, at) => `${g} thought that ${at} could do with more room, and pulled`,
+    ],
+  },
   wave: {
     by: ['sea', 'moon', 'death'],
     real: 'a wave out of the sea',
@@ -137,7 +154,7 @@ export function memories(w: World, r: Religion, gods: Deity[]): Memory[] {
     const q = TOLD[t.k]!;
     const who = blamed(q.by, gods, t);
     out.push({
-      told: q.told[hash(r.id, t.y, 7) % q.told.length](gods[who].name, nearCity(w, t.c)),
+      told: q.told[hash(r.id, t.y, 7) % q.told.length](gods[who].name, t.of ? w.cities[t.of].name : nearCity(w, t.c)),
       real: `In year ${t.y} there was ${q.real}${agent(w, t)}`,
       y: t.y,
       who,
@@ -147,7 +164,7 @@ export function memories(w: World, r: Religion, gods: Deity[]): Memory[] {
   return out.sort((a, b) => a.y - b.y);
 }
 const weight = (t: Tale) =>
-  (t.g !== undefined ? 3 : 0) + (t.k === 'volcano' ? 3 : t.k === 'plague' ? 2 : t.k === 'quake' ? 1.5 : 1);
+  (t.g !== undefined ? 3 : 0) + (t.k === 'volcano' || t.k === 'sunk' ? 3 : t.k === 'plague' ? 2 : t.k === 'quake' ? 1.5 : 1);
 function blamed(by: Realm[], gods: Deity[], t: Tale): number {
   const real = t.g ? gods.findIndex(d => d.pan === t.g) : -1;
   if (real >= 0) return real;

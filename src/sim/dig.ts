@@ -10,6 +10,8 @@ import { end, moveCapital } from './realm';
 import { hash } from './rng';
 import { remember } from './tales';
 import { S, reshaped, type StaticMap } from './terrain';
+import { comesBack, goesUnder, tradeLost } from './drowned';
+import { isOn } from './rules';
 import type { City, World } from './types';
 
 /** A push: the province in the middle, how many provinces wide, and how often. Below zero it went down. */
@@ -161,6 +163,7 @@ function rise(w: World, was: StaticMap, cells: number[]) {
     ]),
     at,
   );
+  if (cells.length > 3) remember(w, 'risen', at, 0);
   for (const c of back.slice(0, 3)) {
     ev(
       w,
@@ -170,12 +173,14 @@ function rise(w: World, was: StaticMap, cells: number[]) {
       c.cell,
     );
   }
+  for (const c of back) comesBack(w, c);
 }
 /** Land that goes under. Those next to dry ground run. The others do not get the chance. */
 function sink(w: World, was: StaticMap, cells: number[]) {
   const m = w.m;
   let dead = 0;
   const towns: City[] = [];
+  const left: { c: City; shore: number; ran: number; dead: number }[] = [];
   const losers = new Set<number>();
   const at = cells.reduce((a, i) => (w.pop[i] > w.pop[a] ? i : a), cells[0]);
   const near = nearCity(w, at);
@@ -194,8 +199,10 @@ function sink(w: World, was: StaticMap, cells: number[]) {
     }
     dead += all - run;
     if (gone) {
-      dead += gone.pop * 0.7;
+      const drowned = gone.pop * 0.7;
+      dead += drowned;
       gone.dead = w.year;
+      left.push({ c: gone, shore, ran: Math.min(run, gone.pop * 0.3), dead: drowned });
       towns.push(gone);
     }
     if (w.own[i]) losers.add(w.own[i]);
@@ -220,7 +227,7 @@ function sink(w: World, was: StaticMap, cells: number[]) {
     'god',
     towns.length || dead > 20 ? 3 : 1,
     towns.length
-      ? `The ground sinks and the sea comes in over ${names}${towns.length > 3 ? ` and ${towns.length - 3} other towns` : ''}. ${many} are lost. At low tide you can hear the bells, or people say so`
+      ? `The ground sinks and the sea comes in over ${names}${towns.length > 3 ? ` and ${towns.length - 3} other ${towns.length === 4 ? 'town' : 'towns'}` : ''}. ${many} are lost. At low tide you can hear the bells, or people say so`
       : fresh(w, [
           `The land near ${near} goes under in one night. ${many} go with it`,
           `Fields near ${near} are sea now. ${many} did not wake in time`,
@@ -228,8 +235,16 @@ function sink(w: World, was: StaticMap, cells: number[]) {
     at,
   );
   const shore = ashore(m, at, j => !!m.land[j]);
-  if (shore >= 0) remember(w, 'flood', shore, 0);
+  if (shore >= 0 && !towns.length) remember(w, 'flood', shore, 0);
   index(w);
+  if (isOn(w, 'drowned')) {
+    left.sort((a, b) => b.dead - a.dead);
+    // The rest of the coast hears about the largest. The others are named on its page.
+    for (const [k, x] of left.entries()) {
+      if (k < 3) goesUnder(w, x.c, x.shore >= 0 ? x.shore : shore, x.ran, x.dead);
+      else x.c.sunk = { y: w.year, dead: x.dead };
+    }
+  }
   for (const id of losers) {
     const p = w.pol[id];
     if (p.died) continue;
@@ -251,7 +266,11 @@ function sink(w: World, was: StaticMap, cells: number[]) {
 /** A road that ends in water is a pier. A sea lane that ends in a hill is not anything. */
 function cutRoads(w: World, was: StaticMap) {
   const whole = (r: { path: number[] }) => r.path.every(i => was.land[i] === w.m.land[i]);
+  const cut: [City, City][] = [];
+  for (const r of w.routes) if (!whole(r)) cut.push([w.cities[r.a], w.cities[r.b]]);
   w.routes = w.routes.filter(whole);
+  const alive = cut.filter(([a, b]) => a && b && !a.dead && !b.dead);
+  if (alive.length && isOn(w, 'drowned')) tradeLost(w, alive);
   if (w.roads) w.roads = w.roads.filter(whole);
 }
 /** Beasts, forts and people with a page of their own go to the nearest place that suits them. */

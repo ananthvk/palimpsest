@@ -1,6 +1,6 @@
 # Every law
 
-Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not edit it by hand. There are 82 laws. The code word is the key in that table and in `src/sim/step.ts`. A number is read with `num(w, 'key.name')`, and can be set on the page of laws in the game.
+Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not edit it by hand. There are 83 laws. The code word is the key in that table and in `src/sim/step.ts`. A number is read with `num(w, 'key.name')`, and can be set on the page of laws in the game.
 
 ## The sky and the ground
 
@@ -171,6 +171,8 @@ Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not e
 - `claims` 1, from 0 to 6. How often priests take a feast over
 - `bans` 1, from 0 to 8. How often a ruler forbids the feast of another people
 - `riots` 1, from 0 to 8. How often a feast day under foreign rule ends in stones
+
+**Towns under the sea** (`drowned`, only in worlds with a nature of their own). Where the ground sank with a town on it, the town is still there. Survivors settle elsewhere, nets catch on roofs, scholars come to doubt it, and one day a diver goes to look.
 
 **People who run** (`flight`, only in worlds with a nature of their own). A town that is sacked, starved, burned or told how to pray loses people by the road. They walk to a town that may let them in, live there in a quarter of their own and teach what they know. Some go home, some are driven on, and most are from there one day.
 

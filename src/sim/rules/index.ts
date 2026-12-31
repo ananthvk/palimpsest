@@ -1,4 +1,5 @@
 // Reads and changes the laws of a world. The table is in list.ts.
+import { bendOf } from '../bends';
 import { ev } from '../core';
 import { chances } from '../rng';
 import type { World } from '../types';
@@ -9,7 +10,7 @@ export type RuleSet = Record<string, number>;
 export const ruleOf = (key: string): Rule | undefined =>
   Object.hasOwn(RULES, key) ? RULES[key as RuleKey] : undefined;
 /** A setting that is not the usual one. The word of the player goes before that of the teller. */
-const set = (w: World, path: string): number | undefined => w.rules?.[path] ?? w.telling?.laws[path];
+const set = (w: World, path: string): number | undefined => w.rules?.[path] ?? bendOf(w)?.laws[path] ?? w.telling?.laws[path];
 export const isOn = (w: World, key: RuleKey): boolean => (set(w, key) ?? usual(key)) !== 0;
 function numOf(path: string): Num | undefined {
   const [key, name] = path.split('.');

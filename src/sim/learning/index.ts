@@ -1,6 +1,7 @@
 // Knowledge lives in people, and people die. A master takes pupils, the pupils get most of it and add a little, and so a
 // craft walks through the centuries. Where a master dies with nobody taught, it ends there, and somebody has to work it
 // all out again. What a whole people can do is no more than what its masters can, times how many they reach.
+import { secret } from './secrets';
 import { C, V, ev, know, woven } from '../core';
 import { beginsAgain } from '../small-told';
 import { clamp } from '../dmath';
@@ -99,7 +100,7 @@ function add(w: World, c: City, craft: CraftKey, of: Master | null, way: Master[
   if (of) of.taught++;
   // The gifted find something new. It is theirs until they tell it.
   if (x.secrets.length < 4 && chance(w, how.fresh * (0.2 + 2 * clamp(x.skill - 0.55)))) {
-    const what = (CRAFTS[craft] as Craft).secret(w, cul, c.cell);
+    const what = secret(w, craft, cul, c.cell);
     if (!x.secrets.includes(what)) {
       x.secrets.push(what);
       x.skill = Math.min(1.4, x.skill + 0.07);

@@ -51,6 +51,7 @@ export function RulesPage({ close }: { close: () => void }) {
           goes on without it, from this year on.
         </p>
         <Told />
+          <Bent />
         {shut ? (
           <Shut />
         ) : (
@@ -119,6 +120,15 @@ function Told() {
       {list(false) && ` Less often: ${list(false)}.`} A law that you change yourself stays as you set it.
     </p>
   );
+}
+/** What a game changes about life for the sake of play. A world that is only watched has none of this. */
+function Bent() {
+  const says = E.f?.bend;
+  return says ? (
+    <p>
+      <b>This is a game, so some laws are bent.</b> {says} The Sandbox and every world that you only watch stay true to life.
+    </p>
+  ) : null;
 }
 /** Seventy laws make a long page, so each kind can be reached in one press. */
 const jumpTo = (g: Group) =>

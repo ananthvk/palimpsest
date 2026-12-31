@@ -161,6 +161,17 @@ function ending(w: World, c: City): string[] {
     {out.push(`In its last sixty years it was wrecked ${hits.length === 1 ? 'once' : `${hits.length} times`}`);}
   return out;
 }
+/** What the people above still know about a town in the sea. */
+function below(w: World, c: City): string[] {
+  const s = c.sunk!;
+  const out: string[] = [];
+  const kin = (w.flight?.all ?? []).filter(q => !q.end && q.from === c.id).map(q => V(w.cities[q.to]));
+  if (kin.length) out.push(`People from here still live together in ${join(kin)}`);
+  if (s.heard) out.push(`Something was last heard or brought up from it in ${s.heard}`);
+  if (s.doubt && !s.seen) out.push(`Since ${s.doubt} scholars have said that it never existed`);
+  if (s.seen) out.push(`Divers from ${V(w.cities[s.by!])} went down to look in ${s.seen}`);
+  return out;
+}
 function since(w: World, c: City): string[] {
   const out: string[] = [];
   if (!c.dead) return out;
@@ -168,8 +179,11 @@ function since(w: World, c: City): string[] {
   out.push(
     above
       ? `${V(above)} was built on top of it in ${above.founded}`
-      : `Nothing has been built on it for ${years(w.year - c.dead)}`,
+      : c.sunk
+        ? `It has been under the sea for ${years(w.year - c.dead)}. ${Math.max(1, Math.round(c.sunk.dead * 10) / 10)} thousand people went with it`
+        : `Nothing has been built on it for ${years(w.year - c.dead)}`,
   );
+  if (c.sunk) out.push(...below(w, c));
   if (c.dug) out.push(`People last dug here in ${c.dug}`);
   for (const h of w.souls?.haunts ?? []) {
     if (h.cell !== c.cell) continue;

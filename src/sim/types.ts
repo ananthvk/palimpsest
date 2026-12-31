@@ -277,6 +277,7 @@ export interface City {
   /** What it can get, what it has built and what goes wrong in it. See town/. */ civic?: import('./town').Civic;
   /** What its houses are made of and in which style, now and before. See building/. */ built?: import('./building').Built;
   /** Times it burned by itself. */ fires?: number;
+  /** It lies under the sea. See drowned.ts. */ sunk?: import('./drowned').Drowned;
   /** What was done to it: [year, share destroyed, how]. */ scars?: [number, number, string][];
   /** What it built against calamities, and when. See calamity/index.ts. */ guards?: Record<string, number>;
   /** What changed for it, year by year. See annals.ts. */ annals?: import('./annals').Annals;
@@ -426,6 +427,7 @@ export interface World {
   battles: number[];
   /** This year's fights: attacker, defender, place. */ clash: number[];
   /** What the teller of the history has in mind. See tellers.ts. */ telling?: import('./tellers').Told;
+  /** The game mode whose bends are in force. Absent in every world that is only watched. See bends.ts. */ bend?: import('./bends').BendKey;
   /** Laws that were changed. Absent means all are as usual. See rules/. */ rules?: Record<string, number>;
   /** Somebody asked to be allowed everything in a game. */ cheats?: boolean;
   /** Player-set strength of each law, 1 is natural. See laws.ts. */ laws: number[];

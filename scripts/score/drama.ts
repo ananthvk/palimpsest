@@ -27,7 +27,7 @@ export function openDiary(): Diary {
   return { great: [], kinds: {}, told: new Map(), lines: 0, stale: 0, leads: 0, leader: 0, land: new Map() };
 }
 /** A line without its names and numbers, to see whether it was told before. */
-const bones = (s: string) =>
+export const bones = (s: string) =>
   s
     .replace(/<[^>]*>|\{[^}]*\}|\[[^\]]*\]/g, 'X')
     .replace(/(?<!^)\b\p{Lu}[\p{L}’'-]*/gu, 'X')

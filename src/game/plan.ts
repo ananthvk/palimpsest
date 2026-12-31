@@ -10,6 +10,7 @@ export interface PlanIn {
   founded: number;
   now: number;
   dead: number;
+  /** It lies under the sea. */ sunk?: boolean;
   pop: number;
   /** When it grew, to what size, with what tools, and whether they could build walls: [year, thousands, era, 1 or 0]. */ rings: [
     number,

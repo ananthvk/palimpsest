@@ -6,7 +6,7 @@ import { P, V, cellsOf, ev, fresh, index, upper } from './core';
 import { apart } from './around';
 import { clamp } from './dmath';
 import { hooks } from './hooks';
-import { relOf, secede } from './realm';
+import { foes, relOf, secede } from './realm';
 import { chance, hash } from './rng';
 import { L } from './laws';
 import { num } from './rules';
@@ -285,7 +285,7 @@ function together(w: World, p: Polity, away: Polity[]) {
   if (away.length < 2) return;
   for (const a of away) {
     for (const b of away) {
-      if (a === b) continue;
+      if (a === b || foes(w, a.id, b.id)) continue;
       const r = relOf(a, b.id);
       r.ally = true;
       r.op = Math.max(r.op, 0.55);

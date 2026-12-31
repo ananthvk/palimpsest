@@ -39,7 +39,7 @@ import { FictionPage } from './Fiction';
 import { TownWaste, WastePage } from './Waste';
 import { RealmFooting } from './Footing';
 import { E, useEngine, type Sel } from './engine';
-import { ClimateHere } from './Climate';
+import { ClimateHere, OldGround } from './Climate';
 import { LawHere, Laws } from './Laws';
 import { BeastPage } from './BeastPage';
 import { EventPage } from './Event';
@@ -100,7 +100,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], [topic: string, sections: Sec
     ['Work and trade', [TownClasses, Market, Larder, TownHouses, TownHands]],
     ['Built and kept', [TownWaters, TownBuild, CityArt, TownRelics, CityNames]],
   ],
-  cell: [['This place', [PlaceWaters, GrowsHere, LifeHere, ClimateHere, LawHere]]],
+  cell: [['This place', [PlaceWaters, GrowsHere, LifeHere, ClimateHere, OldGround, LawHere]]],
 };
 /** Pages of their own for kinds of thing that the inspector does not know by heart. */
 export const PAGES: Partial<Record<Sel['kind'], ComponentType<{ s: Sel }>>> = {

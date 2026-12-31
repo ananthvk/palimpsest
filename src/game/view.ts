@@ -84,6 +84,7 @@ export function planIn(w: World, t: City, deep = true): PlanIn {
     founded: t.founded,
     now: t.dead || w.year,
     dead: t.dead,
+    sunk: !!t.sunk,
     pop: t.pop,
     rings: growing(w, t),
     scars: t.scars,
@@ -133,6 +134,7 @@ export function cityView(w: World, t: City): CityView {
     siege: foes > 2,
     plague: w.plag[i] > 0,
     dead: !!t.dead,
+    sunk: !!t.sunk,
     golden: !!p?.golden,
     wonders: t.wonders.map(q => ({ kind: q.kind, gone: !!q.gone })),
   };

@@ -1002,7 +1002,7 @@ function City({ s }: { s: Sel }) {
           <>
             {v.gloss ? `“${v.gloss}”. ` : ''}
             {v.dead
-              ? `Founded ${when(v.founded)}, abandoned ${when(v.dead)}`
+              ? `Founded ${when(v.founded)}, ${v.sunk ? `under the sea since year ${v.dead}` : `abandoned ${when(v.dead)}`}`
               : `Founded in year ${v.founded}`}
             . {whereabouts(E.cities.get(s.id)?.cell)}
           </>
@@ -1141,11 +1141,13 @@ function Buried({ d }: { d: CityD }) {
             </Go>{' '}
             stands on top of it now.
           </>
+        ) : d.v.sunk ? (
+          'The sea stands over it.'
         ) : (
           'Nothing has been built on it since.'
         )}
       </p>
-      <p>
+      {!d.v.sunk && <p>
         {d.buried.length ? (
           <>
             It knew things the people here do not: {d.buried.join(', ')}.{' '}
@@ -1156,8 +1158,8 @@ function Buried({ d }: { d: CityD }) {
         ) : (
           'The people here already know everything it knew.'
         )}
-      </p>
-      {!E.f?.game && !payer(E.f) && (
+      </p>}
+      {!E.f?.game && !payer(E.f) && !d.v.sunk && (
         <button
           onClick={() => {
             E.arm('unearth');

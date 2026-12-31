@@ -51,6 +51,12 @@ export function pressLand(c: number) {
     return;
   }
   if (!E.m.land[c]) {
+    // A drowned town lies in the water, and is pressed like any other ruin.
+    const lost = townAt(c);
+    if (lost) {
+      E.select({ kind: 'city', id: lost });
+      return;
+    }
     const water = waterOf(c);
     E.select(water === undefined ? null : { kind: 'water', id: water });
     return;

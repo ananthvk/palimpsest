@@ -755,7 +755,7 @@ export function drawCity(c: HTMLCanvasElement, v: CityView, scale = 2) {
     }
     g.restore();
   }
-  if (v.dead) {
+  if (v.dead && !v.sunk) {
     for (let k = 0; k < 9; k++) tree(VW / 2 + (R() - 0.5) * half * 2, base + 2 + R() * 4, 12 + R() * 12);
   }
   if (v.siege && !v.dead) {
@@ -808,6 +808,10 @@ export function drawCity(c: HTMLCanvasElement, v: CityView, scale = 2) {
       g.stroke();
     }
   }
+  if (v.sunk) {
+    flood(g, R, VW, VH);
+    return;
+  }
   if (!v.siege) {
     for (let k = 0; k < 5; k++) {
       const x = 60 + R() * 220;
@@ -820,8 +824,51 @@ export function drawCity(c: HTMLCanvasElement, v: CityView, scale = 2) {
     }
   }
 }
+/** The sea over a drowned town: green water, light from above, weed on the walls and fish in the streets. */
+function flood(g: CanvasRenderingContext2D, R: () => number, wide: number, high: number) {
+  const water = g.createLinearGradient(0, 0, 0, high);
+  water.addColorStop(0, 'rgba(120,186,186,.55)');
+  water.addColorStop(1, 'rgba(22,72,88,.8)');
+  g.fillStyle = water;
+  g.fillRect(0, 0, wide, high);
+  for (let k = 0; k < 6; k++) {
+    const x = R() * wide;
+    const w = 8 + R() * 18;
+    g.fillStyle = 'rgba(230,250,240,.09)';
+    g.beginPath();
+    g.moveTo(x, 0);
+    g.lineTo(x + w, 0);
+    g.lineTo(x + w * 2.2 - 50, high);
+    g.lineTo(x - 50, high);
+    g.fill();
+  }
+  g.lineWidth = 1.6;
+  for (let k = 0; k < 16; k++) {
+    const x = R() * wide;
+    const tall = 14 + R() * 30;
+    g.strokeStyle = k % 2 ? 'rgba(38,92,72,.9)' : 'rgba(64,118,78,.8)';
+    g.beginPath();
+    g.moveTo(x, high);
+    g.bezierCurveTo(x - 7, high - tall * 0.3, x + 8, high - tall * 0.6, x + (R() - 0.5) * 8, high - tall);
+    g.stroke();
+  }
+  for (let k = 0; k < 11; k++) {
+    const x = R() * wide;
+    const y = 30 + R() * (high - 60);
+    const size = 3 + R() * 4;
+    const way = R() < 0.5 ? 1 : -1;
+    g.fillStyle = k % 4 ? 'rgba(214,232,222,.85)' : 'rgba(226,150,84,.9)';
+    g.beginPath();
+    g.ellipse(x, y, size, size * 0.42, 0, 0, 7);
+    g.moveTo(x - way * size * 0.7, y);
+    g.lineTo(x - way * size * 1.7, y - size * 0.5);
+    g.lineTo(x - way * size * 1.7, y + size * 0.5);
+    g.fill();
+  }
+}
 /** One plain sentence on what the picture shows, for the caption and for anyone who cannot see it. */
 export function cityWords(v: CityView): string {
+  if (v.sunk) return 'Fish go in and out of the windows, and light comes down through the green water';
   if (v.dead) return 'Trees grow through the roofs, and nobody comes to cut them';
   const size =
     v.pop > 1500

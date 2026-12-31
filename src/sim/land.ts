@@ -30,7 +30,7 @@ import { P, C, F, V, LAW, addCul, addRel, ev, forget, holder, kin, know, learn, 
 import { joined, lastPrayer, quakes } from './small-told';
 import { addCulture, traitsFor } from './create';
 import { creole, daughter, faithName, godName, langDist, personName, landName } from './language';
-import type { Culture, Religion, World } from './types';
+import type { City, Culture, Religion, World } from './types';
 import type { StaticMap } from './terrain';
 import { fresh, ink, the, woven } from './core';
 import { burials } from './tellings';
@@ -119,7 +119,7 @@ export function quake(w: World, c: number, volcano: boolean) {
     );
   }
 }
-export function nearCity(w: World, c: number): string {
+export function nearTown(w: World, c: number): City | undefined {
   let b = 0;
   let bd = 150;
   for (let k = 1; k < w.cities.length; k++) {
@@ -131,7 +131,11 @@ export function nearCity(w: World, c: number): string {
       b = k;
     }
   }
-  return b ? V(w.cities[b]) : `the ${w.cultures[w.cul[c]]?.adj ?? 'empty'} country`;
+  return b ? w.cities[b] : undefined;
+}
+export function nearCity(w: World, c: number): string {
+  const town = nearTown(w, c);
+  return town ? V(town) : `the ${w.cultures[w.cul[c]]?.adj ?? 'empty'} country`;
 }
 interface Ring {
   cells: Int32Array;

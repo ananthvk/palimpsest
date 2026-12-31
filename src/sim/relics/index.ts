@@ -234,6 +234,17 @@ function forge(w: World, m: Master, c: City, cul: Culture, p: Polity | null) {
   );
 }
 
+/** What lies lost at a place, the most famous first. */
+export const lostAt = (w: World, cell: number): Relic[] =>
+  (w.relics?.all ?? [])
+    .filter(x => !x.gone && x.keep.in === 'lost' && x.keep.id === cell)
+    .sort((a, b) => b.fame - a.fame || a.id - b.id);
+/** Something lost is found, and a town keeps it. */
+export function raise(w: World, x: Relic, city: number, how: string) {
+  x.fame = clamp(x.fame + 0.25);
+  move(w, x, { in: 'town', id: city }, how);
+}
+
 /* ---- Carrying ---- */
 function lose(w: World, x: Relic, cell: number, s: string) {
   move(w, x, { in: 'lost', id: cell }, s);

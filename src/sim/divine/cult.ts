@@ -281,6 +281,7 @@ function fromRuins(w: World) {
 }
 const WOE_AUTH: Record<string, AuthKey[]> = {
   flood: ['river', 'death', 'sea'],
+  sunk: ['sea', 'death', 'memory'],
   gale: ['wind', 'storm', 'death'],
   wave: ['sea', 'storm', 'death'],
   slide: ['mountain', 'death', 'river'],

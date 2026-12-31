@@ -1,5 +1,6 @@
 // The Pantheon: four gods live on what people believe. Each year of worship is power, and power is spent on the same
 // miracles the player has. A god is nothing but the faiths that descend from the voice its first people heard.
+import { heardAs } from './bends';
 import { apart } from './around';
 import { clamp, dpow } from './dmath';
 import { MINDS, worth } from './minds';
@@ -145,6 +146,7 @@ export function openPantheon(w: World, hard = 1, wise = false, free = false) {
     prayers: [],
     prayerId: 0,
   };
+  if (!free) w.bend = 'pantheon';
 }
 export function choosePeople(w: World, cul: number, name: string) {
   const pan = w.pan!;
@@ -626,7 +628,7 @@ export function pantheon(w: World) {
     !!pan.league && pan.league.g !== g.id && !(pan.league.g === you && friends(w, pan, g.id));
   for (const g of G) {
     if (g.fell) continue;
-    g.income = worship(pan, g) * (sworn(g) ? 1.4 : 1) * (g.heard ?? 1);
+    g.income = worship(pan, g) * (sworn(g) ? 1.4 : 1) * (g.heard ?? 1) * heardAs(w, g.share, G.length);
     g.power = pan.free ? reservoir(g) : Math.min(PAN_CAP, g.power + g.income);
     if (g.worn) {
       for (const k in g.worn) {

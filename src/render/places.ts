@@ -297,6 +297,24 @@ function columns(g: G, x: number, y: number, k: number, h: number) {
   g.stroke();
   g.restore();
 }
+/** Water over the feet of the columns, for a town that went under. */
+function ripples(g: G, x: number, y: number, k: number) {
+  g.save();
+  g.translate(x, y);
+  g.scale(k, k);
+  g.lineWidth = 2;
+  for (const [row, color] of [[-3.5, '#e6f3f3'], [-0.5, '#7fb4bd'], [2.5, '#e6f3f3']] as const) {
+    g.strokeStyle = color;
+    g.beginPath();
+    g.moveTo(-11, row);
+    for (let q = -11; q < 11; q += 5.5) {
+      g.quadraticCurveTo(q + 1.4, row - 2.4, q + 2.75, row);
+      g.quadraticCurveTo(q + 4.1, row + 2.4, q + 5.5, row);
+    }
+    g.stroke();
+  }
+  g.restore();
+}
 export function drawRuins(s: Look, at: Placed) {
   const { g, cam } = s;
   const k = Math.min(1.4, 0.3 + cam.z * 0.04);
@@ -306,7 +324,10 @@ export function drawRuins(s: Look, at: Placed) {
     at.board.add(box);
     g.save();
     g.globalAlpha = 0.85;
-    appear(g, r.p, r.x, r.y, () => columns(g, r.x, r.y, k, r.c.cell % 5));
+    appear(g, r.p, r.x, r.y, () => {
+      columns(g, r.x, r.y, k, r.c.cell % 5);
+      if (r.c.sunk) ripples(g, r.x, r.y, k);
+    });
     g.restore();
     if (cam.z < 11 || r.p < 0.7) continue;
     g.font = `italic 500 12.5px ${s.font}`;

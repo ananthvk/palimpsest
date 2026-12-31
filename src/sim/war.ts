@@ -41,9 +41,12 @@ import {
   take,
   styleOf,
   crown,
+  houseFalls,
+  newDyn,
   closeReign,
 } from './realm';
 import { nearCity } from './land';
+import { aftermath, pretexts } from './pretexts';
 import { aid } from './fiction/aid';
 import type { Ev, Polity, War, World } from './types';
 
@@ -131,7 +134,7 @@ export function diplomacy(w: World) {
     if (near.length && chance(w, 0.06)) {
       const [q, r] = pick(w, near);
       const o = w.pol[q];
-      if (r.op > 0.25 && !r.ally && !p.over && !o.over && near.filter(x => x[1].ally).length < 2) {
+      if (r.op > 0.25 && !r.ally && !foes(w, id, q) && !p.over && !o.over && near.filter(x => x[1].ally).length < 2) {
         r.ally = true;
         relOf(o, id).ally = true;
         if (p.cells + o.cells > 160) ev(w, 'state', 1, `${P(p)} and ${P(o)} swear an alliance`, p.cap);
@@ -266,12 +269,20 @@ function vassal(w: World, p: Polity) {
   p.gold -= t;
   o.gold += t;
   if (p.bond === 'union' && w.year - p.ruler.from > 0 && o.ruler.name !== p.ruler.name) {
-    p.ruler = { ...o.ruler, from: w.year, deeds: [] };
-    if (chance(w, 0.16)) {
+    // The shared crown passes with its house. It ends where the other realm has no crown left to share.
+    const shared = monarchic(o.gov);
+    if (shared) {
+      p.ruler = { ...o.ruler, from: w.year, deeds: [] };
+      if (p.dyn !== o.dyn) houseFalls(w, p.dyn, p.id);
+      p.dyn = p.ruler.dyn;
+    }
+    if (!shared || chance(w, 0.16)) {
       p.over = 0;
       p.bond = '';
-      p.ruler = newRuler(w, p.cul, p.dyn);
-      crown(w, p, p.ruler);
+      const own = newRuler(w, p.cul, 0);
+      own.dyn = newDyn(w, p.cul, p.id, own.name);
+      houseFalls(w, p.dyn, p.id);
+      crown(w, p, own);
       ev(w, 'ruler', 1, `The crowns part: ${P(p)} chooses its own ruler and leaves ${P(o)}`, p.cap);
       return;
     }
@@ -410,15 +421,7 @@ function greed(w: World, a: Polity, d: Polity): string {
   if (big && big.pop > 25) {
     o.push(`${me} has seen the markets of ${V(big)}`, `whoever holds ${V(big)} never goes hungry`);
   }
-  if (a.cells > d.cells * 4) {
-    o.push(
-      'it is small and it is next door',
-      'the map looks untidy without it',
-      'an envoy was laughed at',
-      'someone moved a boundary stone',
-      'no one will come to help it',
-    );
-  }
+  o.push(...pretexts(w, a, d));
   if (a.cells < d.cells * 0.7) {
     o.push(`${me} would rather die than stay small`, `${me} has been called a petty king once too often`);
   }
@@ -429,8 +432,7 @@ function greed(w: World, a: Polity, d: Polity): string {
     : fresh(w, [
         `${me} wants more`,
         `${me} dreamed of it`,
-        'the harvest was good and the young men are bored',
-        'a hunting party crossed the wrong river',
+        ...(w.boon[a.cap] > 1.05 ? ['the harvest was good and the young men are bored'] : []),
       ]);
 }
 /** The part of a province's people that dies when an army fights over it for a year. */
@@ -904,7 +906,7 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
           w,
           'war',
           got > 55 ? 2 : 1,
-          woven(w, ...wonPeace(known, P(X), P(L), took, w.year - W.from)),
+          woven(w, ...wonPeace(known, P(X), P(L), took, w.year - W.from, got ? aftermath(w, W, X, L, got) : [])),
           L.cap,
         );
       }

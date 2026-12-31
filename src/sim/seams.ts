@@ -7,6 +7,7 @@ import { earthGoods } from './earth';
 import { C, P, ev, fresh, know } from './core';
 import { isOn } from './rules';
 import { TK } from './tech';
+import { hides, oldWorld } from './oldworld';
 import { nearCity } from './land';
 import type { StaticMap } from './terrain';
 import type { World } from './types';
@@ -53,13 +54,14 @@ export function deep(m: StaticMap): Uint8Array {
   if (a) return a;
   a = new Uint8Array(m.n);
   const real = m.cfg.shape === 'earth';
+  const before = real ? null : oldWorld(m);
   for (const i of m.landCells) {
     const g = { rng: hash(m.cfg.seed, i, 91) | 0 };
     const high = m.biome[i] === B.Mountain || m.elev[i] > 0.45 || m.fault[i] < 0.05;
     const basin = m.elev[i] < 0.2;
     const kinds: [R, number][] = [
-      [R.Coal, basin ? 3 : 1],
-      [R.Oil, basin ? 2.6 : 0.3],
+      [R.Coal, before ? 5 * hides(before.coal, i) : basin ? 3 : 1],
+      [R.Oil, before ? 1.9 * hides(before.oil, i) : basin ? 2.6 : 0.3],
       [R.Iron, 1.6],
       [R.Copper, high ? 1.6 : 0.5],
       [R.Gold, high ? 0.7 : 0.15],
@@ -78,7 +80,9 @@ export function deep(m: StaticMap): Uint8Array {
       at -= k;
       if (at > 0) continue;
       const least = r === R.Heavy || r === R.Rare ? 1 : 0;
-      a[i] = r | (Math.min(2, least + rint(g, 3)) << 5);
+      const bed = r === R.Coal ? before?.coal : r === R.Oil ? before?.oil : undefined;
+      const down = bed ? Math.floor(bed.cover[i] * 1.1) : least + rint(g, 3);
+      a[i] = r | (Math.min(2, down) << 5);
       break;
     }
   }

@@ -22,7 +22,7 @@ export function woesPage(w: World): WoesD {
       .slice(0, 24)
       .map(b => ({
         y: b.y,
-        name: all[b.k]?.name ?? ACCIDENTS[b.k]?.name ?? b.k,
+        name: all[b.k]?.name ?? ACCIDENTS[b.k]?.name ?? (b.k === 'sunk' ? 'Land that sank' : b.k),
         at: b.at,
         cell: b.c,
         dead: b.dead,

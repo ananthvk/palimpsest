@@ -1,5 +1,6 @@
 // Warmth, rain and wind: for one place on its page, and the key to the climate map.
 import { weatherAt } from '../game/climates';
+import { oldGround } from '../game/oldground';
 import { E } from './engine';
 
 const degrees = (t: number) => `${Math.round(t) || 0}°C`;
@@ -74,6 +75,18 @@ export function ClimateHere({ id }: { id: number }) {
       </dl>
       <h3>The ground</h3>
       <GroundHere id={id} />
+    </section>
+  );
+}
+/** What the place was before there was anybody to see it. */
+export function OldGround({ id }: { id: number }) {
+  const m = E.m;
+  const told = m && oldGround(m, id, E.f?.live.res[id] ?? 0);
+  if (!told) return null;
+  return (
+    <section>
+      <h3>Before anybody came</h3>
+      <p>{told}</p>
     </section>
   );
 }

@@ -132,6 +132,7 @@ export interface CityV {
   cell: number;
   pop: number;
   founded: number;
+  /** The year the sea came in over it, while it lies there. */ sunk?: number;
   dead: number;
   /** What pulls its carts where magic does: made creatures, or nothing at all. */ hauls?: 'golem' | 'air';
   cap: boolean;
@@ -179,6 +180,7 @@ export interface Frame {
   clash: number[];
   laws: number[];
   rules?: Record<string, number>;
+  /** How this game bends the laws for the sake of play, in words. See bends.ts. */ bend?: string;
   /** Laws as the teller of the history has them now, and its mood. */ telling?: { laws: Record<string, number>; mood?: string; since: number };
   /** What lies in the ground and has no name yet, because nobody has had a use for it. */ nameless: number[];
   cheats?: boolean;

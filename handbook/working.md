@@ -33,7 +33,8 @@ The repo is the only memory. **Every wish of the owner becomes a row in [request
 5. **Look at samples.** A small script that prints twenty of the new lines finds more than a test.
 6. **Check:** `npm run check`, `npm run lint`, and `npm test` once at the end. The suite takes five to nine minutes. On a failure run only that file again.
 7. **Write it down:** a note in `handbook/inbox/<topic>.md`, then `python3 scripts/land.py "Row that is done"`. Update `GUIDE.md` when a player would notice, and [roadmap.md](roadmap.md) always.
-8. **Commit and push.** A title, an empty line, and what changed and why.
+8. **Commit and push.** A title, an empty line, and what changed and why. The owner asked for the description by name: a title alone is not enough.
+9. **See that it went live.** Cloudflare Pages builds every push to `main` by itself and reports on the commit (`gh api repos/{owner}/{repo}/commits/<commit>/check-runs`, or the green tick on GitHub). Then open the live site once. A build that fails leaves the old site up, so nobody notices by looking.
 
 ## Which script for what
 

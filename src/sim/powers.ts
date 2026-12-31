@@ -11,7 +11,8 @@ import { chance, hash, pick } from './rng';
 import { setRule } from './rules';
 import { setLaw } from './laws';
 import { raise } from './wonders';
-import { C, F, P, V, addCul, addRel, cellsOf, ev, index, know, learn, fresh, scar } from './core';
+import { C, F, P, V, addCul, addRel, cellsOf, ev, index, know, learn, fresh, scar, woven } from './core';
+import { blessed, parched, shadowed, struck } from './miracles-told';
 import { disk, invent, nearCity, plague, prophet, quake } from './land';
 import { addCity, blank, civilWar, closeReign, crown, life, newRuler, relOf, revolt, take } from './realm';
 import { peace, war } from './war';
@@ -493,24 +494,13 @@ export function act(w: World, x: Act): string {
         w.unrest[j] *= 1 - 0.5 * f;
         if (w.city[j]) w.cities[w.city[j]].pop *= 1 + 0.1 * f;
       });
-      say([
-        `Heaven smiles on ${at}. The granaries overflow`,
-        `The wheat around ${at} grows taller than the men who cut it`,
-        `Rain comes to ${at} exactly when it is asked for`,
-        `Every cow near ${at} has twins. The farmers are polite about it`,
-        `${at} brings in the best harvest anyone can remember, and argues about where to put it`,
-      ]);
+      say(woven(w, ...blessed(at)));
       break;
     case 'drought':
       disk(w, i, r, (j, f) => {
         w.boon[j] *= 1 - 0.8 * f;
       });
-      say([
-        `The rain stops falling around ${at}`,
-        `The wells of ${at} give up one by one`,
-        `Clouds come as far as ${at}, look down, and turn back`,
-        `The river near ${at} shrinks to a path of warm stones`,
-      ]);
+      say(woven(w, ...parched(at)));
       break;
     case 'plague':
       w.immu[i] = 0;
@@ -523,7 +513,7 @@ export function act(w: World, x: Act): string {
         if (f) disk(w, i, 6, (j, q) => addRel(w, j, f, 0.35 * q));
       }
       plague(w, i);
-      say(`A shadow passes over ${at}`, i, 1);
+      say(woven(w, ...shadowed(at)), i, 1);
       break;
     case 'heal':
       disk(w, i, r, j => {
@@ -683,7 +673,7 @@ export function act(w: World, x: Act): string {
       ]);
       break;
     case 'smite':
-      say(`Lightning finds ${p!.ruler.name} of ${P(p!)} under a clear sky`, p!.cap);
+      say(woven(w, ...struck(`${p!.ruler.name} of ${P(p!)}`)), p!.cap);
       life(w, p!, true);
       if (!p!.died) {
         p!.legit = clamp(p!.legit - 0.2, 0.02, 1);

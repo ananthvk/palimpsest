@@ -276,6 +276,9 @@ function vassal(w: World, p: Polity) {
       p.cells > 50 ? 2 : 1,
       fresh(w, [
         `${P(o)} absorbs ${P(p)} after ${yrs} years of ${p.bond === 'union' ? 'shared rule' : 'overlordship'}`,
+        `The last office of ${P(p)} is closed after ${yrs} years beside ${P(o)}. The clerks are taken over, with their chairs`,
+        `${P(p)} becomes a province of ${P(o)}. It had felt like one for ${yrs} years`,
+        `The seal of ${P(p)} is sent to ${P(o)} in a box, ${yrs} years after the oath`,
         `After ${yrs} years under ${P(o)}, no one in ${P(p)} notices the day the border posts come down`,
         `A clerk crosses out ${P(p)} and writes ${P(o)}. It took ${yrs} years and no battle at all`,
       ]),

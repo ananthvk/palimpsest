@@ -1,9 +1,9 @@
 // Prophecy, as it reaches a ruler: in words that are always true, and nearly always misunderstood. A pious ruler asks
 // before a war, hears what it hopes to hear, and marches a little surer. When the war is over everyone sees what was
 // really said. Every line here is true whichever side wins, and that is the whole trick.
-import { F, P, ev } from '../core';
+import { F, P, ev, fresh, woven } from '../core';
 import { clamp } from '../dmath';
-import { chance, pick } from '../rng';
+import { chance, rint } from '../rng';
 import type { Polity, War, World } from '../types';
 
 export interface Omen {
@@ -91,6 +91,120 @@ const LINES: Omen[] = [
     'It was right about that',
     'So far',
   ),
+  o(
+    'Your name will be cut in stone',
+    'Over the gate, I hope',
+    'It was a large stone',
+    'It was a gravestone, and well made',
+    'The mason ran out of money after the first half',
+  ),
+  o(
+    'Mothers will name their sons after you',
+    'Naturally',
+    'There were four of them in one class',
+    'So that somebody would live up to it this time',
+    'A few did, and shortened it',
+  ),
+  o(
+    'The enemy will come to your table',
+    'To beg',
+    'They did, and the soup was cold on purpose',
+    'They ate well, and stayed',
+    'Both sides ate. Nobody spoke',
+  ),
+  o(
+    'You will not need to walk back',
+    'I will ride',
+    'On a white horse',
+    'On a cart, under a cloth',
+    'There was a boat',
+  ),
+  o(
+    'Count the birds over the field and you will know',
+    'There will be many',
+    'There were many. They follow the winner too',
+    'There were many. That is what they come for',
+    'Nobody remembered to count',
+  ),
+  o(
+    'One of the two will be forgotten',
+    'The other one',
+    'People already ask what the other one was called',
+    'It was a short list',
+    'Both, within a generation',
+  ),
+  o(
+    'Your spears will come back lighter',
+    'From use',
+    'They had been used',
+    'They had been dropped',
+    'Rust, mostly',
+  ),
+  o(
+    'It will be decided by a door',
+    'I will bring a ram',
+    'It was left open, and somebody had paid for that',
+    'It was the one behind the army',
+    'It was the door of the treasury, and it was shut',
+  ),
+  o(
+    'Heaven has already chosen',
+    'I thought so',
+    'It had',
+    'It had not said whom, and nobody had asked',
+    'It seems to have changed its mind twice',
+  ),
+  o(
+    'You will see the sea',
+    'Theirs, then',
+    'It was very blue',
+    'From a ship, leaving',
+    'On a map, at the talks',
+  ),
+  o(
+    'The old will bury the young',
+    'That is war',
+    'It was, and they did, and there was a parade afterwards',
+    'It was, and they did',
+    'It was, and they did, and nothing had changed',
+  ),
+  o(
+    'Ask again when the snow comes',
+    'By then it will be over',
+    'It was over by then, and nobody asked',
+    'By then there was nobody to ask on behalf of',
+    'They did, and got the same answer',
+  ),
+  o(
+    'The first to laugh will not be the last',
+    'Then I will laugh later',
+    'It was a long, loud laugh',
+    'It was somebody else’s',
+    'Nobody found it funny by the end',
+  ),
+  o(
+    'Your enemy fears what you have forgotten',
+    'They fear me',
+    'They did, and it was enough',
+    'It was the bridge',
+    'It was the bill',
+  ),
+];
+/** How the question is put. Every answer follows in the same breath. */
+const asking = (r: string, p: string, d: string, f: string): string[] => [
+  `Before marching on ${d}, ${r} of ${p} asks the priests of ${f} how it will go`,
+  `${r} of ${p} cannot sleep, and has the priests of ${f} woken too. It is about ${d}`,
+  `The army of ${p} is ready for ${d}. ${r} makes it wait a day, because the priests of ${f} have not spoken yet`,
+  `${r} of ${p} sends a gift to the priests of ${f}, and then a question about ${d}, in that order`,
+  `In front of everybody ${r} of ${p} kneels and asks ${f} for a word about ${d}. There is a pause`,
+  `The priests of ${f} have sent ${r} of ${p} no message about ${d}, so ${r} goes to fetch one`,
+  `${r} of ${p} has decided to march on ${d}, and asks the priests of ${f} whether to`,
+];
+const ANSWERS = (say: string, read: string, r: string): string[] => [
+  `. "${say}," they say. "${read}," says ${r}`,
+  `. The answer takes until evening: "${say}." "${read}," says ${r}, and sleeps well`,
+  `. "${say}." ${r} nods. "${read}"`,
+  `. They look at each other for a while. "${say}," says the oldest. "${read}," says ${r}, already in the saddle`,
 ];
 /** Before the march. What was said is kept with the war until it is over. */
 export function ask(w: World, W: War, a: Polity, d: Polity) {
@@ -98,15 +212,7 @@ export function ask(w: World, W: War, a: Polity, d: Polity) {
   const f = w.religions[a.rel];
   if (!f || r.beast !== undefined || r.piety < 0.45 || f.zeal < 0.25) return;
   if (!chance(w, r.piety * (0.25 + 0.5 * f.zeal))) return;
-  const k = Math.min(
-    LINES.length - 1,
-    Math.floor(
-      pick(
-        w,
-        LINES.map((_, i) => i),
-      ),
-    ),
-  );
+  const k = rint(w, LINES.length);
   W.omen = { k, by: r.name, rel: f.id };
   // Whoever believes that heaven is on their side marches with a steadier step.
   a.legit = clamp(a.legit + 0.04);
@@ -115,7 +221,7 @@ export function ask(w: World, W: War, a: Polity, d: Polity) {
     w,
     'faith',
     a.cells + d.cells > 200 ? 2 : 1,
-    `Before marching on ${P(d)}, ${r.name} of ${P(a)} asks the priests of ${F(f)} how it will go. "${x.say}," they say. "${x.read}," says ${r.name}`,
+    woven(w, asking(r.name, P(a), P(d), F(f)), ANSWERS(x.say, x.read, r.name)),
     a.cap,
   );
 }
@@ -135,8 +241,16 @@ export function reckon(w: World, W: War, win: 'a' | 'd' | '') {
     'faith',
     A.peak > 90 ? 2 : 1,
     win === 'a'
-      ? `The ${W.name} is won, as the priests had said. "${x.say}." ${end}. ${f ? `The temples of ${F(f)} fill up` : ''}`.trim()
-      : `People go back to what ${m.by} was told before the ${W.name}: "${x.say}." ${end}`,
+      ? fresh(w, [
+          `The ${W.name} is won, as the priests had said. "${x.say}." ${end}${f ? `. The temples of ${F(f)} fill up` : ''}`,
+          `"${x.say}," the priests had told ${m.by} before the ${W.name}. ${end}${f ? `. ${F(f)} asks for a new roof, and gets one` : ''}`,
+          `After the ${W.name} everybody claims to have understood it at once: "${x.say}." ${end}`,
+        ])
+      : fresh(w, [
+          `People go back to what ${m.by} was told before the ${W.name}: "${x.say}." ${end}`,
+          `"${x.say}," the priests had said before the ${W.name}. ${end}. They had not lied, and they mention it`,
+          `When the ${W.name} is over, somebody reads the old answer aloud again: "${x.say}." ${end}`,
+        ]),
     A.cap,
   );
 }

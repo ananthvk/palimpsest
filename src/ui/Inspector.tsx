@@ -44,9 +44,10 @@ export function Rich({ s }: { s: string }) {
     <>
       {parts.map((p, i) => {
         const m = /^\[\[(\w)(\d+)\|([^\]]+)\]\]$/.exec(p);
-        return m ? (
+        // A full stop never begins a line: it stays with the name before it.
+        const mark = m && /^[.,;:?!’”)]+/.exec(parts[i + 1] ?? '')?.[0];
+        const button = m && (
           <button
-            key={i}
             className="ref"
             onClick={ev => {
               ev.stopPropagation();
@@ -55,9 +56,19 @@ export function Rich({ s }: { s: string }) {
           >
             {m[3]}
           </button>
-        ) : (
-          <Fragment key={i}>{p}</Fragment>
         );
+        if (button) {
+          return mark ? (
+            <span key={i} className="stuck">
+              {button}
+              {mark}
+            </span>
+          ) : (
+            <Fragment key={i}>{button}</Fragment>
+          );
+        }
+        const before = i > 0 && /^\[\[/.test(parts[i - 1]);
+        return <Fragment key={i}>{before ? p.replace(/^[.,;:?!’”)]+/, '') : p}</Fragment>;
       })}
     </>
   );

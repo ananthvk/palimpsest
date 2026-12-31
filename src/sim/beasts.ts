@@ -6,6 +6,7 @@ import { sent } from './learning';
 import { apart, column } from './around';
 import { clamp, sq } from './dmath';
 import { C, P, V, ev, fresh, know, the, woven } from './core';
+import { beastsFight } from './miracles-told';
 import { campFalls } from './tellings';
 import { chance, hash, pick, range, rint, rnd } from './rng';
 import { disk, nearCity } from './land';
@@ -655,7 +656,7 @@ function quarrel(w: World, live: Lair[]) {
     w,
     'nature',
     3,
-    `${Q(a)} and ${Q(b)} fight for nine days ${a.sea ? 'in water that boils' : `above ${nearCity(w, lose.cell)}`}. ${Q(lose)} falls, and leaves a hole in the map`,
+    woven(w, ...beastsFight(Q(a), Q(b), a.sea ? null : nearCity(w, lose.cell), Q(lose))),
     lose.cell,
   );
 }

@@ -17,7 +17,8 @@ for (const [key, all] of Object.entries(EXPECTED)) {
   test(`moves in ${key}`, { timeout: 90000 }, () => {
     const k = key as FictionKey;
     const w = createWorld({ seed: 3, shape: 'continents', land: 0.38, ...sizeOf(k, 0), ...openingOf(k) } as MapConfig);
-    for (let n = 0; n < 25; n++) step(w);
+    // Few years, or the ring may go into the fire without any help.
+    for (let n = 0; n < 10; n++) step(w);
     const twin = thaw(freeze(w), w.m);
     // Unmaking the ring takes other moves away, so it comes last.
     const order = [...all].sort((a, b) => +(a === 'unmake') - +(b === 'unmake'));

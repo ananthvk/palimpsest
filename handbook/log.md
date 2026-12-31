@@ -174,6 +174,12 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## More ways to tell what happens often
+
+- Fourteen more prophecies in `src/sim/divine/omens.ts`. Each is true whichever side wins, and each has an ending for a victory, a defeat and a draw. How the question is put varies too.
+- New lists for crowns that split, crowns that go to a cousin and plants that are allowed again (`state-told.ts`), and for what powers look like from below and beasts that fight (`miracles-told.ts`). In worlds with many gods the same five sentences came back up to sixteen times in 1,600 years.
+- A name with a full stop after it keeps the full stop on its line. Before, a line could begin with one.
+
 ## News and stories about the new laws
 
 - The story finder knows three more kinds of story: a quarter that still speaks of a town nobody alive has seen, a company for hire, and a house of trade. They are told from the records of the three, in `src/game/dramas/road.ts`.

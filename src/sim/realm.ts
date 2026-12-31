@@ -18,7 +18,7 @@ import { B, NL, bank, R, RES_VALUE, RESOURCES } from './terrain';
 import { TECHS, TK, eraOf, has } from './tech';
 import { C, F, P, V, the, cellsOf, ev, fresh, holder, ink, kin, know, woven } from './core';
 import { isBack, risen } from './small-told';
-import { buried, converted, founded, newHouse } from './state-told';
+import { buried, converted, founded, newHouse, splitCrown, twoCrowns } from './state-told';
 import { because, decay, grudges } from './reasons';
 import { breaksAway, newSeat } from './tellings';
 import { dial } from './make';
@@ -1067,7 +1067,7 @@ export function life(w: World, p: Polity, forced: boolean | string = false) {
       w,
       'ruler',
       p.cells + k.cells > 150 ? 2 : 1,
-      `${old.name} dies without an heir and ${k.ruler.name} of ${P(k)} inherits ${P(p)}. Two crowns, one head`,
+      woven(w, ...twoCrowns(old.name, `${k.ruler.name} of ${P(k)}`, P(p))),
       p.cap,
     );
     return;
@@ -1123,12 +1123,7 @@ export function civilWar(w: World, p: Polity, dead: string, lead?: Ruler, fair =
     w,
     'war',
     cs.length > 50 ? 2 : 1,
-    fresh(w, [
-      `Civil war: ${n.ruler.name} raises a rival crown at ${nearCity(w, s)} and ${P(n)} breaks from ${P(p)}`,
-      `Two people wake up as ruler of ${P(p)}. ${n.ruler.name}, at ${nearCity(w, s)}, keeps only ${P(n)}, for now`,
-      `${n.ruler.name} reads out a second will at ${nearCity(w, s)}. Brothers choose sides, and ${P(n)} is torn from ${P(p)}`,
-      `Half the army of ${P(p)} salutes ${n.ruler.name} at ${nearCity(w, s)}. The other half does not, and ${P(n)} is born fighting`,
-    ]),
+    woven(w, ...splitCrown(n.ruler.name, nearCity(w, s), P(n), P(p), dead)),
     s,
   );
   hooks.war(w, n, p, 'succession');

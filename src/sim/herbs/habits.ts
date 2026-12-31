@@ -1,6 +1,7 @@
 // Things that people cannot stop taking. A habit brings somebody gold and somebody else trouble. Rulers forbid it, which
 // makes it dearer and moves it into the dark. And now and then a country goes to war for the right to sell it.
 import { P, V, ev, fresh, woven, F } from '../core';
+import { allowed } from '../state-told';
 import { holyPlant } from '../small-told';
 import { clamp } from '../dmath';
 import { nearCity } from '../land';
@@ -189,7 +190,7 @@ function dark(w: World, h: Herbs, p: Polity, q: Habit, name: string, o: Polity |
       h,
       p,
       q,
-      `${p.ruler.name} of ${P(p)} allows ${name} again and puts a tax on it. The prisons empty and the treasury fills`,
+      woven(w, ...allowed(`${p.ruler.name} of ${P(p)}`, name)),
     );
   }
 }

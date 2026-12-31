@@ -167,3 +167,56 @@ export const drifted = (town: string, old: string, now: string): Parts => [
     `. The neighbours call them ${now}, and it stays`,
   ],
 ];
+/** Two heirs, and a realm that comes apart between them. `at` is where the second one stands, `dead` who left the crown. */
+export const splitCrown = (rival: string, at: string, now: string, old: string, dead: string): Parts => [
+  [
+    `Civil war: ${rival} raises a rival crown at ${at} and ${now} breaks from ${old}`,
+    `Two people wake up as ruler of ${old}. ${rival}, at ${at}, keeps only ${now}, for now`,
+    `${rival} reads out a second will at ${at}. Families choose sides, and ${now} is torn from ${old}`,
+    `Half the army of ${old} salutes ${rival} at ${at}. The other half does not, and ${now} is born fighting`,
+    `${rival} was not invited to the funeral of ${dead}, and holds another one at ${at}. Whoever comes to it is ${now}`,
+    `A crown is made in a hurry at ${at}, for ${rival}. ${old} already has one, so this one is for ${now}`,
+    `${rival} leaves the court of ${old} by the kitchen door, and by ${at} there is an army behind. They call it ${now}`,
+    `The governors round ${at} find that they have sworn to the wrong heir of ${dead}. They swear again, to ${rival}, and are ${now}`,
+  ],
+  [
+    '',
+    '. Cousins stop writing to each other',
+    `. Both sides pray for ${dead}, loudly`,
+    '. The clerks begin to keep two sets of books',
+    '. In the villages between them people learn to ask who is asking',
+    '. Everybody says that it will be over by harvest',
+  ],
+];
+/** A crown goes to a cousin who has one already. */
+export const twoCrowns = (dead: string, heir: string, realm: string): Parts => [
+  [
+    `${dead} dies without an heir and ${heir} inherits ${realm}`,
+    `There is nobody left of the house of ${dead}. The genealogists go back far enough, and find ${heir}, who gets ${realm}`,
+    `${dead} leaves ${realm}, and no children. ${heir} is the nearest cousin, and arrives before the letter`,
+    `The council of ${realm} looks for an heir to ${dead} and finds ${heir}, who has a throne already and takes this one too`,
+  ],
+  [
+    '. Two crowns, one head',
+    '. The two courts meet and dislike each other’s soup',
+    '. It is called a union by the larger half',
+    '. The heralds spend a year on the new coat of arms',
+    '. No sword was drawn, and the generals feel left out',
+  ],
+];
+/** A plant that was forbidden may be sold again. */
+export const allowed = (ruler: string, plant: string): Parts => [
+  [
+    `${ruler} allows ${plant} again and puts a tax on it`,
+    `The ban on ${plant} is taken off the wall by order of ${ruler}`,
+    `${ruler} asks what the ban on ${plant} has cost, is told, and ends it`,
+    `${plant.charAt(0).toUpperCase() + plant.slice(1)} is legal again. ${ruler} says it was never a question of principle`,
+  ],
+  [
+    '. The prisons empty and the treasury fills',
+    '. Those who sold it in the dark now sell it by daylight, for less',
+    '. Those who sat in prison for it are not given the years back',
+    '. The first licence goes to somebody’s nephew',
+    '. Old people say that it used to be stronger',
+  ],
+];

@@ -1,4 +1,5 @@
 // Great works, drawn by rule. The name says what it is, the seed decides its proportions, and time decides how much is left.
+import { WORK } from '../sim/words/names';
 type G = CanvasRenderingContext2D;
 export interface Work {
   seed: number;
@@ -142,7 +143,7 @@ export function drawWork(g: G, W: number, H: number, q: Work) {
   const gold = '#e0b13c';
   const win = '#5b4d3e';
   switch (kind) {
-    case 'Sun Temple': {
+    case WORK.sunTemple: {
       const y = steps(170, int(3, 5), 4);
       const n = int(6, 9);
       const h = 38 + r() * 12;
@@ -166,7 +167,7 @@ export function drawWork(g: G, W: number, H: number, q: Work) {
       c.stroke();
       break;
     }
-    case 'Silent Cathedral': {
+    case WORK.silentCathedral: {
       const h = 46 + r() * 10;
       const t = h + 22 + r() * 14;
       box(-40, 0, 80, h);
@@ -190,7 +191,7 @@ export function drawWork(g: G, W: number, H: number, q: Work) {
       }
       break;
     }
-    case 'Golden Dome': {
+    case WORK.goldenDome: {
       const R = 36 + r() * 8;
       const y = steps(180, 2, 4);
       box(-78, y, 156, 26);
@@ -202,7 +203,7 @@ export function drawWork(g: G, W: number, H: number, q: Work) {
       flag(0, y + 40 + R * 1.1);
       break;
     }
-    case 'Black Pyramid': {
+    case WORK.blackPyramid: {
       const h = 92 + r() * 20;
       const w = 84 + r() * 10;
       poly([-w, 0, w * 0.35, 0, 0, h], '#4b555b');
@@ -224,7 +225,7 @@ export function drawWork(g: G, W: number, H: number, q: Work) {
       }
       break;
     }
-    case 'Stair of Prayers': {
+    case WORK.stairOfPrayers: {
       const n = int(16, 22);
       const h = 80;
       poly([-100, 0, 100, 0, 46, h, -30, h], '#9aa77e');
@@ -253,7 +254,7 @@ export function drawWork(g: G, W: number, H: number, q: Work) {
       poly([-21, h + 16, 21, h + 16, 0, h + 31], q.flag);
       break;
     }
-    case 'White Pagoda': {
+    case WORK.whitePagoda: {
       const n = int(5, 8);
       const f = '#eef0ea';
       let y = steps(110, 2, 4);
@@ -278,7 +279,7 @@ export function drawWork(g: G, W: number, H: number, q: Work) {
       box(-1.5, y, 3, 14, gold, gold);
       break;
     }
-    case 'Great Library': {
+    case WORK.greatLibrary: {
       const y = steps(180, 3, 3.4);
       for (let f = 0; f < 2; f++) {
         const w = 82 - f * 12;
@@ -302,7 +303,7 @@ export function drawWork(g: G, W: number, H: number, q: Work) {
       flag(0, y + 95);
       break;
     }
-    case 'Star Tower': {
+    case WORK.starTower: {
       const h = 98 + r() * 14;
       const w = 19;
       box(-44, 0, 88, 14);
@@ -327,7 +328,7 @@ export function drawWork(g: G, W: number, H: number, q: Work) {
       arch(-6, 0, 12, 12);
       break;
     }
-    case 'Moon Observatory': {
+    case WORK.moonObservatory: {
       const R = 42 + r() * 6;
       box(-72, 0, 144, 24);
       for (let k = 0; k < 8; k++) arch(-66 + k * 17, 3, 9, 15, win);
@@ -347,7 +348,7 @@ export function drawWork(g: G, W: number, H: number, q: Work) {
       c.fill();
       break;
     }
-    case 'House of Questions': {
+    case WORK.houseOfQuestions: {
       const n = int(5, 7);
       for (let k = 0; k < n; k++) {
         const x = -88 + (176 * k) / n;
@@ -365,7 +366,7 @@ export function drawWork(g: G, W: number, H: number, q: Work) {
       }
       break;
     }
-    case 'Hanging Terraces': {
+    case WORK.hangingTerraces: {
       const n = int(5, 6);
       const h = 17;
       for (let k = 0; k < n; k++) {
@@ -400,7 +401,7 @@ export function drawWork(g: G, W: number, H: number, q: Work) {
       }
       break;
     }
-    case 'Garden of Glass': {
+    case WORK.gardenOfGlass: {
       for (let k = 0; k < 12; k++) {
         const x = -76 + k * 14;
         c.fillStyle = '#6d7b4c';
@@ -449,7 +450,7 @@ export function drawWork(g: G, W: number, H: number, q: Work) {
       box(-94, 0, 188, 6);
       break;
     }
-    case 'Thousand Fountains': {
+    case WORK.thousandFountains: {
       const n = 4;
       for (let k = 0; k < n; k++) {
         const w = 92 - k * 23;
@@ -484,7 +485,7 @@ export function drawWork(g: G, W: number, H: number, q: Work) {
       c.strokeStyle = INK;
       break;
     }
-    case 'Lighthouse': {
+    case WORK.lighthouse: {
       const h = 90 + r() * 16;
       poly([-60, -6, 60, -6, 44, 8, -40, 8], '#8b8a7c');
       box(-26, 8, 52, 24);
@@ -499,7 +500,7 @@ export function drawWork(g: G, W: number, H: number, q: Work) {
       arch(-6, 8, 12, 17);
       break;
     }
-    case 'Colossus': {
+    case WORK.colossus: {
       for (const s of [-1, 1]) box(s * 24 - 15, -8, 30, 18);
       const b = '#b98a4b';
       const d = '#8f6733';
@@ -526,7 +527,7 @@ export function drawWork(g: G, W: number, H: number, q: Work) {
       c.stroke();
       break;
     }
-    case 'Canal of Kings': {
+    case WORK.canalOfKings: {
       poly([-100, 0, 100, 0, 100, 16, -100, 16], mid);
       poly([-62, -26, 62, -26, 9, 16, -9, 16], '#6fa3b2');
       for (const s of [-1, 1]) {
@@ -566,7 +567,7 @@ export function drawWork(g: G, W: number, H: number, q: Work) {
       poly([1, -7, 1, 12, 12, -6], '#eef0ea');
       break;
     }
-    case 'Hall of a Thousand Pillars': {
+    case WORK.hallOfAThousandPillars: {
       const y = steps(190, 2, 4);
       const h = 52 + r() * 8;
       poly([-86, y, 86, y, 86, y + h, -86, y + h], '#5f5344');
@@ -590,7 +591,7 @@ export function drawWork(g: G, W: number, H: number, q: Work) {
       box(-86, y + h + 9, 172, 5);
       break;
     }
-    case 'Labyrinth': {
+    case WORK.labyrinth: {
       const n = int(5, 6);
       const S = 0.52;
       const P = (x: number, y: number): [number, number] => [x, 34 + y * S * 0.9];
@@ -627,7 +628,7 @@ export function drawWork(g: G, W: number, H: number, q: Work) {
       box(-3, 31, 6, 14, gold, '#b8872a');
       break;
     }
-    case 'Long Bridge': {
+    case WORK.longBridge: {
       const n = int(5, 7);
       const w = 210 / n;
       for (let k = 0; k < n; k++) {
@@ -658,7 +659,7 @@ export function drawWork(g: G, W: number, H: number, q: Work) {
       }
       break;
     }
-    case 'Bronze Gate': {
+    case WORK.bronzeGate: {
       const h = 70 + r() * 12;
       for (const s of [-1, 1]) {
         box(s * 82 - 22, 0, 44, 34);
@@ -686,7 +687,7 @@ export function drawWork(g: G, W: number, H: number, q: Work) {
       c.stroke();
       break;
     }
-    case 'Tomb of Kings': {
+    case WORK.tombOfKings: {
       c.beginPath();
       c.moveTo(-104, 0);
       let x = -104;

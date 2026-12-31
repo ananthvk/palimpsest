@@ -1,6 +1,7 @@
 // What a realm says when it wants its neighbour's land. Everything here is read off the two realms: whose people live
 // across the border, whose river it is, who raided whom, what happened to the harvest. If there is nothing to say, the
 // realm says so. A new reason is one more line.
+import { neverPaid } from './words/phrases';
 import { C, F, V, cellsOf, know } from './core';
 import { isReal } from './real';
 import { TK } from './tech';
@@ -49,7 +50,7 @@ export function pretexts(w: World, a: Polity, d: Polity): string[] {
   if (b.coast > 2 && a.gold < d.gold) o.push('the better harbours are on the other side');
   if (rel?.raids) o.push(rel.raids > 1 ? `its riders have come over the border ${rel.raids} times` : 'its riders came for cattle, once');
   const wrong = rel?.past?.[rel.past.length - 1];
-  if (wrong && w.year - wrong.y > 2) o.push(`what happened in ${wrong.y} was never paid for`);
+  if (wrong && w.year - wrong.y > 2) o.push(neverPaid(wrong.y));
   if (w.boon[a.cap] < 0.8 && w.boon[d.cap] >= 0.9) o.push('its own harvest failed, and the other one did not', `there is no bread in ${w.cities[w.city[a.cap]]?.name ?? 'the capital'}, and there is some over there`);
   if (town) o.push(`${town} is a short ride from the border, and rich enough to look at`, `the road to ${town} is good, and ${me} has noticed`);
   if (b.unruly > 3) o.push('nobody lives in the land between them, so nobody can say whose it is');
@@ -124,7 +125,7 @@ export function oldWounds(w: World, a: Polity, d: Polity): string[] {
     }
   }
   if (rel?.raids) o.push(`its cattle have been stolen ${rel.raids === 1 ? 'once' : `${rel.raids} times`}, and it knows by whom`);
-  for (const q of (rel?.past ?? []).slice(-2)) if (w.year - q.y > 1) o.push(`what happened in ${q.y} was never paid for`);
+  for (const q of (rel?.past ?? []).slice(-2)) if (w.year - q.y > 1) o.push(neverPaid(q.y));
   if (!o.length) o.push(`${a.ruler.name} and ${d.ruler.name} cannot be put in one room`);
   return o;
 }

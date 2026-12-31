@@ -1,4 +1,5 @@
 // Laws of enmity: who grows to hate whom, when they fight, how fronts move and how peace is made.
+import { conqueredBy, absorbedInto } from './words/endings';
 import { num } from './rules';
 import { drawnPeace, toppled, wonPeace } from './state-told';
 import { appetite, because, strength, type Why } from './reasons';
@@ -307,7 +308,7 @@ function vassal(w: World, p: Polity) {
       p.cap,
     );
     for (const i of [...cellsOf(p.id)]) if (w.own[i] === p.id) take(w, o, i, undefined);
-    end(w, p, `Absorbed into ${o.name}`);
+    end(w, p, absorbedInto(o.name));
     return;
   }
   if ((p.mil > o.mil * 0.55 && chance(w, 0.12)) || (o.exhaust > 0.5 && chance(w, 0.12)) || o.legit < 0.2) {
@@ -857,11 +858,11 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
         ending(w, X, L),
         L.cap,
       );
-      end(w, L, `Conquered by ${X.name}`);
+      end(w, L, conqueredBy(X.name));
     } else if (!left.length) {
       res = `${X.name} conquers ${L.name}`;
       told = ev(w, 'war', L.peak > 150 ? 3 : L.peak > 70 ? 2 : 1, woven(w, ...lastTaken(P(X), P(L))), L.cap);
-      end(w, L, `Conquered by ${X.name}`);
+      end(w, L, conqueredBy(X.name));
     } else if (W.cause === 'independence' && win === 'a') {
       res = `${X.name} wins its independence`;
       told = ev(w, 'war', 1, fresh(w, lettingGo(P(L), P(X))), X.cap);

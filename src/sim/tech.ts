@@ -1,3 +1,4 @@
+import { NAME } from './words/names';
 import { R } from './kinds';
 // What people know lives on the land, cell by cell. It spreads by contact and can be lost.
 export interface Tech {
@@ -480,7 +481,7 @@ const T: Omit<Tech, 'id'>[] = [
   },
   {
     key: 'orbit',
-    name: 'Cities in orbit',
+    name: NAME.orbit,
     era: 9,
     pre: ['fusion'],
     w: 0.22,
@@ -526,7 +527,7 @@ const T: Omit<Tech, 'id'>[] = [
   },
   {
     key: 'drives',
-    name: 'Star drives',
+    name: NAME.starDrives,
     era: 10,
     pre: ['lift', 'minds'],
     w: 0.18,

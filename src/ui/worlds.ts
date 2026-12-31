@@ -126,8 +126,10 @@ export async function drop(id: string) {
   await shelf.drop(id);
   await refresh();
 }
+/** The first line of a saved world, so that another file is not taken for one. */
+const MARK = 'a world from Elsewhen';
 interface File {
-  what: 'a world from Elsewhen';
+  what: typeof MARK;
   world: Shelved;
   parts: [string, unknown][];
 }
@@ -145,7 +147,7 @@ export async function exportWorld(w: Shelved) {
       }
     }
   }
-  const file: File = { what: 'a world from Elsewhen', world: w, parts };
+  const file: File = { what: MARK, world: w, parts };
   const a = document.createElement('a');
   a.href = URL.createObjectURL(await zip(write(file)));
   a.download = `${w.name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-')}-year-${w.year}.elsewhen`;
@@ -167,7 +169,7 @@ export async function importWorld(from: Blob | string): Promise<string> {
   }
   try {
     const file = read<File>(text);
-    const ok = file.what === 'a world from Elsewhen' && file.world?.save?.cfg && Array.isArray(file.parts);
+    const ok = file.what === MARK && file.world?.save?.cfg && Array.isArray(file.parts);
     if (!ok) return 'That is not a world from this game.';
     const id = newId();
     await shelf.putParts(id, file.parts);

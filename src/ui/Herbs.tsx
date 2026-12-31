@@ -71,7 +71,7 @@ export function PlantPage({ s }: { s: Sel }) {
       )}
       {d && (d.sacred.length > 0 || d.banned.length > 0 || d.asked || d.mixes.length > 0) && (
         <section>
-          <h3>What came of it</h3>
+          <h3>{PAGE.whatCame}</h3>
           {d.asked && (
             <p>
               <Rich s={d.asked} />.

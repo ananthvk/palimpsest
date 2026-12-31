@@ -9,11 +9,22 @@ export const PAGE = {
   treeOfLife: 'The tree of life',
   whereItLives: 'Where it lives',
   whereItLies: 'Where it lies',
+  lawsOfWorld: 'Laws of this world',
   outsideTheLaw: 'Outside the law',
   greatQuestions: 'Great questions',
   beliefAndTruth: 'What they believe, and what is true',
   timeIsUp: 'Time is up',
   pageLost: 'This page could not be fetched',
+
+  whatItCosts: 'What it costs',
+  howTheySpeak: 'How they speak',
+  inTheNews: 'In the news',
+  whatCame: 'What came of it',
+  theEnd: 'The end of it',
+  whatIsLeft: 'What is left',
+  farFromHome: 'Far from home',
+  woodsLeft: 'Woods still standing',
+  underGround: 'Under the ground',
 
   // Buttons and labels.
   tryAgain: 'Try this one again',
@@ -28,6 +39,8 @@ export const PAGE = {
   theCity: 'The city',
 
   // Phrases.
+  wary: 'wary of strangers',
+  aFewHundred: 'a few hundred',
   foundIn: 'Found in',
   itComesFrom: 'It comes from',
   fromElsewhere: 'From elsewhere',
@@ -41,5 +54,7 @@ export const PAGE = {
 /** How often a thing has slipped out of the hands of those who made it. */
 export const gotAway = (times: number) =>
   `It has got away from its masters ${times === 1 ? 'once' : `${times} times`}.`;
+/** Magic that is lost. */
+export const nobodyCan = (since?: number) => `Nobody can do it any more${since ? `, since ${since}` : ''}`;
 /** The time something has been there for, up to its end if it had one. */
 export const lifeSpan = (from: number, to?: number) => (to ? `Year ${from} to ${to}` : `Since year ${from}`);

@@ -1,5 +1,6 @@
 // How a surplus reaches the people at the top: as gifts, as labour, as a share of the harvest, as a horseman owed for
 // a farm, or as money. It follows from how much money is about, how far away the palace is, and who is needed for war.
+import { PHRASE } from '../words/phrases';
 import { P, ev, fresh } from '../core';
 import { clamp } from '../dmath';
 import { TK, has } from '../tech';
@@ -189,7 +190,7 @@ function weigh(w: World, p: Polity, c: Case): Record<DueKey, [number, string]> {
   return {
     gifts: [
       p.gov === 'tribe' ? 0.95 - p.cells / 40 - c.money * 0.4 : 0.3 - p.cells / 30 - c.money * 0.3,
-      'everyone still knows everyone',
+      PHRASE.allKnown,
     ],
     tribute: [
       0.44 +
@@ -309,7 +310,7 @@ function newRealm(w: World, p: Polity): RealmEconomy {
     cur: 0,
     due: par?.due ?? 'gifts',
     since: w.year,
-    why: par ? '' : 'everyone still knows everyone',
+    why: par ? '' : PHRASE.allKnown,
     past: [],
     tax: 1,
     levy: 1,

@@ -1,6 +1,7 @@
 // Soldiers for hire. When a war ends and the treasury is empty, an army is sent home without its pay. Some of it stays
 // together under a captain and fights for whoever pays. A company makes a weak realm strong for a while. Unpaid, it changes
 // sides, takes its wages out of a town, or finds out that it is stronger than the crown it guards.
+import { metInField } from '../words/phrases';
 import { apart } from '../around';
 import { P, V, ev as record, know, scar, woven } from '../core';
 import { clamp } from '../dmath';
@@ -249,8 +250,8 @@ function serve(w: World, c: Company) {
   // Two companies on two sides know each other, and what a dead man earns.
   const other = w.companies!.all.find(q => !q.end && q.serves?.pol === s.foe && q.serves.foe === s.pol && q.id > c.id);
   if (other && chance(w, 0.08)) {
-    write(w, c, `Met ${the(other)} on the field. Nobody was hurt`);
-    write(w, other, `Met ${the(c)} on the field. Nobody was hurt`);
+    write(w, c, metInField(the(other)));
+    write(w, other, metInField(the(c)));
     ev(w, 'war', loud(c), woven(w, ...bloodless(the(c), the(other), P(p), P(w.pol[s.foe]))), c.cell);
   }
   if (!p.wars && w.year - s.y > 1) {

@@ -55,4 +55,5 @@ Taken from the "Learned" lines of [log.md](log.md), because each of them bit mor
 - **Measure distance with `apart`.** On a round world, distance by hand is wrong.
 - **A circle of imports can pass every test and still stop the built site.** Look at the build. Calls against the order of files go through `src/sim/hooks.ts`.
 - **Ask `isReal(w)` or `livingPeoples`** before anything is made up about a people or asked of its language.
+- **Code that reads the game's own sentences breaks without a sound.** Somebody rewords a line, and three proverbs and the heirs of swallowed realms are gone, with every test green. Share the words, see [words.md](words.md).
 - **Another agent's report is a lead, not a finding.** Check each claim in the game first.

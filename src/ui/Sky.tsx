@@ -1,4 +1,5 @@
 // The sky tab of the encyclopedia, and what peoples and realms say about stars and dates on their own pages.
+import { PHRASE } from '../sim/words/phrases';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { E, useEngine } from './engine';
 import { useAnswer } from './extra';
@@ -268,7 +269,7 @@ function monthAt(d: SkyD, h: Heavens, season: number): { name: string; day: numb
     if (left < m.days) return { name: m.name, day: Math.floor(left) + 1 };
     left -= m.days;
   }
-  return { name: 'the days outside the months', day: Math.floor(left) + 1 };
+  return { name: PHRASE.outsideMonths, day: Math.floor(left) + 1 };
 }
 function clock(night: number, day: number): string {
   const hours = Math.round(night * day);

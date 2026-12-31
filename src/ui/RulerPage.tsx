@@ -21,14 +21,15 @@ function sizeAt(pol: number, year: number) {
   for (let i = 0; a && i < a.length; i += 3) if (a[i] === pol) return { cells: a[i + 1], pop: a[i + 2] };
   return null;
 }
+const inSize = (realm: { cells: number; pop: number }) => `${realm.cells} provinces and ${millions(realm.pop)} people`;
 /** What the reign did to the realm, in a sentence. */
 function mark(pol: number, name: string, from: number, to: number): string {
   const [a, b] = [sizeAt(pol, from), sizeAt(pol, to)];
   if (!a?.cells || !b) return '';
   const more = b.cells / a.cells;
-  const size = `${a.cells} provinces and ${millions(a.pop)} people`;
+  const size = inSize(a);
   if (!b.cells) return `${name} was given ${size}, and left nothing.`;
-  const left = `${b.cells} provinces and ${millions(b.pop)} people`;
+  const left = inSize(b);
   if (more > 1.15) return `${name} was given ${size}, and left ${left}.`;
   if (more < 0.85) return `${name} was given ${size}, and left only ${left}.`;
   return `The realm held about ${left} from the first day of the reign to the last.`;

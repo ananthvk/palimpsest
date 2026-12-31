@@ -1,4 +1,5 @@
 // Extra sections for the inspector and the encyclopedia. Each system keeps its own file and adds one line here.
+import { LAWS_ON } from '../sim/words/groups';
 import { PAGE } from '../words/pages';
 import { RULES } from '../sim/rules/list';
 import { PlaceWaters, TownWaters, WaterPage } from './Waters';
@@ -102,7 +103,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], [topic: string, sections: Sec
   city: [
     ['People', [LiveHere, Overheard, CityLife, TownMeets, TownCases, TownFlight, TownJourneys, TownStreets]],
     ['Today', [Gazette, TownHears, CityGuards, TownWaste, CityMinds]],
-    ['Work and trade', [TownClasses, Market, Larder, TownHouses, TownHands]],
+    [LAWS_ON.work, [TownClasses, Market, Larder, TownHouses, TownHands]],
     ['Built and kept', [TownWaters, TownBuild, CityArt, TownRelics, CityNames]],
   ],
   cell: [['This place', [PlaceWaters, GrowsHere, LifeHere, ClimateHere, OldGround, LawHere]]],

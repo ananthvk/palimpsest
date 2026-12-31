@@ -1,4 +1,5 @@
 // Peoples, their customs and their languages.
+import { PAGE } from '../../words/pages';
 import { CONCEPTS, personName, placeName, wordFor } from '../../sim/language';
 import { hash } from '../../sim/rng';
 import { TRAITS, type Culture, type World } from '../../sim/types';
@@ -20,7 +21,7 @@ export const living = (w: World): Culture[] =>
 const LEAN: Record<(typeof TRAITS)[number], [low: string, high: string]> = {
   Martial: ['slow to fight', 'quick to fight'],
   Pious: ['easy about the gods', 'devout'],
-  Open: ['wary of strangers', 'curious about strangers'],
+  Open: [PAGE.wary, 'curious about strangers'],
   Ordered: ['fond of their own way', 'fond of rules'],
   Inventive: ['happy with old tools', 'always changing something'],
   Seafaring: ['at home on land', 'at home on the water'],

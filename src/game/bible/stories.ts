@@ -1,4 +1,5 @@
 // Creatures, famous things, stories, and what may happen next.
+import { nameMeans } from '../../sim/words/phrases';
 import { P, V } from '../../sim/core';
 import type { World } from '../../sim/types';
 import { believed } from '../believed';
@@ -29,7 +30,7 @@ export function beasts(w: World): string[] {
 export function treasures(w: World): string[] {
   return (relicBook(w)?.all ?? []).slice(0, 10).flatMap(q => {
     const r = relicPage(w, q.id);
-    return r ? [point(r.name, prose([r.what, r.gloss && `The name means ${r.gloss}`, r.made && `Made in ${r.made}`, r.where]))] : [];
+    return r ? [point(r.name, prose([r.what, r.gloss && nameMeans(r.gloss), r.made && `Made in ${r.made}`, r.where]))] : [];
   });
 }
 export function stories(w: World): string[] {

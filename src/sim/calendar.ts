@@ -1,6 +1,7 @@
 // How a people counts time. A calendar begins with whatever is plainest in its land: a moon over open grass, a flood, the
 // harvest, a bright wandering star, or a round of named days where every season is alike. The count never fits, because no
 // sky is made of whole numbers, and so calendars slip, are mended by those who know the sky, and spread with crowns and creeds.
+import { PHRASE, firstWordsOf } from './words/phrases';
 import { C, F, V } from './core';
 import { cap, word } from './language';
 import { hash, hash01, pick, type HasRng } from './rng';
@@ -229,7 +230,7 @@ export function number(w: World, c: Culture, cal: Calendar, g: HasRng) {
     o.push([h.from, `the first year of the ${h.name}`]);
   }
   const r = w.religions[w.rel[c.home]];
-  if (r && !r.folk) o.push([r.born, `the first words of ${F(r)}`]);
+  if (r && !r.folk) o.push([r.born, firstWordsOf(F(r))]);
   const seen = (w.heavens?.seen ?? []).filter(x => x.kind === 'eclipse' && x.cul === c.id);
   if (seen.length) o.push([seen[0].y, 'the day the sun went out']);
   if (!o.length || hash01(cal.seed, 9) < 0.16) {
@@ -404,7 +405,7 @@ export function calendarDate(
     ? ((((year - cal.epoch) * h.year) % L.length) + L.length) % L.length
     : ((((1 - cal.start) * h.year - cal.slip) % total) + total) % total;
   let left = Math.min(total - 1, Math.floor(day0));
-  let month = 'the days outside the months';
+  let month: string = PHRASE.outsideMonths;
   for (const m of monthsOf(w, cal, c)) {
     if (left < m.days) {
       month = m.name;

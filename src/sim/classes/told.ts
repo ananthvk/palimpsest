@@ -1,4 +1,5 @@
 // The news about those who work and those they work for, in parts for `woven`.
+import { beginningOf } from '../words/phrases';
 type Parts = string[][];
 /** What was asked for, once it has been given: “gloves”, but “the promise that nobody works at night”. */
 export const given = (ask: string) => (/^(that|to|not to) /.test(ask) ? `the promise ${ask}` : ask);
@@ -10,7 +11,7 @@ export const banded = (band: string, they: string, head: string, town: string): 
     `${head} finds out what the ${they} at the other end of ${town} are paid, and tells everybody`,
     `The ${they} of ${town} take an oath with their hats off. It is not a long one`,
   ],
-  [`. It is the beginning of ${band}`, `. They call themselves ${band}`, `. ${band} have a name, a song and ${head}`, `. The masters have never heard of ${band}, and would like to keep it that way`],
+  [beginningOf(band), `. They call themselves ${band}`, `. ${band} have a name, a song and ${head}`, `. The masters have never heard of ${band}, and would like to keep it that way`],
 ];
 export const stopped = (band: string, they: string, town: string, ask: string, still: string, head: string): Parts => [
   [

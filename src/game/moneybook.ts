@@ -1,4 +1,5 @@
 // What the panels and the map show about money and what people owe each other. Everything is read off the world.
+import { MATTERS } from '../sim/words/groups';
 import { P, cellsOf, index, upper } from '../sim/core';
 import { NG, goodsOf } from '../sim/economy/goods';
 import { breadIn } from '../sim/economy/market';
@@ -78,7 +79,7 @@ const LAND = {
   lords: 'Lords, in return for service',
   owners: 'Whoever bought it',
   companies: 'Companies',
-  state: 'The state',
+  state: MATTERS.state,
   machines: 'Machines, on paper',
 };
 const WORK = {

@@ -1,5 +1,6 @@
 // The words of the world builder: which settings stand together, what they are called, and how a value is read aloud.
 // A new setting is a line in sim/make.ts and a line here. The type check fails if either is missing.
+import { PAGE } from '../../words/pages';
 import { SAY } from '../../words/screen';
 import { DIALS, type Dial } from '../../sim/make';
 
@@ -206,7 +207,7 @@ export const GROUPS: { name: string; note: string; dials: Dial[] }[] = [
     dials: ['continents', 'islands', 'sea', 'coast', 'mountains', 'rough', 'rivers', 'rain', 'desert', 'ice'],
   },
   {
-    name: 'Under the ground',
+    name: PAGE.underGround,
     note: 'What can be dug up. Everything made of it waits for it.',
     dials: ['copper', 'iron', 'gold', 'silver', 'gems', 'stone', 'salt', 'coal', 'oil', 'soil', 'mana'],
   },

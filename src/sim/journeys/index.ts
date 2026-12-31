@@ -2,6 +2,7 @@
 // somebody goes to look, for a king, for a house of trade, for a god, or because the question will not leave them alone.
 // They note what is really there. Some lie about it afterwards. Some do not come back, and then somebody goes to look for
 // them. What they saw is known at home from then on.
+import { PHRASE, whatBecameOf } from '../words/phrases';
 import { apart, eastOf } from '../around';
 import { F, P, V, ev, fresh, holder, know, learn, woven } from '../core';
 import { clamp } from '../dmath';
@@ -99,7 +100,7 @@ function aimOf(w: World, from: number, to: number): string {
   const dx = eastOf(w.m, to, from);
   const dy = w.m.sy[to] - w.m.sy[from];
   const over = w.m.mass[to] !== w.m.mass[from];
-  const side = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'where the sun comes up' : 'where the sun goes down') : dy > 0 ? 'in the south' : 'in the north';
+  const side = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? PHRASE.sunrise : PHRASE.sunset) : dy > 0 ? PHRASE.south : PHRASE.north;
   return over ? 'what lies on the other side of the water' : `what lies ${side}`;
 }
 function begin(w: World) {
@@ -118,7 +119,7 @@ function begin(w: World) {
   const base = { id: s.next, who, home: c.id, cul, y: w.year, at: c.cell, back: false, notes: [], way: [c.cell] };
   if (missing && chance(w, 0.7)) {
     s.next++;
-    const j: Journey = { ...base, purse: 'search', payer: '', aim: `what became of ${missing.who.name}`, goal: missing.at, after: missing.id };
+    const j: Journey = { ...base, purse: 'search', payer: '', aim: whatBecameOf(missing.who.name), goal: missing.at, after: missing.id };
     s.all.push(j);
     ev(w, 'culture', 1, woven(w, ...goesSearching(nameOf(j), V(c), nameOf(missing), w.year - missing.y)), c.cell);
     return;

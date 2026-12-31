@@ -1,4 +1,5 @@
 // Where a world gets its power, who eats whom in a province, how a town keeps its food, and what a realm lacks.
+import { PAGE } from '../words/pages';
 import { RULES } from '../sim/rules/list';
 import type { EnergyD, HearthD, LarderD, WebD } from '../game/energy';
 import { useAnswer } from './extra';
@@ -67,8 +68,8 @@ export function EnergyPage() {
         </ul>
       </section>
       <section>
-        <h3>What is left</h3>
-        <Bar n="Woods still standing" v={d.wood} />
+        <h3>{PAGE.whatIsLeft}</h3>
+        <Bar n={PAGE.woodsLeft} v={d.wood} />
         {d.fields.map(f => (
           <div key={f.name}>
             <Bar n={`${f.name} in open fields`} v={f.left} />

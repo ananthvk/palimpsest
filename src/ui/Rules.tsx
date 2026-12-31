@@ -1,4 +1,5 @@
 // Every law of the world on one page, built from the table in sim/rules/list.ts. Each has a switch and its own numbers.
+import { PAGE } from '../words/pages';
 import { SAY } from '../words/screen';
 import { useEffect, useState } from 'react';
 import { ODDS, RULES, type Group, type Num, type Rule, type RuleKey } from '../sim/rules/list';
@@ -40,11 +41,11 @@ export function RulesPage({ close }: { close: () => void }) {
       <div
         className="menu book lawsheet"
         role="dialog"
-        aria-label="Laws of this world"
+        aria-label={PAGE.lawsOfWorld}
         onClick={x => x.stopPropagation()}
       >
         <header>
-          <h2>Laws of this world</h2>
+          <h2>{PAGE.lawsOfWorld}</h2>
           <button onClick={close}>{SAY.close}</button>
         </header>
         <p>

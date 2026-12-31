@@ -1,4 +1,5 @@
-import { lifeSpan } from '../words/pages';
+import { NAME, RULE_NAMES } from '../sim/words/names';
+import { lifeSpan, PAGE } from '../words/pages';
 import { SAY } from '../words/screen';
 import type { CityView } from '../game/shapes';
 import { payer } from './god';
@@ -13,7 +14,7 @@ import { E, CLOSE, useEngine, type Sel } from './engine';
 import { useFolding } from './folding';
 import { Taller, Topics } from './Topics';
 import { css } from '../render/paint';
-import { GOV_LABEL, cap, millions, nature, when } from './text';
+import { cap, millions, nature, when } from './text';
 import { Written, howWritten } from './Written';
 import { Hand } from './Letters';
 import type { StarsD, CellD, CityD, CultureD, PolityD, ReligionD } from '../protocol';
@@ -449,7 +450,7 @@ function Realm({ s }: { s: Sel }) {
         t={v.name}
         sub={
           <>
-            {v.form || GOV_LABEL[v.gov]}. {lifeSpan(v.born, v.died)}.{v.died ? ` ${v.end}.` : ''}
+            {v.form || RULE_NAMES[v.gov]}. {lifeSpan(v.born, v.died)}.{v.died ? ` ${v.end}.` : ''}
           </>
         }
       />
@@ -494,7 +495,7 @@ function Realm({ s }: { s: Sel }) {
           </div>
           {d && d.sky > 0 && (
             <div>
-              <dt>Cities in orbit</dt>
+              <dt>{NAME.orbit}</dt>
               <dd>{d.sky}</dd>
             </div>
           )}
@@ -1124,7 +1125,7 @@ function City({ s }: { s: Sel }) {
 function Buried({ d }: { d: CityD }) {
   return (
     <section>
-      <h3>What is left</h3>
+      <h3>{PAGE.whatIsLeft}</h3>
       <p>
         {d.builders ? (
           <>
@@ -1288,7 +1289,7 @@ function Land({ s }: { s: Sel }) {
       )}
       {d.ruins.length > 0 && (
         <section>
-          <h3>Under the ground</h3>
+          <h3>{PAGE.underGround}</h3>
           {d.ruins.map(q => (
             <div className="row" key={q.id}>
               <Go k="city" id={q.id}>

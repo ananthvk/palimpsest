@@ -4,6 +4,7 @@
 //
 // None of this draws on the world's luck, so worlds without a nature of their own keep their exact history. In those
 // worlds the names are kept but nothing is announced.
+import { PHRASE, landOf, nameOf } from './words/phrases';
 import { eastOf } from './around';
 import { isReal, outdated, realAdjective, realmName } from './real';
 import { P, C, V, ev, fresh, know, the } from './core';
@@ -96,7 +97,7 @@ function ownMeaning(w: World, p: Polity): string {
   }
   const from = (stem: string) =>
     p.stem === landName(w.langs, cu.lang, stem) || p.stem === countryName(w.langs, cu.lang, stem);
-  if (from(cu.name)) return `Land of the ${C(cu)}`;
+  if (from(cu.name)) return landOf(`the ${C(cu)}`);
   if (seat && from(seat.name)) return `The land around ${V(seat)}`;
   const town = w.cities.find(c => c && c.name === p.stem);
   return town ? `After the city of ${V(town)}` : 'An old word. No one remembers what it first meant';
@@ -117,7 +118,7 @@ function restyle(w: World, p: Polity, n: RealmNames, last?: Style) {
       p.stem = stem;
       p.adj = adjective(stem);
       rename(w, p);
-      n.means = stem === fromPeople ? `Land of the ${C(cu)}` : '“New land”, chosen after the revolution';
+      n.means = stem === fromPeople ? landOf(`the ${C(cu)}`) : '“New land”, chosen after the revolution';
       ev(
         w,
         'state',
@@ -218,14 +219,14 @@ export function foreignName(w: World, p: Polity, q: Polity): Called | null {
 
   const them = w.cultures[p.cul];
   if (!p.stem.startsWith(them.name.slice(0, 3))) {
-    offer('people', bend(L, lang, them.name), `Land of the ${C(them)}`, 'after the people who rule it', 1.1);
+    offer('people', bend(L, lang, them.name), landOf(`the ${C(them)}`), 'after the people who rule it', 1.1);
   }
   if (w.m.flux[p.cap] > 14) {
     offer('river', idea('river'), 'River land', 'because its capital stands on a river', 1);
   }
   const founder = (p.reigns[0]?.name ?? p.ruler.name).split(' ')[0];
   if (w.year - p.born < 90) {
-    offer('founder', bend(L, lang, founder), `Land of ${founder}`, 'after its first ruler', 0.8);
+    offer('founder', bend(L, lang, founder), landOf(founder), 'after its first ruler', 0.8);
   }
   const dx = eastOf(w.m, p.cap, q.cap);
   const dy = w.m.sy[p.cap] - w.m.sy[q.cap];
@@ -239,7 +240,7 @@ export function foreignName(w: World, p: Polity, q: Polity): Called | null {
     const g = GOODS[r];
     if (!g || !((p.goods >> r) & 1) || (q.goods >> r) & 1) continue;
     const word = (w.m.nat?.goods[r] ?? g).toLowerCase();
-    offer('goods', idea(g), `Land of ${word}`, `because it has ${word} and they had none`, 0.75);
+    offer('goods', idea(g), landOf(word), `because it has ${word} and they had none`, 0.75);
     break;
   }
   const war = w.wars.findLast(
@@ -254,7 +255,7 @@ export function foreignName(w: World, p: Polity, q: Polity): Called | null {
   offer(
     'sound',
     own,
-    own === p.stem ? 'Its own name' : 'Its own name, as well as they can say it',
+    own === p.stem ? 'Its own name' : PHRASE.ownName,
     'who asked, and were told',
     0.72,
     true,
@@ -282,7 +283,7 @@ export function foreignName(w: World, p: Polity, q: Polity): Called | null {
     offer(
       'ghost',
       bend(L, lang, ghost.stem),
-      `The name of ${P(ghost)}`,
+      nameOf(P(ghost)),
       'because that realm ruled there before and they never changed the word',
       1.2,
       true,
@@ -330,7 +331,7 @@ function complain(w: World, p: Polity, n: RealmNames) {
       y: w.year,
       to: undefined,
       asked: undefined,
-      means: own === p.stem ? 'Its own name' : 'Its own name, as well as they can say it',
+      means: own === p.stem ? 'Its own name' : PHRASE.ownName,
       why: `after ${the(p.name)} asked them to stop saying ${c.n}`,
     });
     if (speaks(w)) {
@@ -390,7 +391,7 @@ function leadTongue(w: World) {
           `The ${now} carry more than anyone else, and stop answering letters in the tongue of the ${was}`,
         ]).replace(
           'the ships and the money',
-          know(w, w.cultures[top].home, TK.coinage) ? 'the ships and the money' : 'the goods',
+          rich => (know(w, w.cultures[top].home, TK.coinage) ? rich : 'the goods'),
         )
       : fresh(w, [
           `Traders from everywhere now haggle in the tongue of the ${now}. It is not anyone else's favourite, but the prices are in it`,

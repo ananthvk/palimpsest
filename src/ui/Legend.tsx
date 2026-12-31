@@ -1,4 +1,5 @@
 // When a Pantheon game ends, its story is told back: turning points, habits, rivals. All of it is read off the record.
+import { SIGN, GRAND } from '../sim/words/signs';
 import { PAGE } from '../words/pages';
 import { SAY } from '../words/screen';
 import { contest } from './god';
@@ -130,8 +131,10 @@ export function Legend() {
         (x.i >= 3 || x === first) &&
         !/ make a pact for /.test(x.s) &&
         x.y <= pan.when &&
-        !/^\S+: |^Three in five|^The age of gods closes|speaks, and the/.test(x.s) &&
-        !x.s.startsWith('The gods strike as one'),
+        !/^\S+: |speaks, and the/.test(x.s) &&
+        !x.s.startsWith(SIGN.won) &&
+        !x.s.startsWith(SIGN.closes) &&
+        !x.s.startsWith(SIGN.strike),
     )
     .map(x => ({
       y: x.y,
@@ -139,16 +142,10 @@ export function Legend() {
       s:
         x === first
           ? x.s.replace(/^[^.]+\./, 'You answer a prayer for the first time.')
-          : x.s.replace(/\.? Until you fall below.*/, ''),
+          : x.s.split(SIGN.until)[0].replace(/\.? $/, ''),
     }));
   const grand = e.evs
-    .filter(
-      x =>
-        x.k === 'god' &&
-        x.y <= pan.when &&
-        x.s.startsWith(`${me.name}: `) &&
-        /In one night the| calls for .* to fall|A star falls on|A mountain wakes/.test(x.s),
-    )
+    .filter(x => x.k === 'god' && x.y <= pan.when && x.s.startsWith(`${me.name}: `) && GRAND.test(x.s))
     .map((x, i) => ({ y: x.y, v: 8 - i, s: x.s.slice(me.name.length + 2) }));
   const pacts = e.evs.filter(x => x.k === 'god' && x.y <= pan.when && / make a pact for /.test(x.s));
   const peace: Beat[] = pacts.length
@@ -161,9 +158,9 @@ export function Legend() {
       ]
     : [];
   const born = e.evs.find(x => x.k === 'god' && x.s.startsWith(`${me.name} speaks`));
-  const omens = e.evs.filter(x => x.k === 'god' && x.s.startsWith('The sky darkens') && x.y <= pan.when);
+  const omens = e.evs.filter(x => x.k === 'god' && x.s.startsWith(SIGN.darkens) && x.y <= pan.when);
   const hits = omens.filter(o =>
-    e.evs.some(x => x.k === 'god' && x.s.startsWith('The gods strike as one') && x.y > o.y && x.y < o.y + 30),
+    e.evs.some(x => x.k === 'god' && x.s.startsWith(SIGN.strike) && x.y > o.y && x.y < o.y + 30),
   ).length;
   const word =
     ['', 'once', 'twice', 'three times', 'four times', 'five times'][omens.length] ?? `${omens.length} times`;

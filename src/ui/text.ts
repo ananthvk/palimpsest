@@ -1,16 +1,3 @@
-import type { Gov } from '../sim/types';
-export const GOV_LABEL: Record<Gov, string> = {
-  tribe: 'Tribal confederacy',
-  'city-state': 'City-state',
-  chiefdom: 'Chiefdom',
-  kingdom: 'Kingdom',
-  empire: 'Empire',
-  republic: 'Republic',
-  theocracy: 'Theocracy',
-  horde: 'Horde',
-  nation: 'Nation-state',
-  union: 'Union of republics',
-};
 /** Vices and virtues as words in a sentence. */
 const VICE_NAMES: Record<string, string> = {
   gratitude: 'gladness for others',

@@ -264,7 +264,9 @@ function found(w: World) {
 function reason(w: World, host: Polity, t: City): string {
   const war = w.wars.filter(q => q && q.to > w.year - 12 && q.to && (q.a.includes(host.id) || q.d.includes(host.id))).pop();
   const why: string[] = [`${host.ruler.name} would like to be known for something`, `the inns of ${V(t)} were empty`];
-  if (war) why.push(`the ${war.name} is over, and nobody knew what else to do with the young`, `the ${war.name} is over, and nobody knew what else to do with the young`);
+  // The end of a war is the likeliest reason, so it is in the hat twice.
+  const idle = war && `the ${war.name} is over, and nobody knew what else to do with the young`;
+  if (idle) why.push(idle, idle);
   if (w.religions[host.rel] && !w.religions[host.rel].folk) why.push(`the priests of [[r${host.rel}|${w.religions[host.rel].name}]] had a feast day with nothing in it`);
   return pick(w, why);
 }

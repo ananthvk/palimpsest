@@ -31,9 +31,10 @@ await p.evaluate(() => window.elsewhen.run(0));
 await p.getByRole('button', { name: SAY.encyclopedia }).click();
 await p.waitForTimeout(1200);
 await p.screenshot({ path: out('world') });
-const tabs = await p.locator('.ency nav button').allTextContents();
+const picker = p.locator('.tabpick select');
+const tabs = await picker.locator('option').allTextContents();
 for (const t of tabs.slice(1)) {
-  await p.locator('.ency nav button', { hasText: t }).first().click();
+  await picker.selectOption({ label: t });
   await p.waitForTimeout(500);
   const c = p.locator('.plate:not(:disabled)');
   if (await c.count()) {

@@ -1,5 +1,6 @@
 // The Pantheon: four gods live on what people believe. Each year of worship is power, and power is spent on the same
 // miracles the player has. A god is nothing but the faiths that descend from the voice its first people heard.
+import { SIGN } from './words/signs';
 import { heardAs } from './bends';
 import { apart } from './around';
 import { clamp, dpow } from './dmath';
@@ -678,9 +679,9 @@ export function pantheon(w: World) {
     ev(w, 'god', 3, why, -1);
   };
   if (me.fell) done(false, `No one alive remembers the name ${me.name}`);
-  else if (best.share >= pan.goal) done(best === me, `Three in five of all people now pray to ${best.name}`);
+  else if (best.share >= pan.goal) done(best === me, `${SIGN.won} now pray to ${best.name}`);
   else if (w.year >= pan.end) {
-    done(best === me, `The age of gods closes, and ${best.name} is the name most often spoken`);
+    done(best === me, `${SIGN.closes}, and ${best.name} is the name most often spoken`);
   }
 }
 void rnd;

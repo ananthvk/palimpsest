@@ -1,4 +1,5 @@
 // Gods bargain too. Weak ones pay to be left alone, frightened ones look for friends, strong ones make threats.
+import { SIGN } from './words/signs';
 import { soon } from './bends';
 import { pick, rint } from './rng';
 import { ev } from './core';
@@ -156,7 +157,7 @@ export function league(w: World, pan: Pan) {
       w,
       'god',
       3,
-      `Nearly half of all people pray to ${me.name}, and the other gods swear a league of heaven against you. Until you fall below two in five souls, they act together and twice as often`,
+      `Nearly half of all people pray to ${me.name}, and the other gods swear a league of heaven against you. ${SIGN.until} two in five souls, they act together and twice as often`,
       -1,
     );
   } else {

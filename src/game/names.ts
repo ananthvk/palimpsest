@@ -1,5 +1,6 @@
 // What the names on a page mean, and who says something else. Realms keep their names in the world, because they depend
 // on when people met. The names of cities and peoples are worked out here when someone asks.
+import { PHRASE } from '../sim/words/phrases';
 import { eastOf } from '../sim/around';
 import { C, V } from '../sim/core';
 import { B } from '../sim/kinds';
@@ -141,7 +142,7 @@ export function cityNames(w: World, id: number): NamesD | null {
     also.push({
       n,
       by: [c],
-      means: translate ? `“${t.gloss}” in their own words` : 'Its own name, as well as they can say it',
+      means: translate ? `“${t.gloss}” in their own words` : PHRASE.ownName,
       why: partners.includes(c) ? 'who trade there' : 'who live next to it',
     });
   }
@@ -155,13 +156,14 @@ export function cityNames(w: World, id: number): NamesD | null {
   };
 }
 
+const OF_THE_PLAIN: [Idea, string] = ['plain', 'People of the plain'];
 const COUNTRY: Partial<Record<number, [Idea, string]>> = {
   [B.Tundra]: ['ice', 'Ice people'],
   [B.Taiga]: ['forest', 'Forest people'],
   [B.Forest]: ['forest', 'Forest people'],
-  [B.Grass]: ['plain', 'People of the plain'],
-  [B.Steppe]: ['plain', 'People of the plain'],
-  [B.Savanna]: ['plain', 'People of the plain'],
+  [B.Grass]: OF_THE_PLAIN,
+  [B.Steppe]: OF_THE_PLAIN,
+  [B.Savanna]: OF_THE_PLAIN,
   [B.Desert]: ['sand', 'Sand people'],
   [B.Jungle]: ['forest', 'Forest people'],
   [B.Mountain]: ['hill', 'Hill people'],

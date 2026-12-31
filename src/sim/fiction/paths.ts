@@ -1,6 +1,7 @@
 // Paths of power with ten rungs, from sequence 9 at the foot to sequence 0 at the top. What makes somebody powerful is a
 // substance, and there is only so much of it on each path. Nobody can climb unless enough of it is free, and it is free
 // again when somebody dies. So the top is narrow without any rule that says so. Climbing too soon ends badly.
+import { churchOf } from '../words/phrases';
 import { P, V, ev, fresh, index, upper } from '../core';
 import { clamp } from '../dmath';
 import type { AuthKey } from '../divine/authority';
@@ -244,7 +245,7 @@ function enthrone(w: World, s: Paths, d: Ways, b: Beyonder) {
     power: 10,
     mind: false,
     at: cell,
-    faith: `Church of ${b.name}`,
+    faith: churchOf(b.name),
     line: `The throne at the end of the ${way.name} path was empty. ${b.name} of ${nearCity(w, cell)} sits down on it, and is a god`,
   });
   g.born = w.year;

@@ -11,6 +11,7 @@ Everything a person or an agent needs to carry on with this game. Written for so
 | [architecture.md](architecture.md) | How the pieces fit, how data flows, and where everything is |
 | [simulation.md](simulation.md) | How history emerges: state, order of a year, each law, and how to tune |
 | [scoring.md](scoring.md) | How long worlds are judged by numbers, without reading them |
+| [words.md](words.md) | Where each text of the game stands, and how to change one |
 | [laws.md](laws.md) | Every law of a world with its numbers. Written by a script from the table of laws |
 | [modes.md](modes.md) | Pantheon, Sandbox, Oracle, the daily challenge, and what makes each fun |
 | [worlds.md](worlds.md) | Design for worlds other than Earth: one set of rules, many natures |

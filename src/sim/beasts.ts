@@ -1,6 +1,7 @@
 // Where the ground hums, some of what lives there is not an animal. A great beast needs an empty country or an open sea.
 // It settles, grows used to its neighbours or tired of them, and stays until somebody brave, lucky or well armed goes to
 // see it. What it does comes from its mind (beastmind.ts). This file is what then happens to the world.
+import { ASKS } from './words/names';
 import { champion } from './bloodline';
 import { sent } from './learning';
 import { apart, column } from './around';
@@ -16,7 +17,7 @@ import { inHand, slain, swallowed } from './relics';
 import { TK } from './tech';
 import { wordsmith, type Beast } from './life';
 import { personName } from './language';
-import { Q, decide, newMind, told, tollOf, type Foe, type Lair, type Toll } from './beastmind';
+import { Q, decide, newMind, told, tollOf, type Foe, type Lair } from './beastmind';
 import type { Polity, World } from './types';
 
 export type { Lair } from './beastmind';
@@ -246,12 +247,6 @@ function turn(w: World, q: Lair, x: Beast, near: number, p: Polity | null, cul: 
     ev(w, 'nature', 2, `${Q(q)} wakes near ${at}. It has been a long time, and it is hungry`, q.cell);
   }
 }
-const ASKS: Record<Toll, string> = {
-  gold: 'its weight in gold, every year',
-  lives: 'one young person, every spring',
-  herds: 'the best of the herds, every autumn',
-  company: 'a singer to keep it company, every winter',
-};
 const armsOf = (w: World, p: Polity) =>
   (know(w, p.cap, TK.iron) ? 0.12 : 0) +
   (know(w, p.cap, TK.battle) ? 0.2 : 0) +

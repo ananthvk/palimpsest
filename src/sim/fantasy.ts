@@ -1,6 +1,7 @@
 // The peoples of a fantasy world. The words are old and belong to everybody: elves, dwarves, orcs, dragons. What they
 // mean here is decided by the seed. Each world draws five to nine kinds, gives each a home country and a twist, and the
 // twist changes the numbers and says so. Later kinds (half elves, elves gone dark, wolves with a fire) may follow.
+import { PHRASE } from './words/phrases';
 import { clamp } from './dmath';
 import { chance, gauss, hash, pick, rint, rnd, wpick, type HasRng } from './rng';
 import { B } from './kinds';
@@ -130,7 +131,7 @@ const FIRST_KINDS: Kind[] = [
     },
     taste: ['oldest', 'dream', 'ambush', 'grove'],
     way: [
-      'Plants trees it means to sit under',
+      PHRASE.plantsTrees,
       'Remembers your grandmother, and compares',
       'Is never late. The others are early',
     ],
@@ -157,7 +158,7 @@ const FIRST_KINDS: Kind[] = [
     look: { beard: 0.95, bulk: 1.45, hair: [0x8a3a22, 0x5a3a24, 0xa9713a, 0x2a2220, 0xb8b2a8] },
     taste: ['maker', 'debt', 'wall', 'hall', 'clan'],
     way: [
-      'Trusts stone, contracts and beards, in that order',
+      PHRASE.trustsStone,
       'Keeps a list of everyone who owes it something',
       'Will not sell you the good one, but will show it to you',
     ],
@@ -192,7 +193,7 @@ const FIRST_KINDS: Kind[] = [
     },
     taste: ['strongest', 'clan', 'charge', 'camp'],
     way: [
-      'Settles by noon what others would take to court',
+      PHRASE.settlesByNoon,
       'Sings before a fight, during it, and at the funerals',
       'Is polite to anyone who has hit it once',
     ],
@@ -575,7 +576,7 @@ const FIRST_KINDS: Kind[] = [
     },
     taste: ['strongest', 'debt', 'duel', 'market'],
     way: [
-      'Remembers every promise, including yours',
+      PHRASE.keepsPromises,
       'Is the only one here that reads the whole contract',
       'Came from somewhere warmer, and says so all winter',
     ],
@@ -736,8 +737,8 @@ const FIRST_KINDS: Kind[] = [
       nest: 'puddle',
       food: 'mud',
       wedding: 'A royal mingling',
-      siblings: 'Halves of one self',
-      deaths: ['dried out', 'was spilled', 'dissolved in its sleep', 'froze and was dropped', 'soaked away'],
+      siblings: PHRASE.halves,
+      deaths: ['dried out', 'was spilled', PHRASE.inItsSleep, PHRASE.froze, 'soaked away'],
     },
   },
 ];

@@ -1,5 +1,6 @@
 // Every kind of calamity, one entry each. Where it can strike follows from the ground, the sea and the sky, never from a
 // date. Made worlds have some that our own planet is spared, and each of them invents a few more, see invented.ts.
+import { NAME } from '../words/names';
 import { clamp } from '../dmath';
 import { TK } from '../tech';
 import { heavensOf } from '../sky';
@@ -231,7 +232,7 @@ export const CALAMITIES: Record<string, Calamity> = {
     ],
   },
   star: {
-    name: 'Falling star',
+    name: NAME.fallingStar,
     often: 0.003,
     risk: () => 1,
     reach: [2, 5],

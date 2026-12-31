@@ -1,6 +1,7 @@
 // What a people thinks its magic is, and how it comes to think so. It starts with a guess and a few things that happened to
 // be true on the first day: it was raining, somebody faced west, a dog was barking. These become rules. Then years of trying,
 // failing and dying change the rules, sometimes towards the truth. Schools, letters and doubt help. A strict faith does not.
+import { newRule } from '../words/phrases';
 import { F } from '../core';
 import { clamp } from '../dmath';
 import { chance, pick, rint } from '../rng';
@@ -188,7 +189,7 @@ export function ponder(w: World, l: Lore, c: Culture, i: number, v: number, sour
     const r = REAL[f]?.(forceOf(w));
     if (r) {
       l.rites.push({ text: r[0], why: r[1], y: w.year, real: true });
-      note(w, l, `${r[1]}. A new rule: ${r[0][0].toLowerCase()}${r[0].slice(1)}`);
+      note(w, l, newRule(r[1], r[0]));
     }
   }
   const idle = l.rites.filter(r => !r.real);
@@ -198,7 +199,7 @@ export function ponder(w: World, l: Lore, c: Culture, i: number, v: number, sour
     note(w, l, `Somebody forgot a rule, “${r.text}”, and nothing changed. It was dropped`);
   } else if (l.rites.length < 6 && chance(w, 0.008)) {
     const r = newRite(w, l);
-    if (r) note(w, l, `${r.why}. A new rule: ${r.text[0].toLowerCase()}${r.text.slice(1)}`);
+    if (r) note(w, l, newRule(r.why, r.text));
   }
   if (heavy && chance(w, 0.02 * strict.zeal)) {
     const q = pick(w, QUESTIONS);

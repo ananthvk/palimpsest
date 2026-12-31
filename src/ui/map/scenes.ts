@@ -237,10 +237,10 @@ function battles(s: Scene, k: Known) {
       r: q + 2,
       at: [m.sx[c], m.sy[c]],
       name: f.count > 0.6 ? `${Math.round(f.count) + 1} battles` : 'A battle',
-      lines: () =>
-        sides
-          ? [`${tagP(sides[0])} attacks ${tagP(sides[1])}`, `Fought in year ${E.f!.year}`]
-          : [`Fought in year ${E.f!.year}`],
+      lines: () => [
+        ...(sides ? [`${tagP(sides[0])} attacks ${tagP(sides[1])}`] : []),
+        `Fought in year ${E.f!.year}`,
+      ],
     });
   }
 }
@@ -366,7 +366,7 @@ function markWorks(look: Look, at: Placed) {
     });
   }
 }
-const thousands = (n: number) => (n >= 1 ? `${Math.round(n).toLocaleString('en')},000` : 'a few hundred');
+const thousands = (n: number) => (n >= 1 ? `${Math.round(n).toLocaleString('en')},000` : PAGE.aFewHundred);
 function lairThing(s: Scene, l: LairMark): Thing {
   const { q } = l;
   const b = nature(s.m).beasts[q.beast];

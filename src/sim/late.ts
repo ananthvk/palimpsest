@@ -1,4 +1,6 @@
 // The late age. When there is nothing left to invent, the question becomes whether anyone can stop.
+import { SIGN } from './words/signs';
+import { END } from './words/endings';
 import { clamp } from './dmath';
 import { chance, hash, pick, rint, rnd, wpick } from './rng';
 import { P, V, scar, cellsOf, ev, fresh, index, learn, setFood } from './core';
@@ -150,7 +152,7 @@ function ruin(w: World, a: number, d: number) {
   const before = w.stats.pop;
   takeCover(w);
   for (const c of hit) {
-    scar(w, c, 0.9, 'in the last war');
+    scar(w, c, 0.9, END.lastWar);
     c.pop *= 0.12;
     w.ruin[c.cell] = 1;
     foul(w, c.cell, 3, 0.9);
@@ -223,7 +225,7 @@ function ruin(w: World, a: number, d: number) {
     w,
     'war',
     3,
-    `${A} and ${D} empty their silos in one afternoon. ${hit.length} cities are gone before dark. Then the sky closes`,
+    `${A} and ${D} ${SIGN.silos} in one afternoon. ${hit.length} cities are gone before dark. Then the sky closes`,
     hit[0]?.cell ?? w.pol[a].cap,
   );
 }

@@ -1,5 +1,6 @@
 // What the pages say about people who went to look: one journey with its notes, all of them, and what a people knows of the
 // world, which is where its own live and where its travellers came home from.
+import { whatBecameOf } from '../sim/words/phrases';
 import { apart } from '../sim/around';
 import { C, V } from '../sim/core';
 import { knownTo, squareOf, type Journey } from '../sim/journeys';
@@ -49,7 +50,7 @@ export function journeyPage(w: World, id: number): JourneyD | null {
   const lost = other(j.after);
   const by = other(j.found);
   const facts = [
-    `Left ${V(w.cities[j.home])} in ${j.y} to see ${lost ? `what became of ${refer(lost)}` : j.aim}`,
+    `Left ${V(w.cities[j.home])} in ${j.y} to see ${lost ? whatBecameOf(refer(lost)) : j.aim}`,
     {
       king: `${j.payer} paid for it`,
       house: `${j.payer} paid for it, and expected a profit`,

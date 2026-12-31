@@ -1,5 +1,5 @@
 // The kinds of magic a world has: a page in the encyclopedia, and a section for peoples and the realms they rule.
-import { PAGE, gotAway } from '../words/pages';
+import { PAGE, gotAway, nobodyCan } from '../words/pages';
 import { useState } from 'react';
 import type { ArtD, Belief, MagicD } from '../game/arts';
 import { ACTS, METHODS } from '../sim/magic/parts';
@@ -92,7 +92,7 @@ function One({ a }: { a: ArtD }) {
             ))}
           </p>
         ) : (
-          <p>Nobody can do it any more{a.lost ? `, since ${a.lost}` : ''}.</p>
+          <p>{nobodyCan(a.lost)}.</p>
         )}
         <p>
           <button onClick={() => open(a.id)}>{PAGE.beliefAndTruth}</button>
@@ -208,7 +208,7 @@ export function ArtOfMagicPage({ s }: { s: Sel }) {
         <>
           <h3>{PAGE.whatItWas}</h3>
           <p>
-            Nobody can do it any more{a.lost ? `, since ${a.lost}` : ''}. These are the answers nobody is left
+            {nobodyCan(a.lost)}. These are the answers nobody is left
             to give.
           </p>
           <dl className="sides">

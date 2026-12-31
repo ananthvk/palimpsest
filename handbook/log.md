@@ -2,6 +2,12 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Every sentence in one place
+- The owner saw that texts stood in several places, in tests and scripts too, so that a change missed some. Shared texts are now in `src/words` and `src/sim/words`, a page named after a law reads the name from the table of laws, and `tests/words.test.ts` fails when a sentence is written twice. [words.md](words.md) says what goes where.
+- Tests and scripts share their worlds and their check for broken text (`scripts/setup.ts`), and one way to open Chrome and start a world (`scripts/browser.mjs`). `scripts/move-text.ts` does the moving.
+- **Found on the way:** the proverbs about a drowned ruler and about the cousin with the mushrooms waited for sentences that had been reworded, and were never told. A play about a realm that was swallowed peacefully could not name who took it. Both work again. `pages.mjs`, `look.mjs`, `controls.mjs`, `title.mjs` and `steps.mjs` could not get past the title page since it was redesigned, and do now.
+- No world changed: the fingerprints of nine worlds over 500 years are the same as before.
+
 ## Titles of pictures come from who was painted
 - Pictures of rulers, gods, battles, bad years, plants and beasts had three or four titles to pick from. `src/sim/art/sitters.ts` now weighs what fits: a ruler who lost looks away, a hungry war is remembered by its soup, a god who bears a sword belongs to a faith that does.
 - Score of the last version: 91.2, was 89.7. The longest time without a great event fell from 381 to 116 years, mostly thanks to the records. No contradictions.

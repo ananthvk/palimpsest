@@ -1,5 +1,6 @@
 // The page of one war: what it was about, what was foretold, what it cost and how it ended, and the letters that were kept.
 // Everything except the letters is read from the records. The letters are written here, but only from what the records say.
+import { inYears } from '../../sim/words/time';
 import { P, know } from '../../sim/core';
 import { wordsOf } from '../../sim/divine/omens';
 import { personName } from '../../sim/language';
@@ -65,6 +66,7 @@ const ORDER = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seve
 const thousands = (n: number) =>
   n >= 1000 ? `${(n / 1000).toFixed(1)} million` : n >= 1 ? `${Math.round(n)} thousand` : `${Math.max(1, Math.round(n * 10)) * 100}`;
 const lands = (n: number) => (n === 1 ? 'one province' : `${n} provinces`);
+const took = (p: Polity, n: number) => `${P(p)} and its friends took ${lands(n)}`;
 /** Wars that already say in their name which one they are. */
 const COUNTED = /^(Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Latest|Last)\b/;
 const between = (w: World, W: War) =>
@@ -201,12 +203,12 @@ export function warPage(w: World, id: number): WarD | null {
     omen: omen ? `Before it began ${omen.by} was told: “${omen.say}.” “${omen.read},” said ${omen.by}` : '',
     facts: [
       W.to
-        ? `It lasted ${years < 1 ? 'less than a year' : years === 1 ? 'one year' : `${years} years`}. ${x}`
-        : `It has gone on for ${years < 1 ? 'less than a year' : years === 1 ? 'one year' : `${years} years`}, and nobody has asked for terms`,
+        ? `It lasted ${inYears(years)}. ${x}`
+        : `It has gone on for ${inYears(years)}, and nobody has asked for terms`,
       ...(W.dead > 0.05 ? [`About ${thousands(W.dead)} people have died in it`] : []),
       ...(W.takenA || W.takenD
         ? [
-            `${[W.takenA && `${P(A)} and its friends took ${lands(W.takenA)}`, W.takenD && `${P(D)} and its friends took ${lands(W.takenD)}`].filter(Boolean).join(', and ').replace(/^the /, 'The ')} in the fighting`,
+            `${[W.takenA && took(A, W.takenA), W.takenD && took(D, W.takenD)].filter(Boolean).join(', and ').replace(/^the /, 'The ')} in the fighting`,
           ]
         : []),
       ...(W.hungry ? ['Its soldiers starved, because the bread did not reach them'] : []),

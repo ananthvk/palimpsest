@@ -1,5 +1,6 @@
 // The nature of a world: what grows, what walks, what lies under the ground, who can think, and how strong each tool is
 // as a result. A pure function of the settings, so it is never stored. Earth is the case where nothing changes.
+import { PHRASE } from './words/phrases';
 import { renamed } from './underground';
 import { aged } from './ages';
 import { clamp } from './dmath';
@@ -446,7 +447,7 @@ function plantWays(p: Plant, g: HasRng): string[] {
 /** Great beasts of the water: how they are made and what they do. */
 const SWIMMERS = [
   {
-    does: 'pulls down whatever casts a shadow',
+    does: PHRASE.shadows,
     weak: 'cannot follow into shallow water',
     hoards: true,
     power: 0.9,
@@ -494,11 +495,11 @@ const SWIMMERS = [
 ];
 /** What storytellers have always called them. Only fantasy worlds use the old names. */
 const GENRE: Record<string, string> = {
-  'burns what it cannot carry': 'Dragon',
-  'walks through walls that were built without its leave': 'Troll',
-  'calls travellers by name from the reeds': 'Marsh serpent',
-  'hunts only those who are being talked about': 'Night hound',
-  'sits on roads and asks for the answer to a question': 'Riddler',
+  [PHRASE.burnsRest]: 'Dragon',
+  [PHRASE.throughWalls]: 'Troll',
+  [PHRASE.callsNames]: 'Marsh serpent',
+  [PHRASE.huntsTalkedAbout]: 'Night hound',
+  [PHRASE.asksRiddles]: 'Riddler',
 };
 /** Things that should not be there. They live where mana is thick and people are few. */
 function monsters(c: MapConfig, sky: Sky, n: number, first: number): Beast[] {
@@ -507,7 +508,7 @@ function monsters(c: MapConfig, sky: Sky, n: number, first: number): Beast[] {
   const out: Beast[] = [];
   const kinds = [
     {
-      does: 'burns what it cannot carry',
+      does: PHRASE.burnsRest,
       weak: 'fears cold iron',
       hoards: true,
       power: 1,
@@ -532,7 +533,7 @@ function monsters(c: MapConfig, sky: Sky, n: number, first: number): Beast[] {
       at: [B.Mountain, B.Desert],
     },
     {
-      does: 'walks through walls that were built without its leave',
+      does: PHRASE.throughWalls,
       weak: 'cannot cross running water',
       hoards: false,
       power: 0.7,
@@ -555,7 +556,7 @@ function monsters(c: MapConfig, sky: Sky, n: number, first: number): Beast[] {
       at: [B.Mountain, B.Tundra, B.Taiga],
     },
     {
-      does: 'calls travellers by name from the reeds',
+      does: PHRASE.callsNames,
       weak: 'forgets everything at sunrise',
       hoards: true,
       power: 0.55,
@@ -576,7 +577,7 @@ function monsters(c: MapConfig, sky: Sky, n: number, first: number): Beast[] {
       at: [B.Marsh, B.Jungle],
     },
     {
-      does: 'hunts only those who are being talked about',
+      does: PHRASE.huntsTalkedAbout,
       weak: 'cannot bear music',
       hoards: false,
       power: 0.6,
@@ -600,7 +601,7 @@ function monsters(c: MapConfig, sky: Sky, n: number, first: number): Beast[] {
       at: [B.Forest, B.Taiga, B.Steppe],
     },
     {
-      does: 'sits on roads and asks for the answer to a question',
+      does: PHRASE.asksRiddles,
       weak: 'will leave if the answer is good',
       hoards: true,
       power: 0.8,
@@ -684,7 +685,7 @@ function magicFolk(c: MapConfig): Folk[] {
         fit: [B.Forest, B.Taiga, B.Jungle],
         tr: [-0.08, 0.05, -0.08, 0.05, 0.12, 0],
       },
-      'Plants trees it means to sit under',
+      PHRASE.plantsTrees,
     ),
     mk(
       [0xa89a90, 0xc4a68e, 0x8f8a8c],
@@ -697,7 +698,7 @@ function magicFolk(c: MapConfig): Folk[] {
         fit: [B.Mountain, B.Tundra],
         tr: [0.05, 0, -0.12, 0.14, 0.12, -0.15],
       },
-      'Trusts stone, contracts and beards, in that order',
+      PHRASE.trustsStone,
     ),
     mk(
       [0x8fa06a, 0x6f8a5e, 0xa3a878],
@@ -711,7 +712,7 @@ function magicFolk(c: MapConfig): Folk[] {
         fit: [B.Steppe, B.Marsh, B.Savanna, B.Desert],
         tr: [0.18, 0.04, 0.02, -0.1, -0.05, 0],
       },
-      'Settles by noon what others would take to court',
+      PHRASE.settlesByNoon,
     ),
     mk(
       [0xc06a5a, 0xd98a70, 0x9a5068],
@@ -724,7 +725,7 @@ function magicFolk(c: MapConfig): Folk[] {
         fit: [B.Desert, B.Mediterranean, B.Savanna],
         tr: [0, 0.14, 0.08, 0, 0.05, 0.06],
       },
-      'Remembers every promise, including yours',
+      PHRASE.keepsPromises,
     ),
   ];
   const n = asked(c, 'thinkers') ? Math.round(dial(c, 'thinkers')) - 1 : 2 + rint(g, 2);
@@ -923,7 +924,6 @@ function tools(sky: Sky, mount: Beast | null, plants: Plant[], herd: number, cro
           : `Cheap ${low(b.name)} arms the many.`,
     };
     t.steel = { name: `Tempered ${low(b.name)}`, mil: 0.35 * (b.hard / 5) };
-    t.plough = { note: 'Opens the heavy soils.' };
     if (mount) {
       const v = Math.min(1.7, 0.5 + mount.body.leg * 0.7);
       t.riding = {
@@ -974,13 +974,13 @@ function tools(sky: Sky, mount: Beast | null, plants: Plant[], herd: number, cro
           needs: R.Gems,
           note: 'Manastone does the work of a million arms, and sings while it works.',
         },
-        telegraph: { name: 'Speaking mirrors', note: 'News outruns armies.' },
-        electric: { name: 'Lamps that need no oil', note: 'Night becomes optional.' },
-        flight: { name: 'Sky ships', needs: R.Gems, note: 'Borders gain a third dimension.' },
+        telegraph: { name: 'Speaking mirrors' },
+        electric: { name: 'Lamps that need no oil' },
+        flight: { name: 'Sky ships', needs: R.Gems },
         radio: { name: 'Dream casting', note: 'One voice in every sleeper.' },
-        computers: { name: 'Thinking crystals', note: 'Thought at the speed of light.' },
+        computers: { name: 'Thinking crystals' },
         atom: { name: 'The unmaking word', note: 'The power to end history, in four syllables.' },
-        space: { name: 'The moon road', note: 'The first people leave the page.' },
+        space: { name: 'The moon road' },
         fusion: { name: 'Tame stars' },
         gunpowder: { name: 'Alchemy of fire' },
       });

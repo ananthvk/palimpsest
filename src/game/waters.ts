@@ -1,6 +1,7 @@
 // What the waters of a world are called. A sea has no name of its own: every people on its shore has one for it, made in
 // its own tongue from what it sees when it stands there. So two shores call the same water two things, and the map shows
 // the name that most people use. On the real Earth, and in worlds from books, the known names stand.
+import { PHRASE } from '../sim/words/phrases';
 import { apart, eastOf } from '../sim/around';
 import { C, P, V } from '../sim/core';
 import { packOf } from '../sim/fiction';
@@ -67,10 +68,10 @@ function shorePeoples(w: World, q: Water): [cul: number, people: number][] {
 }
 const mean = (m: StaticMap, cells: number[], a: Float32Array) => cells.reduce((s, i) => s + a[i], 0) / Math.max(1, cells.length);
 const SIDES: [Idea, string][] = [
-  ['sunrise', 'where the sun comes up'],
-  ['south', 'in the south'],
-  ['sunset', 'where the sun goes down'],
-  ['north', 'in the north'],
+  ['sunrise', PHRASE.sunrise],
+  ['south', PHRASE.south],
+  ['sunset', PHRASE.sunset],
+  ['north', PHRASE.north],
 ];
 /** Everything a people could name this water after, given what is really there. */
 function reasons(w: World, q: Water, cul: number, others: number[]): Reason[] {

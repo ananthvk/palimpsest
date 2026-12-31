@@ -1,3 +1,5 @@
+import { amongFirst } from './words/phrases';
+import { NAME } from './words/names';
 import { headstart } from './ages';
 import {
   cradles,
@@ -111,7 +113,7 @@ export function folkFaith(w: World, c: Culture): Religion {
     pop: 0,
     cells: 0,
     peak: 0,
-    how: 'Older than memory',
+    how: NAME.olderThanMemory,
     cul: c.id,
   };
   teach(w, r, c.home, [], 'folk');
@@ -194,7 +196,7 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
     firsts: {},
     warm: 0,
     seaLv: 0,
-    era: { name: 'The Age of First Fields', from: 1, kind: 'dawn' },
+    era: { name: NAME.firstAge, from: 1, kind: 'dawn' },
     stats: { pop: 0, techs: 0, wars: 0, dead: 0, big: 0, states: 0 },
     out: [],
     battles: [],
@@ -255,7 +257,7 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
     );
     if (nat && homes) {
       c.kind = homes.get(s)!;
-      c.how = `One of the first peoples of the ${nat.folk[c.kind].many}`;
+      c.how = amongFirst(nat.folk[c.kind].many);
     } else if (nat && nat.folk.length > 1) {
       c.kind =
         wpick(
@@ -265,7 +267,7 @@ export function createWorld(cfg: MapConfig, map = buildMap(cfg)): World {
             ((nat.folk[k].fit.includes(m.biome[s]) ? 2.4 : 0.35) * (k ? 1 : 1.3)) /
             (1 + 0.5 * w.cultures.filter(q => q && q !== c && (q.kind ?? 0) === k).length),
         ) ?? 0;
-      c.how = `One of the first peoples of the ${nat.folk[c.kind].many}`;
+      c.how = amongFirst(nat.folk[c.kind].many);
     }
     if (nat) c.tr = c.tr.map((t, q) => clamp(t + nat.folk[c.kind ?? 0].tr[q] + nudge[q], 0.05, 0.95));
     w.cul[s] = c.id;

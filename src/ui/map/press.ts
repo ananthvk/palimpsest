@@ -1,4 +1,5 @@
 // What a press on the land means: a power, a city, a realm, a people or the ground itself.
+import { NO } from '../../sim/words/answers';
 import { waterOf } from './waters';
 import { E, CLOSE } from '../engine';
 import { PW } from '../../sim/powers';
@@ -16,7 +17,7 @@ function castPower(c: number, own: number) {
   else if (p.target === 'pair') pickPair(c, own);
 }
 function pickPair(c: number, own: number) {
-  if (!own) E.note('No realm rules there. Pick land inside a border.', 'bad');
+  if (!own) E.note(NO.noRealm, 'bad');
   else if (!E.first) {
     E.first = own;
     E.bump();

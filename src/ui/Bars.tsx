@@ -1,4 +1,5 @@
 // The bars around the map: year and numbers above, map layers, and time controls.
+import { NAME } from '../sim/words/names';
 import { SAY } from '../words/screen';
 import { contest } from './god';
 import { SheetKey } from './SheetKey';
@@ -41,7 +42,7 @@ export function TopBar({ menu }: { menu: () => void }) {
             <>
               {/* A phone drops the name of the age, which would push the year under the maps. */}
               <span className="pastage">
-                {[...e.eras].reverse().find(q => q.y <= e.year)?.n ?? 'The Age of First Fields'},{' '}
+                {[...e.eras].reverse().find(q => q.y <= e.year)?.n ?? NAME.firstAge},{' '}
               </span>
               looking back
             </>

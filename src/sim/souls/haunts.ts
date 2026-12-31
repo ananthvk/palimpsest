@@ -1,5 +1,6 @@
 // The dead who stay. Somebody stays when a death was sudden and nobody made it right. What they do depends on how they
 // died, and so does what lets them go. To add a kind of haunting, add an entry.
+import { DIED } from '../words/endings';
 import { P, ev, fresh } from '../core';
 import { clamp } from '../dmath';
 import { nearCity } from '../land';
@@ -236,12 +237,7 @@ export function stay(w: World, homeless: number) {
   for (const id of w.alive) {
     const p = w.pol[id];
     const r = p.reigns[p.reigns.length - 1];
-    if (
-      r &&
-      r.to === w.year &&
-      /murder|poison|stabbed|strangl|mushroom|throne room|cousin/.test(r.how) &&
-      chance(w, 0.5 * often)
-    ) {
+    if (r && r.to === w.year && DIED.secretly.test(r.how) && chance(w, 0.5 * often)) {
       haunt(w, 'murdered', p.cap, 0.001, { name: r.name, pol: id, heir: p.ruler.name, tr: r.tr, anger: 0.6 });
     }
   }

@@ -1,4 +1,5 @@
 // Small helpers for writing the world bible.
+import { PAGE } from '../../words/pages';
 /** A sentence with a full stop, whatever it came with. */
 export const said = (s: string) => {
   // Parts that came without a capital are put in order here, also after a link tag.
@@ -14,4 +15,4 @@ export const prose = (all: (string | undefined | false | null)[]) =>
 export const point = (head: string, rest: string) => `- **${head[0].toUpperCase()}${head.slice(1)}.** ${said(rest)}`;
 export const and = (a: string[]) => (a.length < 2 ? (a[0] ?? '') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
 export const count = (k: number) =>
-  k < 1 ? 'a few hundred' : k < 1000 ? `${Math.round(k)} thousand` : `${(k / 1000).toFixed(1)} million`;
+  k < 1 ? PAGE.aFewHundred : k < 1000 ? `${Math.round(k)} thousand` : `${(k / 1000).toFixed(1)} million`;

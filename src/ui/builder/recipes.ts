@@ -1,4 +1,5 @@
 // Ready-made worlds for the builder, and what a set of settings will mean to anyone who has to live there.
+import { NAME } from '../../sim/words/names';
 import { SAY } from '../../words/screen';
 import type { NatureKind } from '../../sim/nature';
 import { DIALS, DIAL_KEYS, dial, type Make } from '../../sim/make';
@@ -25,7 +26,7 @@ export const RECIPES: Recipe[] = [
     rules: { 'energy.fields': 3, 'energy.warming': 1.4 },
   },
   {
-    name: 'Sun and gardens',
+    name: NAME.sunAndGardens,
     note: 'Roofs of sun glass, towns full of trees, and very little to burn. People still manage to disagree.',
     make: { coal: 0.1, oil: 0, soil: 1.4, plants: 2, temper: 0.6, wits: 1.3, start: 3 },
     age: { road: 'green' },

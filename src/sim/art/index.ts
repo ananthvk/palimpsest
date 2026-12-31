@@ -1,6 +1,7 @@
 // Art. When a town has more than it eats, somebody carves, weaves or paints. What they make it of comes from the country,
 // what they show is something that is really there or really happened, and how they show it is the manner of their school.
 // Schools rise against their teachers. Pieces are carried off, smashed for their faces, melted for spears, and forgotten.
+import { nameOf } from '../words/phrases';
 import { C, P, V, ev, fresh } from '../core';
 import { clamp } from '../dmath';
 import { R } from '../kinds';
@@ -165,7 +166,7 @@ function themes(w: World, c: City): Theme[] {
       'god',
       rel.id,
       veil
-        ? `The name of ${rel.god}`
+        ? nameOf(rel.god)
         : godTitle(w, c, rel),
       0.6 + rel.zeal,
     );

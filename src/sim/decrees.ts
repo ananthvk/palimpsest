@@ -1,5 +1,6 @@
 // What the player may order in the Pantheon sandbox. Each order is an act of history like any miracle, so it is saved,
 // rewound and carried in links. `c` says which order, `a` and `b` say to whom and how much.
+import { NO, doesNotHave, tooDear } from './words/answers';
 import { clamp } from './dmath';
 import { P, cellsOf, ev, index } from './core';
 import { mostGods } from './fiction/gods';
@@ -125,7 +126,7 @@ const raise: Order = (w, pan, a, b) => {
   if (pan.of[a]) return `${r.name} already has a god.`;
   if (r.pop < 1) return `No one follows ${r.name}.`;
   const g = fromFaith(w, pan, a);
-  if (!g) return 'Nothing answers.';
+  if (!g) return NO.answer;
   if (TEMPERS[b - 1]) g.temper = TEMPERS[b - 1];
   const sky = skyOf(w, pan);
   sky.want = Math.max(sky.want, pan.gods.filter(g => !g.fell).length);
@@ -135,7 +136,7 @@ const raise: Order = (w, pan, a, b) => {
 const war: Order = (w, pan, a, b) => {
   if (a === b || !alive(pan, a) || !alive(pan, b)) return 'A war in heaven needs two living gods.';
   const old = bond(pan, a, b);
-  if (old?.state === 'war') return 'They are already at war.';
+  if (old?.state === 'war') return NO.alreadyAtWar;
   blame(w, pan, a, b, 0);
   bond(pan, a, b)!.why.order = -0.8;
   declare(w, pan, a, b);
@@ -243,7 +244,7 @@ const steals: Order = (w, pan, a, b, x) => {
   const [g, v] = [actor(pan, x), alive(pan, a)];
   if (!g || !v || g === v) return GONE;
   const h = v.auth?.[b - 1];
-  return h ? steal(w, pan, g, v, h.k) : `${v.name} does not have that.`;
+  return h ? steal(w, pan, g, v, h.k) : doesNotHave(v.name);
 };
 const strikes: Order = (w, pan, a, b, x) => {
   const [g, v] = [actor(pan, x), alive(pan, a)];
@@ -252,7 +253,7 @@ const strikes: Order = (w, pan, a, b, x) => {
 const expose: Order = (w, pan, a, _b, x) => {
   const [g, v] = [actor(pan, x), alive(pan, a)];
   if (!g || !v || g === v) return GONE;
-  if (g.power < OWN.expose) return `That costs ${OWN.expose} divine points. You have ${Math.floor(g.power)}.`;
+  if (g.power < OWN.expose) return tooDear(OWN.expose, g.power);
   g.power -= OWN.expose;
   const k = v.masks?.[0];
   if (k && chance(w, 0.7)) {
@@ -268,7 +269,7 @@ const lift: Order = (w, pan, a, _b, x) => {
   const c = w.divine?.cults.find(q => q.id === a && !q.rose && !q.gone);
   if (!c) return 'Nobody prays to that any more.';
   if (g) {
-    if (g.power < OWN.lift) return `That costs ${OWN.lift} divine points. You have ${Math.floor(g.power)}.`;
+    if (g.power < OWN.lift) return tooDear(OWN.lift, g.power);
     g.power -= OWN.lift;
   } else if (pan.fair) return GONE;
   c.heat = clamp(c.heat + 22, 0, 100);

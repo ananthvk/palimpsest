@@ -1,5 +1,6 @@
 // Those who come back. A soul that has rested is born again, and now and then something was not rinsed off. A ruler who
 // remembers being a ruler goes and looks at the old house. Off unless somebody switches it on.
+import { DIED } from '../words/endings';
 import { P, V, ev, fresh } from '../core';
 import { clamp } from '../dmath';
 import { hooks } from '../hooks';
@@ -55,8 +56,7 @@ function remember(w: World, p: Polity, box: Returned[]) {
   const from = wpick(
     w,
     pool,
-    ({ r }) =>
-      0.3 + (r.ep ? 1.5 : 0) + (/murder|poison|battle|stabbed/.test(r.how) ? 1.5 : 0) + 0.05 * r.deeds.length,
+    ({ r }) => 0.3 + (r.ep ? 1.5 : 0) + (DIED.violently.test(r.how) ? 1.5 : 0) + 0.05 * r.deeds.length,
   );
   if (!from) return;
   const r = p.ruler;
@@ -87,15 +87,15 @@ function remember(w: World, p: Polity, box: Returned[]) {
 const taken = (box: Returned[], pol: number, nth: number) =>
   box.some(b => b.was.pol === pol && b.was.nth === nth);
 const fear = (how: string) =>
-  /poison|mushroom/.test(how)
+  DIED.poison.test(how)
     ? 'soup'
-    : /battle/.test(how)
+    : DIED.battle.test(how)
       ? 'trumpets'
-      : /drown|boat|ship|ice/.test(how)
+      : DIED.water.test(how)
         ? 'rivers'
-        : /horse|mount|thrown|kicked/.test(how)
+        : DIED.horse.test(how)
           ? 'horses'
-          : /feast/.test(how)
+          : DIED.feast.test(how)
             ? 'fish bones'
             : 'the dark';
 /** What they do about it. The seat they had before may be in somebody else's hands. */

@@ -1,4 +1,5 @@
 // The story of somebody who was punished for what another had done.
+import { PAGE } from '../../words/pages';
 import { V } from '../../sim/core';
 import { manner } from '../../sim/nobles';
 import { PAINS, painOf } from '../../sim/statutes';
@@ -32,7 +33,7 @@ export const theWrongName: Finder = w =>
           { name: 'What was heard', from: c.y, to: c.y, text: c.heard.map(h => h.s).join('. ') },
           { name: 'The verdict', from: e.y, to: e.y, text: `Guilty. For ${deed} there is ${painOf(w, e.pain)}` },
           ...(c.out ? [{ name: 'The truth', from: c.out.y, to: c.out.y, text: c.out.s }] : []),
-          ...(c.after ?? []).map(a => ({ name: 'What came of it', from: a.y, to: a.y, text: a.s })),
+          ...(c.after ?? []).map(a => ({ name: PAGE.whatCame, from: a.y, to: a.y, text: a.s })),
         ],
         asks: c.out ? 'What does a town owe to somebody it was sure about?' : 'How long can one keep quiet about a thing like that?',
         eyes: ['the witness, who was only fairly sure', `the one who did it, who goes on living in ${w.cities[c.town].name}`],

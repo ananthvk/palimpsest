@@ -1,6 +1,7 @@
 // Quiet music made on the spot. Each world has its own scale and chords, taken from its seed, and moves to new chords
 // with each age. The largest realm has a short tune of its own, so a new power can be heard arriving. War makes it
 // restless and great events ring a bell. Nothing here is recorded.
+import { SIGN } from '../sim/words/signs';
 import { hash } from '../sim/rng';
 import { E } from './engine';
 import { onSettings, recall } from './settings';
@@ -125,8 +126,8 @@ function tick() {
   let end = false;
   for (let i = Math.max(seen, ev.length - 40); i < ev.length; i++) {
     const s = ev[i].s;
-    if (ev[i].k === 'war' && s.includes('empty their silos')) end = true;
-    else if (s.startsWith('A prayer reaches')) plea = true;
+    if (ev[i].k === 'war' && s.includes(SIGN.silos)) end = true;
+    else if (s.startsWith(SIGN.prayer)) plea = true;
     else if (ev[i].k === 'god' && / speaks to .*: /.test(s)) deal = true;
     else if (ev[i].k === 'god') god = true;
     else if (ev[i].i >= 3) big = true;

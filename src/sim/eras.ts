@@ -1,3 +1,4 @@
+import { NAME } from './words/names';
 import { ev } from './core';
 import { hash, rnd } from './rng';
 import type { World } from './types';
@@ -49,7 +50,7 @@ export function eras(w: World) {
     name = `The Age of the ${w.late.council.name}`;
   } else if (w.alive.length < 4) {
     kind = 'dawn';
-    name = 'The Age of First Fields';
+    name = NAME.firstAge;
   } else if (sick > L * 0.34) {
     kind = 'plague';
     name = pk(['The Great Dying', 'The Empty Years', 'The Grey Century']);

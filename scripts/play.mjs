@@ -1,4 +1,5 @@
 // Plays Pantheon through the real interface: presses the buttons, clicks the map. Usage: node scripts/play.mjs <url> <outdir> <seconds>
+import { NAME } from '../src/sim/words/names.ts';
 import { SAY } from '../src/words/screen.ts';
 import { openBrowser, tellErrors } from './browser.mjs';
 const [url, dir, secs] = process.argv.slice(2);
@@ -72,7 +73,7 @@ while (Date.now() - t0 < +secs * 1000) {
   if (s.power >= 10 && s.c >= 0) {
     await p.evaluate(c => window.elsewhen.go(c, undefined), s.c);
     await p.waitForTimeout(900);
-    const arm = p.locator('button', { hasText: 'Turn hearts' }).first();
+    const arm = p.locator('button', { hasText: NAME.turnHearts }).first();
     if ((await arm.count()) && (await arm.isEnabled())) {
       await arm.click({ timeout: 3000 }).catch(() => {});
       await p.mouse.click(530, 370);

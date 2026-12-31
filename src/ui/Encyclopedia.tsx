@@ -344,7 +344,7 @@ function MatterPage({ q, n }: { q: Matter; n: Nature }) {
 const TRAIT = [
   ['warlike', 'gentle'],
   ['devout', 'doubtful'],
-  ['welcoming', 'wary of strangers'],
+  ['welcoming', PAGE.wary],
   ['orderly', 'unruly'],
   ['inventive', 'set in their ways'],
   ['at home at sea', 'afraid of the sea'],

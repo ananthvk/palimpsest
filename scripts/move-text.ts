@@ -45,7 +45,8 @@ function imported(code: string, name: string, path: string) {
       : code.replace(line, `import { ${[...names.filter(Boolean), name].join(', ')} } from '${path}';`);
   }
   const first = code.search(/^import /m);
-  const at = first < 0 ? 0 : first;
+  // Without imports it goes below the comment that opens the file.
+  const at = first < 0 ? code.match(/^(\/\/[^\n]*\n)*/)![0].length : first;
   return `${code.slice(0, at)}import { ${name} } from '${path}';\n${code.slice(at)}`;
 }
 

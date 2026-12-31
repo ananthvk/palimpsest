@@ -1,6 +1,9 @@
 // Lives that the player follows, from the first cry to the last word. A life is grown beside the world: it has a stream
 // of chance of its own and only reads what happens around it, so the history is the same whether anybody is watched. The
 // one exception is a gift from the player, see gifts.ts.
+import { END } from '../words/endings';
+import { PHRASE } from '../words/phrases';
+import { NO } from '../words/answers';
 import { chance, gauss, hash, pick, rint, rnd } from '../rng';
 import { clamp } from '../dmath';
 import { personName } from '../language';
@@ -100,7 +103,7 @@ export function followSomebody(w: World, who: string): string {
 /** The player gives somebody something, good or bad. */
 export function gift(w: World, id: number, key: string): string {
   const l = w.lives?.find(q => q.id === id);
-  return l ? bestow(look(w, l), key) : 'Nobody by that name is known.';
+  return l ? bestow(look(w, l), key) : NO.nobody;
 }
 function parents(x: Scene, age: number) {
   const mother = meet(x, 'mother', 'mother', age + 18 + rnd(x.l) * 16, 0.8, true);
@@ -136,8 +139,8 @@ export function beginLife(w: World, cell: number, wish: string, grown: boolean):
   takeUp(x, wish);
   l.skill = 0.3;
   l.last.calling = l.last.first = l.last.want = w.year;
-  meet(x, 'friend', 'known since they were small', age + rnd(l) * 3, 0.6);
-  if (chance(l, 0.6)) meet(x, 'sibling', 'grew up in the same bed', age - 4 + rnd(l) * 9, 0.5);
+  meet(x, 'friend', PHRASE.sinceSmall, age + rnd(l) * 3, 0.6);
+  if (chance(l, 0.6)) meet(x, 'sibling', PHRASE.sameBed, age - 4 + rnd(l) * 9, 0.5);
   tell(
     x,
     0,
@@ -234,7 +237,7 @@ function years(x: Scene) {
         x,
         p,
         old > 62
-          ? 'old age'
+          ? END.oldAge
           : old < 5
             ? 'a fever'
             : pick(l, ['a fever', 'a bad fall', 'the lungs', 'something in the blood']),
@@ -325,7 +328,7 @@ function mortal(x: Scene): string {
   if (x.hunger > 1.3 && chance(l, 0.02 * weak)) return 'hunger';
   if (!chance(l, hazard(x.age) * weak * safe)) return '';
   return x.age > 62
-    ? 'old age'
+    ? END.oldAge
     : x.age < 5
       ? 'a fever'
       : pick(l, ['a fever', 'the lungs', 'a fall', 'the heart']);

@@ -1,5 +1,6 @@
 // Friends and enemies. Realms that fear the same neighbour, trade on the same roads or keep the same faith bind
 // themselves together, and those they bind against do the same. Everyone remembers who did not come when called.
+import { PHRASE } from './words/phrases';
 import { chance, pick, wpick } from './rng';
 import { clamp } from './dmath';
 import { P, V, F, ev, fresh } from './core';
@@ -95,11 +96,8 @@ const NAMES: Record<BlocKind, (w: World, l: Polity, b: Bloc) => string[]> = {
 };
 const bare = (w: World, p: Polity) => w.cities[w.city[p.cap]]?.name ?? p.stem;
 const TERMS: Record<BlocKind, (w: World, b: Bloc) => string[]> = {
-  against: (w, b) => [
-    `If ${P(w.pol[b.foe])} attacks one, the others are called`,
-    'Old quarrels between members are put away while it lasts',
-  ],
-  trade: () => ['No tolls between members', 'Old quarrels between members are put away while it lasts'],
+  against: (w, b) => [`If ${P(w.pol[b.foe])} attacks one, the others are called`, PHRASE.quarrelsAside],
+  trade: () => ['No tolls between members', PHRASE.quarrelsAside],
   faith: (w, b) => [
     `All keep ${F(w.religions[b.rel])}. A ruler who leaves the faith leaves the pact`,
     'If a realm of another faith attacks one, the others are called',

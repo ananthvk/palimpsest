@@ -1,4 +1,5 @@
 // Who can do what, who taught them, and what died with whom.
+import { END } from '../sim/words/endings';
 import type { CraftsD, HandD, LearningD, MasterD, SchoolingD } from '../game/learning';
 import type { Ev } from '../sim/types';
 import { figure } from '../render/figure';
@@ -84,7 +85,7 @@ export function MasterPage({ s }: { s: Sel }) {
         </h2>
         <p>
           {cap(d.craft)} of the <Rich s={d.people} />, born in year {d.born}
-          {d.died ? `, died in ${d.died} ${d.how === 'old age' ? 'of old age' : d.how}` : ''}.{' '}
+          {d.died ? `, died in ${d.died} ${d.how === END.oldAge ? 'of old age' : d.how}` : ''}.{' '}
           {d.died ? 'Worked' : 'Works'} in <Rich s={d.town} />.
         </p>
       </header>

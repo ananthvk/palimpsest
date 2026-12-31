@@ -2,6 +2,7 @@
 // the things it is a god of get on with each other. What it holds above that pulls at it for years, and everybody can
 // see the signs. If nothing gives, it comes apart into two lesser gods. The authorities and the faithful are divided, and
 // what is left over does not go to anybody: it falls to the ground, as bone, as light in the soil, as something awake.
+import { tooDear } from '../words/answers';
 import { addRel, ev, fresh } from '../core';
 import { apart } from '../around';
 import { clamp } from '../dmath';
@@ -307,7 +308,7 @@ function born(
 /** A god chooses to be less: somebody new looks after one of its cares, and is grateful. */
 export function raiseLesser(w: World, pan: Pan, g: God, k: AuthKey): string {
   if ((g.auth?.length ?? 0) < 2) return 'It is the only thing you are a god of.';
-  if (g.power < RAISE) return `That costs ${RAISE} divine points. You have ${Math.floor(g.power)}.`;
+  if (g.power < RAISE) return tooDear(RAISE, g.power);
   const twin = born(
     w,
     pan,

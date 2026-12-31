@@ -1,6 +1,7 @@
 // Knowledge lives in people, and people die. A master takes pupils, the pupils get most of it and add a little, and so a
 // craft walks through the centuries. Where a master dies with nobody taught, it ends there, and somebody has to work it
 // all out again. What a whole people can do is no more than what its masters can, times how many they reach.
+import { END } from '../words/endings';
 import { secret } from './secrets';
 import { C, V, ev, know, woven } from '../core';
 import { beginsAgain } from '../small-told';
@@ -252,7 +253,7 @@ function die(w: World, x: Master, how: string) {
         w,
         'tech',
         x.skill > 1.15 && chance(w, 0.3) ? 1 : 0,
-        `${M(x)} dies${how === 'old age' ? '' : ` ${how}`}, and with ${x.fem ? 'her' : 'him'} goes ${s}. ${x.taught ? `${x.taught === 1 ? 'The one pupil was' : `The ${x.taught} pupils were`} never told` : 'There were no pupils'}`,
+        `${M(x)} dies${how === END.oldAge ? '' : ` ${how}`}, and with ${x.fem ? 'her' : 'him'} goes ${s}. ${x.taught ? `${x.taught === 1 ? 'The one pupil was' : `The ${x.taught} pupils were`} never told` : 'There were no pupils'}`,
         w.cities[x.city].cell,
       );
     }
@@ -290,7 +291,7 @@ export function learning(w: World) {
       die(w, x, `with ${c.name}`);
       continue;
     } else if (age > 48 && chance(w, 0.012 + clamp((age - 50) / 260))) {
-      die(w, x, 'old age');
+      die(w, x, END.oldAge);
       continue;
     }
     const k = `${w.cul[c.cell]}${x.craft}`;

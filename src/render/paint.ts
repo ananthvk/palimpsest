@@ -1,3 +1,4 @@
+import { NAME } from '../sim/words/names';
 import type { Overlay } from '../game/shapes';
 import type { StaticMap } from '../sim/terrain';
 import type { Paint } from './gl';
@@ -115,7 +116,7 @@ const TRADE: RGB[] = [
   [158, 98, 34],
 ];
 export const LEGEND: Partial<Record<MapMode, { stops: RGB[]; lo: string; hi: string }>> = {
-  knowledge: { stops: KNOW, lo: 'Stone tools', hi: 'Star drives' },
+  knowledge: { stops: KNOW, lo: 'Stone tools', hi: NAME.starDrives },
   people: { stops: PEOPLE, lo: 'Empty', hi: 'Crowded' },
   unrest: { stops: ANGER, lo: 'Content', hi: 'In revolt' },
   trade: { stops: TRADE, lo: 'Quiet', hi: 'Busy' },

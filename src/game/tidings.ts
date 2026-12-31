@@ -1,5 +1,6 @@
 // What a town has heard of the wide world: how long news takes to get there, which way it came, and what it had become by then.
 // News walks, rides, sails and later runs along a wire. Nothing here changes the world. It is read off roads, seas and crafts.
+import { PHRASE } from '../sim/words/phrases';
 import { C, know, V } from '../sim/core';
 import { apart } from '../sim/around';
 import { foes } from '../sim/realm';
@@ -107,7 +108,7 @@ export function newsWays(w: World, town: City): Ways {
 const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'];
 /** A stretch of time in the words of somebody who has no clock. */
 export function lasting(d: number): string {
-  if (d < 1) return 'the same day';
+  if (d < 1) return PHRASE.sameDay;
   if (d < 7) return 'a few days';
   if (d < 11) return 'a week';
   if (d < 45) return `${NUMBERS[Math.round(d / 7)]} weeks`;

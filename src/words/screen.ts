@@ -1,6 +1,6 @@
 // The words on buttons and headings that stand in more than one place, or that a test or a script looks for. Change one here
 // and the page, the tests and the browser scripts follow. No imports, so that plain node can read this file too.
-// Which other texts live where is told in handbook/working.md under "Where words live".
+// Which other texts live where is told in handbook/words.md.
 export const SAY = {
   title: 'Elsewhen',
 

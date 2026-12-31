@@ -1,4 +1,6 @@
 // The sky, magic, faiths and gods.
+import { preachedBy } from '../../sim/words/phrases';
+import { PAGE } from '../../words/pages';
 import { BIOMES } from '../../sim/kinds';
 import type { World } from '../../sim/types';
 import { artsOf, magicPage } from '../arts';
@@ -47,7 +49,7 @@ export function magic(w: World): string[] {
         prose([a.sums, d?.draws]),
         '',
         point('How it is done', a.how),
-        point('What it costs', a.cost),
+        point(PAGE.whatItCosts, a.cost),
         ...(d?.truth ?? []).slice(0, 4).map(q => point(q.q.replace(/\?$/, ''), q.is)),
         point('Who can do it', and(a.who.slice(0, 5).map(q => `the ${q.name}`))),
         '',
@@ -66,7 +68,7 @@ export function faiths(w: World): string[] {
       return [
         `### ${r.name}`,
         '',
-        prose([`${count(r.pop)} follow it`, r.founder && `Preached by ${r.founder} in year ${r.born}`, !m && c?.story]),
+        prose([`${count(r.pop)} follow it`, r.founder && preachedBy(r.founder, r.born), !m && c?.story]),
         '',
         ...(m ? [`${m.story.join(' ')}`, ''] : []),
         ...(t?.rules ?? []).slice(0, 7).map(q => point(q.side[0].toUpperCase() + q.side.slice(1), q.say)),

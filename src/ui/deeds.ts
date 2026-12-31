@@ -1,4 +1,5 @@
 // Things worth trying to bring about, or worth waiting to see. Kept in the browser, across every world.
+import { NAME } from '../sim/words/names';
 import { SAY } from '../words/screen';
 import { contest } from './god';
 import { nature } from '../game/nature';
@@ -51,7 +52,7 @@ export const DEEDS: Deed[] = [
   },
   {
     key: 'old',
-    name: 'Older than memory',
+    name: NAME.olderThanMemory,
     note: 'A realm lives for 1,500 years.',
     hint: 'Calm the unrest, and end the wars it cannot win.',
     test: e => {

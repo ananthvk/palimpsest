@@ -1,6 +1,7 @@
 // Why a realm does what it does. A ground is a set of facts read off the world, each from 0 to 1, together with the words
 // for it. Forms of rule and laws are both chosen by weighing such facts, so the reason that is shown is the reason that
 // counted.
+import { teachingOf } from './words/phrases';
 import { clamp } from './dmath';
 import { C, F, P } from './core';
 import { TECHS, TK, has } from './tech';
@@ -233,7 +234,7 @@ export function because(g: Ground, k: string, weight = 1): string {
   if (k.startsWith('say.')) {
     const x = TENETS.find(t => t[0] === k.slice(4))![1];
     const s = g.w.religions[g.rel].tenets.find(t => x.test(t));
-    if (s) return `it is a teaching of ${faith(g)} that ${s[0].toLowerCase()}${s.slice(1)}`;
+    if (s) return teachingOf(faith(g), s);
   }
   if (k.startsWith('t.')) return `they had ${TECHS[TK[k.slice(2)]].name.toLowerCase()} now`;
   if (AXIS[k]) return AXIS[k];

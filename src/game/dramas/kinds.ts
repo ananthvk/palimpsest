@@ -1,6 +1,8 @@
 // The shapes a good story can have, and how to find each in a history. A finder reads only the records of the world.
 // It gives back every place where the shape fits, how much is at stake there, and what the parts are. To teach the game
 // a new kind of story, add an entry to FINDERS.
+import { END, DIED, TAKEN } from '../../sim/words/endings';
+import { PAGE } from '../../words/pages';
 import { livingPeoples } from '../living';
 import { captains, lenders, theKey } from './road';
 import { theBox } from './box';
@@ -61,8 +63,6 @@ function rulers(w: World, p: Polity): Crown[] {
 }
 const full = (r: Crown) => (r.ep ? `${r.name} ${r.ep}` : r.name);
 const his = (r: { fem: boolean }) => (r.fem ? 'her' : 'his');
-const BAD_END =
-  /overthrown|murder|poison|battle|thrown|balcony|bath|stairs|mushroom|choked|supper|throne|deposed|sudden|nobody else/;
 const HELD = [
   'a sword',
   'an account book',
@@ -81,7 +81,7 @@ const years = (n: number) => (n === 1 ? 'one year' : `${n} years`);
 const many = (n: number, one: string, more = `${one}s`) => (n === 1 ? `one ${one}` : `${n} ${more}`);
 /** Who took a realm in the end, if anybody did. */
 function taker(w: World, p: Polity): Polity | undefined {
-  const m = /^(?:Conquered|Absorbed) by (.+)$/.exec(p.end);
+  const m = TAKEN.exec(p.end);
   return m ? w.pol.find(q => q && q.id !== p.id && q.name === m[1] && q.born <= p.died) : undefined;
 }
 const warsOf = (w: World, a: number, b: number): War[] =>
@@ -136,7 +136,7 @@ const returned: Finder = w =>
             to: old.died - 1,
             text: `${full(last)} rules ${P(old)} from ${last.from}. It was ${years(old.died - old.born)} old when it fell, and nobody alive had known anything else`,
           },
-          { name: 'The end of it', from: old.died, to: old.died + 3, text: `${old.end}, in ${old.died}` },
+          { name: PAGE.theEnd, from: old.died, to: old.died + 3, text: `${old.end}, in ${old.died}` },
           {
             name: 'The quiet years',
             from: old.died + 1,
@@ -150,7 +150,7 @@ const returned: Finder = w =>
             text: `In ${n.born} there is ${P(n)} again, under ${full(first)}`,
           },
           {
-            name: 'What it costs',
+            name: PAGE.whatItCosts,
             from: n.born + 1,
             to: Math.min(w.year, n.died || n.born + 60),
             text: revenge
@@ -181,7 +181,7 @@ const shadow: Finder = w =>
       const after = list.slice(k + 1);
       const left = p.died - great.to;
       if (left > 90 || left < 8 || great.to - great.from < 8) return null;
-      const bad = after.filter(r => BAD_END.test(r.how)).length;
+      const bad = after.filter(r => DIED.badly.test(r.how)).length;
       const by = taker(w, p);
       const heir = after[0];
       return {
@@ -250,7 +250,7 @@ const court: Finder = w =>
       if (!p || p.reigns.length < 4) return null;
       let best: Reign[] = [];
       for (let k = 0; k + 4 <= p.reigns.length; k++) {
-        const run = p.reigns.slice(k, k + 6).filter(r => BAD_END.test(r.how) && r.how !== 'lost the throne');
+        const run = p.reigns.slice(k, k + 6).filter(r => DIED.badly.test(r.how) && r.how !== END.lostThrone);
         if (run.length > best.length) best = run;
       }
       if (best.length < 3) return null;
@@ -448,7 +448,7 @@ const faith: Finder = w =>
               : 'It does not split, which takes more work than it looks',
           },
           {
-            name: 'What is left',
+            name: PAGE.whatIsLeft,
             from: Math.max(r.born, (r.died || w.year) - 40),
             to: r.died || w.year,
             text: r.died

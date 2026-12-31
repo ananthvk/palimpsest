@@ -54,6 +54,7 @@ export const RULES = {
     says: 'All warmth and all work take energy from somewhere. Woods grow back slowly, coal and oil never, and the smoke stays in the air',
     nums: {
       need: [0, 5, 1, 'How much people burn, where 1 is usual'],
+      harvest: [0, 6, 1, 'How much engines, power and made fertiliser add to a harvest, where 1 is usual'],
       fields: [0.1, 10, 1, 'How much coal and oil the ground holds, where 1 is usual'],
       warming: [0, 5, 1, 'How much the smoke warms the world, where 1 is usual'],
       hum: [0, 6, 1, 'How much power engines can draw out of ground that hums, where 1 is usual'],

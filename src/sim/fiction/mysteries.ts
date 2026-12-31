@@ -113,7 +113,7 @@ export const MYSTERIES: Pack = {
     make: { gods: 1, start: 3, heights: 0 },
     rules: { machines: 0, thought: 0, 'belief.odds': 0.3 },
   },
-  plenty: 0.5,
+  plenty: 0.36,
   sky: 10,
   ranks: ['faint true god', 'true god', 'great true god', 'highest true god'],
   waters: [

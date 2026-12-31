@@ -2,6 +2,15 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Mankind grows after steam
+
+- The benchmark graded one number of the usual world worst: the fastest fifty years of growth after steam, 0.3% a year, where the Earth reached 2. A world held barely three times as many people two centuries after the first engine as before it.
+- Stronger harvests alone brought little (sweep of `energy.harvest` in `scores/`), because an empty field was filled as slowly as in the age of the plough. So two things changed. Crafts of the age of steam and later give 2.5 times as much food (`MACHINED` in `core.ts`), and where there is medicine most children live, so people increase 2.2 times as fast while there is room (`CRADLE` in `land.ts`).
+- In worlds of 2,600 years mankind now grows ten to thirteen times over within some centuries and then levels off by itself, as the land fills. Nothing needed a cap.
+- The sea takes four times as much dirt before it is half foul, or it would have been a sewer in every late world. Warming was bounded already.
+- The number of the law is `energy.harvest`, where 1 is usual. Two worlds from books that open in a late age got poorer fields, so that they open with as many people as before.
+- The benchmark held the 30 worlds against the first good run: 96.4 after 96.2, which is luck. It found one thing that cannot be, believers in a faith that had ended. Heads are counted early in the year, and a faith or people counted out then may win a valley back before the year is over. `yearEnd` looks once more.
+
 ## What the first runs of the benchmark found
 
 - **A trade route to a dead town.** A town that died after the merchants had made their round kept its routes until next year. `yearEnd` now drops them.

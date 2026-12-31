@@ -198,6 +198,8 @@ function feed(w: World, T: Tables, i: number, k: number): number {
   return RACES.thirst + (RACES.feast * herd) / (herd + RACES.herd);
 }
 
+/** Where doctors know what they do most children live, so an empty land fills this many times as fast. */
+const CRADLE = 2.2;
 export function people(w: World) {
   const m = w.m;
   const lc = m.landCells;
@@ -261,6 +263,7 @@ export function people(w: World) {
         p *
           (r < 1
             ? LAW.growth *
+              (know(w, i, TK.medicine) ? CRADLE : 1) *
               (1 + (births[w.rel[i]] ??= works(w.religions[w.rel[i]], 'births'))) *
               (folk ? folk[w.cultures[w.cul[i]].kind ?? 0].breed : 1) *
               (1 - r)
@@ -729,6 +732,11 @@ function region(w: World, s: number, ok: (i: number) => boolean, max = 1e9): num
   }
   return out;
 }
+/** A people can live on for centuries as someone else's minority, and come back. */
+export function neverGone(w: World, c: Culture) {
+  c.died = 0;
+  ev(w, 'culture', 1, `The ${C(c)} were never quite gone. Whole valleys speak the old tongue again`, c.home);
+}
 export { region };
 
 export function census(w: World) {
@@ -765,19 +773,7 @@ export function census(w: World) {
   w.stats.pop = tot;
   if (T) w.minds = minds;
   w.stats.techs = tech;
-  // A people can live on for centuries as someone else's minority, and come back.
-  for (const c of w.cultures) {
-    if (c && c.died && c.cells > 0) {
-      c.died = 0;
-      ev(
-        w,
-        'culture',
-        1,
-        `The ${C(c)} were never quite gone. Whole valleys speak the old tongue again`,
-        c.home,
-      );
-    }
-  }
+  for (const c of w.cultures) if (c?.died && c.cells > 0) neverGone(w, c);
   for (const r of w.religions) if (r && r.died && r.cells > 0) r.died = 0;
   for (const c of w.cultures) {
     if (c && !c.died) {

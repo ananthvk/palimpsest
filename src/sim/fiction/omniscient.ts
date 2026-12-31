@@ -84,7 +84,7 @@ export const OMNISCIENT: Pack = {
     make: { gods: 1, start: 3, heights: 0 },
     rules: { machines: 0, thought: 0, 'belief.odds': 0.2 },
   },
-  plenty: 0.55,
+  plenty: 0.3,
   sky: 18,
   ranks: ['ungraded', 'historical grade', 'narrative grade', 'myth grade'],
   waters: [

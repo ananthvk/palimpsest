@@ -47,7 +47,7 @@ export function heap(w: World, c: City, k: Stuff, much: number) {
 /** How large the heap of a town is, where 1 is as large as anybody can bear. */
 export const heapOf = (w: World, c: City) => (w.waste?.heaps.find(h => h.city === c.id)?.size ?? 0) / 5000;
 /** What it takes to foul the sea by half, for each province that drains into it. */
-const DEEP = 14;
+const DEEP = 60;
 /** The sea counts what lies in it as a part of what it can swallow. */
 function intoSea(w: World, much: number) {
   waste(w).sea += much / (DEEP * w.m.landCells.length);

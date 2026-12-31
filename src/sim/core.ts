@@ -8,6 +8,7 @@ import { fit } from './voice';
 import { packOf } from './fiction';
 import { isReal } from './real';
 import { fair } from './real/belief';
+import { num } from './rules';
 import type { Ev, EvKind, Polity, World, City, Culture, Religion } from './types';
 
 export const LAW = {
@@ -212,17 +213,29 @@ function mixSlot(a: Uint16Array, b: Uint16Array, m: Float32Array, i: number, c: 
 export const addCul = (w: World, i: number, c: number, f: number) => mixSlot(w.cul, w.cul2, w.mix, i, c, f);
 export const addRel = (w: World, i: number, r: number, f: number) => mixSlot(w.rel, w.rel2, w.rmix, i, r, f);
 
+/** The age in which work on the fields stops being done by muscle. */
+const ENGINES = TECHS[TK.steam].era;
+/** What one such craft adds, against the old crafts of the field. */
+const MACHINED = 2.5;
 /** How much food one unit of good land gives, from what its people know. */
 export function setFood(w: World, i: number) {
   const m = w.m;
   const wild = m.nat?.forage ?? 1;
   let f = 0.12 * wild;
+  // An engine in the field and bread from the air feed far more than any plough did.
+  const engines = MACHINED * num(w, 'energy.harvest');
   const k0 = w.k0[i];
   const k1 = w.k1[i];
   for (const t of TECHS) {
     if (t.food && has(k0, k1, t.id)) {
       f +=
-        t.key === 'irrigation' ? t.food * clamp(m.flux[i] / 25, 0.08, 1) : t.key === 'herding' ? 0 : t.food;
+        t.key === 'irrigation'
+          ? t.food * clamp(m.flux[i] / 25, 0.08, 1)
+          : t.key === 'herding'
+            ? 0
+            : t.era >= ENGINES
+              ? t.food * engines
+              : t.food;
     }
   }
   // Pasture depends on grass, not on soil.

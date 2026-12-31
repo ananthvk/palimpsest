@@ -20,6 +20,7 @@ Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not e
 **Nothing from nothing** (`energy`). All warmth and all work take energy from somewhere. Woods grow back slowly, coal and oil never, and the smoke stays in the air.
 
 - `need` 1, from 0 to 5. How much people burn, where 1 is usual
+- `harvest` 1, from 0 to 6. How much engines, power and made fertiliser add to a harvest, where 1 is usual
 - `fields` 1, from 0.1 to 10. How much coal and oil the ground holds, where 1 is usual
 - `warming` 1, from 0 to 5. How much the smoke warms the world, where 1 is usual
 - `hum` 1, from 0 to 6. How much power engines can draw out of ground that hums, where 1 is usual

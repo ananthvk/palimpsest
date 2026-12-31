@@ -1,0 +1,45 @@
+One number of a law, turned up and down: diplomacy.peace 0,1,2 1-6 1200
+2026-12-31T12:20 UTC, commit 2e04ba5, way of measuring a26055
+
+diplomacy.peace: 6 worlds of 1200 years for each value
+
+         0       1       2   luck     good range    what
+*       94      95      96   ±1.09                  score
+      0.18    0.19    0.19   ±0.01    0.01 to 0.15  grow.farm: growth of mankind before steam, % a year
+      7.53    9.19    6.05   ±3.84    4 to 35       worst: worst fall within a century, % of mankind lost
+      9.02    7.65    8.99   ±0.84    5 to 25       giant.usual: largest realm in a usual year, % of all land
+        17      17      17   ±1.89    10 to 38      giant.most: largest realm ever, % of all land
+        11      16      14   ±1.78    6 to 45       realms: realms, counted as if all were equally large
+      4.58    3.51    2.50   ±1.29    0 to 15       free: people nobody rules, late in the world, %
+      1.07    1.00    0.98   ±0.05    0.08 to 1     churn: land that changes hands, % a year
+*       91     103     104   ±4.32    120 to 350    realm.life: mean life of a realm, years
+      1.14    1.14    1.13   ±0.05    0.65 to 1.3   realm.spread: spread of those lives against their mean
+        19      19      19   ±0.28    11 to 23      reign: mean reign, years
+*     9.23    8.22    6.78   ±0.70    8 to 30       killed: monarchs who died by violence, %
+        61      64      62   ±2.08    45 to 160     house: mean time a house rules, years
+*     8.41    4.95    3.65   ±0.22    1.5 to 8      war.length: mean war, years
+*       50      39      32   ±1.97    12 to 50      war.share: time a realm of some size is at war, %
+*     6.16    5.51    4.39   ±0.45    1.5 to 18     war.near: people who live where a war is fought, %
+*       36      40      43   ±1.71    45 to 97      war.few: part of the war dead that fell in the deadliest tenth of wars, %
+*     3.48    3.39    2.90   ±0.24    0.2 to 4      war.dead: dead in wars, % of people in a century
+      0.73    0.63    0.67   ±0.04    0.65 to 1.3   rank: steepness of town sizes by rank
+      6.70    6.00    6.97   ±0.76    3 to 20       urban.farm: people in towns before steam, %
+       762     687     798   ±157     60 to 1500    town.farm: largest town before steam, thousands
+*       65      62      60   ±2.19    55 to 98      wet: towns at a river or a coast, %
+        31      31      31   ±7.73    10 to 50      faith.top: largest faith, % of people
+      9.17    6.00    8.33   ±1.53    3 to 25       faiths: faiths with more than 1% of people
+        27      25      25   ±3.26    5 to 35       peoples.top: largest people, % of all
+       758     673     597   ±112     500 to 4500   gap.print: years from writing to printing
+       100      99      98   ±1.08                  war.any: years with at least one war somewhere, %
+*       77      65      51   ±3.76                  war.large: years with a large war, one that kills a thousandth of mankind, %
+*       16      13      10   ±1.13                  war.larges: large wars in a century
+*       47      39      35   ±2.75                  war.ruled: people whose realm is at war, near or far, %
+*       38      31      25   ±1.69                  war.home: time a realm of some size has a war on its own land, %
+*     8.03    6.77    5.22   ±0.58                  war.land: ruled land where a war is fought, %
+      4.85    4.74    5.19   ±0.48                  great events in a century
+       118     115     101   ±21                    longest time without one, years
+        20      15      17   ±2.54                  changes of the largest realm in 1000 years
+      2.50    1.00    2.67   ±0.87                  giants that fell within a century
+      0.83    0.50    1.50   ±0.46                  large realms that nearly ended and came back
+      4.72    4.04    4.34   ±0.36                  kinds of event, if all were equally common
+      0.16    0.19    0.19   ±0.01                  lines told before within 200 years, part

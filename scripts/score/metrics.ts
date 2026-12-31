@@ -2,6 +2,7 @@
 // nothing is left of the score. The ranges come from what is known about the Earth, as noted. They are wide on purpose:
 // a world may differ from the Earth, but its laws should not lead somewhere no history has been.
 import type { Ledger, Reading } from './ledger';
+import { worstTenth, yearsCovered } from './strife';
 
 export interface Metric {
   key: string;
@@ -18,8 +19,9 @@ const median = (a: number[]) => {
   return b.length ? b[b.length >> 1] : NaN;
 };
 const spread = (a: number[]) => Math.sqrt(mean(a.map(v => (v - mean(a)) ** 2)));
-/** Readings after the first villages, before and after steam. */
-const settled = (l: Ledger) => l.readings.filter(r => r.y >= 600);
+/** The first villages are there by now. */
+const SETTLED = 600;
+const settled = (l: Ledger) => l.readings.filter(r => r.y >= SETTLED);
 /** Before the first engine. After a fall people may forget them, but the large towns do not start from nothing. */
 const early = (l: Ledger) => settled(l).filter(r => r.y < (l.firsts.steam ?? Infinity));
 const late = (l: Ledger) => l.readings.filter(r => r.steam > 0.6);
@@ -48,7 +50,9 @@ export const METRICS: Metric[] = [
   { key: 'killed', says: 'monarchs who died by violence, %', of: l => (100 * l.killed) / Math.max(1, l.reigned), range: [1, 8, 30, 55], why: 'About 22 in Europe from 600 to 1800 (Eisner 2011)' },
   { key: 'house', says: 'mean time a house rules, years', of: l => mean(l.dynasties), range: [15, 45, 160, 400], why: 'Dynasties mostly last two to six reigns' },
   { key: 'war.length', says: 'mean war, years', of: l => mean(l.wars.map(x => x.years)), range: [0.5, 1.5, 8, 20], why: 'Most wars end within a few years' },
-  { key: 'war.share', says: 'time a realm of some size is at war, %', of: l => (100 * l.warYears) / Math.max(1, l.realmYears), range: [3, 12, 50, 80], why: 'Great powers fought about half of the years before 1800, small ones far less' },
+  { key: 'war.share', says: 'time a realm of some size is at war, %', of: l => (100 * l.warYears) / Math.max(1, l.realmYears), range: [3, 12, 50, 80], why: 'Great powers fought about half of the years before 1800, small ones far less', weight: 0.5 },
+  { key: 'war.near', says: 'people who live where a war is fought, %', of: l => (100 * l.strife.inIt) / l.strife.people, range: [0, 1.5, 18, 40], why: 'One child in ten lived within 50 km of fighting in the 1990s and one in five in 2023 (PRIO). Our provinces are wider than that' },
+  { key: 'war.few', says: 'part of the war dead that fell in the deadliest tenth of wars, %', of: l => 100 * worstTenth(l.wars.map(x => x.dead)), range: [10, 45, 97, 101], why: 'Most wars are small and a few hold most of the dead (Richardson, Clauset 2018)' },
   { key: 'war.dead', says: 'dead in wars, % of people in a century', of: l => { const r = settled(l); const years = l.readings[l.readings.length - 1].y; return (100 * l.wars.reduce((s, x) => s + x.dead, 0)) / mean(r.map(q => q.people)) / (years / 100); }, range: [0, 0.2, 4, 12], why: 'Around 1 in most centuries, 2 to 4 in the worst' },
   { key: 'rank', says: 'steepness of town sizes by rank', of: l => median(settled(l).map(r => r.rank)), range: [0.3, 0.65, 1.3, 2], why: 'About 1 (Zipf), a little less before trains' },
   { key: 'urban.farm', says: 'people in towns before steam, %', of: l => 100 * median(enough(early(l), 20).map(r => r.urban)), range: [0.5, 3, 20, 40], why: 'Between 5 and 15 for most of history' },
@@ -62,6 +66,24 @@ export const METRICS: Metric[] = [
   { key: 'gap.print', says: 'years from writing to printing', of: l => between(l, 'writing', 'printing'), range: [200, 500, 4500, 8000], why: 'Four thousand on Earth. Time runs faster here, but not like water', earthly: true },
   { key: 'gap.steam', says: 'years from printing to steam', of: l => between(l, 'printing', 'steam'), range: [20, 120, 1100, 2500], why: 'A thousand in China, three hundred in Europe', earthly: true },
   { key: 'gap.atom', says: 'years from steam to the atom', of: l => between(l, 'steam', 'atom'), range: [30, 90, 500, 1500], why: 'About 230 on Earth', earthly: true },
+];
+/** A war is large when it kills one in a thousand of all people alive. */
+const large = (l: Ledger) => {
+  const people = (y: number) => l.readings.find(r => r.y >= y)?.people ?? Infinity;
+  return l.wars.filter(x => x.dead > people(x.from) / 1000);
+};
+const lastYear = (l: Ledger) => l.readings[l.readings.length - 1].y;
+/**
+ * Shown beside the grades and never counted. Somewhere on a whole planet there is nearly always a war, so there is no good
+ * number for most of these. They tell a world of small quarrels from a world on fire.
+ */
+export const ASIDE: { key: string; says: string; of: (l: Ledger) => number }[] = [
+  { key: 'war.any', says: 'years with at least one war somewhere, %', of: l => 100 * yearsCovered(l.wars, SETTLED, lastYear(l)) },
+  { key: 'war.large', says: 'years with a large war, one that kills a thousandth of mankind, %', of: l => 100 * yearsCovered(large(l), SETTLED, lastYear(l)) },
+  { key: 'war.larges', says: 'large wars in a century', of: l => (100 * large(l).length) / lastYear(l) },
+  { key: 'war.ruled', says: 'people whose realm is at war, near or far, %', of: l => (100 * l.strife.ruledByWar) / l.strife.people },
+  { key: 'war.home', says: 'time a realm of some size has a war on its own land, %', of: l => (100 * l.strife.realmsInIt) / l.strife.realms },
+  { key: 'war.land', says: 'ruled land where a war is fought, %', of: l => (100 * l.strife.landInIt) / l.strife.land },
 ];
 /** From 0 to 1, or nothing where a world never came so far. */
 export function grade(m: Metric, l: Ledger): { v: number; g: number } | null {

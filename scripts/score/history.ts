@@ -27,7 +27,7 @@ const mean = (a: number[]) => a.reduce((s, v) => s + v, 0) / Math.max(1, a.lengt
 /** A short name for all that decides about points: the ranges, what is written down, the checks, and the sum. */
 export function rulerOf(read = (file: string) => readFileSync(join(here, '..', file), 'utf8')): string {
   const judge = read('score.ts').split('function judge(')[1]?.split('/** Judges many')[0] ?? '';
-  const all = ['score/metrics.ts', 'score/ledger.ts', 'score/nonsense.ts'].map(read).join('') + judge;
+  const all = ['score/metrics.ts', 'score/ledger.ts', 'score/strife.ts', 'score/nonsense.ts'].map(read).join('') + judge;
   // Layout does not change a measure.
   return createHash('sha1').update(all.replace(/[\s,;()]/g, '')).digest('hex').slice(0, 6);
 }

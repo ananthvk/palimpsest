@@ -1,0 +1,26 @@
+# A quick look after each push: types, and a few short worlds that must not break. Nobody waits for it. See bench/README.md.
+name: Fast check
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'bench/**', 'scripts/**', 'tests/**', 'package.json']
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: fast-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  fast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npx vitest run tests/bench.test.ts
+      - run: npm run bench -- --level fast

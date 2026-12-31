@@ -36,6 +36,7 @@ Written by `scripts/score/history.ts`. Do not edit by hand. `npm run score` adds
 | [2026-12-31 11:20](2026-12-31-1120-56e42b1.json) | Two worlds of 6,000 years, the first time | 56e42b1 | `61d278` | earth 1 to 2, 6000 years | 95.8 | 95 | 118 | 53 | 107 |
 | [2026-12-31 11:36](2026-12-31-1136-6677c66.json) | Reasons in strikes, crownings, coups and councils (only text, and what councils decide) | 6677c66+ | `61d278` | earth 1 to 8, 1500 years | 94.3 | 92 | 87 | 54 | 113 |
 | [2026-12-31 11:39](2026-12-31-1139-6677c66.json) | Rebels say why, wars over forbidden goods at most once in 80 years for a seller | 6677c66+ | `61d278` | earth 1 to 8, 1500 years | 93.2 | 90 | 82 | 55 | 124 |
+| [2026-12-31 12:14](2026-12-31-1214-2e04ba5.json) | First run with finer measures of war | 2e04ba5 | `a26055` | earth 1 to 4, 1200 years | 93.6 | 93 | 94 | 51 | 82 |
 
 ## Other measurements
 
@@ -50,3 +51,4 @@ Written by `scripts/score/history.ts`. Do not edit by hand. `npm run score` adds
 - [2026-12-31-1156-realm-ends.txt](2026-12-31-1156-realm-ends.txt): Why realms end: 5 1200
 - [2026-12-31-1158-realm-ends.txt](2026-12-31-1158-realm-ends.txt): Why realms end: 1 1200
 - [2026-12-31-1206-sweep.txt](2026-12-31-1206-sweep.txt): One number of a law, turned up and down: rule.risings 100,1,0.3,0.1 1-8 1200
+- [2026-12-31-1220-sweep.txt](2026-12-31-1220-sweep.txt): One number of a law, turned up and down: diplomacy.peace 0,1,2 1-6 1200

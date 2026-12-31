@@ -5,7 +5,7 @@
 //   npx tsx scripts/sweep.ts regions.pull 0.7,1,1.4 1-8 1500
 import { keepPrinted } from './score/history';
 import { DRAMA } from './score/drama';
-import { METRICS } from './score/metrics';
+import { ASIDE, METRICS } from './score/metrics';
 import { judgeAll, type Card } from './score';
 
 if (!process.send) keepPrinted('sweep', `One number of a law, turned up and down: ${process.argv.slice(2).join(' ')}`);
@@ -49,4 +49,5 @@ console.log(`  ${values.map(v => String(v).padStart(8)).join('')}   luck     goo
 line('score', c => c.score);
 for (const m of METRICS)
   {line(`${m.key}: ${m.says}`, c => c.grades[m.key]?.v, `${m.range[1]} to ${m.range[2]}`);}
+for (const m of ASIDE) line(`${m.key}: ${m.says}`, c => c.aside?.[m.key]);
 for (const d of DRAMA) line(d.says, c => c.drama?.[d.key]);

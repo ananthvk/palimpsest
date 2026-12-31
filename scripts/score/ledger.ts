@@ -1,6 +1,7 @@
 // What is written down about a world while it runs, so that it can be judged afterwards without reading its history.
 import { has, TK } from '../../src/sim/tech';
 import type { World } from '../../src/sim/types';
+import { noStrife, readStrife, type Strife } from './strife';
 
 /** From how much water on a river is drawn on the map, see src/render/rivers.ts. */
 const DRAWN = 5;
@@ -29,7 +30,8 @@ export interface Ledger {
   killed: number;
   reigned: number;
   dynasties: number[];
-  wars: { years: number; dead: number }[];
+  wars: { from: number; years: number; dead: number }[];
+  strife: Strife;
   /** Years of war and years lived, of realms of some size. */ warYears: number;
   realmYears: number;
   firsts: Record<string, number>;
@@ -40,7 +42,7 @@ export const EVERY = 10;
 const VIOLENT = /murder|poisoned$|battle|struck|strangl|stab|killed|executed|assassin|knife|deposed and/i;
 
 export function begin(): Ledger {
-  return { readings: [], realmLives: [], reigns: [], killed: 0, reigned: 0, dynasties: [], wars: [], warYears: 0, realmYears: 0, firsts: {}, inventors: {} };
+  return { readings: [], realmLives: [], reigns: [], killed: 0, reigned: 0, dynasties: [], wars: [], strife: noStrife(), warYears: 0, realmYears: 0, firsts: {}, inventors: {} };
 }
 /** The slope of size against rank for the largest towns, both as logarithms. */
 function rankSlope(sizes: number[]): number {
@@ -96,6 +98,7 @@ export function read(w: World, l: Ledger) {
   });
   // A world that fell and starts again forgets who was first. The ledger does not.
   for (const [k, y] of Object.entries(w.firsts)) if (k in TK) l.firsts[k] ??= y;
+  readStrife(w, l.strife, SOME_SIZE);
   before = Uint16Array.from(w.own);
   for (const p of w.alive) {
     if (w.pol[p].cells < SOME_SIZE) continue;
@@ -117,5 +120,5 @@ export function close(w: World, l: Ledger) {
     }
   }
   for (const d of w.dyn) if (d && d.to) l.dynasties.push(d.to - d.from);
-  for (const W of w.wars) if (W && W.to) l.wars.push({ years: W.to - W.from, dead: W.dead });
+  for (const W of w.wars) if (W && W.to) l.wars.push({ from: W.from, years: W.to - W.from, dead: W.dead });
 }

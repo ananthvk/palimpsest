@@ -174,6 +174,11 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## The guide for writers knows the newer systems
+
+- New chapters: people who went to look (their notes from the road, and what they told at home) and people before the court (what was heard, the verdict, the truth). The chapter on peoples has what they say about their neighbours, with the grain of truth in it.
+- Where the peoples are real, the guide gives only numbers for them. Before, the fiction world on the Earth of today called real peoples quick or slow to fight.
+
 ## The encyclopedia has shelves
 
 - Twenty-seven pages stood in one row of buttons. On a wide screen there are now five headings, and under them the pages of the one that is open. A phone keeps its grouped list. Both read the same table, `GROUPS` in `Encyclopedia.tsx`.

@@ -3,6 +3,7 @@
 // added by the interface, which keeps the chronicle.
 import type { World } from '../../sim/types';
 import { faiths, gods, magic, sky } from './beyond';
+import { courts, travellers } from './lives';
 import { peoples, tongues } from './peoples';
 import { realms, towns } from './powers';
 import { beasts, plots, stories, treasures } from './stories';
@@ -19,6 +20,8 @@ const CHAPTERS: [title: string, about: string, write: Chapter][] = [
   ['Faiths', '', faiths],
   ['Gods', '', gods],
   ['Creatures', 'The ones with names.', beasts],
+  ['People who went to look', 'What they noted on the road, and what they made of it at home.', travellers],
+  ['Before the court', 'What was heard, what was decided, and what only the world knows.', courts],
   ['Famous things', '', treasures],
   ['Stories that happened', 'Outlines, taken from the record. Every one of these people was there.', stories],
   ['Loose threads', 'What is about to go wrong. Good places to begin.', plots],

@@ -12,6 +12,7 @@ const WORLDS: [string, object, number][] = [
   ['a world with magic', { seed: 4, nature: 'magic' }, 500],
   ['a generated world', { seed: 5, nature: 'wild' }, 300],
   ['a story from a book', { seed: 1, w: 160, h: 100, fiction: 'middle-earth' }, 5],
+  ['a story among real peoples', { seed: 1, w: 160, h: 100, fiction: 'omniscient' }, 25],
   ['our own past', { seed: 1, w: 196, h: 98, shape: 'earth', real: true }, 200],
 ];
 for (const [name, cfg, years] of WORLDS) {

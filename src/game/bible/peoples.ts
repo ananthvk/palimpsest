@@ -9,6 +9,8 @@ import { gamesHere, inWords } from '../games';
 import { lore } from '../lore';
 import { tongueOf } from '../tongue';
 import { waysOf } from '../ways';
+import { hearsayOf } from '../hearsay';
+import { livingPeoples } from '../living';
 import { and, count, point, prose } from './write';
 
 const MOST = 10;
@@ -31,19 +33,21 @@ const nature = (c: Culture) =>
     .map(q => q[1]);
 
 export function peoples(w: World): string[] {
+  // Of real peoples only the numbers are told. The rest would be made up.
+  const real = livingPeoples(w);
   return living(w)
     .slice(0, MOST)
     .flatMap(c => {
-      const ways = waysOf(w, c.id);
+      const ways = real ? null : waysOf(w, c.id);
       const wed = marriageOf(w, c.id);
       const from = c.parents.map(i => w.cultures[i]?.name).filter(Boolean);
-      const said = lore(w, c.id);
+      const told = real ? [] : lore(w, c.id).sayings;
       const far = abroad(w, c.id);
       return [
         `### The ${c.name}`,
         '',
         prose([
-          `${count(c.pop)} people, ${and(nature(c))}`,
+          real ? `${count(c.pop)} people` : `${count(c.pop)} people, ${and(nature(c))}`,
           from.length ? `They come from the ${and(from)}, since year ${c.born}` : 'They are one of the first peoples',
         ]),
         '',
@@ -63,7 +67,8 @@ export function peoples(w: World): string[] {
           .slice(0, 2)
           .map(g => point('They play', inWords(g).join('. '))),
         ...(far ? [point('They live far from home too', `${count(far.people / 1000)} people in ${far.towns} other ${far.towns === 1 ? 'town' : 'towns'}. The largest: ${far.most[0].name} in ${far.most[0].town}. ${far.most[0].says.join('. ')}`)] : []),
-        ...said.sayings.slice(0, 4).map(q => `- “${q.s}”: ${q.m.replace(/\.$/, '')}.`),
+        ...(hearsayOf(w, c.id) ?? []).slice(0, 3).map(q => point(`They say of ${q.of}`, `“${q.s}.” ${q.grain}`)),
+        ...told.slice(0, 4).map(q => `- “${q.s}”: ${q.m.replace(/\.$/, '')}.`),
         '',
       ];
     });

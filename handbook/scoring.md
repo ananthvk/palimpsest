@@ -2,6 +2,8 @@
 
 Nobody can read four worlds of three thousand years after every change, so a script judges them.
 
+This page is about the workshop tool, which may change. To know whether a change made the game better or worse, there is the [fixed benchmark](../bench/README.md), which may not.
+
 ```sh
 npm run score -- 1-4 3000 earth                              # seeds 1 to 4, 3,000 years
 npm run score -- 1-4 3000 earth --save /tmp/before.json      # keep the result
@@ -55,3 +57,19 @@ A world can score well and be dull. When a number becomes the goal, it stops mea
 ## Asking why realms end
 
 `npx tsx scripts/realm-ends.ts 1 1500` lists how realms ended and how old they were. It showed that half of the conquered realms were younger than thirty years, which no single number had said.
+
+## How much war
+
+"At war or not" says little. One quarrel over a valley makes a whole year a year of war, and a large realm that sends riders to a far border is at war while nearly everybody in it ploughs. So `scripts/score/strife.ts` measures several things. The first readings, before and after wars learned to end (18 worlds of 1,200 years, `scores/`):
+
+| | Before | After | Graded |
+| --- | --- | --- | --- |
+| Years with at least one war somewhere | 100% | 98% | no, a whole planet is hardly ever at peace |
+| Years with a large war, one that kills a thousandth of mankind | 77% | 51% | no |
+| Large wars in a century | 16 | 10 | no |
+| Time a realm of some size is at war | 50% | 32% | yes |
+| Time a realm has a war on its own land | 38% | 25% | no |
+| People whose realm is at war, near or far | 47% | 35% | no |
+| People who live where a war is fought | 6.2% | 4.4% | yes |
+| Ruled land where a war is fought | 8% | 5.2% | no |
+| Part of the dead that fell in the deadliest tenth of wars | 36% | 43% | yes, most wars should be small and a few terrible |

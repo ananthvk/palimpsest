@@ -116,7 +116,10 @@ function begin(w: World, c: City, p: Polity, code: Code) {
   if (charge === undefined) return;
   const s = SUBJECTS[charge];
   const mixed = w.mix[c.cell] > 0.08 && chance(w, 0.35);
-  const who = person(w, mixed ? w.cul2[c.cell] || w.cul[c.cell] : w.cul[c.cell]);
+  const people = mixed ? w.cul2[c.cell] || w.cul[c.cell] : w.cul[c.cell];
+  let who = person(w, people);
+  // Nobody can follow a case in which the accused is called like the ruler who judges it.
+  for (let k = 0; k < 4 && who.name === p.ruler.name; k++) who = person(w, people);
   const it: Case = {
     id: w.trials!.next++,
     y: w.year,

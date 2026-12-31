@@ -6,6 +6,7 @@ import { clamp } from './dmath';
 import { P, V, ev, fresh, learn } from './core';
 import { NT, TECHS, TK, canLearn, has } from './tech';
 import { INTRIGUE, loud, note, person, wrong } from './nobles';
+import { seemingEnd } from './ends';
 import { blocsOf } from './blocs';
 import { partyName } from './court';
 import { foes, life, relOf } from './realm';
@@ -201,7 +202,7 @@ const JOBS: Job[] = [
     act: (w, r, a, o) => {
       const was = o.ruler.name;
       const court = w.pol.length;
-      life(w, o, pick(w, ['a fever nobody else had', 'fell down the only stairs', 'poisoned, but by whom']));
+      life(w, o, seemingEnd(w, o, o.ruler));
       void court;
       // They look for a culprit, and take the one they like least.
       const guess = suspect(w, o, a);

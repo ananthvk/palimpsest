@@ -100,8 +100,8 @@ export function badNews(w: World, e: Ev, tell: Tell) {
   const p = id && w.pol[+id];
   if (p && p.died && w.year - p.died > 1) tell('a dead realm that acts', `${e.y}: ${e.s.slice(0, 160)}`);
 }
-/** The map, the settings, dice, and crafts kept as bits, which are no amounts. */
-const SKIP = new Set(['m', 'cfg', 'rng', 'seed', 'k0', 'k1', 'k', 'chain', 'told']);
+/** The map, the settings, dice, crafts kept as bits, and records, which only copy an amount that is followed elsewhere. */
+const SKIP = new Set(['m', 'cfg', 'rng', 'seed', 'k0', 'k1', 'k', 'chain', 'told', 'records']);
 /** Follows every number in a world by the place where it is kept, so that one that feeds on itself is found wherever it is. */
 export function sizes(
   x: unknown,

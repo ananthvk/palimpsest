@@ -1,6 +1,7 @@
 import { clamp, dpow } from './dmath';
 import { pick, rnd, type HasRng } from './rng';
 import { TECHS, has, TK } from './tech';
+import { GATHERINGS } from './gatherings';
 import { STATE_WORDS } from './styles';
 import { raceOf } from './race';
 import { fit } from './voice';
@@ -107,16 +108,21 @@ export function woven(w: World, ...parts: string[][]): string {
   return parts
     .map(list => {
       const when = new Map(list.map(x => [x, w.said.lastIndexOf(bare(x))]));
-      const rested = [...list].sort((a, b) => when.get(a)! - when.get(b)!).slice(0, (list.length + 1) >> 1);
+      const halfway = [...when.values()].sort((a, b) => a - b)[(list.length - 1) >> 1];
+      // Everything as rested as the last of that half may be picked too. Otherwise a list that nobody has heard for long,
+      // where all are equal, would only ever give its first half.
+      const rested = list.filter(x => when.get(x)! <= halfway);
       return fresh(w, [pick(w, rested)]);
     })
     .join('');
 }
 /** Names built from ordinary words take an article: the Kingdom of Vel, but plain Vel. */
 const SEATS = new RegExp(`^(New |Upper |Greater |Old |High )?(${STATE_WORDS.join('|')}) of `);
+const FAITHS = new RegExp(`^(\\S+ )?(${GATHERINGS.join('|')}) of `);
 export const the = (n: string) =>
   SEATS.test(n) ||
-  /^(New |Upper |Greater |Old |High )?(Kingdom|Chiefdom|City|Republic|Holy State|United States|Clans|Church|Way|Path) of |^Reformed | (Principality|Kingdom|Empire|League|Horde|Host|Moot|Republic|Archipelago|Commonwealth|Tribes|Ways|Spirits|Rites|Ancestors|Fires|Totems)$/.test(
+  FAITHS.test(n) ||
+  /^(New |Upper |Greater |Old |High )?(Kingdom|Chiefdom|City|Republic|Holy State|United States|Clans) of |^Reformed | (Principality|Kingdom|Empire|League|Horde|Host|Moot|Republic|Archipelago|Commonwealth|Tribes|Ways|Spirits|Rites|Ancestors|Fires|Totems)$/.test(
     n,
   )
     ? `the ${n}`

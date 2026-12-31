@@ -260,3 +260,5 @@ So that nobody takes these for finished as asked, or for mistakes.
 - **Local storage** became a database in the browser, because it holds too little.
 - **Going from one world to another after death** is not built. The owner called it an idea.
 | [x] | **Fewer builds** | Commit and push often, but make it live about once in 30 minutes, or at once when asked |
+| [ ] | **One place for the text** | Texts stand in several places at once, in tests and scripts too, so a change misses some. A suggestion of the owner, with the how left to us. Done in a thread of its own |
+| [x] | **Pull requests are fine** | Where they help, for big or parallel work. No duty |

@@ -346,6 +346,12 @@ export const RULES = {
     },
     needs: 'made up',
   },
+  records: {
+    group: 'Peoples',
+    name: 'Never before',
+    says: 'People remember that nothing like it had ever been: the largest town, the longest war, the faith that reaches everywhere. Each time it takes more',
+    nums: { far: [0.2, 5, 1, 'How far beyond the last record something must go before it is told'] },
+  },
   games: {
     group: 'Peoples',
     name: 'Games',

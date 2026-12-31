@@ -1,6 +1,7 @@
 // What a faith calls itself. Those who gather by a river call it one thing and those who kneel in rows call it another,
 // so the word for the gathering comes from the place, the order and the temper of those who gather. What follows it is
 // what they hold dearest: the god, the one who spoke first, or the town where it happened.
+import type { Gathering } from './gatherings';
 import { B } from './kinds';
 import { wpick } from './rng';
 import type { Religion, World } from './types';
@@ -17,8 +18,9 @@ export interface Newborn {
 }
 type Word = [string, number];
 
+
 /** The words for the gathering, each with how well it fits. */
-function gatherings(w: World, f: Newborn): Word[] {
+function gatherings(w: World, f: Newborn): [Gathering, number][] {
   const m = w.m;
   const at = f.cell;
   const here = m.biome[at];
@@ -31,16 +33,16 @@ function gatherings(w: World, f: Newborn): Word[] {
     ['Law', f.hier * (1 - f.toler)],
     ['Shield', Math.max(0, f.milit - 0.35) * 1.6],
     ['Spear', Math.max(0, f.milit - 0.5) * 1.4],
-    ['Friends', (1 - f.hier) * f.toler * 1.4],
+    ['Fellowship', (1 - f.hier) * f.toler * 1.4],
     ['House', 0.3 + 0.5 * f.toler],
     ['Table', (1 - f.hier) * f.toler],
     ['Circle', (1 - f.hier) * (alone ? 1 : 0.5)],
     ['School', alone ? 1.6 : 0],
     ['Question', alone ? 0.7 * f.toler : 0],
-    ['Two Hands', f.kind === 'two powers' ? 1.2 : 0],
-    ['Children', f.kind === 'mother goddess' ? 1.5 : 0.1],
+    ['Balance', f.kind === 'two powers' ? 1.2 : 0],
+    ['Family', f.kind === 'mother goddess' ? 1.5 : 0.1],
     ['Hearth', f.kind === 'mother goddess' ? 0.8 : m.temp[at] < 0.35 ? 0.6 : 0],
-    ['Courts', f.kind === 'many gods' ? 0.9 : 0],
+    ['Court', f.kind === 'many gods' ? 0.9 : 0],
     ['Breath', f.kind === 'world spirit' ? 1.2 : 0],
     ['Grove', m.trees[at] > 0.6 ? 0.9 : 0],
     ['Well', here === B.Desert || here === B.Steppe ? 1.2 : 0],

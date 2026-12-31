@@ -7,7 +7,7 @@ import { apart } from './around';
 import { clamp } from './dmath';
 import { hooks } from './hooks';
 import { relOf, secede } from './realm';
-import { chance } from './rng';
+import { chance, hash } from './rng';
 import { L } from './laws';
 import { num } from './rules';
 import { axesOf } from './rule';
@@ -16,16 +16,53 @@ import type { City, Polity, World } from './types';
 
 /** Why a region grows apart. The strongest one is the reason given on the day it leaves. */
 export const REASONS = {
-  far: (to: string) => `The capital is a long way off, and so is everything ${to} decides`,
-  many: (to: string) => `${to} has more regions than hours in the day, and this one had waited long enough`,
-  other: () => 'Its people were never the people of the capital, and nobody had forgotten',
-  once: () => 'It had been a country before, and old maps are easy to find',
-  pays: () => 'It paid more than it got back, every year, and it kept the receipts',
-  poor: () => 'The money went to the capital, and the roads stopped long before here',
-  proud: (to: string) => `Its chief town had grown as large as anything in ${to}`,
-  peace: () => 'No enemy was left who could make them stand together',
-  trouble: (to: string) => `${to} was in no state to govern anybody`,
-} satisfies Record<string, (to: string) => string>;
+  far: to => [
+    `The capital is a long way off, and so is everything ${to} decides`,
+    `By the time an order from ${to} arrives there, it is about last year`,
+    'Nobody there has ever met anybody who has seen the capital',
+  ],
+  many: to => [
+    `${to} has more regions than hours in the day, and this one had waited long enough`,
+    `In the ministries of ${to} it had a drawer of its own, and nobody could find the key`,
+  ],
+  other: () => [
+    'Its people were never the people of the capital, and nobody had forgotten',
+    'Its people had to learn a second language to complain, and they had learned it well',
+    'In the capital they laughed at how its people talk, and its people heard about it',
+    'Its songs are about other heroes',
+    'At school its children had been taught the history of somebody else',
+  ],
+  once: () => [
+    'It had been a country before, and old maps are easy to find',
+    'It had been a country before. Somebody had kept the flag, folded, under the winter blankets',
+    'The old border was still there in the way people build their fences',
+  ],
+  pays: () => [
+    'It paid more than it got back, every year, and it kept the receipts',
+    'Its market paid for bridges in towns that it had never heard of',
+  ],
+  poor: () => [
+    'The money went to the capital, and the roads stopped long before here',
+    'It had been promised a road by three rulers, and had the three promises framed',
+  ],
+  proud: to => [
+    `Its chief town had grown as large as anything in ${to}`,
+    'Its chief town had begun to give advice',
+  ],
+  peace: () => [
+    'No enemy was left who could make them stand together',
+    'There had been nothing to be afraid of together for too long',
+  ],
+  trouble: to => [
+    `${to} was in no state to govern anybody`,
+    `${to} had not answered a letter in a year`,
+  ],
+} satisfies Record<string, (to: string) => string[]>;
+/** One of the ways to give that reason, always the same for the same region. */
+export const reasonOf = (why: Reason, to: string, region: number): string => {
+  const ways = REASONS[why](to);
+  return ways[hash(region, why.length, 19) % ways.length];
+};
 type Reason = keyof typeof REASONS;
 
 /** What a region is like, looked at now and then. All from 0 to 1. */
@@ -199,7 +236,7 @@ function grant(w: World, p: Polity, r: Region) {
     'state',
     1,
     fresh(w, [
-      `${P(p)} lets the region of ${V(c)} run its own affairs. ${REASONS[r.why](P(p))}`,
+      `${P(p)} lets the region of ${V(c)} run its own affairs. ${reasonOf(r.why, P(p), r.city)}`,
       `${V(c)} gets a council of its own and the right to be wrong by itself. It stays with ${P(p)}`,
       `The governor of ${V(c)} is recalled to ${P(p)} and nobody is sent instead. The region will manage`,
     ]),
@@ -213,7 +250,7 @@ function leave(w: World, p: Polity, r: Region, cs: ArrayLike<number>): Polity | 
   const land = lands[p.regions!.indexOf(r) + 1].filter(i => i !== p.cap && w.own[i] === p.id);
   p.regions = p.regions!.filter(q => q !== r);
   if (land.length < 5) return null;
-  const why = REASONS[r.why](P(p));
+  const why = reasonOf(r.why, P(p), r.city);
   const rule = axesOf(w, p);
   const votes = has(p.k0, p.k1, TK.enlighten) && (rule.who === 'many' || r.free > 0.4);
   const quiet = chance(w, (votes ? 0.55 : 0.05) + 0.3 * p.exhaust);

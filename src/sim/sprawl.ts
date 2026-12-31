@@ -1,7 +1,7 @@
 // Towns that grow until they touch. When two great cities under one rule can be crossed on foot without seeing a field,
 // people stop saying which one they live in. The whole has a name of its own and a life of its own.
 import { apart } from './around';
-import { V, ev, know } from './core';
+import { V, ev, fresh, know } from './core';
 import { clamp } from './dmath';
 import { hash } from './rng';
 import { TK } from './tech';
@@ -98,7 +98,12 @@ export function sprawl(w: World) {
         w,
         'city',
         1,
-        `Grass comes up between the old suburbs of ${m.name}. It is ${m.cities.length} towns again, and some of those are generous counting`,
+        fresh(w, [
+          `Grass comes up between the old suburbs of ${m.name}. It is ${m.cities.length} towns again, and some of those are generous counting`,
+          `There is a field in the middle of what was ${m.name}. Somebody has put a cow in it`,
+          `The last lamp between the towns of ${m.name} is not replaced. From a hill one can count them again: ${m.cities.length}`,
+          `The carriers of ${m.name} turn round earlier every year. In the end each of its towns has its own again`,
+        ]),
         w.cities[m.cities[0]].cell,
       );
     }

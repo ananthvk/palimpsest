@@ -174,6 +174,14 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## News stops being news
+
+- Reading the years 1500 to 2300 of two worlds showed that late centuries repeated themselves far more than early ones: one line came back 177 times. An older measurement had stopped counting early and hid it.
+- `heed` in `src/sim/core.ts`: a telling that was heard too often lately goes down one step, from the chronicle to the small notes. Half of an old story is forgotten in 60 years. Wars and what shakes the whole world may be told more often. Nothing the player does as a god is touched.
+- A town gets a new name at most once in 60 years, and one that the world knows rarely.
+- More versions for renamed towns, banned feasts, books that cross borders, heads of faiths, vassals, why regions leave, forts that fall, quarrels of houses, accidents and dirty rivers.
+- The line used most in 800 years: 92 before and about 21 now in an ordinary world, 177 before and about 34 now in a magical one.
+
 ## The map breathes from far away
 
 - In late centuries every town is large enough for a sign, and a phone showed a carpet of them. A sign now asks for up to three quarters more room from far away (`CROWD.air` in `src/render/places.ts`), so neighbours gather into one larger sign until the map is closer.

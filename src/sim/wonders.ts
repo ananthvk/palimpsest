@@ -1,7 +1,7 @@
 // Great works. Each kind bends one law around its city for as long as it stands, and all of them fall in the end.
 import { clamp } from './dmath';
 import { chance, pick, wpick } from './rng';
-import { F, P, addRel, ev } from './core';
+import { F, P, addRel, ev, fresh } from './core';
 import { isReal } from './real';
 import { disk, invent } from './land';
 import type { City, Polity, World } from './types';
@@ -108,7 +108,12 @@ export function wonders(w: World) {
             w,
             'faith',
             2,
-            `${P(o)} washes the ${q.name} clean of ${F(w.religions[was])} and gives it to ${F(w.religions[q.rel])}`,
+            fresh(w, [
+              `${P(o)} washes the ${q.name} clean of ${F(w.religions[was])} and gives it to ${F(w.religions[q.rel])}`,
+              `The ${q.name} changes hands. ${P(o)} has the pictures of ${F(w.religions[was])} turned to the wall, and ${F(w.religions[q.rel])} moves in`,
+              `${F(w.religions[q.rel])} holds its first service in the ${q.name}, by order of ${P(o)}. It still smells of the candles of ${F(w.religions[was])}`,
+              `The keys of the ${q.name} go from ${F(w.religions[was])} to ${F(w.religions[q.rel])}. ${P(o)} keeps a copy`,
+            ]),
             i,
           );
         }

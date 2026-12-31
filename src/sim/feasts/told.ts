@@ -38,3 +38,19 @@ export const taken = (priests: string, feast: string, founder: string): string[]
   ],
   ['. The food stays the same', '. Nobody minds, as long as there is a day off', '. The old songs get new words, and the old words are sung after dark'],
 ];
+/** A ruler forbids a feast. `why` comes after "the day on which". */
+export const banned = (ruler: string, people: string, feast: string, why: string, town: string): string[][] => [
+  [
+    `${ruler} forbids the ${people} to keep ${feast}, the day on which ${why}`,
+    `${feast} is a working day from now on, by order of ${ruler}. The ${people} keep it because it is the day on which ${why}`,
+    `${ruler} asks what the ${people} are celebrating, and is told: the day on which ${why}. That was the last ${feast}, officially`,
+    `There is no ${feast} in the calendar that ${ruler} hands to the ${people}. The day on which ${why} is missing altogether`,
+  ],
+  [
+    `. In ${town} every shop happens to be closed that day, for repairs`,
+    `. In ${town} everybody is ill that day, and well again the next`,
+    `. The bakers of ${town} make the same cakes as every year, and sell them without a word`,
+    `. In ${town} a great many people go for a walk that day, in their best clothes, for no reason`,
+    `. The children of ${town} are told to sing quietly, and do not`,
+  ],
+];

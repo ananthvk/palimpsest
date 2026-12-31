@@ -1,4 +1,4 @@
-import { clamp } from './dmath';
+import { clamp, dpow } from './dmath';
 import { pick, rnd, type HasRng } from './rng';
 import { TECHS, has, TK } from './tech';
 import { STATE_WORDS } from './styles';
@@ -23,9 +23,35 @@ export function ev(w: World, k: EvKind, i: number, s: string, c = -1): Ev | null
   if (isReal(w) && !fair(w, s)) return null;
   const race = w.m.nat?.folk[0].race && c >= 0 ? raceOf(w, w.cul[c]) : undefined;
   if (race) s = fit(w.m, race.words, s);
-  const e: Ev = { y: w.year, k, i, s: upper(agree(s)), c };
+  const e: Ev = { y: w.year, k, i: heed(w, k, i, s), s: upper(agree(s)), c };
   w.out.push(e);
   return e;
+}
+const NEWS = {
+  /** Years after which half of an old story is forgotten. */ fade: 60,
+  /** How often something may be told before it is no longer news, and how often a war may begin the same way. */
+  often: 1.2,
+  wars: 5,
+  /** The same for what the whole world talks about. */ great: 2.5,
+};
+/**
+ * What happens every few years is no longer news. A telling that has been heard too often lately goes down one step, from
+ * the chronicle to the small notes. It still happened, and whoever looks up the place still finds it.
+ */
+function heed(w: World, k: EvKind, i: number, s: string): number {
+  if ((i !== 1 && i !== 2) || (k === 'god' && !w.pan?.by)) return i;
+  const told = (w.told ??= {});
+  const key = bare(s.split('. ')[0]);
+  const last = told[key];
+  const worn = last ? last[0] * dpow(0.5, (w.year - last[1]) / NEWS.fade) : 0;
+  told[key] = [worn + 1, w.year];
+  if (w.year % 100 === 0 && w.toldY !== w.year) {
+    w.toldY = w.year;
+    for (const q of Object.keys(told)) if (w.year - told[q][1] > NEWS.fade * 4) delete told[q];
+  }
+  const small = k === 'war' ? NEWS.wars : NEWS.often;
+  if (i === 1) return worn >= small ? 0 : 1;
+  return worn >= NEWS.great + small ? 0 : worn >= NEWS.great ? 1 : 2;
 }
 const PLURAL: Record<string, string> = {
   is: 'are',

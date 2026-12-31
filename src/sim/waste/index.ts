@@ -191,6 +191,9 @@ function days(s: Spot) {
       fresh(w, [
         `The river catches fire at ${v}. It is not the first time, only the first time somebody painted it`,
         `Nothing has been caught at ${v} for a year except a boot, which was reported as a sign of recovery`,
+        `The water at ${v} is a different colour on every working day. Children know the day of the week by it`,
+        `Somebody falls into the river at ${v} and is pulled out at once. The doctors keep the shoes, to study them`,
+        `The dyers of ${v} say it is the tanners, and the tanners say it is the dyers. The river says nothing and does not freeze any more`,
       ]),
       c.cell,
     );

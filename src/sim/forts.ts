@@ -236,7 +236,17 @@ export function tried(w: World, i: number, taken: boolean, by: Polity) {
       w,
       'war',
       f.held > 14 ? 2 : 1,
-      `${f.name}, on ${CHOKE_NAME[f.at]} near ${nearCity(w, i)}, falls to ${P(by)}. It had held ${f.held} times before. The road is open`,
+      woven(
+        w,
+        [
+          `${f.name}, on ${CHOKE_NAME[f.at]} near ${nearCity(w, i)}, falls to ${P(by)}`,
+          `${P(by)} takes ${f.name}, which nobody takes, on ${CHOKE_NAME[f.at]} near ${nearCity(w, i)}`,
+          `Somebody opens ${f.name} from inside. ${P(by)} walks in over ${CHOKE_NAME[f.at]} near ${nearCity(w, i)}`,
+          `The last water in ${f.name} is gone, and so ${P(by)} has ${CHOKE_NAME[f.at]} near ${nearCity(w, i)}`,
+        ],
+        [`. It had held ${f.held} times before`, `. ${f.held} armies had given up in front of it`, `. It was the attack number ${f.held + 1}`],
+        ['. The road is open', '. Behind it there is nothing but fields', '', '. The gate is carried home as a table'],
+      ),
       i,
     );
   }

@@ -424,6 +424,8 @@ export interface World {
   /** Player-set strength of each law, 1 is natural. See laws.ts. */ laws: number[];
   colonies: Colony[];
   /** War reasons used lately, so they are not repeated. */ said: string[];
+  /** How often each telling was heard lately, and when last. See core.ts. */ told?: Record<string, [n: number, y: number]>;
+  toldY?: number;
   late: Late;
   /** What fell on places, for the stories told later. See tales.ts. */ tales?: import('./tales').Tale[];
   pan?: Pan;

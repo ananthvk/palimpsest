@@ -382,6 +382,10 @@ function carry(w: World, p: Polity, q: Idea) {
         `Copies of ${q.book} cross from ${P(p)} into ${P(o)}, sewn into coats`,
         `${cap1(band(w, q))} have reached ${P(o)}. The censors ask for ${q.book}, and take their time over it`,
         `Someone in ${P(o)} has translated ${q.book}, by ${q.by}, and improved it`,
+        `Nobody in ${P(o)} has forbidden ${q.book}. It is only hard to find, and everybody has found it`,
+        `A teacher from ${P(p)} is asked at the border of ${P(o)} whether there are books in the cart. There is only one, by ${q.by}`,
+        `Students from ${P(o)} come home from ${P(p)} with a new way of tying a scarf, and with ${q.book}`,
+        `In a cellar in ${P(o)} eleven people read ${q.book} aloud. Next week there are two cellars`,
       ]),
       o.cap,
     );

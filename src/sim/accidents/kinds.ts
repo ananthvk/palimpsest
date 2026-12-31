@@ -84,6 +84,7 @@ export const ACCIDENTS: Record<string, Accident> = {
       `The powder store in the middle of ${town(t)} goes up at breakfast. There is now a pond in the middle of ${town(t)}`,
       `${t.fool} looks into the powder store of ${town(t)} with a candle, to see how much is left. None is left`,
       `Every window in ${town(t)} breaks at once, and then it rains bricks for a while. ${crown(t)} had wanted the powder close at hand`,
+      `It was the safest cellar in ${town(t)}, so they kept the powder there, and then also the lamps`,
     ],
   },
   harbour: {
@@ -140,6 +141,7 @@ export const ACCIDENTS: Record<string, Accident> = {
     says: t => [
       `A boiler at the mill in ${town(t)} bursts, and lands in the next street. ${t.fool} had tied the valve shut to get more work out of it`,
       `The steam engine of ${town(t)} is asked for a little more, every week. In the spring it gives everything at once`,
+      `${t.hero} hears the boiler at ${town(t)} sing one note too high, and gets most of the shift out of the door`,
     ],
   },
   train: {
@@ -152,6 +154,7 @@ export const ACCIDENTS: Record<string, Accident> = {
     says: t => [
       `Two trains use the same track outside ${town(t)}, both of them on time. The towns at either end keep different clocks`,
       `The bridge at ${town(t)} was tested with one train. ${t.hero} stops the next one with a red petticoat`,
+      `A signal outside ${town(t)} freezes at go. It is the only thing on the line that says so`,
     ],
   },
   works: {
@@ -166,6 +169,8 @@ export const ACCIDENTS: Record<string, Accident> = {
     says: t => [
       `A yellow cloud leaves the works at ${town(t)} in the night and goes for a walk through the poorer half of the town`,
       `A tank at the works of ${town(t)} was painted over where it leaked. ${crown(t)} is certain that the smell is harmless`,
+      `At the works of ${town(t)} two pipes are the same colour. ${t.hero} runs from door to door, uphill, and wakes four streets`,
+      `The birds over the works of ${town(t)} fall first. ${t.fool} says that it must be the season`,
     ],
   },
   airship: {
@@ -178,6 +183,7 @@ export const ACCIDENTS: Record<string, Accident> = {
     says: t => [
       `A machine full of people falls on the edge of ${town(t)}. One bolt was the wrong size. They find the bolt`,
       `${t.hero} brings a burning machine down in the river at ${town(t)} instead of on the town. There is a street with that name now`,
+      `Fog, a hill near ${town(t)}, and a clock in the machine that ran four minutes slow`,
     ],
   },
   reactor: {

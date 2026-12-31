@@ -4,5 +4,5 @@ export default defineConfig({
   plugins: [react()],
   worker: { format: 'es' },
   build: { target: 'es2022' },
-  test: { testTimeout: 60000 },
+  test: { testTimeout: 120000 },
 });

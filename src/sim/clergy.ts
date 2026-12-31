@@ -505,8 +505,17 @@ function lives(w: World, r: Religion, s: See) {
       s,
       wide(w, r, 1),
       killed
-        ? `${was} dies a prisoner of ${P(w.pol[s.captive!.by])}. ${headName(s)} is chosen in a barn, with the doors shut`
-        : `${was} is dead. ${headName(s)} is chosen while the guards of ${P(p)} wait outside, and suits ${p.ruler.name} very well`,
+        ? fresh(w, [
+            `${was} dies a prisoner of ${P(w.pol[s.captive!.by])}. ${headName(s)} is chosen in a barn, with the doors shut`,
+            `The window of ${was} stays dark. ${P(w.pol[s.captive!.by])} speaks of a cold. The temples choose ${headName(s)}, and do not say where`,
+          ])
+        : fresh(w, [
+            `${was} is dead. ${headName(s)} is chosen while the guards of ${P(p)} wait outside, and suits ${p.ruler.name} very well`,
+            `${headName(s)} follows ${was}. ${p.ruler.name} of ${P(p)} had the robe made beforehand, and it fits`,
+            `The oldest temples meet after the death of ${was}. A list from ${p.ruler.name} of ${P(p)} lies on every chair. It has one name on it: ${headName(s)}`,
+            `${was} is buried on one day, and ${headName(s)} is chosen on the next. ${P(p)} had paid for both`,
+            `Nobody had heard of ${headName(s)} until ${was} died and ${p.ruler.name} of ${P(p)} mentioned the name`,
+          ]),
     );
   }
 }

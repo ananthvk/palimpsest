@@ -859,6 +859,10 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
         L.cells > 80 ? 2 : 1,
         fresh(w, [
           `${L.ruler.name} kneels: ${P(L)} becomes a vassal of ${P(X)}`,
+          `${P(L)} may keep its flag, one step lower than that of ${P(X)}. ${L.ruler.name} has the step built`,
+          `${L.ruler.name} swears an oath to ${P(X)} with one hand, and holds on to a pillar with the other. ${P(L)} is a vassal now`,
+          `An envoy of ${P(X)} moves into the palace of ${L.ruler.name}, and into the better rooms. ${P(L)} answers to him from today`,
+          `The crown of ${P(L)} is carried to ${P(X)} on a cushion and carried back. ${L.ruler.name} wears it on loan`,
           `${L.ruler.name} keeps the crown and loses the last word. ${P(L)} becomes a vassal of ${P(X)}`,
           `${L.ruler.name} sends salt, earth and a daughter to ${P(X)}. From now on ${P(L)} pays for its peace`,
           `The treaty is read aloud twice so ${L.ruler.name} can hear it. ${P(L)} becomes a vassal of ${P(X)}`,

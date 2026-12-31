@@ -664,11 +664,18 @@ const MOVES: Move[] = [
               : b === B.Marsh
                 ? 'the marsh and its eels'
                 : 'the good fields';
+      const [a, z] = [V(x.w.cities[x.w.city[f.at]]), V(x.w.cities[x.w.city[o.at]])];
       feud(
         x,
         f,
         o,
-        `both claim ${what} between ${V(x.w.cities[x.w.city[f.at]])} and ${V(x.w.cities[x.w.city[o.at]])}`,
+        fresh(x.w, [
+          `both claim ${what} between ${a} and ${z}`,
+          `the boundary stones between ${a} and ${z} walk at night, and always in the same direction`,
+          `both take a toll on the road from ${a} to ${z}, one at each end`,
+          `the cattle of ${a} do not know where ${a} ends and ${z} begins`,
+          `a grandmother of one of them was promised land near ${z}, and there is no paper`,
+        ]),
       );
     },
   },

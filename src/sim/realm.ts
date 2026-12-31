@@ -290,7 +290,10 @@ function adopt(w: World, p: Polity, c: City) {
   const real = isReal(w) ? renamedCity(w, c, L) : undefined;
   if ((isReal(w) && !real) || w.cfg.fiction) return;
   const d = langDist(w.langs, L, c.lang);
-  if (!chance(w, 0.25 + d * 0.35)) return;
+  // A name that the whole world knows stays, and nobody paints the same sign twice in a lifetime.
+  const last = c.past[c.past.length - 1];
+  if (last && w.year - last.y < 60) return;
+  if (!chance(w, (0.25 + d * 0.35) * (c.pop > 60 ? 0.4 : 1))) return;
   let n = real
     ? real
     : chance(w, 0.55)
@@ -314,6 +317,9 @@ function adopt(w: World, p: Polity, c: City) {
         `${old} is ${V(c)} from today, says ${P(p)}. The old people keep using the old name indoors`,
         `The signs at the gates of ${old} are repainted. They now say ${V(c)}`,
         `${P(p)} cannot pronounce ${old}, so it becomes ${V(c)}`,
+        `Letters to ${old} come back. The post of ${P(p)} knows only ${V(c)}`,
+        `A clerk of ${P(p)} writes ${V(c)} over ${old} in every book there is. It takes him two winters`,
+        `Those who say ${old} in the market of ${V(c)} say it quietly now. ${P(p)} has ears there`,
       ]),
       c.cell,
     );

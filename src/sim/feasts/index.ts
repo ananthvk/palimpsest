@@ -12,7 +12,7 @@ import { heavensOf, latOf } from '../sky';
 import { TK } from '../tech';
 import type { Culture, Polity, World } from '../types';
 import { BELIEVED, CUSTOMS, PAST_WORD, SEASONS, isSeason, type PastKey, type RootKey, type SeasonKey } from './kinds';
-import { begun, forgotten, passedOn, taken } from './told';
+import { banned, begun, forgotten, passedOn, taken } from './told';
 
 export interface Feast {
   id: number;
@@ -266,7 +266,7 @@ function street(w: World, c: Culture, mine: Feast[], land: Land, cells: number[]
       w,
       'culture',
       1,
-      `${p.ruler.name} of ${P(p)} forbids the ${C(c)} to keep ${f.name}, the day on which ${f.why.replace(/ on this day,/, '')}. In ${V(town)} every shop happens to be closed that day, for repairs`,
+      woven(w, ...banned(`${p.ruler.name} of ${P(p)}`, C(c), f.name, f.why.replace(/ on this day,/, ''), V(town))),
       town.cell,
     );
   } else if (anger > 0.3 && w.year - (f.loud ?? -99) > LAW.calm && chance(w, LAW.riot * EVERY * anger * 2 * num(w, 'feasts.riots'))) {

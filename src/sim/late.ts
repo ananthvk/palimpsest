@@ -3,6 +3,7 @@ import { SIGN } from './words/signs';
 import { END } from './words/endings';
 import { heads } from './amounts';
 import { clamp } from './dmath';
+import { farQuestions } from './occasions';
 import { chance, hash, pick, rint, rnd, wpick } from './rng';
 import { P, V, scar, cellsOf, ev, fresh, index, learn, setFood } from './core';
 import { disk, invent } from './land';
@@ -346,7 +347,7 @@ function arks(w: World) {
       w,
       'culture',
       2,
-      `A faint voice reaches us from ${l.star}. ${pick(w, VOICES)}`,
+      `A faint voice reaches us from ${l.star}. ${pick(w, farQuestions(w, l.ark, VOICES))}`,
       w.pol[w.stats.big]?.cap ?? -1,
     );
     l.star = '';

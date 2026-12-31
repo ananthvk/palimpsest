@@ -59,3 +59,8 @@ Written by `scripts/score/history.ts`. Do not edit by hand. `npm run score` adds
 - [2026-12-31-1354-laws-cost.txt](2026-12-31-1354-laws-cost.txt): What each law costs in time: 2 1500 60
 - [2026-12-31-1413-faiths.txt](2026-12-31-1413-faiths.txt): The great faiths over a long time: seed 204, 2500 years
 - [2026-12-31-1421-faiths.txt](2026-12-31-1421-faiths.txt): The great faiths over a long time: seed 204, 5000 years
+- [2026-12-31-1522-giants.txt](2026-12-31-1522-giants.txt): The largest realms and the towns over a long time: seed 4, 1900 years
+- [2026-12-31-1524-giants.txt](2026-12-31-1524-giants.txt): The largest realms and the towns over a long time: seed 4, 3000 years
+- [2026-12-31-1541-sweep.txt](2026-12-31-1541-sweep.txt): One number of a law, turned up and down: regions.minds 1,0.6 1-4 3000
+- [2026-12-31-1546-sweep.txt](2026-12-31-1546-sweep.txt): One number of a law, turned up and down: hauling.pull 1.04,1.2 1-4 2400
+- [2026-12-31-1550-sweep.txt](2026-12-31-1550-sweep.txt): One number of a law, turned up and down: hauling.pull 1.2 1-4 2400

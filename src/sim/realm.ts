@@ -15,7 +15,7 @@ import { OPEN } from './ground';
 import { apart } from './around';
 import { settleOver, under } from './ruins';
 import { L } from './laws';
-import { isOn } from './rules';
+import { isOn, num } from './rules';
 import { townsfolk } from './food/hauling';
 import { fretOf, handy, levyOf, taxOf, townOf } from './economy';
 import { raise } from './wonders';
@@ -668,7 +668,7 @@ export function realms(w: World) {
         0.0035 +
         (p.ruler.stew - 0.5) * 0.006 -
         p.unrest * 0.008 -
-        HOLD.doubt * Math.min(6, overstretch(p, p.cells)) -
+        HOLD.doubt * Math.min(6, overstretch(w, p, p.cells)) -
         (p.ruler.mad ? 0.015 : 0),
       0.02,
       1,
@@ -685,25 +685,27 @@ export function realms(w: World) {
 
 /** A court can only attend to so many provinces. Past that, those far from its mind feel it, however fast its messengers are. */
 const HOLD = {
-  base: 110,
-  perReach: 4,
+  base: 72,
+  perReach: 2.6,
+  /** Reach at which one more road or wire brings the court only half as much. */ tired: 90,
   strain: 0.075,
   most: 0.45,
   rot: 0.3,
   /** Trust lost each year where the court is only a rumour. */ doubt: 0.0016,
 };
 /** How many times over a realm has more provinces than its court can mind. */
-function overstretch(p: Polity, cells: number): number {
+function overstretch(w: World, p: Polity, cells: number): number {
   const minds =
-    (HOLD.base + HOLD.perReach * p.reach) * (0.7 + 0.6 * p.ruler.stew) * (p.ruler.great ? 1.6 : 1);
+    num(w, 'regions.minds') *
+    (HOLD.base + (HOLD.perReach * p.reach) / (1 + p.reach / HOLD.tired)) * (0.7 + 0.6 * p.ruler.stew) * (p.ruler.great ? 1.6 : 1);
   return Math.max(0, cells / minds - 1);
 }
 const spread = (w: World, p: Polity, cells: number) =>
-  Math.min(HOLD.most, (HOLD.strain * overstretch(p, cells)) / w.laws[L.loyalty]);
+  Math.min(HOLD.most, (HOLD.strain * overstretch(w, p, cells)) / w.laws[L.loyalty]);
 
 /** Cures part of the rot in a realm. An order from the court reaches only as many offices as the court can mind. */
-export function mend(p: Polity, part: number) {
-  p.rot = clamp(p.rot * (1 - part / (1 + overstretch(p, p.cells))));
+export function mend(w: World, p: Polity, part: number) {
+  p.rot = clamp(p.rot * (1 - part / (1 + overstretch(w, p, p.cells))));
 }
 
 /** When a rotten empire goes, it goes all at once: every governor with a city becomes a king. */
@@ -767,13 +769,13 @@ function rot(w: World, p: Polity, ease: number) {
     p.rot +
       ((0.0032 * ease) / w.laws[L.loyalty]) *
         (p.cells / (p.cells + 90)) *
-        (1 + HOLD.rot * Math.min(6, overstretch(p, p.cells))) *
+        (1 + HOLD.rot * Math.min(6, overstretch(w, p, p.cells))) *
         (1.25 - p.asab) *
         (1.3 - 0.6 * p.ruler.stew) -
       (p.cells < 25 ? 0.004 : 0),
   );
   if (p.rot > 0.45 && p.ruler.stew > 0.7 && w.year - p.ruler.from > 6 && chance(w, 0.03)) {
-    mend(p, 0.6);
+    mend(w, p, 0.6);
     p.legit = clamp(p.legit + 0.1);
     p.ruler.deeds.push('reformed the state');
     if (p.cells > 40) {

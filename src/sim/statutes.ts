@@ -344,7 +344,7 @@ function greatBook(g: Ground, c: Code) {
   c.great = { name, y: w.year, by: p.ruler.name, n };
   c.fx = sumFx(c);
   p.legit = clamp(p.legit + 0.07);
-  mend(p, 0.2);
+  mend(w, p, 0.2);
   p.ruler.deeds.push(`wrote ${name}`);
   const first = !w.firsts.greatcode;
   w.firsts.greatcode ||= w.year;

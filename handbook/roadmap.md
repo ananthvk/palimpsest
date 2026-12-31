@@ -7,7 +7,7 @@ Update this with every commit. Nothing here is to be started unless the owner as
 Everything the owner asked for is built. On 31 December the owner ended the endless refining: the game is at a reasonable level, so **do not go on by yourself**. Take the next wish, finish it, report and stop. What stands below without a tick is a list of ideas and not a list of duties.
 
 - **Scores** for seeds 1 to 4 over 3,000 years average 94.7 of 100. The benchmark V1 (30 worlds of 1,500 years) stands at 96.8, see [bench/v1](../bench/v1/README.md).
-- **Known weak spots in the numbers**: mankind grows a little too fast before steam (0.19% a year), the largest realm ever is too large (45% of the land), and towns are too alike in size late in the world.
+- **Known weak spots in the numbers**: mankind grows a little too fast before steam (0.19% a year), and towns are still a little more alike in size than on the Earth (0.72, where the Earth has about 1). The largest realm ever holds about a third of the land in worlds of 3,000 years.
 - **Random presses** over Sandbox, Oracle, Among the gods and Pantheon, on a desktop and a phone, found no errors.
 
 ## Done lately, and what could come next
@@ -18,7 +18,7 @@ Everything the owner asked for is built. On 31 December the owner ended the endl
 - [x] Score made up worlds (generated, magic, fantasy): 90.2
 - [x] Runs of 6,000 years: four of them are part of the deep level of the benchmark
 - [x] Random presses in Lives, the worlds from books and the world builder found nothing wrong
-- [ ] More short lists to replace: `grep -rn "pick(w, \[" src/sim` finds them. Next are games, magic lore, statutes and family lovers. Art, spies and the late ages are done
+- [x] The last short lists of magic lore, art, spirits, arks, party names, family quarrels and games now read the place they speak of (`src/sim/occasions.ts`). `grep -rn "pick(w, \[" src/sim` finds what is left, none of it seen often
 - [ ] Speed over long games and on phones. No single law stands out, the cost is a long tail. Measure with `scripts/laws-cost.ts`
 
 ## Later

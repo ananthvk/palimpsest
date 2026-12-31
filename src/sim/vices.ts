@@ -260,7 +260,7 @@ export const VIRTUES: Record<Virtue, Habit> = {
     name: 'Diligence',
     pull: r => 1.1 * r.stew,
     act(w, p) {
-      mend(p, 0.15);
+      mend(w, p, 0.15);
       return [
         `${p.ruler.name} of ${P(p)} reads every letter and finds the one about the missing bridge money`,
         `The lamp of ${p.ruler.name} is the last one lit in ${P(p)}. Clerks who had been stealing begin to feel watched`,

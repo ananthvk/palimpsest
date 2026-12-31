@@ -106,7 +106,10 @@ export const RULES = {
     name: 'Bread that travels',
     says: 'What the fields have over goes to the towns of the same realm, as far as wheels, ships and rails can bring it. People follow it. So towns grow with the crafts of the field and the road, and what is eaten in one place is not eaten in another',
     sure: true,
-    nums: { spare: [0, 3, 1, 'How much of a harvest can be spared, where 1 is usual'] },
+    nums: {
+      spare: [0, 3, 1, 'How much of a harvest can be spared, where 1 is usual'],
+      pull: [0.8, 1.4, 1.2, 'How much the size of a town draws bread to it. Above 1 the first town outgrows the others'],
+    },
   },
   herbs: {
     group: LAWS_ON.life,
@@ -255,6 +258,7 @@ export const RULES = {
       peace: [0, 4, 1, 'How much it loosens a realm to have no rival'],
       grants: [0, 2, 1, 'How readily a capital grants self rule'],
       plots: [0, 4, 1, 'How often regions conspire and leave together'],
+      minds: [0.1, 5, 1, 'How many provinces one court can look after, where 1 is usual'],
     },
   },
   leagues: { group: LAWS_ON.power, name: 'Leagues', says: 'Realms bind themselves together, and fall out' },

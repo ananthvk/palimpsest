@@ -28,8 +28,9 @@ const SPARE: Record<string, number> = {
 };
 const LEAST = 0.03;
 const MOST = 0.75;
-/** How a town draws on it: size counts a little less than in full, and nobody moves to a town in more than small parts. */
-const PULL = { size: 1.04, trade: 60, seat: 2.2, move: 0.03, draws: 3 };
+/** How a town draws on it. How much size counts is the number `hauling.pull`, and nobody moves to a town in more
+ * than small parts. In a town of `crowd` thousand, rents and journeys to work turn half of those who would come away. */
+const PULL = { trade: 60, seat: 2.2, move: 0.03, draws: 3, crowd: 30000 };
 
 /** The part of its harvest that a province sends away. */
 export function spared(w: World, i: number): number {
@@ -40,6 +41,7 @@ export function spared(w: World, i: number): number {
 export function hauling(w: World) {
   index(w);
   const T = tables(w.m);
+  const size = num(w, 'hauling.pull');
   const by = new Map<number, City[]>();
   for (const c of w.cities) {
     if (!c || c.dead) continue;
@@ -59,7 +61,7 @@ export function hauling(w: World) {
     }
     const pulls = towns.map(
       c =>
-        dpow(c.pop + 1, PULL.size) *
+        (dpow(c.pop + 1, size) / (1 + c.pop / PULL.crowd)) *
         (0.5 + c.trade / (c.trade + PULL.trade)) *
         (c.cell === p.cap ? PULL.seat : 1) *
         curb(c.civic) *

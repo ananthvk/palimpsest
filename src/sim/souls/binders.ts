@@ -6,6 +6,7 @@ import { clamp } from '../dmath';
 import { nearCity } from '../land';
 import { know } from '../core';
 import { manner, mortal, note, person, type Person } from '../nobles';
+import { whyWake } from '../occasions';
 import { chance, pick, rint, wpick } from '../rng';
 import { num } from '../rules';
 import { TK } from '../tech';
@@ -75,7 +76,7 @@ function begin(w: World) {
   const b: Binder = {
     id: ++s.id,
     who: person(w, w.cul[h.cell]),
-    why: pick(w, WHY),
+    why: pick(w, whyWake(w, h.cell, WHY)),
     cell: h.cell,
     y: w.year,
     host: 0.05,

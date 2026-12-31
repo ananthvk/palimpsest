@@ -26,6 +26,7 @@ import { shelter } from './heights';
 import { L } from './laws';
 import { topple } from './wonders';
 import { clamp, dexp } from './dmath';
+import { brought } from './occasions';
 import { rnd, rint, chance, pick, wpick } from './rng';
 import { NL, bank, RESOURCES } from './terrain';
 import { TECHS, TK, has } from './tech';
@@ -677,7 +678,7 @@ export function campaigns(w: World) {
             const c = w.cities[w.city[j]];
             c.pop *= 0.7;
             scar(w, c, 0.3, `when ${the(a.name)} took the city`);
-            if (c.wonders.length) topple(w, c, pick(w, ['burned', 'looted and burned', 'thrown down']), 0.05);
+            if (c.wonders.length) topple(w, c, pick(w, brought(w, a)), 0.05);
             if (chance(w, 0.12) && a.gov === 'horde') {
               scar(w, c, 0.85, `when ${the(a.name)} burned the city`);
               c.pop *= 0.2;

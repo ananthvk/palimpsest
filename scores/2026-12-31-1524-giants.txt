@@ -1,0 +1,26 @@
+The largest realms and the towns over a long time: seed 4, 3000 years
+2026-12-31T15:24 UTC, commit 1463a35, way of measuring 644b96
+
+1900: 22 13 12 7% | Binzu, nation, 1093 years old, reach 70, legit 0.57, rot 0.36 | 33 realms | 357 towns: 19123 16457 11526 5726 4540 3636 2269 965
+1950: 14 9 6 4% | Free Councils of Ruponsaphun, nation, 680 years old, reach 48, legit 0.38, rot 0.52 | 42 realms | 363 towns: 17082 15432 9540 7515 5821 3941 2742 1247
+2000: 19 16 8 7% | Free Councils of Zomalonben, nation, 1112 years old, reach 99, legit 0.97, rot 0.09 | 38 realms | 371 towns: 18745 17849 12444 11213 5881 4112 3008 1551
+2050: 17 12 8 7% | Federation of Zomalonben, union, 1162 years old, reach 105, legit 1.00, rot 0.07 | 38 realms | 372 towns: 19446 18957 16599 16396 5962 4692 3439 1763
+2100: 17 14 14 10% | Zomalonben, nation, 1212 years old, reach 87, legit 0.88, rot 0.05 | 37 realms | 375 towns: 22762 21877 19522 16408 6159 5008 3796 2092
+2150: 15 14 10 10% | Federation of Feehurui, union, 234 years old, reach 119, legit 1.00, rot 0.10 | 39 realms | 379 towns: 28294 25931 24159 18702 6976 5419 4377 2382
+2200: 16 12 9 8% | Federation of Zomalonben, union, 1312 years old, reach 96, legit 0.95, rot 0.07 | 42 realms | 386 towns: 29714 27581 26590 19527 7227 5704 4652 2698
+2250: 17 9 8 7% | Federation of Zomalonben, union, 1362 years old, reach 89, legit 0.91, rot 0.09 | 36 realms | 392 towns: 27364 24153 22462 20785 10012 5110 4484 2683
+2300: 25 14 9 7% | Federation of Zomalonben, union, 1412 years old, reach 96, legit 1.00, rot 0.10 | 32 realms | 399 towns: 26926 22221 20806 17675 9480 5605 4578 2683
+2350: 19 13 6 6% | Federation of Zomalonben, union, 1462 years old, reach 81, legit 0.60, rot 0.06 | 35 realms | 400 towns: 26714 24799 20689 12509 8514 5774 4520 2770
+2400: 16 7 6 6% | Federation of Zomalonben, union, 1512 years old, reach 79, legit 0.43, rot 0.07 | 50 realms | 416 towns: 1142 1141 900 432 319 211 141 86
+2450: 12 8 7 6% | Taxzanian Commonwealth, nation, 104 years old, reach 122, legit 1.00, rot 0.27 | 43 realms | 423 towns: 2005 896 623 452 389 159 108 58
+2500: 13 12 9 8% | Taxzanian Commonwealth, nation, 154 years old, reach 80, legit 1.00, rot 0.49 | 31 realms | 422 towns: 4115 1309 1155 900 472 190 120 54
+2550: 29 21 9 7% | Taxzanian Commonwealth, nation, 204 years old, reach 82, legit 0.64, rot 0.41 | 27 realms | 419 towns: 4043 3631 1867 1677 683 293 148 80
+2600: 20 10 8 5% | Ugeean Commonwealth, nation, 320 years old, reach 75, legit 1.00, rot 0.32 | 40 realms | 423 towns: 8705 7245 3464 1737 1033 463 265 125
+2650: 18 10 9 7% | Ugeean Commonwealth, nation, 370 years old, reach 67, legit 0.86, rot 0.49 | 29 realms | 423 towns: 10856 9457 7010 3104 1454 833 573 219
+2700: 13 11 9 6% | Ugeean Commonwealth, nation, 420 years old, reach 57, legit 0.92, rot 0.59 | 36 realms | 422 towns: 16373 14241 13015 5861 2803 1746 1054 439
+2750: 16 11 10 8% | Ugeean Commonwealth, nation, 470 years old, reach 63, legit 0.82, rot 0.54 | 35 realms | 421 towns: 18419 17451 17020 9588 4412 2374 1721 824
+2800: 16 13 13 9% | Federation of Feehurui, union, 258 years old, reach 101, legit 1.00, rot 0.24 | 32 realms | 421 towns: 20092 18592 16959 13500 5063 2708 2126 1319
+2850: 19 12 12 10% | Federation of Feehurui, union, 308 years old, reach 89, legit 0.94, rot 0.31 | 33 realms | 423 towns: 18103 17298 16412 12954 5072 3257 2524 1567
+2900: 16 14 14 8% | Taxzanian Commonwealth, nation, 554 years old, reach 79, legit 0.96, rot 0.63 | 37 realms | 426 towns: 25595 17430 12984 6862 4460 3575 2610 1631
+2950: 18 10 9 6% | Ugeean Commonwealth, nation, 670 years old, reach 72, legit 1.00, rot 0.32 | 42 realms | 433 towns: 27517 18239 15420 7185 4853 3430 2678 1882
+3000: 15 12 11 8% | Ugeean Commonwealth, nation, 720 years old, reach 60, legit 1.00, rot 0.34 | 31 realms | 435 towns: 29144 19153 17710 10889 6621 4381 3176 2192

@@ -115,6 +115,7 @@ Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not e
 **Bread that travels** (`hauling`). What the fields have over goes to the towns of the same realm, as far as wheels, ships and rails can bring it. People follow it. So towns grow with the crafts of the field and the road, and what is eaten in one place is not eaten in another.
 
 - `spare` 1, from 0 to 3. How much of a harvest can be spared, where 1 is usual
+- `pull` 1.2, from 0.8 to 1.4. How much the size of a town draws bread to it. Above 1 the first town outgrows the others
 
 **What plants do** (`herbs`). Roots, bark and flowers heal, wake, kill or bring visions. People find out by trying, mix them, grow used to them, forbid them and fight over them.
 
@@ -236,6 +237,7 @@ Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not e
 - `peace` 1, from 0 to 4. How much it loosens a realm to have no rival
 - `grants` 1, from 0 to 2. How readily a capital grants self rule
 - `plots` 1, from 0 to 4. How often regions conspire and leave together
+- `minds` 1, from 0.1 to 5. How many provinces one court can look after, where 1 is usual
 
 **Leagues** (`leagues`). Realms bind themselves together, and fall out.
 

@@ -8,6 +8,7 @@ import { R } from '../kinds';
 import { personName } from '../language';
 import { earthPlants } from '../life';
 import { metalName } from '../metals';
+import { firstDay } from '../occasions';
 import { chance, pick, rnd, wpick } from '../rng';
 import { skill } from '../learning';
 import { num } from '../rules';
@@ -310,7 +311,7 @@ function make(w: World, c: City) {
       w,
       'culture',
       fame > 0.9 ? 1 : 0,
-      `${own} of ${V(c)} finishes ${m.name}. It is called “[[a${x.id}|${t.title}]]”, and ${pick(w, NEWS)}`,
+      `${own} of ${V(c)} finishes ${m.name}. It is called “[[a${x.id}|${t.title}]]”, and ${fresh(w, firstDay(w, c, t.topic, NEWS))}`,
       i,
     );
   }

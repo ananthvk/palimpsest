@@ -98,7 +98,7 @@ function work(w: World, q: Mind, p: Polity) {
   const x = q.given * (1 - 0.5 * q.sore);
   if (h.gold) p.gold += h.gold * x * 0.02 * p.income;
   if (h.war) p.mil *= 1 + h.war * x;
-  mend(p, 0.02 * x);
+  mend(w, p, 0.02 * x);
   for (const i of cellsOf(p.id)) {
     if (h.food) w.boon[i] = Math.min(1.35, w.boon[i] + h.food * 0.1 * x);
     // Comfort soothes a part of what is felt. It does not remove the reasons.

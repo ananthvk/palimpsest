@@ -2,8 +2,9 @@
 // be true on the first day: it was raining, somebody faced west, a dog was barking. These become rules. Then years of trying,
 // failing and dying change the rules, sometimes towards the truth. Schools, letters and doubt help. A strict faith does not.
 import { newRule } from '../words/phrases';
-import { F } from '../core';
+import { F, fresh } from '../core';
 import { clamp } from '../dmath';
+import { secondThoughts } from '../occasions';
 import { chance, pick } from '../rng';
 import { TK, has } from '../tech';
 import type { Culture, World } from '../types';
@@ -139,7 +140,7 @@ export function ponder(w: World, l: Lore, c: Culture, i: number, v: number, sour
     // The whole truth takes more than the half of it.
     if (q && (l.at[q] === 0 || chance(w, 0.4))) {
       l.at[q]++;
-      note(w, l, `${pick(w, CAUSE[q])}. ${ASKED[q]}, they now say: “${answer(source, l, q)}”`);
+      note(w, l, `${fresh(w, secondThoughts(w, i, q, CAUSE[q]))}. ${ASKED[q]}, they now say: “${answer(source, l, q)}”`);
       return q;
     }
   }

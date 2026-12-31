@@ -5,6 +5,7 @@ import { C, P, V, ev, know, upper, woven } from '../core';
 import { clamp } from '../dmath';
 import { nearCity } from '../land';
 import { cap, personName, wordFor, type Concept } from '../language';
+import { meetEvery } from '../occasions';
 import { chance, hash, hash01, pick, rint, rnd, wpick } from '../rng';
 import { num } from '../rules';
 import { TK } from '../tech';
@@ -271,7 +272,7 @@ function found(w: World) {
     game: g.id,
     city: t.id,
     since: w.year,
-    every: pick(w, [3, 4, 4, 5, 6, 8]),
+    every: meetEvery(w, t.cell, all.map(p => p.cap)),
     why,
     held: 0,
     missed: 0,

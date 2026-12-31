@@ -1,0 +1,50 @@
+One number of a law, turned up and down: regions.minds 1,0.6 1-4 3000
+2026-12-31T15:41 UTC, before the usual value became what 0.65 was here
+
+regions.minds: 4 worlds of 3000 years for each value
+
+         1     0.6   luck     good range    what
+        96      98   ±1.48                  score
+      0.19    0.18   ±0.02    0.01 to 0.15  grow.farm: growth of mankind before steam, % a year
+      0.72    0.75   ±0.11    0.4 to 2.2    grow.steam: fastest fifty years of growth after steam, % a year
+        11    8.03   ±3.82    4 to 35       worst: worst fall within a century, % of mankind lost
+        14      13   ±1.12    5 to 25       giant.usual: largest realm in a usual year, % of all land
+        46      34   ±11      10 to 38      giant.most: largest realm ever, % of all land
+*       11      14   ±1.15    6 to 45       realms: realms, counted as if all were equally large
+      0.00    0.00   ±0.00    0 to 15       free: people nobody rules, late in the world, %
+      0.81    0.91   ±0.06    0.08 to 1     churn: land that changes hands, % a year
+       129     133   ±8.73    120 to 350    realm.life: mean life of a realm, years
+*     1.28    1.15   ±0.06    0.65 to 1.3   realm.spread: spread of those lives against their mean
+        18      18   ±0.48    11 to 23      reign: mean reign, years
+      7.07    6.87   ±0.90    8 to 30       killed: monarchs who died by violence, %
+        85      91   ±4.52    45 to 160     house: mean time a house rules, years
+      3.44    3.44   ±0.10    1.5 to 8      war.length: mean war, years
+        33      34   ±1.31    12 to 50      war.share: time a realm of some size is at war, %
+*     1.75    2.38   ±0.17    1.5 to 18     war.near: people who live where a war is fought, %
+        68      65   ±4.90    45 to 97      war.few: part of the war dead that fell in the deadliest tenth of wars, %
+*     3.21    4.35   ±0.28    0.2 to 4      war.dead: dead in wars, % of people in a century
+      0.61    0.60   ±0.05    0.65 to 1.3   rank: steepness of town sizes by rank
+      7.60    7.51   ±0.66    3 to 20       urban.farm: people in towns before steam, %
+        49      49   ±1.75    25 to 85      urban.steam: people in towns long after steam, %
+       878     976   ±70      60 to 1500    town.farm: largest town before steam, thousands
+     44997   37739   ±8263    1500 to 45000 town.steam: largest town ever, thousands
+        62      60   ±2.02    55 to 98      wet: towns at a river or a coast, %
+        41      36   ±8.81    10 to 50      faith.top: largest faith, % of people
+      8.00    9.50   ±1.38    3 to 25       faiths: faiths with more than 1% of people
+        29      30   ±2.74    5 to 35       peoples.top: largest people, % of all
+       578     669   ±65      500 to 4500   gap.print: years from writing to printing
+       220     182   ±48      120 to 1100   gap.steam: years from printing to steam
+       165     205   ±37      90 to 500     gap.atom: years from steam to the atom
+*       90      97   ±1.99                  war.any: years with at least one war somewhere, %
+*       42      49   ±2.28                  war.large: years with a large war, one that kills a thousandth of mankind, %
+*       13      15   ±0.81                  war.larges: large wars in a century
+*       34      38   ±1.44                  war.ruled: people whose realm is at war, near or far, %
+        22      23   ±1.15                  war.home: time a realm of some size has a war on its own land, %
+      3.14    3.61   ±0.29                  war.land: ruled land where a war is fought, %
+      9.19    8.33   ±0.61                  great events in a century
+        95     121   ±32                    longest time without one, years
+        16      19   ±2.33                  changes of the largest realm in 1000 years
+*       18      22   ±1.87                  giants that fell within a century
+*     6.75    8.25   ±0.68                  large realms that nearly ended and came back
+      6.53    6.40   ±0.33                  kinds of event, if all were equally common
+      0.24    0.24   ±0.01                  lines told before within 200 years, part

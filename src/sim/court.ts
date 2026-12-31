@@ -6,6 +6,7 @@ import { undying } from './fiction/shadow';
 import { SPLITS } from './tellings';
 import { hooks } from './hooks';
 import { apart } from './around';
+import { badgeOf, sorePoints } from './occasions';
 import { chance, pick, rint, rnd, wpick } from './rng';
 import { clamp } from './dmath';
 import { P, V, cellsOf, ev, fresh, woven, the } from './core';
@@ -209,20 +210,11 @@ const WEIGHT: Record<PartyKind, (x: Sight, f?: Party) => number> = {
   pretender: (x, f) =>
     f ? (0.05 + 0.2 * (1 - x.p.legit)) * Math.max(0, 1 - (x.w.year - f.since) / 90) + 0.05 * f.head.amb : 0,
 };
-const COLOURS = ['Blue', 'White', 'Red', 'Black', 'Grey', 'Green', 'Yellow'];
-const TOKENS = [
-  'Sashes',
-  'Candles',
-  'Caps',
-  'Gloves',
-  'Cloaks',
-  'Ribbons',
-  'Boots',
-  'Doors',
-  'Keys',
-  'Hoods',
-];
-const badge = (w: World) => `the ${pick(w, COLOURS)} ${pick(w, TOKENS)}`;
+/** Colour and thing a party goes by, from the country round the seat of the realm. */
+const badge = ({ w, p }: Sight) => {
+  const [colours, things] = badgeOf(w, p.cap);
+  return `the ${pick(w, colours)} ${pick(w, things)}`;
+};
 /** Parties name themselves after a colour, a place, a good, or a word of their own. */
 const own = (x: Sight, k: Concept) =>
   `the ${upperFirst(wordFor(x.w.langs, x.w.cultures[x.p.cul].lang, k))} party`;
@@ -256,7 +248,7 @@ const NAME: Record<Exclude<PartyKind, 'house' | 'pretender'>, (x: Sight, t: City
   },
   poor: (x, t) =>
     pick(x.w, [
-      badge(x.w),
+      badge(x),
       `the lower wards of ${t.name}`,
       'the Empty Bowls',
       'the Bare Hands',
@@ -265,7 +257,7 @@ const NAME: Record<Exclude<PartyKind, 'house' | 'pretender'>, (x: Sight, t: City
   foreign: x => `the ${x.w.cultures[minority(x)[0]].name} party`,
   reformers: (x, t) =>
     pick(x.w, [
-      badge(x.w),
+      badge(x),
       `the reading room of ${t.name}`,
       'the Friends of the Law',
       'the Open Letter',
@@ -497,7 +489,7 @@ export const WISHES: Record<WishKey, WishRule> = {
   law: {
     say: () => 'a law that binds the ruler too',
     give: x => {
-      mend(x.p, 0.15);
+      mend(x.w, x.p, 0.15);
       x.p.legit = clamp(x.p.legit + 0.03);
       return true;
     },
@@ -871,7 +863,7 @@ function split(x: Sight, f: Party) {
     name:
       f.kind === 'house'
         ? freeName(c, () => `House of ${person(w, f.cul).name}`)
-        : freeName(c, () => badge(w)),
+        : freeName(c, () => badge(x)),
     dyn: 0,
     cul: f.cul,
     at: t.cell,
@@ -887,7 +879,7 @@ function split(x: Sight, f: Party) {
     1,
     upFirst(woven(w, ...splits(kinName(f), kinName(n), rival.name, f.head.name, P(p)))),
   );
-  if (f.kind === 'house') feud(x, f, n, `they were one family until ${w.year}, and ${pick(w, SPLITS)}`);
+  if (f.kind === 'house') feud(x, f, n, `they were one family until ${w.year}, and ${pick(w, sorePoints(w, p, t.cell, SPLITS))}`);
 }
 
 /** A leader of a party becomes a ruler, with the nature they already had. */

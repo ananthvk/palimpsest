@@ -2,6 +2,14 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Smaller empires, real capitals, and the last short lists
+
+- **Empires.** What a court could look after grew in a straight line with roads and wires, so late realms could mind 550 provinces out of 4,100. More reach now helps less and less (`HOLD.tired` in `realm.ts`), and the usual capacity is about two thirds of what it was. It is a number of the law now, `regions.minds`. Over four worlds of 3,000 years the largest realm ever went from 46 to 34% of the land, with more giants that fall and more that come back. Peaks above that still happen and are short.
+- **Towns.** The size of a town drew bread to it hardly more than in proportion, so the first five were alike. Now a larger town draws a little more than its share (`hauling.pull`, 1.2), and past some thirty million rents and long journeys turn people away. Without that second part one city grew to 81 million. The steepness of town sizes went from 0.63 to 0.72, where the Earth has about 1. Towns are still flatter than on the Earth.
+- **Short lists.** `src/sim/occasions.ts` reads the place: what made a school doubt its magic, why somebody wakes the dead, what is said of a new painting, what two halves of a family quarrel about, what a far ark asks, what a party wears, how often a game is played, how a great building ends.
+- `scripts/giants.ts` shows the largest realms and the towns of one world over time.
+- Learned: a sweep that is stopped leaves its workers running. Look with `ps` before starting the next one, or two sweeps share the cores.
+
 ## Building changes with time, and no two towns share a skyline
 
 - The owner saw the same towers in every town at an angle, in every age. Two causes. In the simulation, the first style of a people (from about year 100) still held most of its towns in year 2500: old styles never lost their pull, and a new one could only be named in seven ways, after which no more were born. On the screen, every building on a steel frame was drawn as one blue box, whatever its style.

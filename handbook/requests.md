@@ -276,3 +276,4 @@ So that nobody takes these for finished as asked, or for mistakes.
 | [x] | **Stop the endless refining** | Stop once the game is at a reasonable level. This replaces every earlier word about going on without end. What is left stands in the roadmap as ideas, to be taken up only when the owner asks |
 | [x] | **Architecture that evolves** | It looked constant, above all in the view at an angle, with the same towers everywhere. Styles now age, are replaced and swing between plain and ornate, and towers come out of the style of their people |
 | [x] | **Fusion architecture** | Where two peoples live together or one rules the other, their ways of building become one, and it can be seen on the houses |
+| [x] | **Three weak spots** | Empires too big in long worlds, towns too alike in size, the last short lists. Then the benchmark, live, and stop. Speed of long games is left for later |

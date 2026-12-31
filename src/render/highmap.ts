@@ -1,6 +1,6 @@
 // Cities that are not on the ground, drawn on the map beside their town picture and open to a press.
 import { E } from '../ui/engine';
-import { busy } from '../ui/map/busy';
+import { shows } from '../ui/map/signs';
 import { things, type Scene } from '../ui/layers';
 import { stamp } from './icons/sheet';
 import { on } from '../ui/settings';
@@ -23,7 +23,7 @@ export const swaying = () => moving;
 export function highCities(s: Scene) {
   if (s.now !== drawnAt) moving = false;
   drawnAt = s.now;
-  if (!busy() || !s.now2 || !E.f || s.cam.z < 3.4) return;
+  if (!shows('towns') || !s.now2 || !E.f || s.cam.z < 3.4) return;
   const { g, m } = s;
   for (const c of E.f.cities) {
     if (!c.high || (c.dead && !c.high.shut)) continue;

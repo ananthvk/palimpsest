@@ -223,6 +223,10 @@ There are 17 maps. World shows everything at once. The others show one thing eac
 
 Zoom in to see towns, carts, ships, armies and animals. You can press almost anything, a passing caravan included, to read about it.
 
+Each map shows only the icons that fit it: temples on the map of faiths, forts and armies on the map of realms, nothing but names on the maps of land and climate. The **Icons** button beside the maps changes that. Every map has its own switches, and one to hide all icons. The game remembers them.
+
+A press on the land tells you what the open map is about. On the climate map you read about the climate of that place, on the trade map about the routes that pass it. **Everything about this place** opens the rest.
+
 ### Time
 
 - Run at any speed, from ten seconds for one year to a thousand years a second.

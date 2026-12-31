@@ -6,7 +6,7 @@
 import { PAGE } from '../../words/pages';
 import { when } from '../text';
 import { E } from '../engine';
-import { busy } from './busy';
+import { shows, signOfWork } from './signs';
 import { OVER, UNDER, things, type Scene, type Thing } from '../layers';
 import { on } from '../settings';
 import { PW } from '../../sim/powers';
@@ -64,15 +64,15 @@ interface Fight extends Mark {
 export function drawLow(s: Scene, k: Known, d: number, once: boolean) {
   if (E.mode === 'heights') contours(s);
   rivers(s, k);
-  if (s.cam.z >= 12 && playing() && !s.dark && busy() && once) woods(s, d);
+  if (s.cam.z >= 12 && playing() && !s.dark && shows('woods') && once) woods(s, d);
   if (!playing()) return;
   const soil = s.now2 ? E.f!.live.soil : undefined;
-  if (soil && !s.dark && busy()) cracks(s, soil);
-  if (!s.now2 || s.dark || E.mode === 'heights') return;
-  const trade = E.mode === 'trade';
-  if (!trade && !busy()) return;
-  if (E.f!.roads && (trade || E.mode === 'land' || s.cam.z > 6)) oldRoads(s);
-  if (trade || s.cam.z > 6) routeLines(s);
+  if (soil && !s.dark && shows('woods')) cracks(s, soil);
+  if (!s.now2 || !shows('roads')) return;
+  // From far away the lines would cover the map of everything. Whoever asks for them on another map wants to see them.
+  if (E.mode === 'live' && s.cam.z <= 6) return;
+  if (E.f!.roads) oldRoads(s);
+  routeLines(s);
 }
 /** How far the green beside a river reaches, against its width, and how strong it is. */
 const BANKS = [
@@ -135,16 +135,19 @@ export const regrow = () => {
 };
 
 // ---- mid
+/** The kinds of icon that move by themselves. */
+const MOVING = ['carts', 'folk', 'air', 'armies'] as const;
 /** Something on the middle sheet would move if it were drawn again. In the simple look nothing ever does. */
 export function lively(z: number, calm: boolean): boolean {
   if (calm || !playing() || !E.f) return false;
   if (E.mode === 'night') return true;
   if (E.mode === 'winds') return true;
   if (!isFlat(E.mode) && (on('water') || on('clouds'))) return true;
-  if (on('wild') && busy() && z > 6.5) return true;
-  if (on('figures') && (busy() || E.mode === 'trade') && E.view === null) return true;
-  return false;
+  if (on('wild') && shows('wild') && z > 6.5) return true;
+  return on('figures') && E.view === null && MOVING.some(shows);
 }
+/** The maps that look like the land itself. */
+const CLOUDED = ['live', 'land'];
 export function drawMid(s: Scene, k: Known, once: boolean) {
   if (!playing()) return;
   const { dark, now2, cam, calm } = s;
@@ -155,20 +158,21 @@ export function drawMid(s: Scene, k: Known, once: boolean) {
     current(s, k.rivers);
   }
   for (const f of UNDER) f(s);
-  if (busy() && on('wild')) wildlife(s, E.layers()!.pop);
-  const trade = E.mode === 'trade';
-  if ((busy() || trade) && now2 && on('figures')) {
-    if (E.mode === 'trade' || cam.z > 6) traders(s);
-    if (busy() && cam.z > 7) settlers(s);
-    if (busy() && cam.z > 11) errands(s);
+  if (on('wild') && shows('wild')) wildlife(s, E.layers()!.pop);
+  if (now2 && on('figures')) {
+    if (cam.z > 6 && shows('carts')) traders(s);
+    if (cam.z > 7 && shows('folk')) settlers(s);
+    if (cam.z > 11 && shows('folk')) errands(s);
   }
-  if (now2 && (busy() || E.mode === 'realms')) battles(s, k);
-  if (now2 && !dark && E.mode === 'live' && on('figures')) armies(s);
-  if (busy() && now2 && on('figures') && cam.z > 4.5) {
+  if (now2 && shows('armies')) {
+    battles(s, k);
+    if (!dark && on('figures')) armies(s);
+  }
+  if (now2 && on('figures') && cam.z > 4.5 && shows('air')) {
     aircraft(s);
     satellites(s);
   }
-  if (busy() && on('clouds') && !calm && once) shadows(s);
+  if (CLOUDED.includes(E.mode) && on('clouds') && !calm && once) shadows(s);
   if (dark) drawNight(s.g, s.m, E.layers()!, townsNow(now2), cam, s.W, s.H, s.now, calm, k.stamp);
   pings(s);
 }
@@ -264,37 +268,71 @@ function townsNow(now2: boolean): CityV[] {
 /** The cities that matter most, more of them the nearer the view. A capital counts for more than its size. */
 function great(all: CityV[], z: number): CityV[] {
   const weight = (c: CityV) => c.pop * (c.cap ? 3 : 1);
-  return all.sort((a, b) => weight(b) - weight(a)).slice(0, Math.round(16 * Math.max(1, z / 8) ** 1.6));
+  const many = Math.round(16 * Math.max(1, z / 8) ** 1.6);
+  const first = all.sort((a, b) => weight(b) - weight(a)).slice(0, many);
+  const noted = (c: CityV) => c.wonders.some(q => q.y <= E.year && shows(signOfWork(q.kind)));
+  // Where great works are shown, so are the towns that have one.
+  return [
+    ...first,
+    ...all
+      .slice(many)
+      .filter(noted)
+      .slice(0, many * 2),
+  ];
 }
+/** The towns that this map puts on the sheet. */
+function townsShown(s: Scene): CityV[] {
+  const { z } = s.cam;
+  if (s.dark) return z > 9 && shows('names') ? townsNow(s.now2) : [];
+  if (shows('towns')) return townsNow(s.now2);
+  const works = WORKS.some(shows);
+  if (!works && !shows('names')) return [];
+  return works || !bare() || z > 12 ? great(townsNow(s.now2), z) : [];
+}
+const WORKS = ['temples', 'learning', 'works'] as const;
 const italic = () => E.mode === 'cultures' || E.mode === 'tongues' || E.mode === 'faiths';
 export function drawTop(s: Scene, k: Known) {
   const { g, m, cam, W, H, dark, now2 } = s;
   const spaced = !italic();
   const names = layNames(g, k.labels, cam, W, H, SERIF, spaced);
   const seas = on('seanames') ? layNames(g, waterLabels(), cam, W, H, `italic ${SERIF}`, true, names) : [];
-  const look: Look = { g, m, cam, W, H, font: SANS, year: E.year, night: dark };
+  const look: Look = {
+    g,
+    m,
+    cam,
+    W,
+    H,
+    font: SANS,
+    year: E.year,
+    night: dark,
+    plain: !shows('towns'),
+    named: shows('names'),
+    shown: kind => shows(signOfWork(kind)),
+  };
   const signs = playing();
   k.taken.push(...[...names, ...seas].flatMap(n => n.boxes), ...pinBoxes(s));
   const taken = [...k.taken];
-  const crowded = !bare() || cam.z > 12;
-  const all = busy() || dark || E.mode === 'trade' || E.mode === 'heights';
   const at = arrange(
     look,
     taken,
-    crowded && (!dark || cam.z > 9) ? (all ? townsNow(now2) : great(townsNow(now2), cam.z)) : [],
-    signs && !dark && busy() && cam.z >= (bare() ? 5 : 7) ? E.cities.values() : [],
-    signs && now2 && busy() && (cam.z > 4 || E.mode === 'land') ? (E.f!.lairs ?? []) : [],
+    townsShown(s),
+    signs && shows('ruins') && cam.z >= 7 ? E.cities.values() : [],
+    signs && now2 && shows('lairs') && cam.z > 4 ? (E.f!.lairs ?? []) : [],
     c => E.pols.get(E.layers()!.own[c.cell])?.cells ?? 0,
   );
-  if (now2) k.fights.push(...findFights(s));
-  if (E.mode === 'heights') survey(s, k, at);
+  if (now2 && shows('armies')) k.fights.push(...findFights(s));
+  if (signs && shows('peaks')) survey(s, k, at);
+  if (E.mode === 'heights') heights(s, at.board, SANS);
   drawTowns(look, at, {
     name: c => E.cityName(c),
     tech: E.layers()!.tech,
     flag: c => css(E.pols.get(E.layers()!.own[c.cell])?.color ?? 0xa8324a),
     faith: id => css(E.rels.get(id)?.color ?? 0xf4dc93),
   });
-  if (signs && busy()) markWorks(look, at);
+  if (signs) {
+    markWorks(look, at);
+    markTowns(look, at);
+  }
   drawLairs(look, at, q => sprite(m, nature(m).beasts[q.beast]));
   for (const l of at.lairs) if (l.p > 0.5) things.push(lairThing(s, l));
   if (signs) {
@@ -307,10 +345,33 @@ export function drawTop(s: Scene, k: Known) {
   drawNames(g, names, SERIF, dark ? 'rgba(222,231,241,.78)' : spaced ? '#14272f' : '#2b2438', a =>
     dark ? `rgba(8,16,30,${a})` : `rgba(248,249,241,${a})`,
   );
-  if (now2 && E.mode === 'knowledge') standingStill(s);
+  if (signs && now2 && shows('still')) standingStill(s);
   if (signs) for (const f of OVER) f(s);
   pins(s);
   aims(s, k);
+}
+/** From how near a town on a map of one thing can be pressed. Further out a press means the land under it. */
+const TOWN_NEAR = 8;
+/**
+ * On the maps of one thing, a press on the land tells of that thing. So a town there is only where its sign is. On the map
+ * of everything the whole province belongs to its town, see `townAt` in press.ts.
+ */
+function markTowns(look: Look, at: Placed) {
+  if (E.mode === 'live' || look.cam.z < TOWN_NEAR || (look.plain && !look.named)) return;
+  for (const { c, x, y, p, size } of at.towns) {
+    if (p < 0.5) continue;
+    things.push({
+      id: `c${c.id}`,
+      x,
+      y,
+      r: look.plain ? 7 : size * 0.4,
+      at: [look.m.sx[c.cell], look.m.sy[c.cell]],
+      name: E.cityName(c),
+      lines: [],
+      page: { say: PAGE.theCity, sel: { kind: 'city', id: c.id } },
+      straight: true,
+    });
+  }
 }
 /** Fallen columns open the page of the town that was. */
 function markRuins(look: Look, at: Placed) {
@@ -431,7 +492,6 @@ function survey(s: Scene, k: Known, at: Placed) {
       page: { say: 'The land here', sel: { kind: 'cell', id: p.cell } },
     });
   }
-  heights(s, at.board, SANS);
 }
 /** A small sign on peoples that stopped changing. */
 function standingStill(s: Scene) {

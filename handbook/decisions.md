@@ -66,6 +66,7 @@ Each one says what else was possible, and why this was chosen. Look here before 
 - **Clips behind the title page.** A live world made it lag. `scripts/clips.mjs` records them from the game. Phones get smaller, upright ones. The price is about 50 MB in the repo, so replace clips rather than adding more.
 - **Icons are drawn in code and baked into one picture** (Dec 31, the owner's wish). They used to be drawn by the game itself, which took thousands of strokes a frame. The code stays the source, so they are easy to change, and can still take a realm's colours. The price is a picture of 370 kB, fetched once.
 - **A git hook bakes the icons, not a hook of one agent** (Dec 31). Several tools work on this repo, and git is what they share. It needs no package. A hook can be skipped, so `npm run check` and a test look as well.
+- **Which icons a map shows is a table, and the player's choice is kept for each map** (Dec 31, the owner's wish). One setting for all maps would mean switching carts off for trade and on again for the world. Names of towns are not icons: they stay when all icons are hidden. On the map of everything a press still means the town, because the whole province belongs to it there.
 - **Coloured icons have a small canvas each.** One large page for all of them was tried and was slower while the map moves, because a canvas that is drawn from and then written to is copied whole.
 - **Arms are inherited.** A realm that breaks away keeps its parent's sign on a new field, so families of realms can be seen.
 

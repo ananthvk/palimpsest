@@ -3,6 +3,7 @@ import { askWaters } from './waters';
 import { E } from '../engine';
 import { UNDER, things, type Scene, type Thing } from '../layers';
 import { look, on, onSettings, recall, remember, still } from '../settings';
+import { shows, signsKey } from './signs';
 import { overlay } from '../overlays';
 import { LandView } from '../../render/landview';
 import { paintMap } from '../../render/paint';
@@ -194,7 +195,7 @@ export class MapLoop {
   }
   private repaint(now: number) {
     const k = this.known;
-    const kinds = `${on('woods')}${on('relief')}${on('figures')}${on('wild')}${on('water')}${on('clouds')}`;
+    const kinds = `${on('woods')}${on('relief')}${on('figures')}${on('wild')}${on('water')}${on('clouds')}${signsKey()}`;
     const stamp = `${E.mode}|${E.view ?? `n${E.f!.year}`}|${E.ver}|${E.speed > 0}|${E.screen}|${kinds}`;
     if (stamp === k.stamp) return;
     k.stamp = stamp;
@@ -208,7 +209,7 @@ export class MapLoop {
       this.labelAt = now;
       k.labels = this.names();
     }
-    if (E.mode === 'heights') this.askPeaks();
+    if (shows('peaks')) this.askPeaks();
     askWaters(() => (this.dirty = true));
     if (E.f!.year !== this.asked) {
       this.asked = E.f!.year;
@@ -243,7 +244,7 @@ export class MapLoop {
   private ambient(now: number) {
     if (this.calm || E.screen !== 'play') return false;
     const extra = look() !== 'simple' && UNDER.length > 0;
-    const war = on('figures') && (marching() || E.f!.battles.length > 0);
+    const war = on('figures') && shows('armies') && (marching() || E.f!.battles.length > 0);
     if (!extra && !war && !lively(cam.z, this.calm)) return false;
     const gap = E.mode === 'night' || E.speed > HURRY ? PACE.night : this.finger ? PACE.finger : PACE.mouse;
     return now - this.litAt > gap - 4;

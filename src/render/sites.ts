@@ -3,7 +3,7 @@ import { shorter } from '../sim/around';
 import type { Site } from '../game/sites';
 import { E } from '../ui/engine';
 import { things, type Scene } from '../ui/layers';
-import { busy } from '../ui/map/busy';
+import { shows, type Sign } from '../ui/map/signs';
 import { stampSized } from './icons/sheet';
 import { SIZES } from './icons/sizes';
 
@@ -32,12 +32,31 @@ const least = {
   traveller: 3,
   strike: 4,
 };
+/** Under which switch of the map each of them stands. */
+const SIGN: Record<Site['kind'], Sign> = {
+  haunt: 'spirits',
+  spirit: 'spirits',
+  half: 'spirits',
+  den: 'unrest',
+  strike: 'unrest',
+  camp: 'folk',
+  tents: 'folk',
+  traveller: 'folk',
+  company: 'armies',
+  fort: 'forts',
+  mega: 'towns',
+  spoiled: 'ruins',
+  door: 'ruins',
+  trial: 'ruins',
+  ring: 'ruins',
+};
 export function sites(s: Scene) {
-  if (!s.now2 || !busy() || E.screen === 'title' || !E.f!.sites?.length) return;
+  if (!s.now2 || E.screen === 'title' || !E.f!.sites?.length) return;
   const { g, m, cam, W, H, X, Y } = s;
   g.save();
   g.lineJoin = 'round';
   for (const q of E.f!.sites) {
+    if (!shows(SIGN[q.kind])) continue;
     if (cam.z < least[q.kind] + (q.kind === 'fort' && !q.to ? 4 : 0)) continue;
     const x = X(cam.x + shorter(m, m.sx[q.cell] - cam.x));
     const y = Y(m.sy[q.cell]);

@@ -22,6 +22,9 @@ export function climateMap(m: StaticMap): Overlay {
   return { of, list };
 }
 const FROM = ['west', 'north west', 'north', 'north east', 'east', 'south east', 'south', 'south west'];
+/** Where something goes that moves east by `x` and down the map by `y`, or nothing where it hardly moves. */
+export const towards = (x: number, y: number) =>
+  Math.hypot(x, y) < 0.18 ? '' : FROM[(Math.round(Math.atan2(y, x) / (Math.PI / 4)) + 12) % 8];
 export interface Weather extends Months {
   code: string;
   name: string;

@@ -2,6 +2,14 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Each map shows its own icons, and tells of itself
+- The owner looked at the maps of terrain and biomes in the year 5000 and found them full of icons. Then refined it: each map gets the icons that fit it, the player switches kinds on and off for each map, the choice is kept, and a press tells what that map is about.
+- `src/ui/map/signs.ts` is the table: nineteen kinds of icon, and the maps that show each by themselves. Land, climate, winds, riches, people, money, rule and languages show only names. Faiths has temples, knowledge its places of learning, trade its roads without the carts.
+- The **Icons** button at the head of the maps (`ui/Icons.tsx`) has the switches, one for all, and one that brings back the usual ones.
+- A press on a map of one thing opens the page of the place as that map sees it (`ui/Here.tsx`, titles in `map/here.ts`). The general page is one press further. A town opens only where its dot is. Before, a press anywhere in its province opened a town that could not be seen.
+- `scripts/views.mjs` puts every map of one late world on one sheet, to look for crowding.
+- Learned: a title and the line beside the pointer must read the same layer, or they differ by a rounding. And a sentence about a biome must hold on every world: "wet winters" was wrong for a place whose rain falls in summer.
+
 ## Icons come from one baked picture
 - The owner saw that the map draws its icons stroke by stroke and asked for them to be baked by a script. `npm run icons` paints 277 of them onto one sheet, and the map copies them from it. Icons in a realm's colour are put together once and kept. See interface.md.
 - `scripts/draws.mjs` is new and counts calls to the canvas. It showed something larger: towns, places and names were drawn again with every small movement, about 25 times a second, on a map that stood still. Now only when something changed.

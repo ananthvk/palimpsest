@@ -41,6 +41,12 @@ Alegreya for names, years and titles. Alegreya Sans for everything else. Avoid c
 - **Outlines that must not shrink** (camps, forts, lairs) are baked at a few sizes, see `sizes.ts`.
 - **What a world makes up itself** cannot be baked: plants, beasts, houses by people and climate. `woods.ts` and `wild.ts` draw each once and keep the picture. Lines, routes, names, waves and shoals are drawn as they are.
 
+**Each map has its own icons.** `src/ui/map/signs.ts` is a table of the kinds and of the maps that show each by themselves. Ask `shows('ruins')` before drawing one, never which map is open. A new kind is one line there. The **Icons** button (`ui/Icons.tsx`) lets the player choose for each map, and the choice is kept with the settings. A map of one thing starts with little on it: the land itself, the climate and the like have only names.
+
+**A press tells what the map shows.** `map/here.ts` gives one line for each map, used beside the pointer and as the title of the page of a place. `ui/Here.tsx` adds what else that map can say. A new map needs a line in the first and usually a part in the second. Without them a press opens the general page. On these maps a town is pressed on its dot or picture, not anywhere in its province.
+
+`npx tsx scripts/views.mjs 5000 4,9,20 out.png` puts all maps of one late world on a sheet.
+
 **Sheets.** Names, towns and places lie on the top sheet, which is drawn again only when the world, the view, a setting or the power in hand changes, or a city sways in view. Something new there that moves by itself belongs on the middle one. `node scripts/draws.mjs` counts what each sheet asks of the canvas.
 
 ## Motion

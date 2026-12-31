@@ -2,6 +2,7 @@
 import { payer } from '../god';
 import { E } from '../engine';
 import type { Thing } from '../layers';
+import { AT_SEA, HERE } from './here';
 import { PW, fee } from '../../sim/powers';
 import { css } from '../../render/paint';
 
@@ -37,7 +38,8 @@ function price(c: number): { cost: number; far: boolean } {
 export function LandTip({ x, y, c, W }: { x: number; y: number; c: number; W: number }) {
   const l = E.layers();
   const m = E.m;
-  if (!l || !m || !m.land[c]) return null;
+  const says = HERE[E.mode];
+  if (!l || !m || !(m.land[c] || AT_SEA.includes(E.mode))) return null;
   const p = E.pols.get(l.own[c]);
   const k = E.culs.get(l.cul[c]);
   const r = E.rels.get(l.rel[c]);
@@ -47,18 +49,23 @@ export function LandTip({ x, y, c, W }: { x: number; y: number; c: number; W: nu
   const { cost, far } = price(c);
   return (
     <div className="tip" style={place(x, y, W)}>
-      <b>{p ? E.polName(p.id) : 'No ruler'}</b>
+      {says && <b>{says(c)}</b>}
+      {says ? p && <span>{E.polName(p.id)}</span> : <b>{p ? E.polName(p.id) : 'No ruler'}</b>}
       {oc && <span>held by the army of {oc.name}</span>}
-      <span>
-        <i style={{ background: k ? css(k.color) : '' }} />
-        {k?.name}
-        {k2 && l.mix && l.mix[c] > 26 ? ` and ${k2.name}` : ''}
-      </span>
-      <span>
-        <i style={{ background: r ? css(r.color) : '' }} />
-        {r?.name}
-        {r2 && l.rmix && l.rmix[c] > 26 ? ` and ${r2.name}` : ''}
-      </span>
+      {!says && (
+        <>
+          <span>
+            <i style={{ background: k ? css(k.color) : '' }} />
+            {k?.name}
+            {k2 && l.mix && l.mix[c] > 26 ? ` and ${k2.name}` : ''}
+          </span>
+          <span>
+            <i style={{ background: r ? css(r.color) : '' }} />
+            {r?.name}
+            {r2 && l.rmix && l.rmix[c] > 26 ? ` and ${r2.name}` : ''}
+          </span>
+        </>
+      )}
       {cost > 0 && (
         <span className={(payer(E.f)?.power ?? 0) < cost ? 'dear' : 'cost'}>
           Costs {cost} power here{far ? ', double: no one prays to you' : ''}

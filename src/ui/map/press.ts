@@ -4,6 +4,8 @@ import { waterOf } from './waters';
 import { E, CLOSE } from '../engine';
 import { PW } from '../../sim/powers';
 import { cam } from './camera';
+import { AT_SEA } from './here';
+import { shows } from './signs';
 
 function castPower(c: number, own: number) {
   const p = PW[E.power!];
@@ -28,11 +30,15 @@ function pickPair(c: number, own: number) {
     E.bump();
   }
 }
-/** The town a press means: a living one from near, or the latest of the dead ones from nearer still. */
+/**
+ * The town a press on a province means: a living one from near, or the latest of the dead ones from nearer still. Only on
+ * the map of everything. The other maps tell of the land under the finger, and their towns are pressed on their own sign.
+ */
 export function townAt(c: number): number {
+  if (E.mode !== 'live') return 0;
   const live = E.f!.cities.find(q => q.cell === c && !q.dead);
-  if (live) return cam.z > 11 ? live.id : 0;
-  if (cam.z <= 9) return 0;
+  if (live) return cam.z > 11 && (shows('towns') || shows('names')) ? live.id : 0;
+  if (cam.z <= 9 || !shows('ruins')) return 0;
   let id = 0;
   let when = 0;
   for (const x of E.cities.values()) {
@@ -58,6 +64,10 @@ export function pressLand(c: number) {
       E.select({ kind: 'city', id: lost });
       return;
     }
+    if (AT_SEA.includes(E.mode)) {
+      E.select({ kind: 'cell', id: c });
+      return;
+    }
     const water = waterOf(c);
     E.select(water === undefined ? null : { kind: 'water', id: water });
     return;
@@ -66,7 +76,7 @@ export function pressLand(c: number) {
   if (town) {
     E.select({ kind: 'city', id: town });
     E.go(c, CLOSE.town);
-  } else if (E.mode === 'cultures' || E.mode === 'tongues') E.select({ kind: 'culture', id: l.cul[c] });
+  } else if (E.mode === 'cultures') E.select({ kind: 'culture', id: l.cul[c] });
   else if (E.mode === 'faiths') E.select({ kind: 'religion', id: l.rel[c] });
   else if ((E.mode === 'realms' || E.mode === 'live') && own) E.select({ kind: 'polity', id: own });
   else E.select({ kind: 'cell', id: c });

@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { settled } from './Trial';
 import { E, useEngine } from './engine';
 import { LEGEND, MODES, type MapMode } from '../render/paint';
+import { Icons } from './Icons';
 import { RuleKey } from './Rule';
 import { millions } from './text';
 import { sound } from './sound';
@@ -133,34 +134,39 @@ export function Modes() {
   }, [e.mode]);
   return (
     <nav className="modes" aria-label="Map layers">
-      {more.back && (
-        <button className="slide back" aria-label="Earlier maps" onClick={() => slide(-1)}>
-          ‹
-        </button>
-      )}
-      {more.on && (
-        <button className="slide on" aria-label="More maps" onClick={() => slide(1)}>
-          ›
-        </button>
-      )}
-      <div
-        ref={row}
-        onScroll={measure}
-        onWheel={x => {
-          if (Math.abs(x.deltaY) > Math.abs(x.deltaX)) x.currentTarget.scrollLeft += x.deltaY;
-        }}
-      >
-        {MODES.map((x, i) => (
-          <button
-            key={x.key}
-            title={i < 10 ? `Key ${(i + 1) % 10}` : 'Keys , and . step through the layers'}
-            aria-pressed={x.key === e.mode}
-            onClick={() => E.setMode(x.key)}
+      <section className="maprow">
+        <Icons />
+        <section className="maps">
+          {more.back && (
+            <button className="slide back" aria-label="Earlier maps" onClick={() => slide(-1)}>
+              ‹
+            </button>
+          )}
+          {more.on && (
+            <button className="slide on" aria-label="More maps" onClick={() => slide(1)}>
+              ›
+            </button>
+          )}
+          <div
+            ref={row}
+            onScroll={measure}
+            onWheel={x => {
+              if (Math.abs(x.deltaY) > Math.abs(x.deltaX)) x.currentTarget.scrollLeft += x.deltaY;
+            }}
           >
-            {x.name}
-          </button>
-        ))}
-      </div>
+            {MODES.map((x, i) => (
+              <button
+                key={x.key}
+                title={i < 10 ? `Key ${(i + 1) % 10}` : 'Keys , and . step through the layers'}
+                aria-pressed={x.key === e.mode}
+                onClick={() => E.setMode(x.key)}
+              >
+                {x.name}
+              </button>
+            ))}
+          </div>
+        </section>
+      </section>
       <p>
         {m.note}
         {e.mode === 'rule' && <RuleKey />}
@@ -205,7 +211,12 @@ export function Transport() {
       <button className="replay" aria-pressed={sound.on} onClick={() => sound.toggle()}>
         {SAY.sound}
       </button>
-      <button className="gear" aria-label={SAY.settings} title={SAY.settings} onClick={() => showSettings(true)}>
+      <button
+        className="gear"
+        aria-label={SAY.settings}
+        title={SAY.settings}
+        onClick={() => showSettings(true)}
+      >
         <SettingsIcon />
       </button>
     </div>

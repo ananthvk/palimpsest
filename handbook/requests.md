@@ -251,6 +251,9 @@ Asked to go on without questions: finish the list above, then playtest, steady, 
 | [x] | **Any agent can carry on** | The owner may use Claude Code, OpenCode and Codex, also at the same time. See [agents.md](agents.md) |
 | [x] | **Baked icons** | Standard icons (ships, fish, towns) should not be drawn stroke by stroke each time. A script makes one picture of them all, and those that take a colour are made once and kept, so that each is one draw call |
 | [x] | **Baking as a rule** | Future agents bake icons too and never draw them as the game runs, and names and towns are drawn again only when they change. The icons are baked again whenever a drawing changes, by a hook that does not depend on the tool |
+| [x] | **Icons that fit each map** | The other maps were full of icons, worst in late years. Each map shows only what fits it, such as temples on the map of faiths, and terrain and climate are plain with names |
+| [x] | **Switches for icons** | For each map apart, the player chooses which kinds of icon to see, or hides them all, so that trade can be seen as density without carts and ships. Kept in the browser across a reload |
+| [x] | **A press tells what the map shows** | On the map of climate a press tells of the climate there, on the map of land of that kind of country, and so on. No town opens where none can be seen |
 
 ## Built differently from what was asked
 

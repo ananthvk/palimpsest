@@ -197,6 +197,9 @@ export function paintMap(
     } else if (extra) {
       id[i] = extra.of[i];
       hex(col, i, tints.get(id[i]) ?? 0xd6d6cc, id[i] ? 235 : 120);
+    } else if (extra === null) {
+      // Asked for, and not here yet.
+      hex(col, i, 0xd6d6cc, 120);
     } else if (mode === 'cultures') {
       const c = l.cul[i];
       const v = lived(i) ? cul.get(c) : undefined;

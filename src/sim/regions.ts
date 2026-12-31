@@ -2,7 +2,7 @@
 // Nothing here knows about size limits. A region far from the capital, unlike it, richer or poorer than it, or simply one
 // of too many that wait for the same court, grows apart from it. A common enemy holds them together, and once there is
 // nobody left to fear there is nobody left to hold together against. What one region gets, the next one wants.
-import { P, V, cellsOf, ev, fresh, index } from './core';
+import { P, V, cellsOf, ev, fresh, index, upper } from './core';
 import { apart } from './around';
 import { clamp } from './dmath';
 import { hooks } from './hooks';
@@ -67,6 +67,9 @@ const REGIONS = {
   /** Pull at which a region begins to act, and how often it does. */ from: 0.72,
   odds: 0.13,
   /** What the others feel when one gets away. */ example: 0.16,
+  /** Pull at which governors write to each other in secret, and how readily each goes along for every point above it. */
+  plot: 1.1,
+  along: 0.75,
   /** Pull at which a region follows the first one out of the door, when the capital has lost its say. */ follow: 1.05,
 };
 
@@ -204,12 +207,12 @@ function grant(w: World, p: Polity, r: Region) {
   );
 }
 /** The region goes. In an age of votes it may simply vote, otherwise there is a war about it. */
-function leave(w: World, p: Polity, r: Region, cs: ArrayLike<number>) {
+function leave(w: World, p: Polity, r: Region, cs: ArrayLike<number>): Polity | null {
   const c = w.cities[r.city];
   const lands = parted(w, cs, [p.cap, ...p.regions!.map(q => w.cities[q.city].cell)]);
   const land = lands[p.regions!.indexOf(r) + 1].filter(i => i !== p.cap && w.own[i] === p.id);
   p.regions = p.regions!.filter(q => q !== r);
-  if (land.length < 5) return;
+  if (land.length < 5) return null;
   const why = REASONS[r.why](P(p));
   const rule = axesOf(w, p);
   const votes = has(p.k0, p.k1, TK.enlighten) && (rule.who === 'many' || r.free > 0.4);
@@ -238,7 +241,35 @@ function leave(w: World, p: Polity, r: Region, cs: ArrayLike<number>) {
   // The others have been watching.
   const lesson = REGIONS.example * (1 + 4 * size);
   for (const q of p.regions) q.pull += lesson;
+  return n;
 }
+/** Those who left in the same year stand by each other, for as long as the old capital frightens them. */
+function together(w: World, p: Polity, away: Polity[]) {
+  if (away.length < 2) return;
+  for (const a of away) {
+    for (const b of away) {
+      if (a === b) continue;
+      const r = relOf(a, b.id);
+      r.ally = true;
+      r.op = Math.max(r.op, 0.55);
+      r.gr = 0;
+    }
+  }
+  if (away.length < 3) return;
+  ev(
+    w,
+    'state',
+    3,
+    fresh(w, [
+      `The letters between ${list(away)} had been going back and forth for years. They leave ${P(p)} in the same week, and swear to come when one of them is attacked`,
+      `${upper(list(away))} walk out of ${P(p)} together. Each has a copy of the same oath, and the same enemy`,
+      `${P(p)} comes apart along lines that its governors had drawn in secret. ${upper(list(away))} stand together, for now`,
+    ]),
+    away[0].cap,
+  );
+}
+const list = (a: Polity[]) =>
+  a.length > 4 ? `${a.slice(0, 3).map(P).join(', ')} and ${a.length - 3} others` : `${a.slice(0, -1).map(P).join(', ')} and ${P(a[a.length - 1])}`;
 /** A year in the regions of every realm large enough to have them. */
 export function regions(w: World) {
   const land = w.m.landCells.length;
@@ -272,10 +303,15 @@ export function regions(w: World) {
     if (first.free < 0.9 && chance(w, kind * num(w, 'regions.grants') * (1.25 - first.pull * 0.6))) {
       grant(w, p, first);
     } else {
-      leave(w, p, first, cs);
+      const away = [leave(w, p, first, cs)];
       // Where nobody believes in the capital any more, those who were only waiting go in the same year.
       const lost = p.legit < 0.45 || p.unrest > 0.45;
-      for (const r of [...p.regions]) if (lost && r.pull > REGIONS.follow) leave(w, p, r, cs);
+      for (const r of [...p.regions]) {
+        // One rebel at a time is beaten one at a time. The governors can count, and some have waited for each other.
+        const plot = (r.pull - REGIONS.plot) * REGIONS.along * num(w, 'regions.plots');
+        if ((lost && r.pull > REGIONS.follow) || (plot > 0 && chance(w, plot))) away.push(leave(w, p, r, cs));
+      }
+      together(w, p, away.filter(q => !!q));
       index(w);
     }
   }

@@ -250,6 +250,7 @@ export const RULES = {
       distance: [0, 4, 1, 'How much distance from the capital counts'],
       peace: [0, 4, 1, 'How much it loosens a realm to have no rival'],
       grants: [0, 2, 1, 'How readily a capital grants self rule'],
+      plots: [0, 4, 1, 'How often regions conspire and leave together'],
     },
   },
   leagues: { group: 'Power', name: 'Leagues', says: 'Realms bind themselves together, and fall out' },

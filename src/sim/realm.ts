@@ -609,6 +609,12 @@ export function realms(w: World) {
       p.trade * 0.12 * trade * fx.trade * (1 + 2 * works(R0, 'trade'));
     const upkeep = 0.0035 * full * GOV[p.gov].levy * (p.wars ? 1.6 : 1) + cs.length * 0.012;
     p.gold = Math.min(p.income * 40 + 10, p.gold + (p.income - upkeep));
+    // A treasury with more in it than twelve years of taxes has friends. They are thorough, and they are at court.
+    const idle = p.gold - p.income * 12 - 10;
+    if (idle > 0) {
+      p.gold -= idle * 0.05;
+      p.rot = clamp(p.rot + 0.004 * clamp(idle / (p.income * 20 + 1)));
+    }
     if (p.gold < -p.income * 6) {
       p.gold = 0;
       p.legit -= 0.12;

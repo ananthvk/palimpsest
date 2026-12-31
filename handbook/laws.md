@@ -178,6 +178,7 @@ Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not e
 - `distance` 1, from 0 to 4. How much distance from the capital counts
 - `peace` 1, from 0 to 4. How much it loosens a realm to have no rival
 - `grants` 1, from 0 to 2. How readily a capital grants self rule
+- `plots` 1, from 0 to 4. How often regions conspire and leave together
 
 **Leagues** (`leagues`). Realms bind themselves together, and fall out.
 

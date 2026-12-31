@@ -174,6 +174,13 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Regions that leave together
+
+- Why: worlds with several kinds of people could keep one realm on more than 30% of the land for 600 years. Its regions did want to go, and went, one every ten years. Each was alone, and was conquered again.
+- Regions with a strong pull now write to each other. When one leaves, others may go in the same year, and they swear to help each other. It is the slider "How often regions conspire".
+- A treasury with more than twelve years of taxes in it leaks to the court, and the court rots a little. It used to grow to forty years, and paid for every reconquest.
+- Over 2,400 years, worst share and years above 30%: creatures seed 8 from 65% and 644 years to 40% and 54 years, creatures seed 3 from 44% and 200 to 42% and 116. Great empires still happen (55% in a magic world around 1750), and come apart within a century.
+
 ## Pages from the past
 
 - While the map looks back, a page can now be read as it was then, with one button. It stays that way while the timeline is dragged, so one can open a realm and watch its page change by the century. Something that did not exist yet says so.

@@ -174,6 +174,11 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## The map breathes from far away
+
+- In late centuries every town is large enough for a sign, and a phone showed a carpet of them. A sign now asks for up to three quarters more room from far away (`CROWD.air` in `src/render/places.ts`), so neighbours gather into one larger sign until the map is closer.
+- On a phone the name of an age ends in dots when it is long. "The Age of the Parliament of Peoples" had pushed the year under the row of maps.
+
 ## A page for every war
 
 - `src/game/war/` answers with one war: sides, what it was over, what was foretold, how long, how many died, how it ended, and the letters that were kept. A ruler writes in a manner that follows from who they are (blunt, smooth, pious, dry, grand, mad or plain), about what the war is really about. A soldier writes home from the side of the border the army is on. Before anybody could write, a messenger learned it by heart, and nothing in it speaks of paper.

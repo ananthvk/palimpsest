@@ -1083,6 +1083,16 @@ label {
   .year span {
     font-size: 15px;
   }
+  /* The long name of an age would push the year under the maps. */
+  .year {
+    min-width: 0;
+    max-width: calc(100vw - 152px);
+  }
+  .year > span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
   .stats {
     display: none;
   }

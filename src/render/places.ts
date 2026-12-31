@@ -19,6 +19,8 @@ export const CROWD = {
   /** Room around a ruin when far, and how fast it shrinks. */ ruin: 66,
   ruinFall: 1.5,
   ruinLeast: 17,
+  /** How much more room a sign asks for from far away, and from how close it no longer does. */ air: 0.75,
+  airUntil: 20,
   /** How much a sign grows with what it has gathered. */ swell: 0.13,
 };
 const INK = '#16313b';
@@ -62,6 +64,7 @@ const EDGE = 50;
 function townMarks(s: Look, cs: CityV[], realmSize: (c: CityV) => number): TownMark[] {
   const { m, cam, W, H } = s;
   const least = Math.max(0, CROWD.least - cam.z * CROWD.fall) * 0.9;
+  const air = 1 + CROWD.air * Math.max(0, 1 - cam.z / CROWD.airUntil);
   const out: TownMark[] = [];
   for (const c of cs) {
     const x = (m.sx[c.cell] - cam.x) * cam.z + W / 2;
@@ -76,7 +79,7 @@ function townMarks(s: Look, cs: CityV[], realmSize: (c: CityV) => number): TownM
       c.pop +
       up(c, s.year).length * CROWD.wonder +
       (c.cap ? CROWD.capital + realmSize(c) * CROWD.perCell : 0);
-    out.push({ ...blank, p, x, y, w: size * 0.42, h: size * 0.44, rank, kind: 'town', weight: 1, c, size });
+    out.push({ ...blank, p, x, y, w: size * 0.42 * air, h: size * 0.44 * air, rank, kind: 'town', weight: 1, c, size });
   }
   return out;
 }

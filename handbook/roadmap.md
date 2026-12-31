@@ -11,7 +11,6 @@ Update this with every commit. Top of the list is what to do next. Everything th
 ## Later
 
 - Worlds from books: moves for a player who plays one person there
-- Balance both game modes again. They were last measured before many laws came in
 - Several players in one world. Every deed already names its god and its year
 - Going from one world to another after death. An idea only
 

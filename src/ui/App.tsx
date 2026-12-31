@@ -1,6 +1,8 @@
 import { openDramas } from './Dramas';
 import { RulesPage } from './Rules';
 import { openLives } from './Lives';
+import { Watch, WatchKey } from './Watch';
+import { stopWatching, watching } from './watching';
 import { contest, payer } from './god';
 import { HeavenPanel } from './Heaven';
 import { TrialPanel, settled } from './Trial';
@@ -78,7 +80,8 @@ export function App() {
         const at = MODES.findIndex(m => m.key === E.mode) + (ev.key === '.' ? 1 : -1);
         E.setMode(MODES[(at + MODES.length) % MODES.length].key);
       } else if (ev.key === 'Escape') {
-        if (E.busy) E.arm(null);
+        if (watching()) stopWatching();
+        else if (E.busy) E.arm(null);
         else if (E.sel) E.select(null);
         else setTab('none');
       }
@@ -119,7 +122,7 @@ export function App() {
         : '';
   return (
     <div
-      className={`app ${e.screen} ${e.mode === 'night' && e.screen === 'play' ? 'dark' : ''} ${tab === 'powers' || tab === 'laws' ? 'casting' : ''}`}
+      className={`app ${e.screen} ${e.mode === 'night' && e.screen === 'play' ? 'dark' : ''} ${tab === 'powers' || tab === 'laws' ? 'casting' : ''} ${watching() ? 'watching' : ''}`}
     >
       <MapView />
       <SettingsPanel />
@@ -131,6 +134,7 @@ export function App() {
           <Modes />
           <div className="left">
             <div className="tabs">
+              {!e.f?.game && !contest(e.f) && !e.save?.trial && e.save?.mode !== 'gods' && <WatchKey />}
               <button
                 className={`tabbtn ${tab === 'powers' ? 'on' : ''}`}
                 aria-expanded={tab === 'powers'}
@@ -228,6 +232,7 @@ export function App() {
           {e.epitaph && <Epitaph />}
           <Legend />
           <Notes />
+          <Watch />
           <Hints />
           <Armed />
           <footer>

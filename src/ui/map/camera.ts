@@ -1,6 +1,7 @@
 // Where the map looks. Kept outside React, because it changes with every frame.
 import { contest } from '../god';
 import { E } from '../engine';
+import { watching } from '../watching';
 import type { Cam } from '../../render/overlay';
 import { shorter } from '../../sim/around';
 import type { StaticMap } from '../../sim/terrain';
@@ -26,6 +27,8 @@ export function frameWorld(m: StaticMap, W: number, H: number) {
 }
 /** A panel hides part of the map. The middle of what is left is a little to the side, or higher up on a phone. */
 function aside(W: number): [number, number] {
+  // The words at the bottom cover a fifth of the map.
+  if (watching()) return [0, (innerHeight * 0.1) / cam.z];
   const open =
     E.screen === 'play' && (E.sel || E.f!.game || contest(E.f) || E.save?.mode === 'gods' || E.save?.trial);
   if (!open) return [0, 0];

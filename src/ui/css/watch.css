@@ -1,0 +1,65 @@
+/* Only the map and a line of text. Everything else waits outside. */
+.app.watching > :not(.map, .watch, dialog) {
+  display: none;
+}
+.app.watching .map {
+  bottom: 0;
+}
+.watch {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 5;
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
+  padding: 5rem 1.2rem max(1.1rem, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #10262ed9 45%);
+  color: #f3f6f1;
+  text-align: center;
+  pointer-events: none;
+}
+.watch p {
+  margin: 0;
+}
+.watchyear {
+  font: 600 1.05rem var(--serif);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.watchyear span {
+  margin-left: 0.6rem;
+  font-weight: 400;
+  font-style: italic;
+  opacity: 0.8;
+}
+.scene {
+  max-width: 34em;
+  font: 1.35rem/1.38 var(--serif);
+  text-wrap: balance;
+  animation: scene 0.5s var(--ease);
+}
+.watchkeys {
+  display: flex;
+  gap: 0.5rem;
+  pointer-events: auto;
+}
+.watchkeys button {
+  background: #f3f6f11f;
+  color: inherit;
+  border-color: #f3f6f155;
+}
+@keyframes scene {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (max-width: 700px) {
+  .scene {
+    font-size: 1.12rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene {
+    animation: none;
+  }
+}

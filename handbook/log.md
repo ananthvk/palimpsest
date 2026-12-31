@@ -174,6 +174,12 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Watch
+
+- A button Watch in the sandboxes. Everything but the map goes away. The map flies to where something happens, time crawls while one reads it, and then runs on to the next thing. Look closer opens the page of that event.
+- `src/game/scenes.ts` picks the scene: importance, faces from the last scenes (so one thing leads to another), a change of kind, freshness. `src/ui/watching.ts` keeps the time and the camera.
+- Balance of both games measured again with bots, no change needed. Pantheon, seven worlds: a skilled bot wins five, doing nothing or only answering prayers loses all (four worlds). Oracle, four worlds: 412 renown on average with skill, 81 by guessing.
+
 ## Worlds that begin in a later age know what they know
 
 - A world set to begin with the ideas of a later age (Steam, Sun and gardens, or any chosen age) no longer invents writing, coins, banners, wells and tactics for the first time in its first decades. `taken` in `src/sim/fiction/before.ts` marks what follows from the crafts it begins with, and the peoples have letters on the first day.

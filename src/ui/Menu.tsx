@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { exportWorld, keep, rename } from './worlds';
 import { E, encode, makeSave, useEngine } from './engine';
 import { shelf } from '../shelf';
+import { saveBible } from './bible';
 import { saveBook } from './book';
 import { showSettings } from './Settings';
 import { sound } from './sound';
@@ -93,9 +94,18 @@ export function Menu({ close }: { close: () => void }) {
           >
             Save the history as a book
           </button>
+          <button
+            onClick={() => {
+              close();
+              void saveBible();
+            }}
+          >
+            Save a guide for writers
+          </button>
         </div>
         <p className="hint">
-          The picture and the film use the map layer you have open. Try the film in Night.
+          The picture and the film use the map layer you have open. Try the film in Night. The guide has peoples, names, realms, faiths and
+          loose threads in plain text, to set a story here.
         </p>
         <label className="check">
           <input type="checkbox" checked={sound.on} onChange={() => sound.toggle()} />

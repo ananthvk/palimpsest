@@ -422,7 +422,7 @@ const faith: Finder = w =>
             to: r.died || w.year,
             text: r.died
               ? `The last people who kept it die around ${r.died}`
-              : `About ${Math.round(r.pop).toLocaleString('en')} thousand people keep it today`,
+              : `About ${r.pop < 1000 ? `${Math.round(r.pop)} thousand` : `${(r.pop / 1000).toFixed(1)} million`} people keep it today`,
           },
         ],
         asks: `If ${r.founder} came back, would they be let in?`,

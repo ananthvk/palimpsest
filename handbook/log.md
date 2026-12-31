@@ -174,6 +174,12 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## A guide for writers
+
+- The menu can save a guide to the world as a plain text file: sky and calendar, magic, peoples with their homes, clothes, food and weddings, a small dictionary and lists of names for each language, realms with their courts, laws and feuds, towns with their tales, faiths, gods, creatures, famous things, outlines of stories, loose threads to begin from, and a timeline.
+- It lives in `src/game/bible/`, one chapter a line in `CHAPTERS`. It reads the same pages as the panels, so that the two never disagree. The names come from dice of its own, so writing the guide leaves the world as it was (`tests/bible.test.ts`).
+- Learned: pages written for the screen leave out full stops, because the panel sets each line apart. `said` in `write.ts` puts them back.
+
 ## The news of the day
 - **What.** Every town has news: a crier on a barrel, a notice on the wall, a printed sheet, a newspaper with columns, and in the late ages a feed. It tells of the war, the bread, the sickness, the new ruler, the neighbours, with prices and small notices.
 - **Bent, and by how much.** Who rules, whether there is a war, and what the ruler is like decide how freely people may write. In a lost war the army "has moved to better ground, which happens to be behind it". A button turns the page over and shows what is really the case.

@@ -1,0 +1,83 @@
+// Peoples, their customs and their languages.
+import { CONCEPTS, personName, placeName, wordFor } from '../../sim/language';
+import { hash } from '../../sim/rng';
+import { TRAITS, type Culture, type World } from '../../sim/types';
+import { marriageOf } from '../family';
+import { lore } from '../lore';
+import { waysOf } from '../ways';
+import { and, count, point, prose } from './write';
+
+const MOST = 10;
+export const living = (w: World): Culture[] =>
+  w.cultures.filter(c => c && !c.died && c.pop > 0).sort((a, b) => b.pop - a.pop);
+
+const LEAN: Record<(typeof TRAITS)[number], [low: string, high: string]> = {
+  Martial: ['slow to fight', 'quick to fight'],
+  Pious: ['easy about the gods', 'devout'],
+  Open: ['wary of strangers', 'curious about strangers'],
+  Ordered: ['fond of their own way', 'fond of rules'],
+  Inventive: ['happy with old tools', 'always changing something'],
+  Seafaring: ['at home on land', 'at home on the water'],
+};
+/** The three ways in which a people differs most from the middle. */
+const nature = (c: Culture) =>
+  TRAITS.map((t, k) => [Math.abs(c.tr[k] - 0.5), LEAN[t][c.tr[k] > 0.5 ? 1 : 0]] as const)
+    .sort((a, b) => b[0] - a[0])
+    .slice(0, 3)
+    .map(q => q[1]);
+
+export function peoples(w: World): string[] {
+  return living(w)
+    .slice(0, MOST)
+    .flatMap(c => {
+      const ways = waysOf(w, c.id);
+      const wed = marriageOf(w, c.id);
+      const from = c.parents.map(i => w.cultures[i]?.name).filter(Boolean);
+      const said = lore(w, c.id);
+      return [
+        `### The ${c.name}`,
+        '',
+        prose([
+          `${count(c.pop)} people, ${and(nature(c))}`,
+          from.length ? `They come from the ${and(from)}, since year ${c.born}` : 'They are one of the first peoples',
+        ]),
+        '',
+        ...(ways
+          ? [
+              point('They live', ways.home.why.join('. ')),
+              point('They wear', ways.wear.why.join('. ')),
+              point('They eat', `${ways.table.dishes.map(d => `${d.name} (${d.what})`).join(', ')}. ${ways.table.why.join('. ')}`),
+            ]
+          : []),
+        ...(wed ? [point('They marry', prose(wed.says))] : []),
+        ...said.sayings.slice(0, 4).map(q => `- “${q.s}”: ${q.m.replace(/\.$/, '')}.`),
+        '',
+      ];
+    });
+}
+export function tongues(w: World): string[] {
+  const seen = new Set<number>();
+  const out: string[] = [];
+  for (const c of living(w).slice(0, MOST)) {
+    if (seen.has(c.lang) || w.langs[c.lang].real) continue;
+    seen.add(c.lang);
+    // Dice of its own, so that writing the book leaves the world alone.
+    const dice = { rng: hash(w.cfg.seed, c.lang, 77) };
+    const names = (fem: boolean) =>
+      [...new Set(Array.from({ length: 12 }, () => personName(dice, w.langs, c.lang, fem)))].slice(0, 9).join(', ');
+    const places = [...new Set(Array.from({ length: 9 }, () => {
+      const q = placeName(dice, w.langs, c.lang, ['river', 'hill', 'forest', 'fort', 'market', 'valley']);
+      return q.gloss ? `${q.name} (${q.gloss})` : q.name;
+    }))].slice(0, 7);
+    out.push(
+      `### ${c.name}`,
+      '',
+      point('Women', names(true)),
+      point('Men', names(false)),
+      point('Places', places.join(', ')),
+      point('Words', CONCEPTS.map(k => `${k} ${wordFor(w.langs, c.lang, k)}`).join(', ')),
+      '',
+    );
+  }
+  return out;
+}

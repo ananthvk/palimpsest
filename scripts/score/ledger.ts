@@ -18,6 +18,7 @@ export interface Reading {
   faiths: number;
   topPeople: number;
   /** Provinces that changed hands since the last reading, as a part of all ruled ones, for a year. */ churn: number;
+  /** Within a century after the war that ended everything. That is a story and not a fault. */ winter: boolean;
 }
 export interface Ledger {
   readings: Reading[];
@@ -87,7 +88,10 @@ export function read(w: World, l: Ledger) {
     faiths: lived.filter(n => n > people * 0.01).length,
     topPeople: Math.max(0, ...kin.values()) / Math.max(1, people),
     churn: before ? moved / Math.max(1, held) / EVERY : 0,
+    winter: !!w.late?.winter && w.year - w.late.winter <= 110,
   });
+  // A world that fell and starts again forgets who was first. The ledger does not.
+  for (const [k, y] of Object.entries(w.firsts)) if (k in TK) l.firsts[k] ??= y;
   before = Uint16Array.from(w.own);
   for (const p of w.alive) {
     if (w.pol[p].cells < SOME_SIZE) continue;
@@ -110,5 +114,4 @@ export function close(w: World, l: Ledger) {
   }
   for (const d of w.dyn) if (d && d.to) l.dynasties.push(d.to - d.from);
   for (const W of w.wars) if (W && W.to) l.wars.push({ years: W.to - W.from, dead: W.dead });
-  for (const [k, y] of Object.entries(w.firsts)) if (k in TK) l.firsts[k] = y;
 }

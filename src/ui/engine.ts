@@ -56,7 +56,8 @@ export type Sel = {
     | 'pair'
     | 'war'
     | 'journey'
-    | 'case';
+    | 'case'
+    | 'water';
   id: number;
 };
 export interface Note {
@@ -92,6 +93,7 @@ const TAGS: Partial<Record<Sel['kind'], string>> = {
   master: 'm',
   line: 'h',
   plant: 'e',
+  water: 'f',
 };
 const SW = () => new Worker(new URL('../sim.worker.ts', import.meta.url), { type: 'module' });
 const OW = () => new Worker(new URL('../oracle.worker.ts', import.meta.url), { type: 'module' });
@@ -195,8 +197,8 @@ export class Engine {
     w: number;
     h: number;
   } | null = null;
-  start(save: Save, screen: 'title' | 'play', { behind = 700, world, wake }: Begin = {}) {
-    this.world = screen === 'play' ? (world ?? { id: newId(), name: '', pieces: 0 }) : null;
+  /** Forgets the world that was open. */
+  private clear() {
     this.view0 = null;
     this.notNow?.(new Error('another world'));
     this.asleep = null;
@@ -221,6 +223,22 @@ export class Engine {
     this.notes = [];
     this.order = [];
     this.m = null;
+  }
+  /** The first page with nothing running behind it: recorded worlds play there, see Backdrop.tsx. */
+  home() {
+    this.clear();
+    this.world = null;
+    this.save = null;
+    this.pane = null;
+    this.progress = null;
+    this.screen = 'title';
+    this.stale = true;
+    this.post({ t: 'run', speed: 0 });
+    this.bump();
+  }
+  start(save: Save, screen: 'title' | 'play', { behind = 700, world, wake }: Begin = {}) {
+    this.world = screen === 'play' ? (world ?? { id: newId(), name: '', pieces: 0 }) : null;
+    this.clear();
     if (screen === 'title') save = { ...save, year: behind };
     else this.pane = null;
     this.save = save;

@@ -298,15 +298,15 @@ function song(w: World, c: number, kin: Map<number, number>): Lore['song'] {
       offer(f * Math.sqrt(p.peak) * 1.1, p.stem, 'realm', `${P(p)}, which fell in year ${p.died}`);
     }
     for (const r of p.reigns) {
-      if (r.how === 'fell in battle' || /Great/.test(r.ep)) {
+      if (/^fell in battle/.test(r.how) || /Great/.test(r.ep)) {
         offer(
           f *
-            (r.how === 'fell in battle' ? 13 : 10) *
+            (/^fell in battle/.test(r.how) ? 13 : 10) *
             Math.sqrt(1 + (r.to - r.from) / 20) *
             (p.peak > 60 ? 1 : 0.5),
           r.name,
           'ruler',
-          `${r.name}${r.ep ? ` ${r.ep}` : ''} of ${P(p)}, who ${r.how === 'fell in battle' ? 'fell in battle' : 'died'} in year ${r.to}`,
+          `${r.name}${r.ep ? ` ${r.ep}` : ''} of ${P(p)}, who ${/^fell in battle/.test(r.how) ? 'fell in battle' : 'died'} in year ${r.to}`,
         );
       }
     }

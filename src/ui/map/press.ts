@@ -1,4 +1,5 @@
 // What a press on the land means: a power, a city, a realm, a people or the ground itself.
+import { waterOf } from './waters';
 import { E, CLOSE } from '../engine';
 import { PW } from '../../sim/powers';
 import { cam } from './camera';
@@ -50,7 +51,8 @@ export function pressLand(c: number) {
     return;
   }
   if (!E.m.land[c]) {
-    E.select(null);
+    const water = waterOf(c);
+    E.select(water === undefined ? null : { kind: 'water', id: water });
     return;
   }
   const town = townAt(c);

@@ -1,6 +1,8 @@
 // The family behind a crown: who is married to whom, whose children they are, which of them counts, and what they do to each
 // other when there is something to inherit. How many may marry, what a child born outside is worth and who comes next
 // follow from the customs of the ruler's people, see customs.ts. Real peoples have none of this made up for them.
+import { ailment } from '../ends';
+import { somebody } from '../trades';
 import { P, V, cellsOf, ev, fresh } from '../core';
 import { clamp } from '../dmath';
 import { hooks } from '../hooks';
@@ -83,16 +85,8 @@ function match(w: World, p: Polity, f: Family): string {
   if (party) return `of ${kinName(party)}`;
   const towns = [...cellsOf(p.id)].filter(i => w.city[i]).map(i => w.cities[w.city[i]]);
   const t = wpick(w, towns, c => c.pop);
-  const trade = pick(w, [
-    'a miller',
-    'a judge',
-    'a shipowner',
-    'a horse dealer',
-    'the captain of the guard',
-    'a widow with land',
-    'a scribe',
-    'nobody the court had heard of',
-  ]);
+  // Now and then somebody of standing, otherwise whoever that town has.
+  const trade = !t || chance(w, 0.3) ? pick(w, ['a judge', 'the captain of the guard', 'a widow with land', 'nobody the court had heard of']) : somebody(w, t);
   return `the ${child} of ${trade}${t ? ` in ${V(t)}` : ''}`;
 }
 function wed(w: World, p: Polity, f: Family) {
@@ -154,16 +148,11 @@ function born(w: World, p: Polity, f: Family) {
     (r.vice === 'lust' ? 3 : r.virtue === 'faithfulness' ? 0 : 1) * (custom.form === 'visits' ? 2 : 1);
   if (!chance(w, 0.012 * roving * num(w, 'family.outside'))) return;
   const share = OUTSIDE[custom.outside].share;
-  const who = pick(w, [
-    'a singer',
-    'the falconer’s child',
-    'somebody from the kitchens',
-    r.fem ? 'a friend’s husband' : 'a friend’s wife',
-    'the physician',
-    'an envoy who stayed too long',
-    'a soldier’s widow',
-    'the one who teaches the children to read',
-  ]);
+  const home = w.cities[w.city[p.cap]];
+  const who =
+    home && chance(w, 0.6)
+      ? `${somebody(w, home)} in ${home.name}`
+      : pick(w, ['a singer', 'somebody from the kitchens', r.fem ? 'a friend’s husband' : 'a friend’s wife', 'an envoy who stayed too long', 'a soldier’s widow']);
   const k: Child = { ...kin(w, f, r.cul, fem, 0), by: 0, who, outside: true };
   if (share < 0.6 && chance(w, 0.5)) k.hidden = true;
   f.kids.push(k);
@@ -191,7 +180,7 @@ function year(w: World, p: Polity, f: Family) {
       a < 5
         ? 'a fever'
         : a < 45
-          ? pick(w, ['a fever', 'a fall', 'a hunt that went badly', 'something that was eaten'])
+          ? ailment(w, p, a)
           : 'old age';
     if (f.kids.includes(k as Child) && !(k as Child).outside) {
       r.kids = Math.max(0, r.kids - 1);

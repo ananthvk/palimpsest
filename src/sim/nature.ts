@@ -1,5 +1,6 @@
 // The nature of a world: what grows, what walks, what lies under the ground, who can think, and how strong each tool is
 // as a result. A pure function of the settings, so it is never stored. Earth is the case where nothing changes.
+import { renamed } from './underground';
 import { aged } from './ages';
 import { clamp } from './dmath';
 import { chance, hash, pick, rint, rnd, type HasRng } from './rng';
@@ -162,7 +163,8 @@ function ownSky(c: MapConfig): Sky {
   if (!wild) {
     res[R.Gems] = 3.2;
     res[R.Coal] = 0.6;
-    const mm = [...EARTH_MATTER].map(q => (q.role === R.Gems ? { ...q, ...MANASTONE } : q));
+    const deep = { rng: hash(c.seed, 6161) | 0 };
+    const mm = EARTH_MATTER.map(q => (q.role === R.Gems ? { ...q, ...MANASTONE } : renamed(q, deep)));
     return {
       ...EARTH_SKY,
       kind: c.nature,

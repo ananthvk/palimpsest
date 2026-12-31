@@ -864,7 +864,7 @@ export default function Encyclopedia({ close: shut }: { close: () => void }) {
                   />
                 ))}
               {tab === 'matter' &&
-                n.matter.map(q => (
+                n.matter.filter(q => !E.f?.nameless.includes(q.role)).map(q => (
                   <Card
                     key={q.role}
                     k={`m${q.role}`}

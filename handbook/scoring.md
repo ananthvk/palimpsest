@@ -25,3 +25,14 @@ npm run score -- 1-4 3000 earth violence.odds=0.8            # with a law set di
 - Look for a wrong cause before turning a dial. Most bad numbers so far came from a mistake in a law and not from its setting.
 - Made up worlds are held to the same shape of history, not to the pace of invention. Lines marked `earthly` are left out there.
 - To add a line, add a row to `METRICS` or a function to `CHECKS`. The ranges are wide on purpose: a world may differ from the Earth, but its laws should not lead where no history has been.
+
+## A score is not the game
+
+A world can score well and be dull. When a number becomes the goal, it stops measuring what it was for. So the script also measures how a world would read (`scripts/score/drama.ts`): how many great events a century has, the longest quiet, how often the leading realm changes, how many great realms fall and come back, how many kinds of event there are, how many lines repeat, and how different the worlds are from each other. **These never count towards the score.** They are printed below it and carry a `!` when they are duller than in the world compared against.
+
+- A change that lifts the score and lowers drama or variety is not an improvement. Undo it or balance it.
+- Variety is measured between worlds, so it needs four seeds or more. One world that collapsed lifts it, so look at why it is high.
+
+## Asking why realms end
+
+`npx tsx scripts/realm-ends.ts 1 1500` lists how realms ended and how old they were. It showed that half of the conquered realms were younger than thirty years, which no single number had said.

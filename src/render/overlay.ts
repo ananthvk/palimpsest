@@ -26,6 +26,7 @@ export interface Label {
   len: number;
   h: number;
   n: number;
+  /** The largest its letters may be. */ most?: number;
 }
 export interface Cam {
   x: number;
@@ -39,12 +40,15 @@ export function fitLabels(
   layer: Uint16Array,
   name: (id: number) => string,
   min: number,
+  /** Where to look for regions. For names of the sea, every province of water. */ cells: ArrayLike<number> = m.landCells,
 ): Label[] {
   const seen = new Uint8Array(m.n);
   const best = new Map<number, number[]>();
   // How far east each place lies, counted onwards from where its country was first met, also over the seam.
   const ex = m.sx.slice();
-  for (const s of m.landCells) {
+  const land = cells === m.landCells;
+  for (let at = 0; at < cells.length; at++) {
+    const s = cells[at];
     const id = layer[s];
     if (!id || seen[s]) continue;
     const g = [s];
@@ -142,7 +146,7 @@ export function fitLabels(
         for (let u = -L / 2; u <= L / 2; u += 1.2, k++) {
           const v = a * u * u + b * u + c;
           const q = cellAt(m, mx + u * ca - v * sa, my + u * sa + v * ca);
-          if (q >= 0 && m.land[q] && layer[q] && layer[q] !== id) {
+          if (q >= 0 && layer[q] !== id && (!land || (m.land[q] && layer[q]))) {
             bad++;
             run = 0;
           } else if (++run > top) {
@@ -183,11 +187,14 @@ const SOLID = { most: 0.04, grow: 1.9 };
 const LEAST = 9.5;
 
 function nameSize(l: Label, z: number, spaced: boolean): number {
-  const room = Math.min(l.h * z * 0.62, 64, ((l.len * z) / l.text.length) * (spaced ? SPACED : SOLID).grow);
+  const room = Math.min(l.h * z * 0.62, l.most ?? 64, ((l.len * z) / l.text.length) * (spaced ? SPACED : SOLID).grow);
   if (room >= LEAST) return Math.min(room, 46 + room * 0.1);
   return l.n < 40 || room < 5.5 ? 0 : LEAST;
 }
-const fontOf = (size: number, font: string) => `${size >= 15 ? 700 : 600} ${size.toFixed(1)}px ${font}`;
+const upright = (size: number, font: string) => `${size >= 15 ? 700 : 600} ${size.toFixed(1)}px ${font}`;
+/** A font that begins with "italic" is slanted: that word has to stand before the size. */
+const fontOf = (size: number, font: string) =>
+  font.startsWith('italic ') ? `italic ${upright(size, font.slice(7))}` : upright(size, font);
 
 /** Sets one name along its curve. */
 function setName(
@@ -242,6 +249,7 @@ export function layNames(
   H: number,
   font: string,
   spaced: boolean,
+  /** Names that are already there and must be kept clear of. */ there: Name[] = [],
 ): Name[] {
   const out: Name[] = [];
   for (const l of ls) {
@@ -249,7 +257,7 @@ export function layNames(
     for (let t = 0; t < 3 && size >= LEAST; t++, size *= 0.8) {
       const n = setName(g, l, size, cam, W, H, font, spaced);
       if (!n) break;
-      if (out.some(o => o.boxes.some(b => n.boxes.some(c => cross(b, c))))) continue;
+      if ([...there, ...out].some(o => o.boxes.some(b => n.boxes.some(c => cross(b, c))))) continue;
       out.push(n);
       break;
     }

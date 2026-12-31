@@ -1,4 +1,4 @@
-import { wanted } from './sim/seams';
+import { USE, wanted } from './sim/seams';
 import { R } from './sim/kinds';
 import { buried, reads } from './sim/ruins';
 import { poisonAt } from './sim/after/poison';
@@ -286,6 +286,8 @@ function frame() {
     battles: w.battles.slice(0, 200),
     laws: w.laws.slice(),
     rules: w.rules && { ...w.rules },
+    telling: w.telling && { laws: { ...w.telling.laws }, mood: w.telling.mood, since: w.telling.since },
+    nameless: w.m.mana ? Object.entries(USE).flatMap(([r, t]) => (w.m.landCells.some(i => know(w, i, t)) ? [] : [+r])) : [],
     cheats: w.cheats,
     // Their long memories are asked for when somebody opens their page.
     lairs: w.lairs?.map(q => ({ ...q, life: [], foes: [] })),

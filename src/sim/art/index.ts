@@ -13,6 +13,7 @@ import { num } from '../rules';
 import { eraOf } from '../tech';
 import type { City, Culture, World } from '../types';
 import { BODIES, LINES, SPACES, freshManner, type Manner } from './manner';
+import { country, everyday, patterned, view } from './titles';
 import { MEDIA, can, type Medium, type MediumKey } from './media';
 
 export type Topic =
@@ -202,19 +203,13 @@ function themes(w: World, c: City): Theme[] {
   add(
     'town',
     c.id,
-    pick(w, [`${c.name} in the evening`, `A view of ${c.name}`, `${c.name} from the road`]),
+    view(w, c),
     0.35,
   );
   add(
     'land',
     w.m.biome[i],
-    pick(w, [
-      'Rain is coming',
-      'The field behind the house',
-      'First snow, or the hope of it',
-      'Morning, with birds',
-      'The road home',
-    ]),
+    country(w, c),
     0.45,
   );
   const mine = c.known.slice(-3);
@@ -224,16 +219,7 @@ function themes(w: World, c: City): Theme[] {
     c.id,
     veil
       ? 'Six empty chairs'
-      : pick(w, [
-          'Three bakers',
-          'A wedding',
-          'The card players',
-          'Woman reading a letter',
-          'Children who should be asleep',
-          'A man who has just sat down',
-          'The tax collector',
-          'Two old friends, not talking',
-        ]),
+      : everyday(w, c),
     0.6,
   );
   const plants = plantsHere(w, i);
@@ -254,7 +240,7 @@ function themes(w: World, c: City): Theme[] {
   add(
     'pattern',
     0,
-    pick(w, ['Untitled', 'Knots', 'For the floor of a rich house', 'Number nine']),
+    patterned(w, c),
     veil ? 1.6 : 0.2,
   );
   return o;

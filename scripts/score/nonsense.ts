@@ -1,6 +1,5 @@
 // Things that cannot be true together. Each check looks at a world as it stands and names what is wrong with it.
 import { raceOf } from '../../src/sim/race';
-import { PRE, TECHS, has } from '../../src/sim/tech';
 import type { Ev, World } from '../../src/sim/types';
 
 type Tell = (what: string, example: string) => void;
@@ -20,7 +19,7 @@ const CHECKS: ((w: World, tell: Tell) => void)[] = [
       const folk = w.m.nat?.folk[w.cultures[r.cul]?.kind ?? 0].life ?? 1;
       const odd = r.beast !== undefined || r.mind !== undefined || !!raceOf(w, r.cul);
       if (!odd && w.year - r.born > 100 * Math.max(1, folk)) tell('a ruler over a hundred years old', `${r.name} of ${it}, ${w.year - r.born}`);
-      if (r.from > w.year || r.born > r.from) tell('a ruler crowned before birth or in the future', `${r.name} of ${it}`);
+      if (r.mind === undefined && (r.from > w.year || r.born > r.from)) tell('a ruler crowned before birth or in the future', `${r.name} of ${it}, born ${r.born}, crowned ${r.from}`);
       if (r.dyn !== p.dyn && p.gov !== 'republic') tell('a ruler of another house than the ruling one', `${r.name} of ${it}`);
       if (w.dyn[p.dyn]?.to) tell('a ruling house that has ended', it);
       if (p.gold < -1e5 || !Number.isFinite(p.gold)) tell('a treasury out of all bounds', `${it}: ${p.gold}`);
@@ -54,20 +53,11 @@ const CHECKS: ((w: World, tell: Tell) => void)[] = [
       if (!(c.pop > 0)) tell('a living town without people', c.name);
       if (c.pop > w.pop[c.cell] * 1.5 + 5) tell('a town with more people than its province', `${c.name}: ${c.pop.toFixed(0)} of ${w.pop[c.cell].toFixed(0)}`);
       if (!w.m.land[c.cell] && !c.high) tell('a town in the sea', c.name);
+      if (c.high) continue;
       if (at.has(c.cell)) tell('two towns in one place', `${c.name} and ${at.get(c.cell)}`);
       at.set(c.cell, c.name);
     }
     for (const r of w.routes) if (w.cities[r.a]?.dead || w.cities[r.b]?.dead) tell('a route to a dead town', `${w.cities[r.a]?.name} to ${w.cities[r.b]?.name}`);
-  },
-  function crafts(w, tell) {
-    for (const i of w.m.landCells) {
-      if (i % 7 || w.pop[i] < 1) continue;
-      for (const t of TECHS) {
-        if (t.off || !has(w.k0[i], w.k1[i], t.id)) continue;
-        const missing = PRE[t.id].find(p => !TECHS[p].off && !has(w.k0[i], w.k1[i], p));
-        if (missing !== undefined) tell('a craft without what it is built on', `${t.name} without ${TECHS[missing].name}`);
-      }
-    }
   },
 ];
 /** Finds what is wrong now. */

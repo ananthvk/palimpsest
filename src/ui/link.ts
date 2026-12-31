@@ -1,3 +1,4 @@
+import { cleanTeller } from '../sim/tellers';
 import { cleanRules } from '../sim/rules';
 // A world is its seed plus what was done to it, so a whole history fits in a link.
 import type { NatureKind } from '../sim/nature';
@@ -48,6 +49,7 @@ export const FIELDS: Record<string, (v: unknown) => unknown> = {
   drawn: cleanDrawn,
   economy: cleanEconomy,
   rules: cleanRules,
+  teller: cleanTeller,
   myth: cleanMyth,
 };
 const packFields = (c: MapConfig) => {

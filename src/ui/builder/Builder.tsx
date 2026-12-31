@@ -8,6 +8,7 @@ import { E, SHAPES, SIZES, measure, useEngine } from '../engine';
 import { LAND } from '../link';
 import { recall, remember } from '../settings';
 import { BEGINNINGS, RIVALS, STARTS, anySeed, begin, seedOf, type Choices } from '../starts';
+import { TELLERS, cleanTeller } from '../../sim/tellers';
 import { AgePick, Allow, Choice } from '../Title';
 import { Draw } from './Draw';
 import { GROUPS, LINES, fromSlide, say, toSlide } from './groups';
@@ -94,6 +95,12 @@ export default function Builder(p: { first: MapConfig; play: Choices; close: () 
             value={cfg.nature ?? ''}
             list={NATURES.map(n => [n.key as string, n.name])}
             set={v => change({ nature: (v || undefined) as MapConfig['nature'] })}
+          />
+          <Choice
+            name="Who tells it"
+            value={cfg.teller ?? 'plain'}
+            list={Object.entries(TELLERS).map(([k, t]) => [k, t.name])}
+            set={v => change({ teller: cleanTeller(v) })}
           />
           <AgePick age={cfg.age} set={age => change({ age })} />
           <Choice

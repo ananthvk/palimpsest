@@ -1,5 +1,6 @@
 // Laws of power: how a crowd becomes a state, how far its orders carry, who inherits it,
 // and what happens in the places that no longer listen.
+import { danger, endOf, fallen } from './ends';
 import { spared } from './goingback';
 import { hooks } from './hooks';
 import { hiredSwords } from './companies';
@@ -10,6 +11,8 @@ import { OPEN } from './ground';
 import { apart } from './around';
 import { settleOver, under } from './ruins';
 import { L } from './laws';
+import { isOn } from './rules';
+import { townsfolk } from './food/hauling';
 import { fretOf, handy, levyOf, taxOf, townOf } from './economy';
 import { raise } from './wonders';
 import { clamp, dexp, dpow } from './dmath';
@@ -344,7 +347,8 @@ export function stateBirth(w: World) {
       if (j >= 0 && w.own[j]) near = 1;
     }
     if (!chance(w, (near ? 0.13 : 0.06) * Math.min(3, w.pop[i] / few / 9 + (herd ? 0.8 : 0)))) continue;
-    const c = addCity(w, i, w.pol.length);
+    // A town that lost its realm does not need to be founded again.
+    const c = w.city[i] ? w.cities[w.city[i]] : addCity(w, i, w.pol.length);
     const cu = w.cultures[w.cul[i]];
     const real = isReal(w) ? newStem(w, i, cu.id, c.name) : w.cfg.fiction ? packStem(w, i, c.name) : '';
     const stem = real
@@ -499,6 +503,11 @@ export function survey(w: World, p: Polity) {
   }
 }
 
+/** A realm without a single province is a story, and the story is over. */
+export function landless(w: World, p: Polity) {
+  const heir = w.pol[w.own[p.cap]];
+  end(w, p, p.end || (heir && !heir.died ? `Its last land went to ${P(heir)}` : 'Its last land was left to no one'));
+}
 export function realms(w: World) {
   const m = w.m;
   const T = tables(m);
@@ -506,14 +515,7 @@ export function realms(w: World) {
     const p = w.pol[id];
     const cs = cellsOf(id);
     if (!cs.length) {
-      end(
-        w,
-        p,
-        p.end ||
-          (w.own[p.cap] && !w.pol[w.own[p.cap]].died
-            ? `Its last land went to ${P(w.pol[w.own[p.cap]])}`
-            : 'Its last land was left to no one'),
-      );
+      landless(w, p);
       continue;
     }
     if (w.own[p.cap] !== id) moveCapital(w, p, cs);
@@ -865,7 +867,7 @@ export function end(w: World, p: Polity, why: string) {
   p.died = w.year;
   p.end = why;
   closeReign(w, p, 'lost the throne');
-  w.dyn[p.dyn].to = w.year;
+  houseFalls(w, p.dyn, p.id);
   w.alive = w.alive.filter(x => x !== p.id);
   for (const q of w.alive) {
     const o = w.pol[q];
@@ -942,7 +944,13 @@ const ordinal = (p: Polity, n: string) => {
     ? `${n} ${['II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII'][Math.min(16, k - 1)]}`
     : n;
 };
+/** A house loses the throne of one realm. Its time is over only if it sits on no other. */
+export function houseFalls(w: World, dyn: number, realm: number) {
+  if (dyn && !w.alive.some(q => q !== realm && w.pol[q].dyn === dyn)) w.dyn[dyn].to = w.year;
+}
 export function crown(w: World, p: Polity, r: Ruler) {
+  // Whoever sits on a throne again has not ended.
+  if (r.dyn) w.dyn[r.dyn].to = 0;
   r.name = ordinal(p, r.name);
   p.ruler = r;
   p.dyn = r.dyn;
@@ -987,7 +995,7 @@ export function life(w: World, p: Polity, forced: boolean | string = false) {
   const old1 = age / span;
   const haz = (old1 < 40 ? 0.007 : old1 < 60 ? 0.022 : old1 < 72 ? 0.07 : old1 < 80 ? 0.2 : 0.4) / pace;
   const plagued = w.plag[p.cap] > 0 ? 0.05 : 0;
-  if (!forced && (spared(w, p) || !chance(w, haz + plagued))) return;
+  if (!forced && (spared(w, p) || !chance(w, haz + plagued + danger(w, p) / pace))) return;
   const old = r;
   const how = forced
     ? typeof forced === 'string'
@@ -996,29 +1004,10 @@ export function life(w: World, p: Polity, forced: boolean | string = false) {
     : plagued && chance(w, 0.5)
       ? 'plague'
       : p.wars && chance(w, r.mart * 0.35)
-        ? 'fell in battle'
-        : age < 45 && chance(w, 0.4)
-          ? pick(w, [
-              'murdered',
-              'poisoned',
-              w.m.nat ? 'thrown by a mount' : 'thrown from a horse',
-              'fever',
-              'drowned crossing a river',
-              'poisoned by a mushroom, or a cousin',
-            ])
-          : pick(
-              w,
-              race?.words.deaths ?? [
-                'died in bed',
-                'died in bed',
-                'died in bed',
-                'a winter cough',
-                'choked at a feast',
-                'fell asleep at court',
-                'a long illness',
-                'old wounds',
-              ],
-            );
+        ? fallen(w, p)
+        : race?.words.deaths
+          ? pick(w, race.words.deaths)
+          : endOf(w, p, r, age / span);
   if (old.great && p.cells > 60 && p.cells > old.at * 1.7) {
     closeReign(w, p, how);
     const n = newRuler(w, p.cul, p.dyn, 20, old);
@@ -1086,7 +1075,7 @@ export function life(w: World, p: Polity, forced: boolean | string = false) {
   }
   const n = hooks.heir(w, p) ?? newRuler(w, p.cul, 0);
   n.dyn ||= newDyn(w, p.cul, p.id, n.name);
-  w.dyn[p.dyn].to = w.year;
+  houseFalls(w, p.dyn, p.id);
   const od = w.dyn[p.dyn].name;
   crown(w, p, n);
   // A head of an old house brings the name along. A newcomer has only a name.
@@ -1125,7 +1114,7 @@ export function civilWar(w: World, p: Polity, dead: string, lead?: Ruler, fair =
   n.gov = p.gov === 'empire' ? 'kingdom' : p.gov;
   n.asab = 0.6;
   if (lead) {
-    w.dyn[n.dyn].to = w.year;
+    houseFalls(w, n.dyn, n.id);
     n.ruler = { ...lead, from: w.year };
     n.dyn = lead.dyn;
   }
@@ -1475,8 +1464,9 @@ export function towns(w: World) {
     const i = c.cell;
     const o = w.own[i];
     const p = o ? w.pol[o] : null;
-    const goal =
-      curb(c.civic) *
+    const goal = isOn(w, 'hauling')
+      ? w.pop[i] * townsfolk(w, c)
+      : curb(c.civic) *
       (1 - 0.14 * Math.min(1.4, c.waste?.dirt ?? 0)) *
       townOf(p) *
       (w.pop[i] * (0.12 + 0.35 * w.dev[i]) * (T ? T.races[kindOf(w, w.cul[i])].town : 1) +

@@ -1,4 +1,5 @@
 // Laws of enmity: who grows to hate whom, when they fight, how fronts move and how peace is made.
+import { num } from './rules';
 import { drawnPeace, toppled, wonPeace } from './state-told';
 import { appetite, because, strength, type Why } from './reasons';
 import { bends, capitalFalls, lastTaken, lettingGo, holyReasons, paysNoMore } from './tellings';
@@ -218,11 +219,21 @@ function dread(w: World, p: Polity, o: Polity): number {
   const share = o.cells / w.m.landCells.length;
   return share < 0.1 || o.cells < p.cells * 1.5 ? 0 : Math.min(0.5, (share - 0.1) * 2.2);
 }
-/** How likely a beaten realm is to vanish whole. Once people think of themselves as a nation, foreigners cannot simply be added to the list. */
+/** After so many years a crown is half as easy to do away with. */
+const ROOTS = 160;
+/** What is left of a realm this small has nothing to stand on. */
+const CRUMBS = 5;
+/**
+ * How likely a beaten realm is to vanish whole. Strangers are harder to rule than cousins, and a crown that has been there
+ * for as long as anybody remembers is easier to use than to break. Once people think of themselves as a nation,
+ * foreigners cannot simply be added to the list.
+ */
 function digestible(w: World, X: Polity, L: Polity): number {
   const nation = has(L.k0, L.k1, TK.enlighten) && X.cul !== L.cul;
   const full = clamp(1.25 - (3 * X.cells) / w.m.landCells.length, 0.15, 1);
-  return (X.ruler.great ? 0.95 : 0.7) * full * (nation ? 0.4 : 1);
+  const kin = X.cul === L.cul ? 1.15 : 0.8;
+  const roots = 1 / (1 + (w.year - L.born) / ROOTS);
+  return (X.ruler.great ? 0.95 : 0.8) * full * kin * roots * (nation ? 0.4 : 1) * num(w, 'diplomacy.swallow');
 }
 const rankOver = (w: World, q: number) => {
   const o = w.pol[q].over;
@@ -422,6 +433,8 @@ function greed(w: World, a: Polity, d: Polity): string {
         'a hunting party crossed the wrong river',
       ]);
 }
+/** The part of a province's people that dies when an army fights over it for a year. */
+const LOSS = 0.018;
 export function war(w: World, a: Polity, d: Polity, why: string, causes?: Why): War | null {
   if (a.died || d.died || foes(w, a.id, d.id) || a.id === d.id) return null;
   if (d.over === a.id) {
@@ -481,6 +494,8 @@ export function war(w: World, a: Polity, d: Polity, why: string, causes?: Why): 
       ) {
         s.push(q);
         o.wars++;
+        // Nobody stays an ally of the one they march against.
+        for (const foe of s === W.a ? W.d : W.a) relOf(o, foe).ally = relOf(w.pol[foe], q).ally = false;
       }
     }
   };
@@ -631,7 +646,7 @@ export function campaigns(w: World) {
       const p = (r * r) / (r * r + 1.3);
       w.battles.push(j);
       w.clash.push(a.id, d.id, j);
-      const loss = 0.05 * (1 + 0.5 * (has(a.k0, a.k1, TK.gunpowder) ? 1 : 0));
+      const loss = LOSS * (1 + 0.5 * (has(a.k0, a.k1, TK.gunpowder) ? 1 : 0));
       W.dead += w.pop[j] * loss;
       w.stats.dead += w.pop[j] * loss;
       w.pop[j] *= 1 - loss;
@@ -718,6 +733,13 @@ function atomic(w: World, a: Polity, d: Polity) {
 }
 const reachAt = (w: World, p: Polity, i: number) =>
   w.own[i] === p.id ? 0.25 + 0.75 * dexp(-w.dist[i] / (1.6 * p.reach)) : 0.55;
+/** A realm can end late in the year, by a revolt or a wedding. Its wars end with it and not a year later. */
+export function widowed(w: World) {
+  for (const x of [...w.active]) {
+    const W = w.wars[x];
+    if (w.pol[W.a[0]].died || w.pol[W.d[0]].died) settleWar(w, W);
+  }
+}
 function settleWar(w: World, W: War) {
   const a = w.pol[W.a[0]];
   const d = w.pol[W.d[0]];
@@ -819,9 +841,9 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
     const left = [...cellsOf(L.id)].filter(i => w.own[i] === L.id);
     if (
       left.length &&
-      (left.length < 11 ||
-        (left.length < X.cells * 0.9 &&
-          (got > total * 0.55 || (fell && X.mil > L.mil * 1.5)) &&
+      (left.length < CRUMBS ||
+        ((left.length < 11 ||
+          (left.length < X.cells * 0.9 && (got > total * 0.55 || (fell && X.mil > L.mil * 1.5)))) &&
           chance(w, digestible(w, X, L))))
     ) {
       for (const i of left) take(w, X, i);

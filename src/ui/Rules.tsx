@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { ODDS, RULES, type Group, type Num, type Rule, type RuleKey } from '../sim/rules/list';
 import { E, useEngine } from './engine';
+import { TELLERS, cleanTeller } from '../sim/tellers';
 import { contest } from './god';
 import { settled } from './Trial';
 import './css/rules.css';
@@ -49,6 +50,7 @@ export function RulesPage({ close }: { close: () => void }) {
           Everything that happens here comes out of these {KEYS.length} laws. Switch one off and the world
           goes on without it, from this year on.
         </p>
+        <Told />
         {shut ? (
           <Shut />
         ) : (
@@ -88,6 +90,34 @@ export function RulesPage({ close }: { close: () => void }) {
         })}
       </div>
     </div>
+  );
+}
+const MOODS: Record<string, string> = {
+  rest: 'Enough has happened. The world may rest for a while',
+  rising: 'Something is brewing',
+  storm: 'It has been quiet for too long',
+  dark: 'These are dark centuries',
+  bright: 'These are bright centuries',
+};
+/** Who tells this world, what it has in mind, and which laws it leans on. */
+function Told() {
+  const key = cleanTeller(E.save?.cfg.teller);
+  const told = E.f?.telling;
+  if (!key || !told) return null;
+  const leaning = Object.entries(told.laws).sort((a, b) => Math.abs(Math.log(b[1] || 0.1)) - Math.abs(Math.log(a[1] || 0.1)));
+  const list = (more: boolean) =>
+    leaning
+      .filter(([path, v]) => path.endsWith('.odds') && v > 1 === more && v !== 1)
+      .slice(0, 6)
+      .map(([path]) => (RULES[path.split('.')[0] as RuleKey] as Rule).name.toLowerCase())
+      .join(', ');
+  return (
+    <p>
+      <b>{TELLERS[key].name} tells this world.</b> {TELLERS[key].says}
+      {told.mood && ` ${MOODS[told.mood]}, since year ${told.since}.`}
+      {list(true) && ` More often now: ${list(true)}.`}
+      {list(false) && ` Less often: ${list(false)}.`} A law that you change yourself stays as you set it.
+    </p>
   );
 }
 /** Seventy laws make a long page, so each kind can be reached in one press. */

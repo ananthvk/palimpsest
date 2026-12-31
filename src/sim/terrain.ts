@@ -36,6 +36,7 @@ export interface MapConfig {
   shape: Shape;
   land: number;
   /** Laws of the world that begin changed. See rules/list.ts. */ rules?: Record<string, number>;
+  /** Who tells the history. Absent means nobody. See tellers.ts. */ teller?: import('./tellers').TellerKey;
   /** Rules of money and trade that differ from the usual. See economy/rules.ts. */ economy?: Partial<
     import('./economy/rules').EconomyRules
   >;

@@ -91,9 +91,9 @@ const fear = (how: string) =>
     ? 'soup'
     : /battle/.test(how)
       ? 'trumpets'
-      : /drown/.test(how)
+      : /drown|boat|ship|ice/.test(how)
         ? 'rivers'
-        : /horse|mount/.test(how)
+        : /horse|mount|thrown|kicked/.test(how)
           ? 'horses'
           : /feast/.test(how)
             ? 'fish bones'

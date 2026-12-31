@@ -31,6 +31,7 @@ import { METRES, top as topOf } from '../../game/summits';
 import type { Peak } from '../../game/movers';
 import type { Stream } from '../../render/rivers';
 import { aircraft, armies, errands, oldRoads, routeLines, satellites, settlers, traders } from './traffic';
+import { waterLabels } from './waters';
 import { isFlat } from '../../render/paint';
 import { STANCE } from '../../game/bestiary';
 import { character } from '../../sim/beastmind';
@@ -280,9 +281,10 @@ export function drawTop(s: Scene, k: Known) {
   const { g, m, cam, W, H, dark, now2 } = s;
   const spaced = !italic();
   const names = layNames(g, k.labels, cam, W, H, SERIF, spaced);
+  const seas = on('seanames') ? layNames(g, waterLabels(), cam, W, H, `italic ${SERIF}`, true, names) : [];
   const look: Look = { g, m, cam, W, H, font: SANS, year: E.year, night: dark };
   const signs = playing();
-  k.taken.push(...names.flatMap(n => n.boxes), ...pinBoxes(s));
+  k.taken.push(...[...names, ...seas].flatMap(n => n.boxes), ...pinBoxes(s));
   const taken = [...k.taken];
   const crowded = !bare() || cam.z > 12;
   const all = busy() || dark || E.mode === 'trade' || E.mode === 'heights';
@@ -309,6 +311,9 @@ export function drawTop(s: Scene, k: Known) {
     drawRuins(look, at);
     markRuins(look, at);
   }
+  drawNames(g, seas, `italic ${SERIF}`, dark ? 'rgba(150,190,220,.8)' : '#1c4c66', a =>
+    dark ? `rgba(8,16,30,${a * 0.7})` : `rgba(196,224,232,${a * 0.45})`,
+  );
   drawNames(g, names, SERIF, dark ? 'rgba(222,231,241,.78)' : spaced ? '#14272f' : '#2b2438', a =>
     dark ? `rgba(8,16,30,${a})` : `rgba(248,249,241,${a})`,
   );

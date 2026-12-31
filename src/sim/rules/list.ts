@@ -107,6 +107,13 @@ export const RULES = {
       wits: [0, 8, 1, 'How quickly people find ways to keep it, where 1 is usual'],
     },
   },
+  hauling: {
+    group: 'Life',
+    name: 'Bread that travels',
+    says: 'What the fields have over goes to the towns of the same realm, as far as wheels, ships and rails can bring it. People follow it. So towns grow with the crafts of the field and the road, and what is eaten in one place is not eaten in another',
+    sure: true,
+    nums: { spare: [0, 3, 1, 'How much of a harvest can be spared, where 1 is usual'] },
+  },
   herbs: {
     group: 'Life',
     name: 'What plants do',
@@ -260,6 +267,7 @@ export const RULES = {
     name: 'Neighbours',
     says: 'Fear, envy, old wars and marriages decide who fights whom',
     core: true,
+    nums: { swallow: [0, 3, 1, 'How often a beaten realm vanishes whole, where 1 is usual'] },
   },
   raids: {
     group: 'War',

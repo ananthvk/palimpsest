@@ -17,7 +17,7 @@ import { clamp } from './dmath';
 import { FIGURES, addFigure, borrowFigure, firstLore, inheritLore, signAt, type Fig } from './figures';
 import { invent, nearCity } from './land';
 import { personName } from './language';
-import { closeReign, crown, monarchic, newDyn, newRuler } from './realm';
+import { houseFalls, closeReign, crown, monarchic, newDyn, newRuler } from './realm';
 import { chance, hash, pick, type HasRng } from './rng';
 import { heavensOf, shaded, sightsIn, visit, type Heavens, type Shadow, type Sight } from './sky';
 import { TK } from './tech';
@@ -581,7 +581,7 @@ function overthrow(w: World, p: Polity, say: Say, g: HasRng) {
   closeReign(w, p, 'put aside after a sign in the sky');
   const n = newRuler(w, p.cul, 0);
   n.dyn = newDyn(w, p.cul, p.id, n.name);
-  w.dyn[p.dyn].to = w.year;
+  houseFalls(w, p.dyn, p.id);
   crown(w, p, n);
   p.legit = 0.5;
   void g;

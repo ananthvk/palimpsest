@@ -1,10 +1,12 @@
 // Runs worlds for thousands of years and gives each a score, so that nobody has to read their histories.
-// Usage: npx tsx scripts/score.ts [seeds=1-4] [years=3000] [natures=earth] [law.number=value …] [--save file] [--against file]
+// Usage: npx tsx scripts/score.ts [seeds=1-4] [years=3000] [natures=earth] [law.number=value …] [teller=playwright] [--save file] [--against file]
 import { fork } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { cleanTeller } from '../src/sim/tellers';
 import { createWorld } from '../src/sim/create';
 import { step } from '../src/sim/step';
 import type { MapConfig } from '../src/sim/terrain';
+import { drama, DRAMA, measure, note, openDiary, portrait, variety, type Drama } from './score/drama';
 import { begin, close, EVERY, read } from './score/ledger';
 import { grade, METRICS } from './score/metrics';
 import { badNews, contradictions, runaway, sizes } from './score/nonsense';
@@ -15,14 +17,19 @@ export interface Card {
   grades: Record<string, { v: number; g: number }>;
   nonsense: Record<string, { n: number; example: string }>;
   runaway: string[];
+  /** Is it a story, and is it another one than the next? Not part of the score. See drama.ts. */ drama?: Drama;
+  portrait?: number[];
   ms: number;
 }
 function judge(seed: number, nature: string, years: number, rules: Record<string, number>): Card {
   const cfg: MapConfig = { seed, w: 132, h: 82, shape: 'continents', land: 0.38 };
+  const { teller, ...numbers } = rules as Record<string, unknown>;
+  if (teller) cfg.teller = cleanTeller(teller);
   if (nature !== 'earth') cfg.nature = nature as MapConfig['nature'];
   const w = createWorld(cfg);
-  if (Object.keys(rules).length) w.rules = { ...w.rules, ...rules };
+  if (Object.keys(numbers).length) w.rules = { ...w.rules, ...(numbers as Record<string, number>) };
   const l = begin();
+  const diary = openDiary();
   const nonsense: Card['nonsense'] = {};
   const tell = (what: string, example: string) => {
     const it = (nonsense[what] ??= { n: 0, example: `${w.year}: ${example}` });
@@ -32,9 +39,15 @@ function judge(seed: number, nature: string, years: number, rules: Record<string
   const t = performance.now();
   while (w.year < years) {
     step(w);
-    for (const e of w.out) badNews(w, e, tell);
+    for (const e of w.out) {
+      badNews(w, e, tell);
+      note(diary, e);
+    }
     w.out.length = 0;
-    if (w.year % EVERY === 0) read(w, l);
+    if (w.year % EVERY === 0) {
+      read(w, l);
+      measure(diary, w);
+    }
     if (w.year % 20 === 0) contradictions(w, tell);
     if (w.year % Math.floor(years / 6) === 0) marks.push(sizes(w));
   }
@@ -52,7 +65,7 @@ function judge(seed: number, nature: string, years: number, rules: Record<string
   }
   const wild = runaway(marks);
   const score = (100 * sum) / weight - 4 * (Object.keys(nonsense).length + wild.length);
-  return { name: `${nature} ${seed}`, score, grades, nonsense, runaway: wild, ms };
+  return { name: `${nature} ${seed}`, score, grades, nonsense, runaway: wild, drama: drama(diary, years), portrait: portrait(l, years), ms };
 }
 /** Judges many worlds at once, one process each. */
 export function judgeAll(jobs: [seed: number, nature: string][], years: number, rules: Record<string, number>, atOnce = 4): Promise<Card[]> {
@@ -101,6 +114,15 @@ function print(cards: Card[], old?: Card[]) {
   if (all.size) console.log('\nCannot be:');
   for (const [what, q] of all) console.log(`  ${what}: ${q.n} times in ${q.worlds} worlds. ${q.example}`);
   for (const c of cards) for (const r of c.runaway) console.log(`  runs away in ${c.name}: ${r}`);
+  const [now, then] = [cards, old ?? []].map(a => a.filter(c => c.drama && c.portrait));
+  console.log('\nIs it a story? Not part of the score. When these get worse, the game gets bland.');
+  for (const d of DRAMA) {
+    const [v, u] = [now, then].map(a => mean(a.map(c => c.drama![d.key])));
+    const dull = then.length && (d.dull === 'low' ? v < u * 0.75 : v > u * 1.33);
+    console.log(`${dull ? '!' : ' '} ${v.toFixed(2).padStart(7)}${then.length ? ` (was ${u.toFixed(2)})` : ''}  ${d.says}`);
+  }
+  const [v, u] = [now, then].map(a => variety(a.map(c => c.portrait!)));
+  console.log(`${then.length && v < u * 0.85 ? '!' : ' '} ${v.toFixed(2).padStart(7)}${then.length ? ` (was ${u.toFixed(2)})` : ''}  how far apart two worlds are`);
   console.log(`\nScore ${mean(cards.map(c => c.score)).toFixed(1)}${old ? `, was ${mean(old.map(c => c.score)).toFixed(1)}` : ''}`);
 }
 if (process.send) {
@@ -113,7 +135,7 @@ if (process.send) {
     return at < 0 ? undefined : args.splice(at, 2)[1];
   };
   const [save, against] = [option('--save'), option('--against')];
-  const rules = Object.fromEntries(args.filter(a => a.includes('=')).map(a => [a.split('=')[0], +a.split('=')[1]]));
+  const rules = Object.fromEntries(args.filter(a => a.includes('=')).map(a => [a.split('=')[0], a.startsWith('teller=') ? a.split('=')[1] : +a.split('=')[1]])) as Record<string, number>;
   const [seeds = '1-4', years = '3000', natures = 'earth'] = args.filter(a => !a.includes('='));
   const [from, to = from] = seeds.split('-').map(Number);
   const jobs = natures.split(',').flatMap(n => Array.from({ length: to - from + 1 }, (_, i) => [from + i, n] as [number, string]));

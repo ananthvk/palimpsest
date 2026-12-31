@@ -8,7 +8,9 @@ import { ODDS, RULES, type Num, type Rule, type RuleKey } from './list';
 export type RuleSet = Record<string, number>;
 export const ruleOf = (key: string): Rule | undefined =>
   Object.hasOwn(RULES, key) ? RULES[key as RuleKey] : undefined;
-export const isOn = (w: World, key: RuleKey): boolean => (w.rules?.[key] ?? usual(key)) !== 0;
+/** A setting that is not the usual one. The word of the player goes before that of the teller. */
+const set = (w: World, path: string): number | undefined => w.rules?.[path] ?? w.telling?.laws[path];
+export const isOn = (w: World, key: RuleKey): boolean => (set(w, key) ?? usual(key)) !== 0;
 function numOf(path: string): Num | undefined {
   const [key, name] = path.split('.');
   const r = ruleOf(key);
@@ -17,7 +19,7 @@ function numOf(path: string): Num | undefined {
   return r.nums && Object.hasOwn(r.nums, name) ? r.nums[name] : undefined;
 }
 /** A number of a law, such as num(w, 'spoil.days'). Its usual value stands in list.ts. */
-export const num = (w: World, path: string): number => w.rules?.[path] ?? usualNum(path);
+export const num = (w: World, path: string): number => set(w, path) ?? usualNum(path);
 /** Laws ask for their numbers thousands of times a year, so the usual ones are looked up once. */
 const usualNums = new Map<string, number>();
 function usualNum(path: string): number {
@@ -28,7 +30,7 @@ function usualNum(path: string): number {
 /** Runs a law for this year, unless it is switched off, with its chances as they were set. */
 export function under(w: World, key: RuleKey, law: (w: World) => void) {
   if (!isOn(w, key)) return;
-  chances.by = w.rules?.[`${key}.odds`] ?? 1;
+  chances.by = set(w, `${key}.odds`) ?? 1;
   try {
     law(w);
   } finally {

@@ -1,7 +1,7 @@
 // The menu: saving, sharing and leaving. Settings have a panel of their own.
 import { useEffect, useRef, useState } from 'react';
 import { exportWorld, keep, rename } from './worlds';
-import { E, encode, makeSave, useEngine } from './engine';
+import { E, encode, useEngine } from './engine';
 import { shelf } from '../shelf';
 import { saveBible } from './bible';
 import { saveBook } from './book';
@@ -29,7 +29,7 @@ export function Menu({ close }: { close: () => void }) {
   const leave = async () => {
     await keep();
     history.replaceState(null, '', location.pathname);
-    E.start(makeSave(Math.floor(Math.random() * 1e9), 'continents', 0, 'sandbox'), 'title');
+    E.home();
     close();
   };
   return (

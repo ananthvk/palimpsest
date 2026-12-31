@@ -174,6 +174,51 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Names on the water
+
+- What: oceans, seas, gulfs, bays, straits, lakes and great rivers have names on the map, and a page each when pressed: who calls it what and why, who holds the shore, which towns lie on it, which waters join it. Town and province pages say which waters they lie on.
+- How: `src/sim/waters.ts` cuts the water into pieces by its depth and by how the land holds it. `src/game/waters.ts` lets every people on the shore name it in its own tongue after what is there: the cold, the fish, the side of the sky it lies on, the oldest town, whoever lives across, or what lives in it. The map shows the name most people use, so it changes when the shore changes hands.
+- On the real Earth and in the worlds of fiction the known names stand, spread out from known places.
+- A shore without people has no name yet.
+- `npx tsx scripts/water-names.ts 3 700` prints all names and reasons of a world.
+- Learned: cutting by shape gives a wrong map of the Earth, since the Red Sea and the ocean beyond are one basin to the numbers. Known names need known places.
+
+## No oil in the land of dragons
+
+- What: in worlds of magic, oil, uranium and rare earths have names and a meaning that belong there (`src/sim/underground.ts`), such as oldpitch or giant's tears. The Earth keeps its own words.
+- The encyclopedia lists a metal or a stone only once somebody has a use for it.
+- Why: the owner found it odd to see an oil field among dragons. The stuff is the same to the laws, only what people see in it differs.
+
+## Ordinary people come from their town
+
+- What: `src/sim/trades.ts` knows what people do all day in a town, from what lies and grows around it and what its people know. Painters use it for titles (`src/sim/art/titles.ts`), and courts for who marries in and who else had a child with the ruler. These were lists of eight before.
+- It also ended a mistake: pictures of a woman reading a letter in lands where nobody could write.
+- Children and siblings at court die of what is around them, like rulers do.
+
+## Storytellers
+
+- What: a world can be told by somebody (`src/sim/tellers.ts`, chosen on the first page or in the world builder). The playwright lets a tired world rest and stirs a quiet one. The gambler throws dice for every law. The weathercock turns every two hundred years. The gardener, the crow, the gossip and the clerk lean on some laws for good. Without a teller nothing changes.
+- How: a teller only changes how often laws let things happen, through the same numbers as the page of laws. Nothing is made to happen. What the player set by hand goes first. Its mind is kept in `w.telling`, so replays and saves agree.
+- The page of laws says who tells the world, its mood, and which laws it leans on.
+- `npm run score -- 1-4 3000 earth teller=playwright` judges a world with a teller.
+
+## Worlds that hold up over thousands of years
+
+- What: a script now scores a world by numbers (51 of 100 at first, 87 after this round, seeds 1 to 4 over 3,000 years on the Earth map). The causes it pointed at were put right, one by one:
+  - Bread travels (law `hauling`), so towns can grow past what their own province feeds.
+  - A realm without land ends in the same year, a capital that was lost moves, and a war ends when one side is gone (`src/sim/yearend.ts`).
+  - A new state takes over the town that stands there and does not found a second one in the same place.
+  - A realm with roots is harder to swallow whole. More of the winners take a slice and a peace.
+  - Fewer people die in wars and in broken supply lines, and those who do are taken from the land they lived on.
+- Rulers die of what is around them (`src/sim/ends.ts`): a hard winter, a river, the doctors of their time, a horse, an enemy at court. A murder may look like an illness in the chronicle.
+- Learned: nearly every bad number came from a mistake in a law, not from its setting. Look for the cause first.
+
+## A light first page
+
+- What: behind the first page plays a recording of a world and no world is worked out there any more. Phones held upright get a narrow cut, and whoever asks for calm or saves data gets a still.
+- `node scripts/clips.mjs` makes the recordings from the game itself, with a clock that waits for every picture, at 2560 by 1440 and 30 pictures a second. `node scripts/clips.mjs ages cut` only packs one again. Run it after the map changes its looks. A new shot is one line in SHOTS and one in `src/ui/clips.ts`.
+- Learned: a map full of fine lines needs a high CRF. AV1 at 61 is a fifth of the size of 38 and looks the same behind a page.
+
 ## A score for long worlds
 
 - `npm run score` runs worlds for thousands of years and judges them by 28 numbers with ranges from the history of the Earth, by things that cannot be, and by amounts that run away. See [scoring.md](scoring.md).

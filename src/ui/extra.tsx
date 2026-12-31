@@ -1,4 +1,5 @@
 // Extra sections for the inspector and the encyclopedia. Each system keeps its own file and adds one line here.
+import { PlaceWaters, TownWaters, WaterPage } from './Waters';
 import type { ComponentType } from 'react';
 import { RealmWars, WarPage, WarsPage } from './Wars';
 import { CasePage, CasesPage, RealmCases, TownCases } from './Trials';
@@ -97,9 +98,9 @@ export const SECTIONS: Partial<Record<Sel['kind'], [topic: string, sections: Sec
     ['People', [LiveHere, Overheard, CityLife, TownMeets, TownCases, TownFlight, TownJourneys, TownStreets]],
     ['Today', [Gazette, TownHears, CityGuards, TownWaste, CityMinds]],
     ['Work and trade', [TownClasses, Market, Larder, TownHouses, TownHands]],
-    ['Built and kept', [TownBuild, CityArt, TownRelics, CityNames]],
+    ['Built and kept', [TownWaters, TownBuild, CityArt, TownRelics, CityNames]],
   ],
-  cell: [['This place', [GrowsHere, LifeHere, ClimateHere, LawHere]]],
+  cell: [['This place', [PlaceWaters, GrowsHere, LifeHere, ClimateHere, LawHere]]],
 };
 /** Pages of their own for kinds of thing that the inspector does not know by heart. */
 export const PAGES: Partial<Record<Sel['kind'], ComponentType<{ s: Sel }>>> = {
@@ -122,6 +123,7 @@ export const PAGES: Partial<Record<Sel['kind'], ComponentType<{ s: Sel }>>> = {
   war: WarPage,
   journey: JourneyPage,
   case: CasePage,
+  water: WaterPage,
 };
 export function More({ s }: { s: Sel }) {
   return (

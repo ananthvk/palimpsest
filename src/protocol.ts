@@ -179,6 +179,8 @@ export interface Frame {
   clash: number[];
   laws: number[];
   rules?: Record<string, number>;
+  /** Laws as the teller of the history has them now, and its mood. */ telling?: { laws: Record<string, number>; mood?: string; since: number };
+  /** What lies in the ground and has no name yet, because nobody has had a use for it. */ nameless: number[];
   cheats?: boolean;
   ev: Ev[];
   recs: Rec[];

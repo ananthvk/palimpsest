@@ -6,7 +6,7 @@ import { clamp } from '../dmath';
 import { herbName } from '../herbs';
 import { nearCity } from '../land';
 import { kinName, manner, mortal, note, person, plain, type Person } from '../nobles';
-import { life, monarchic, newDyn, newRuler, relOf, secede } from '../realm';
+import { houseFalls, life, monarchic, newDyn, newRuler, relOf, secede } from '../realm';
 import { chance, hash, pick, rint, rnd, wpick } from '../rng';
 import { num } from '../rules';
 import type { City, EvKind, Polity, Route, World } from '../types';
@@ -529,7 +529,7 @@ function throne(w: World, g: Gang) {
   if (here.length < 7) return;
   const n = secede(w, p, here, g.cell, `Taken by ${g.name}, who had been collecting there for years`);
   const r = newRuler(w, g.cul, n.dyn, w.year - g.boss.born);
-  w.dyn[n.dyn].to = w.year;
+  houseFalls(w, n.dyn, n.id);
   n.dyn = newDyn(w, g.cul, n.id, g.boss.name);
   n.ruler = { ...r, name: g.boss.name, fem: g.boss.fem, born: g.boss.born, amb: g.boss.amb, dyn: n.dyn };
   n.gold += g.gold;

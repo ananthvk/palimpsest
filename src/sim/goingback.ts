@@ -36,7 +36,7 @@ const first = (how: string) =>
       ? 'By noon three people have been sent abroad, with a pension, and do not know why'
       : /battle/.test(how)
         ? 'The first order is for better helmets'
-        : /horse|mount/.test(how)
+        : /horse|mount|thrown|kicked/.test(how)
           ? 'The horse is given to a friend of the family who is not liked'
           : /drown/.test(how)
             ? 'The first order is for a bridge'

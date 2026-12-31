@@ -116,6 +116,13 @@ export const MYSTERIES: Pack = {
   plenty: 0.5,
   sky: 10,
   ranks: ['faint true god', 'true god', 'great true god', 'highest true god'],
+  waters: [
+    { name: 'Sonia Sea', at: [135, 70] },
+    { name: 'Fog Sea', at: [12, 70] },
+    { name: 'Berserk Sea', at: [76, 76] },
+    { name: 'Tussock River', at: [99, 52], river: true },
+    { name: 'Srenzo River', at: [25, 41], river: true },
+  ],
   land: {
     width: 156,
     height: 116,

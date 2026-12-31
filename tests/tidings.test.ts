@@ -10,27 +10,30 @@ import type { Ev } from '../src/sim/types';
 test('news travels, is late, and is whole', () => {
   const w = createWorld({ seed: 42, w: 132, h: 82, shape: 'continents', land: 0.38 });
   const evs: Ev[] = [];
+  let came = 0;
+  let changed = 0;
+  // Some years bring no news at all, so towns are asked now and then and not once.
+  const ask = () => {
+    const dice = w.rng;
+    for (const c of w.cities.filter(q => q && !q.dead)) {
+      const d = tidingsOf(w, c.id, evs);
+      if (!d) continue;
+      came += d.came.length;
+      changed += d.came.filter(t => t.heard).length;
+      expect(JSON.stringify(d)).not.toMatch(/undefined|NaN|null|\{at\}/);
+    }
+    expect(w.rng).toBe(dice);
+  };
   while (w.year < 700) {
     step(w);
     evs.push(...w.out);
     w.out.length = 0;
-  }
-  const dice = w.rng;
-  const towns = w.cities.filter(c => c && !c.dead);
-  let came = 0;
-  let changed = 0;
-  for (const c of towns) {
-    const d = tidingsOf(w, c.id, evs);
-    if (!d) continue;
-    came += d.came.length;
-    changed += d.came.filter(t => t.heard).length;
-    expect(JSON.stringify(d)).not.toMatch(/undefined|NaN|null|\{at\}/);
+    if (w.year >= 640 && w.year % 20 === 0) ask();
   }
   expect(came).toBeGreaterThan(20);
   expect(changed).toBeGreaterThan(5);
   expect(changed).toBeLessThan(came);
-  expect(w.rng).toBe(dice);
-  const [home] = towns;
+  const home = w.cities.find(q => q && !q.dead)!;
   const before = newsWays(w, home).days;
   for (const i of w.m.landCells) learn(w, i, TK.telegraph);
   const after = newsWays(w, home).days;

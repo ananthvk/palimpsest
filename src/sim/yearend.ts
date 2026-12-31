@@ -1,0 +1,21 @@
+// The last hour of the year. The laws run one after the other, and a late one can undo what an early one took for granted.
+// Here the loose ends are tied, so that no world stands from one year to the next with something in it that cannot be.
+import { cellsOf, index } from './core';
+import { landless, moveCapital } from './realm';
+import type { World } from './types';
+import { widowed } from './war';
+
+/** Somebody always lives outside the walls. */
+const WALLED = 0.97;
+/** Ends the wars of the dead, finds a seat for whoever lost theirs, and counts the towns again. */
+export function yearEnd(w: World) {
+  widowed(w);
+  index(w);
+  for (const id of [...w.alive]) {
+    const p = w.pol[id];
+    const land = cellsOf(id);
+    if (!land.length) landless(w, p);
+    else if (w.own[p.cap] !== id) moveCapital(w, p, Int32Array.from(land));
+  }
+  for (const c of w.cities) if (c && !c.dead && !c.high) c.pop = Math.min(c.pop, w.pop[c.cell] * WALLED);
+}

@@ -1,6 +1,8 @@
 // Laws of the land: climate, food, people, disease, knowledge, custom and belief. All of it works
 // cell by cell from what the neighbours are doing. Nothing here knows what an empire is.
 import { hook } from './hooks';
+import { spared } from './food/hauling';
+import { isOn } from './rules';
 import { drifted } from './state-told';
 import { sermon } from './sermon';
 import { skill } from './learning';
@@ -195,6 +197,7 @@ export function people(w: World) {
   const folk = m.nat?.folk;
   const T = tables(m);
   const wells = drink(m);
+  const hauls = isOn(w, 'hauling');
   const home =
     T?.home ??
     folk?.map(f =>
@@ -222,7 +225,7 @@ export function people(w: World) {
       if (T.races[k].drinks) cold *= feed(w, T, i, k);
     }
     w.boon[i] += (1 - w.boon[i]) * 0.1;
-    const cap = (w.cap[i] =
+    let cap = (w.cap[i] =
       rich *
       w.food[i] *
       cold *
@@ -239,7 +242,9 @@ export function people(w: World) {
         (ate[w.cul[i]] ??= gainOf(w, w.cul[i], 'food')) +
         0.12 * (well[w.cul[i]] ??= gainOf(w, w.cul[i], 'health'))) *
       (1 - 0.3 * m.sick[i] * (know(w, i, TK.medicine) ? 0.15 : 1)) *
-      (home ? home[w.cultures[w.cul[i]].kind ?? 0][m.biome[i]] : 1));
+      (home ? home[w.cultures[w.cul[i]].kind ?? 0][m.biome[i]] : 1) *
+      (hauls && w.own[i] && !w.city[i] ? 1 - spared(w, i) : 1));
+    if (hauls && w.city[i]) cap = w.cap[i] += w.cities[w.city[i]].fed ?? 0;
     const p = w.pop[i];
     const r = p / (cap + 0.01);
     w.pop[i] = Math.max(

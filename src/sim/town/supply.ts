@@ -46,7 +46,9 @@ export function measure(w: World, c: City, s: Civic) {
   s.food = clamp((bread * w.boon[i] + c.trade * 1.6) / need, 0, 3);
   // Rain gives wells. A river gives as much as anybody can carry.
   const wells = 5 + 26 * clamp(m.moist[i]) * (w.ruin[i] ? 1.1 : 1);
-  s.water = clamp((wells + river * 160 + s.has.water * 60) / need, 0, 3);
+  // Pumps lift what a bucket cannot, and pipes bring it from far away.
+  const pumps = know(w, i, TK.electric) ? 12 : know(w, i, TK.steam) ? 5 : 1;
+  s.water = clamp(((wells + river * 160) * pumps + s.has.water * 60) / need, 0, 3);
   const burns = know(w, i, TK.electric) ? 400 : know(w, i, TK.steam) ? coal + wood * 0.7 : wood + coal * 0.25;
   s.fuel = clamp((burns * 2.1 + s.has.fuel * 25) / (need * (1.3 - 0.8 * clamp(m.temp[i]))), 0, 3);
 }

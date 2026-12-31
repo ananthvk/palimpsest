@@ -8,7 +8,7 @@ import { personName } from '../language';
 import { nearCity } from '../land';
 import { chance, pick, rnd, wpick } from '../rng';
 import { num } from '../rules';
-import { monarchic, newDyn } from '../realm';
+import { houseFalls, monarchic, newDyn } from '../realm';
 import type { Beast } from '../life';
 import type { Lair } from '../beastmind';
 import type { Polity, World } from '../types';
@@ -322,7 +322,7 @@ function private_(w: World, x: Line) {
   if (p && x.strong > 0.5 && p.legit < 0.3 && p.unrest > 0.4 && monarchic(p.gov) && chance(w, 0.25)) {
     x.dyn = newDyn(w, w.cul[c.cell], p.id, x.first);
     x.house = w.dyn[x.dyn].name;
-    w.dyn[p.dyn].to = w.year;
+    houseFalls(w, p.dyn, p.id);
     p.dyn = x.dyn;
     p.ruler.dyn = x.dyn;
     child(w, x, name, 0);

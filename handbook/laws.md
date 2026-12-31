@@ -1,6 +1,6 @@
 # Every law
 
-Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not edit it by hand. There are 81 laws. The code word is the key in that table and in `src/sim/step.ts`. A number is read with `num(w, 'key.name')`, and can be set on the page of laws in the game.
+Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not edit it by hand. There are 82 laws. The code word is the key in that table and in `src/sim/step.ts`. A number is read with `num(w, 'key.name')`, and can be set on the page of laws in the game.
 
 ## The sky and the ground
 
@@ -109,6 +109,10 @@ Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not e
 
 - `rot` 2.4, from 0 to 12. Hundredths of a load that rot in a day, before anybody does anything about it
 - `wits` 1, from 0 to 8. How quickly people find ways to keep it, where 1 is usual
+
+**Bread that travels** (`hauling`). What the fields have over goes to the towns of the same realm, as far as wheels, ships and rails can bring it. People follow it. So towns grow with the crafts of the field and the road, and what is eaten in one place is not eaten in another.
+
+- `spare` 1, from 0 to 3. How much of a harvest can be spared, where 1 is usual
 
 **What plants do** (`herbs`). Roots, bark and flowers heal, wake, kill or bring visions. People find out by trying, mix them, grow used to them, forbid them and fight over them.
 
@@ -238,6 +242,8 @@ Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not e
 ## War
 
 **Neighbours** (`diplomacy`, cannot be switched off). Fear, envy, old wars and marriages decide who fights whom.
+
+- `swallow` 1, from 0 to 3. How often a beaten realm vanishes whole, where 1 is usual
 
 **Raids** (`raids`). Small fights short of war: cattle taken by night, a boundary stone moved by hand.
 

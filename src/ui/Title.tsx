@@ -8,9 +8,11 @@ import { ERAS } from '../sim/tech';
 import { RECIPES } from './builder/recipes';
 import { OFF } from '../sim/kinds';
 import { WORLDS } from '../sim/laws';
+import { TELLERS, cleanTeller, type TellerKey } from '../sim/tellers';
 import type { MapConfig, Shape } from '../sim/terrain';
 import { results, today, trialOf } from '../game/trial';
 import { startTrial } from './Trial';
+import { Backdrop } from './Backdrop';
 import { showSettings } from './Settings';
 import { BringIn, Worlds } from './Worlds';
 import { E, SHAPES, SIZES, useEngine } from './engine';
@@ -85,6 +87,7 @@ export function Title() {
   const [kind, setKind] = useState(KINDS[0].key);
   const [off, setOff] = useState(0);
   const [age, setAge] = useState<Age | null>();
+  const [teller, setTeller] = useState<TellerKey>(() => cleanTeller(recall('teller', '')) ?? 'plain');
   const world = KINDS.find(k => k.key === kind)!;
   const setup = (s = size) => ({
     ...setupOf(seedOf(seed), shape, s, world.nature, off),
@@ -92,6 +95,7 @@ export function Title() {
     ...world.with,
     ...(world.fiction ? sizeOf(world.fiction, s) : {}),
     ...(age === undefined ? {} : { age: age ?? undefined }),
+    ...(teller === 'plain' ? {} : { teller }),
   });
   /** A world of fiction opens on its first day, because everybody is there already. */
   const from = world.fiction ? 0 : play.from;
@@ -102,21 +106,6 @@ export function Title() {
     setKind(k.key);
     setShape(land);
     setAge(undefined);
-    E.start(
-      {
-        v: 1,
-        cfg: {
-          ...setupOf(seedOf(seed), land, 0, k.nature, 0),
-          ...(k.real ? { real: true } : {}),
-          ...k.with,
-          ...(k.fiction ? sizeOf(k.fiction, 0) : {}),
-        },
-        acts: [],
-        year: 0,
-        mode: 'sandbox',
-      },
-      'title',
-    );
   };
   if (building) {
     return (
@@ -125,9 +114,8 @@ export function Title() {
           first={setup()}
           play={play}
           close={() => {
-            E.pane = null;
+            E.home();
             setBuilding(false);
-            choose(world);
           }}
         />
       </Suspense>
@@ -135,6 +123,7 @@ export function Title() {
   }
   return (
     <main className="title">
+      <Backdrop kind={kind} />
       <div className="card">
         <h1>Elsewhen</h1>
         <p className="lede">
@@ -160,6 +149,23 @@ export function Title() {
           ))}
           {world.fiction && <p>{world.note}</p>}
           <p className="unofficial">{UNOFFICIAL}</p>
+        </div>
+        <h2 className="shelfname">Who tells it</h2>
+        <div className="natures" role="radiogroup" aria-label="Who tells the history">
+          {(Object.keys(TELLERS) as TellerKey[]).map(k => (
+            <button
+              key={k}
+              role="radio"
+              aria-checked={teller === k}
+              onClick={() => {
+                setTeller(k);
+                remember('teller', k);
+              }}
+            >
+              {TELLERS[k].name}
+            </button>
+          ))}
+          <p>{TELLERS[teller].says}</p>
         </div>
         <h2 className="shelfname">How to play it</h2>
         <p className="starthint">Press one to begin. New here? Take Sandbox.</p>

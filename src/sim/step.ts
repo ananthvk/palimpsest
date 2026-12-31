@@ -1,3 +1,4 @@
+import { remember, tell } from './tellers';
 import { index, tints } from './core';
 import {
   belief,
@@ -28,6 +29,7 @@ import { unity } from './unity';
 import { civics } from './town';
 import { commerce, realms, stateBirth, towns } from './realm';
 import { campaigns, diplomacy } from './war';
+import { yearEnd } from './yearend';
 import { pantheon } from './pantheon';
 import { divine } from './divine';
 import { wonders } from './wonders';
@@ -56,6 +58,7 @@ import { dress } from './nature';
 import { settleGround } from './dig';
 import { herbs } from './herbs';
 import { ills } from './ills';
+import { hauling } from './food/hauling';
 import { keeping } from './food/keeping';
 import { scramble } from './food/scramble';
 import { web } from './energy/web';
@@ -124,6 +127,7 @@ const YEAR: Part[] = [
   ['energy', power],
   ['poison', poison],
   ['people', people],
+  ['hauling', hauling],
   ['keeping', keeping],
   ['herbs', herbs],
   ['ills', ills],
@@ -222,9 +226,12 @@ export function step(w: World) {
   dress(w.cfg, w.m);
   w.year++;
   for (const id of w.alive) w.pol[id].trade *= 0.75;
+  tell(w);
   const real = isReal(w);
   for (const part of YEAR) {
     if (typeof part === 'function') part(w);
     else if (!real || !MADE_UP.has(part[0])) under(w, part[0], part[1]);
   }
+  yearEnd(w);
+  remember(w);
 }

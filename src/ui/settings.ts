@@ -57,6 +57,13 @@ export const SWITCHES = [
     on: { simple: false, normal: true, rich: true },
   },
   {
+    key: 'seanames',
+    name: 'Names of waters',
+    note: 'What the peoples on the shore call their seas, straits, bays and rivers',
+    group: 'On the map',
+    on: { simple: true, normal: true, rich: true },
+  },
+  {
     key: 'clouds',
     name: 'Cloud shadows',
     note: 'Slow shadows over land and sea',

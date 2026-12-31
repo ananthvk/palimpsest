@@ -1,5 +1,6 @@
 // A world pack: everything the game needs to open one of its worlds of fiction. A pack is data and nothing else. It says how
 // the land lies, who lives there and how things stand on the first day. After that the laws of the simulation decide.
+import type { KnownWater } from '../waters';
 import type { MapConfig } from '../terrain';
 import type { Gov } from '../types';
 
@@ -123,6 +124,8 @@ export interface Pack {
   /** Names for classes of state, with {stem} and {adj} where the name goes. */
   forms?: Partial<Record<Gov, string[]>>;
   land: LandPlan;
+  /** What its seas and rivers are called, each with a place in it. For a river that is where it ends. */
+  waters?: KnownWater[];
   kinds?: PackKind[];
   /** How each kind feels about each other one, from -1 to 1. */ tastes?: number[][];
   /** Which kinds can have children together. */ halves?: [number, number][];

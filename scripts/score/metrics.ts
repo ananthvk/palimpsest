@@ -20,7 +20,8 @@ const median = (a: number[]) => {
 const spread = (a: number[]) => Math.sqrt(mean(a.map(v => (v - mean(a)) ** 2)));
 /** Readings after the first villages, before and after steam. */
 const settled = (l: Ledger) => l.readings.filter(r => r.y >= 600);
-const early = (l: Ledger) => settled(l).filter(r => r.steam < 0.05);
+/** Before the first engine. After a fall people may forget them, but the large towns do not start from nothing. */
+const early = (l: Ledger) => settled(l).filter(r => r.y < (l.firsts.steam ?? Infinity));
 const late = (l: Ledger) => l.readings.filter(r => r.steam > 0.6);
 const enough = (rs: Reading[], n: number) => (rs.length >= n ? rs : []);
 /** Growth in percent a year between readings `gap` apart. */
@@ -31,7 +32,7 @@ const between = (l: Ledger, a: string, b: string) => (l.firsts[a] && l.firsts[b]
 export const METRICS: Metric[] = [
   { key: 'grow.farm', says: 'growth of mankind before steam, % a year', of: l => { const r = enough(early(l), 30); return r.length ? (100 * Math.log(r[r.length - 1].people / r[0].people)) / (r[r.length - 1].y - r[0].y) : NaN; }, range: [-0.03, 0.01, 0.15, 0.35], why: 'About 0.04 to 0.1 over the farming ages' },
   { key: 'grow.steam', says: 'fastest fifty years of growth after steam, % a year', of: l => { const r = l.readings.filter(q => q.steam > 0.2); return r.length > 12 ? Math.max(...growth(r, 5)) : NaN; }, range: [0.05, 0.4, 2.2, 5], why: 'The Earth peaked at 2.1 in the 1960s' },
-  { key: 'worst', says: 'worst century, % of mankind lost', of: l => { const r = settled(l); return Math.max(0, ...r.slice(10).map((q, i) => 100 * (1 - q.people / r[i].people))); }, range: [-1, 4, 35, 75], why: 'The fourteenth century lost perhaps a fifth' },
+  { key: 'worst', says: 'worst century, % of mankind lost', of: l => { const r = settled(l); return Math.max(0, ...r.slice(10).map((q, i) => (q.winter ? 0 : 100) * (1 - q.people / r[i].people))); }, range: [-1, 4, 35, 75], why: 'The fourteenth century lost perhaps a fifth' },
   { key: 'giant.usual', says: 'largest realm in a usual year, % of all land', of: l => 100 * median(settled(l).map(r => r.giant)), range: [2, 5, 25, 50], why: 'Mostly 5 to 15 on Earth, on a map with fewer countries', weight: 1.5 },
   { key: 'giant.most', says: 'largest realm ever, % of all land', of: l => 100 * Math.max(...settled(l).map(r => r.giant)), range: [5, 10, 38, 75], why: 'The largest empires held 17 to 24', weight: 1.5 },
   { key: 'realms', says: 'realms, counted as if all were equally large', of: l => median(settled(l).map(r => r.equal)), range: [2, 6, 45, 120], why: 'The Earth has about 25 today' },

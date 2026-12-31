@@ -253,6 +253,7 @@ export interface City {
   pop: number;
   peak: number;
   trade: number;
+  /** Thousands who live on bread from elsewhere. See food/hauling.ts. */ fed?: number;
   wonders: Wonder[];
   known: { name: string; what: string; y: number }[];
   dead: number;
@@ -424,6 +425,7 @@ export interface World {
   out: Ev[];
   battles: number[];
   /** This year's fights: attacker, defender, place. */ clash: number[];
+  /** What the teller of the history has in mind. See tellers.ts. */ telling?: import('./tellers').Told;
   /** Laws that were changed. Absent means all are as usual. See rules/. */ rules?: Record<string, number>;
   /** Somebody asked to be allowed everything in a game. */ cheats?: boolean;
   /** Player-set strength of each law, 1 is natural. See laws.ts. */ laws: number[];

@@ -13,7 +13,8 @@ import { TK, has } from './tech';
 import { B, R, RESOURCES } from './terrain';
 import { cap as upperFirst, wordFor, type Concept } from './language';
 import { INTRIGUE, kinName, loud, mortal, note, person, type Person } from './nobles';
-import { closeReign, crown, life, mend, monarchic, newDyn, newRuler, relOf, revolt } from './realm';
+import { seemingEnd } from './ends';
+import { houseFalls, closeReign, crown, life, mend, monarchic, newDyn, newRuler, relOf, revolt } from './realm';
 import type { City, Polity, Ruler, World } from './types';
 import type { Temple } from './clergy';
 
@@ -875,7 +876,7 @@ function coup(x: Sight, f: Party, why: string) {
   );
   if (monarchic(p.gov) && f.dyn !== line) {
     c.parties = c.parties.filter(q => q !== f);
-    w.dyn[line].to = w.year;
+    houseFalls(w, line, p.id);
     const t = x.towns[1] ?? x.towns[0];
     claim(w, c, line, cul, t.cell, `Ruled ${P(p)} until ${f.head.name} threw ${was} out in ${w.year}`);
   }
@@ -907,7 +908,7 @@ function runPlot(x: Sight, f: Party) {
     life(
       w,
       p,
-      pick(w, ['found dead in the bath', 'a sudden fever', 'fell from a balcony', 'an unlucky supper']),
+      seemingEnd(w, p, k),
     );
     f.mood = clamp(f.mood + 0.3, -1, 1);
     tell(
@@ -1163,7 +1164,7 @@ hooks.lead = (w, p, n, g) => {
     .sort((a, b) => b.power - a.power)[0];
   if (!f) return;
   c.parties = c.parties.filter(q => q !== f);
-  w.dyn[n.dyn].to = w.year;
+  houseFalls(w, n.dyn, n.id);
   n.ruler = enthrone(w, n, f);
   n.ruler.dyn = f.dyn ||= n.dyn;
   n.dyn = f.dyn;

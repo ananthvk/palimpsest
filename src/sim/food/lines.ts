@@ -63,8 +63,11 @@ function starve(w: World, a: Polity, d: Polity, W: War, at: number, cut: boolean
   const attacker = W.a.includes(a.id);
   if (attacker) W.exA += 0.02;
   else W.exD += 0.02;
-  W.dead += a.pop * 0.0004;
-  w.stats.dead += a.pop * 0.0004;
+  // Soldiers are missed at home, wherever they starve.
+  const lost = Math.min(a.pop * 0.0002, w.pop[a.cap] * 0.02);
+  w.pop[a.cap] -= lost;
+  W.dead += lost;
+  w.stats.dead += lost;
   if (a.cells < 14 || w.year - (W.hungry ?? -99) < 20 || !chance(w, 0.25)) return;
   W.hungry = w.year;
   const c = w.cities.find(q => q && !q.dead && q.cell === at);

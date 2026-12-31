@@ -7,7 +7,7 @@ import { chance, pick, rint, wpick } from './rng';
 import { addCulture, folkFaith, traitsFor } from './create';
 import { creole, daughter, newLang } from './language';
 import { disk, nearCity, region } from './land';
-import { closeReign, crown, newDyn, newRuler } from './realm';
+import { houseFalls, closeReign, crown, newDyn, newRuler } from './realm';
 import { TK } from './tech';
 import { RACES, kindOf, regard, tables, type Tables } from './race';
 import type { World } from './types';
@@ -466,7 +466,7 @@ function throne(w: World) {
     const was = p.ruler.name;
     closeReign(w, p, `driven out by ${q.name}`);
     const r = newRuler(w, p.cul, 0);
-    w.dyn[p.dyn].to = w.year;
+    houseFalls(w, p.dyn, p.id);
     Object.assign(r, {
       name: q.name,
       born: q.since - 60,

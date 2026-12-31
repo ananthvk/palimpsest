@@ -1,4 +1,5 @@
 // Decides, sixty times a second, what has to be drawn again and what can stay. Drawing nothing is the best frame there is.
+import { askWaters } from './waters';
 import { E } from '../engine';
 import { OVER, UNDER, things, type Scene, type Thing } from '../layers';
 import { look, on, recall, remember, still } from '../settings';
@@ -198,6 +199,7 @@ export class MapLoop {
       k.labels = this.names();
     }
     if (E.mode === 'heights') this.askPeaks();
+    askWaters(() => (this.dirty = true));
     if (E.f!.year !== this.asked) {
       this.asked = E.f!.year;
       refresh();

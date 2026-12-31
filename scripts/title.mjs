@@ -7,9 +7,9 @@ const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobi
 p.on('pageerror',e=>console.log('ERR',e.message));
 await p.goto('http://localhost:4173');await p.waitForFunction(()=>window.elsewhen?.f);await p.waitForTimeout(800);
 await p.locator('button',{hasText:process.argv[2]||'Fantasy'}).first().click();await p.waitForTimeout(400);
-await p.locator('button',{hasText:process.argv[3]||'Pantheon'}).first().click();await p.waitForFunction(()=>window.elsewhen.screen=='play'&&!window.elsewhen.progress,null,{timeout:120000});await p.waitForTimeout(1500);
+await p.locator('button',{hasText:process.argv[3]||'Pantheon'}).first().click();await p.waitForFunction(()=>window.elsewhen.screen==='play'&&!window.elsewhen.progress,null,{timeout:120000});await p.waitForTimeout(1500);
 let n=0;const shot=async()=>{await p.waitForTimeout(700);await p.screenshot({path:`.shots/title${n++}.png`});console.log(n-1,(await p.evaluate(()=>[...document.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=>b.textContent.trim().slice(0,28)))).join(' | ').slice(0,900))};
 await p.locator('button',{hasText:'Got it'}).first().click({timeout:1500}).catch(()=>{});
 await shot();
-for(const step of process.argv.slice(4)){try{if(step[0]=='#')await p.waitForTimeout(+step.slice(1)*1000);else if(step[0]=='>')await p.evaluate(step.slice(1));else await p.locator('button',{hasText:step}).first().click({timeout:4000});}catch(e){console.log('no',step)};await shot()}
+for(const step of process.argv.slice(4)){try{if(step[0]==='#')await p.waitForTimeout(+step.slice(1)*1000);else if(step[0]==='>')await p.evaluate(step.slice(1));else await p.locator('button',{hasText:step}).first().click({timeout:4000});}catch{console.log('no',step)};await shot()}
 await b.close();

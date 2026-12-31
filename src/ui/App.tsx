@@ -9,7 +9,7 @@ import { TrialPanel, settled } from './Trial';
 import { Legend } from './Legend';
 import { Suspense, useEffect, useState } from 'react';
 import { later } from './later';
-import { E, decode, makeSave, useEngine } from './engine';
+import { E, decode, useEngine } from './engine';
 import { drop, keep as keepWorld } from './worlds';
 import { MapView } from './MapView';
 import { Timeline } from './Timeline';
@@ -18,7 +18,6 @@ import { Inspector, Rich } from './Inspector';
 import { OraclePanel } from './Oracle';
 import { PantheonPanel } from './Pantheon';
 import { MODES } from '../render/paint';
-import type { Shape } from '../sim/terrain';
 import { Title } from './Title';
 import { Armed, Laws, Powers } from './Powers';
 import { Menu } from './Menu';
@@ -48,18 +47,8 @@ export function App() {
   const [fold, setFold] = useState(false);
   useEffect(() => {
     const h = decode(location.hash.slice(1));
+    // Without a link there is nothing to work out yet. The first page plays recordings.
     if (h && location.hash.length > 4) E.start(h, 'play');
-    else {
-      E.start(
-        makeSave(
-          Math.floor(Math.random() * 1e9),
-          (['continents', 'inland sea', 'two worlds'] as Shape[])[Math.floor(Math.random() * 3)],
-          0,
-          'sandbox',
-        ),
-        'title',
-      );
-    }
   }, []);
   // A new world begins with a clear table. An open book would hide the first question the game asks.
   useEffect(() => setTab('none'), [e.save, e.screen]);

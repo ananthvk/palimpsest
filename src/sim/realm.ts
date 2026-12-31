@@ -986,9 +986,9 @@ export function life(w: World, p: Polity, forced: boolean | string = false) {
     return;
   }
   const race = raceOf(w, r.cul);
-  const span = w.m.nat && !race ? w.m.nat.folk[w.cultures[p.cul].kind ?? 0].life : 1;
+  const span = w.m.nat && !race ? w.m.nat.folk[w.cultures[r.cul].kind ?? 0].life : 1;
   const old1 = age / span;
-  const haz = (old1 < 40 ? 0.007 : old1 < 60 ? 0.022 : old1 < 72 ? 0.07 : old1 < 80 ? 0.2 : 0.4) / pace;
+  const haz = (old1 < 40 ? 0.007 : old1 < 60 ? 0.022 : old1 < 72 ? 0.07 : old1 < 80 ? 0.2 : old1 < 90 ? 0.4 : 0.6) / pace;
   const plagued = w.plag[p.cap] > 0 ? 0.05 : 0;
   if (!forced && (spared(w, p) || !chance(w, haz + plagued + danger(w, p) / pace))) return;
   const old = r;

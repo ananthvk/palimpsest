@@ -40,7 +40,7 @@ jobs:
           git config user.name 'benchmark'
           git config user.email 'benchmark@users.noreply.github.com'
           mkdir /tmp/kept
-          for file in $(git ls-files --others --modified --exclude-standard -- 'bench/v*/runs'); do
+          for file in $(git ls-files --others --modified --exclude-standard -- 'bench/v*/runs/*'); do
             mkdir -p "/tmp/kept/$(dirname "$file")" && cp "$file" "/tmp/kept/$file"
           done
           [ -n "$(ls /tmp/kept)" ] || exit 0

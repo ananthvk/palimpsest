@@ -67,7 +67,7 @@ export function manner(p: Person): string {
 export function mortal(w: World, p: Person): number {
   const span = w.m.nat ? w.m.nat.folk[w.cultures[p.cul].kind ?? 0].life : 1;
   const age = (w.year - p.born) / span;
-  return age < 45 ? 0.008 : age < 60 ? 0.02 : age < 72 ? 0.06 : age < 80 ? 0.16 : 0.35;
+  return age < 45 ? 0.008 : age < 60 ? 0.02 : age < 72 ? 0.06 : age < 80 ? 0.16 : age < 90 ? 0.35 : 0.6;
 }
 
 /** Something one realm holds against another. It really happened, in that year. */

@@ -2,6 +2,14 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## What the first runs of the benchmark found
+
+- **A trade route to a dead town.** A town that died after the merchants had made their round kept its routes until next year. `yearEnd` now drops them.
+- **An elected ruler of 102.** The assemblies chose from the great families without asking how old anybody was. Now nobody is put on a throne whose chance to die within the year is above three in ten (`TOO_OLD` in `court.ts`). Rulers and nobles past ninety die sooner, and a ruler lives by the measure of their own people, not of the realm's.
+- **The sea that ran away.** The benchmark follows every number of a world and reports one that triples again and again. The dirt in the sea did, on its way from nothing to a fourteenth of what the sea can take. It was never out of control, since a sea loses six parts in a hundred every year. It is now counted as a share of what the sea can swallow, so that the number says how bad it is.
+- **Rulers of 111 and 118 in two worlds of magic are right.** A god touched them and gave them back up to forty years. The judges of V1 do not know that, and V1 is sealed, so the first good run was accepted with this reason. V2 should ask for `ruler.youth`.
+- **The workflow did not write its result back.** A pathspec with a star matches files, not folders. It is `bench/v*/runs/*` now.
+
 ## Each map shows its own icons, and tells of itself
 - The owner looked at the maps of terrain and biomes in the year 5000 and found them full of icons. Then refined it: each map gets the icons that fit it, the player switches kinds on and off for each map, the choice is kept, and a press tells what that map is about.
 - `src/ui/map/signs.ts` is the table: nineteen kinds of icon, and the maps that show each by themselves. Land, climate, winds, riches, people, money, rule and languages show only names. Faiths has temples, knowledge its places of learning, trade its roads without the carts.

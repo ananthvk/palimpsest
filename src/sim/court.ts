@@ -892,7 +892,7 @@ function split(x: Sight, f: Party) {
 
 /** A leader of a party becomes a ruler, with the nature they already had. */
 export function enthrone(w: World, p: Polity, f: Party): Ruler {
-  const r = newRuler(w, f.cul, f.dyn || p.dyn, w.year - f.head.born);
+  const r = newRuler(w, f.head.cul, f.dyn || p.dyn, w.year - f.head.born);
   r.name = f.head.name;
   r.fem = f.head.fem;
   r.amb = f.head.amb;
@@ -1189,16 +1189,19 @@ export function claims(w: World, p: Polity): Claim[] {
   return out.sort((a, b) => b.odds - a.odds).slice(0, 5);
 }
 /** The throne is empty and there is no child: the strongest claim at court takes it. */
+/** Nobody puts somebody on a throne who may not live to sit down. */
+const TOO_OLD = 0.3;
 hooks.heir = (w, p) => {
   const c = courtOf(w, p.id);
-  if (!c?.parties.length) return null;
+  const fit = c?.parties.filter(q => mortal(w, q.head) < TOO_OLD);
+  if (!c || !fit?.length) return null;
   if (!monarchic(p.gov)) {
-    const f = wpick(w, c.parties, q => q.power);
+    const f = wpick(w, fit, q => q.power);
     if (!f) return null;
     c.office = f.id;
     return enthrone(w, p, f);
   }
-  const f = wpick(w, c.parties, q => strength(p, q));
+  const f = wpick(w, fit, q => strength(p, q));
   if (!f) return null;
   const r = enthrone(w, p, f);
   c.parties = c.parties.filter(q => q !== f);

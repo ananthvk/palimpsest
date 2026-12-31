@@ -19,5 +19,7 @@ export function yearEnd(w: World) {
   }
   // Somebody may have lost their last field just now, in the middle of a war.
   widowed(w);
+  // Nobody trades with a town that died this year.
+  w.routes = w.routes.filter(r => !w.cities[r.a].dead && !w.cities[r.b].dead);
   for (const c of w.cities) if (c && !c.dead && !c.high) c.pop = Math.min(c.pop, w.pop[c.cell] * WALLED);
 }

@@ -35,7 +35,7 @@ export function pour(w: World, i: number, k: Stuff, much: number) {
 export function toSea(w: World, i: number, k: Stuff, much: number) {
   const s = waste(w);
   s.water[i] = clamp(s.water[i] + (0.12 * DIRT[k] * much) / 40, 0, 1.5);
-  s.sea += DIRT[k] * much;
+  intoSea(w, DIRT[k] * much);
 }
 export function heap(w: World, c: City, k: Stuff, much: number) {
   const s = waste(w);
@@ -46,11 +46,14 @@ export function heap(w: World, c: City, k: Stuff, much: number) {
 }
 /** How large the heap of a town is, where 1 is as large as anybody can bear. */
 export const heapOf = (w: World, c: City) => (w.waste?.heaps.find(h => h.city === c.id)?.size ?? 0) / 5000;
+/** What it takes to foul the sea by half, for each province that drains into it. */
+const DEEP = 14;
+/** The sea counts what lies in it as a part of what it can swallow. */
+function intoSea(w: World, much: number) {
+  waste(w).sea += much / (DEEP * w.m.landCells.length);
+}
 /** How foul the sea is, 0 to 1. A sea is large, but there is only the one. */
-export const seaDirt = (w: World) => {
-  const s = w.waste;
-  return s ? s.sea / (s.sea + 14 * w.m.landCells.length) : 0;
-};
+export const seaDirt = (w: World) => (w.waste ? w.waste.sea / (w.waste.sea + 1) : 0);
 /** Rivers carry it on, the sea thins it, and small things eat what they can. */
 export function flow(w: World) {
   const s = waste(w);
@@ -63,7 +66,7 @@ export function flow(w: World) {
     const to = m.down[i];
     next[i] += d * 0.3;
     if (to >= 0 && m.land[to]) next[to] += d * 0.35;
-    else s.sea += d * 4;
+    else intoSea(w, d * 4);
     // Whoever lives there drinks it, waters the beans with it, and fishes in it.
     const dead = w.pop[i] * 0.004 * harm * Math.min(1, d);
     w.pop[i] -= dead;

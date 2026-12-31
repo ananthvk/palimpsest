@@ -1,6 +1,7 @@
 // Laws of the land: climate, food, people, disease, knowledge, custom and belief. All of it works
 // cell by cell from what the neighbours are doing. Nothing here knows what an empire is.
 import { hook } from './hooks';
+import { sermon } from './sermon';
 import { skill } from './learning';
 import { isReal } from './real';
 import { realBelief } from './real/belief';
@@ -1107,17 +1108,7 @@ export function prophet(w: World, i: number, force: boolean): Religion {
     w,
     'faith',
     3,
-    fresh(w, [
-      `${x.founder} begins to preach ${F(x)} in ${nearCity(w, i)}`,
-      `${x.founder} comes down from the hills above ${nearCity(w, i)} after forty days, with ${F(x)}`,
-      `In ${nearCity(w, i)} a fever breaks, and ${x.founder} wakes with ${F(x)} complete in every word`,
-      `${x.founder} is thrown out of a temple in ${nearCity(w, i)} and starts ${F(x)} on its steps`,
-      `Twelve people in ${nearCity(w, i)} listen to ${x.founder}. By winter ${F(x)} needs a bigger room`,
-      `${x.founder} walks into ${nearCity(w, i)} without shoes, with ${F(x)} and an answer for everything`,
-      `Nobody in ${nearCity(w, i)} will rent ${x.founder} a room, so ${F(x)} is first preached in the street`,
-      `${x.founder} is asked one question too many in ${nearCity(w, i)}, and the answer turns out to be ${F(x)}`,
-      `The neighbours of ${x.founder} in ${nearCity(w, i)} complain about the singing. A year later they are singing too, and it is called ${F(x)}`,
-    ]),
+    sermon(w, x, i),
     i,
   );
   return x;

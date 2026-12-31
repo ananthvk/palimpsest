@@ -174,6 +174,11 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## First sermons that fit the place
+
+- The birth of a faith was the line that came back most in five long histories: one of nine, always, and "comes down from the hills" was said on plains too. `src/sim/sermon.ts` now looks at where the founder stands: a mountain, a desert, a beach, a river, a forest, pasture, winter, an angry town, armies nearby, a very large town or a very small one. It then quotes the first rule of the faith, and says how it is taken, by the side of life the rule is about.
+- To add an opening, say when it is true and how it goes.
+
 ## Scenarios and rings on the map
 
 - In the worlds of fiction the map shows what is going on: a dashed circle and a notice over each running scenario, as wide as the law reaches, and a gold band over the town where rings are kept. Hover or click for what it asks, when it ends, or which ring it is.

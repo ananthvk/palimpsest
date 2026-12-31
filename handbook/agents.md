@@ -27,6 +27,8 @@ Checked against the documentation of the tools on 31 December 2026. Keep `AGENTS
 
 They are plain text and hold no secrets of one tool.
 
+**One hook works for every tool,** because git runs it: `.githooks/pre-commit` bakes the map icons again when a commit changes a drawing. `npm install` switches it on. If git does not run it, use `git config core.hooksPath .githooks`.
+
 ## The first ten minutes
 
 1. `git pull`, then `npm install`.

@@ -1,0 +1,21 @@
+#!/bin/sh
+# Bakes the map icons again when a commit changes how they are drawn, and adds the new sheet to it. Runs for every agent and
+# person, whatever tool they use. `npm install` switches it on. When nothing under src/render/icons is in the commit, it
+# does nothing.
+HOME_OF_ICONS=src/render/icons
+SOURCES="$HOME_OF_ICONS/drawings $HOME_OF_ICONS/bake.ts $HOME_OF_ICONS/sizes.ts"
+
+git diff --cached --quiet -- "$HOME_OF_ICONS" && exit 0
+npx tsx scripts/icons-fresh.ts --quiet && exit 0
+
+# The baker sees the files on the disk, so they have to be the ones that are committed.
+if [ -n "$(git diff --name-only -- $SOURCES)$(git ls-files --others --exclude-standard -- $SOURCES)" ]; then
+  echo "Some changed drawings in $HOME_OF_ICONS are not part of this commit. Add them (git add $HOME_OF_ICONS), then commit again."
+  exit 1
+fi
+echo 'A drawing of an icon has changed. Baking the icons again.'
+if ! npm run --silent icons; then
+  echo 'The icons could not be baked, so nothing was committed. It needs Chrome: set CHROME=/path/to/chrome, then run `npm run icons`.'
+  exit 1
+fi
+git add "$HOME_OF_ICONS/sheet.webp" "$HOME_OF_ICONS/table.ts"

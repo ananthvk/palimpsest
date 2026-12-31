@@ -338,11 +338,7 @@ function settle(w: World, p: Polity, heir: Child, k: Child, mind: number) {
   const f = familyOf(w, p.id)!;
   if (mind > 0.45 && chance(w, 0.35)) {
     k.died = w.year;
-    k.how = pick(w, [
-      'a fall from a window with a high sill',
-      'bad mushrooms',
-      'a hunting accident with four arrows in it',
-    ]);
+    k.how = ailment(w, p, w.year - k.born);
     note(f.log, [w.year, `${k.name} dies of ${k.how}. ${heir.name} pays for the funeral`], 24);
     ev(
       w,

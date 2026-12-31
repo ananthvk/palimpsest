@@ -2,6 +2,13 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Never before
+- **Records** (law `records`, `src/sim/records.ts`): the largest town, realm and faith, the deadliest and the longest war, the longest reign. The world is told when something goes far beyond the last one, with who held it before. Each takes more than the one before, so they get rarer by themselves. The first 500 years were too quiet: seed 3 had no great event between year 54 and 510, and has none missing for longer than 163 years now.
+- **A mistake in `woven`:** a list of wordings that nobody had heard for long only ever gave its first half, because all of them counted as equally rested and the list was cut in two. With two wordings the second never came. Every law that builds its lines from parts has twice the variety now.
+- **Names of faiths** say who gathers and where (`faithwords.ts`): the Tent of somebody on the steppe, the School of a teacher, the Shield of a faith that fights. Those who split off call themselves true, free, armed, old or reformed by what they are like. The words are in `gatherings.ts`, so that a sentence knows to put "the" in front.
+- **How a wonder ends** depends on its town: salt wind at the coast, frost in the cold, the river, a crowd, a king short of money.
+- **Deaths at court** come from the place and the time like all others, also when a spy or a brother had a hand in it.
+
 ## The whole context is in the repo
 
 - What: `vision.md` has the owner's purpose in full and a table of which word is the latest. `decisions.md` has the reasons that were only in the chat. `requests.md` begins with the asks of the first two days and ends with what was built differently from what was asked. `lessons.md` gathers the mistakes that came back. `agents.md` is new, for Claude Code, OpenCode, Codex and several agents at once.

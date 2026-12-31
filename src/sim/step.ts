@@ -78,6 +78,7 @@ import { classes } from './classes';
 import { trials } from './trials';
 import { freeCompanies } from './companies';
 import { games } from './games';
+import { records } from './records';
 import { building } from './building';
 import { economy } from './economy';
 import { intrigue } from './intrigue';
@@ -201,6 +202,7 @@ const YEAR: Part[] = [
   ['marvels', marvels],
   ['wonders', wonders],
   index,
+  ['records', records],
   ['late', late],
   ['shelters', shelters],
   ['beasts', beasts],

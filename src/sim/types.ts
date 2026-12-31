@@ -396,6 +396,7 @@ export interface World {
   /** People who went to see what is there. See journeys/. */ journeys?: import('./journeys').Journeys;
   /** Houses of trade. See traders/. */ traders?: import('./traders').Traders;
   /** The days that peoples keep. See feasts/. */ feasts?: import('./feasts').Feasts;
+  /** The largest and the longest so far. See records.ts. */ records?: import('./records').Records;
   /** Games, and the meetings where realms play them. See games/. */ play?: import('./games').Play;
   /** Things with a name and a past. See relics/. */ relics?: import('./relics').Hoard;
   /** Masters, pupils and what was lost with them. See learning/. */ learning?: import('./learning').Learning;

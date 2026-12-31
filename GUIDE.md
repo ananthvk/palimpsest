@@ -15,7 +15,7 @@ This guide covers everything in the game as of 31 December 2026.
 
 ## The idea behind it
 
-Nothing is scripted. No empire is placed on the map, and no war is planned for a certain year. The world has land, weather and 83 laws, such as "people move to where there is food" and "soldiers who are not paid become a problem". The laws act year after year, all over the map, and history is what comes out.
+Nothing is scripted. No empire is placed on the map, and no war is planned for a certain year. The world has land, weather and 84 laws, such as "people move to where there is food" and "soldiers who are not paid become a problem". The laws act year after year, all over the map, and history is what comes out.
 
 The laws feed each other. Here is one chain that can really happen:
 

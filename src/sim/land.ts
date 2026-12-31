@@ -1,5 +1,6 @@
 // Laws of the land: climate, food, people, disease, knowledge, custom and belief. All of it works
 // cell by cell from what the neighbours are doing. Nothing here knows what an empire is.
+import { gatheringName, splitName, type Newborn } from './faithwords';
 import { faithKind } from './faithkinds';
 import { hook } from './hooks';
 import { spared } from './food/hauling';
@@ -960,16 +961,11 @@ export function foundFaith(
       : how === 'syncretic' && parents[1]
         ? `${parents[0].god}-${parents[1].god}`
         : godName(w, w.langs, cu.lang);
+  const born: Newborn = { cell, who, god, kind, hier, milit: mil, toler };
   let name =
     how === 'schism' && p && !p.folk
-      ? pick(w, [
-          `Reformed ${p.name}`,
-          `${cu.adj} ${p.name}`,
-          `Old ${p.name}`,
-          `${faithName(w, w.langs, cu.lang, who)}`,
-          `${p.name} of ${landName(w.langs, cu.lang, cu.name)}`,
-        ])
-      : how === 'syncretic'
+      ? splitName(w, born, p, cu.adj, landName(w.langs, cu.lang, cu.name))
+      : how === 'syncretic' && chance(w, 0.4)
         ? faithName(
             w,
             w.langs,
@@ -979,13 +975,9 @@ export function foundFaith(
               .map((x, i) => (i ? x.slice(-3) : x.slice(0, 4)))
               .join(''),
           )
-        : pick(w, [
-            faithName(w, w.langs, cu.lang, who),
-            faithName(w, w.langs, cu.lang, god),
-            `Church of ${god}`,
-            `Way of ${who}`,
-            `Path of ${god}`,
-          ]);
+        : chance(w, 0.35)
+          ? faithName(w, w.langs, cu.lang, chance(w, 0.5) ? who : god)
+          : gatheringName(w, how === 'syncretic' ? { ...born, god: god.split('-')[rint(w, 2)] } : born);
   if (name === who) name = `Way of ${who}`;
   if (name.length > 26 || w.religions.some(r => r?.name === name)) {
     name = faithName(w, w.langs, cu.lang, personName(w, w.langs, cu.lang, fem));

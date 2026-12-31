@@ -6,6 +6,23 @@ import { isReal } from './real';
 import { disk, invent } from './land';
 import type { City, Polity, World } from './types';
 
+/** What ends a wonder, by what the town around it is going through. */
+function endOfWonder(w: World, c: City): string {
+  const m = w.m;
+  const i = c.cell;
+  const o = w.own[i] ? w.pol[w.own[i]] : null;
+  const ends: [string, number][] = [
+    ['lost to fire', 0.3 + m.tinder[i] + (o?.wars ? 0.5 : 0)],
+    ['pulled down for its stone', 0.2 + (c.pop > 60 ? 0.6 : 0) + (o && o.gold < 0 ? 0.8 : 0)],
+    ['brought down by neglect', 0.2 + (c.pop < 15 ? 1 : 0)],
+    ['wrecked by a crowd', w.unrest[i] * 1.5],
+    ['shaken down', m.fault[i] * 0.8],
+    ['undermined by the river', m.flux[i] > 14 ? 0.5 : 0],
+    ['eaten away by the salt wind', m.coast[i] ? 0.4 : 0],
+    ['split by frost', m.temp[i] < 0.35 ? 0.6 : 0],
+  ];
+  return wpick(w, ends, q => q[1])![0];
+}
 export type WonderKind = 'temple' | 'learning' | 'garden' | 'harbour' | 'glory';
 export interface Wonder {
   name: string;
@@ -96,7 +113,7 @@ export function wonders(w: World) {
       }
       if (age > 90 && chance(w, 0.0006 + 0.004 * w.unrest[i])) {
         q.gone = w.year;
-        q.fate = pick(w, ['lost to fire', 'pulled down for its stone', 'brought down by neglect']);
+        q.fate = endOfWonder(w, c);
         ev(w, 'city', age > 400 ? 2 : 1, `The ${q.name} ${are(q.name)} ${q.fate} after ${age} years`, i);
         continue;
       }

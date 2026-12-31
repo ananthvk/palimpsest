@@ -1,3 +1,4 @@
+import { outcome } from './outcome';
 // What happened, and what each side says happened. A war is remembered by those who lost it as well as those who won. The
 // numbers grow with every telling, faster where nobody wrote them down, and the reasons improve.
 import { know } from '../sim/core';
@@ -117,7 +118,7 @@ const told = (w: World, W: War): BelievedD => {
     name: W.name,
     from: W.from,
     to: W.to,
-    real: `${A.name} attacked ${D.name} in ${W.from}. It lasted ${long} ${long === 1 ? 'year' : 'years'} and cost ${people(W.dead)} dead. ${W.result}.${omen ? ` ${omen.by} had been told: "${omen.say}."` : ''}`,
+    real: `${A.name} attacked ${D.name} in ${W.from}. It lasted ${long} ${long === 1 ? 'year' : 'years'} and cost ${people(W.dead)} dead. ${outcome(w, W)}.${omen ? ` ${omen.by} had been told: "${omen.say}."` : ''}`,
     tellings: [telling(w, A, D, W, 'a'), telling(w, D, A, W, 'd')],
   };
 };

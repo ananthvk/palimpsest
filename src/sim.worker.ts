@@ -14,6 +14,7 @@ import { local } from './sim/nature';
 import { POWERS, PW, type Act } from './sim/powers';
 import { freeze, freezeLight, thaw, type Frozen } from './sim/snapshot';
 import { F, P, cellsOf, index, know, upper } from './sim/core';
+import { outcome } from './game/outcome';
 import { advise, PAN_FIRST, choosePeople, openPantheon, perform } from './sim/pantheon';
 import { nearCity } from './sim/land';
 import { formOf } from './sim/forms';
@@ -1063,7 +1064,10 @@ function records(): { t: string; s: string }[] {
   }
   const lw = top(w.wars, x => (x.to || y) - x.from);
   if (lw) {
-    R.push({ t: 'Longest war', s: `The ${lw.name} lasted ${(lw.to || y) - lw.from} years. ${lw.result}` });
+    R.push({
+      t: 'Longest war',
+      s: `The ${lw.name} lasted ${(lw.to || y) - lw.from} years. ${outcome(w, lw)}`,
+    });
   }
   const vw = top(w.pol, x => x.warsWon);
   if (vw) R.push({ t: 'Most victorious realm', s: `${p(vw)} won ${vw.warsWon} wars` });

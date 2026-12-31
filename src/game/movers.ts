@@ -2,6 +2,7 @@
 import { inYears } from '../sim/words/time';
 import { PAGE } from '../words/pages';
 import type { Told } from './shapes';
+import { heads } from '../sim/amounts';
 import { gainOf } from '../sim/magic';
 import { know, the, upper, P, V } from '../sim/core';
 import { hash } from '../sim/rng';
@@ -79,7 +80,7 @@ export function host(w: World, id: number): Told | null {
   const r = p.ruler;
   const men = Math.round(p.man);
   const lines = [
-    `${P(p)} can call up about ${men > 0 ? `${men.toLocaleString('en')},000` : PAGE.aFewHundred} people`,
+    `${P(p)} can call up about ${men > 0 ? heads(men) : PAGE.aFewHundred} people`,
     `Sent by ${title(p.gov, r.fem)} ${r.name}, ${w.year - r.born} years old${r.mart > 0.72 ? ', who is good at war' : r.mart < 0.28 ? ', who is bad at war' : ''}`,
   ];
   if ((p.hired ?? 0) > w.year) lines.push('Some of them are hired swords');

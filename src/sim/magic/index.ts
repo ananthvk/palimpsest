@@ -150,7 +150,7 @@ function add(w: World, c: Culture, i: number, q: Pick<Art, 'source' | 'method' |
   };
   g.arts.push(a);
   (g.skill[c.id] ??= {})[a.id] = 0.12;
-  (g.lore[c.id] ??= {})[a.id] = begin(w, words(w, i));
+  (g.lore[c.id] ??= {})[a.id] = begin(w, i, words(w, i));
   return a;
 }
 /** The part of a table that a source allows. Everything else would not work, however hard it was tried. */
@@ -266,7 +266,7 @@ function practise(w: World, c: Culture, i: number) {
       (1 + 0.5 * school) *
       (c.pop > 60 ? 1 : 0.5);
     mine[a.id] = clamp(v + grow * (1.1 - v) - (c.cells < 6 ? 0.03 : 0) - (ban < 1 ? 0.02 : 0));
-    const l = ((g.lore[c.id] ??= {})[a.id] ??= begin(w, words(w, i)));
+    const l = ((g.lore[c.id] ??= {})[a.id] ??= begin(w, i, words(w, i)));
     if (mine[a.id] <= 0) {
       delete mine[a.id];
       delete g.lore[c.id][a.id];
@@ -309,7 +309,7 @@ function practise(w: World, c: Culture, i: number) {
       MAGIC.wild * num(w, 'magic.wild') * (1.5 - graspOf(w, c.id, a.id)) * (1.6 - 0.6 * left(w, i));
     if (mine[a.id] > 0.5 && chance(w, risk * mine[a.id] * (1.3 - c.tr[3]))) {
       loose(w, a, i);
-      blame(w, l, c, a.source);
+      blame(w, l, c, i, a.source);
     }
     if (p && ban < 1 && chance(w, 0.02)) {
       ev(

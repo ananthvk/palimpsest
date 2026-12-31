@@ -8,7 +8,7 @@ import { cap, personName, wordFor, type Concept } from '../language';
 import { chance, hash, hash01, pick, rint, rnd, wpick } from '../rng';
 import { num } from '../rules';
 import { TK } from '../tech';
-import type { City, Culture, Polity, World } from '../types';
+import type { City, Culture, Polity, Rel, World } from '../types';
 import { AIMS, GROUNDS, ODD, THINGS, type AimKey, type GroundKey, type ThingKey } from './kinds';
 import { heldThere, itSpreads, madeUp } from './told';
 
@@ -130,6 +130,36 @@ export function sentence(g: Pick<Game, 'ground' | 'thing' | 'aim'>): string {
   const with_ = g.thing === 'none' ? a.wins.replace(/, with THING,/, '') : a.wins.replace('THING', THINGS[g.thing].name);
   return `it is played ${GROUNDS[g.ground].name}, and whoever ${with_} has won`;
 }
+/** How a rule gets lost between two peoples, by how they came to meet and whether they understand each other. */
+function misheard(w: World, c: Culture, g: Game): string[] {
+  const from = w.cultures[g.cul];
+  const ours = w.alive.map(id => w.pol[id]).filter(p => p.cul === c.id);
+  const met = (yes: (r: Rel) => unknown) => ours.some(p => [...p.relto].some(([q, r]) => w.pol[q].cul === from.id && yes(r)));
+  const fought = w.active.some(x => {
+    const has = (side: number[], cul: number) => side.some(q => w.pol[q].cul === cul);
+    const { a, d } = w.wars[x];
+    return (has(a, c.id) && has(d, from.id)) || (has(d, c.id) && has(a, from.id));
+  });
+  return [
+    'They had come late, and got the point of it wrong',
+    ...(c.lang !== from.lang ? [`One word of the ${C(from)} means something else in their language`] : ['They were told, and thought it was a joke']),
+    ...(fought ? [`It was taught by prisoners, who had their reasons to leave things out`] : []),
+    ...(met(r => r.tie) ? ['A wedding guest explained it, after the wedding'] : []),
+    ...(met(r => r.op < -0.3) ? [`Doing it the way the ${C(from)} do was out of the question`] : []),
+    ...(c.tr[2] > 0.6 ? ['They tried it the right way once, and got bored'] : []),
+    ...(c.tr[1] > 0.6 ? ['A priest looked at the rules, and took one out'] : []),
+  ];
+}
+/** Why the thing they play with is another one. */
+function swapped(w: World, c: Culture, was: ThingKey, now: ThingKey): string[] {
+  return [
+    'having lost the other thing',
+    'which hurts more',
+    ...(was === 'sack' ? ['because the grain was eaten'] : was === 'torch' ? ['since the fire'] : was === 'boat' ? ['because the boat was needed'] : []),
+    ...(now === 'none' ? ['because nobody had brought the other thing'] : now === 'head' ? ['which looks like somebody they know'] : []),
+    ...(c.tr[3] > 0.6 ? ['because the other thing was not allowed'] : []),
+  ];
+}
 /** Watching is not the same as understanding. One part of the game comes out differently. */
 function bend(w: World, c: Culture, g: Game): Game {
   const q = { ground: g.ground, thing: g.thing, aim: g.aim, side: g.side, odd: [...g.odd] };
@@ -150,26 +180,22 @@ function bend(w: World, c: Culture, g: Game): Game {
     if (to.length) {
       q.aim = pick(w, to);
       q.side = sizes(w, q.aim);
-      bent = pick(w, [
-        'They had come late, and got the point of it wrong',
-        'The one who explained it had drunk with both sides',
-        'They thought that the winners were the losers, and prefer it that way',
-      ]);
+      bent = pick(w, misheard(w, c, g));
     }
   } else if (how === 2) {
     const to = GROUNDS[g.ground].things.filter(k => k !== g.thing && THINGS[k].aims.includes(g.aim));
     if (to.length) {
       q.thing = pick(w, to);
-      bent = `They play it with ${THINGS[q.thing].name}, ${pick(w, ['having lost the other thing', 'because the other thing seemed a waste', 'which hurts more'])}`;
+      bent = `They play it with ${THINGS[q.thing].name}, ${pick(w, swapped(w, c, g.thing, q.thing))}`;
     }
   }
   if (!bent) {
     const k = oddFor(w, c, g.odd);
     q.odd = [k];
     bent = pick(w, [
+      ...misheard(w, c, g),
       'They kept everything except the one rule that mattered',
       'They found one of the rules ridiculous, and put in one of their own, which is not',
-      'One rule was lost on the way, and a better one had been lying around',
     ]);
   }
   return add(w, c, { ...q, from: g.id, bent }, 0.25);

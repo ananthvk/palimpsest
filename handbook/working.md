@@ -44,6 +44,7 @@ Each script says on its first lines what it does and how to call it.
 | --- | --- |
 | Is history believable and stable? | `score.ts`, `stability.ts`, `extremes.ts`, `giants.ts`, `realm-ends.ts` |
 | Did a law change what it should? | `ripple.ts`, `law.ts`, `laws-cost.ts` |
+| What does one number in a law really change? | `sweep.ts` turns it over many worlds and marks only what luck does not explain |
 | Which numbers for a law are best? | `tune.ts` tries many at once and checks the winner on worlds it has not seen |
 | Do powers and modes play well? | `playtest.ts`, `pantheon.ts`, `pace.ts`, `duel.ts`, `powers.ts`, `trial.ts` |
 | Does the text repeat? | `stale.ts`, `repeats.ts` |

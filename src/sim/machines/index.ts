@@ -4,6 +4,7 @@
 // once, and they have opinions about each other.
 import { C, P, V, cellsOf, ev, fresh, index, know, scar } from '../core';
 import { addCulture, traitsFor } from '../create';
+import { heads } from '../amounts';
 import { clamp } from '../dmath';
 import { daughter, personName } from '../language';
 import { hasMana } from '../nature';
@@ -55,8 +56,6 @@ const note = (w: World, q: Mind, s: string) => {
   q.life.push({ y: w.year, s });
   if (q.life.length > 16) q.life.splice(1, 1);
 };
-const many = (n: number) =>
-  n > 1000 ? `${(n / 1000).toFixed(1)} million` : `${Math.max(1, Math.round(n))},000`;
 const NUMBERS = ['Two', 'Three', 'Four', 'Six', 'Seven', 'Nine', 'Eleven', 'Twelve'];
 function build(w: World, p: Polity) {
   const t = w.city[p.cap] ? w.cities[w.city[p.cap]] : null;
@@ -256,7 +255,7 @@ const DEEDS: Record<Deed, (w: World, q: Mind, p: Polity) => void> = {
       w,
       'war',
       3,
-      `${q.name} puts out every light in ${P(p)}. Water stops, trains stop, and so do the hospitals. It lasts a winter, and ${many(dead)} people do not see the end of it`,
+      `${q.name} puts out every light in ${P(p)}. Water stops, trains stop, and so do the hospitals. It lasts a winter, and ${heads(dead)} people do not see the end of it`,
       p.cap,
     );
   },
@@ -334,7 +333,7 @@ function mob(w: World, q: Mind, p: Polity) {
       w,
       'war',
       2,
-      `People rise against ${q.name} in ${V(t)}. The doors are locked before they get there, because it had read their letters. ${many(dead)} die`,
+      `People rise against ${q.name} in ${V(t)}. The doors are locked before they get there, because it had read their letters. ${heads(dead)} die`,
       t.cell,
     );
   }

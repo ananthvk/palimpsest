@@ -1,6 +1,7 @@
 // The stories a city tells about itself. Each one grows from something that really happened there: a sack, a sickness, a
 // buried town, a change of faith. `truth` is that event, read off the records. `said` is what people have made of it since,
 // so it is always told as something people say. The older the event, the further the story has walked from it.
+import { heads } from '../sim/amounts';
 import { the } from '../sim/core';
 import { disk } from '../sim/land';
 import { personName } from '../sim/language';
@@ -502,7 +503,7 @@ function seeds(w: World, c: City): Seed[] {
   for (const q of w.lairs ?? []) {
     if (!near.has(q.cell) || q.since > end) continue;
     const beast = w.m.nat?.beasts[q.beast]?.name.toLowerCase() ?? 'beast';
-    const dead = q.dead >= 1 ? ` It has killed about ${Math.round(q.dead)},000 people.` : '';
+    const dead = q.dead >= 1 ? ` It has killed about ${heads(q.dead)} people.` : '';
     if (q.gone && q.by) {
       add(
         'slain',

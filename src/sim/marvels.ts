@@ -1,6 +1,7 @@
 // The rare and the personal: people who change things, realms at their best, and whole peoples on the road.
 import { hooks } from './hooks';
 import { QUESTIONS, view, type QuestionKey } from './thought/questions';
+import { heads } from './amounts';
 import { apart } from './around';
 import { L as Law } from './laws';
 import { isReal, realAdjective, realmName } from './real';
@@ -419,10 +420,10 @@ function exodus(w: World) {
       'culture',
       n > 120 ? 2 : 1,
       fresh(w, [
-        `${alien ? 'Persecuted for their faith' : `Tired of being ruled by strangers`}, ${n > 1000 ? `${(n / 1000).toFixed(1)} million` : `${Math.round(n)},000`} of the ${C(cu)} leave ${nearCity(w, i)} on foot. Those who live reach ${nearCity(w, to)}`,
-        `${n > 1000 ? `${(n / 1000).toFixed(1)} million` : `${Math.round(n)},000`} of the ${C(cu)} walk out of ${nearCity(w, i)}, where ${alien ? 'their prayers were a crime' : 'the orders came in another language'}. ${nearCity(w, to)} takes in those who arrive`,
-        `The road from ${nearCity(w, i)} to ${nearCity(w, to)} is full of the ${C(cu)}, ${n > 1000 ? `${(n / 1000).toFixed(1)} million` : `${Math.round(n)},000`} of them. ${alien ? 'They carry their altars' : 'They carry their doors'}`,
-        `${alien ? 'Forbidden to pray' : 'Ruled by people who never learned their names'}, ${n > 1000 ? `${(n / 1000).toFixed(1)} million` : `${Math.round(n)},000`} of the ${C(cu)} give up on ${nearCity(w, i)} and start again near ${nearCity(w, to)}`,
+        `${alien ? 'Persecuted for their faith' : `Tired of being ruled by strangers`}, ${heads(n)} of the ${C(cu)} leave ${nearCity(w, i)} on foot. Those who live reach ${nearCity(w, to)}`,
+        `${heads(n)} of the ${C(cu)} walk out of ${nearCity(w, i)}, where ${alien ? 'their prayers were a crime' : 'the orders came in another language'}. ${nearCity(w, to)} takes in those who arrive`,
+        `The road from ${nearCity(w, i)} to ${nearCity(w, to)} is full of the ${C(cu)}, ${heads(n)} of them. ${alien ? 'They carry their altars' : 'They carry their doors'}`,
+        `${alien ? 'Forbidden to pray' : 'Ruled by people who never learned their names'}, ${heads(n)} of the ${C(cu)} give up on ${nearCity(w, i)} and start again near ${nearCity(w, to)}`,
       ]),
       to,
     );

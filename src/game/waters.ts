@@ -2,6 +2,7 @@
 // its own tongue from what it sees when it stands there. So two shores call the same water two things, and the map shows
 // the name that most people use. On the real Earth, and in worlds from books, the known names stand.
 import { PHRASE } from '../sim/words/phrases';
+import { heads } from '../sim/amounts';
 import { apart, eastOf } from '../sim/around';
 import { C, P, V } from '../sim/core';
 import { packOf } from '../sim/fiction';
@@ -286,7 +287,7 @@ export function waterPage(w: World, id: number): WaterD | null {
   const live = q.shore.reduce((s, i) => s + w.pop[i], 0);
   const facts = [
     river ? `It is ${q.cells.length} provinces long, from the hills to the ${m.down[q.mid] >= 0 ? 'sea' : 'edge of the world'}` : SIZE.find(([n]) => q.cells.length >= n)![1],
-    live < 1 ? 'Nobody lives on its shore' : `${live >= 1000 ? `${(live / 1000).toFixed(1)} million` : `${Math.round(live)},000`} people live ${river ? 'along it' : 'on its shore'}`,
+    live < 1 ? 'Nobody lives on its shore' : `${heads(live)} people live ${river ? 'along it' : 'on its shore'}`,
     ...(lanes.length ? [`${lanes.length} ${lanes.length === 1 ? 'trade route crosses' : 'trade routes cross'} it`] : []),
     ...(temp < 0.2 ? ['It freezes over in winter'] : []),
   ];

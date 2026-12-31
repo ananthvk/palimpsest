@@ -8,6 +8,17 @@ Newest first. What changed, why, what was learned. Older work is in `git log`, w
 - **Found on the way:** the proverbs about a drowned ruler and about the cousin with the mushrooms waited for sentences that had been reworded, and were never told. A play about a realm that was swallowed peacefully could not name who took it. Both work again. `pages.mjs`, `look.mjs`, `controls.mjs`, `title.mjs` and `steps.mjs` could not get past the title page since it was redesigned, and do now.
 - No world changed: the fingerprints of nine worlds over 500 years are the same as before.
 
+## Fewer short lists, and numbers of people said one way
+- A rule of magic now comes from what was there that day (`src/sim/magic/rites.ts`): the way the sea lies, the weather of the country, a tradesman of the nearest town, a dead ruler. All of it is read off the province.
+- Whoever marries into a ruling house, or meets a ruler outside the marriage, comes from what the realm has: a judge only where there is written law, an envoy only from a friend.
+- Gangs are named after the hill, ford or marsh they live by. New worlds beyond the sky are named the way the people name towns.
+- A game is misheard for a reason: another language, a war, a wedding, a priest.
+- The second and later people to change their mind about a question no longer repeat the first one’s sentence. They say whom they had it from and how late they are.
+- On a flat world, children no longer ask why nobody falls off.
+- Machines and beasts on a throne no longer show human vices, such as a dinner that lasts a month.
+- All sentences with thousands of people use `heads` in `src/sim/amounts.ts`. Before, a large number could come out as 14734,000.
+- `scripts/sweep.ts` turns one number of a law up and down over many worlds and marks only what luck does not explain. Learned: three worlds move by up to seven points by luck alone.
+
 ## Titles of pictures come from who was painted
 - Pictures of rulers, gods, battles, bad years, plants and beasts had three or four titles to pick from. `src/sim/art/sitters.ts` now weighs what fits: a ruler who lost looks away, a hungry war is remembered by its soup, a god who bears a sword belongs to a faith that does.
 - Score of the last version: 91.2, was 89.7. The longest time without a great event fell from 381 to 116 years, mostly thanks to the records. No contradictions.

@@ -1,6 +1,7 @@
 // The late age. When there is nothing left to invent, the question becomes whether anyone can stop.
 import { SIGN } from './words/signs';
 import { END } from './words/endings';
+import { heads } from './amounts';
 import { clamp } from './dmath';
 import { chance, hash, pick, rint, rnd, wpick } from './rng';
 import { P, V, scar, cellsOf, ev, fresh, index, learn, setFood } from './core';
@@ -10,6 +11,7 @@ import { foul } from './after/poison';
 import { takeCover } from './after/shelters';
 import { peace } from './war';
 import { wordFor } from './language';
+import { marksOf, thingsAt } from './placewords';
 import type { World } from './types';
 
 export interface Late {
@@ -167,7 +169,7 @@ function ruin(w: World, a: number, d: number) {
       w,
       'city',
       2,
-      `${V(c)}, home to ${c.pop / 0.12 > 1000 ? `${(c.pop / 120).toFixed(1)} million` : `${Math.max(1, Math.round(c.pop / 0.12))},000`}, is gone`,
+      `${V(c)}, home to ${heads(c.pop / 0.12)}, is gone`,
       c.cell,
     );
   }
@@ -369,20 +371,8 @@ function arks(w: World) {
     name = wordFor(
       w.langs,
       w.cultures[p.cul].lang,
-      pick(w, [
-        'sun',
-        'river',
-        'mother',
-        'new',
-        'island',
-        'valley',
-        'forest',
-        'star',
-        'great',
-        'white',
-        'red',
-        'wind',
-      ] as const),
+      // A new world is named like a new town, after what the people on board grew up beside.
+      pick(w, k % 2 ? marksOf(w, c.cell) : thingsAt(w, c.cell)),
     ).replace(/^./, x => x.toUpperCase());
   }
   (l.homes ??= []).push({
@@ -399,16 +389,12 @@ function arks(w: World) {
     w,
     'tech',
     l.arks === 1 ? 3 : 2,
-    `${l.arks === 1 ? 'The first ark' : `Ark number ${l.arks}`} rises from ${V(c)} with ${n},000 people aboard, bound for a light they have named after ${star}. ${pick(w, ['No one now living will see it arrive', 'The whole city stands on its roofs', 'They took seeds, songs and one very old tree'])}`,
+    `${l.arks === 1 ? 'The first ark' : `Ark number ${l.arks}`} rises from ${V(c)} with ${heads(n)} people aboard, bound for a light they have named after ${star}. ${pick(w, ['No one now living will see it arrive', 'The whole city stands on its roofs', 'They took seeds, songs and one very old tree'])}`,
     p.cap,
   );
 }
 /** How many thousands each kind of world can feed. */
 const ROOM = [4e5, 1.6e5, 6e4, 3e4];
-const many = (n: number) =>
-  n > 999
-    ? `${n > 9999 ? Math.round(n / 1000) : (n / 1000).toFixed(1)} million`
-    : `${Math.max(1, Math.round(n))},000`;
 /** The worlds the arks reached. They grow, change their minds about us, and remember what we forget. News is slow until there is a door. */
 function beyond(w: World) {
   const l = w.late;
@@ -435,7 +421,7 @@ function beyond(w: World) {
           w,
           'tech',
           3,
-          `The ark of the ${h.from} has landed. After ${w.year - h.left} years, ${h.n},000 people have a new sky. They call the place ${h.name}. ${['There is grass on it, or something that has agreed to be grass', 'It is nearly all sea', 'It is dry from pole to pole', 'It is white, and it stays white'][h.kind]}`,
+          `The ark of the ${h.from} has landed. After ${w.year - h.left} years, ${heads(h.n)} people have a new sky. They call the place ${h.name}. ${['There is grass on it, or something that has agreed to be grass', 'It is nearly all sea', 'It is dry from pole to pole', 'It is white, and it stays white'][h.kind]}`,
           at,
         );
       }
@@ -448,7 +434,7 @@ function beyond(w: World) {
         w,
         'tech',
         2,
-        `The door to ${h.name} goes dark. ${many(h.n)} people on the other side can only wonder what happened here`,
+        `The door to ${h.name} goes dark. ${heads(h.n)} people on the other side can only wonder what happened here`,
         at,
       );
     }
@@ -458,7 +444,7 @@ function beyond(w: World) {
         w,
         'trade',
         3,
-        `The door to ${h.name} opens. ${many(h.n)} people live on the other side. ${fresh(w, ['The first thing through is a man asking the price of cheese', 'Both sides had prepared a speech, and neither can follow the other', 'They have kept our old songs, and the tunes are all wrong', 'A child walks through first, because no one thought to stop her', 'The customs office opens the same afternoon'])}`,
+        `The door to ${h.name} opens. ${heads(h.n)} people live on the other side. ${fresh(w, ['The first thing through is a man asking the price of cheese', 'Both sides had prepared a speech, and neither can follow the other', 'They have kept our old songs, and the tunes are all wrong', 'A child walks through first, because no one thought to stop her', 'The customs office opens the same afternoon'])}`,
         at,
       );
     }
@@ -544,9 +530,9 @@ function beyond(w: World) {
             'culture',
             1,
             fresh(w, [
-              `${many(n)} people of ${V(c)} pack up and walk to ${h.name}. It takes them an afternoon`,
-              `The queue for ${h.name} goes twice round ${V(c)}. ${many(n)} go through`,
-              `${many(n)} leave ${V(c)} for ${h.name}, where there is said to be room`,
+              `${heads(n)} people of ${V(c)} pack up and walk to ${h.name}. It takes them an afternoon`,
+              `The queue for ${h.name} goes twice round ${V(c)}. ${heads(n)} go through`,
+              `${heads(n)} leave ${V(c)} for ${h.name}, where there is said to be room`,
             ]),
             c.cell,
           );

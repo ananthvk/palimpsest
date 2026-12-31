@@ -6,6 +6,7 @@ Fixed since 2026-12-31, seal `fa5c433530`. A plus after a commit means that the 
 
 | When (UTC) | Level | What had changed | Commit | Simulation | Score | Worst world | Change of the same seeds (95%) | Verdict | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| [2026-12-31 14:04](runs/2026-12-31-1404-4dabaed-normal.json) | normal | Mankind grows after steam | 4dabaed | `f7907c6bc2` | 96.5 | 92 | 0.2 (-0.3 to 0.8) | worse | Duller: giants that fell within a century, from 5.20 to 4.27. Better: fastest fifty years of growth after steam, % a year, from 0.312 to 0.625 |
 | [2026-12-31 13:32](runs/2026-12-31-1332-08ef99e-normal.json) | normal | Fields give 2.5 times as much once engines, power and made fertiliser reach them, children live once there is medicine, the sea takes four times as much dirt | 08ef99e+ | `dd83c7bb3f` | 96.4 | 92 | 0.1 (-0.6 to 0.8) | broken | fantasy 1 has believers in a faith that is gone, in 1220: Path of Umun |
 | [2026-12-31 13:15](runs/2026-12-31-1315-08ef99e-deep.json) | deep | Dead towns lose their trade, and nobody crowns the dying | 08ef99e | `5a7e296837` | 96.0 | 87 |  | broken | Something runs away in earth 107, w.cities.*.fed: 45 1.5e+2 4.8e+2 1.5e+3. Something runs away in earth 110, w.pol.*.gold: 22 1.6e+2 8.0e+2 4.7e+3. magic 108 has a ruler over a hundred years old, in 1060: Osus of Leash of Acanfeis (181), 110. Something runs away in generated 107, w.pol.*.gold: 1.2e+2 6.1e+2 1.9e+3 5.6e+3. earth 202 has land that belongs to a dead realm, in 1360: Republic of Kramo |
 | [2026-12-31 12:55](runs/2026-12-31-1255-c6a41f0-normal.json) | normal | Dead towns lose their trade the same year, nobody crowns the dying, very old rulers die, the sea counts its dirt as a share | c6a41f0+ | `5a7e296837` | 96.2 | 92 |  | broken, accepted | Accepted: The two rulers over a hundred were given back up to forty years by a god, which the judges of V1 do not know. magic 2 has a ruler over a hundred years old, in 640: Zikuth of Seemithish Principality (85), 118. magic 3 has a ruler over a hundred years old, in 1420: Zongnaa II of Holy State of Nomonza (196), 111 |
@@ -13,11 +14,11 @@ Fixed since 2026-12-31, seal `fa5c433530`. A plus after a commit means that the 
 
 ## Level normal, number by number
 
-The run of 2026-12-31 13:32 at 08ef99e, held against that of 2026-12-31 12:55 at c6a41f0. Each world by itself stands in [the file of the run](runs/2026-12-31-1332-08ef99e-normal.json).
+The run of 2026-12-31 14:04 at 4dabaed, held against that of 2026-12-31 12:55 at c6a41f0. Each world by itself stands in [the file of the run](runs/2026-12-31-1404-4dabaed-normal.json).
 
 | Mean of | All 30 worlds | Before | earth, 1500 years | magic, 1500 years | fantasy, 1500 years | generated, 1500 years |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Score** | 96 | 96 | 96 | 94 | 96 | 97 |
+| **Score** | 96 | 96 | 96 | 94 | 98 | 97 |
 | growth of mankind before steam, % a year | 0.18 | 0.18 | 0.18 | 0.19 | 0.19 | 0.17 |
 | fastest fifty years of growth after steam, % a year | 0.62 | 0.31 | 0.62 | 0.92 | 0.53 | 0.47 |
 | worst fall within a century, % of mankind lost | 6.28 | 6.48 | 6.15 | 6.27 | 7.57 | 5.97 |
@@ -69,7 +70,7 @@ Over 30 pairs of the same seed before and after. The true mean lies in the inter
 
 | | Mean change | Median | Standard deviation | 95% interval | Worst world | Worlds that gained |
 | --- | --- | --- | --- | --- | --- | --- |
-| **Score** | +0.11 | +0.02 | 1.78 | −0.55 to +0.78 | −4.79 (fantasy 1) | 50% |
+| **Score** | +0.25 | +0.02 | 1.53 | −0.32 to +0.82 | −3.83 (earth 11) | 50% |
 | Drama: great events in a century | +0.35 | +0.20 | 0.58 | +0.13 to +0.56 | −0.67 (earth 13) | 67% |
 | Drama: longest time without one, years | +0.30 | +0.00 | 1.21 | −0.15 to +0.75 | +0.00 (earth 1) | 7% |
 | Drama: changes of the largest realm in 1000 years | +0.36 | +0.00 | 3.01 | −0.77 to +1.48 | −8.67 (magic 1) | 47% |

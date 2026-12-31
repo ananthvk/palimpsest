@@ -1,4 +1,5 @@
 // The pages the player marked, to find them again after years, or after everybody on them is dead.
+import { SAY } from '../words/screen';
 import type { Star } from '../protocol';
 import { E, useEngine, type Sel } from './engine';
 import { show } from './Inspector';
@@ -18,7 +19,7 @@ export function StarsPage() {
   return (
     <>
       <header>
-        <h2>Favourites</h2>
+        <h2>{SAY.favourites}</h2>
         <p>
           {all.length
             ? 'They are kept with the world, also when you leave it and come back.'

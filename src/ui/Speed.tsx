@@ -1,4 +1,5 @@
 // How fast time runs: a slider that covers everything from a year in ten seconds to a thousand in one, and a box for an exact number.
+import { SAY } from '../words/screen';
 import { useEffect, useRef, useState } from 'react';
 import { useEngine, E } from './engine';
 import { CHOICES, NOTCH, USUAL, fromSlider, readSpeed, speedWords, toSlider } from './pace';
@@ -114,7 +115,7 @@ export function Speed({ off }: { off: boolean }) {
                 showSettings(true);
               }}
             >
-              All settings
+              {SAY.allSettings}
             </button>
           </div>
         )}

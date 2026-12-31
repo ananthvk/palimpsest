@@ -1,4 +1,5 @@
 // What is on the screen while one only watches: the year, what happens, and the way out.
+import { SAY } from '../words/screen';
 import { E, useEngine } from './engine';
 import { openEvent } from './Event';
 import { plain } from './timeline/marks';
@@ -28,7 +29,7 @@ export function Watch() {
         </p>
       )}
       <div className="watchkeys">
-        <button onClick={() => E.toggle()}>{e.speed ? 'Pause' : 'Go on'}</button>
+        <button onClick={() => E.toggle()}>{e.speed ? SAY.pause : 'Go on'}</button>
         {s && <button onClick={() => lookCloser(openEvent)}>Look closer</button>}
         <button onClick={stopWatching}>Stop watching</button>
       </div>

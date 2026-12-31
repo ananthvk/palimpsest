@@ -1,5 +1,6 @@
 // Why something happened: the causes that decided it, how much each weighed, and what stands behind each of them.
 // Every earlier event that kept causes of its own can be opened in place, so a fall can be followed back for centuries.
+import { SAY } from '../words/screen';
 import { useState } from 'react';
 import type { Ev } from '../sim/types';
 import { reasons } from '../game/reasons';
@@ -42,7 +43,7 @@ function Behind({ e, deep }: { e: Ev; deep: number }) {
   return (
     <div className="earlier">
       <p>
-        <button className="when" title="Open this event" onClick={() => openEvent(e)}>
+        <button className="when" title={SAY.openEvent} onClick={() => openEvent(e)}>
           {e.y}
         </button>
         <span>

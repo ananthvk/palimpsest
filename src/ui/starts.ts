@@ -1,5 +1,6 @@
 // The ways to play, as a list. The title page and the world builder both make their buttons from it, so a new way to play
 // is one more entry here.
+import { SAY } from '../words/screen';
 import { E, makeSave, store } from './engine';
 import { WORLDS } from '../sim/laws';
 import type { Mode, Save } from '../protocol';
@@ -47,7 +48,7 @@ export const STARTS: Start[] = [
   {
     key: 'pantheon',
     mode: 'pantheon',
-    name: 'Pantheon',
+    name: SAY.pantheon,
     note: () =>
       'Four gods, one world. Choose a people, live on their worship, and win three in five souls before your rivals do.',
     look: 'wide',
@@ -56,14 +57,14 @@ export const STARTS: Start[] = [
   {
     key: 'sandbox',
     mode: 'sandbox',
-    name: 'Sandbox',
+    name: SAY.sandbox,
     note: () => 'Every power, no price. Rewind time and try again.',
     prepare: sandbox,
   },
   {
     key: 'after',
     mode: 'sandbox',
-    name: 'After the end',
+    name: SAY.afterTheEnd,
     note: () =>
       'Somebody had this world before. Their towns are ruins, their ground is poisoned, and some of their doors are still shut.',
     world: cfg => ({ ...cfg, make: { ...cfg.make, ashes: cfg.make?.ashes ?? 1.4 } }),

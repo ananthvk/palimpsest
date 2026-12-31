@@ -1,4 +1,5 @@
 // One picture of one moment. NATURE=magic or wild picks the kind of world. Usage: node scripts/look.mjs <sandbox|pantheon|oracle> <year> <out.png> [phone|wide] [zoom] [seed] [js to run first]
+import { SAY } from '../src/words/screen.ts';
 import { chromium } from 'playwright-core';
 const [
   mode = 'sandbox',
@@ -38,14 +39,14 @@ if (year === '0') {
 if (process.env.NATURE) {
   await p.getByRole('radio', { name: { magic: /magic/, wild: /nothing/ }[process.env.NATURE] }).click();
 }
-await p.getByLabel('Seed').first().fill(seed);
+await p.getByLabel(SAY.seed).first().fill(seed);
 await p
   .getByRole('button', { name: { sandbox: /Sandbox/, pantheon: /Pantheon/, oracle: /The Oracle/ }[mode] })
   .first()
   .click();
 await p.waitForFunction(() => window.elsewhen.f && !window.elsewhen.progress, null, { timeout: 90000 });
 await p.waitForTimeout(1200);
-const ok = p.getByRole('button', { name: 'Got it' });
+const ok = p.getByRole('button', { name: SAY.gotIt });
 if (await ok.count()) await ok.first().click();
 await p.evaluate(() => window.elsewhen.run(400));
 await p.waitForFunction(y => window.elsewhen.f.year >= y, +year, { timeout: 110000 });

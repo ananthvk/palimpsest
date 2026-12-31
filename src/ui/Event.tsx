@@ -1,5 +1,6 @@
 // One event, opened: what happened, where, who was involved, what led to it and what came of it. All of it is read back
 // from the chronicle and the recorded map, so it can only say what was so.
+import { SAY } from '../words/screen';
 import { Fragment, useState } from 'react';
 import type { Ev } from '../sim/types';
 import { css } from '../render/paint';
@@ -65,7 +66,7 @@ export function Lines({ list }: { list: Ev[] }) {
     <ol className="ev told">
       {list.map((x, i) => (
         <li key={i} className={`i${x.i}`}>
-          <button className="when" title="Open this event" onClick={() => openEvent(x)}>
+          <button className="when" title={SAY.openEvent} onClick={() => openEvent(x)}>
             {x.y}
           </button>
           <span>

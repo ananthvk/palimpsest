@@ -1,4 +1,5 @@
 // Ready-made worlds for the builder, and what a set of settings will mean to anyone who has to live there.
+import { SAY } from '../../words/screen';
 import type { NatureKind } from '../../sim/nature';
 import { DIALS, DIAL_KEYS, dial, type Make } from '../../sim/make';
 import { planetOf } from '../../sim/planet';
@@ -84,7 +85,7 @@ export const RECIPES: Recipe[] = [
     make: { spread: 0, peoples: 0.4, births: 1.5, temper: 1.6 },
   },
   {
-    name: 'After the end',
+    name: SAY.afterTheEnd,
     note: 'It already happened, before the first year. Mind the doors.',
     make: { ashes: 1.4, births: 1.2 },
   },

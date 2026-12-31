@@ -1,3 +1,4 @@
+import { SAY } from '../words/screen';
 import type { CityView } from '../game/shapes';
 import { payer } from './god';
 import { Teachings } from './Teachings';
@@ -186,7 +187,7 @@ export function Inspector() {
             title="Hear all its news, and stop when it ends"
             onClick={() => E.setFollow(same(e.follow, s) ? null : s)}
           >
-            {same(e.follow, s) ? 'Following' : 'Follow'}
+            {same(e.follow, s) ? SAY.following : SAY.follow}
           </button>
         )}
         {s.kind !== 'stars' && !((s.kind === 'life' || s.kind === 'drama') && !s.id) && (
@@ -199,7 +200,7 @@ export function Inspector() {
           </button>
         )}
         <Taller />
-        <button onClick={() => E.select(null)}>Close</button>
+        <button onClick={() => E.select(null)}>{SAY.close}</button>
       </div>
       <Topics page={top} />
       {e.view !== null && (
@@ -431,7 +432,7 @@ function Stars({ id }: { id: number }) {
 function Realm({ s }: { s: Sel }) {
   const d = useDetail<PolityD>(s);
   const v = d?.v ?? E.pols.get(s.id);
-  if (!v) return <p>Loading</p>;
+  if (!v) return <p>{SAY.loading}</p>;
   const c = E.culs.get(v.cul);
   const r = E.rels.get(v.rel);
   const o = v.over ? E.pols.get(v.over) : null;
@@ -694,7 +695,7 @@ const STILL: Record<string, string> = {
 function Culture({ s }: { s: Sel }) {
   const d = useDetail<CultureD>(s);
   const v = d?.v ?? E.culs.get(s.id);
-  if (!v) return <p>Loading</p>;
+  if (!v) return <p>{SAY.loading}</p>;
   const pr = v.parents.map(p => E.culs.get(p)).filter(x => !!x);
   return (
     <>
@@ -852,7 +853,7 @@ function Culture({ s }: { s: Sel }) {
 function Faith({ s }: { s: Sel }) {
   const d = useDetail<ReligionD>(s);
   const v = d?.v ?? E.rels.get(s.id);
-  if (!v) return <p>Loading</p>;
+  if (!v) return <p>{SAY.loading}</p>;
   const pr = v.parents.map(p => E.rels.get(p)).filter(x => !!x);
   return (
     <>
@@ -991,7 +992,7 @@ const whereabouts = (cell: number | undefined) =>
 function City({ s }: { s: Sel }) {
   const d = useDetail<CityD>(s);
   const v = d?.v ?? E.cities.get(s.id);
-  if (!v) return <p>Loading</p>;
+  if (!v) return <p>{SAY.loading}</p>;
   return (
     <>
       <Head

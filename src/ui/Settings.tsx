@@ -1,5 +1,6 @@
 // The settings panel. Everything here is kept in this browser and never touches a world. The map stays in sight beside it,
 // so each change can be seen as it is made.
+import { SAY } from '../words/screen';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { E, useEngine } from './engine';
 import { USUAL } from './pace';
@@ -54,13 +55,13 @@ const LOOKS: { v: Look; n: string; note: string }[] = [
 ];
 const MOTIONS: { v: Motion; n: string; note: string }[] = [
   { v: 'device', n: 'As my device asks', note: 'Follows the reduced motion setting of your device' },
-  { v: 'always', n: 'Hold still', note: 'Nothing sways, glides or marches. Time still runs' },
+  { v: 'always', n: SAY.holdStill, note: 'Nothing sways, glides or marches. Time still runs' },
   { v: 'never', n: 'Move', note: 'Things move, whatever the device asks' },
 ];
 const SIZES: { v: number; n: string }[] = [
   { v: 0.9, n: 'Small' },
   { v: 1, n: 'Normal' },
-  { v: 1.15, n: 'Large' },
+  { v: 1.15, n: SAY.large },
   { v: 1.3, n: 'Largest' },
 ];
 /** A row of buttons of which one is chosen, with a line that explains the chosen one. */
@@ -112,7 +113,7 @@ function DrawnBy() {
 function groups(): [string, SwitchLine[]][] {
   const out = new Map<string, SwitchLine[]>();
   for (const s of SWITCHES as readonly SwitchLine[]) {
-    const g = s.group ?? 'On the map';
+    const g = s.group ?? SAY.onTheMap;
     out.set(g, [...(out.get(g) ?? []), s]);
   }
   return [...out];
@@ -150,7 +151,7 @@ function Sounds() {
   const loud = recall('volume', 1);
   return (
     <section>
-      <h3>Sound</h3>
+      <h3>{SAY.sound}</h3>
       <label className="switch">
         <input type="checkbox" checked={sound.on} onChange={() => sound.toggle()} />
         <b>Music</b>
@@ -200,7 +201,7 @@ function Reset() {
       E.pace(recall('speed', USUAL));
     });
   };
-  return <button onClick={reset}>Put everything back</button>;
+  return <button onClick={reset}>{SAY.putBack}</button>;
 }
 function Panel() {
   useEngine();
@@ -215,7 +216,7 @@ function Panel() {
         ref={box}
         tabIndex={-1}
         role="dialog"
-        aria-label="Settings"
+        aria-label={SAY.settings}
         onClick={x => x.stopPropagation()}
         onKeyDown={x => {
           if (x.key !== 'Escape') return;
@@ -224,8 +225,8 @@ function Panel() {
         }}
       >
         <header>
-          <h2>Settings</h2>
-          <button onClick={close}>Close</button>
+          <h2>{SAY.settings}</h2>
+          <button onClick={close}>{SAY.close}</button>
         </header>
         <Pick name="Graphics" all={LOOKS} value={kept.look} set={setLook} />
         <Switches />

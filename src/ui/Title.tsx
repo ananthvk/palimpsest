@@ -1,4 +1,5 @@
 // The first page: what kind of world, and how to play it. One press starts. Everything finer is in the world builder.
+import { SAY } from '../words/screen';
 import { Suspense, useState } from 'react';
 import { later } from './later';
 import { ROADS, type Age, type RoadKey } from '../sim/ages';
@@ -125,7 +126,7 @@ export function Title() {
     <main className="title">
       <Backdrop kind={kind} />
       <div className="card">
-        <h1>Elsewhen</h1>
+        <h1>{SAY.title}</h1>
         <p className="lede">
           A world that writes its own history. Peoples wander, tongues drift apart, prophets quarrel and
           kingdoms rise out of a few simple laws. Watch, or meddle.
@@ -191,7 +192,7 @@ export function Title() {
           <fieldset>
             <legend className="hide">The world</legend>
             <label>
-              Seed
+              {SAY.seed}
               <span className="seed">
                 <input value={seed} maxLength={24} onChange={x => setSeed(x.target.value)} />
                 <button onClick={() => setSeed(anySeed())}>Reroll</button>
@@ -199,7 +200,7 @@ export function Title() {
             </label>
             {!world.fiction && (
               <Choice
-                name="Shape"
+                name={SAY.shape}
                 value={shape}
                 list={SHAPES.filter(s => s.key !== 'drawn').map(s => [s.key, s.name])}
                 set={v => setShape(v as Shape)}
@@ -233,7 +234,7 @@ export function Title() {
         </details>
         <BringIn />
         <p className="more">
-          <button onClick={() => showSettings(true)}>Settings</button>
+          <button onClick={() => showSettings(true)}>{SAY.settings}</button>
           <a href="https://github.com/ananthvk/palimpsest">Source code</a>
         </p>
       </div>

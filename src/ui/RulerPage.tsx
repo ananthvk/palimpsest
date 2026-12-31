@@ -1,4 +1,5 @@
 // The life of one ruler, on the throne or long buried: who they were, what they did, and what their realm became under them.
+import { SAY } from '../words/screen';
 import type { PolityD } from '../protocol';
 import type { Ev } from '../sim/types';
 import { Lines } from './Event';
@@ -47,7 +48,7 @@ export function RulerPage({ s }: { s: Sel }) {
   const e = useEngine();
   const [pol, nth] = [Math.floor(s.id / LINE), s.id % LINE];
   const d = useDetail<PolityD>({ kind: 'polity', id: pol });
-  if (!d) return <p>Loading</p>;
+  if (!d) return <p>{SAY.loading}</p>;
   const now = nth >= d.reigns.length;
   const past = d.reigns[nth];
   if (now && d.v.died) return <p>Nobody of that number ever ruled.</p>;

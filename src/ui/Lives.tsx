@@ -1,4 +1,5 @@
 // Lives beside the history: a page to pick somebody, and a page that tells their life as it happens.
+import { SAY } from '../words/screen';
 import { useEffect, useRef, useState } from 'react';
 import type { LifeD, LifeLine } from '../game/lives';
 import { E, CLOSE, useEngine, type Sel } from './engine';
@@ -205,7 +206,7 @@ function Story({ id }: { id: number }) {
   useEffect(() => {
     if (waits && E.speed && E.speed <= 0.5) E.run(0);
   }, [waits, shown?.fork?.key]);
-  if (!shown) return <p>Loading</p>;
+  if (!shown) return <p>{SAY.loading}</p>;
   const age = (shown.died || shown.year) - shown.born;
   const answer = (yes: boolean | null) => {
     if (yes !== null) E.whisper(id, yes);
@@ -349,7 +350,7 @@ function Cast({ d }: { d: LifeD }) {
             {p.role}
             {!p.died && !p.life && !d.died && (
               <button className="turn" onClick={() => followThem(`person:${d.id}:${p.id}`)}>
-                Follow
+                {SAY.follow}
               </button>
             )}
             <span>

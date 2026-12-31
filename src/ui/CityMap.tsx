@@ -1,5 +1,6 @@
 // One city from above, with its people in the streets and a year to slide. Drag to move, pinch or scroll to come closer,
 // tap a quarter, a workshop, a person or a story to ask about it.
+import { SAY } from '../words/screen';
 import { E } from './engine';
 import './css/city.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -47,7 +48,7 @@ export default function CityMap({ id, close }: { id: number; close: () => void }
       >
         <header>
           <h2>{d?.life.name ?? 'City map'}</h2>
-          <button onClick={close}>Close</button>
+          <button onClick={close}>{SAY.close}</button>
         </header>
         {d && <Town d={d} />}
       </div>

@@ -1,4 +1,5 @@
 // Pictures of the encyclopedia. node scripts/pages.mjs <earth|magic|wild> <sandbox|pantheon|oracle> <year> <wide|phone> [seed]
+import { SAY } from '../src/words/screen.ts';
 import { chromium } from 'playwright-core';
 const [kind = 'wild', mode = 'sandbox', year = '600', size = 'wide', seed = '77'] = process.argv.slice(2);
 const phone = size === 'phone';
@@ -24,7 +25,7 @@ p.on('pageerror', e => console.log('PAGE ERROR', e.message));
 await p.goto(process.env.URL ?? 'http://localhost:4173/');
 await p.waitForTimeout(1500);
 await p.getByRole('radio', { name: { earth: 'Earth', magic: /magic/, wild: /nothing/ }[kind] }).click();
-await p.getByLabel('Seed').first().fill(seed);
+await p.getByLabel(SAY.seed).first().fill(seed);
 await p
   .getByRole('button', { name: { sandbox: /Sandbox/, pantheon: /Pantheon/, oracle: /The Oracle/ }[mode] })
   .first()
@@ -37,12 +38,12 @@ if (mode === 'pantheon') {
   await p.waitForTimeout(500);
   void c;
 }
-const ok = p.getByRole('button', { name: 'Got it' });
+const ok = p.getByRole('button', { name: SAY.gotIt });
 if (await ok.count()) await ok.first().click();
 await p.evaluate(() => window.elsewhen.run(60));
 await p.waitForFunction(y => window.elsewhen.f.year >= y, +year, { timeout: 100000 });
 await p.evaluate(() => window.elsewhen.run(0));
-await p.getByRole('button', { name: 'Encyclopedia' }).click();
+await p.getByRole('button', { name: SAY.encyclopedia }).click();
 await p.waitForTimeout(1200);
 await p.screenshot({ path: out('world') });
 const tabs = await p.locator('.ency nav button').allTextContents();

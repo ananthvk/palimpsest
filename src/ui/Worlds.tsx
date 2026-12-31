@@ -1,11 +1,12 @@
 // The shelf on the title page: every world kept in this browser, to open, send or throw away.
+import { SAY } from '../words/screen';
 import { useRef, useState } from 'react';
 import type { Shelved } from '../shelf';
 import { drop, exportWorld, importWorld, openWorld, rename, useWorlds } from './worlds';
 import { millions } from './text';
 import './css/worlds.css';
 
-const WAYS = { gods: 'Gods', sandbox: 'Sandbox', pantheon: 'Pantheon', oracle: 'Oracle' };
+const WAYS = { gods: 'Gods', sandbox: SAY.sandbox, pantheon: SAY.pantheon, oracle: SAY.oracle };
 const ago = (when: number) => {
   const minutes = Math.max(0, (Date.now() - when) / 60000);
   if (minutes < 2) return 'just now';

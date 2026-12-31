@@ -1,4 +1,5 @@
 // Every law of the world on one page, built from the table in sim/rules/list.ts. Each has a switch and its own numbers.
+import { SAY } from '../words/screen';
 import { useEffect, useState } from 'react';
 import { ODDS, RULES, type Group, type Num, type Rule, type RuleKey } from '../sim/rules/list';
 import { E, useEngine } from './engine';
@@ -44,7 +45,7 @@ export function RulesPage({ close }: { close: () => void }) {
       >
         <header>
           <h2>Laws of this world</h2>
-          <button onClick={close}>Close</button>
+          <button onClick={close}>{SAY.close}</button>
         </header>
         <p>
           Everything that happens here comes out of these {KEYS.length} laws. Switch one off and the world

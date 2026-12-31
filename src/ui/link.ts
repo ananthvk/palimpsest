@@ -1,3 +1,4 @@
+import { SAY } from '../words/screen';
 import { cleanTeller } from '../sim/tellers';
 import { cleanRules } from '../sim/rules';
 // A world is its seed plus what was done to it, so a whole history fits in a link.
@@ -23,7 +24,7 @@ export const SHAPES: { key: Shape; name: string }[] = [
 export const SIZES = [
   { key: 'small', name: 'Small', w: 136, h: 86 },
   { key: 'medium', name: 'Medium', w: 176, h: 110 },
-  { key: 'large', name: 'Large', w: 224, h: 140 },
+  { key: 'large', name: SAY.large, w: 224, h: 140 },
 ];
 /** Least and most share of the map that can be land. */
 export const LAND = [0.06, 0.85];

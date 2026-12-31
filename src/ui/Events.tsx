@@ -1,4 +1,5 @@
 // The world's news of record, beside the map on screens with room for it: only what future schoolchildren will have to learn.
+import { SAY } from '../words/screen';
 import { useState } from 'react';
 import { openEvent } from './Event';
 import { useEngine } from './engine';
@@ -76,11 +77,11 @@ export function Events({ all }: { all: () => void }) {
   const list = open ? headlines(e.evs, year, 24) : [];
   let age = '';
   return (
-    <section className={`events ${open ? '' : 'shut'}`} aria-label="World events">
+    <section className={`events ${open ? '' : 'shut'}`} aria-label={SAY.worldEvents}>
       <header>
-        <h3>World events</h3>
+        <h3>{SAY.worldEvents}</h3>
         <button onClick={flip} aria-expanded={open}>
-          {open ? 'Hide' : 'Show'}
+          {open ? SAY.hide : 'Show'}
         </button>
       </header>
       {open &&
@@ -93,7 +94,7 @@ export function Events({ all }: { all: () => void }) {
               return (
                 <li key={`${v.y}${v.s}`} className={i === 0 && year - v.y < 3 ? 'new' : ''}>
                   {head && <h4>{head}</h4>}
-                  <button className="at" title="Open this event" onClick={() => openEvent(v)}>
+                  <button className="at" title={SAY.openEvent} onClick={() => openEvent(v)}>
                     <Sign k={v.k} />
                     <time>{v.y}</time>
                   </button>

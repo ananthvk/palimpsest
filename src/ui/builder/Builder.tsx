@@ -1,4 +1,5 @@
 // The world builder. Every setting of a world on one side, the land it makes on the other, drawn again after each change.
+import { SAY } from '../../words/screen';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { DIALS, cleanMake, type Dial, type Make } from '../../sim/make';
 import { NATURES } from '../../sim/nature';
@@ -69,7 +70,7 @@ export default function Builder(p: { first: MapConfig; play: Choices; close: () 
         <fieldset className="basics">
           <legend className="hide">The world</legend>
           <label>
-            Seed
+            {SAY.seed}
             <span className="seed">
               <input
                 value={seed}
@@ -104,7 +105,7 @@ export default function Builder(p: { first: MapConfig; play: Choices; close: () 
           />
           <AgePick age={cfg.age} set={age => change({ age })} />
           <Choice
-            name="Shape"
+            name={SAY.shape}
             value={cfg.shape}
             list={SHAPES.map(s => [s.key, s.name])}
             set={v => change({ shape: v as Shape })}
@@ -268,7 +269,7 @@ function Economy({ rules, set }: { rules: MapConfig['economy']; set: (r: MapConf
         <Slide
           key={s.key}
           name={s.name}
-          words={now[s.key] === 1 ? 'As usual' : now[s.key] < 1 ? s.lo : s.hi}
+          words={now[s.key] === 1 ? SAY.asUsual : now[s.key] < 1 ? s.lo : s.hi}
           at={
             now[s.key] <= 1
               ? (0.5 * (now[s.key] - s.min)) / (1 - s.min)

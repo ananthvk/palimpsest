@@ -1,3 +1,4 @@
+import { SAY } from '../words/screen';
 import { the } from '../sim/core';
 import { useEffect, useState } from 'react';
 import { E, useEngine } from './engine';
@@ -176,7 +177,7 @@ export function OraclePanel() {
                 )
               }
             >
-              New world
+              {SAY.newWorld}
             </button>
           </div>
         </>

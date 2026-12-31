@@ -1,4 +1,5 @@
 // What the player likes, kept in this browser. Nothing here touches the simulation, so it never changes a world.
+import { SAY } from '../words/screen';
 import { useSyncExternalStore } from 'react';
 
 /** Simple: still and light. Normal: gentle movement. Rich: everything. */
@@ -27,7 +28,7 @@ export const SWITCHES = [
     key: 'float',
     name: 'Cities that sway',
     note: 'Floating islands and walking towns move a little',
-    group: 'On the map',
+    group: SAY.onTheMap,
     on: { simple: false, normal: true, rich: true },
   },
   {
@@ -40,14 +41,14 @@ export const SWITCHES = [
     key: 'citylife',
     name: 'Life in city plans',
     note: 'People, carts, boats and smoke when you open a city',
-    group: 'On the map',
+    group: SAY.onTheMap,
     on: { simple: false, normal: true, rich: true },
   },
   {
     key: 'slant',
     name: 'Cities at an angle',
     note: 'City plans open as a slanted view with walls and roofs, not from straight above',
-    group: 'On the map',
+    group: SAY.onTheMap,
     on: { simple: false, normal: false, rich: false },
   },
   {
@@ -60,7 +61,7 @@ export const SWITCHES = [
     key: 'seanames',
     name: 'Names of waters',
     note: 'What the peoples on the shore call their seas, straits, bays and rivers',
-    group: 'On the map',
+    group: SAY.onTheMap,
     on: { simple: true, normal: true, rich: true },
   },
   {
@@ -96,7 +97,7 @@ export const SWITCHES = [
   {
     key: 'events',
     group: 'Beside the map',
-    name: 'World events',
+    name: SAY.worldEvents,
     note: 'The list of great events, on screens with room for it',
     on: { simple: true, normal: true, rich: true },
   },

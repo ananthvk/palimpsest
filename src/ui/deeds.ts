@@ -1,4 +1,5 @@
 // Things worth trying to bring about, or worth waiting to see. Kept in the browser, across every world.
+import { SAY } from '../words/screen';
 import { contest } from './god';
 import { nature } from '../game/nature';
 import type { Engine } from './engine';
@@ -177,7 +178,7 @@ export const DEEDS: Deed[] = [
   },
   {
     key: 'after',
-    name: 'After the end',
+    name: SAY.afterTheEnd,
     note: 'A world forgets steam in the Last War, and finds it again.',
     hint: 'Let the great powers quarrel after the atom. Then wait.',
     test: e => !!said(e, /find steam power again/) && 'someone with an old book',

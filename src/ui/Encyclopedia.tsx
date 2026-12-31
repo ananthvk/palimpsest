@@ -1,4 +1,5 @@
 // The encyclopedia of a world. Every picture is drawn on the spot from the record the simulation uses.
+import { SAY } from '../words/screen';
 import { contest } from './god';
 import { Kindred } from './Kindred';
 import { figure } from '../render/figure';
@@ -758,12 +759,12 @@ export default function Encyclopedia({ close: shut }: { close: () => void }) {
         ref={box}
         tabIndex={-1}
         role="dialog"
-        aria-label="Encyclopedia"
+        aria-label={SAY.encyclopedia}
         onClick={x => x.stopPropagation()}
       >
         <header>
-          <h2>{tab === 'world' ? 'Encyclopedia' : tabs.find(t => t[0] === tab)![1]}</h2>
-          <button onClick={shut}>Close</button>
+          <h2>{tab === 'world' ? SAY.encyclopedia : tabs.find(t => t[0] === tab)![1]}</h2>
+          <button onClick={shut}>{SAY.close}</button>
         </header>
         <TabPicker tabs={tabs} tab={tab} go={go} />
         <TabRows tabs={tabs} tab={tab} go={go} />

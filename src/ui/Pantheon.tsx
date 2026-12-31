@@ -1,3 +1,4 @@
+import { SAY } from '../words/screen';
 import { upper } from '../sim/core';
 import { useEffect, useRef, useState } from 'react';
 import { E, CLOSE, useEngine } from './engine';
@@ -140,7 +141,7 @@ function Live({ pan }: { pan: Pan }) {
                 )
               }
             >
-              New world
+              {SAY.newWorld}
             </button>
             <button onClick={() => E.start({ ...E.save!, acts: [], pick: undefined, year: 0 }, 'play')}>
               Try this one again

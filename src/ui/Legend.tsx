@@ -1,4 +1,5 @@
 // When a Pantheon game ends, its story is told back: turning points, habits, rivals. All of it is read off the record.
+import { SAY } from '../words/screen';
 import { contest } from './god';
 import { useEffect, useRef, useState } from 'react';
 import { E, useEngine } from './engine';
@@ -304,7 +305,7 @@ export function Legend() {
               );
             }}
           >
-            New world
+            {SAY.newWorld}
           </button>
           <button
             onClick={() => {

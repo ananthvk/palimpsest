@@ -1,4 +1,5 @@
 // Plays Pantheon through the real interface: presses the buttons, clicks the map. Usage: node scripts/play.mjs <url> <outdir> <seconds>
+import { SAY } from '../src/words/screen.ts';
 import { chromium } from 'playwright-core';
 const [url, dir, secs] = process.argv.slice(2);
 const b = await chromium.launch({
@@ -19,14 +20,14 @@ await p.waitForTimeout(4000);
 if (process.env.RIVALS) {
   await p.locator('select', { has: p.locator('option[value=both]') }).selectOption(process.env.RIVALS);
 }
-await btn('Pantheon').click();
+await btn(SAY.pantheon).click();
 await p.waitForSelector('.prop', { timeout: 30000 });
 await p.locator('.prop').first().click();
 await btn('Speak to').click();
 await p.waitForTimeout(800);
-await btn('Powers').click();
-await btn('Got it').click();
-await btn(process.env.SPEED ?? 'Fast').click();
+await btn(SAY.powers).click();
+await btn(SAY.gotIt).click();
+await btn(process.env.SPEED ?? SAY.fast).click();
 const t0 = Date.now();
 let n = 0;
 let shots = 0;

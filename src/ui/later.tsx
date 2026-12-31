@@ -1,5 +1,6 @@
 // Parts of the game that are fetched only when first opened. A new version of the game takes the old files away, so a
 // page left open may ask for one that is gone. It then says so, where it used to go blank.
+import { SAY } from '../words/screen';
 import { lazy, type ComponentType } from 'react';
 
 function Gone({ close }: { close: () => void }) {
@@ -10,7 +11,7 @@ function Gone({ close }: { close: () => void }) {
         <p>The game has probably been updated while you were away, or the network is out.</p>
         <p>
           <button onClick={() => location.reload()}>Load it again</button>{' '}
-          <button onClick={close}>Close</button>
+          <button onClick={close}>{SAY.close}</button>
         </p>
       </div>
     </div>

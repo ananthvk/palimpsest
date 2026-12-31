@@ -1,4 +1,5 @@
 // The book of ages, deeds, the epitaph, and the chronicle.
+import { SAY } from '../words/screen';
 import { useEffect, useRef, useState } from 'react';
 import { E, useEngine, type Sel } from './engine';
 import { openEvent } from './Event';
@@ -112,15 +113,15 @@ export function Books({ close }: { close: () => void }) {
       <div
         className="menu book"
         role="dialog"
-        aria-label="Book of ages"
+        aria-label={SAY.bookOfAges}
         onClickCapture={x => {
           if ((x.target as HTMLElement).closest('.ref, .twig, .seat')) setTimeout(close, 0);
         }}
         onClick={x => x.stopPropagation()}
       >
         <header>
-          <h2>Book of ages</h2>
-          <button onClick={close}>Close</button>
+          <h2>{SAY.bookOfAges}</h2>
+          <button onClick={close}>{SAY.close}</button>
         </header>
         <div className="rowbtn">
           <button aria-pressed={tab === 'records'} onClick={() => setTab('records')}>
@@ -197,7 +198,7 @@ export function Chronicle() {
   }
   return (
     <div className="chronicle">
-      <h2>Chronicle</h2>
+      <h2>{SAY.chronicle}</h2>
       <div className="filters">
         <select aria-label="Kind of event" value={k} onChange={x => setK(x.target.value as EvKind)}>
           {KINDS.map(x => (
@@ -227,7 +228,7 @@ export function Chronicle() {
               {x.k === 'era' ? (
                 <time>{x.y}</time>
               ) : (
-                <button className="when" title="Open this event" onClick={() => openEvent(x)}>
+                <button className="when" title={SAY.openEvent} onClick={() => openEvent(x)}>
                   {x.y}
                 </button>
               )}

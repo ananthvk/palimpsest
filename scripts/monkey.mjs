@@ -2,9 +2,10 @@
 // reports what no player should ever see: errors, "undefined", raw marks of the text engine, words that stick out of their
 // box, a page wider than the screen. Usage:
 // node scripts/monkey.mjs <url> [mode, part of its name] [wide|phone] [presses=150] [seed=1]
+import { SAY } from '../src/words/screen.ts';
 import { chromium } from 'playwright-core';
 
-const [url = 'http://localhost:4173/', mode = 'Sandbox', size = 'wide', presses = '150', seed = '1'] =
+const [url = 'http://localhost:4173/', mode = SAY.sandbox, size = 'wide', presses = '150', seed = '1'] =
   process.argv.slice(2);
 const phone = size === 'phone';
 const browser = await chromium.launch({

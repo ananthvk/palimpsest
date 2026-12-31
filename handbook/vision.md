@@ -73,7 +73,6 @@ The owner's rule of Dec 31, and it decides most arguments:
 3. **Can the player do something about it?** Watching is allowed, but every crisis should also be an invitation.
 4. **Can it be seen on the map?** Things that only exist in a panel barely exist.
 5. **Does it stay readable at speed, and on a phone?**
-
 6. **What stops it?** If the answer is nothing, it is not ready.
 7. **Is it one more row in a table?** If adding the next one would need new code, look again.
 

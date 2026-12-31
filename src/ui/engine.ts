@@ -634,11 +634,17 @@ export class Engine {
     }
     if (s && this.speed && on('captions') && this.screen === 'play') this.note(s, 'event', -1, y);
   }
+  /** The large events of the last years. A look into the past starts at a kept century, which can lie far before the year asked for. */
+  private late(): Ev[] {
+    const till = this.then ?? this.f?.year ?? 0;
+    const from = till - (this.then === null ? 10 : 110);
+    return this.evs.filter(e => e.i >= 2 && e.y > from && e.y <= till);
+  }
   ask<T>(kind: string, ref: number): Promise<T | null> {
     const id = this.n++;
     return new Promise(r => {
       this.asks.set(id, d => r(d as T | null));
-      this.post({ t: 'ask', id, kind, ref, at: this.then ?? undefined });
+      this.post({ t: 'ask', id, kind, ref, at: this.then ?? undefined, evs: kind === 'tidings' ? this.late() : undefined });
     });
   }
   /** Looks at eight possible futures of a realm. */

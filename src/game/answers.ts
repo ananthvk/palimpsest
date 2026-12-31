@@ -3,7 +3,7 @@
 import { tongueOf } from './tongue';
 import { cityHeight } from './heights';
 import { skyCourt, skyD, skyPeoples } from './sky';
-import type { World } from '../sim/types';
+import type { Ev, World } from '../sim/types';
 import { cityNames, peopleNames, realmNames } from './names';
 import { mythFor } from './myth/tell';
 import { duesOf, market, moneyMap, moneyPage, moneys } from './moneybook';
@@ -46,6 +46,7 @@ import { casePage, casesPage, realmCases, townCases } from './trials';
 import { journeyPage, journeysPage, townJourneys, worldKnown } from './journeys';
 import { classesPage, realmClasses, townClasses } from './classes';
 import { hearsayOf } from './hearsay';
+import { tidingsOf } from './tidings';
 import { realmDebts, townHouses, tradersPage } from './traders';
 import { realmCompanies } from './companies';
 import { abroad, townFlight } from './flight';
@@ -61,7 +62,8 @@ import { neighbours, pairOf } from './pair';
 import { fictionPage } from './fiction';
 import { deadBook, hostPage, returnedOf, spiritPage } from './afterlife';
 import { familyPage, marriageOf } from './family';
-export type Answer = (w: World, ref: number) => unknown;
+/** Asked about a world, about one thing in it, and with the chronicle so far for those who need it. */
+export type Answer = (w: World, ref: number, evs: Ev[]) => unknown;
 export const ANSWERS: Record<string, Answer> = {
   fiction: fictionPage,
   pair: pairOf,
@@ -159,6 +161,7 @@ export const ANSWERS: Record<string, Answer> = {
   realmCompanies,
   tradersPage,
   hearsayOf,
+  tidings: tidingsOf,
   classesPage,
   realmClasses,
   townClasses,

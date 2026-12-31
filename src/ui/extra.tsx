@@ -5,6 +5,7 @@ import { CasePage, CasesPage, RealmCases, TownCases } from './Trials';
 import { JourneyPage, JourneysPage, PeopleKnow, TownJourneys } from './Journeys';
 import { ClassesPage, RealmClasses, TownClasses } from './Classes';
 import { PeopleSay } from './Hearsay';
+import { TownHears } from './Tidings';
 import { RealmDebts, TownHouses, TradersPage } from './Traders';
 import { RealmCompanies } from './Companies';
 import { PeopleAbroad, TownFlight } from './Flight';
@@ -94,7 +95,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], [topic: string, sections: Sec
   religion: [['What they hold', [Sacred, SacredPlant, SeePart]]],
   city: [
     ['People', [LiveHere, Overheard, CityLife, TownMeets, TownCases, TownFlight, TownJourneys, TownStreets]],
-    ['Today', [Gazette, CityGuards, TownWaste, CityMinds]],
+    ['Today', [Gazette, TownHears, CityGuards, TownWaste, CityMinds]],
     ['Work and trade', [TownClasses, Market, Larder, TownHouses, TownHands]],
     ['Built and kept', [TownBuild, CityArt, TownRelics, CityNames]],
   ],

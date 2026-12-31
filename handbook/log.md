@@ -174,6 +174,14 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## News takes its time
+
+- Every town page tells what the town has heard from far away, how long it took to come, through how many peoples it passed and what it had become by then. One press shows what really happened. News that is still on the road is listed too, and how much never arrives at all.
+- `src/game/tidings.ts` works out the quickest way for a messenger from everywhere to the town: on foot, on horseback, along paved roads, by ship, by rail, along a wire, through the air. A front between two realms at war slows it down. It changes nothing in the world.
+- The page keeps the chronicle, not the worker. `ask` sends the recent large events along (`evs`). The test passed without this and the browser showed an empty list.
+- Days per province are a guess, kept in one table (`DAYS`).
+- About real peoples, news arrives late but unchanged.
+
 ## The guide for writers knows the newer systems
 
 - New chapters: people who went to look (their notes from the road, and what they told at home) and people before the court (what was heard, the verdict, the truth). The chapter on peoples has what they say about their neighbours, with the grain of truth in it.

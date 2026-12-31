@@ -645,7 +645,7 @@ async function raise(mark: (typeof keys)[number]): Promise<World | null> {
   return f ? thaw(f, m) : null;
 }
 /** Answers a question from the last century that was kept before a year. The world of today steps aside for a moment. */
-async function answerThen(id: number, kind: string, ref: number, year: number) {
+async function answerThen(id: number, kind: string, ref: number, year: number, late?: Ev[]) {
   let k = keys.length - 1;
   while (k > 0 && keys[k].y > year) k--;
   const mark = keys[k];
@@ -657,7 +657,7 @@ async function answerThen(id: number, kind: string, ref: number, year: number) {
     w = then;
     try {
       index(w);
-      data = answer(kind, ref);
+      data = answer(kind, ref, late);
     } catch {
       // Something that did not exist yet has nothing to say.
       data = null;
@@ -1005,11 +1005,11 @@ function obey(d: ToWorker) {
       send({ t: 'save', save });
       break;
     case 'ask':
-      if (d.at !== undefined && d.at < w.year) void answerThen(d.id, d.kind, d.ref, d.at);
+      if (d.at !== undefined && d.at < w.year) void answerThen(d.id, d.kind, d.ref, d.at, d.evs);
       else {
         old = null;
         index(w);
-        send({ t: 'reply', id: d.id, data: answer(d.kind, d.ref) });
+        send({ t: 'reply', id: d.id, data: answer(d.kind, d.ref, d.evs) });
       }
       break;
   }
@@ -1236,11 +1236,11 @@ function readers(c: number): CultureD['script'] {
     kept: heir.length > 0,
   };
 }
-function answer(kind: string, ref: number): unknown {
+function answer(kind: string, ref: number, late: Ev[] = []): unknown {
   if (isReal(w) && INVENTED.has(kind)) return null;
   if (OF_PEOPLES.has(kind) && livingPeoples(w)) return null;
   if (kind.startsWith('known ')) return known(kind.slice(6), ref);
-  if (ANSWERS[kind]) return ANSWERS[kind](w, ref);
+  if (ANSWERS[kind]) return ANSWERS[kind](w, ref, late);
   if (kind === 'polity') {
     const p = w.pol[ref];
     if (!p) return null;

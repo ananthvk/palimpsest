@@ -1,6 +1,6 @@
-import { outcome } from './outcome';
 // What happened, and what each side says happened. A war is remembered by those who lost it as well as those who won. The
 // numbers grow with every telling, faster where nobody wrote them down, and the reasons improve.
+import { outcome } from './outcome';
 import { know } from '../sim/core';
 import { hash } from '../sim/rng';
 import { TK } from '../sim/tech';

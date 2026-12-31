@@ -1,6 +1,6 @@
-import { outcome } from '../outcome';
 // What makes the news. Each entry looks at the world and says how large the news is, then tells it twice: as those in power
 // would like it, and as it is. A new kind of news is a new entry. The plain version may hold only what the world holds.
+import { outcome } from '../outcome';
 import { C, F, P, V, know, the } from '../../sim/core';
 import { TK } from '../../sim/tech';
 import type { Polity, War } from '../../sim/types';

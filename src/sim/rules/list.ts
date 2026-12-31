@@ -347,6 +347,20 @@ export const RULES = {
     },
     needs: 'made up',
   },
+  feasts: {
+    group: 'Peoples',
+    name: 'Feasts',
+    says: 'A people keeps the days on which the land gives something, and the days on which something happened to it. The reason is forgotten before the feast is, priests bring a new one, and whoever rules a people by force learns to fear its feast days',
+    nums: {
+      joy: [0, 6, 1, 'How much a feast takes the edge off things'],
+      remembers: [0, 3, 1, 'How often a victory, a sickness or a ruin gets a day of its own'],
+      forgets: [0, 6, 1, 'How fast people forget what a feast is for'],
+      claims: [0, 6, 1, 'How often priests take a feast over'],
+      bans: [0, 8, 1, 'How often a ruler forbids the feast of another people'],
+      riots: [0, 8, 1, 'How often a feast day under foreign rule ends in stones'],
+    },
+    needs: 'made up',
+  },
   relics: {
     group: 'Work and trade',
     name: 'Legendary things',

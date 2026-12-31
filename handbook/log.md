@@ -174,6 +174,15 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Feasts
+
+- A new law, "Feasts" (`src/sim/feasts/`). A people keeps days for what its land gives (harvest, thaw, shoals, first rain) and for what happened to it: a war won, a sickness that let go, a town lost, a ruler gone, a preacher. What is done on the day is picked from a table by its land and temper.
+- The true reason stays on record. People forget it after a few generations, later if they can write, and believe something better. Priests take a feast over for their founder. The page of a people shows what they say beside what it was.
+- Under a calendar that does not look at the sun a feast wanders through the seasons. The page says by how many days. Nobody planned a harvest feast in the snow, it comes from the calendars.
+- Rulers of another people forbid such days, and an angry town can end the day in stones.
+- The newspaper has a feast now and then, and the guide for writers has three for each people.
+- Learned: the first version put 338 riots into 1,500 years, because every ruled people could riot every fourth year. The same day now needs 40 years before it goes wrong again.
+
 ## How a people speaks
 
 - Every people now has a section "How they speak": the order of its sentences, what is said on meeting, to a guest, on parting, as an insult, when things go wrong and at a grave, word for word, and a dictionary of 100 words that can be searched. Mixed tongues say which words came from the other side.

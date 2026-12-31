@@ -1,5 +1,7 @@
 // What makes the news. Each entry looks at the world and says how large the news is, then tells it twice: as those in power
 // would like it, and as it is. A new kind of news is a new entry. The plain version may hold only what the world holds.
+import { feastsOf, keeps, type Feast } from '../../sim/feasts';
+import { CUSTOMS } from '../../sim/feasts/kinds';
 import { outcome } from '../outcome';
 import { C, F, P, V, know, the } from '../../sim/core';
 import { TK } from '../../sim/tech';
@@ -26,6 +28,9 @@ const newest = (d: Desk) =>
     .sort((a, b) => b[1] - a[1])[0];
 const sickNow = (d: Desk) => d.w.plag[d.c.cell] > 0.02;
 
+/** The feast this town's people keep best, in one year out of four, so that the paper has other things to say too. */
+const feastNow = (d: Desk): Feast | undefined =>
+  (d.w.year + d.c.id) % 4 ? undefined : feastsOf(d.w, d.w.cul[d.c.cell]).find(f => keeps(f, d.w.cul[d.c.cell]) > 0.3);
 /** The games of this town, if they were held last week. */
 const heldNow = (d: Desk) =>
   d.w.play?.meets.find(m => m.city === d.c.id && !m.died && m.last.length && d.w.year - m.last[m.last.length - 1].y < 2);
@@ -95,6 +100,26 @@ export const STORIES: Record<string, Story> = {
         [
           `The ${W.name} is over. ${W.result ? `${outcome(d.w, W)}. ` : ''}It lasted ${W.to - W.from || 'less than one'} ${W.to - W.from > 1 ? 'years' : 'year'} and cost ${dead(W.dead)} lives`,
         ],
+      ];
+    },
+  },
+  feast: {
+    size: d => (feastNow(d) ? 1.7 : 0),
+    head: d => {
+      const f = feastNow(d)!;
+      return [
+        [`${f.name} is upon us`, `Ready for ${f.name}`, `${f.name}, and nothing is prepared`],
+        ['Shops close at noon', 'The usual warnings', 'As every year, only more expensive'],
+      ];
+    },
+    body: d => {
+      const f = feastNow(d)!;
+      const last = f.told[f.told.length - 1];
+      return [
+        f.does.map(k => `${CUSTOMS[k].s}`),
+        last
+          ? [`Readers ask what the day is for. As everybody knows, ${last.s}. A letter that claimed something else has not been printed`]
+          : [`It is kept because ${f.why}`, `For our younger readers: it is because ${f.why}`],
       ];
     },
   },

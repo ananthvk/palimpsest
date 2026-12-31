@@ -250,7 +250,7 @@ export function realmOf(w: World, c: Culture): Polity | null {
 }
 
 // ---- names
-type Season = 'cold' | 'warming' | 'warm' | 'cooling';
+export type Season = 'cold' | 'warming' | 'warm' | 'cooling';
 const MONTHS: Record<Season, string[]> = {
   cold: [
     'Deep snow',
@@ -300,7 +300,7 @@ const HOT: Record<Season, string[]> = {
   cooling: ['Weeding', 'Last rain', 'Green grain', 'Harvest', 'Drums', 'Full jars', 'Birds', 'New roofs'],
 };
 /** What the work or the weather is at a share of the year, where the calendar was made. */
-function seasonAt(w: World, home: number, at: number): Season {
+export function seasonAt(w: World, home: number, at: number): Season {
   const s = latOf(w.m, home) < 0 ? (at + 0.5) % 1 : at;
   return s < 0.17 || s >= 0.92 ? 'cold' : s < 0.42 ? 'warming' : s < 0.67 ? 'warm' : 'cooling';
 }

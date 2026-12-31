@@ -16,6 +16,7 @@ import type { City, Polity, World } from '../types';
 import { packOf } from '.';
 import { mostGods } from './gods';
 import type { Pack } from './pack';
+import type { Move } from './moves';
 import type { Page } from './page';
 
 /** One kind of trial. All of these are the game's own. */
@@ -225,15 +226,15 @@ function unused(s: Stream, pack: Pack, pool: string, name: string): string {
   return inTurn.find(other => !taken.has(other)) ?? name;
 }
 /** A scenario falls on a town and everything around it. */
-function open(w: World, s: Stream, d: Broadcast) {
-  if (s.running.length >= LAW.most || (s.n && !chance(w, LAW.open * num(w, 'stream.often')))) return;
+function open(w: World, s: Stream, d: Broadcast, asked = -1) {
+  if (asked < 0 && (s.running.length >= LAW.most || (s.n && !chance(w, LAW.open * num(w, 'stream.often'))))) return;
   const towns = w.cities.filter(
     c => c && !c.dead && c.pop > 5 && !s.running.some(r => apart(w.m, r.cell, c.cell) < 100),
   );
   const begins = s.n ? undefined : towns.find(c => c.name === d.first.town);
   const town = begins ?? wpick(w, towns, c => Math.sqrt(c.pop));
   if (!town) return;
-  const trial = begins ? 0 : rint(w, d.trials.length);
+  const trial = begins ? 0 : asked < 0 ? rint(w, d.trials.length) : asked;
   const t = d.trials[trial];
   const who: number[] = [];
   for (const x of s.people) {
@@ -427,6 +428,79 @@ export function stream(w: World) {
     const idle = !x.god && !x.tales.length && !s.running.some(r => r.who.includes(x.id));
     if (idle || w.year - x.born > 74 + (x.id % 17)) leave(s, x);
   }
+}
+/** What a player can do from behind the screen. */
+export function streamMoves(w: World): Move[] {
+  const s = w.fiction?.stream;
+  const d = packOf(w.cfg)?.stream;
+  if (!s || !d || !w.pan) return [];
+  const star = (x: Star): [number, string] => [x.god, cap(called(godOf(w, x.god)!))];
+  const stars = s.stars.filter(x => !godOf(w, x.god)!.fell).sort((a, b) => b.story - a.story || a.god - b.god);
+  const people = s.people
+    .filter(x => x.tales.length || x.god || s.running.some(r => r.who.includes(x.id)))
+    .sort((a, b) => b.tales.length - a.tales.length || a.id - b.id);
+  const out: Move[] = [];
+  if (s.n) {
+    out.push({
+      key: 'scenario',
+      name: 'Open a scenario',
+      says: 'You choose which one. The stream chooses the town, and prefers a large one',
+      ask: 'Which one',
+      picks: d.trials.map((t, k): [number, string] => [k, `${cap(t.name)}. ${t.asks}`]),
+      does: (_, k) => {
+        const n = s.n;
+        open(w, s, d, k);
+        return s.n > n ? '' : 'There is no town left that is far enough from the others.';
+      },
+    });
+  }
+  if (people.length) {
+    out.push({
+      key: 'coins',
+      name: 'Send somebody coins',
+      says: 'A hundred coins, from nobody in particular. They help to live through what comes',
+      ask: 'Whom',
+      picks: people.slice(0, 40).map(x => [x.id, `${x.name}, ${x.tales.length} ${x.tales.length === 1 ? 'story' : 'stories'}, ${Math.round(x.coins)} coins`]),
+      does: (_, id) => {
+        const x = personOf(s, id)!;
+        x.coins += 100;
+        said(w, s, 1, `${x.name} of ${nearCity(w, cellOf(w, x))} is sent a hundred coins by somebody who does not sign. The constellations look at each other`, cellOf(w, x));
+        return '';
+      },
+    });
+  }
+  if (stars.length) {
+    out.push(
+      {
+        key: 'odds',
+        name: 'Pay the probability of a constellation',
+        says: 'It can act in the open again, about three times, before anybody asks how that was possible',
+        ask: 'Whose',
+        picks: stars.map(star),
+        does: (_, id) => {
+          starOf(s, id)!.odds = 100;
+          said(w, s, 1, `Somebody has paid the bill of ${called(godOf(w, id)!)}. It rolls up its sleeves`);
+          return '';
+        },
+      },
+      {
+        key: 'hush',
+        name: 'Silence a constellation',
+        says: `No sign and no miracle from it for ${LAW.silence} years. Those it backs are on their own for as long`,
+        ask: 'Which one',
+        picks: stars.map(star),
+        does: (_, id) => {
+          const g = godOf(w, id)!;
+          starOf(s, id)!.odds = 0;
+          g.power = 0;
+          g.next = w.year + LAW.silence;
+          said(w, s, 2, `The channel of ${called(g)} goes dark in the middle of a sentence. It will be ${LAW.silence} years`);
+          return '';
+        },
+      },
+    );
+  }
+  return out;
 }
 /** What backed people add to the army of the realm they live in. */
 export function storiedArms(w: World, p: Polity): number {

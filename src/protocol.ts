@@ -216,6 +216,7 @@ export type ToWorker =
   /** Turns to somebody who is already there, see followSomebody in sim/lives. */
   | { t: 'follow'; who: string }
   | { t: 'gift'; id: number; key: string }
+  | { t: 'move'; id: number; key: string }
   | { t: 'marks'; list: Star[] }
   | { t: 'heaven'; c: number; a: number; b: number; s?: string }
   | { t: 'stars'; id: number; pol: number }

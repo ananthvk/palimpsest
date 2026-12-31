@@ -174,6 +174,12 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Moves of your own in the worlds of fiction
+
+- The page "About this world" has a part "What you can do here". In Middle-earth: put the One Ring somewhere else, bring it to the fire, strengthen or weaken the shadow, keep the elven ships in the harbour, and let the shadow come back once it has fallen. In Lord of the Mysteries: hand somebody the next potion, make somebody lose control, start a stranger on a path, let a sealed artifact out. In the world of the Star Stream: open a scenario, send coins, pay the probability of a constellation, silence one.
+- Each law offers its own moves (`src/sim/fiction/moves.ts`), so a new world brings its own. A move is a deed: it is saved, shared and replayed. In the games it needs cheats.
+- `tests/moves.test.ts` makes every move in two copies of a world and compares them.
+
 ## Worlds of fiction, read from end to end
 
 - New towns are named in the manner of each people, from words of the land as well as from founders, with several endings: Snowlow, Nettleford, Tatharlond, Whale Reef. There were too many Upper, Lower and New. Towns on the real Earth have more endings too, and real names are no longer smoothed: Alfredton, not Alfedton.

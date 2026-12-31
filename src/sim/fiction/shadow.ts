@@ -11,6 +11,7 @@ import type { Polity, World } from '../types';
 import { packOf } from '.';
 import { cellAt } from './land';
 import type { Point } from './pack';
+import { realmPicks, type Move } from './moves';
 import type { Page } from './page';
 
 export interface Ring {
@@ -44,6 +45,7 @@ export interface Shadow {
   }[];
   /** The year it ended, and how. */ fell?: number;
   end?: string;
+  /** Until when the ships are kept in the harbour. */ held?: number;
   /** How many of the fading kind have sailed, in thousands. */ sailed: number;
   told: [number, string][];
 }
@@ -253,6 +255,7 @@ export function westward(w: World) {
   const s = w.fiction?.shadow;
   const d = packOf(w.cfg)?.shadow;
   if (!s || !d) return;
+  if ((s.held ?? 0) > w.year) return;
   const three = s.rings.some(r => r.kind === 'one' && r.gone);
   const share = (LAW.sail + (three ? LAW.after : 0)) * num(w, 'westward.sails');
   let gone = 0;
@@ -278,6 +281,109 @@ export function westward(w: World) {
       haven,
     );
   }
+}
+/** Years for which the ships stay when they are asked to. */
+const STAY = 60;
+/** What a player can do to the shadow, the ring and the elves. */
+export function shadowMoves(w: World): Move[] {
+  const s = w.fiction?.shadow;
+  const d = packOf(w.cfg)?.shadow;
+  if (!s || !d) return [];
+  const one = s.rings.find(r => r.kind === 'one' && !r.gone);
+  const up = standing(w, s);
+  const out: Move[] = [];
+  if (one) {
+    out.push({
+      key: 'hide',
+      name: `Put ${one.name.replace(/^The /, 'the ')} somewhere else`,
+      says: `Whoever has it does not know what it is. ${d.name} looks for it wherever it is, and the realm that keeps it can be conquered`,
+      ask: 'Where to',
+      picks: [[0, 'In a riverbed'], ...realmPicks(w, one.holder)],
+      does: (_, id) => {
+        one.holder = id;
+        const line = id
+          ? `Somebody in ${P(w.pol[id])} picks up a plain gold ring and puts it in a pocket`
+          : `A plain gold ring falls into a river, and a fish looks at it`;
+        said(w, s, 1, line, id ? w.pol[id].cap : -1);
+        return '';
+      },
+    });
+    out.push({
+      key: 'unmake',
+      name: `Bring ${one.name.replace(/^The /, 'the ')} to the fire`,
+      says: up
+        ? `Ends ${d.name} at once, and breaks the hold of ${P(w.pol[s.realm])} on everybody it holds. The elven rings fail too, and the ships fill up`
+        : 'The elven rings fail with it, and the ships fill up',
+      does: () => {
+        const forge = cellAt(w.m, packOf(w.cfg)!.land, d.forge);
+        one.gone = w.year;
+        one.holder = 0;
+        said(w, s, 3, `${one.name} goes into the fire near ${nearCity(w, forge)}. Nobody can say afterwards who carried it, only that somebody did`, forge);
+        if (up) downfall(w, s, d, `${one.name} was unmade, and everything that had been put into it went with it`);
+        return '';
+      },
+    });
+  }
+  if (up) {
+    const p = w.pol[s.realm];
+    out.push(
+      {
+        key: 'darken',
+        name: `Give ${d.name} strength`,
+        says: `Twenty parts of a hundred more. The armies of ${P(p)} fight better, and those who lean its way lean further`,
+        does: () => {
+          s.might = clamp(s.might + 20, 1, 100);
+          s.peak = Math.max(s.peak, s.might);
+          said(w, s, 2, `The ground hums near ${nearCity(w, p.cap)}, and ${P(p)} is stronger in the morning than it was in the evening`, p.cap);
+          return '';
+        },
+      },
+      {
+        key: 'lighten',
+        name: `Take strength from ${d.name}`,
+        says: 'Twenty parts of a hundred less. It grows back, slowly',
+        does: () => {
+          s.might = clamp(s.might - 20, 1, 100);
+          said(w, s, 2, `A clear night over ${nearCity(w, p.cap)}, with stars in it. The captains of ${P(p)} do not like it at all`, p.cap);
+          return '';
+        },
+      },
+    );
+  } else {
+    out.push({
+      key: 'again',
+      name: 'Let the shadow come back',
+      says: `${d.name} finds a new seat. He begins with little, and everything that made him strong the first time still works`,
+      ask: 'Which realm does he take',
+      picks: realmPicks(w),
+      does: (_, id) => {
+        s.fell = undefined;
+        s.end = undefined;
+        s.realm = id;
+        s.might = 25;
+        const p = w.pol[id];
+        p.ruler.name = d.name;
+        p.ruler.from = w.year;
+        p.legit = clamp(p.legit + 0.3);
+        said(w, s, 3, `A stranger offers advice to the court of ${P(p)}. It is very good advice. Within the year he sits on the throne, and somebody old remembers the name ${d.name}`, p.cap);
+        return '';
+      },
+    });
+  }
+  if ((s.held ?? 0) <= w.year) {
+    out.push({
+      key: 'stay',
+      name: 'Keep the ships in the harbour',
+      says: `No elf sails for ${STAY} years`,
+      does: () => {
+        s.held = w.year + STAY;
+        const haven = cellAt(w.m, packOf(w.cfg)!.land, d.haven);
+        said(w, s, 1, `The wind at ${nearCity(w, haven)} turns to the west and stays there. The ships cannot leave, and the elves unpack`, haven);
+        return '';
+      },
+    });
+  }
+  return out;
 }
 /** What the page of the world says about it. */
 export function shadowPage(w: World): Page[] {

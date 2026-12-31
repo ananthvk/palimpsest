@@ -13,6 +13,7 @@ import { num } from '../rules';
 import type { City, Polity, World } from '../types';
 import { packOf } from '.';
 import { mostGods } from './gods';
+import type { Move } from './moves';
 import type { Page } from './page';
 
 export interface Way {
@@ -292,17 +293,20 @@ function hunt(w: World, s: Paths, d: Ways) {
   said(w, s, Math.min(win.seq, lose.seq) + 1, line, cellOf(w, prey));
   release(w, s, lose, win.group);
 }
+/** One of them gets out. */
+function escape(w: World, s: Paths, d: Ways, x: Paths['sealed'][number]) {
+  s.sealed.splice(s.sealed.indexOf(x), 1);
+  s.loose[x.way] += x.amount;
+  const town = townFor(w, d.groups[x.group]);
+  if (!town) return;
+  harm(w, town, x.amount);
+  const line = `Sealed artifact ${x.name} is not where it should be. ${V(town)} finds out what it does before anybody finds out how. What was in it is free again`;
+  said(w, s, x.amount >= 13 ? 3 : 5, line, town.cell);
+}
 /** Things that were locked away do not always stay there. */
 function escapes(w: World, s: Paths, d: Ways) {
   for (const x of [...s.sealed]) {
-    if (!chance(w, LAW.escape * num(w, 'paths.escapes'))) continue;
-    s.sealed.splice(s.sealed.indexOf(x), 1);
-    s.loose[x.way] += x.amount;
-    const town = townFor(w, d.groups[x.group]);
-    if (!town) continue;
-    harm(w, town, x.amount);
-    const line = `Sealed artifact ${x.name} is not where it should be. ${V(town)} finds out what it does before anybody finds out how. What was in it is free again`;
-    said(w, s, x.amount >= 13 ? 3 : 5, line, town.cell);
+    if (chance(w, LAW.escape * num(w, 'paths.escapes'))) escape(w, s, d, x);
   }
 }
 /** Homes are lost, people move. Somebody whose town is gone goes to another. */
@@ -340,6 +344,77 @@ export function paths(w: World) {
   escapes(w, s, d);
 }
 
+/** What a player can do to those who walk the paths. */
+export function pathMoves(w: World): Move[] {
+  const s = w.fiction?.paths;
+  const d = packOf(w.cfg)?.paths;
+  if (!s || !d) return [];
+  const person = (id: number) => s.people.find(b => b.id === id)!;
+  const best = [...s.people].sort((a, b) => a.seq - b.seq || a.born - b.born || a.id - b.id);
+  const label = (b: Beyonder): [number, string] => [b.id, `${b.name}, ${rung(d, b)}`];
+  const next = best.filter(b => b.seq > 0 && s.loose[b.way] >= HOLDS[b.seq - 1] - HOLDS[b.seq]);
+  const out: Move[] = [];
+  if (next.length) {
+    out.push({
+      key: 'potion',
+      name: 'Hand somebody the next potion',
+      says: 'The last step counts as digested, and the next one is taken at once. It can still go wrong, and then it goes wrong in a town. Only those are listed for whom enough of the substance is free',
+      ask: 'Who drinks it',
+      picks: next.slice(0, 40).map(label),
+      does: (_, id) => {
+        const b = person(id);
+        b.calm = 1;
+        climb(w, s, d, b);
+        return s.people.includes(b) && b.calm === 1 ? 'The end of that path is taken, so there is nowhere to go.' : '';
+      },
+    });
+  }
+  if (best.length) {
+    out.push({
+      key: 'madden',
+      name: 'Make somebody lose control',
+      says: 'What was a person comes loose in the town where it lives. What it held is free for others, or is locked away as a thing',
+      ask: 'Who',
+      picks: best.slice(0, 40).map(label),
+      does: (_, id) => {
+        loseControl(w, s, d, person(id), 'A voice had been talking through the wall for a week');
+        return '';
+      },
+    });
+  }
+  const begin = d.ways.map((x, k): [number, string] => [k, x.name]).filter(([k]) => s.loose[k] >= HOLDS[9]);
+  if (begin.length) {
+    out.push({
+      key: 'begin',
+      name: 'Start somebody on a path',
+      says: 'A stranger in some town finds a bottle with a label, and is at sequence 9 by the evening',
+      ask: 'Which path',
+      picks: begin,
+      does: (_, k) => {
+        const b = newcomer(w, s, d, k, 9);
+        if (!b) return 'Nobody could be found for that.';
+        const at = nearCity(w, cellOf(w, b));
+        tell(s, w.year, `${b.name} of ${at} began on the ${d.ways[k].name} path`);
+        ev(w, 'god', 1, `${b.name} of ${at} finds a small bottle in a coat that was bought second hand. That makes ${rung(d, b)}`, cellOf(w, b));
+        return '';
+      },
+    });
+  }
+  if (s.sealed.length) {
+    out.push({
+      key: 'unseal',
+      name: 'Let a sealed artifact out',
+      says: 'It does harm in the town where it was kept, and what is in it is free again for whoever climbs next',
+      ask: 'Which one',
+      picks: s.sealed.map((x, k): [number, string] => [k, `${x.name}, ${d.ways[x.way].name} path`]).slice(0, 60),
+      does: (_, k) => {
+        escape(w, s, d, s.sealed[k]);
+        return '';
+      },
+    });
+  }
+  return out;
+}
 /** What such people add to the army of the realm they live in. Secret societies do not enlist. */
 export function hiddenArms(w: World, p: Polity): number {
   const s = w.fiction?.paths;

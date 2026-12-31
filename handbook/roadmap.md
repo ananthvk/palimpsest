@@ -11,8 +11,7 @@ Update this with every commit. Top of the list is what to do next. Everything th
 
 ## Later
 
-- Worlds from books: powers of their own for the player, a map of the scenarios that are running
-- Pages show today's numbers while one looks back at an earlier year
+- Worlds from books: a map of the scenarios that are running, and moves for a player who plays one person there
 - Balance both game modes again. They were last measured before many laws came in
 - Several players in one world. Every deed already names its god and its year
 - Going from one world to another after death. An idea only

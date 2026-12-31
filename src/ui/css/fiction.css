@@ -32,3 +32,11 @@
     gap: 0;
   }
 }
+
+.onemove {
+  padding: 8px 0;
+  border-top: 1px solid #d3dfdb;
+}
+.onemove select {
+  max-width: min(100%, 320px);
+}

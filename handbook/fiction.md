@@ -28,6 +28,7 @@ A section on the title page holds worlds from books, with the real names and ter
 | `gods.ts` | Seats the gods of a pack in the ordinary sky, with their churches |
 | `before.ts` | Lets coins, law books and calendars grow for some years before the first day |
 | `aid.ts` | The one place where such laws add strength to an army |
+| `moves.ts`, `hand.ts` | What a player can do that only makes sense in that world. Each law offers its own moves, `makeMove` does one |
 | `page.ts` | The shape in which every law reports to the page "About this world" |
 
 After the first day nothing is scripted. A pack only says how things stand. The ring may be found, unmade or lost for good, and it is different with every seed.

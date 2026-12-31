@@ -829,6 +829,15 @@ function obey(d: ToWorker) {
       frame();
       break;
     }
+    case 'move': {
+      if (warming) break;
+      const x: Act = { y: w.year, k: 'move', c: d.id, s: d.key };
+      const err = bound() && !w.cheats ? 'This is for the sandbox, or for worlds with cheats.' : doAct(x);
+      if (!err) save.acts.push(x);
+      send({ t: 'acted', err, k: 'calm', free: true });
+      frame();
+      break;
+    }
     case 'follow':
     case 'gift': {
       if (warming) break;

@@ -790,6 +790,10 @@ export class Engine {
   gift(id: number, key: string) {
     this.post({ t: 'gift', id, key });
   }
+  /** Something that can only be done in this world of fiction. */
+  move(key: string, id: number) {
+    this.post({ t: 'move', id, key });
+  }
   /** Marks a page to find it again, or takes the mark away. The marks are kept with the world. */
   star(s: Sel, name: string) {
     if (!this.save) return;

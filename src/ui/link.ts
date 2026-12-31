@@ -84,6 +84,7 @@ const OTHER = new Set<string>([
   'again',
   'dig',
   'lay',
+  'move',
 ]);
 const b64 = (s: string) =>
   btoa(unescape(encodeURIComponent(s)))

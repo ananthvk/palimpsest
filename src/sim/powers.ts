@@ -1,4 +1,5 @@
 // What a god can do. Powers bend one law in one place and let the rest of the world react.
+import { makeMove } from './fiction/hand';
 import { starfall } from './metals';
 import { goBack } from './goingback';
 import { beginLife, followSomebody, gift, whisper } from './lives';
@@ -376,6 +377,7 @@ export interface Act {
     | 'turn'
     | 'follow'
     | 'gift'
+    | 'move'
     | 'again'
     | 'dig'
     | 'lay';
@@ -453,6 +455,7 @@ export function act(w: World, x: Act): string {
   if (x.k === 'follow') return followSomebody(w, x.s ?? '');
   if (x.k === 'again') return goBack(w, x.c, x.a ?? 0, x.s ?? '');
   if (x.k === 'gift') return gift(w, x.c, x.s ?? '');
+  if (x.k === 'move') return makeMove(w, x.s ?? '', x.c);
   if (x.k === 'turn') return whisper(w, x.c, x.a === 1);
   if (x.k === 'pact') return reply(w, x.c);
   if (x.k === 'heaven') return decree(w, x);

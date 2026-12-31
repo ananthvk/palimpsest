@@ -525,6 +525,28 @@ select {
 .armed h2 {
   align-self: end;
 }
+.columned {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 12px;
+  align-content: start;
+}
+.columned > * {
+  grid-column: 1;
+}
+.columned > .written {
+  grid-column: 2;
+  grid-row: 1 / 4;
+}
+.columned.armed {
+  grid-template-columns: auto 1fr auto;
+}
+.columned.armed > :not(.arms) {
+  grid-column: 2;
+}
+.columned.armed > .written {
+  grid-column: 3;
+}
 .sitter {
   display: grid;
   grid-template-columns: 92px 1fr;

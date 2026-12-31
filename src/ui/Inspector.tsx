@@ -11,7 +11,7 @@ import { E, CLOSE, useEngine, type Sel } from './engine';
 import { useFolding } from './folding';
 import { css } from '../render/paint';
 import { GOV_LABEL, cap, millions, nature, when } from './text';
-import { Written } from './Written';
+import { Written, howWritten } from './Written';
 import { Hand } from './Letters';
 import type { StarsD, CellD, CityD, CultureD, PolityD, ReligionD } from '../protocol';
 import { Arms, Portrait } from './Heraldry';
@@ -230,19 +230,24 @@ const Head = ({
   arms?: number;
   /** The people whose letters write the name, and the bare name. */ cul?: number;
   own?: string;
-}) => (
-  <header className={arms ? 'armed' : ''}>
-    {arms && <Arms id={arms} />}
-    <h2>
-      {!arms && c !== undefined && <i className="sw" style={{ background: css(c) }} />}
-      {t}
-    </h2>
-    {cul !== undefined && own && E.culs.get(cul)?.scr && (
-      <Written s={E.culs.get(cul)!.scr!} text={own} size={24} wide={16} tall={3} />
-    )}
-    <p>{sub}</p>
-  </header>
-);
+}) => {
+  const script = cul !== undefined && own ? E.culs.get(cul)?.scr : undefined;
+  // Letters that run downward stand beside the name, so that they push nothing down the page.
+  const column = !!script && howWritten(script).down;
+  return (
+    <header className={`${arms ? 'armed' : ''} ${column ? 'columned' : ''}`}>
+      {arms && <Arms id={arms} />}
+      <h2>
+        {!arms && c !== undefined && <i className="sw" style={{ background: css(c) }} />}
+        {t}
+      </h2>
+      {script && (
+        <Written s={script} text={own!} size={24} wide={16} tall={3} maxHigh={column ? 96 : undefined} />
+      )}
+      <p>{sub}</p>
+    </header>
+  );
+};
 const rank = (id: number) => {
   const a = (E.f?.pols ?? []).filter(p => !p.died).sort((x, y) => y.mil - x.mil);
   const k = a.findIndex(p => p.id === id) + 1;

@@ -20,6 +20,7 @@ export function Written({
   wide = 13,
   tall = 8,
   label,
+  maxHigh,
 }: {
   s: Script;
   text: string | string[];
@@ -27,14 +28,16 @@ export function Written({
   wide?: number;
   tall?: number;
   label?: string;
+  /** The most room the writing may take downward, in pixels. */ maxHigh?: number;
 }) {
   const key = Array.isArray(text) ? text.join('\n') : text;
   const p = useMemo(() => page(handOf(s), key.split('\n'), wide, tall), [scriptKey(s), key, wide, tall]);
+  const fit = maxHigh ? Math.min(size, maxHigh / (p.h + 0.4)) : size;
   return (
     <svg
       className="written"
       viewBox={`-0.15 ${-p.top - 0.12} ${p.w + 0.3} ${p.h + 0.4}`}
-      style={{ width: (p.w + 0.3) * size, maxWidth: '100%' }}
+      style={{ width: (p.w + 0.3) * fit, maxWidth: '100%' }}
       role="img"
       aria-label={label ?? `${key.replace(/\n/g, ', ')}, in their own letters`}
     >

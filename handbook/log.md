@@ -174,6 +174,11 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Worlds that begin in a later age know what they know
+
+- A world set to begin with the ideas of a later age (Steam, Sun and gardens, or any chosen age) no longer invents writing, coins, banners, wells and tactics for the first time in its first decades. `taken` in `src/sim/fiction/before.ts` marks what follows from the crafts it begins with, and the peoples have letters on the first day.
+- Worlds without a chosen age are unchanged.
+
 ## News takes its time
 
 - Every town page tells what the town has heard from far away, how long it took to come, through how many peoples it passed and what it had become by then. One press shows what really happened. News that is still on the road is listed too, and how much never arrives at all.

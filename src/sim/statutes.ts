@@ -279,7 +279,7 @@ function legislate(g: Ground, c: Code, tries: number, most: number, tell: boolea
   c.fx = sumFx(c);
 }
 /** Laws that end or allow something large are heard about abroad. */
-const TURNS = new Set([
+export const TURNS = new Set([
   'slavery.ended',
   'serfs.free',
   'death.none',

@@ -21,7 +21,8 @@ function begin(w: World): Economy {
     use: new Uint16Array(n),
     all: [null as unknown as Money],
     log: [],
-    first: {},
+    // Where a world begins with the idea of money, nobody is the first to have it.
+    first: w.cfg.age && w.firsts.coinage ? { coin: 1, money: 1 } : {},
   };
 }
 export function economy(w: World) {

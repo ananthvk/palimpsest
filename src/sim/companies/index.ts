@@ -5,7 +5,8 @@ import { apart } from '../around';
 import { P, V, ev as record, know, scar, woven } from '../core';
 import { clamp } from '../dmath';
 import { manner, note, person, type Person } from '../nobles';
-import { closeReign, crown, foes, monarchic, newDyn, newRuler, rename } from '../realm';
+import { foes } from '../realm';
+import { enthrone } from '../rise';
 import { chance, hash, pick, rint, wpick } from '../rng';
 import { num } from '../rules';
 import { TK } from '../tech';
@@ -191,23 +192,7 @@ function finish(w: World, c: Company, how: string) {
 /** The guard looks at the one it guards. */
 function seize(w: World, c: Company, p: Polity) {
   const old = p.ruler;
-  closeReign(w, p, `removed by ${c.captain.name}`);
-  const dyn = newDyn(w, c.cul, p.id, c.captain.name);
-  const r = newRuler(w, c.cul, dyn, w.year - c.captain.born);
-  crown(w, p, {
-    ...r,
-    name: c.captain.name,
-    fem: c.captain.fem,
-    born: c.captain.born,
-    amb: c.captain.amb,
-    mart: Math.max(r.mart, c.captain.mart),
-    dyn,
-  });
-  if (!monarchic(p.gov) && p.gov !== 'theocracy') {
-    p.gov = 'kingdom';
-    rename(w, p);
-  }
-  p.legit = 0.35;
+  enthrone(w, p, c.captain, `removed by ${c.captain.name}`, 0.35);
   finish(w, c, `Its captain took the throne of ${P(p)}, and the company became the palace guard`);
   ev(w, 'ruler', p.cells > 40 ? 3 : 2, woven(w, ...seized(the(c), c.captain.name, old.name, P(p))), p.cap);
 }

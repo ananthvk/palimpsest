@@ -174,6 +174,14 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Houses of trade
+
+- A new law, `traders` in `src/sim/traders/`. A family in a rich market with coins and writing puts cousins in the towns along the roads and lends to kings who are at war or short. Each has a fortune and a trust. A king who does not pay, an occupied office or a bad bet on a price takes trust away, and below a certain point people come for their money. When a house fails, every market it was in suffers, and so do the houses that shared a town with it.
+- Other ends: a ruler in debt takes everything, or the family buys a small throne. Faiths that forbid interest make kings refuse sooner.
+- A page of its own in the encyclopedia, a part of the page of a town, and "Whom it owes" on the page of a realm.
+- `src/sim/rise.ts` is how somebody who was not born to it gets a throne, for captains and bankers alike.
+- Balance in four worlds of 1,600 years: 28 to 43 houses each, of which 3 to 17 failed, 8 to 18 were robbed and 1 to 4 took a throne. The first version never failed, because it only lost what it had lent and earned more than that everywhere else.
+
 ## A market that fed on itself
 
 - For about an hour the live site had a fault: old quarters of people from elsewhere multiplied the trade of their town each year, with no limit, and with several of them in one town the trade grew for ever. By year 1600 one town had more trade than there is money.

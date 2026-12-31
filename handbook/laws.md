@@ -1,6 +1,6 @@
 # Every law
 
-Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not edit it by hand. There are 77 laws. The code word is the key in that table and in `src/sim/step.ts`. A number is read with `num(w, 'key.name')`, and can be set on the page of laws in the game.
+Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not edit it by hand. There are 78 laws. The code word is the key in that table and in `src/sim/step.ts`. A number is read with `num(w, 'key.name')`, and can be set on the page of laws in the game.
 
 ## The sky and the ground
 
@@ -48,6 +48,18 @@ Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not e
 
 - `muse` 1, from 0 to 6. How much is made
 - `revolt` 1, from 0 to 6. How often the young have had enough
+
+**Houses of trade** (`traders`, only in worlds with a nature of their own). A family in a rich market puts cousins in the towns along the road and lends to kings. A king who does not pay can bring it down, and then every market it was in suffers. Others are robbed by a ruler who owes them money, or buy a small throne.
+
+- `begin` 1, from 0 to 4. How often one begins
+- `rate` 1, from 0 to 4. What a loan costs
+- `refuse` 1, from 0 to 6. How often a king refuses to pay
+- `seized` 1, from 0 to 8. How often a ruler takes everything they have
+- `throne` 1, from 0 to 8. How often such a family takes a small realm over
+- `helps` 1, from 0 to 4. What an office does for a market
+- `run` 1, from 0 to 6. How easily people come for their money when a house is doubted
+- `craze` 1, from 0 to 6. How often they bet on a price
+- `crash` 1, from 0 to 2. How hard a failure hits the markets
 
 **Legendary things** (`relics`, only in worlds with a nature of their own). A great master makes one thing to be remembered by. It is inherited, stolen, lost and found, and everything that happens to it is written down.
 

@@ -1,5 +1,6 @@
 // Extra sections for the inspector and the encyclopedia. Each system keeps its own file and adds one line here.
 import type { ComponentType } from 'react';
+import { RealmDebts, TownHouses, TradersPage } from './Traders';
 import { RealmCompanies } from './Companies';
 import { PeopleAbroad, TownFlight } from './Flight';
 import { PeopleFeasts } from './Feasts';
@@ -90,6 +91,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
     RealmFooting,
     Army,
     RealmCompanies,
+    RealmDebts,
     RealmHost,
     HearthPart,
     HabitPart,
@@ -122,6 +124,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
     CityLife,
     TownMeets,
     TownFlight,
+    TownHouses,
     TownWaste,
     TownStreets,
     TownBuild,
@@ -176,6 +179,7 @@ export const TABS: {
   { key: 'fiction', name: 'About this world', when: () => !!E.save?.cfg.fiction, page: FictionPage },
   { key: 'scripts', name: 'Writing', when: madeUp, page: Scripts },
   { key: 'money', name: 'Money', page: Cabinet },
+  { key: 'traders', name: 'Houses of trade', when: madeUp, page: TradersPage },
   { key: 'sky', name: 'The sky', when: madeUp, page: SkyTab },
   { key: 'gods', name: 'Gods', when: madeUp, page: Gods },
   {

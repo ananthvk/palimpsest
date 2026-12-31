@@ -386,6 +386,23 @@ export const RULES = {
     },
     needs: 'made up',
   },
+  traders: {
+    group: 'Work and trade',
+    name: 'Houses of trade',
+    says: 'A family in a rich market puts cousins in the towns along the road and lends to kings. A king who does not pay can bring it down, and then every market it was in suffers. Others are robbed by a ruler who owes them money, or buy a small throne',
+    nums: {
+      begin: [0, 4, 1, 'How often one begins'],
+      rate: [0, 4, 1, 'What a loan costs'],
+      refuse: [0, 6, 1, 'How often a king refuses to pay'],
+      seized: [0, 8, 1, 'How often a ruler takes everything they have'],
+      throne: [0, 8, 1, 'How often such a family takes a small realm over'],
+      helps: [0, 4, 1, 'What an office does for a market'],
+      run: [0, 6, 1, 'How easily people come for their money when a house is doubted'],
+      craze: [0, 6, 1, 'How often they bet on a price'],
+      crash: [0, 2, 1, 'How hard a failure hits the markets'],
+    },
+    needs: 'made up',
+  },
   relics: {
     group: 'Work and trade',
     name: 'Legendary things',

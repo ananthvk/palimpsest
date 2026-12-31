@@ -41,6 +41,7 @@ import { callingsAt, lifeOf, livesOf } from './lives';
 import { believed } from './believed';
 import { counsel } from './counsel';
 import { feastsHere } from './feasts';
+import { realmDebts, townHouses, tradersPage } from './traders';
 import { realmCompanies } from './companies';
 import { abroad, townFlight } from './flight';
 import { gamePage, gamesHere, gamesPage, meetsIn } from './games';
@@ -151,6 +152,9 @@ export const ANSWERS: Record<string, Answer> = {
   feastsHere,
   townFlight,
   realmCompanies,
+  tradersPage,
+  townHouses,
+  realmDebts,
   abroad,
   gamesPage,
   meetsIn,

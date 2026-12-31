@@ -21,7 +21,7 @@ import { fretOf, handy, levyOf, taxOf, townOf } from './economy';
 import { raise } from './wonders';
 import { clamp, dexp, dpow } from './dmath';
 import { rnd, rint, gauss, chance, pick, wpick } from './rng';
-import { B, NL, bank, RES_VALUE, RESOURCES } from './terrain';
+import { B, NL, RES_VALUE, RESOURCES } from './terrain';
 import { TECHS, TK, eraOf, has } from './tech';
 import { C, F, P, V, the, cellsOf, landNow, ev, fresh, holder, ink, kin, know, woven } from './core';
 import { isBack, risen } from './small-told';
@@ -47,6 +47,9 @@ import { disk, nearCity, region } from './land';
 import { effects, remade, steady, termOf } from './rule';
 import { styled, titled } from './forms';
 import { STATUTES } from './statutes';
+import { arrives } from './rivers';
+import { RIVER, canalSteps, crossing, floats, guarded, slips, wading } from './rivers/water';
+import { frozen, shutFor } from './rivers/seasons';
 import type { City, Gov, Polity, Rel, Ruler, World } from './types';
 
 export const GOV: Record<Gov, { reach: number; levy: number; tax: number; label: string }> = {
@@ -364,14 +367,14 @@ export function stateBirth(w: World) {
           ? 'nation'
           : 'republic'
         : herd && !farm
-        ? 'horde'
-        : herd && m.fert[i] < 0.4
           ? 'horde'
-          : chance(w, cu.tr[2] * 0.4)
-            ? 'city-state'
-            : chance(w, 0.5)
-              ? 'tribe'
-              : 'chiefdom',
+          : herd && m.fert[i] < 0.4
+            ? 'horde'
+            : chance(w, cu.tr[2] * 0.4)
+              ? 'city-state'
+              : chance(w, 0.5)
+                ? 'tribe'
+                : 'chiefdom',
       w.alive.some(q => w.pol[q].stem === stem) ? c.name : stem,
       0,
       `Rose among the ${cu.name}`,
@@ -414,6 +417,8 @@ function step(w: World, p: Polity, i: number): number {
   if (m.coast[i] && has(p.k0, p.k1, TK.sailing)) c *= 0.6;
   return c * (1 - 0.35 * w.dev[i]);
 }
+/** What a river without a bridge costs a messenger, against the same river with one. */
+const WADE = 0.3;
 export const sailRange = (k0: number, k1: number) => {
   let s = 0;
   for (const t of TECHS) if (t.sail && has(k0, k1, t.id)) s += t.sail;
@@ -477,7 +482,8 @@ export function survey(w: World, p: Polity) {
     for (let q = 0; q < 8; q++) {
       const j = m.nb[i * 8 + q];
       if (j < 0 || w.own[j] !== p.id) continue;
-      const e = d + step(w, p, j);
+      const e =
+        d + step(w, p, j) + (m.flux[j] >= RIVER.ford && crossing(m, i, j) >= 0 ? WADE * wading(w, j) : 0);
       if (e < w.dist[j] - 1e-6) {
         w.dist[j] = e;
         hpush(e, j);
@@ -501,7 +507,11 @@ export function survey(w: World, p: Polity) {
 /** A realm without a single province is a story, and the story is over. */
 export function landless(w: World, p: Polity) {
   const heir = w.pol[w.own[p.cap]];
-  end(w, p, p.end || (heir && !heir.died ? `Its last land went to ${P(heir)}` : 'Its last land was left to no one'));
+  end(
+    w,
+    p,
+    p.end || (heir && !heir.died ? `Its last land went to ${P(heir)}` : 'Its last land was left to no one'),
+  );
 }
 export function realms(w: World) {
   const m = w.m;
@@ -697,7 +707,9 @@ const HOLD = {
 function overstretch(w: World, p: Polity, cells: number): number {
   const minds =
     num(w, 'regions.minds') *
-    (HOLD.base + (HOLD.perReach * p.reach) / (1 + p.reach / HOLD.tired)) * (0.7 + 0.6 * p.ruler.stew) * (p.ruler.great ? 1.6 : 1);
+    (HOLD.base + (HOLD.perReach * p.reach) / (1 + p.reach / HOLD.tired)) *
+    (0.7 + 0.6 * p.ruler.stew) *
+    (p.ruler.great ? 1.6 : 1);
   return Math.max(0, cells / minds - 1);
 }
 const spread = (w: World, p: Polity, cells: number) =>
@@ -990,7 +1002,9 @@ export function life(w: World, p: Polity, forced: boolean | string = false) {
   const race = raceOf(w, r.cul);
   const span = w.m.nat && !race ? w.m.nat.folk[w.cultures[r.cul].kind ?? 0].life : 1;
   const old1 = age / span;
-  const haz = (old1 < 40 ? 0.007 : old1 < 60 ? 0.022 : old1 < 72 ? 0.07 : old1 < 80 ? 0.2 : old1 < 90 ? 0.4 : 0.6) / pace;
+  const haz =
+    (old1 < 40 ? 0.007 : old1 < 60 ? 0.022 : old1 < 72 ? 0.07 : old1 < 80 ? 0.2 : old1 < 90 ? 0.4 : 0.6) /
+    pace;
   const plagued = w.plag[p.cap] > 0 ? 0.05 : 0;
   if (!forced && (spared(w, p) || !chance(w, haz + plagued + danger(w, p) / pace))) return;
   const old = r;
@@ -1079,13 +1093,7 @@ export function life(w: World, p: Polity, forced: boolean | string = false) {
   const who = w.dyn[n.dyn].from < w.year ? `${n.name} of the ${w.dyn[n.dyn].name}` : n.name;
   p.legit = clamp(p.legit - 0.22, 0.08, 1);
   if (p.cells > 14) {
-    ev(
-      w,
-      'ruler',
-      p.cells > 90 ? 2 : 1,
-      woven(w, ...newHouse(old.name, od, who, P(p))),
-      p.cap,
-    );
+    ev(w, 'ruler', p.cells > 90 ? 2 : 1, woven(w, ...newHouse(old.name, od, who, P(p))), p.cap);
   }
   if (p.cells > 20 && chance(w, (0.42 + (p.gov === 'horde' ? 0.3 : 0)) * (race?.feud ?? 1))) {
     civilWar(w, p, old.name);
@@ -1333,13 +1341,7 @@ function government(w: World, p: Polity) {
       p.bond = '';
     }
     const n = monarchic(was) ? contagion(w, p) : 0;
-    ev(
-      w,
-      'state',
-      2,
-      `${woven(w, ...risen(the(old), P(p), n))}${read}`,
-      p.cap,
-    );
+    ev(w, 'state', 2, `${woven(w, ...risen(the(old), P(p), n))}${read}`, p.cap);
   } else if (p.cells > 20 && to === 'kingdom') {
     ev(w, 'state', 1, `${the(old)} becomes ${P(p)} under ${p.ruler.name}`, p.cap);
   }
@@ -1384,7 +1386,7 @@ function expand(w: World, p: Polity, cs: Int32Array) {
         want *
           near *
           (0.35 + 0.5 * p.ruler.amb) *
-          (sea ? 0.25 + w.cultures[p.cul].tr[5] * 0.5 : 1.15 / (bank(m, i, j) * (0.4 + 0.6 * m.rough[j]))),
+          (sea ? 0.25 + w.cultures[p.cul].tr[5] * 0.5 : 1.15 / (guarded(w, i, j) * (0.4 + 0.6 * m.rough[j]))),
       )
     ) {
       continue;
@@ -1452,11 +1454,11 @@ export function towns(w: World) {
     const goal = isOn(w, 'hauling')
       ? w.pop[i] * townsfolk(w, c)
       : curb(c.civic) *
-      (1 - 0.14 * Math.min(1.4, c.waste?.dirt ?? 0)) *
-      townOf(p) *
-      (w.pop[i] * (0.12 + 0.35 * w.dev[i]) * (T ? T.races[kindOf(w, w.cul[i])].town : 1) +
-        c.trade * 2.2 * (0.4 + w.dev[i]) +
-        (p && p.cap === i ? dpow(p.pop + 1, 0.62) * 0.55 : 0));
+        (1 - 0.14 * Math.min(1.4, c.waste?.dirt ?? 0)) *
+        townOf(p) *
+        (w.pop[i] * (0.12 + 0.35 * w.dev[i]) * (T ? T.races[kindOf(w, w.cul[i])].town : 1) +
+          c.trade * 2.2 * (0.4 + w.dev[i]) +
+          (p && p.cap === i ? dpow(p.pop + 1, 0.62) * 0.55 : 0));
     c.pop += (goal - c.pop) * 0.035;
     if (w.plag[i]) c.pop *= 0.94;
     // When a province empties at a stroke, its town does not stand full in the middle of it.
@@ -1501,7 +1503,9 @@ export function towns(w: World) {
 function landing(w: World, i: number): number {
   const m = w.m;
   const draw = (j: number) =>
-    (m.flux[j] > 14 ? 2 : m.flux[j] > 10 ? 1.5 : 1) * (m.coast[j] ? 1.5 : 1) * (0.5 + Math.min(1, w.pop[j] / Math.max(1, w.pop[i])));
+    (m.flux[j] > 14 ? 2 : m.flux[j] > 10 ? 1.5 : 1) *
+    (m.coast[j] ? 1.5 : 1) *
+    (0.5 + Math.min(1, w.pop[j] / Math.max(1, w.pop[i])));
   let best = i;
   let most = draw(i);
   for (let d = 0; d < 8; d++) {
@@ -1528,7 +1532,7 @@ export function commerce(w: World) {
       w.routes.splice(i, 1);
       continue;
     }
-    const v = r.v * (1 - w.unrest[a.cell] * 0.4) * handy(w, a.cell, b.cell);
+    const v = r.v * (1 - w.unrest[a.cell] * 0.4) * handy(w, a.cell, b.cell) * arrives(w, r);
     a.trade += v * 0.015;
     b.trade += v * 0.015;
     if (ha) w.pol[ha].trade += v * 0.5;
@@ -1549,6 +1553,7 @@ export function commerce(w: World) {
   }
   if (live.length < 2) return;
   const tries = Math.min(3, 1 + Math.floor(live.length / 60));
+  const dug = canalSteps(w);
   for (let t = 0; t < tries && w.routes.length < 150; t++) {
     const a = wpick(w, live, c => c.pop)!;
     const ka = w.k0[a.cell];
@@ -1576,9 +1581,11 @@ export function commerce(w: World) {
     });
     if (!b) continue;
     const old = paved.get(b.id);
-    const path = old ? old.path : findPath(w, a.cell, b.cell, sr, rg * 2.4);
+    const path = old ? old.path : findPath(w, a.cell, b.cell, sr, rg * 2.4, dug);
     if (!path) continue;
     const sea = path.some(i => !m.land[i]);
+    const byBoat =
+      path.filter((i, k) => k && floats(m, dug, path[k - 1], i)).length / Math.max(1, path.length - 1);
     const v = Math.sqrt(a.pop * b.pop) * 0.12 * (sea ? 1.4 : 1);
     w.routes.push({ a: a.id, b: b.id, path, born: w.year, sea, v: Math.min(12, v) });
     if (old) {
@@ -1597,7 +1604,7 @@ export function commerce(w: World) {
           a.cell,
         );
       }
-    } else if (!sea && path.length > 3 && know(w, a.cell, TK.roads)) {
+    } else if (!sea && byBoat < 0.4 && path.length > 3 && know(w, a.cell, TK.roads)) {
       (w.roads ??= []).push({
         a: Math.min(a.id, b.id),
         b: Math.max(a.id, b.id),
@@ -1609,7 +1616,23 @@ export function commerce(w: World) {
   }
 }
 const gs = { c: new Float32Array(0), f: new Int32Array(0), s: new Int32Array(0), n: 0 };
-function findPath(w: World, a: number, b: number, sr: number, max: number): number[] | null {
+/** What it costs to carry a load over one province by water, against 1 for a good road. */
+const AFLOAT = {
+  /** There and back: down with the stream, and up again behind an ox or a sail. */ oars: 0.62,
+  steam: 0.46,
+  /** Loading, and unloading again. */ quay: 0.5,
+  /** Snow, mud and ice, when they last all year. */ shut: 0.8,
+  ice: 1.4,
+  /** Rails took the loads away from the rivers. */ rails: 0.6,
+};
+function findPath(
+  w: World,
+  a: number,
+  b: number,
+  sr: number,
+  max: number,
+  dug: Set<number>,
+): number[] | null {
   const m = w.m;
   if (gs.c.length !== m.n) {
     gs.c = new Float32Array(m.n);
@@ -1620,6 +1643,11 @@ function findPath(w: World, a: number, b: number, sr: number, max: number): numb
   const st = ++gs.n;
   // Oars and engines go where they are pointed. Sails go where the wind lets them.
   const sails = !know(w, a, TK.steam);
+  const [ka, kb] = [w.k0[a], w.k1[a]];
+  const boats = isOn(w, 'waterways') && has(ka, kb, TK.boats);
+  const stream = (sails ? AFLOAT.oars : AFLOAT.steam) / num(w, 'waterways.pace');
+  const rails = has(ka, kb, TK.railways) ? AFLOAT.rails : 1;
+  const wet = isOn(w, 'bridges');
   heapD.length = 0;
   heapI.length = 0;
   gs.c[a] = 0;
@@ -1644,8 +1672,17 @@ function findPath(w: World, a: number, b: number, sr: number, max: number): numb
       const j = m.nb[i * 8 + q];
       if (j < 0) continue;
       let c: number;
-      if (m.land[j]) c = m.rough[j] * (1 - 0.4 * w.dev[j]) + (m.land[i] ? 0 : 0.8);
-      else {
+      if (m.land[j]) {
+        if (boats && floats(m, dug, i, j)) c = stream * (1 + (AFLOAT.ice * frozen(w, j)) / 12);
+        else {
+          c = m.rough[j] * (1 - 0.4 * w.dev[j]) * rails * (1 + (AFLOAT.shut * shutFor(w, j, ka, kb)) / 12);
+          c += m.land[i] ? 0 : 0.8;
+          // From the boat onto a cart. A road that only crosses the river pays for that instead.
+          if (boats && gs.f[i] >= 0 && floats(m, dug, gs.f[i], i)) c += AFLOAT.quay;
+          if (wet && m.flux[j] >= RIVER.ford && crossing(m, i, j) >= 0) c += wading(w, j);
+          if (slips(m, i, q)) c += 2;
+        }
+      } else {
         if (!sr || (sr < 9 && m.biome[j] === B.Ocean)) continue;
         c = (0.5 + 2 / (sr + 1)) * (sails ? headway(m, i, j) : 1) + (m.land[i] ? 0.8 : 0);
       }

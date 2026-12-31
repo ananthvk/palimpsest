@@ -64,3 +64,5 @@ Written by `scripts/score/history.ts`. Do not edit by hand. `npm run score` adds
 - [2026-12-31-1541-sweep.txt](2026-12-31-1541-sweep.txt): One number of a law, turned up and down: regions.minds 1,0.6 1-4 3000
 - [2026-12-31-1546-sweep.txt](2026-12-31-1546-sweep.txt): One number of a law, turned up and down: hauling.pull 1.04,1.2 1-4 2400
 - [2026-12-31-1550-sweep.txt](2026-12-31-1550-sweep.txt): One number of a law, turned up and down: hauling.pull 1.2 1-4 2400
+- [2026-12-31-1805-laws-cost.txt](2026-12-31-1805-laws-cost.txt): What each law costs in time: 
+- [2026-12-31-1807-laws-cost.txt](2026-12-31-1807-laws-cost.txt): What each law costs in time: 1 1000 60

@@ -171,7 +171,17 @@ export interface Frame {
   cities: CityV[];
   wars: WarV[];
   /** `a` and `b` are the towns at its ends. `fly`: both know how to fly. `lifted`: by magic rather than engines. */
-  routes: { path: number[]; sea: boolean; v: number; a: number; b: number; fly: boolean; lifted: boolean }[];
+  /** `afloat`: the part of the way that goes by river or canal. */
+  routes: {
+    path: number[];
+    sea: boolean;
+    afloat: number;
+    v: number;
+    a: number;
+    b: number;
+    fly: boolean;
+    lifted: boolean;
+  }[];
   /** Realms that can send things up, with their cities in orbit. */ space?: {
     pol: number;
     cities: number;
@@ -181,7 +191,11 @@ export interface Frame {
   laws: number[];
   rules?: Record<string, number>;
   /** How this game bends the laws for the sake of play, in words. See bends.ts. */ bend?: string;
-  /** Laws as the teller of the history has them now, and its mood. */ telling?: { laws: Record<string, number>; mood?: string; since: number };
+  /** Laws as the teller of the history has them now, and its mood. */ telling?: {
+    laws: Record<string, number>;
+    mood?: string;
+    since: number;
+  };
   /** What lies in the ground and has no name yet, because nobody has had a use for it. */ nameless: number[];
   cheats?: boolean;
   ev: Ev[];

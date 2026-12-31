@@ -12,6 +12,9 @@ import { cap, wordFor, type Concept } from '../sim/language';
 import { RESOURCES } from '../sim/terrain';
 import { TK } from '../sim/tech';
 import type { World } from '../sim/types';
+import { nearCity } from '../sim/land';
+import { shutHere } from '../sim/rivers/seasons';
+import { shutAt } from './crossings';
 import { MOST_TRAVELLERS, fromRouteRef } from './refs';
 import { summits } from './summits';
 
@@ -60,6 +63,21 @@ export function route(w: World, ref: number): Told | null {
   if (out.length) lines.push(`Takes ${list(out.slice(0, 4))} to ${V(b)}`);
   if (home.length) lines.push(`Brings ${list(home.slice(0, 4))} back to ${V(a)}`);
   if (!out.length && !home.length) lines.push('Neither end has a treasure the other lacks');
+  const part = r.afloat ?? 0;
+  if (part > 0.05)
+    {lines.push(
+      part > 0.8
+        ? 'Nearly all of the way goes by river'
+        : part > 0.45
+          ? 'More than half of the way goes by river'
+          : 'A part of the way goes by river',
+    );}
+  const worst = r.path.reduce(
+    (a, i) => (w.m.land[i] && shutHere(w, i) > (a < 0 ? 0 : shutHere(w, a)) ? i : a),
+    -1,
+  );
+  const shut = !r.sea && part < 0.8 && worst >= 0 ? shutAt(w, worst) : '';
+  if (shut) lines.push(`Near ${nearCity(w, worst)} the road is shut for ${shut}`);
   const paved = w.roads?.find(q => (q.a === a.id && q.b === b.id) || (q.a === b.id && q.b === a.id));
   lines.push(`This route has been open for ${inYears(w.year - r.born)}`);
   if (paved && w.year - paved.born > 60) {

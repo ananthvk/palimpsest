@@ -9,7 +9,7 @@ import { Noise } from './noise';
 import { end, moveCapital } from './realm';
 import { hash } from './rng';
 import { remember } from './tales';
-import { S, reshaped, type StaticMap } from './terrain';
+import { S, rechannelled, reshaped, type Course, type StaticMap } from './terrain';
 import { comesBack, goesUnder, tradeLost } from './drowned';
 import { isOn } from './rules';
 import type { City, World } from './types';
@@ -28,21 +28,37 @@ const LATEST = new WeakMap<StaticMap, [string, StaticMap][]>();
 /** The map before anybody touched it. */
 export const untouched = (m: StaticMap) => FIRST.get(m) ?? m;
 
-/** The map of a world whose ground was pushed about. The last few are kept, because rewinding asks for them again. */
-export function groundOf(m: StaticMap, pushes: Push[] | undefined): StaticMap {
+/** What was done to the ground of a map, so that one that is right already is never laid again. */
+const DONE = new WeakMap<StaticMap, string>();
+/** Maps kept for each world. Rewinding and the worlds that look ahead ask for them again. */
+const KEPT = 6;
+
+/** The map of a world whose ground was pushed about, or whose rivers have left their beds. */
+export function groundOf(m: StaticMap, pushes: Push[] | undefined, courses?: Course[]): StaticMap {
   const first = untouched(m);
-  if (!pushes?.length) return first;
-  const key = pushes.join('|');
-  const kept = LATEST.get(first) ?? [];
-  const have = kept.find(k => k[0] === key);
-  if (have) return have[1];
+  if (!pushes?.length && !courses?.length) return first;
+  const dug = (pushes ?? []).join('|');
+  const key = `${dug}/${(courses ?? []).join('|')}`;
+  if (DONE.get(m) === key) return m;
+  return kept(first, key, () => {
+    if (!courses?.length) return pushed(first, pushes!);
+    return rechannelled(pushes?.length ? groundOf(first, pushes) : first, courses);
+  });
+}
+/** One of the last few maps, or a new one. The one asked for longest ago is forgotten. */
+function kept(first: StaticMap, key: string, make: () => StaticMap): StaticMap {
+  const made = (LATEST.get(first) ?? []).find(k => k[0] === key)?.[1] ?? make();
+  FIRST.set(made, first);
+  DONE.set(made, key);
+  const others = (LATEST.get(first) ?? []).filter(k => k[0] !== key);
+  LATEST.set(first, [[key, made] as [string, StaticMap], ...others].slice(0, KEPT));
+  return made;
+}
+function pushed(first: StaticMap, pushes: Push[]): StaticMap {
   const hm = first.hm.slice();
   const rough = new Noise(first.cfg.seed + 707);
   for (const p of pushes) press(first, hm, rough, p);
-  const made = reshaped(first, hm, hash(first.cfg.seed, pushes.length, 31));
-  FIRST.set(made, first);
-  LATEST.set(first, [[key, made] as [string, StaticMap], ...kept].slice(0, 3));
-  return made;
+  return reshaped(first, hm, hash(first.cfg.seed, pushes.length, 31));
 }
 /** One place pushed up or down. It is strongest in the middle, and never quite smooth, so that the shore looks grown. */
 function press(m: StaticMap, hm: Float32Array, rough: Noise, [cell, wide, times]: Push) {
@@ -83,7 +99,7 @@ export function dig(w: World, cell: number, wide: number, up: boolean): string {
 /** The ground comes to rest: the map is laid again, and whoever stood on it finds out. */
 export function settleGround(w: World) {
   const was = w.m;
-  const now = groundOf(was, w.dug);
+  const now = groundOf(was, w.dug, w.courses);
   w.laid = w.dug?.map((p): Push => [...p]);
   if (now === was) return;
   w.m = now;

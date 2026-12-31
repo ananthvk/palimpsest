@@ -1,0 +1,54 @@
+What each law costs in time: 1 1000 60
+2026-12-31T18:07 UTC, commit 6533f70, way of measuring 644b96
+
+58.45 ms a year
+ 13.89 ms  21.7%  outside          post 5.50, under 3.88, step 2.25, (garbage collector) 2.08
+  4.72 ms   7.4%  people           people 3.01, spared 0.99, settle 0.39, herbs/index.ts:1:6063 0.11
+  3.38 ms   5.3%  realms           realms 1.75, set Dir 0.22, survey 0.16, life 0.13
+  3.12 ms   4.9%  commerce         rules/index.ts:1:247 0.69, findPath 0.50, commerce 0.40, rivers/water.ts:1:926 0.26
+  2.24 ms   3.5%  campaigns        campaigns 0.40, depot 0.32, rations 0.14, clashOf 0.13
+  2.19 ms   3.4%  intrigue         courts 0.43, townsBy 0.30, remember 0.16, look 0.10
+  2.16 ms   3.4%  civics           disk 0.29, food/keeping.ts:1:3390 0.26, build 0.25, town/supply.ts:1:756 0.21
+  2.02 ms   3.1%  hauling          hauling 0.87, spared 0.68, food/hauling.ts:1:1230 0.23, settle 0.10
+  1.33 ms   2.1%  statutes         bounds 0.21, decide 0.19, ground 0.19, statutes 0.14
+  1.26 ms   2.0%  flight           flight 0.28, reason 0.25, flee 0.13, dwell 0.11
+  1.24 ms   1.9%  knowledge        knowledge 0.65, setFood 0.23, wpick 0.12, invent 0.07
+  1.22 ms   1.9%  art              art 0.42, wear 0.14, make 0.09, themes 0.09
+  1.20 ms   1.9%  waste            town 0.31, makerOf 0.25, disk 0.14, town/index.ts:1:1163 0.11
+  1.06 ms   1.7%  diplomacy        diplomacy 0.41, lastWar 0.12, war 0.10, sim/core.ts:1:2610 0.06
+  0.97 ms   1.5%  learning         learning 0.29, learning/index.ts:1:973 0.17, folk 0.08, die 0.07
+  0.97 ms   1.5%  feasts           season 0.32, feasts 0.17, lately 0.12, reasons 0.07
+  0.91 ms   1.4%  names            names 0.13, sim/naming.ts:1:4695 0.13, foreignName 0.13, sim/names.ts:1:6006 0.12
+  0.85 ms   1.3%  custom           custom 0.82, sim/rng.ts:1:1123 0.02, sim/core.ts:1:5235 0.01
+  0.84 ms   1.3%  classes          classes 0.28, drift 0.26, sim/core.ts:1:2772 0.03, sim/core.ts:1:6020 0.02
+  0.80 ms   1.3%  building         building 0.37, fire 0.22, settle 0.08, newest 0.03
+  0.79 ms   1.2%  outlaws          outlaws 0.31, lookAt 0.08, outlaws/index.ts:1:4185 0.08, work 0.06
+  0.79 ms   1.2%  economy          survey 0.13, sim/core.ts:1:2327 0.09, contacts 0.08, dues 0.08
+  0.77 ms   1.2%  accidents        accidents 0.35, accidents/kinds.ts:1:942 0.09, accidents/kinds.ts:1:7502 0.07, accidents/kinds.ts:1:3277 0.05
+  0.75 ms   1.2%  families         families 0.30, born 0.09, tidy 0.04, wed 0.04
+
+The dearest functions, whichever law calls them
+  5.50 ms  post
+  3.88 ms  under
+  3.01 ms  people
+  2.25 ms  step
+  2.08 ms  (garbage collector)
+  1.75 ms  realms
+  1.67 ms  spared
+  1.09 ms  index
+  0.96 ms  rules/index.ts:1:247
+  0.87 ms  hauling
+  0.86 ms  set Dir
+  0.82 ms  custom
+  0.68 ms  disk
+  0.65 ms  knowledge
+  0.59 ms  settle
+  0.57 ms  __name
+  0.50 ms  findPath
+  0.45 ms  annals
+  0.43 ms  courts
+  0.42 ms  art
+  0.41 ms  diplomacy
+  0.40 ms  campaigns
+  0.40 ms  commerce
+  0.40 ms  sim/core.ts:1:2610

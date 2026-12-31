@@ -2,6 +2,7 @@
 // rivers. Everything is found from the shape of the coast. A piece is a deep place with all the water nearer to it than to
 // the next deep place, and a strait is where two pieces touch and both shores are close.
 import { dcos, dsin } from './dmath';
+import { untouched } from './dig';
 import { cellAt, type StaticMap } from './terrain';
 
 const TAU = 6.283185307179586;
@@ -38,7 +39,7 @@ const cache = new WeakMap<StaticMap, Water[]>();
 /** Every piece of water that is large enough for a name. */
 export function waters(m: StaticMap): Water[] {
   let all = cache.get(m);
-  if (!all) cache.set(m, (all = [...open(m), ...rivers(m)].map((q, id) => ({ ...q, id }))));
+  if (!all) cache.set(m, (all = [...open(m), ...inOrder(m, rivers(m))].map((q, id) => ({ ...q, id }))));
   return all;
 }
 /** Every neighbour of a province and how far away it is, a straight step or a slanted one. */
@@ -249,6 +250,20 @@ function rivers(m: StaticMap): Found[] {
     if (cells.length >= RIVERS.least) out.push({ kind: 'river', cells, shore: cells, mid: mouth, joins: [] });
   }
   return out;
+}
+/** When a river has left its bed, every river keeps the place in the list that it had, and with it its name and page. */
+function inOrder(m: StaticMap, now: Found[]): Found[] {
+  const first = untouched(m);
+  if (first === m) return now;
+  const left = [...now];
+  const same = waters(first).flatMap(q => {
+    if (q.kind !== 'river') return [];
+    const had = new Set(q.cells);
+    const shared = left.map(r => r.cells.filter(i => had.has(i)).length);
+    const most = Math.max(0, ...shared);
+    return most ? left.splice(shared.indexOf(most), 1) : [];
+  });
+  return [...same, ...left];
 }
 /** Which piece each water province belongs to, or -1. A strait counts before the seas it joins. */
 const owners = new WeakMap<StaticMap, Int16Array>();

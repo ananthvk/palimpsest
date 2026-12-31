@@ -15,7 +15,7 @@ This guide covers everything in the game as of 31 December 2026.
 
 ## The idea behind it
 
-Nothing is scripted. No empire is placed on the map, and no war is planned for a certain year. The world has land, weather and 84 laws, such as "people move to where there is food" and "soldiers who are not paid become a problem". The laws act year after year, all over the map, and history is what comes out.
+Nothing is scripted. No empire is placed on the map, and no war is planned for a certain year. The world has land, weather and 88 laws, such as "people move to where there is food" and "soldiers who are not paid become a problem". The laws act year after year, all over the map, and history is what comes out.
 
 The laws feed each other. Here is one chain that can really happen:
 
@@ -135,6 +135,7 @@ Some of this needs magic or gods, and some is left out where peoples are real. I
 - **Materials and style.** Wood burns, mud melts and stone stays. Styles travel, mix and go out of fashion. Each generation puts more on its walls than the last, until its children take it all off again. Where two peoples meet, one gives the walls and the other the roof. Towers of later ages still show who built them.
 - **Waste.** Sewage, rubbish and smoke make people ill. Towns can bury them, burn them, clean them up, or pay somebody poorer to take them.
 - **Accidents.** Mines collapse, dams break, boilers burst and reactors fail, more often where people are angry or in a hurry.
+- **Floods.** Rivers bring mud from bare hills and raise their own beds between the dikes. One day they break out, and now and then they take another way to the sea. The page of a river counts its dead.
 - **Ruins.** Dead towns stay in the ground. New towns stand on them, and what they knew can be dug up again.
 - **Drowned towns.** Sink the ground under a town and it lies under the sea. Its people settle elsewhere, nets bring things up, bells are heard, and much later a diver may go down to look. Raise the ground and it comes back.
 - **Strange cities.** In some worlds cities float, go under the ground, climb into trees or ride on the backs of great beasts.
@@ -142,6 +143,9 @@ Some of this needs magic or gods, and some is left out where peoples are real. I
 ### Work and money
 
 - **Trade.** Roads and sea lanes grow between places that have what the other lacks.
+- **Rivers.** A boat carries what twenty carts cannot, so goods follow the great rivers, and towns grow where they are loaded and unloaded. Later people dig canals from one water to the next. Zoom in and you can see the boats, and press them.
+- **Bridges.** Eleven kinds, from two logs to a road that hangs from towers. Press one to see who paid for it, and what the river did to those before it.
+- **Bad months.** Snow, mud and rain shut roads for a part of the year. The page of a place says for how long.
 - **Money.** It begins with gifts and barter. Then people settle on something they trust, such as shells or salt, and later coins, paper and numbers. Rulers thin out the coins when a war has to be paid for.
 - **Houses of trade.** Rich families lend to kings. Some kings do not pay, and then a whole house can fall and take markets with it.
 - **Rich and poor.** Where the distance grows, people of one trade band together and strike. They win, starve or are shot at.

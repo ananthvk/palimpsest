@@ -277,3 +277,8 @@ So that nobody takes these for finished as asked, or for mistakes.
 | [x] | **Architecture that evolves** | It looked constant, above all in the view at an angle, with the same towers everywhere. Styles now age, are replaced and swing between plain and ornate, and towers come out of the style of their people |
 | [x] | **Fusion architecture** | Where two peoples live together or one rules the other, their ways of building become one, and it can be seen on the houses |
 | [x] | **Three weak spots** | Empires too big in long worlds, towns too alike in size, the last short lists. Then the benchmark, live, and stop. Speed of long games is left for later |
+| [x] | **Travel by river** | Goods follow big rivers, faster going down, with boats one can see and press. Ports where rivers meet or reach the sea, canals in later ages, armies fed by water |
+| [x] | **Bridges** | Over rivers, in different forms, and floods that take them |
+| [x] | **Rivers that change course and flood** | Like the great river that drowned millions and moved its mouth. The owner was not sure how hard it would be. It is built in full |
+| [x] | **Roads for some months only** | Lost to snow, mud or rain for a part of the year |
+| [x] | **Then a balance test, and stop** | If the balance is thrown, mend it |

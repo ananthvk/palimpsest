@@ -1,6 +1,7 @@
 // The baked icons are the ones that the drawings make, and every icon that the map can ask for is among them.
 import { expect, test } from 'vitest';
 import { drawingsPrint } from '../scripts/icons-print';
+import { STUMPS } from '../src/game/crossings';
 import { CALLED, soldier } from '../src/render/folk';
 import { LAIRS, nearestSize, SIZES, WAVES } from '../src/render/icons/sizes';
 import { PRINT, TABLE } from '../src/render/icons/table';
@@ -23,7 +24,8 @@ test('every icon the map asks for is on the sheet', () => {
     ...[1, 2, 3, 5, 6].map(k => `half ${k}`),
     ...['haunt', 'den', 'door', 'traveller', 'ring'].flatMap(q => [`${q} 0`, `${q} 1`]),
     ...upTo(Object.keys(SPOILED).length).map(k => `spoiled ${k}`),
-    ...['notice', 'crowd', 'hired', 'spirit'],
+    ...upTo(STUMPS + 1).map(k => `bridge ${k}`),
+    ...['lock', 'notice', 'crowd', 'hired', 'spirit'],
   ];
   const wanted = [
     ...upTo(6).flatMap(age => upTo(4).flatMap(t => [`town ${age} ${t}`, `town ${age} ${t} flag`])),

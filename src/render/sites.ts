@@ -3,6 +3,7 @@ import { shorter } from '../sim/around';
 import type { Site } from '../game/sites';
 import { E } from '../ui/engine';
 import { things, type Scene } from '../ui/layers';
+import { spotOf } from '../ui/map/courses';
 import { shows, type Sign } from '../ui/map/signs';
 import { stampSized } from './icons/sheet';
 import { SIZES } from './icons/sizes';
@@ -31,6 +32,8 @@ const least = {
   company: 5,
   traveller: 3,
   strike: 4,
+  bridge: 9,
+  canal: 7,
 };
 /** Under which switch of the map each of them stands. */
 const SIGN: Record<Site['kind'], Sign> = {
@@ -49,17 +52,25 @@ const SIGN: Record<Site['kind'], Sign> = {
   door: 'ruins',
   trial: 'ruins',
   ring: 'ruins',
+  bridge: 'roads',
+  canal: 'roads',
 };
+const AFLOAT: Site['kind'][] = ['bridge', 'canal'];
 export function sites(s: Scene) {
   if (!s.now2 || E.screen === 'title' || !E.f!.sites?.length) return;
   const { g, m, cam, W, H, X, Y } = s;
   g.save();
   g.lineJoin = 'round';
+  const towns = new Set(E.f!.cities.filter(c => !c.dead).map(c => c.cell));
   for (const q of E.f!.sites) {
     if (!shows(SIGN[q.kind])) continue;
     if (cam.z < least[q.kind] + (q.kind === 'fort' && !q.to ? 4 : 0)) continue;
-    const x = X(cam.x + shorter(m, m.sx[q.cell] - cam.x));
-    const y = Y(m.sy[q.cell]);
+    // What stands in the water is drawn where the water is, and not in the middle of the province.
+    const [mx, my] = AFLOAT.includes(q.kind)
+      ? spotOf(m, q.cell, towns.has(q.cell))
+      : [m.sx[q.cell], m.sy[q.cell]];
+    const x = X(cam.x + shorter(m, mx - cam.x));
+    const y = Y(my);
     if (x < -60 || y < -60 || x > W + 60 || y > H + 60) continue;
     const r = Math.min(13, 4.5 + cam.z * 0.33);
     g.strokeStyle = INK;
@@ -79,6 +90,8 @@ export function sites(s: Scene) {
     else if (q.kind === 'traveller') icon(g, `traveller ${q.look}`, x + r, y + r * 0.4, r * 0.8, tint);
     else if (q.kind === 'tents') icon(g, `camp ${q.look}`, x - r * 1.9, y + r, r * 0.6, tint);
     else if (q.kind === 'company') icon(g, 'hired', x + r * 1.6, y + r * 1.1, r * 0.62, tint);
+    else if (q.kind === 'bridge') icon(g, `bridge ${q.look}`, x, y + r * 0.25, r * 0.62, tint);
+    else if (q.kind === 'canal') icon(g, 'lock', x, y + r * 0.3, r * 0.7);
     else if (q.kind === 'trial') trial(g, x, y, r, (q.wide ?? 4) * cam.z);
     else if (q.kind === 'ring') icon(g, `ring ${q.look}`, x, y - r * 2.6, r * (q.look ? 0.62 : 0.45));
     else spread(g, x, y, ends, q, cam.z);
@@ -87,7 +100,7 @@ export function sites(s: Scene) {
       x,
       y: y - r * 0.7,
       r: r + 3,
-      at: [m.sx[q.cell], m.sy[q.cell]],
+      at: [mx, my],
       name: q.name,
       lines: q.lines,
     });

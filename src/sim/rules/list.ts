@@ -29,6 +29,22 @@ export const RULES = {
     name: 'Calamities',
     says: 'Floods, eruptions, quakes, great waves, locusts and worse, each where the land makes it possible',
   },
+  rivers: {
+    group: LAWS_ON.ground,
+    name: 'Rivers that move',
+    says: 'Rivers carry mud from bare hills and lay it down on the plains. Between banks the bed rises above the fields, until the river breaks out, drowns the country and now and then takes another way to the sea. A careful court has it dug out in time',
+    nums: {
+      mud: [0, 6, 1, 'How much mud the rivers carry, where 1 is usual'],
+      wild: [0, 8, 1, 'How often they break out and how easily they leave their beds, where 1 is usual'],
+    },
+  },
+  seasons: {
+    group: LAWS_ON.ground,
+    name: 'Roads that open and shut',
+    says: 'Snow shuts the passes, the thaw makes mud of the northern plains, and the great rains wash out tracks in the hot countries. Paving helps, rails help more, and a frozen river is a road for sledges',
+    sure: true,
+    nums: { long: [0, 2, 1, 'How long the bad months last, where 1 is usual'] },
+  },
   accidents: {
     group: LAWS_ON.ground,
     name: 'Accidents',
@@ -108,7 +124,12 @@ export const RULES = {
     sure: true,
     nums: {
       spare: [0, 3, 1, 'How much of a harvest can be spared, where 1 is usual'],
-      pull: [0.8, 1.4, 1.2, 'How much the size of a town draws bread to it. Above 1 the first town outgrows the others'],
+      pull: [
+        0.8,
+        1.4,
+        1.2,
+        'How much the size of a town draws bread to it. Above 1 the first town outgrows the others',
+      ],
     },
   },
   herbs: {
@@ -205,7 +226,12 @@ export const RULES = {
     says: 'Rulers age, choose, spend, die and are followed by somebody else',
     core: true,
     nums: {
-      risings: [0, 100, 1, 'How often a rising becomes a country of its own, where 1 is usual and 0 is never'],
+      risings: [
+        0,
+        100,
+        1,
+        'How often a rising becomes a country of its own, where 1 is usual and 0 is never',
+      ],
     },
   },
   statutes: {
@@ -512,6 +538,22 @@ export const RULES = {
     group: LAWS_ON.work,
     name: 'Trade',
     says: 'Roads and sea lanes join places that have what the other lacks',
+  },
+  waterways: {
+    group: LAWS_ON.work,
+    name: 'Trade on the rivers',
+    says: 'A boat carries what twenty carts cannot. Goods follow the rivers where there are boats, towns grow where loads change hands, and where carts keep going from one water to the next somebody digs a canal. Armies are fed that way too',
+    nums: {
+      pace: [0.3, 3, 1, 'How much easier water is than a road, where 1 is usual'],
+      gain: [0, 2, 0.35, 'How much more a trade route brings when all of it goes by river'],
+      canals: [0, 5, 1, 'How readily canals are dug, where 1 is usual'],
+    },
+  },
+  bridges: {
+    group: LAWS_ON.work,
+    name: 'Bridges',
+    says: 'Where enough goods must cross a river somebody builds a bridge, of logs, rope, roots, boats, stone or steel, as the place and its people have it. Floods and armies take it, and it falls when nobody mends it. A river that is bridged guards nobody',
+    nums: { eager: [0, 6, 1, 'How readily bridges are built, where 1 is usual'] },
   },
   economy: {
     group: LAWS_ON.work,

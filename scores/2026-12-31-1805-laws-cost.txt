@@ -1,0 +1,11 @@
+What each law costs in time: 
+2026-12-31T18:05 UTC, commit 6533f70, way of measuring 644b96
+
+NaN ms a year
+   NaN ms   NaN%  outside          post NaN, compileForInternalLoader NaN, consoleCall NaN, dispatch NaN
+
+The dearest functions, whichever law calls them
+   NaN ms  post
+   NaN ms  compileForInternalLoader
+   NaN ms  consoleCall
+   NaN ms  dispatch

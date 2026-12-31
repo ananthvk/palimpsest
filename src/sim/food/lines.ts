@@ -6,6 +6,8 @@ import { clamp } from '../dmath';
 import { chance, hash01 } from '../rng';
 import { isOn, num } from '../rules';
 import { TK, has } from '../tech';
+import { shutFor } from '../rivers/seasons';
+import { ferried } from '../rivers/water';
 import type { Polity, War, World } from '../types';
 import { daysPer, fresher } from './keeping';
 
@@ -42,7 +44,11 @@ function depot(w: World, p: Polity, at: number): [number, number] {
 export function rations(w: World, a: Polity, d: Polity, W: War, at: number): number {
   if (!isOn(w, 'lines')) return 1;
   const [from, away] = depot(w, a, at);
-  const days = away * daysPer(w, from);
+  // Bread that comes by boat is hardly late. Without a river between the two, a depot on one is of less use.
+  const river = w.m.flux[from] > 14 && has(a.k0, a.k1, TK.boats);
+  const boats = river && isOn(w, 'waterways') ? (ferried(w, from, at) ? 0.8 : 1.6) : 1;
+  const mud = 1 + 0.5 * (shutFor(w, at, a.k0, a.k1) / 12);
+  const days = away * daysPer(w, from) * boats * mud;
   let line = fresher(w, from, days) * (a.gold < 0 ? 0.7 : 1);
   // Fast riders, and peoples who like a raid more than a battle, go for the wagons.
   const raiders =

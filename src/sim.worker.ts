@@ -278,6 +278,7 @@ function frame() {
     routes: w.routes.map(r => ({
       path: r.path,
       sea: r.sea,
+      afloat: r.afloat ?? 0,
       v: r.v,
       a: r.a,
       b: r.b,
@@ -390,8 +391,9 @@ function tick() {
     if (game.phase !== 'live' && speed) {
       speed = 0;
       frame();
-    } else if (game.phase === 'live' && w.year % 10 === 0 && !(deed && Math.abs(w.year - deed.y) < 20))
-      {live();}
+    } else if (game.phase === 'live' && w.year % 10 === 0 && !(deed && Math.abs(w.year - deed.y) < 20)) {
+      live();
+    }
   }
   if (ripples.length) tell();
   if (w.pan && !w.pan.free && w.pan.phase !== 'live' && !ended) {

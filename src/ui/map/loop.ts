@@ -5,6 +5,7 @@ import { UNDER, things, type Scene, type Thing } from '../layers';
 import { look, on, onSettings, recall, remember, still } from '../settings';
 import { overlay } from '../overlays';
 import { LandView } from '../../render/landview';
+import { FILM } from '../../render/gl';
 import { paintMap } from '../../render/paint';
 import { fitLabels } from '../../render/overlay';
 import { buildRivers } from '../../render/rivers';
@@ -80,6 +81,7 @@ export class MapLoop {
   private found: { mid: Thing[]; top: Thing[] } = { mid: [], top: [] };
   private raf = 0;
   private mapVer = -1;
+  /** Where the camera stood when everything was last drawn. */ private seen = '';
   private labelAt = 0;
   private peaksFor = '';
   private asked = -1;
@@ -168,6 +170,7 @@ export class MapLoop {
   }
   /** Falls back to quicker ways of drawing where the device cannot keep up. */
   private pace(now: number) {
+    if (FILM.fine) return;
     if (!this.drew || this.sharp || now - this.last > 1000) return;
     this.slow += (now - this.last - this.slow) * 0.12;
     if (this.slow > 45 && !this.quick) {
@@ -276,6 +279,9 @@ export class MapLoop {
     this.repaint(now);
     if (now < this.settled || (this.owed && now - this.sheetsAt >= SHEETS)) this.dirty = true;
     if (steer(m, this.W, this.H, now, dt, this.calm)) this.dirty = true;
+    // Whoever moved the camera, the land, the towns and the names have to follow it together.
+    const view = `${cam.x}|${cam.y}|${cam.z}`;
+    if (view !== this.seen) this.dirty = true;
     if (this.rested(now)) {
       this.sharp = 1;
       if (this.coarse < 1) this.size();
@@ -303,6 +309,7 @@ export class MapLoop {
     this.litAt = now;
     if (all) this.settle(now);
     hold(m, this.W, this.H);
+    if (all) this.seen = `${cam.x}|${cam.y}|${cam.z}`;
     if (all) this.drawLand();
     this.drawSheets(now, all, urgent);
     this.count.ms += performance.now() - t0;
@@ -338,7 +345,7 @@ export class MapLoop {
       this.scale(),
       lit ? s.id : 0,
       E.busy ? this.hover : -1,
-      this.quick && (!this.sharp || (this.finger && look() !== 'rich')),
+      FILM.fine > 0 || (this.quick && (!this.sharp || (this.finger && look() !== 'rich'))),
       deviceScale(),
       on('relief') ? RELIEF : 1,
     );

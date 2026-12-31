@@ -2,6 +2,15 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Calmer clips behind the title page
+- One clip was choppy, with names that jumped while the towns slid along. While a film was taken only the middle sheet of the map was drawn for every picture. The land, the towns' names and the names of realms followed the camera only when a year passed, twice a second. Measured from picture to picture, every fifteenth one differed six times as much as the others. In the new films no picture differs more than half again as much. Now `loop.ts` draws everything again whenever the camera has moved, whoever moved it.
+- Every shot is taken twice with the same camera and the same clock. One take shows every other change of the world, the other the changes in between, and the film fades back and forth. So borders, names and camps melt into the next ones. A take changes only while it cannot be seen.
+- The camera glides at one even speed and hardly zooms, because towns and names appear and vanish at certain zooms.
+- New scenes: mountains, woods and herds with the first camps (`wilds`), the first realms (`ages`), lights at night from 1750 on (`lights`), an early magic world (`magic`). Late ages are too full of signs for a background. The year moves on every one to three seconds, slowest where there are signs.
+- `Backdrop.tsx` lets the next clip fade in over the last two seconds of the one before, also when another kind of world is chosen.
+- Learned: drawing the land afresh takes almost three seconds a picture without a graphics card. `FILM.fine` in `gl.ts` draws it once, as finely as the film shows it, and then only moves it, which looks the same and takes a tenth of the time.
+- Learned: the map only knows that the camera moved when it moved it itself. A script that moves it was not seen.
+
 ## Icons come from one baked picture
 - The owner saw that the map draws its icons stroke by stroke and asked for them to be baked by a script. `npm run icons` paints 277 of them onto one sheet, and the map copies them from it. Icons in a realm's colour are put together once and kept. See interface.md.
 - `scripts/draws.mjs` is new and counts calls to the canvas. It showed something larger: towns, places and names were drawn again with every small movement, about 25 times a second, on a map that stood still. Now only when something changed.

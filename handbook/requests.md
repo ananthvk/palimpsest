@@ -265,3 +265,4 @@ So that nobody takes these for finished as asked, or for mistakes.
 | [x] | **One place for the text** | Texts stand in several places at once, in tests and scripts too, so a change misses some. A suggestion of the owner, with the how left to us. |
 | [x] | **Pull requests are fine** | Where they help, for big or parallel work. No duty |
 | [x] | **Keep every score** | A standing rule: each evaluation is saved in the repo with what changed, as a history, and never only in a chat. The scripts write it to `scores/` by themselves |
+| [x] | **Smooth clips on the title page** | One clip was choppy and its names slid about. No late, crowded ages: show biomes and other things. Slower, above all where there are icons. Soft transitions from clip to clip |

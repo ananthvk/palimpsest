@@ -267,7 +267,10 @@ export const RULES = {
     name: 'Neighbours',
     says: 'Fear, envy, old wars and marriages decide who fights whom',
     core: true,
-    nums: { swallow: [0, 3, 1, 'How often a beaten realm vanishes whole, where 1 is usual'] },
+    nums: {
+      swallow: [0, 3, 1, 'How often a beaten realm vanishes whole, where 1 is usual'],
+      temper: [0, 5, 1, 'How easily a ruler goes to war with a neighbour, where 1 is usual'],
+    },
   },
   raids: {
     group: 'War',

@@ -22,15 +22,17 @@ export interface Teller {
 }
 /** The same chances for a list of laws. */
 const odds = (by: number, ...keys: RuleKey[]) => Object.fromEntries(keys.map(k => [`${k}.odds`, by]));
-const STRIFE: RuleKey[] = ['diplomacy', 'raids', 'unity', 'intrigue', 'family', 'late'];
+const STRIFE: RuleKey[] = ['raids', 'unity', 'intrigue', 'family', 'late'];
+/** How easily realms go to war. The odds of the law of neighbours would not do: they speed up weddings and alliances too. */
+const temper = (by: number) => ({ 'diplomacy.temper': by });
 const WOE: RuleKey[] = ['calamities', 'accidents', 'skies', 'disease', 'poison'];
 const CRAFT: RuleKey[] = ['art', 'learning', 'feasts', 'games', 'journeys', 'building', 'relics'];
 
 /** The playwright's three moods, by how much has happened. */
 const ACTS: Record<string, Record<string, number>> = {
-  rest: { ...odds(0.45, ...STRIFE, ...WOE), ...odds(1.6, ...CRAFT) },
+  rest: { ...temper(0.35), ...odds(0.45, ...STRIFE, ...WOE), ...odds(1.6, ...CRAFT) },
   rising: { ...odds(1.8, 'intrigue', 'family', 'outlaws', 'vices', 'companies', 'traders'), ...odds(0.8, 'calamities', 'disease') },
-  storm: { ...odds(2.6, ...STRIFE, ...WOE), ...odds(0.6, ...CRAFT) },
+  storm: { ...temper(2.6), ...odds(2.6, ...STRIFE, ...WOE), ...odds(0.6, ...CRAFT) },
 };
 const HOT = 5;
 const COLD = 1.6;
@@ -65,8 +67,8 @@ function weathercock(w: World, t: Told) {
   t.mood = t.mood === 'dark' ? 'bright' : 'dark';
   t.laws =
     t.mood === 'dark'
-      ? { ...odds(2.2, ...WOE, ...STRIFE, 'decayKnowledge'), ...odds(0.5, ...CRAFT, 'knowledge') }
-      : { ...odds(0.4, ...WOE, ...STRIFE, 'decayKnowledge'), ...odds(1.8, ...CRAFT), 'knowledge.odds': 1.4 };
+      ? { ...temper(2.2), ...odds(2.2, ...WOE, ...STRIFE, 'decayKnowledge'), ...odds(0.5, ...CRAFT, 'knowledge') }
+      : { ...temper(0.3), ...odds(0.4, ...WOE, ...STRIFE, 'decayKnowledge'), ...odds(1.8, ...CRAFT), 'knowledge.odds': 1.4 };
 }
 export const TELLERS = {
   plain: { name: 'Nobody', says: 'The laws as they stand. Quiet and stormy centuries come as they come.' },
@@ -88,18 +90,19 @@ export const TELLERS = {
   gardener: {
     name: 'The gardener',
     says: 'Mild skies and patient rulers. Towns, workshops and long friendships have time to grow.',
-    laws: { ...odds(0.35, ...STRIFE, ...WOE, 'outlaws', 'scramble'), ...odds(1.7, ...CRAFT), 'traders.crash': 0.4, 'diplomacy.swallow': 0.5 },
+    laws: { ...temper(0.3), ...odds(0.35, ...STRIFE, ...WOE, 'outlaws', 'scramble'), ...odds(1.7, ...CRAFT), 'traders.crash': 0.4, 'diplomacy.swallow': 0.5 },
   },
   crow: {
     name: 'The crow',
     says: 'Hunger, sickness, fire and flood. Whoever is left at the end has a story to tell.',
-    laws: { ...odds(3, ...WOE, 'outlaws'), ...odds(1.6, ...STRIFE), 'keeping.rot': 3.6, 'accidents.spoils': 0.9 },
+    laws: { ...temper(1.6), ...odds(3, ...WOE, 'outlaws'), ...odds(1.6, ...STRIFE), 'keeping.rot': 3.6, 'accidents.spoils': 0.9 },
   },
   gossip: {
     name: 'The gossip',
     says: 'Cares little for borders. Marriages, heirs, poison, trials and what the neighbours say.',
     laws: {
       ...odds(2.8, 'intrigue', 'family', 'vices', 'trials', 'bloodlines', 'feasts'),
+      ...temper(0.5),
       ...odds(0.6, 'raids', 'calamities', 'skies'),
       'family.outside': 2.2,
       'family.war': 1.8,
@@ -108,7 +111,7 @@ export const TELLERS = {
   chronicler: {
     name: 'The clerk',
     says: 'Keeps to what the records of the Earth show: long reigns, slow invention, few miracles.',
-    laws: { ...odds(0.7, 'calamities', 'skies', 'intrigue'), 'diplomacy.swallow': 0.6, 'regions.peace': 1.3 },
+    laws: { ...temper(0.8), ...odds(0.7, 'calamities', 'skies', 'intrigue'), 'diplomacy.swallow': 0.6, 'regions.peace': 1.3 },
   },
 } satisfies Record<string, Teller>;
 export type TellerKey = keyof typeof TELLERS;

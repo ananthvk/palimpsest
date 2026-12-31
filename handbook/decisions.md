@@ -74,5 +74,6 @@ Each one says what else was possible, and why this was chosen. Look here before 
 - **Worlds are kept in IndexedDB, not in local storage** (`src/shelf.ts`). The owner said local storage, which holds about 5 MB, too little for one world. Settings and small choices do use local storage.
 - **TypeScript, React for the panels, nothing else at run time.** React because the panels are many and change often. The map and the simulation use no library.
 - **Prettier and ESLint decide the layout.** The owner could not read the first, condensed code. Readability counts as a feature.
+- **One build in 30 minutes at most** (Dec 31). The owner looks every few hours and found a build for each commit wasteful, but wants commits pushed often in case a machine is lost. A note in the commit message skips the build. A separate branch for the live site would have done it too, but needs a change of the settings at Cloudflare, and each agent would have to remember two branches.
 - **Straight to `main`.** One author at a time, deploys take a minute, and the tests are quick.
 - **Public repo named `palimpsest`, game named Elsewhen.** The first name was thought too obscure.

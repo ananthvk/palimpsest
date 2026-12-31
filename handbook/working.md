@@ -13,7 +13,7 @@ The repo is the only memory. **Every wish of the owner becomes a row in [request
 ## What the owner expects
 
 - **Work on your own.** Do not stop to ask. Decide, write down why, and carry on. A step that cannot be undone and was not asked for is the exception.
-- **Push every piece as soon as it works.** Every push to `main` is live a minute later, and the owner plays it there. No pull requests.
+- **Commit and push often, build seldom.** Push every piece, so that nothing is lost when a machine goes down. But the owner looks at the site every few hours, so a build for every commit is a waste: about one in 30 minutes is right. `scripts/commit.sh` sees to that by itself. When the owner asks to see something, build at once (`live`). This replaced "every piece goes live as soon as it works" on Dec 31. No pull requests.
 - **Refine, do not pile up.** Since Dec 31 there are no new systems unless one matters a lot. The work is playtesting, better play, stability over thousands of years, and fewer contradictions.
 - **Procedural all the way.** A list of five things to pick one from is a debt. Let it follow from the land, the people and what happened to them. Everything is a law with a switch and numbers, and one more metal, species or gang is one more row of data.
 - **Realistic by default, playful in the game modes.** See [vision.md](vision.md).
@@ -33,8 +33,8 @@ The repo is the only memory. **Every wish of the owner becomes a row in [request
 5. **Look at samples.** A small script that prints twenty of the new lines finds more than a test.
 6. **Check:** `npm run check`, `npm run lint`, and `npm test` once at the end. The suite takes five to nine minutes. On a failure run only that file again.
 7. **Write it down:** a note in `handbook/inbox/<topic>.md`, then `python3 scripts/land.py "Row that is done"`. Update `GUIDE.md` when a player would notice, and [roadmap.md](roadmap.md) always.
-8. **Commit and push.** A title, an empty line, and what changed and why. The owner asked for the description by name: a title alone is not enough.
-9. **See that it went live.** Cloudflare Pages builds every push to `main` by itself and reports on the commit (`gh api repos/{owner}/{repo}/commits/<commit>/check-runs`, or the green tick on GitHub). Then open the live site once. A build that fails leaves the old site up, so nobody notices by looking.
+8. **Commit and push** with `bash scripts/commit.sh "Title" "What and why"`. A title, an empty line, and what changed and why. The owner asked for the description by name: a title alone is not enough.
+9. **See that it went live,** when the script says that the site is being built. Cloudflare Pages builds it from `main` by itself and reports on the commit (`gh api repos/{owner}/{repo}/commits/<commit>/check-runs`, or the green tick on GitHub). Then open the live site once. A build that fails leaves the old site up, so nobody notices by looking.
 
 ## Which script for what
 

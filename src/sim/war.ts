@@ -171,7 +171,7 @@ export function diplomacy(w: World) {
       (p.unrest > 0.4 ? 0.6 : 1) *
       (p.ruler.mad ? 2 : 1) *
       (p.ruler.great ? 5 : 1);
-    if (!chance(w, 0.26 * hunger * w.laws[L.war] * (w.late.council ? 0.22 : 1))) continue;
+    if (!chance(w, 0.26 * hunger * num(w, 'diplomacy.temper') * w.laws[L.war] * (w.late.council ? 0.22 : 1))) continue;
     const t = wpick(w, near, ([q, r]) => {
       const o = w.pol[q];
       if (

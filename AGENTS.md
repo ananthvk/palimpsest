@@ -26,7 +26,7 @@ npx tsx scripts/laws-page.ts                    # writes handbook/laws.md after 
 npx tsx scripts/climate.ts                      # does the climate of the Earth map agree with the Earth
 ```
 
-Pushing to `main` deploys to the live site in about a minute. There is no staging, so run `check`, `lint`, `test` and `build` first.
+**Commit and push often, build seldom.** Use `bash scripts/commit.sh "Title" "What and why"`. It pushes to `main` every time, so that nothing is lost with a machine, but lets Cloudflare build the live site at most once in 30 minutes. Add `live` when the owner asks for it, or for the last commit of a session. A push with plain `git push` builds every time, unless the message holds `[CF-Pages-Skip]`. There is no staging, so run `check`, `lint`, `test` and `build` before a commit that goes live.
 
 ## Rules that are easy to break
 

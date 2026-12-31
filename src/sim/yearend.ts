@@ -1,6 +1,7 @@
 // The last hour of the year. The laws run one after the other, and a late one can undo what an early one took for granted.
 // Here the loose ends are tied, so that no world stands from one year to the next with something in it that cannot be.
 import { cellsOf, index } from './core';
+import { highOf } from './heights';
 import { neverGone } from './land';
 import { landless, moveCapital } from './realm';
 import type { World } from './types';
@@ -29,5 +30,5 @@ export function yearEnd(w: World) {
   }
   // Nobody trades with a town that died this year.
   w.routes = w.routes.filter(r => !w.cities[r.a].dead && !w.cities[r.b].dead);
-  for (const c of w.cities) if (c && !c.dead && !c.high) c.pop = Math.min(c.pop, w.pop[c.cell] * WALLED);
+  for (const c of w.cities) if (c && !c.dead && !highOf(c)) c.pop = Math.min(c.pop, w.pop[c.cell] * WALLED);
 }

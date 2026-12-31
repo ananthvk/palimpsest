@@ -57,3 +57,5 @@ Written by `scripts/score/history.ts`. Do not edit by hand. `npm run score` adds
 - [2026-12-31-1320-sweep.txt](2026-12-31-1320-sweep.txt): One number of a law, turned up and down: energy.harvest 1,2.5 1-6 1900
 - [2026-12-31-1353-laws-cost.txt](2026-12-31-1353-laws-cost.txt): What each law costs in time: 2 1500 60
 - [2026-12-31-1354-laws-cost.txt](2026-12-31-1354-laws-cost.txt): What each law costs in time: 2 1500 60
+- [2026-12-31-1413-faiths.txt](2026-12-31-1413-faiths.txt): The great faiths over a long time: seed 204, 2500 years
+- [2026-12-31-1421-faiths.txt](2026-12-31-1421-faiths.txt): The great faiths over a long time: seed 204, 5000 years

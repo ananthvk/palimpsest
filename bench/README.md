@@ -34,6 +34,14 @@ For the score, for the grade of every number and for every number about drama an
 
 A world is the same each time it is run with the same laws, down to the last battle. So running one seed several times would tell nothing new, and luck is measured with more seeds instead.
 
+### False alarms that V1 is known to raise
+
+V1 is sealed, so these stay. Look whether it is one of them, and accept the run with that reason:
+
+- A ruler over a hundred years old whom a god gave back up to forty years (`ruler.youth`).
+- A town with more people than its province, when it is a flying city (`city.high`) that drifted over empty land.
+- A number that runs away in a world that has just learned to feed ten times as many people. Bread, treasure and smoke grow with mankind and level off with it. `npm run score` takes that into account.
+
 ## Three levels
 
 | Level | Worlds | Time on four cores | When |

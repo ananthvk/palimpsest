@@ -1,0 +1,8 @@
+The great faiths over a long time: seed 204, 5000 years
+2026-12-31T14:21 UTC, commit 3afd3ed, way of measuring 644b96
+
+1000: 10 alive of 20 ever, largest 14% (114 years old), 11% (192 years old), 3% (95 years old), 2% (64 years old)
+2000: 37 alive of 98 ever, largest 39% (1114 years old), 23% (1192 years old), 19% (559 years old), 6% (428 years old)
+3000: 36 alive of 150 ever, largest 58% (1559 years old), 9% (377 years old), 7% (2192 years old), 7% (2114 years old)
+4000: 20 alive of 188 ever, largest 57% (2559 years old), 17% (179 years old), 9% (159 years old), 5% (1377 years old)
+5000: 30 alive of 235 ever, largest 54% (3559 years old), 15% (1179 years old), 11% (1159 years old), 5% (156 years old)

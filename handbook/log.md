@@ -2,6 +2,15 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Vast faiths break again
+
+- The worlds of 6,000 years in the deep run ended with one faith holding up to 82% of mankind. The Earth never had much more than a third.
+- The cause was a turn taken by the year: each year one faith was asked whether it splits, and it was picked from all that ever were. After thousands of years most of those are dead, so a living one was asked once in a century or less. Now only the living have turns (`TURN` in `land.ts`).
+- Any faith with a hundred thousand believers counted as a great one that leaves less room for others. With two thousand million people nearly every sect did. It takes one in a hundred of mankind now.
+- When a faith holds more than a quarter of mankind, the realms around the one that breaks away go along if they are nearer to it than to the old holy place (`src/sim/splits.ts`). So faiths break by regions, as they did here.
+- `scripts/faiths.ts` shows the great faiths of a world over a long time.
+- The benchmark scores 96.8 with it, up from 96.2, which is within luck. It also named a town of 40,000 in an empty province: a flying city that had drifted over a desert, so the game was right. The known false alarms of V1 are listed in `bench/README.md`. On the way: a city that came down from its height or out of the ground is held to the size of its province again.
+
 ## The first deep run of the benchmark
 
 - 80 worlds, 144,000 years of history, 96.0 on average, 48 minutes on GitHub, which wrote the result back by itself.

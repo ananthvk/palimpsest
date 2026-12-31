@@ -11,7 +11,8 @@ import { sermon } from './sermon';
 import { skill } from './learning';
 import { isReal } from './real';
 import { realBelief } from './real/belief';
-import { quarrel, reread, teach, works } from './teachings';
+import { splits } from './splits';
+import { reread, teach, works } from './teachings';
 import { view } from './thought/questions';
 import { apart, column, shorter } from './around';
 import { studied } from './machines';
@@ -30,7 +31,7 @@ import { planetOf } from './planet';
 import { heed, spark, wide, weary } from './still';
 import { RACES, kindOf, mingle, tables, type Tables } from './race';
 import { TECHS, NT, TK, canLearn, has, bitcount } from './tech';
-import { P, C, F, V, LAW, addCul, addRel, ev, forget, holder, kin, know, learn, setFood } from './core';
+import { C, F, V, LAW, addCul, addRel, ev, forget, holder, kin, know, learn, setFood } from './core';
 import { joined, lastPrayer, quakes } from './small-told';
 import { addCulture, traitsFor } from './create';
 import { creole, daughter, faithName, godName, langDist, personName, landName } from './language';
@@ -1013,6 +1014,10 @@ export function foundFaith(
 }
 /** Filled in by the Pantheon, which decides whose faith this is. */
 export { hook };
+/** Years between two times that the same faith is asked whether it still agrees with itself. */
+const TURN = 20;
+/** The part of mankind that must hold a faith before it counts among the great ones, which leave less room for others. */
+const SEEN = 0.01;
 export function belief(w: World) {
   if (isReal(w)) {
     realBelief(w);
@@ -1020,7 +1025,7 @@ export function belief(w: World) {
   }
   const m = w.m;
   // A prophet needs crowds, letters and trouble.
-  const n = w.religions.filter(r => r && !r.died && !r.folk && r.pop > 100).length;
+  const n = w.religions.filter(r => r && !r.died && !r.folk && r.pop > Math.max(100, SEEN * w.stats.pop)).length;
   for (let k = 1; k < w.cities.length; k++) {
     const c = w.cities[k];
     if (c.dead || c.pop < 6) continue;
@@ -1041,8 +1046,10 @@ export function belief(w: World) {
       prophet(w, i, false);
     }
   }
-  const r = w.religions[1 + (w.year % (w.religions.length - 1))];
-  const read = r && !r.died && !r.folk && r.cells > 12 ? reread(w, r) : null;
+  // Every living faith has its turn, however many lie buried. Otherwise an old world would hardly ever see one split.
+  const living = w.religions.filter(x => x && !x.died && !x.folk && x.cells > 12);
+  const r = living[w.year % Math.max(TURN, living.length)];
+  const read = r ? reread(w, r) : null;
   if (read) {
     ev(
       w,
@@ -1055,50 +1062,7 @@ export function belief(w: World) {
       r.holy,
     );
   }
-  if (r && !r.died && !r.folk && r.cells > 60 && w.year - r.born > 90) {
-    // A faith spread over rival realms splits along their borders.
-    const by = new Map<number, number>();
-    for (const p of w.alive) {
-      const q = w.pol[p];
-      if (q.rel === r.id && q.cells > 12) by.set(p, q.pop);
-    }
-    const holyIn = holder(w, r.holy);
-    const cand = [...by.keys()].filter(p => p !== holyIn && w.pol[p].cul !== r.cul);
-    if (
-      cand.length &&
-      chance(
-        w,
-        (w.laws[L.faith] * (0.05 + 0.012 * by.size + (know(w, r.holy, TK.printing) ? 0.12 : 0))) /
-          (1 + n * n * 0.02),
-      )
-    ) {
-      const p = w.pol[pick(w, cand)];
-      const x = foundFaith(w, p.cap, [r], 'schism');
-      let c = 0;
-      for (const i of m.landCells) {
-        if (
-          w.rel[i] === r.id &&
-          (holder(w, i) === p.id ? chance(w, 0.8) : w.cul[i] === p.cul && chance(w, 0.35))
-        ) {
-          w.rel[i] = x.id;
-          w.rel2[i] = r.id;
-          w.rmix[i] = 0.25;
-          c++;
-        }
-      }
-      p.rel = x.id;
-      x.how = `Broke from ${the(r.name)} under ${x.founder}`;
-      void c;
-      const over = quarrel(r, x);
-      ev(
-        w,
-        'faith',
-        2,
-        `${x.founder} of ${P(p)} breaks with ${F(r)} and founds ${F(x)}${over ? `. The old books say: “${over[0]}”. The new one says: “${over[1]}”` : ''}`,
-        p.cap,
-      );
-    }
-  }
+  if (r && r.cells > 60 && w.year - r.born > 90) splits(w, r, n);
   // In a world of fiction the faiths have names of their own, and do not run together.
   const joins = w.cfg.fiction ? 0 : 22;
   for (let k = 0; k < joins; k++) {

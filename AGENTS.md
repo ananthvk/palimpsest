@@ -2,7 +2,7 @@
 
 Elsewhen is a browser god game about emergent history. The repo is called `palimpsest`. It is live at https://history.328080.xyz.
 
-**Start with [handbook/README.md](handbook/README.md).** It says what the game is for, how it is built, why it is built that way, what went wrong before, and what comes next. Read `handbook/roadmap.md` to pick up the current work.
+**Start with [handbook/README.md](handbook/README.md).** It says what the game is for, how it is built, why it is built that way, what went wrong before, and what comes next. Then read [handbook/working.md](handbook/working.md) for how the work is done and what the owner expects, and [handbook/roadmap.md](handbook/roadmap.md) to pick up the current work.
 
 ## Commands
 
@@ -40,6 +40,7 @@ Pushing to `main` deploys to the live site in about a minute. There is no stagin
 
 ## With every commit
 
+- **The repo is the only memory.** Every wish of the owner goes to `handbook/requests.md` and every decision, with its reason, to `handbook/decisions.md`, as it happens. Nothing may live only in a chat.
 - Commit the scripts you test and measure with to `scripts/`, with a line on top saying what they do and how to call them. The next agent needs them too.
 - Write a title line, a blank line, then a description in plain words: what changed and why. A title alone is not enough. This holds for every agent and subagent.
 - Add an entry to `handbook/log.md` saying what changed, why, and what was learned.

@@ -361,6 +361,18 @@ export const RULES = {
     },
     needs: 'made up',
   },
+  companies: {
+    group: 'War',
+    name: 'Soldiers for hire',
+    says: 'An army that is sent home without its wages stays together under a captain and fights for whoever pays. Without pay it changes sides, helps itself in a town, or takes the throne it is guarding',
+    nums: {
+      begin: [0, 3, 1, 'How often a war leaves such a company behind'],
+      price: [0, 4, 1, 'What they cost'],
+      worth: [0, 3, 1, 'What they add to an army'],
+      throne: [0, 8, 1, 'How often a captain who is not paid takes the crown'],
+    },
+    needs: 'made up',
+  },
   flight: {
     group: 'Peoples',
     name: 'People who run',

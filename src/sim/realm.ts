@@ -2,6 +2,7 @@
 // and what happens in the places that no longer listen.
 import { spared } from './goingback';
 import { hooks } from './hooks';
+import { hiredSwords } from './companies';
 import { cityName, isReal, lean, realAdjective, newStem, renamedCity } from './real';
 import { calledFor } from './vices';
 import { works } from './teachings';
@@ -649,6 +650,7 @@ export function realms(w: World) {
       (1 - 0.45 * p.exhaust) *
       (1 + 0.05 * (p.sky ?? 0));
     p.mil *= 1 + gainOf(w, p.cul, 'war');
+    p.mil *= 1 + hiredSwords(w, p);
     if (T && has(p.k0, p.k1, TK.battle)) p.mil *= 1 + 0.25 * Math.max(0, T.magic[ruling]);
     rot(w, p, fx.rot);
     p.exhaust = Math.max(0, p.exhaust - (p.ruler.great ? 0.05 : p.wars ? 0.004 : 0.03));

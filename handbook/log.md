@@ -174,6 +174,13 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Soldiers for hire
+
+- A new law, `companies` in `src/sim/companies/`. A long war ends, the treasury is empty, and part of the army stays together under a captain. It looks for a realm at war that has money and is close enough, and adds to its strength, at most half again. Unpaid, it goes over to the enemy, takes its wages out of a town, is given land, or its captain takes the throne of a small realm. Idle, it shrinks, plunders, settles or is broken up. Two companies on two sides sometimes agree that nobody gets hurt.
+- It begins with coins and ends with the atom. On the page of a realm ("Soldiers for hire"), on the map as tents with a yellow flag, and in the chronicle.
+- Balance in two worlds: about 60 companies in 800 years, 14 to 16 captains on a throne. A plundered town also sends people running, which nobody wrote down as a rule.
+- Learned: being hired is their daily bread, and the first version told it every time. Now only when it changes the odds, and one time in four otherwise.
+
 ## People who run
 
 - A new law, `flight` in `src/sim/flight/`. When a town is sacked, burned, starved, sick or told how to pray, part of it leaves. They look for a town that is near, large, quiet and full of people like themselves. Some die on the road, some are turned away at the first gate.

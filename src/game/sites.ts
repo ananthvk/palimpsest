@@ -13,11 +13,12 @@ import { Z, spirits } from '../sim/spirits';
 import { GIFTS, SPIRITS, called, type SpiritKey } from '../sim/spirits/kinds';
 import { P } from '../sim/core';
 import { SPOILED, marksOf } from '../sim/accidents/marks';
+import { companies } from '../sim/companies';
 import { packOf } from '../sim/fiction';
 import { upper } from '../sim/core';
 import type { World } from '../sim/types';
 
-export type SiteKind = 'haunt' | 'spirit' | 'den' | 'half' | 'spoiled' | 'camp' | 'fort' | 'mega' | 'door' | 'trial' | 'ring' | 'tents';
+export type SiteKind = 'haunt' | 'spirit' | 'den' | 'half' | 'spoiled' | 'camp' | 'fort' | 'mega' | 'door' | 'trial' | 'ring' | 'tents' | 'company';
 export interface Site {
   id: string;
   kind: SiteKind;
@@ -229,6 +230,23 @@ export const SITES: ((w: World) => Site[])[] = [
           ],
         };
       }),
+  w =>
+    companies(w)
+      .filter(c => c.men > 0.5)
+      .map(c => ({
+        id: `company${c.id}`,
+        kind: 'company' as const,
+        look: 2,
+        name: `The ${c.name}`,
+        cell: c.cell,
+        color: 0x6d2f3a,
+        lines: [
+          `${Math.max(100, Math.round(c.men * 10) * 100).toLocaleString('en')} soldiers for hire under ${c.captain.name}, since ${c.y}`,
+          c.serves
+            ? `Paid by ${P(w.pol[c.serves.pol])} to fight ${P(w.pol[c.serves.foe])}`
+            : 'Nobody is paying them at the moment. Lock the barn',
+        ],
+      })),
   // Tents outside a town that has just taken people in. After some years they are a quarter, and part of the town.
   w =>
     (w.flight?.all ?? [])

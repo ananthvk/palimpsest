@@ -93,7 +93,7 @@ function fort(g: G, x: number, y: number, s: number, look: number, flag: string)
   path(g, [x, top - s, x + s * 0.8, top - s * 0.75, x, top - s * 0.5]);
 }
 /** Which are worth showing at this distance. Camps are few, so they show at once. */
-const least = { haunt: 8, spirit: 5, half: 0, den: 7, spoiled: 0, camp: 0, fort: 9, mega: 3, door: 5, trial: 0, ring: 6, tents: 6 };
+const least = { haunt: 8, spirit: 5, half: 0, den: 7, spoiled: 0, camp: 0, fort: 9, mega: 3, door: 5, trial: 0, ring: 6, tents: 6, company: 5 };
 export function sites(s: Scene) {
   if (!s.now2 || !busy() || E.screen === 'title' || !E.f!.sites?.length) return;
   const { g, m, cam, W, H, X, Y } = s;
@@ -118,6 +118,7 @@ export function sites(s: Scene) {
     else if (q.kind === 'spoiled') spoiled(g, x, y, r, q.look);
     else if (q.kind === 'door') door(g, x, y, r * 0.8, q.look);
     else if (q.kind === 'tents') camp(g, x - r * 1.9, y + r, r * 0.6, q.look, css(q.color));
+    else if (q.kind === 'company') hired(g, x + r * 1.6, y + r * 1.1, r * 0.62, css(q.color));
     else if (q.kind === 'trial') trial(g, x, y, r, (q.wide ?? 4) * cam.z);
     else if (q.kind === 'ring') ring(g, x, y - r * 2.6, r * (q.look ? 0.62 : 0.45), !!q.look);
     else spread(g, x, y, ends, q, cam.z);
@@ -428,4 +429,15 @@ function ring(g: G, x: number, y: number, s: number, great: boolean) {
     g.stroke();
   }
   g.restore();
+}
+/** Tents of soldiers for hire, with a flag that anybody can rent. */
+function hired(g: G, x: number, y: number, s: number, fill: string) {
+  tent(g, x + s * 1.1, y + s * 0.2, s * 0.8, '#d9c49a');
+  tent(g, x, y, s, fill);
+  g.beginPath();
+  g.moveTo(x, y - s * 1.5);
+  g.lineTo(x, y - s * 3);
+  g.stroke();
+  g.fillStyle = '#e8c14e';
+  path(g, [x, y - s * 3, x + s * 1.2, y - s * 2.6, x, y - s * 2.2]);
 }

@@ -242,7 +242,7 @@ function dwell(w: World, q: Quarter) {
     w.pop[i] -= back;
     w.pop[old.cell] += back;
     q.n -= back;
-    if (heard(q)) ev(w, 'city', back > 10 ? 1 : 0, woven(w, ...wentHome(V(old), V(town), age)), old.cell);
+    if (back > 10 || hash(q.id, 13) % 8 === 0) ev(w, 'city', back > 10 ? 1 : 0, woven(w, ...wentHome(V(old), V(town), age)), old.cell);
     if (q.n < LAW.few) return close(w, q, 'home');
   }
   if (age > LAW.story && !q.keeps && !same && q.rel !== w.rel[i]) {

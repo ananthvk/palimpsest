@@ -60,6 +60,9 @@ export const wentHome = (home: string, town: string, years: number): Parts => [
     '. The children have never seen the place, and say that it is small',
     '. The dog is not the same dog',
     '. They argue about where the well was',
+    '. They bring back a dish, two songs and a way of swearing',
+    '. The fields have to be asked back from the nettles',
+    '. The first winter they compare everything',
     '. Half of them miss the other town by winter',
   ],
 ];

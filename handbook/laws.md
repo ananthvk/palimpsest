@@ -1,6 +1,6 @@
 # Every law
 
-Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not edit it by hand. There are 76 laws. The code word is the key in that table and in `src/sim/step.ts`. A number is read with `num(w, 'key.name')`, and can be set on the page of laws in the game.
+Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not edit it by hand. There are 77 laws. The code word is the key in that table and in `src/sim/step.ts`. A number is read with `num(w, 'key.name')`, and can be set on the page of laws in the game.
 
 ## The sky and the ground
 
@@ -223,6 +223,13 @@ Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not e
 **The last weapons** (`late`). When there is nothing left to invent, the question is whether anybody can stop.
 
 **Shelters** (`shelters`). Some go below when the worst happens. Later a door opens.
+
+**Soldiers for hire** (`companies`, only in worlds with a nature of their own). An army that is sent home without its wages stays together under a captain and fights for whoever pays. Without pay it changes sides, helps itself in a town, or takes the throne it is guarding.
+
+- `begin` 1, from 0 to 3. How often a war leaves such a company behind
+- `price` 1, from 0 to 4. What they cost
+- `worth` 1, from 0 to 3. What they add to an army
+- `throne` 1, from 0 to 8. How often a captain who is not paid takes the crown
 
 ## Belief
 

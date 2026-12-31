@@ -111,6 +111,17 @@ export class Engine {
   sel: Sel | null = null;
   trail: Sel[] = [];
   view: number | null = null;
+  /** Whether pages are read as they were in the year the map looks back to, or as they are today. */
+  reading = false;
+  /** The year pages are read in while looking back: the last century that was written down whole. Nothing for today. */
+  get then(): number | null {
+    if (!this.reading || this.view === null || this.playing) return null;
+    return Math.max(Math.floor(this.view / 100) * 100, this.ar.years[0] ?? 0);
+  }
+  read(on: boolean) {
+    this.reading = on;
+    this.bump();
+  }
   speed = 0;
   /** False until the first look at a new world. */ legend: boolean | undefined = undefined;
   arrived = false;
@@ -624,7 +635,7 @@ export class Engine {
     const id = this.n++;
     return new Promise(r => {
       this.asks.set(id, d => r(d as T | null));
-      this.post({ t: 'ask', id, kind, ref });
+      this.post({ t: 'ask', id, kind, ref, at: this.then ?? undefined });
     });
   }
   /** Looks at eight possible futures of a realm. */

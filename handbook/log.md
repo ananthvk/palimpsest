@@ -174,6 +174,11 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Pages from the past
+
+- While the map looks back, a page can now be read as it was then, with one button. It stays that way while the timeline is dragged, so one can open a realm and watch its page change by the century. Something that did not exist yet says so.
+- How: every century is kept whole for rewinding. `E.then` is the century to read in, every question carries it (`at`), and the worker answers from the kept world (`answerThen`), which steps in for the world of today for the length of one answer. Any page built on `useAnswer` or `useDetail` gets this for nothing. Whatever a page takes from `E.f` or `E.pols` is of today, so leave it out when `E.then` is set.
+
 ## Games
 
 - New law "Games" (`src/sim/games/`). A people makes up a game from the ground it lives on: where, with what, what one has to do, how many play, and one rule that strangers never believe. Neighbours along the trade routes copy it and get something wrong, so games have families. Each has a name in its people's own words.

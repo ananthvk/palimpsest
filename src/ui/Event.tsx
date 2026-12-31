@@ -252,7 +252,7 @@ export function PastOf({ tag }: { tag: string }) {
   const e = useEngine();
   const [all, setAll] = useState(false);
   const list = e.evs
-    .filter(x => x.s.includes(`[[${tag}|`))
+    .filter(x => (e.then === null || x.y <= e.then) && x.s.includes(`[[${tag}|`))
     .slice(-MANY)
     .reverse();
   if (!list.length) return null;

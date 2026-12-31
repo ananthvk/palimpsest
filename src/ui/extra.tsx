@@ -50,7 +50,8 @@ import { Alliances } from './Alliances';
 export function useAnswer<T>(kind: string, ref: number, every = 1): T | null {
   const e = useEngine();
   const [d, setD] = useState<{ k: string; v: T | null }>({ k: '', v: null });
-  const k = `${kind}${ref}`;
+  const then = e.then;
+  const k = `${kind}${ref}${then === null ? '' : `@${then}`}`;
   // While years rush by, a page asks less often. Every question costs the simulation time.
   const y = Math.floor((e.f?.year ?? 0) / Math.max(every, e.speed > 20 ? 25 : e.speed > 6 ? 5 : 1));
   useEffect(() => {

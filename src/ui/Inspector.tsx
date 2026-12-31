@@ -3,7 +3,7 @@ import { payer } from './god';
 import { Teachings } from './Teachings';
 import { Myth } from './Myth';
 import { Heights } from './Heights';
-import { More, PAGES } from './extra';
+import { More, PAGES, useAnswer } from './extra';
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Dig } from './Dig';
 import { LastDay } from './Reasons';
@@ -87,7 +87,7 @@ export function show(s: Sel) {
 export function useDetail<T>(s: Sel): T | null {
   const e = useEngine();
   const [d, setD] = useState<{ k: string; v: T | null }>({ k: '', v: null });
-  const k = `${s.kind}${s.id}`;
+  const k = `${s.kind}${s.id}${e.then === null ? '' : `@${e.then}`}`;
   const beat = e.speed > 20 ? Math.floor((e.f?.year ?? 0) / 10) : e.f?.year;
   useEffect(() => {
     let on = true;
@@ -162,9 +162,11 @@ export function Inspector() {
     top.current?.parentElement?.scrollTo(0, 0);
   }, [at]);
   useFolding(top, at);
+  const known = useAnswer<boolean>(`known ${e.sel?.kind ?? ''}`, e.sel?.id ?? 0, 100);
   if (!e.sel) return null;
   const s = e.sel;
   const Own = PAGES[s.kind];
+  const notYet = e.then !== null && known === false;
   return (
     <div className="insp" ref={top} key={at}>
       <div className="inspnav">
@@ -191,10 +193,17 @@ export function Inspector() {
       </div>
       {e.view !== null && (
         <p className="hint">
-          The map is looking back. This page is written in year {e.f?.year}, and knows how things turned out.
+          {e.then === null
+            ? `The map is looking back. This page is written in year ${e.f?.year}, and knows how things turned out.`
+            : `This page is from year ${e.then}, the last century that was written down whole. Only its curve goes on to today.`}{' '}
+          <button onClick={() => E.read(!e.reading)}>
+            {e.then === null ? 'Read it as it was then' : `Read it as it is in year ${e.f?.year}`}
+          </button>
         </p>
       )}
-      {Own ? (
+      {notYet ? (
+        <p>There was nothing of the kind in year {e.then}.</p>
+      ) : Own ? (
         <Own s={s} />
       ) : s.kind === 'polity' ? (
         <Realm s={s} />
@@ -465,7 +474,7 @@ function Realm({ s }: { s: Sel }) {
           </div>
           <div>
             <dt>Army</dt>
-            <dd>{rank(v.id)}</dd>
+            <dd>{E.then === null ? rank(v.id) : 'Not counted'}</dd>
           </div>
           <div>
             <dt>Treasury</dt>

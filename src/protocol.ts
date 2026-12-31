@@ -224,6 +224,7 @@ export type ToWorker =
       id: number;
       /** One of the built-in kinds in sim.worker.ts, or a name in game/answers.ts. */ kind: string;
       ref: number;
+      /** The year to answer in, when it is not today. */ at?: number;
     }
   | { t: 'speak'; ids: number[] }
   | { t: 'boon'; key: string }

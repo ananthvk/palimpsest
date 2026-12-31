@@ -637,6 +637,42 @@ async function wake(id: string) {
   if (game?.phase === 'choose') draw();
   else if (game) live();
 }
+/** The world of a century ago, kept while somebody reads in it. */
+let old: { y: number; of: number; w: Promise<World | null> } | null = null;
+async function raise(mark: (typeof keys)[number]): Promise<World | null> {
+  const f = mark.f ?? (await shelf.part<Mark>(home, markOf(mark.y)).catch(() => undefined))?.f;
+  return f ? thaw(f, m) : null;
+}
+/** Answers a question from the last century that was kept before a year. The world of today steps aside for a moment. */
+async function answerThen(id: number, kind: string, ref: number, year: number) {
+  let k = keys.length - 1;
+  while (k > 0 && keys[k].y > year) k--;
+  const mark = keys[k];
+  if (old?.y !== mark.y || old.of !== epoch) old = { y: mark.y, of: epoch, w: raise(mark) };
+  const then = await old.w;
+  const now = w;
+  let data: unknown = null;
+  if (then) {
+    w = then;
+    try {
+      index(w);
+      data = answer(kind, ref);
+    } catch {
+      // Something that did not exist yet has nothing to say.
+      data = null;
+    } finally {
+      w = now;
+      index(w);
+    }
+  }
+  send({ t: 'reply', id, data });
+}
+/** Whether there is such a thing in the world yet. Only for the kinds that a page would otherwise fill in from today. */
+function known(kind: string, ref: number): boolean {
+  const list = kind === 'polity' ? w.pol : kind === 'culture' ? w.cultures : kind === 'religion' ? w.religions : null;
+  if (kind === 'city') return !!w.cities[ref];
+  return !list || !!list[ref];
+}
 /** Goes back to the last kept century before a year, fetching it from the shelf if it is not at hand. */
 async function turnBack(year: number, then: () => void) {
   let k = keys.length - 1;
@@ -957,8 +993,12 @@ function obey(d: ToWorker) {
       send({ t: 'save', save });
       break;
     case 'ask':
-      index(w);
-      send({ t: 'reply', id: d.id, data: answer(d.kind, d.ref) });
+      if (d.at !== undefined && d.at < w.year) void answerThen(d.id, d.kind, d.ref, d.at);
+      else {
+        old = null;
+        index(w);
+        send({ t: 'reply', id: d.id, data: answer(d.kind, d.ref) });
+      }
       break;
   }
 }
@@ -1186,6 +1226,7 @@ function readers(c: number): CultureD['script'] {
 }
 function answer(kind: string, ref: number): unknown {
   if (isReal(w) && INVENTED.has(kind)) return null;
+  if (kind.startsWith('known ')) return known(kind.slice(6), ref);
   if (ANSWERS[kind]) return ANSWERS[kind](w, ref);
   if (kind === 'polity') {
     const p = w.pol[ref];

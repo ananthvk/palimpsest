@@ -8,5 +8,7 @@ export function outcome(w: World, war: World['wars'][number]): string {
     const name = w.pol[id]?.name;
     if (name) out = out.replaceAll(name, the(name));
   }
+  // A realm that has changed its style since is still written the old way.
+  if (out === war.result) out = out.replace(/^(.+?)(?= (?:conquers|wins|becomes) )/, x => the(x));
   return out && `${out[0].toUpperCase()}${out.slice(1)}`;
 }

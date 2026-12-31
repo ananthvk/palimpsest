@@ -26,7 +26,7 @@ import { clamp, dexp } from './dmath';
 import { rnd, rint, chance, pick, wpick } from './rng';
 import { NL, bank, RESOURCES } from './terrain';
 import { TECHS, TK, has } from './tech';
-import { know, addRel, index, F, P, V, cellsOf, ev, fresh, holder, scar, the, woven } from './core';
+import { know, addRel, index, F, P, V, cellsOf, ev, fresh, holder, nameOf, scar, the, woven } from './core';
 import { langDist } from './language';
 import { RACES, kindOf, paceOf, regard, tables } from './race';
 import {
@@ -806,7 +806,7 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
   let res = note || 'White peace';
   const decided = win ? strength(w, X, L, ws, ls) : undefined;
   let told: Ev | null = null;
-  const known = `the ${W.name}`.replace(/^the the /i, 'the ');
+  const known = `the ${nameOf(W)}`.replace(/^the (\[\[w\d+\|)the /i, 'the $1');
   const seen = A.peak + D.peak > 60;
   if (win && !L.died && !X.died) {
     X.ruler.won++;

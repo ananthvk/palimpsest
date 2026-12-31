@@ -174,6 +174,13 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## A page for every war
+
+- `src/game/war/` answers with one war: sides, what it was over, what was foretold, how long, how many died, how it ended, and the letters that were kept. A ruler writes in a manner that follows from who they are (blunt, smooth, pious, dry, grand, mad or plain), about what the war is really about. A soldier writes home from the side of the border the army is on. Before anybody could write, a messenger learned it by heart, and nothing in it speaks of paper.
+- The letters are made in the page and never touch the simulation. They may only use what the records say. In a world with real names there are none.
+- "Wars" in the encyclopedia lists those being fought and the worst of all time. The page of a realm lists its own. The name of a war in the chronicle is a link now (tag `w`).
+- Linked names were buttons, and the inside of a button is one block. In a narrow column every long name began a new line. They are plain text with the role of a link now, so prose flows.
+
 ## More ways to tell what happens often
 
 - Fourteen more prophecies in `src/sim/divine/omens.ts`. Each is true whichever side wins, and each has an ending for a victory, a defeat and a draw. How the question is put varies too.

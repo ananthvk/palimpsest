@@ -1,5 +1,6 @@
 // Extra sections for the inspector and the encyclopedia. Each system keeps its own file and adds one line here.
 import type { ComponentType } from 'react';
+import { RealmWars, WarPage, WarsPage } from './Wars';
 import { RealmDebts, TownHouses, TradersPage } from './Traders';
 import { RealmCompanies } from './Companies';
 import { PeopleAbroad, TownFlight } from './Flight';
@@ -90,6 +91,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
     TemplePart,
     RealmFooting,
     Army,
+    RealmWars,
     RealmCompanies,
     RealmDebts,
     RealmHost,
@@ -157,6 +159,7 @@ export const PAGES: Partial<Record<Sel['kind'], ComponentType<{ s: Sel }>>> = {
   line: LinePage,
   stars: StarsPage,
   pair: PairPage,
+  war: WarPage,
 };
 export function More({ s }: { s: Sel }) {
   return (
@@ -202,6 +205,7 @@ export const TABS: {
   { key: 'waste', name: 'What is left behind', page: WastePage },
   { key: 'outlaws', name: 'Outside the law', page: OutlawsPage },
   { key: 'woes', name: 'Calamities', page: Woes },
+  { key: 'wars', name: 'Wars', when: () => !!E.f?.year, page: WarsPage },
   {
     key: 'alliances',
     name: 'Alliances',

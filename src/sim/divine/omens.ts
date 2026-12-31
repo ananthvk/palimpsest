@@ -1,7 +1,7 @@
 // Prophecy, as it reaches a ruler: in words that are always true, and nearly always misunderstood. A pious ruler asks
 // before a war, hears what it hopes to hear, and marches a little surer. When the war is over everyone sees what was
 // really said. Every line here is true whichever side wins, and that is the whole trick.
-import { F, P, ev, fresh, woven } from '../core';
+import { F, P, ev, fresh, nameOf, woven } from '../core';
 import { clamp } from '../dmath';
 import { chance, rint } from '../rng';
 import type { Polity, War, World } from '../types';
@@ -242,14 +242,14 @@ export function reckon(w: World, W: War, win: 'a' | 'd' | '') {
     A.peak > 90 ? 2 : 1,
     win === 'a'
       ? fresh(w, [
-          `The ${W.name} is won, as the priests had said. "${x.say}." ${end}${f ? `. The temples of ${F(f)} fill up` : ''}`,
-          `"${x.say}," the priests had told ${m.by} before the ${W.name}. ${end}${f ? `. ${F(f)} asks for a new roof, and gets one` : ''}`,
-          `After the ${W.name} everybody claims to have understood it at once: "${x.say}." ${end}`,
+          `The ${nameOf(W)} is won, as the priests had said. "${x.say}." ${end}${f ? `. The temples of ${F(f)} fill up` : ''}`,
+          `"${x.say}," the priests had told ${m.by} before the ${nameOf(W)}. ${end}${f ? `. ${F(f)} asks for a new roof, and gets one` : ''}`,
+          `After the ${nameOf(W)} everybody claims to have understood it at once: "${x.say}." ${end}`,
         ])
       : fresh(w, [
-          `People go back to what ${m.by} was told before the ${W.name}: "${x.say}." ${end}`,
-          `"${x.say}," the priests had said before the ${W.name}. ${end}. They had not lied, and they mention it`,
-          `When the ${W.name} is over, somebody reads the old answer aloud again: "${x.say}." ${end}`,
+          `People go back to what ${m.by} was told before the ${nameOf(W)}: "${x.say}." ${end}`,
+          `"${x.say}," the priests had said before the ${nameOf(W)}. ${end}. They had not lied, and they mention it`,
+          `When the ${nameOf(W)} is over, somebody reads the old answer aloud again: "${x.say}." ${end}`,
         ]),
     A.cap,
   );

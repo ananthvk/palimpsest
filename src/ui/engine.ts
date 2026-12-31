@@ -53,7 +53,8 @@ export type Sel = {
     | 'master'
     | 'line'
     | 'stars'
-    | 'pair';
+    | 'pair'
+    | 'war';
   id: number;
 };
 export interface Note {

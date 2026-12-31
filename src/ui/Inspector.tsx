@@ -37,6 +37,7 @@ const KIND: Record<string, Sel['kind']> = {
   m: 'master',
   h: 'line',
   e: 'plant',
+  w: 'war',
 };
 export function Rich({ s }: { s: string }) {
   const parts = s.split(/(\[\[\w\d+\|[^\]]+\]\])/g);
@@ -44,31 +45,24 @@ export function Rich({ s }: { s: string }) {
     <>
       {parts.map((p, i) => {
         const m = /^\[\[(\w)(\d+)\|([^\]]+)\]\]$/.exec(p);
-        // A full stop never begins a line: it stays with the name before it.
-        const mark = m && /^[.,;:?!’”)]+/.exec(parts[i + 1] ?? '')?.[0];
-        const button = m && (
-          <button
+        if (!m) return <Fragment key={i}>{p}</Fragment>;
+        const open = (ev: { stopPropagation: () => void }) => {
+          ev.stopPropagation();
+          show({ kind: KIND[m[1]], id: +m[2] });
+        };
+        // Not a button: the inside of a button is one block, which breaks lines in the wrong places.
+        return (
+          <span
+            key={i}
             className="ref"
-            onClick={ev => {
-              ev.stopPropagation();
-              show({ kind: KIND[m[1]], id: +m[2] });
-            }}
+            role="link"
+            tabIndex={0}
+            onClick={open}
+            onKeyDown={ev => ev.key === 'Enter' && open(ev)}
           >
             {m[3]}
-          </button>
+          </span>
         );
-        if (button) {
-          return mark ? (
-            <span key={i} className="stuck">
-              {button}
-              {mark}
-            </span>
-          ) : (
-            <Fragment key={i}>{button}</Fragment>
-          );
-        }
-        const before = i > 0 && /^\[\[/.test(parts[i - 1]);
-        return <Fragment key={i}>{before ? p.replace(/^[.,;:?!’”)]+/, '') : p}</Fragment>;
       })}
     </>
   );

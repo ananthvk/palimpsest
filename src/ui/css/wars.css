@@ -1,0 +1,65 @@
+.war .sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+}
+.war .sides b {
+  display: block;
+  font-weight: 400;
+  opacity: 0.75;
+}
+.war section {
+  margin-top: 1.1rem;
+}
+.letter {
+  margin: 0 0 0.9rem;
+  padding: 0.6rem 0.9rem;
+  border-left: 4px solid;
+  background: #ffffff8c;
+}
+.letter.d {
+  margin-left: 1.4rem;
+}
+.letter p {
+  margin: 0;
+}
+.letter .quiet {
+  margin-bottom: 0.35rem;
+  font-size: 0.88rem;
+}
+.warlist {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  max-width: 40rem;
+}
+.warlist li {
+  padding: 0.45rem 0;
+}
+.warlist li > button {
+  all: unset;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 0.8rem;
+  width: 100%;
+  min-height: 2.2rem;
+  cursor: pointer;
+}
+.warlist li > button:hover b,
+.warlist li > button:focus-visible b {
+  text-decoration: underline;
+}
+.warlist li > button:focus-visible {
+  outline: 2px solid var(--saffron);
+}
+.warlist i {
+  flex: none;
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: #a8324a;
+}
+.warlist p {
+  margin: 0.2rem 0 0;
+}

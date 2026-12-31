@@ -232,7 +232,7 @@ const NAME: Record<Exclude<PartyKind, 'house' | 'pretender'>, (x: Sight, t: City
       if ((x.p.goods >> i) & 1) goods.push((x.w.m.nat?.goods ?? RESOURCES)[i]);
     }
     return pick(x.w, [
-      ...(goods.length ? [`the ${pick(x.w, goods)} Ring`, `the ${pick(x.w, goods)} Table`] : []),
+      ...(goods.length ? [`the ${pick(x.w, goods)} Circle`, `the ${pick(x.w, goods)} Table`] : []),
       `the counting houses of ${t.name}`,
       `the Exchange at ${t.name}`,
       own(x, 'market'),

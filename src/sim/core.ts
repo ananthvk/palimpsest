@@ -97,6 +97,8 @@ export const upper = (s: string) => s.replace(/(^|[.?!] )the (?=\[\[|[A-Z])/g, '
 export const P = (p: Polity) => `${art(p.name)}[[p${p.id}|${p.name}]]`;
 export const C = (c: Culture) => `[[c${c.id}|${c.name}]]`;
 export const F = (r: Religion) => `${art(r.name)}[[r${r.id}|${r.name}]]`;
+/** A war, with a link to its page. */
+export const nameOf = (x: { id: number; name: string }) => `[[w${x.id}|${x.name}]]`;
 export const V = (c: City) => `[[t${c.id}|${c.name}]]`;
 
 /** Bright-ish print inks. Hue steps by the golden angle so neighbours in time differ. */

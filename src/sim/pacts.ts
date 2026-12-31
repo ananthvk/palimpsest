@@ -1,4 +1,5 @@
 // Gods bargain too. Weak ones pay to be left alone, frightened ones look for friends, strong ones make threats.
+import { soon } from './bends';
 import { pick, rint } from './rng';
 import { ev } from './core';
 import type { PowerKey } from './powers';
@@ -58,7 +59,7 @@ export function bargain(w: World, pan: Pan) {
     }
   }
   if (pan.offer || w.year < pan.nextOffer) return;
-  pan.nextOffer = w.year + 45 + rint(w, 50);
+  pan.nextOffer = w.year + soon(w, 45 + rint(w, 50));
   const free = pan.gods.filter(
     g => g.id !== self(pan) && !g.fell && !friends(w, pan, g.id) && !angry(w, pan, g.id),
   );
@@ -150,7 +151,7 @@ export function league(w: World, pan: Pan) {
   pan.offer = undefined;
   if (me && t === me) {
     for (const g of live) if (g !== me) pan.pacts[g.id] = 0;
-    pan.nextOffer = w.year + 20;
+    pan.nextOffer = w.year + soon(w, 20);
     ev(
       w,
       'god',

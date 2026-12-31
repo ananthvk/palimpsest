@@ -1,6 +1,6 @@
 // The rare and the personal: people who change things, realms at their best, and whole peoples on the road.
 import { hooks } from './hooks';
-import { view } from './thought/questions';
+import { QUESTIONS, view, type QuestionKey } from './thought/questions';
 import { apart } from './around';
 import { L as Law } from './laws';
 import { isReal, realAdjective, realmName } from './real';
@@ -11,9 +11,10 @@ import { C, P, V, addCul, addRel, cellsOf, ev, fresh, index, know, setFood } fro
 import { disk, invent, nearCity } from './land';
 import { adjective, landName, personName, wordFor, placeName } from './language';
 import { rename, sailRange, secede, take } from './realm';
-import { TK } from './tech';
+import { TECHS, TK, has } from './tech';
+import { publish, type Work } from './works';
 import { NL } from './terrain';
-import type { World } from './types';
+import type { City, World } from './types';
 
 export function marvels(w: World) {
   genius(w);
@@ -45,48 +46,27 @@ function genius(w: World) {
     w,
     coast ? ['poet', 'sage', 'healer', 'sailor', 'sailor', 'sailor'] : ['poet', 'sage', 'healer', 'builder'],
   );
-  if (kind !== 'sailor') {
-    t.known.push({ name: who, what: kind, y: w.year });
+  const honour = (what: string) => {
+    t.known.push({ name: who, what, y: w.year });
     if (t.known.length > 8) t.known.shift();
-  }
+  };
   if (kind === 'poet') {
     for (const j of w.m.landCells) if (w.cul[j] === cu.id) w.asab[j] = clamp(w.asab[j] + 0.1, 0, 0.92);
-    ev(
-      w,
-      'culture',
-      cu.pop > 4000 ? 2 : 1,
-      (() => {
-        const work = `the ${pick(w, ['Song', 'Book', 'Lament', 'Journey'])} of ${wordFor(w.langs, cu.lang, pick(w, ['sun', 'sea', 'king', 'mother', 'river'])).replace(/^./, x => x.toUpperCase())}`;
-        return fresh(w, [
-          `${who} of ${V(t)} writes ${work}. Every one of the ${C(cu)} knows it by heart`,
-          `${who} of ${V(t)} has written ${work}. Within a year the ${C(cu)} quote it to win arguments`,
-          `In ${V(t)} ${who} reads ${work} aloud, once, to nine people. Among the ${C(cu)} everybody's grandmother was one of the nine`,
-          `${work.replace(/^the/, 'The')} is finished in ${V(t)}. The ${C(cu)} name children after the people in it, also after the wicked ones. ${who} is asked to explain the end, and does not`,
-          `${who} of ${V(t)} was asked for a birthday verse and has written ${work}. The ${C(cu)} teach it to children before they can count`,
-        ]);
-      })(),
-      i,
-    );
+    const work = publish(w, t, who);
+    honour(`who wrote ${work.name}`);
+    ev(w, 'culture', cu.pop > 4000 ? 2 : 1, praise(w, who, V(t), C(cu), work), i);
   } else if (kind === 'sage') {
-    let n = 0;
-    for (let k = 0; k < 14 && n < 1; k++) if (invent(w, i, 5)) n++;
-    disk(w, i, 5, (j, f) => {
-      w.dev[j] = clamp(w.dev[j] + 0.1 * f);
-    });
-    ev(
-      w,
-      'tech',
-      1,
-      `${who} opens a school in ${V(t)}. Students walk for months to hear ${pick(w, ['how the stars are held up', 'why kings are not needed', 'what numbers are for', 'that the world is round'])}`,
-      i,
-    );
+    honour('sage');
+    sage(w, t, who);
   } else if (kind === 'healer') {
+    honour('healer');
     disk(w, i, 9, j => {
       w.immu[j] = Math.max(w.immu[j], 0.9);
       w.plag[j] = 0;
     });
-    ev(w, 'city', 1, `${who} of ${V(t)} teaches the city to boil its water. The young stop dying`, i);
+    ev(w, 'city', 1, cured(w, t, who), i);
   } else if (kind === 'builder') {
+    honour('builder');
     disk(w, i, 7, (j, f) => {
       w.dev[j] = clamp(w.dev[j] + 0.22 * f);
       w.traffic[j] = Math.min(6, w.traffic[j] + f);
@@ -94,6 +74,66 @@ function genius(w: World) {
     if (p) p.legit = clamp(p.legit + 0.05);
     ev(w, 'city', 1, `${who} rebuilds ${V(t)} on a plan that other cities will copy`, i);
   } else voyage(w, i, who);
+}
+/** How a work is received. Its subject is a thing that happened, see works.ts. */
+function praise(w: World, who: string, at: string, people: string, x: Work): string {
+  const up = x.name.replace(/^the/, 'The');
+  return fresh(w, [
+    `${who} of ${at} writes ${x.name}. ${x.about}. Every one of the ${people} knows it by heart`,
+    `${who} of ${at} has written ${x.name}. ${x.about}. Within a year the ${people} quote it to win arguments`,
+    `In ${at} ${who} reads ${x.name} aloud, once, to nine people. ${x.about}. Among the ${people} everybody's grandmother was one of the nine`,
+    `${up} is finished in ${at}. ${x.about}. ${who} is asked to explain the end, and does not`,
+    `${who} of ${at} was asked for a birthday verse and has written ${x.name}. ${x.about}. The ${people} teach it to children before they can count`,
+    `Copyists in ${at} fall ill from ${x.name}, which ${who} will not make shorter. ${x.about}`,
+  ]);
+}
+/** Somebody who thinks in public. What is taught is what this people is in two minds about. */
+function sage(w: World, t: City, who: string) {
+  const i = t.cell;
+  const cu = w.cultures[w.cul[i]];
+  const [k0, k1] = [w.k0[i], w.k1[i]];
+  for (let k = 0; k < 14 && !invent(w, i, 5); k++);
+  disk(w, i, 5, (j, f) => {
+    w.dev[j] = clamp(w.dev[j] + 0.1 * f);
+  });
+  const found = TECHS.find(q => !has(k0, k1, q.id) && has(w.k0[i], w.k1[i], q.id));
+  // Nobody asks about a thing before anything they know has made them wonder.
+  const open = (Object.keys(QUESTIONS) as QuestionKey[]).filter(
+    k => k === 'shape' || ((QUESTIONS[k].in?.(w) ?? true) && QUESTIONS[k].proof.some(([t]) => know(w, i, t))),
+  );
+  // The question on which they are most divided is the one that fills a hall.
+  const k = wpick(w, open, q => 0.15 + view(w, q, cu.id) * (1 - view(w, q, cu.id)) * 4)!;
+  const q = QUESTIONS[k];
+  const said = (chance(w, 0.08 + view(w, k, cu.id)) ? q.now(w) : q.old(w, cu)).split('. ')[0];
+  const lesson = said[0].toLowerCase() + said.slice(1);
+  const after = found ? `. One of them goes home with ${found.name.toLowerCase()}` : '';
+  ev(
+    w,
+    'tech',
+    1,
+    fresh(w, [
+      `${who} opens a school in ${V(t)}. Students walk for months to hear that ${lesson}${after}`,
+      `${who} asks the market of ${V(t)} a question: ${q.ask} By evening there is a school${after}`,
+      `In ${V(t)} ${who} teaches that ${lesson}. The benches are full, mostly of people who came to disagree${after}`,
+    ]),
+    i,
+  );
+}
+/** What a great healer does depends on what is known about sickness, and on how things are in the town. */
+function cured(w: World, t: City, who: string): string {
+  const i = t.cell;
+  const knows = (k: number) => know(w, i, k);
+  const at = V(t);
+  return fresh(w, [
+    ...(knows(TK.science)
+      ? [`${who} counts the dead of ${at} street by street, and finds the pump that killed them. The handle is taken off, and the dying stops`]
+      : [`${who} of ${at} teaches the city to boil its water, and cannot say why it works. The young stop dying`]),
+    ...(knows(TK.medicine) ? [`${who} writes down what every patient in ${at} had, and what helped. The second list is short, and worth more than the temple`] : [`${who} of ${at} washes both hands before touching anybody, for religious reasons. People come from three valleys away`,
+        `${who} sits with the sick of ${at} and does nothing at all, very carefully. Those who are not bled, burned or dosed get better, and word goes round`,
+        `${who} of ${at} has a garden and a notebook. After thirty years the notebook is copied by hand, and the garden is stolen root by root`]),
+    ...(w.m.sick[i] > 0.4 ? [`${who} has the ditches around ${at} filled in. The fever goes away with the frogs`] : []),
+    ...(t.pop > 80 ? [`${who} makes ${at} dig its privies away from its wells. It takes a year and four riots, and nobody has had to be buried in a hurry since`] : []),
+  ]);
 }
 /** Seafaring realms send ships out on purpose once their hulls can stand open water. */
 function explore(w: World) {

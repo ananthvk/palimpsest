@@ -421,6 +421,7 @@ export interface World {
   blocs?: import('./blocs').Bloc[];
   spies?: import('./spies').Spies;
   /** The worst that happened. See calamity/log.ts. */ woes?: import('./calamity/log').Woes;
+  /** Poems and plays that everybody knows. See works.ts. */ works?: import('./works').Work[];
   /** What peoples think of the great questions. */ thought?: import('./thought/questions').Thought;
   /** The heads of faiths, by faith. */ sees?: import('./clergy').See[];
   out: Ev[];

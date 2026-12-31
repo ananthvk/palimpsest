@@ -17,3 +17,9 @@
 **Our own past.** The real Earth with real names. See [worlds.md](worlds.md).
 
 **Cheats.** The laws of a world can be changed freely in the Sandbox. In the game modes their page stays shut until the player allows cheats, and the world is marked.
+
+## Bent laws
+
+The laws are meant to be true to life. A game may bend a few of them for better play, only in `src/sim/bends.ts`, and only for the mode named there. The page of laws tells the player.
+
+The Pantheon bends some: people change their faith sooner, more goes wrong that a god could mend, courts plot more, small gods are heard better than large ones, and people pray and rivals bargain 1.8 times as often. Measured with `scripts/pace.ts` on three worlds with a careful player: 9.2 questions a century instead of 6.0, and at worst 20 years without one instead of 33. The lead changes as often as before, and a game lasts about 350 years.

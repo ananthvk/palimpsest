@@ -2,6 +2,18 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Works that are about something
+
+- What a great poet writes is now about a thing that happened to that people, or that can be seen from the window: a war and who did not come back from it, a flood, a mad ruler, the refugees in the next street, a beast nearby (`src/sim/works.ts`). The more of it there was and the fresher it is, the likelier. The work is kept in `w.works`.
+- A sage teaches the question on which the people is most divided, with the answer that is gaining there, and the pupils go home with the craft that was really found that year. A healer does what the knowledge of the time allows.
+- Learned: a line about a cause is better than ten lines to choose from, because the cause is never the same twice.
+
+## Real stories, playful games
+
+- The story engine stays true to life. A game may bend laws, and only through `src/sim/bends.ts`, which names the mode it belongs to. The page of laws says so in words while such a game runs. `handbook/vision.md` has the principle.
+- `scripts/pace.ts` plays the Pantheon with simple players and counts how often there is something to decide, how often the lead changes and whether somebody behind can come back.
+- `scripts/stale.ts` lists the lines a history repeats most.
+
 ## A guide for the player
 
 - What: `GUIDE.md` tells in plain words everything the game does: worlds, ways to play, what is simulated, powers, maps, pages and stories. No file names and no technical details.

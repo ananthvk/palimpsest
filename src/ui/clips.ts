@@ -3,4 +3,5 @@ export const CLIPS: { name: string; kind: string }[] = [
   { name: 'ages', kind: '' },
   { name: 'river', kind: '' },
   { name: 'lights', kind: '' },
+  { name: 'magic', kind: 'magic' },
 ];

@@ -1,4 +1,5 @@
 // What worshippers ask of the player's god. Every prayer starts from something that is really happening to them.
+import { soon } from './bends';
 import { apart } from './around';
 import { chance, rint, wpick } from './rng';
 import { C, F, P, V, addRel, cellsOf, ev, fresh, upper } from './core';
@@ -327,7 +328,7 @@ export function listen(w: World, pan: Pan) {
     pan.nextPrayer = w.year + 4;
     return;
   }
-  pan.nextPrayer = w.year + 22 + rint(w, 22);
+  pan.nextPrayer = w.year + soon(w, 22 + rint(w, 22));
   pan.lastKind = x.kind;
   qs.push({ ...x, id: ++pan.prayerId!, y: w.year, until: w.year + PRAYER_YEARS });
   ev(w, 'god', 1, `A prayer reaches ${mine(pan).name}: ${x.s}`, x.c);

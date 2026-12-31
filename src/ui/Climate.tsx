@@ -1,14 +1,15 @@
 // Warmth, rain and wind: for one place on its page, and the key to the climate map.
+import { PAGE } from '../words/pages';
 import { weatherAt } from '../game/climates';
 import { oldGround } from '../game/oldground';
 import { E } from './engine';
 
-const degrees = (t: number) => `${Math.round(t) || 0}°C`;
-const rainy = (s: number) => (s > 0.5 ? ', mostly in summer' : s < -0.4 ? ', mostly in winter' : '');
+export const degrees = (t: number) => `${Math.round(t) || 0}°C`;
+export const rainy = (s: number) => (s > 0.5 ? ', mostly in summer' : s < -0.4 ? ', mostly in winter' : '');
 /** Three or four words for a number, from least to most. */
 const grade = (x: number, steps: number[], words: string[]) => words[steps.filter(s => x >= s).length];
 /** What the ground does to whoever lives or marches there. The same numbers the simulation uses. */
-function GroundHere({ id }: { id: number }) {
+export function GroundHere({ id }: { id: number }) {
   const m = E.m!;
   const reasons = [
     m.trees[id] > 0.5 ? 'trees' : '',
@@ -67,7 +68,7 @@ export function ClimateHere({ id }: { id: number }) {
           <dd>{degrees(t.cold)}</dd>
         </div>
         <div>
-          <dt>Rain in a year</dt>
+          <dt>{PAGE.rainInAYear}</dt>
           <dd>
             {(Math.round(t.rain / 10) * 10).toLocaleString('en')} mm{rainy(t.summer)}
           </dd>

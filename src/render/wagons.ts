@@ -2,12 +2,13 @@
 // Pale when bread arrives, red when it does not, broken where riders burned the wagons.
 import { shorter } from '../sim/around';
 import { E } from '../ui/engine';
+import { shows } from '../ui/map/signs';
 import type { Scene } from '../ui/layers';
 
 export function wagons(s: Scene) {
   const all = E.f?.lines;
   if (!s.now2 || !all?.length || E.screen === 'title' || s.cam.z < 9) return;
-  if (!['live', 'realms', 'unrest'].includes(E.mode)) return;
+  if (!shows('armies')) return;
   const { g, m, cam, X, Y } = s;
   g.save();
   g.lineCap = 'round';

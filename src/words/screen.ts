@@ -32,6 +32,7 @@ export const SAY = {
   menu: 'Menu',
 
   // What a page can do.
+  wholePlace: 'Everything about this place',
   close: 'Close',
   hide: 'Hide',
   gotIt: 'Got it',
@@ -39,6 +40,10 @@ export const SAY = {
   follow: 'Follow',
   following: 'Following',
   stopFollowing: 'Stop following',
+
+  // The icons on the map.
+  icons: 'Icons',
+  showIcons: 'Show icons on this map',
 
   // Settings.
   onTheMap: 'On the map',

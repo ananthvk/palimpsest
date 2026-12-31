@@ -53,13 +53,21 @@ export interface Look {
   font: string;
   year: number;
   night: boolean;
+  /** Towns are only dots, without pictures. */ plain: boolean;
+  /** Towns have their name beside them, and a dot where there is no picture. */ named: boolean;
+  /** Whether a great work of this kind is shown. */ shown: (kind: Wonder['kind']) => boolean;
 }
 const smooth = (t: number) => {
   t = Math.max(0, Math.min(1, t));
   return t * t * (3 - 2 * t);
 };
+/** The great works of a town that stand in a year. */
 const up = (c: CityV, year: number): Wonder[] =>
   c.wonders.filter(q => q.y <= year && !(q.gone && q.gone <= year));
+/** Those of them that this map shows. */
+const standing = (s: Look, c: CityV) => up(c, s.year).filter(q => s.shown(q.kind));
+/** On a map without pictures of towns, the town of a great work is as easy to see as this many people. */
+const NOTED = 40;
 const blank = { p: 1, mass: 0, count: 0 };
 const EDGE = 50;
 
@@ -72,7 +80,8 @@ function townMarks(s: Look, cs: CityV[], realmSize: (c: CityV) => number): TownM
     const x = (m.sx[c.cell] - cam.x) * cam.z + W / 2;
     const y = (m.sy[c.cell] - cam.y) * cam.z + H / 2;
     if (x < -EDGE || y < -EDGE || x > W + EDGE || y > H + EDGE) continue;
-    const known = c.cap ? c.pop * 2.5 + 4 : c.pop;
+    const noted = s.plain && standing(s, c).length ? NOTED : 0;
+    const known = noted + (c.cap ? c.pop * 2.5 + 4 : c.pop);
     const p = least > 0 ? smooth((known / least - 0.8) / 0.4) : 1;
     if (p < 0.02) continue;
     const tier = tierOf(c.pop);
@@ -201,21 +210,27 @@ export interface TownStyle {
 /** Draws the towns, then the names that fit. Returns how large each sign came out, for pressing. */
 export function drawTowns(s: Look, at: Placed, st: TownStyle): void {
   const { g, cam, night } = s;
+  const pictures = !night && !s.plain;
   const boxes = new Map<TownMark, Box>();
   for (const t of at.towns) {
-    const size = night ? 8 : grown(t);
+    const size = pictures ? grown(t) : 8;
     const b = boxOf(t.x, t.y, size * WIDTH[tierOf(t.c.pop)], size * 0.62);
     boxes.set(t, b);
     if (t.p > 0.5) at.board.add(b);
   }
-  if (!night) {
+  if (pictures) {
     for (const t of [...at.towns].sort((a, b) => a.y - b.y)) {
       appear(g, t.p, t.x, t.y, () =>
         town(g, t.x, t.y, grown(t), ageOf(st.tech[t.c.cell]), tierOf(t.c.pop), t.c.cap ? st.flag(t.c) : null),
       );
     }
-    for (const t of at.towns) if (t.p > 0.6 && cam.z > 6.5) works(s, at, t, boxes.get(t)!, st.faith);
+  } else if (!night && s.named) {
+    for (const t of at.towns) dot(g, t);
   }
+  if (!night && cam.z > (pictures ? 6.5 : 2.5)) {
+    for (const t of at.towns) if (t.p > 0.6) works(s, at, t, boxes.get(t)!, st.faith);
+  }
+  if (!s.named) return;
   for (const t of at.towns) {
     if (t.p < 0.7 || (cam.z <= 9 && (cam.z <= 6 || t.c.pop < 60))) continue;
     const px = Math.min(15.5, 11 + Math.sqrt(t.c.pop) * 0.13);
@@ -233,13 +248,29 @@ export function drawTowns(s: Look, at: Placed, st: TownStyle): void {
     );
   }
 }
+/** Where a town lies, on the maps that show no pictures. */
+function dot(g: G, t: TownMark) {
+  g.save();
+  g.globalAlpha = Math.min(1, t.p * 1.3);
+  g.fillStyle = INK;
+  g.strokeStyle = 'rgba(246,247,238,.9)';
+  g.lineWidth = 1.5;
+  g.beginPath();
+  g.arc(t.x, t.y, t.c.cap ? 3 : 2.2, 0, 7);
+  g.stroke();
+  g.fill();
+  g.restore();
+}
 /** Great works stand to the left of their city, the newest nearest. From far off, only one. */
 function works(s: Look, at: Placed, t: TownMark, own: Box, tint: (rel: number) => string) {
   const { g, cam, year } = s;
-  const near = cam.z >= 11;
-  const all = near ? t.c.wonders.filter(q => q.y <= year) : up(t.c, year).slice(-1);
-  const k = Math.min(1.9, 0.5 + cam.z * 0.05);
-  let x = own[0] - 5.5 * k;
+  const near = cam.z >= (s.plain ? 18 : 11);
+  const all = near ? t.c.wonders.filter(q => q.y <= year && s.shown(q.kind)) : standing(s, t.c).slice(-1);
+  if (!all.length) return;
+  // Beside a picture it is a detail. On a plain map it is what the map is about.
+  const k = s.plain ? Math.min(2.1, 1.4 + cam.z * 0.03) : Math.min(1.9, 0.5 + cam.z * 0.05);
+  // With neither a picture nor a dot, the work itself marks the town.
+  let x = s.plain && !s.named ? t.x : own[0] - 5.5 * k;
   for (const q of all) {
     const box: Box = [x - 5 * k, t.y - 11 * k, x + 5 * k, t.y];
     if (!near && !at.board.free(box, own)) return;

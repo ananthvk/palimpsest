@@ -1,4 +1,6 @@
 import { NAME, RULE_NAMES } from '../sim/words/names';
+import { Here, tells } from './Here';
+import { AT_SEA } from './map/here';
 import { lifeSpan, PAGE } from '../words/pages';
 import { SAY } from '../words/screen';
 import type { CityView } from '../game/shapes';
@@ -137,7 +139,7 @@ const List = ({ k, a }: { k: Sel['kind']; a: { id: number; name: string }[] }) =
     ))}
   </>
 );
-const Shares = ({
+export const Shares = ({
   k,
   a,
 }: {
@@ -227,7 +229,7 @@ export function Inspector() {
       ) : s.kind === 'city' ? (
         <City s={s} />
       ) : (
-        <Land s={s} />
+        <Place s={s} />
       )}
     </div>
   );
@@ -239,7 +241,7 @@ const dead = (s: Sel) =>
     : s.kind === 'culture'
       ? E.culs.get(s.id)?.died
       : E.rels.get(s.id)?.died);
-const Head = ({
+export const Head = ({
   c,
   t,
   sub,
@@ -988,7 +990,7 @@ function View({ v, at }: { v: CityView; at?: { id: number; name: string } }) {
   );
 }
 /** The position of a province in degrees, as a sentence. */
-const whereabouts = (cell: number | undefined) =>
+export const whereabouts = (cell: number | undefined) =>
   E.m && cell !== undefined ? `It lies at ${position(E.m, E.m.sx[cell], E.m.sy[cell])}.` : '';
 function City({ s }: { s: Sel }) {
   const d = useDetail<CityD>(s);
@@ -1176,6 +1178,71 @@ function Buried({ d }: { d: CityD }) {
     </section>
   );
 }
+/** What is wrong with the ground of a place, as rows of its facts. Nothing where it is well. */
+const SoilRows = ({ d }: { d: CellD }) => (
+  <>
+    {d.foul > 0.05 && (
+      <div>
+        <dt>Poison</dt>
+        <dd>
+          {d.foul > 0.6
+            ? 'In the ground, the water and the milk'
+            : d.foul > 0.25
+              ? 'Still bad. What grows here is good for nobody'
+              : 'A little left. People have got used to it'}
+        </dd>
+      </div>
+    )}
+    {d.worn > 0.25 && (
+      <div>
+        <dt>Soil</dt>
+        <dd>
+          {d.worn >= 2
+            ? 'Gone. It needs rest'
+            : d.worn > 0.75
+              ? 'Nearly spent'
+              : d.worn > 0.5
+                ? 'Tired'
+                : 'A little tired'}
+        </dd>
+      </div>
+    )}
+  </>
+);
+/** The same with nothing beside it. */
+export const SoilFacts = ({ d }: { d: CellD }) =>
+  d.foul > 0.05 || d.worn > 0.25 ? (
+    <dl className="facts">
+      <SoilRows d={d} />
+    </dl>
+  ) : null;
+/** Paving that nobody has looked after for a while. */
+export const OldRoad = ({ road }: { road: NonNullable<CellD['road']> }) => (
+  <section>
+    <h3>An old road</h3>
+    <p>
+      Paved in year {road.born}, from{' '}
+      <Go k="city" id={road.a.id}>
+        {road.a.name}
+      </Go>{' '}
+      to{' '}
+      <Go k="city" id={road.b.id}>
+        {road.b.name}
+      </Go>
+      . No one has kept it up for {road.idle} years. If the two towns trade again they will find it under the
+      grass.
+    </p>
+  </section>
+);
+/** A place as the open map tells it, or all there is to know about it. */
+function Place({ s }: { s: Sel }) {
+  const e = useEngine();
+  const [whole, setWhole] = useState(-1);
+  if (tells(e.mode) && whole !== s.id && (e.m?.land[s.id] || AT_SEA.includes(e.mode))) {
+    return <Here s={s} whole={() => setWhole(s.id)} />;
+  }
+  return <Land s={s} />;
+}
 function Land({ s }: { s: Sel }) {
   const d = useDetail<CellD>(s);
   if (!d) return <p>Open water.</p>;
@@ -1213,32 +1280,7 @@ function Land({ s }: { s: Sel }) {
           <dt>Land can feed</dt>
           <dd>{millions(d.cap)}</dd>
         </div>
-        {d.foul > 0.05 && (
-          <div>
-            <dt>Poison</dt>
-            <dd>
-              {d.foul > 0.6
-                ? 'In the ground, the water and the milk'
-                : d.foul > 0.25
-                  ? 'Still bad. What grows here is good for nobody'
-                  : 'A little left. People have got used to it'}
-            </dd>
-          </div>
-        )}
-        {d.worn > 0.25 && (
-          <div>
-            <dt>Soil</dt>
-            <dd>
-              {d.worn >= 2
-                ? 'Gone. It needs rest'
-                : d.worn > 0.75
-                  ? 'Nearly spent'
-                  : d.worn > 0.5
-                    ? 'Tired'
-                    : 'A little tired'}
-            </dd>
-          </div>
-        )}
+        <SoilRows d={d} />
         <div>
           <dt>Skills known</dt>
           <dd>
@@ -1259,7 +1301,7 @@ function Land({ s }: { s: Sel }) {
         <div className="bars">
           <Bar n="Unrest" v={d.unrest * 1.4} c="var(--madder)" />
           <Bar n="Solidarity" v={d.cohesion} />
-          <Bar n="Reach of the state" v={d.ctl} />
+          <Bar n={PAGE.reachOfState} v={d.ctl} />
         </div>
         {d.why.length > 0 && <p>What troubles them: {d.why.join(', ')}.</p>}
         {d.city > 0 && (
@@ -1270,23 +1312,7 @@ function Land({ s }: { s: Sel }) {
           </p>
         )}
       </section>
-      {d.road && (
-        <section>
-          <h3>An old road</h3>
-          <p>
-            Paved in year {d.road.born}, from{' '}
-            <Go k="city" id={d.road.a.id}>
-              {d.road.a.name}
-            </Go>{' '}
-            to{' '}
-            <Go k="city" id={d.road.b.id}>
-              {d.road.b.name}
-            </Go>
-            . No one has kept it up for {d.road.idle} years. If the two towns trade again they will find it
-            under the grass.
-          </p>
-        </section>
-      )}
+      {d.road && <OldRoad road={d.road} />}
       {d.ruins.length > 0 && (
         <section>
           <h3>{PAGE.underGround}</h3>

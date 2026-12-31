@@ -15,6 +15,8 @@ Several agents often build at once, each in its own git worktree and branch. The
 | A tab in the encyclopedia | the same | `TABS` in `src/ui/extra.tsx` |
 | Something drawn on the map | `src/render/yours.ts` | `UNDER` or `OVER` in `src/ui/layers.ts` |
 | Something on the map that can be pressed | push to `things` while drawing | |
+| A kind of icon on the map | ask `shows('yours')` before drawing | `SIGNS` in `src/ui/map/signs.ts`, with the maps that show it |
+| What a press tells on a map of one thing | a part in `src/ui/Here.tsx` | `HERE` in `src/ui/map/here.ts` |
 | An effect that can be switched off | `if (on('yours'))` | `SWITCHES` in `src/ui/settings.ts`, with a `group` for its heading in the panel |
 | A remembered choice | `remember` and `recall` | |
 | Styles | `src/ui/css/yours.css`, imported by your component | |

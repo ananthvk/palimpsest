@@ -1,0 +1,78 @@
+/* The button that says which icons the open map shows, at the head of the row of maps. */
+.maprow {
+  display: flex;
+  gap: 8px;
+}
+.maps {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+}
+.icons {
+  position: relative;
+  flex: none;
+}
+.icons > button[aria-expanded='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.modes:has(.icons fieldset) {
+  z-index: 4;
+}
+.icons fieldset {
+  display: block;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 264px;
+  max-height: min(560px, calc(100dvh - 320px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 10px 14px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: 0 4px 22px rgb(22 49 59 / 28%);
+  font-size: calc(16px * var(--text, 1));
+}
+.icons ul {
+  display: block;
+  list-style: none;
+  margin: 6px 0 10px;
+  padding: 6px 0 0;
+  border-top: 1px solid rgb(22 49 59 / 18%);
+}
+.icons label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 29px;
+  cursor: pointer;
+}
+.icons label:has(:disabled) {
+  opacity: 0.5;
+  cursor: default;
+}
+.icons input {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--teal);
+}
+@media (max-width: 860px) {
+  .icons {
+    margin-left: 12px;
+  }
+}
+@media (pointer: coarse) {
+  .icons label {
+    min-height: 40px;
+  }
+  .icons input {
+    width: 20px;
+    height: 20px;
+  }
+}

@@ -37,6 +37,8 @@ export const PAGE = {
   itsStory: 'Its whole story',
   itsRealm: 'Its realm',
   theCity: 'The city',
+  rainInAYear: 'Rain in a year',
+  reachOfState: 'Reach of the state',
 
   // Phrases.
   wary: 'wary of strangers',

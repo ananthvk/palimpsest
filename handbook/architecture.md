@@ -51,6 +51,7 @@ MapView: WebGL land + 2D canvas           sends frames and answers           for
 | `bands.ts`, `regions.ts`, `banners.ts`, `tactics.ts`, `raids.ts` | First bands, provinces, flags, ways of war, small fights |
 | `outlaws/`, `vices.ts`, `learning/`, `art/`, `relics/`, `herbs/`, `ills/` | Crime, sins of the powerful, schools, art, legendary things, plants, illnesses and cures |
 | `teachings.ts`, `thought/`, `heavens.ts`, `sky.ts` | What faiths ask, great turns of thought, stars and calendars |
+| `rivers/` | Boats and canals (`canals.ts`), bridges and their kinds (`bridges.ts`, `bridge-kinds.ts`), months without a road (`seasons.ts`), mud, floods and new beds (`silt.ts`). `water.ts` answers questions about a river and changes nothing |
 | `calamity/`, `accidents/`, `skies.ts`, `soil.ts`, `ruins.ts` | What goes wrong, and what stays behind |
 | `divine/`, `pantheon.ts`, `prayers.ts`, `pacts.ts`, `plots.ts`, `minds.ts` | Gods that rise from belief (the newer heaven), and the four rival gods of the Pantheon game |
 | `magic/`, `souls/`, `spirits/`, `after/`, `blood/`, `bloodline/`, `goingback.ts` | Powers beside nature, the dead, mixed blood, gifts that run in families |
@@ -72,6 +73,7 @@ MapView: WebGL land + 2D canvas           sends frames and answers           for
 | `src/game/` | Things read off a world: the Oracle, lore, creeds, story finder (`dramas/`), causes of an event (`reasons.ts`), two peoples compared (`pair.ts`), layers under a town (`dig.ts`). `answers.ts` lists what a panel can ask. Also names of waters (`waters.ts`), news and how fast it travels (`gazette/`, `tidings.ts`), what peoples say (`voices.ts`, `hearsay.ts`), creation myths (`myth/`), wars (`war/`), the guide for writers (`bible/`), and `living.ts`, which says when nothing may be made up |
 | `src/futures/` | Possible futures: one run (`runs.ts`), who does which (`crew.ts`), and the helper that does it |
 | `src/render/gl.ts` | The land and borders, one shader. See below |
+| `src/ui/map/courses.ts` | The line of each route on the map: on the drawn river where it floats, over the bridge where it crosses |
 | `src/render/overlay.ts`, `folk.ts`, `armies.ts`, `detail.ts`, `night.ts` | Rivers, labels, town icons, people, carts and ships, hosts, close-up woods and houses, night |
 | `src/render/icons/` | The standard icons, baked onto one sheet by `npm run icons`. See [interface.md](interface.md) |
 | `src/render/skyline.ts`, `plan.ts`, `city/` | Views of a city from the side, from above and at an angle. How a style becomes houses and towers: `city/roofing.ts`, `city/towers.ts` |

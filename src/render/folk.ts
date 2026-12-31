@@ -28,6 +28,8 @@ export type FigName =
   | 'pod'
   | 'glider'
   | 'canoe'
+  | 'barge'
+  | 'tug'
   | 'sail'
   | 'galleon'
   | 'steamer'
@@ -77,6 +79,8 @@ export const CALLED: Partial<Record<FigName, string>> = {
   pod: 'Freight pod',
   glider: 'Floating barge',
   canoe: 'Trading canoe',
+  barge: 'River barge',
+  tug: 'Motor barge',
   sail: 'Sailing ship',
   galleon: 'Tall ship',
   steamer: 'Steamship',
@@ -103,6 +107,12 @@ const BY_SEA: [number, FigName][] = [
   [35, 'freighter'],
   [44, 'skimmer'],
 ];
+const BY_RIVER: [number, FigName][] = [
+  [0, 'canoe'],
+  [7, 'barge'],
+  [28, 'steamer'],
+  [35, 'tug'],
+];
 const lastThatFits = (l: [number, FigName][], tech: number) => l.filter(q => q[0] <= tech).pop()![1];
 /** What carries goods over land. Dry country keeps its pack beasts until there are rails. */
 export const carrier = (tech: number, dry: boolean): FigName =>
@@ -111,6 +121,8 @@ export const carrier = (tech: number, dry: boolean): FigName =>
 export const pulled = (tech: number, dry: boolean, by?: 'golem' | 'air'): FigName =>
   !by || tech >= 28 ? carrier(tech, dry) : by === 'air' ? 'drift' : 'golemcart';
 export const vessel = (tech: number): FigName => lastThatFits(BY_SEA, tech);
+/** The same on a river or a canal, where nothing with a deep keel gets far. */
+export const riverBoat = (tech: number): FigName => lastThatFits(BY_RIVER, tech);
 /** Old engines are sold on. Where anybody builds the newest ones, nobody is left with less than the ones before. */
 export const handedDown = (own: number, best: number) => Math.max(own, best >= 47 ? 41 : best >= 41 ? 35 : 0);
 export const soldier = (tech: number, k: number): FigName =>

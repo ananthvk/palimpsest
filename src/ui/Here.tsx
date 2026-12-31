@@ -168,6 +168,16 @@ const Mood: Part = ({ d }) =>
   );
 /** How many trade routes are listed. The rest are counted. */
 const ROUTES = 8;
+const wayOf = (r: { sea: boolean; afloat: number }) =>
+  r.sea
+    ? r.afloat > 0.25
+      ? 'by river and sea'
+      : 'by sea'
+    : r.afloat > 0.6
+      ? 'by river'
+      : r.afloat > 0.15
+        ? 'by road and river'
+        : 'by road';
 const Trade: Part = ({ id, d }) => {
   const m = E.m!;
   const near = new Set([id, ...m.nb.slice(id * 8, id * 8 + 8)]);
@@ -187,7 +197,7 @@ const Trade: Part = ({ id, d }) => {
           <span>
             {town(r.a)} to {town(r.b)}
           </span>
-          <span>{r.sea ? 'by sea' : 'by road'}</span>
+          <span>{wayOf(r)}</span>
         </div>
       ))}
       {all.length > ROUTES && <p>And {all.length - ROUTES} lesser ones.</p>}

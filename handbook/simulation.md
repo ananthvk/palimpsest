@@ -42,6 +42,7 @@ A new law is worth most when it takes from one system and gives to another. The 
 - Climate gives food, food gives towns, towns need fuel and carts, and burning fuel changes the climate.
 - Towns make waste, waste makes illness, illness makes healers and thinkers, and thinkers find what causes it.
 - Trade makes rich roads, rich roads make bandits, bandits make forts and patrols, and those cost what trade earned.
+- Farmers cut the woods on the hills, the rain takes the soil, the river lays it down between its dikes, and one day the river is higher than the town. It breaks out, takes the bridges, and may not come back. The town had grown rich because the boats stopped there.
 - Belief makes gods, gods need belief, and a god with more than it can carry splits.
 - Metals and herbs make things people want, and what people want is worth a war or a smuggler.
 - Everything that grows has a cost that grows faster. Look for the bound before the law goes in.

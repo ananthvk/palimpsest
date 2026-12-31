@@ -81,6 +81,7 @@ import { games } from './games';
 import { records } from './records';
 import { building } from './building';
 import { economy } from './economy';
+import { bridges, passage, rivers, waterways } from './rivers';
 import { intrigue } from './intrigue';
 import { souls } from './souls';
 import { secondTries } from './goingback';
@@ -193,7 +194,11 @@ const YEAR: Part[] = [
   ['sprawl', sprawl],
   ['banners', banners],
   ['seams', seams],
+  ['rivers', rivers],
+  passage,
   ['commerce', commerce],
+  ['bridges', bridges],
+  ['waterways', waterways],
   ['economy', economy],
   ['traders', traders],
   ['journeys', journeys],

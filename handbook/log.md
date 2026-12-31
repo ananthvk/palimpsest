@@ -2,6 +2,18 @@
 
 Newest first. What changed, why, what was learned. Older work is in `git log`, whose messages say what each step added.
 
+## Rivers as people live with them
+
+- **Before this** a river was a border, some better soil and a cheaper road in one line of `findPath`. Nothing floated on it, nothing crossed it, and floods were one disaster among many. The owner called river travel fundamental, and it is: trade, towns, borders and wars all follow rivers.
+- **Four laws** in `src/sim/rivers/`, each with a switch: `seasons` (snow, mud and rain shut roads for months, ice shuts rivers), `bridges`, `waterways` (goods by boat, ports, canals) and `rivers` (mud, floods, new beds).
+- **Boats.** Routes look for the cheapest way with boats, oars or steam in mind, and a load that has to be taken off and carried costs extra. A boat goes faster with the river than against it. Between a third and a half of the routes of a world float for a part of their way in year 1500. Where loads change hands a town becomes a port and grows.
+- **Canals** are dug where goods already go by cart from one water to the next, by whoever holds most of the way, and are forgotten when nobody uses them.
+- **Bridges** come in eleven kinds, from two logs to a road that hangs from towers, chosen from what grows there, what people know and how wide the water is. Floods, battles and age bring them down. A bridged river guards nobody.
+- **Rivers bury themselves.** Bare hills give mud, dikes keep it in the bed, and the bed rises above the fields until the river breaks out. Now and then it does not go back: it takes another way to the sea, `rechannelled` in `terrain.ts` lays the water of the map again, and what lived by the old bed dries up. The worst river of a world floods 20 to 35 times in 1,500 years and kills some millions, and rivers move 4 to 11 times.
+- **On the map** boats keep to the river as it is drawn, roads go over it where the bridge stands (`src/ui/map/courses.ts`), and bridges, canals and what is left of a fallen bridge can be pressed. The page of a river counts its floods, its dead and how often it moved. The page of a place says for how many months the road is shut, and why.
+- `scripts/rivers.ts` counts all of this for some seeds.
+- Learned: a canal needed one owner for its whole way at first, and none was ever dug. Half of the way and no enemies on the rest is enough. Learned too: a list that is replaced in the upkeep and added to afterwards must be read again, or what is added is lost.
+
 ## Smaller empires, real capitals, and the last short lists
 
 - **Empires.** What a court could look after grew in a straight line with roads and wires, so late realms could mind 550 provinces out of 4,100. More reach now helps less and less (`HOLD.tired` in `realm.ts`), and the usual capacity is about two thirds of what it was. It is a number of the law now, `regions.minds`. Over four worlds of 3,000 years the largest realm ever went from 46 to 34% of the land at 0.6 of the old capacity (0.65 was kept, and gave 28 to 32% over 2,400 years), with more giants that fall and more that come back. Peaks above that still happen and are short.

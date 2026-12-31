@@ -332,6 +332,8 @@ export interface Route {
   born: number;
   sea: boolean;
   v: number;
+  /** Which part of its steps goes by river or canal. */ afloat?: number;
+  /** Which part of a year's trade it loses to fords, mud and snow. See rivers/index.ts. */ slow?: number;
 }
 /** `s` holds inline references such as [[p12|Kingdom of Vel]]. */
 export interface Ev {
@@ -437,7 +439,10 @@ export interface World {
   /** Player-set strength of each law, 1 is natural. See laws.ts. */ laws: number[];
   colonies: Colony[];
   /** War reasons used lately, so they are not repeated. */ said: string[];
-  /** How often each telling was heard lately, and when last. See core.ts. */ told?: Record<string, [n: number, y: number]>;
+  /** How often each telling was heard lately, and when last. See core.ts. */ told?: Record<
+    string,
+    [n: number, y: number]
+  >;
   toldY?: number;
   late: Late;
   /** What fell on places, for the stories told later. See tales.ts. */ tales?: import('./tales').Tale[];
@@ -463,6 +468,15 @@ export interface World {
   /** What gods have shown to people and nobody has used yet. See visions.ts. */ visions?: import('./visions').Vision[];
   /** Ground that was raised or sunk by hand. See dig.ts. */ dug?: import('./dig').Push[];
   /** How much of that the land has already come to rest on. */ laid?: import('./dig').Push[];
+  /** Rivers that have left their beds, oldest first. See rivers/. */ courses?: import('./terrain').Course[];
+  /** How far the bed of each river stands above the land beside it. See rivers/silt.ts. */ bed?: Float32Array;
+  /** Floods and their dead by the spring of each river. */ toll?: Record<
+    number,
+    [floods: number, dead: number]
+  >;
+  /** By province. See rivers/bridges.ts. */ bridges?: Record<number, import('./rivers/bridges').Bridge>;
+  canals?: import('./rivers/canals').Canal[];
+  /** Towns where loads change boats, and since when. See rivers/ports.ts. */ ports?: Record<number, number>;
   /** People the player follows. See lives/. */ lives?: import('./lives').Life[];
   /** How each army is fed this year. See food/lines.ts. */ lines?: import('./food/lines').Line[];
   /** Plants, grazers and hunters, and what people burn. See energy/. */ web?: import('./energy/web').Web;

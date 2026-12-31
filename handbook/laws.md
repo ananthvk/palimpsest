@@ -1,12 +1,21 @@
 # Every law
 
-Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not edit it by hand. There are 84 laws. The code word is the key in that table and in `src/sim/step.ts`. A number is read with `num(w, 'key.name')`, and can be set on the page of laws in the game.
+Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not edit it by hand. There are 88 laws. The code word is the key in that table and in `src/sim/step.ts`. A number is read with `num(w, 'key.name')`, and can be set on the page of laws in the game.
 
 ## The sky and the ground
 
 **Fire and starlight** (`skies`). Thick air burns easily, and where nothing shields the ground a bad year of the sun ruins everything with a wire in it.
 
 **Calamities** (`calamities`). Floods, eruptions, quakes, great waves, locusts and worse, each where the land makes it possible.
+
+**Rivers that move** (`rivers`). Rivers carry mud from bare hills and lay it down on the plains. Between banks the bed rises above the fields, until the river breaks out, drowns the country and now and then takes another way to the sea. A careful court has it dug out in time.
+
+- `mud` 1, from 0 to 6. How much mud the rivers carry, where 1 is usual
+- `wild` 1, from 0 to 8. How often they break out and how easily they leave their beds, where 1 is usual
+
+**Roads that open and shut** (`seasons`). Snow shuts the passes, the thaw makes mud of the northern plains, and the great rains wash out tracks in the hot countries. Paving helps, rails help more, and a frozen river is a road for sledges.
+
+- `long` 1, from 0 to 2. How long the bad months last, where 1 is usual
 
 **Accidents** (`accidents`). Mines, dams, powder stores, boilers, ships and reactors fail where people have them, more often where they are angry or in a hurry. Each disaster teaches some care, and quiet generations forget it. Magic that gets loose can spoil a town for centuries.
 
@@ -93,6 +102,16 @@ Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not e
 **Cities that touch** (`sprawl`). Two great cities that grow into each other become one place with one name.
 
 **Trade** (`commerce`). Roads and sea lanes join places that have what the other lacks.
+
+**Trade on the rivers** (`waterways`). A boat carries what twenty carts cannot. Goods follow the rivers where there are boats, towns grow where loads change hands, and where carts keep going from one water to the next somebody digs a canal. Armies are fed that way too.
+
+- `pace` 1, from 0.3 to 3. How much easier water is than a road, where 1 is usual
+- `gain` 0.35, from 0 to 2. How much more a trade route brings when all of it goes by river
+- `canals` 1, from 0 to 5. How readily canals are dug, where 1 is usual
+
+**Bridges** (`bridges`). Where enough goods must cross a river somebody builds a bridge, of logs, rope, roots, boats, stone or steel, as the place and its people have it. Floods and armies take it, and it falls when nobody mends it. A river that is bridged guards nobody.
+
+- `eager` 1, from 0 to 6. How readily bridges are built, where 1 is usual
 
 **Money and prices** (`economy`). Goods are dear where they are rare. Out of that come coins, debts, booms and ruin.
 

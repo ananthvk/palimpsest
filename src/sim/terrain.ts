@@ -21,7 +21,7 @@ import {
   latitudeAt,
   type Beds,
 } from './earth';
-import { groundOf } from './ground';
+import { groundOf, type Ground } from './ground';
 import { oldWorld, shows } from './oldworld';
 import { drawnBase } from './drawn';
 import { packOf } from './fiction';
@@ -661,13 +661,9 @@ function slopeAt(m: StaticMap, i: number) {
   }
   return clamp(most * 2.2);
 }
-function soils(m: StaticMap, N: Noise, g: { rng: number }, more: number[], planet: Planet) {
-  const real = m.cfg.shape === 'earth';
-  const rich = dial(m.cfg, 'soil');
-  const fierce = 0.3 * (dial(m.cfg, 'wildness') - 1);
-  const { w, n } = m;
-  const lc: number[] = [];
-  const before = real ? null : oldWorld(m);
+/** How near the water of a river is: 1 beside a large one, 0 where there is none. */
+function byRiver(m: StaticMap): Float32Array {
+  const { n } = m;
   const near = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     if (m.land[i]) {
@@ -679,6 +675,114 @@ function soils(m: StaticMap, N: Noise, g: { rng: number }, more: number[], plane
       }
     }
   }
+  return near;
+}
+/** What kind of country a province is and what grows in it, from its warmth, its water and its height. */
+function furnish(m: StaticMap, i: number, near: number, N: Noise, planet: Planet): Ground {
+  const real = m.cfg.shape === 'earth';
+  const rich = dial(m.cfg, 'soil');
+  const fierce = 0.3 * (dial(m.cfg, 'wildness') - 1);
+  const { w } = m;
+  const mo = clamp(m.moist[i] + near * 0.3);
+  const t = m.temp[i];
+  const e = m.elev[i];
+  let b: B;
+  if (t < 0.1) b = B.Ice;
+  else if (e > 0.7) b = B.Mountain;
+  else if (t < 0.22) b = B.Tundra;
+  else if (t < 0.38) b = mo > 0.3 ? B.Taiga : B.Tundra;
+  else if (t < 0.68 || (real && t < 0.79 && mo > 0.46 && latitude(m, Math.floor(i / w)) > 0.25)) {
+    b =
+      mo > 0.8 && e < 0.08
+        ? B.Marsh
+        : mo > 0.46
+          ? B.Forest
+          : mo > 0.31
+            ? B.Grass
+            : mo > 0.17
+              ? B.Steppe
+              : B.Desert;
+  } else {
+    b =
+      mo > 0.64
+        ? B.Jungle
+        : mo > 0.42
+          ? B.Savanna
+          : mo > 0.27
+            ? t < 0.8
+              ? B.Mediterranean
+              : B.Savanna
+            : mo > 0.19
+              ? B.Steppe
+              : B.Desert;
+  }
+  m.biome[i] = b;
+  const g1 = groundOf({ warm: t, wet: mo, river: near, high: Math.max(0, e), slope: slopeAt(m, i) });
+  m.trees[i] = g1.trees;
+  m.graze[i] = g1.graze;
+  m.sick[i] = g1.sick;
+  m.toil[i] = g1.toil;
+  m.thin[i] = g1.thin;
+  m.tinder[i] = g1.tinder;
+  m.fert[i] = clamp(
+    g1.fert * (0.75 + 0.5 * (0.5 + N.at((i % w) * 0.13, Math.floor(i / w) * 0.13))),
+    0.004,
+    1.3,
+  );
+  if (rich !== 1) m.fert[i] = clamp(m.fert[i] * rich, 0.004, 1.6);
+  m.rough[i] = g1.rough;
+  if (planet.toil !== 1) m.rough[i] = 1 + (m.rough[i] - 1) * planet.toil;
+  if (fierce) m.rough[i] = Math.max(0.7, m.rough[i] + fierce * (0.3 + g1.trees + 0.5 * g1.mud));
+  return g1;
+}
+/** A river that has left its bed: from this province on it runs to that one, since this year. */
+export type Course = [from: number, to: number, year: number];
+/** Whether water that is let into `from` ever comes past `past`. */
+export function runsPast(m: StaticMap, from: number, past: number): boolean {
+  for (let i = from, k = 0; i >= 0 && k < m.n; i = m.down[i], k++) if (i === past) return true;
+  return false;
+}
+/** The same land with some rivers in other beds. Only the water and what lives by it are new, the rest is shared. */
+export function rechannelled(old: StaticMap, courses: Course[]): StaticMap {
+  const m: StaticMap = { ...old };
+  for (const key of [
+    'flux',
+    'down',
+    'biome',
+    'trees',
+    'graze',
+    'sick',
+    'toil',
+    'thin',
+    'tinder',
+    'fert',
+    'rough',
+  ] as const) {
+    (m[key] as Float32Array) = (old[key] as Float32Array).slice();
+  }
+  const pour = (from: number, much: number) => {
+    for (let i = from; i >= 0; i = m.down[i]) m.flux[i] = Math.max(0, m.flux[i] + much);
+  };
+  for (const [from, to] of courses) {
+    // The ground may have been moved by hand since. A river does not run into the sea bed of a hill, or in a ring.
+    if (!m.land[from] || !m.land[to] || m.down[from] === to || runsPast(m, to, from)) continue;
+    const much = m.flux[from];
+    pour(m.down[from], -much);
+    m.down[from] = to;
+    pour(to, much);
+  }
+  const N = new Noise(m.cfg.seed + 101);
+  const planet = planetOf(m.cfg);
+  const [was, now] = [byRiver(old), byRiver(m)];
+  for (const i of m.landCells) if (was[i] !== now[i]) furnish(m, i, now[i], N, planet);
+  return m;
+}
+function soils(m: StaticMap, N: Noise, g: { rng: number }, more: number[], planet: Planet) {
+  const real = m.cfg.shape === 'earth';
+  const { w, n } = m;
+  const lc: number[] = [];
+  const before = real ? null : oldWorld(m);
+  const near = byRiver(m);
   for (let i = 0; i < n; i++) {
     if (!m.land[i]) {
       m.biome[i] = m.elev[i] > -0.12 ? B.Shallows : B.Ocean;
@@ -686,56 +790,10 @@ function soils(m: StaticMap, N: Noise, g: { rng: number }, more: number[], plane
       continue;
     }
     lc.push(i);
+    const g1 = furnish(m, i, near[i], N, planet);
     const mo = clamp(m.moist[i] + near[i] * 0.3);
     const t = m.temp[i];
     const e = m.elev[i];
-    let b: B;
-    if (t < 0.1) b = B.Ice;
-    else if (e > 0.7) b = B.Mountain;
-    else if (t < 0.22) b = B.Tundra;
-    else if (t < 0.38) b = mo > 0.3 ? B.Taiga : B.Tundra;
-    else if (t < 0.68 || (real && t < 0.79 && mo > 0.46 && latitude(m, Math.floor(i / w)) > 0.25)) {
-      b =
-        mo > 0.8 && e < 0.08
-          ? B.Marsh
-          : mo > 0.46
-            ? B.Forest
-            : mo > 0.31
-              ? B.Grass
-              : mo > 0.17
-                ? B.Steppe
-                : B.Desert;
-    } else {
-      b =
-        mo > 0.64
-          ? B.Jungle
-          : mo > 0.42
-            ? B.Savanna
-            : mo > 0.27
-              ? t < 0.8
-                ? B.Mediterranean
-                : B.Savanna
-              : mo > 0.19
-                ? B.Steppe
-                : B.Desert;
-    }
-    m.biome[i] = b;
-    const g1 = groundOf({ warm: t, wet: mo, river: near[i], high: Math.max(0, e), slope: slopeAt(m, i) });
-    m.trees[i] = g1.trees;
-    m.graze[i] = g1.graze;
-    m.sick[i] = g1.sick;
-    m.toil[i] = g1.toil;
-    m.thin[i] = g1.thin;
-    m.tinder[i] = g1.tinder;
-    m.fert[i] = clamp(
-      g1.fert * (0.75 + 0.5 * (0.5 + N.at((i % w) * 0.13, Math.floor(i / w) * 0.13))),
-      0.004,
-      1.3,
-    );
-    if (rich !== 1) m.fert[i] = clamp(m.fert[i] * rich, 0.004, 1.6);
-    m.rough[i] = g1.rough;
-    if (planet.toil !== 1) m.rough[i] = 1 + (m.rough[i] - 1) * planet.toil;
-    if (fierce) m.rough[i] = Math.max(0.7, m.rough[i] + fierce * (0.3 + g1.trees + 0.5 * g1.mud));
     for (let d = 0; d < 8; d++) {
       const j = m.nb[i * 8 + d];
       if (j >= 0 && !m.land[j]) m.coast[i] = 1;

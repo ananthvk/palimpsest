@@ -162,6 +162,24 @@ const FIG: Record<FigName, Fig> = {
     disc(g, 0.5, -16, 3, '#c99a6b', 1.3);
     line(g, f ? [2, -12, 8, 2] : [2, -12, 11, 0], '#6d5232', 1.8);
   },
+  // Flat, with its load amidships. Somebody walks along the side and pushes with a pole.
+  barge: (g, f, c) => {
+    line(g, f ? [11, -13, 17, 3] : [11, -13, 20, 2], '#6d5232', 1.8);
+    poly(g, [8, -6, 9, -13, 13, -13, 14, -6], c, 1.4);
+    disc(g, 11, -16, 3, '#c99a6b', 1.3);
+    load(g, -10, -6, 6);
+    load(g, -1, -6, 5);
+    poly(g, [-19, -7, 19, -7, 15, 0, -15, 0], '#8e6240');
+    line(g, [-16, -4, 16, -4], c, 1.6);
+  },
+  tug: (g, _f, c) => {
+    poly(g, [-17, -7, -17, -15, -10, -15, -10, -7], '#fffdf2');
+    line(g, [-12, -15, -12, -20], INK, 1.8);
+    for (const [k, x] of [-7, 0, 7].entries()) {
+      poly(g, [x, -7, x, -13, x + 6, -13, x + 6, -7], [c, '#5f93a3', '#d9a322'][k], 1.2);
+    }
+    poly(g, [-20, -7, 20, -7, 16, 1, -18, 1], '#3d4f57');
+  },
   sail: (g, _f, c) => {
     line(g, [0, -5, 0, -30], '#6d5232', 2);
     poly(g, [1, -28, 13, -10, 1, -9], '#fbf7e6');

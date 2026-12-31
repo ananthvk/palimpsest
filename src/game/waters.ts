@@ -14,6 +14,8 @@ import { EARTH_WATERS } from '../sim/real/waters';
 import { hash, hash01 } from '../sim/rng';
 import { R } from '../sim/kinds';
 import type { StaticMap } from '../sim/terrain';
+import { bedOf, SILT } from '../sim/rivers/silt';
+import { springOf, standing } from '../sim/rivers/water';
 import type { World } from '../sim/types';
 import { waters, type KnownWater, type Water, type WaterKind } from '../sim/waters';
 
@@ -26,16 +28,31 @@ export interface WaterD {
   name: string;
   kind: string;
   facts: string[];
-  /** Who calls it what, those with most people on the shore first. */ called: { who: string; name: string; means: string; why: string }[];
+  /** Who calls it what, those with most people on the shore first. */ called: {
+    who: string;
+    name: string;
+    means: string;
+    why: string;
+  }[];
   towns: { cell: number; name: string; pop: number }[];
   realms: string[];
   near: string[];
 }
-const WORD: Record<WaterKind, string> = { ocean: 'Ocean', sea: 'Sea', gulf: 'Gulf', bay: 'Bay', strait: 'Strait', lake: 'Lake', river: 'River' };
+const WORD: Record<WaterKind, string> = {
+  ocean: 'Ocean',
+  sea: 'Sea',
+  gulf: 'Gulf',
+  bay: 'Bay',
+  strait: 'Strait',
+  lake: 'Lake',
+  river: 'River',
+};
 /** "Sea of Tor" for what is named after somebody or somewhere, "Tor Sea" for what is named after how it looks. */
 const dressed = (kind: WaterKind, name: string, of: boolean) =>
   kind === 'river' || kind === 'lake'
-    ? kind === 'river' ? `River ${name}` : `Lake ${name}`
+    ? kind === 'river'
+      ? `River ${name}`
+      : `Lake ${name}`
     : of || kind === 'gulf' || kind === 'bay' || kind === 'strait'
       ? `${WORD[kind]} of ${name}`
       : `${name} ${WORD[kind]}`;
@@ -56,6 +73,8 @@ interface Reason {
   of?: boolean;
   /** Set when it is a plain word. A people does not call two waters by the same one. */ idea?: Idea;
 }
+/** Dead, in thousands, after which a people names a river for what it takes. */
+const SORROW = 300;
 /** Which peoples live on a shore, the most numerous first. */
 function shorePeoples(w: World, q: Water): [cul: number, people: number][] {
   const by = new Map<number, number>();
@@ -67,7 +86,8 @@ function shorePeoples(w: World, q: Water): [cul: number, people: number][] {
   }
   return [...by].filter(([, n]) => n > all * 0.07).sort((a, b) => b[1] - a[1] || a[0] - b[0]);
 }
-const mean = (m: StaticMap, cells: number[], a: Float32Array) => cells.reduce((s, i) => s + a[i], 0) / Math.max(1, cells.length);
+const mean = (m: StaticMap, cells: number[], a: Float32Array) =>
+  cells.reduce((s, i) => s + a[i], 0) / Math.max(1, cells.length);
 const SIDES: [Idea, string][] = [
   ['sunrise', PHRASE.sunrise],
   ['south', PHRASE.south],
@@ -92,6 +112,14 @@ function reasons(w: World, q: Water, cul: number, others: number[]): Reason[] {
     if (mean(m, q.cells, m.fert) > 0.6) looks('grain', 1, 'the fields along it feed everybody');
     if (Math.max(...q.cells.map(i => m.elev[i])) > 0.55) looks('white', 1, 'it comes down from the snow');
     if (q.cells.length > 20) looks('long', 1, `it is ${q.cells.length} days long`);
+    const dead = w.toll?.[springOf(m, q.mid)]?.[1] ?? 0;
+    if (dead > SORROW) {
+      looks(
+        'hungry',
+        1 + Math.min(2, dead / (SORROW * 4)),
+        `it has drowned ${heads(dead)} people, and they remember most of them`,
+      );
+    }
     looks(hash01(w.cfg.seed, q.id, 5) < 0.5 ? 'red' : 'black', 0.5, 'of its colour after rain');
   } else {
     if (q.shore.some(i => w.res[i] === R.Fish)) looks('fish', 1, 'they live from it');
@@ -108,24 +136,53 @@ function reasons(w: World, q: Water, cul: number, others: number[]): Reason[] {
     looks(x, 1.1, `it lies ${where}, seen from the land they come from`);
   }
   const isles = q.kind !== 'river' && q.shore.filter(i => m.massSize[m.mass[i]] < 40).length;
-  if (isles && isles > q.shore.length * 0.35) looks('island', 1.2, 'there are more islands in it than anybody has counted');
+  if (isles && isles > q.shore.length * 0.35) {
+    looks('island', 1.2, 'there are more islands in it than anybody has counted');
+  }
   // The oldest and largest town of theirs on the shore.
   const town = w.cities
     .filter(c => c && !c.dead && !c.high && w.cul[c.cell] === cul && c.peak > 8 && q.shore.includes(c.cell))
     .sort((a, b) => a.founded - b.founded)[0];
-  if (town) out.push({ weight: q.kind === 'ocean' ? 0.4 : 1.6, stem: town.name, means: '', why: `after ${V(town)}, which has stood on it since ${town.founded}`, of: true });
+  if (town) {
+    out.push({
+      weight: q.kind === 'ocean' ? 0.4 : 1.6,
+      stem: town.name,
+      means: '',
+      why: `after ${V(town)}, which has stood on it since ${town.founded}`,
+      of: true,
+    });
+  }
   for (const b of w.lairs ?? []) {
     if (!b.sea || b.gone || !q.cells.includes(b.cell)) continue;
-    out.push({ weight: 1.5, stem: b.name.split(' ')[0], means: `${WORD[q.kind].toLowerCase()} of ${b.name}`, why: 'and nobody says it aloud at sea', of: true });
+    out.push({
+      weight: 1.5,
+      stem: b.name.split(' ')[0],
+      means: `${WORD[q.kind].toLowerCase()} of ${b.name}`,
+      why: 'and nobody says it aloud at sea',
+      of: true,
+    });
   }
   for (const id of others.slice(0, 2)) {
     const them = w.cultures[id];
-    out.push({ weight: 0.9, stem: bend(L, lang, them.name), means: `${WORD[q.kind].toLowerCase()} of the ${them.name}`, why: `the ${C(them)} live on the other side`, of: true });
+    out.push({
+      weight: 0.9,
+      stem: bend(L, lang, them.name),
+      means: `${WORD[q.kind].toLowerCase()} of the ${them.name}`,
+      why: `the ${C(them)} live on the other side`,
+      of: true,
+    });
   }
   return out;
 }
 /** What one people calls it, given the words it has already used for other waters. */
-function nameBy(w: World, q: Water, cul: number, people: number, others: number[], used: Set<string>): Called {
+function nameBy(
+  w: World,
+  q: Water,
+  cul: number,
+  people: number,
+  others: number[],
+  used: Set<string>,
+): Called {
   const best = reasons(w, q, cul, others)
     .filter(r => !used.has(r.stem))
     .map((r, k) => ({ r, v: r.weight * (0.4 + hash01(hash(w.cfg.seed, q.id, 9), cul, k)) }))
@@ -139,7 +196,12 @@ function lastResort(w: World, q: Water, cul: number): Reason {
   const [L, lang] = [w.langs, w.cultures[cul].lang];
   const x: Idea = q.cells.length > 60 ? 'great' : 'water';
   const y: Idea = IDEAS[hash(w.cfg.seed, q.id, cul) % IDEAS.length];
-  return { weight: 1, stem: compound(L, lang, say(L, lang, y), say(L, lang, x)), means: `${y} and ${x}`, why: 'of a tale that nobody can tell any more' };
+  return {
+    weight: 1,
+    stem: compound(L, lang, say(L, lang, y), say(L, lang, x)),
+    means: `${y} and ${x}`,
+    why: 'of a tale that nobody can tell any more',
+  };
 }
 /** Every name each water has, the one most people use first. The greatest waters are named first. */
 function called(w: World): Map<number, Called[]> {
@@ -150,7 +212,14 @@ function called(w: World): Map<number, Called[]> {
     const names = there.map(([cul, n]) => {
       const mine = used.get(cul) ?? new Set<string>();
       used.set(cul, mine);
-      return nameBy(w, q, cul, n, there.map(x => x[0]).filter(x => x !== cul), mine);
+      return nameBy(
+        w,
+        q,
+        cul,
+        n,
+        there.map(x => x[0]).filter(x => x !== cul),
+        mine,
+      );
     });
     out.set(q.id, names);
   }
@@ -165,7 +234,17 @@ const charts = new WeakMap<StaticMap, Charted>();
 /** How far a sea reaches from the place it was given, in parts of the width of the world. An ocean takes what is left. */
 const REACH = { sea: 0.045, narrow: 0.016, near: 0.03 };
 const kindOf = (name: string): WaterKind =>
-  /Ocean|Belegaer/.test(name) ? 'ocean' : /Gulf/.test(name) ? 'gulf' : /Bay|Bight/.test(name) ? 'bay' : /Strait|Channel/.test(name) ? 'strait' : /Lake/.test(name) ? 'lake' : 'sea';
+  /Ocean|Belegaer/.test(name)
+    ? 'ocean'
+    : /Gulf/.test(name)
+      ? 'gulf'
+      : /Bay|Bight/.test(name)
+        ? 'bay'
+        : /Strait|Channel/.test(name)
+          ? 'strait'
+          : /Lake/.test(name)
+            ? 'lake'
+            : 'sea';
 function chart(w: World): Charted {
   const had = charts.get(w.m);
   if (had) return had;
@@ -217,7 +296,9 @@ function chart(w: World): Charted {
     for (let i = 0; i < m.n; i++) {
       if (of[i] !== k) continue;
       cells.push(i);
-      for (let d = 0; d < 8; d++) if (m.nb[i * 8 + d] >= 0 && m.land[m.nb[i * 8 + d]]) shore.add(m.nb[i * 8 + d]);
+      for (let d = 0; d < 8; d++) {
+        if (m.nb[i * 8 + d] >= 0 && m.land[m.nb[i * 8 + d]]) shore.add(m.nb[i * 8 + d]);
+      }
     }
     if (cells.length) add(q.name, kindOf(q.name), cells, [...shore], place(q.at));
   });
@@ -225,8 +306,12 @@ function chart(w: World): Charted {
   for (const q of all.filter(x => x.river)) {
     const at = place(q.at);
     const steps = (r: Water) => Math.min(...r.cells.slice(0, 5).map(i => apart(m, i, at)));
-    const best = runs.filter(r => ![...out].some(o => o.cells === r.cells)).sort((a, b) => steps(a) - steps(b))[0];
-    if (best && steps(best) <= (REACH.near * m.w) ** 2) add(q.name, 'river', best.cells, best.shore, best.mid);
+    const best = runs
+      .filter(r => ![...out].some(o => o.cells === r.cells))
+      .sort((a, b) => steps(a) - steps(b))[0];
+    if (best && steps(best) <= (REACH.near * m.w) ** 2) {
+      add(q.name, 'river', best.cells, best.shore, best.mid);
+    }
   }
   const done = { waters: out, names };
   charts.set(m, done);
@@ -268,7 +353,40 @@ export function waterNames(w: World): WaterName[] {
     return [{ id: q.id, name }];
   });
 }
-const SIZE: [number, string][] = [[1500, 'It would take a season to cross'], [400, 'It takes weeks to cross'], [80, 'It takes days to cross'], [20, 'It can be crossed in a day or two'], [0, 'One can row across it']];
+const times = (n: number) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
+/** What a river has done to the people beside it, and they to it. */
+function moods(w: World, q: Water): string[] {
+  const out: string[] = [];
+  const [floods, dead] = w.toll?.[springOf(w.m, q.mid)] ?? [0, 0];
+  if (floods) {
+    out.push(`It has flooded ${times(floods)}${dead >= 1 ? ` and drowned ${heads(dead)} people` : ''}`);
+  }
+  const cells = new Set(q.cells);
+  const moves = (w.courses ?? []).filter(c => cells.has(c[0]));
+  if (moves.length) {
+    out.push(
+      moves.length === 1
+        ? `It has left its bed once, in ${moves[0][2]}`
+        : `It has left its bed ${times(moves.length)}, the last time in ${moves[moves.length - 1][2]}`,
+    );
+  }
+  const high = q.cells.filter(i => bedOf(w, i) >= SILT.spoken).length;
+  if (high) {
+    out.push(
+      `For ${high === 1 ? 'one province' : `${high} provinces`} it runs higher than the fields, between dikes`,
+    );
+  }
+  const bridged = q.cells.filter(i => standing(w, i)).length;
+  if (bridged) out.push(`${bridged === 1 ? 'One bridge crosses' : `${bridged} bridges cross`} it`);
+  return out;
+}
+const SIZE: [number, string][] = [
+  [1500, 'It would take a season to cross'],
+  [400, 'It takes weeks to cross'],
+  [80, 'It takes days to cross'],
+  [20, 'It can be crossed in a day or two'],
+  [0, 'One can row across it'],
+];
 /** The page of one water. */
 export function waterPage(w: World, id: number): WaterD | null {
   const m = w.m;
@@ -278,7 +396,9 @@ export function waterPage(w: World, id: number): WaterD | null {
   const fixed = isCharted(w);
   const river = q.kind === 'river';
   const shore = new Set(q.shore);
-  const towns = w.cities.filter(c => c && !c.dead && !c.high && shore.has(c.cell)).sort((a, b) => b.pop - a.pop);
+  const towns = w.cities
+    .filter(c => c && !c.dead && !c.high && shore.has(c.cell))
+    .sort((a, b) => b.pop - a.pop);
   const realms = new Map<number, number>();
   for (const i of q.shore) if (w.own[i]) realms.set(w.own[i], (realms.get(w.own[i]) ?? 0) + 1);
   const cells = new Set(q.cells);
@@ -286,22 +406,49 @@ export function waterPage(w: World, id: number): WaterD | null {
   const temp = mean(m, q.cells, m.temp);
   const live = q.shore.reduce((s, i) => s + w.pop[i], 0);
   const facts = [
-    river ? `It is ${q.cells.length} provinces long, from the hills to the ${m.down[q.mid] >= 0 ? 'sea' : 'edge of the world'}` : SIZE.find(([n]) => q.cells.length >= n)![1],
-    live < 1 ? 'Nobody lives on its shore' : `${heads(live)} people live ${river ? 'along it' : 'on its shore'}`,
-    ...(lanes.length ? [`${lanes.length} ${lanes.length === 1 ? 'trade route crosses' : 'trade routes cross'} it`] : []),
+    river
+      ? `It is ${q.cells.length} provinces long, from the hills to the ${m.down[q.mid] >= 0 ? 'sea' : 'edge of the world'}`
+      : SIZE.find(([n]) => q.cells.length >= n)![1],
+    live < 1
+      ? 'Nobody lives on its shore'
+      : `${heads(live)} people live ${river ? 'along it' : 'on its shore'}`,
+    ...(lanes.length
+      ? [`${lanes.length} ${lanes.length === 1 ? 'trade route crosses' : 'trade routes cross'} it`]
+      : []),
     ...(temp < 0.2 ? ['It freezes over in winter'] : []),
   ];
+  if (river) facts.push(...moods(w, q));
   for (const b of w.lairs ?? []) if (cells.has(b.cell)) facts.push(`${b.name} lives in it`);
-  const touching = watersOf(w).filter(o => o.id !== id && (q.joins.includes(o.id) || o.joins.includes(id) || (o.kind === 'river' && !river && cells.has(m.down[o.mid])) || (river && o.kind !== 'river' && o.cells.includes(m.down[q.mid]))));
+  const touching = watersOf(w).filter(
+    o =>
+      o.id !== id &&
+      (q.joins.includes(o.id) ||
+        o.joins.includes(id) ||
+        (o.kind === 'river' && !river && cells.has(m.down[o.mid])) ||
+        (river && o.kind !== 'river' && o.cells.includes(m.down[q.mid]))),
+  );
   return {
     id,
     name: names.get(id) ?? `A ${WORD[q.kind].toLowerCase()} without a name`.replace('A ocean', 'An ocean'),
     kind: WORD[q.kind],
     facts,
-    called: fixed ? [] : (called(w).get(id) ?? []).map(c => ({ who: `the ${C(w.cultures[c.cul])}`, name: c.name, means: c.means, why: c.why })),
+    called: fixed
+      ? []
+      : (called(w).get(id) ?? []).map(c => ({
+          who: `the ${C(w.cultures[c.cul])}`,
+          name: c.name,
+          means: c.means,
+          why: c.why,
+        })),
     towns: towns.slice(0, 8).map(c => ({ cell: c.cell, name: V(c), pop: c.pop })),
-    realms: [...realms].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([p]) => P(w.pol[p])),
-    near: touching.filter(o => names.has(o.id)).slice(0, 8).map(o => tag(o.id, names.get(o.id)!)),
+    realms: [...realms]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6)
+      .map(([p]) => P(w.pol[p])),
+    near: touching
+      .filter(o => names.has(o.id))
+      .slice(0, 8)
+      .map(o => tag(o.id, names.get(o.id)!)),
   };
 }
 /** What the map needs: the names, and which water each province belongs to, one more than its number. */

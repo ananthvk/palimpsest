@@ -4,12 +4,13 @@ import { PAGE } from '../../words/pages';
 import { E } from '../engine';
 import { things, type Scene, type Thing } from '../layers';
 import { isPicked } from './pick';
-import { CALLED, pulled, fig, handedDown, turned, vessel, type FigName } from '../../render/folk';
+import { CALLED, pulled, fig, handedDown, riverBoat, turned, vessel, type FigName } from '../../render/folk';
 import { drawHosts, musters, type Host } from '../../render/armies';
 import { css } from '../../render/paint';
 import { MOST_TRAVELLERS, routeRef } from '../../game/refs';
-import { eastOf, unrolled } from '../../sim/around';
-import { cellAt, type StaticMap } from '../../sim/terrain';
+import { courseOf, placeOn, trace, under } from './courses';
+import { eastOf } from '../../sim/around';
+import { cellAt } from '../../sim/terrain';
 import type { CityV, Frame } from '../../protocol';
 
 /** How busy the roads look. None of this touches the simulation. */
@@ -29,55 +30,19 @@ const tagT = (c: CityV) => `[[t${c.id}|${E.cityName(c)}]]`;
 const colorOf = (pol: number) => css(E.pols.get(pol)?.color ?? 0x5f93a3);
 const cityAt = (id: number) => E.cities.get(id);
 
-const runs = new WeakMap<number[], number[]>();
-/** How far east each step of a route lies, going on past the seam where the route does. */
-function eastward(m: StaticMap, path: number[]): number[] {
-  let l = runs.get(path);
-  if (!l) runs.set(path, (l = unrolled(m, path)));
-  return l;
-}
-/** The road as it is drawn: straight to the middle of each step, rounded at every place. */
-function trace(s: Scene, path: number[]) {
-  const { g, m, X, Y } = s;
-  const k = path.length;
-  const ex = eastward(m, path);
-  g.beginPath();
-  g.moveTo(X(ex[0]), Y(m.sy[path[0]]));
-  for (let i = 1; i < k - 1; i++) {
-    const a = path[i];
-    const b = path[i + 1];
-    g.quadraticCurveTo(X(ex[i]), Y(m.sy[a]), X((ex[i] + ex[i + 1]) / 2), Y((m.sy[a] + m.sy[b]) / 2));
-  }
-  g.lineTo(X(ex[k - 1]), Y(m.sy[path[k - 1]]));
-}
-/** A place on that same curve. `f` runs from 0 to the number of steps. Also which way it leads. */
-function along(m: StaticMap, path: number[], f: number): [number, number, number, number] {
-  const last = path.length - 1;
-  const i = Math.max(0, Math.min(last, Math.round(f)));
-  const u = f - i + 0.5; // 0 at the middle of the step before, 1 at the middle of the step after
-  const ex = eastward(m, path);
-  const [px, py] = [ex[i], m.sy[path[i]]];
-  const before = Math.max(0, i - 1);
-  const after = Math.min(last, i + 1);
-  const [ax, ay] = [(px + ex[before]) / 2, (py + m.sy[path[before]]) / 2];
-  const [bx, by] = [(px + ex[after]) / 2, (py + m.sy[path[after]]) / 2];
-  const v = 1 - u;
-  return [
-    v * v * ax + 2 * u * v * px + u * u * bx,
-    v * v * ay + 2 * u * v * py + u * u * by,
-    v * (px - ax) + u * (bx - px),
-    v * (py - ay) + u * (by - py),
-  ];
-}
+/** Strokes the line that a course has traced, a wide one under goods in plenty. */
 export function routeLines(s: Scene) {
   const { g } = s;
   for (const r of E.f!.routes) {
     if (r.path.length < 2) continue;
-    trace(s, r.path);
-    g.strokeStyle = r.sea ? 'rgba(14,52,86,.85)' : 'rgba(110,62,24,.6)';
+    const c = courseOf(s.m, r.path);
     g.lineWidth = Math.min(3, 0.8 + r.v * 0.25);
-    g.setLineDash(r.sea ? [4, 5] : [6, 4]);
-    g.stroke();
+    for (const wet of [false, true]) {
+      if (!trace(s, c, step => (r.sea || c.afloat[step]) === wet)) continue;
+      g.strokeStyle = wet ? 'rgba(14,52,86,.85)' : 'rgba(110,62,24,.6)';
+      g.setLineDash(wet ? [4, 5] : [6, 4]);
+      g.stroke();
+    }
   }
   g.setLineDash([]);
 }
@@ -88,7 +53,7 @@ export function oldRoads(s: Scene) {
   g.setLineDash([w * 2.2, w * 1.9]);
   for (const r of E.f!.roads!) {
     const on = 0.85 * (1 - (E.f!.year - r.used) / 760);
-    trace(s, r.path);
+    trace(s, courseOf(s.m, r.path));
     g.strokeStyle = `rgba(52,44,34,${on * 0.5})`;
     g.lineWidth = w + 1.4;
     g.stroke();
@@ -148,13 +113,13 @@ export function traders(s: Scene) {
     // It belongs to the realm of its home port, whichever way it is going.
     const owner = L.own[ends[0]];
     const tech = handedDown(Math.max(L.tech[ends[0]], L.tech[ends[1]]), best);
+    const course = courseOf(m, r.path);
     const hauls = cityAt(r.a)?.hauls ?? cityAt(r.b)?.hauls;
     for (let q = 0; q < n; q++) {
       const id = `r${r.a}.${r.b}.${q}`;
       const t = (now / (TRAFFIC.pace * (steps + 1)) + q / n + ends[0] * 0.37) % 2;
-      const back = t > 1;
-      const f = (back ? 2 - t : t) * steps;
-      const [mx, my, dx] = along(m, r.path, f);
+      const { f, back } = under(course, t / 2);
+      const [mx, my, dx] = placeOn(course, f);
       const x = s.X(mx);
       const y = s.Y(my);
       const mine = isPicked(id);
@@ -164,7 +129,11 @@ export function traders(s: Scene) {
       if (!alpha) continue;
       const cell = r.path[Math.round(f)];
       const biome = m.biome[cell];
-      const kind = m.land[cell] ? pulled(tech, biome === 8 || biome === 7, hauls) : vessel(tech);
+      const kind = course.afloat[Math.min(steps - 1, Math.floor(f))]
+        ? riverBoat(tech)
+        : m.land[cell]
+          ? pulled(tech, biome === 8 || biome === 7, hauls)
+          : vessel(tech);
       const size = Math.min(34, 14 + cam.z * 1.05);
       if (on) {
         s.g.globalAlpha = alpha;

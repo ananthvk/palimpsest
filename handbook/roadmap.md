@@ -19,6 +19,7 @@ Everything the owner asked for is built. On 31 December the owner ended the endl
 - [x] Runs of 6,000 years: four of them are part of the deep level of the benchmark
 - [x] Random presses in Lives, the worlds from books and the world builder found nothing wrong
 - [x] The last short lists of magic lore, art, spirits, arks, party names, family quarrels and games now read the place they speak of (`src/sim/occasions.ts`). `grep -rn "pick(w, \[" src/sim` finds what is left, none of it seen often
+- [x] Rivers: boats, ports, canals, eleven kinds of bridge, floods, new beds, and roads that are shut for some months (`src/sim/rivers/`)
 - [ ] Speed over long games and on phones. No single law stands out, the cost is a long tail. Measure with `scripts/laws-cost.ts`
 
 ## Later

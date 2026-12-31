@@ -1,5 +1,6 @@
 // The page of a sea, a strait, a bay, a lake or a river, and the waters a town lies on.
 import type { WaterD, watersBy } from '../game/waters';
+import type { waysAt } from '../game/crossings';
 import { E, type Sel } from './engine';
 import { useAnswer } from './extra';
 import { Rich } from './Inspector';
@@ -55,14 +56,28 @@ export function WaterPage({ s }: { s: Sel }) {
 }
 function Here({ cell }: { cell: number }) {
   const d = useAnswer<ReturnType<typeof watersBy>>('watersBy', cell, 1);
-  if (!d?.length) return null;
+  const ways = useAnswer<ReturnType<typeof waysAt>>('gettingHere', cell, 1);
   return (
-    <div>
-      <h3>By the water</h3>
-      <p>
-        <Rich s={d.join(', ')} />.
-      </p>
-    </div>
+    <>
+      {!!d?.length && (
+        <div>
+          <h3>By the water</h3>
+          <p>
+            <Rich s={d.join(', ')} />.
+          </p>
+        </div>
+      )}
+      {!!ways?.length && (
+        <div>
+          <h3>Getting here</h3>
+          {ways.map(s => (
+            <p key={s}>
+              <Rich s={s} />.
+            </p>
+          ))}
+        </div>
+      )}
+    </>
   );
 }
 export const PlaceWaters = ({ id }: { id: number }) => <Here cell={id} />;

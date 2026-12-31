@@ -33,6 +33,7 @@ import { METRES, top as topOf } from '../../game/summits';
 import type { Peak } from '../../game/movers';
 import type { Stream } from '../../render/rivers';
 import { aircraft, armies, errands, oldRoads, routeLines, satellites, settlers, traders } from './traffic';
+import { courseOf, trace } from './courses';
 import { waterLabels } from './waters';
 import { isFlat } from '../../render/paint';
 import { STANCE } from '../../game/bestiary';
@@ -64,6 +65,7 @@ interface Fight extends Mark {
 export function drawLow(s: Scene, k: Known, d: number, once: boolean) {
   if (E.mode === 'heights') contours(s);
   rivers(s, k);
+  if (s.now2) canals(s);
   if (s.cam.z >= 12 && playing() && !s.dark && shows('woods') && once) woods(s, d);
   if (!playing()) return;
   const soil = s.now2 ? E.f!.live.soil : undefined;
@@ -110,6 +112,28 @@ function rivers(s: Scene, k: Known) {
     g.strokeStyle = ink;
     g.lineWidth = 0.7 / cam.z;
     g.stroke(r.p);
+  }
+  g.restore();
+}
+/** Canals are as straight as somebody with a measuring rope could make them. */
+function canals(s: Scene) {
+  const { g, m, cam } = s;
+  const wide = Math.max(1.2, cam.z * 0.075);
+  g.save();
+  g.lineCap = 'butt';
+  g.lineJoin = 'round';
+  for (const q of E.f!.sites ?? []) {
+    if (q.kind !== 'canal') continue;
+    const course = courseOf(m, q.to!);
+    trace(s, course);
+    if (!s.dark && cam.z > 5) {
+      g.strokeStyle = 'rgba(58,66,52,.6)';
+      g.lineWidth = wide + 2;
+      g.stroke();
+    }
+    g.strokeStyle = s.dark ? '#14243a' : '#74b1c2';
+    g.lineWidth = wide;
+    g.stroke();
   }
   g.restore();
 }

@@ -34,15 +34,34 @@ export interface Stream {
 }
 type Point = [x: number, y: number, width: number];
 
-/** Every river with its bends, the largest first. */
-export function buildRivers(m: StaticMap): Stream[] {
+/** The way the water takes from the middle of a province to the middle of the next one, as it is drawn. */
+export type Reach = [x: number, y: number][];
+interface Drawn {
+  streams: Stream[];
+  /** By province. The last province of a side stream is not in it, because it belongs to the river it joins. */ reaches: Map<
+    number,
+    Reach
+  >;
+}
+const drawn = new WeakMap<StaticMap, Drawn>();
+function rivers(m: StaticMap): Drawn {
+  const had = drawn.get(m);
+  if (had) return had;
   const all = courses(m);
   const at = eased(m, all);
-  return all
-    .map(cells => draw(winding(m, cells, at)))
+  const reaches = new Map<number, Reach>();
+  const streams = all
+    .map(cells => draw(winding(m, cells, at, reaches)))
     .filter(s => s !== null)
     .sort((a, b) => b.w - a.w);
+  const done = { streams, reaches };
+  drawn.set(m, done);
+  return done;
 }
+/** Every river with its bends, the largest first. */
+export const buildRivers = (m: StaticMap): Stream[] => rivers(m).streams;
+/** The river as it is drawn from each province to the next, so that boats float on the water and bridges stand over it. */
+export const reachesOf = (m: StaticMap): Map<number, Reach> => rivers(m).reaches;
 /** Lists of cells from spring to end. A main river takes the branch with the most water, and the others end where they meet it. */
 function courses(m: StaticMap): number[][] {
   const feeds = new Map<number, number[]>();
@@ -114,7 +133,12 @@ function pushed(m: StaticMap, x: number, y: number): Place {
   });
   return [px, py];
 }
-function winding(m: StaticMap, cells: number[], where: Map<number, Place>): Point[] {
+function winding(
+  m: StaticMap,
+  cells: number[],
+  where: Map<number, Place>,
+  reaches: Map<number, Reach>,
+): Point[] {
   const out: Point[] = [];
   const at = (k: number) => cells[Math.max(0, Math.min(cells.length - 1, k))];
   // Each place next to the one before it, so that a river over the seam does not turn back across the world.
@@ -132,10 +156,13 @@ function winding(m: StaticMap, cells: number[], where: Map<number, Place>): Poin
     const from = k ? widthOf(m.flux[b]) : widthOf(m.flux[b]) * 0.35;
     const last = k + 2 === cells.length;
     const to = last ? from * (toSea ? RIVER.mouth : 1) : widthOf(m.flux[c]);
+    const reach: Reach = out.length ? [[out[out.length - 1][0], out[out.length - 1][1]]] : [];
+    reaches.set(b, reach);
     for (let s = k ? 1 : 0; s <= RIVER.steps; s++) {
       const t = s / RIVER.steps;
       const [x, y] = pushed(m, curve(A[0], B[0], C[0], D[0], t), curve(A[1], B[1], C[1], D[1], t));
       out.push([x, y, from + (to - from) * t]);
+      reach.push([x, y]);
       if (last && toSea && sunk(m, x, y)) return out;
     }
   }

@@ -1,5 +1,6 @@
 // Questions the panels can ask the simulation, beyond the built-in ones in sim.worker.ts. Each system adds one line.
 // The interface asks with E.ask<T>('name', ref). An answer is read off the world and must never change it.
+import { waysAt } from './crossings';
 import { waterMap, waterPage, watersBy } from './waters';
 import { tongueOf } from './tongue';
 import { cityHeight } from './heights';
@@ -68,6 +69,7 @@ export type Answer = (w: World, ref: number, evs: Ev[]) => unknown;
 export const ANSWERS: Record<string, Answer> = {
   waters: waterMap,
   watersBy,
+  gettingHere: waysAt,
   water: waterPage,
   fiction: fictionPage,
   pair: pairOf,

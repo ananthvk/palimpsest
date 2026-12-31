@@ -15,12 +15,30 @@ import { P } from '../sim/core';
 import { SPOILED, marksOf } from '../sim/accidents/marks';
 import { bandsNow } from '../sim/classes';
 import { travelling } from '../sim/journeys';
+import { bridgeSites, canalSites } from './crossings';
 import { companies } from '../sim/companies';
 import { packOf } from '../sim/fiction';
 import { upper } from '../sim/core';
 import type { World } from '../sim/types';
 
-export type SiteKind = 'haunt' | 'spirit' | 'den' | 'half' | 'spoiled' | 'camp' | 'fort' | 'mega' | 'door' | 'trial' | 'ring' | 'tents' | 'company' | 'traveller' | 'strike';
+export type SiteKind =
+  | 'haunt'
+  | 'spirit'
+  | 'den'
+  | 'half'
+  | 'spoiled'
+  | 'camp'
+  | 'fort'
+  | 'mega'
+  | 'door'
+  | 'trial'
+  | 'ring'
+  | 'tents'
+  | 'company'
+  | 'traveller'
+  | 'strike'
+  | 'bridge'
+  | 'canal';
 export interface Site {
   id: string;
   kind: SiteKind;
@@ -28,7 +46,7 @@ export interface Site {
   name: string;
   cell: number;
   color: number;
-  /** Other provinces it reaches to. */ to?: number[];
+  /** Other provinces it reaches to. For a canal, all of them in turn. */ to?: number[];
   /** How far around it something goes on, in provinces. */ wide?: number;
   lines: string[];
 }
@@ -59,6 +77,8 @@ function whereIs(w: World, c: Cult): number {
   return c.cell;
 }
 export const SITES: ((w: World) => Site[])[] = [
+  canalSites,
+  bridgeSites,
   w =>
     (w.bands ?? [])
       .filter(b => !b.gone)
@@ -243,7 +263,10 @@ export const SITES: ((w: World) => Site[])[] = [
         name: upper(c.band!.name),
         cell: c.cell,
         color: 0xb8322f,
-        lines: [`[[t${c.id}|${c.name}]] stands still since ${c.band!.out!.y}`, `They want ${c.band!.out!.ask}`],
+        lines: [
+          `[[t${c.id}|${c.name}]] stands still since ${c.band!.out!.y}`,
+          `They want ${c.band!.out!.ask}`,
+        ],
       })),
   w =>
     travelling(w).map(j => ({

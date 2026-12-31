@@ -10,6 +10,7 @@ import { hooks } from './hooks';
 import { edge } from './metals';
 import { tonic } from './herbs';
 import { clearLines, rations } from './food/lines';
+import { guarded } from './rivers/water';
 import { clashOf } from './tactics';
 import { gainOf } from './magic';
 import { foul } from './after/poison';
@@ -28,9 +29,25 @@ import { topple } from './wonders';
 import { clamp, dexp } from './dmath';
 import { brought } from './occasions';
 import { rnd, rint, chance, pick, wpick } from './rng';
-import { NL, bank, RESOURCES } from './terrain';
+import { NL, RESOURCES } from './terrain';
 import { TECHS, TK, has } from './tech';
-import { know, addRel, index, F, P, V, cellsOf, landNow, ev, fresh, holder, nameOf, scar, the, woven } from './core';
+import {
+  know,
+  addRel,
+  index,
+  F,
+  P,
+  V,
+  cellsOf,
+  landNow,
+  ev,
+  fresh,
+  holder,
+  nameOf,
+  scar,
+  the,
+  woven,
+} from './core';
 import { langDist } from './language';
 import { RACES, kindOf, paceOf, regard, tables } from './race';
 import {
@@ -137,7 +154,14 @@ export function diplomacy(w: World) {
     if (near.length && chance(w, 0.06)) {
       const [q, r] = pick(w, near);
       const o = w.pol[q];
-      if (r.op > 0.25 && !r.ally && !foes(w, id, q) && !p.over && !o.over && near.filter(x => x[1].ally).length < 2) {
+      if (
+        r.op > 0.25 &&
+        !r.ally &&
+        !foes(w, id, q) &&
+        !p.over &&
+        !o.over &&
+        near.filter(x => x[1].ally).length < 2
+      ) {
         r.ally = true;
         relOf(o, id).ally = true;
         if (p.cells + o.cells > 160) ev(w, 'state', 1, `${P(p)} and ${P(o)} swear an alliance`, p.cap);
@@ -174,7 +198,8 @@ export function diplomacy(w: World) {
       (p.unrest > 0.4 ? 0.6 : 1) *
       (p.ruler.mad ? 2 : 1) *
       (p.ruler.great ? 5 : 1);
-    if (!chance(w, 0.26 * hunger * num(w, 'diplomacy.temper') * w.laws[L.war] * (w.late.council ? 0.22 : 1))) continue;
+    if (!chance(w, 0.26 * hunger * num(w, 'diplomacy.temper') * w.laws[L.war] * (w.late.council ? 0.22 : 1)))
+      {continue;}
     const t = wpick(w, near, ([q, r]) => {
       const o = w.pol[q];
       if (
@@ -295,13 +320,7 @@ function vassal(w: World, p: Polity) {
     p.cells < o.cells * 0.6 &&
     chance(w, 0.06 * (p.cul === o.cul ? 2.2 : 1) * o.legit * (p.bond === 'union' ? 2 : 1))
   ) {
-    ev(
-      w,
-      'state',
-      p.cells > 50 ? 2 : 1,
-      woven(w, ...absorbs(w, p, o, yrs)),
-      p.cap,
-    );
+    ev(w, 'state', p.cells > 50 ? 2 : 1, woven(w, ...absorbs(w, p, o, yrs)), p.cap);
     for (const i of landNow(w, p.id)) take(w, o, i, undefined);
     end(w, p, absorbedInto(o.name));
     return;
@@ -632,7 +651,7 @@ export function campaigns(w: World) {
         (d.mil / fronts.get(d.id)!) *
           reachAt(w, d, j) *
           (0.62 + 0.4 * m.rough[j]) *
-          bank(m, i, j) *
+          guarded(w, i, j) *
           (w.city[j] ? 1.25 * df * shelter(w, j) : 1 + (df - 1) * 0.35) *
           (w.own[j] === d.id ? 1.1 : 0.85) *
           holdAt(w, j, has(a.k0, a.k1, TK.gunpowder)) *
@@ -670,7 +689,10 @@ export function campaigns(w: World) {
               w,
               'war',
               d.cells > 170 ? 2 : 1,
-              woven(w, ...capitalFalls(V(w.cities[w.city[j]] ?? w.cities[1]), P(d), P(a), w, d.capY ?? w.year)),
+              woven(
+                w,
+                ...capitalFalls(V(w.cities[w.city[j]] ?? w.cities[1]), P(d), P(a), w, d.capY ?? w.year),
+              ),
               j,
             );
           }
@@ -888,13 +910,7 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
       L.bondY = w.year;
       for (const q of w.alive) if (w.pol[q].over === L.id) w.pol[q].over = X.id;
       res = `${L.name} becomes a vassal of ${X.name}`;
-      told = ev(
-        w,
-        'war',
-        L.cells > 80 ? 2 : 1,
-        woven(w, ...kneels(w, L, X)),
-        L.cap,
-      );
+      told = ev(w, 'war', L.cells > 80 ? 2 : 1, woven(w, ...kneels(w, L, X)), L.cap);
     } else {
       res = `${X.name} wins${got ? ' land' : ''}`;
       const took = !got ? 'tribute' : got === 1 ? 'one province' : `${got} provinces`;
@@ -903,7 +919,10 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
           w,
           'war',
           got > 55 ? 2 : 1,
-          woven(w, ...wonPeace(known, P(X), P(L), took, w.year - W.from, got ? aftermath(w, W, X, L, got) : [])),
+          woven(
+            w,
+            ...wonPeace(known, P(X), P(L), took, w.year - W.from, got ? aftermath(w, W, X, L, got) : []),
+          ),
           L.cap,
         );
       }
@@ -917,13 +936,7 @@ export function peace(w: World, W: War, win: 'a' | 'd' | '', note: string) {
       const n = newRuler(w, L.cul, L.dyn, 30, old);
       crown(w, L, n);
       L.legit = 0.3;
-      ev(
-        w,
-        'ruler',
-        1,
-        woven(w, ...toppled(old.name, P(L), n.name, styleOf(L))),
-        L.cap,
-      );
+      ev(w, 'ruler', 1, woven(w, ...toppled(old.name, P(L), n.name, styleOf(L))), L.cap);
     }
   } else if (seen && !note) {
     ev(w, 'war', 1, woven(w, ...drawnPeace(known, P(A), P(D), w.year - W.from)), D.cap);

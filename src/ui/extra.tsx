@@ -10,6 +10,7 @@ import { ArtPage, CityArt, PeopleArt, PiecePage } from './Art';
 import { RealmRelics, RelicPage, RelicsPage, TownRelics } from './Relics';
 import { LearningPage, MasterPage, PeopleLearn, TownHands } from './Learning';
 import { Gazette } from './Gazette';
+import { GamePage, GamesTab, PeoplePlay, TownMeets } from './Games';
 import { Overheard } from './Voices';
 import { GangPage, OutlawsPage, RealmShadows, TownStreets } from './Outlaws';
 import { DeadPage, RealmHost, SpiritPage } from './Afterlife';
@@ -96,6 +97,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
     PeopleMarry,
     PeopleBuild,
     PeopleLearn,
+    PeoplePlay,
     PeopleArt,
     SmithyPart,
     Birth,
@@ -109,6 +111,7 @@ export const SECTIONS: Partial<Record<Sel['kind'], Section[]>> = {
     Gazette,
     Overheard,
     CityLife,
+    TownMeets,
     TownWaste,
     TownStreets,
     TownBuild,
@@ -133,6 +136,7 @@ export const PAGES: Partial<Record<Sel['kind'], ComponentType<{ s: Sel }>>> = {
   plant: PlantPage,
   piece: PiecePage,
   relic: RelicPage,
+  game: GamePage,
   gang: GangPage,
   spirit: SpiritPage,
   art: ArtOfMagicPage,
@@ -176,6 +180,7 @@ export const TABS: {
   { key: 'building', name: 'Ways to build', page: BuildingPage },
   { key: 'learning', name: 'Masters and pupils', when: madeUp, page: LearningPage },
   { key: 'relics', name: 'Legendary things', when: () => madeUp() && !!E.f?.year, page: RelicsPage },
+  { key: 'games', name: 'Games', when: () => madeUp() && !!E.f?.year, page: GamesTab },
   { key: 'art', name: 'Art', when: () => madeUp() && !!E.f?.year, page: ArtPage },
   { key: 'metals', name: 'Smiths and alloys', page: MetalPage },
   { key: 'medicine', name: 'Medicine', page: MedicinePage },

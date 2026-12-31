@@ -1,6 +1,6 @@
 # Every law
 
-Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not edit it by hand. There are 73 laws. The code word is the key in that table and in `src/sim/step.ts`. A number is read with `num(w, 'key.name')`, and can be set on the page of laws in the game.
+Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not edit it by hand. There are 74 laws. The code word is the key in that table and in `src/sim/step.ts`. A number is read with `num(w, 'key.name')`, and can be set on the page of laws in the game.
 
 ## The sky and the ground
 
@@ -132,6 +132,13 @@ Written by `npx tsx scripts/laws-page.ts` from `src/sim/rules/list.ts`. Do not e
 - `often` 1, from 0 to 5. How often such a family begins
 - `keeps` 1, from 0.5 to 1.4. How much of it a child keeps
 - `lies` 1, from 0 to 8. How often a weak house makes it up
+
+**Games** (`games`, only in worlds with a nature of their own). A people makes up a game from the ground it lives on. Neighbours copy it and get a rule wrong. Where many realms play the same one they meet for it every few years, and rulers sometimes forbid the game of those they rule.
+
+- `bend` 1, from 0 to 3. How often a game comes out differently when it is copied
+- `meets` 1, from 0 to 8. How often a town invites the other realms
+- `peace` 1, from 0 to 10. How much meeting for a week mends between two realms
+- `bans` 1, from 0 to 8. How often a ruler forbids the game of another people
 
 **The elves are leaving** (`westward`, only in worlds with middle-earth). Some elves take ship every year and do not come back. Once their rings have lost their power, many more do.
 

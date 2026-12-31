@@ -38,6 +38,7 @@ import { metalBook, smithy } from './metals';
 import { dramas } from './dramas';
 import { callingsAt, lifeOf, livesOf } from './lives';
 import { believed } from './believed';
+import { gamePage, gamesHere, gamesPage, meetsIn } from './games';
 import { heavenPage, seatsPage, tablePage } from './heaven';
 import { waitingPage } from './waiting';
 import { voices } from './voices';
@@ -139,6 +140,10 @@ export const ANSWERS: Record<string, Answer> = {
   kindred,
   heaven: heavenPage,
   authorities: tablePage,
+  gamePage,
+  gamesHere,
+  gamesPage,
+  meetsIn,
   seats: seatsPage,
   waiting: waitingPage,
   sacred,

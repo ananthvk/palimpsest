@@ -385,6 +385,7 @@ export interface World {
   routes: Route[];
   /** Alloys, first smiths and what fell from the sky. See metals/. */ metals?: import('./metals').Metals;
   /** Families that carry something. See bloodline/. */ bloods?: import('./bloodline').Line[];
+  /** Games, and the meetings where realms play them. See games/. */ play?: import('./games').Play;
   /** Things with a name and a past. See relics/. */ relics?: import('./relics').Hoard;
   /** Masters, pupils and what was lost with them. See learning/. */ learning?: import('./learning').Learning;
   /** Schools of art and what they made. See art/. */ canon?: import('./art').Canon;

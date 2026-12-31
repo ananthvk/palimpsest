@@ -9,7 +9,7 @@ const KINDS: [string, Sel['kind'][]][] = [
   ['Realms and peoples', ['polity', 'culture', 'religion']],
   ['Places', ['city', 'cell']],
   ['Creatures and plants', ['beast', 'plant', 'spirit']],
-  ['Things and stories', ['gang', 'piece', 'relic', 'art', 'drama', 'event']],
+  ['Things and stories', ['gang', 'piece', 'relic', 'game', 'art', 'drama', 'event']],
 ];
 export function StarsPage() {
   const e = useEngine();

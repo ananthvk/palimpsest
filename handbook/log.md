@@ -174,6 +174,15 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## Games
+
+- New law "Games" (`src/sim/games/`). A people makes up a game from the ground it lives on: where, with what, what one has to do, how many play, and one rule that strangers never believe. Neighbours along the trade routes copy it and get something wrong, so games have families. Each has a name in its people's own words.
+- Where three or more realms play the same game, a town invites them, for a reason read off the world. Every few years they meet. Meeting mends a little between the realms, costs the host money and fills its inns. Things go wrong there: a cup with something in it, benches on fire, a player who asks for a room and does not go home, a realm at war with the hosts that stays away. A meeting ends when nobody comes three times.
+- A hard ruler may forbid the game of a people in one of their regions. It becomes more loved and is played after dark.
+- Pages: every game has its own with a drawing of the field, the peoples who love it, its meetings and what others made of it. Peoples, towns, the encyclopedia, the news of the day and the guide for writers show them too. Links in texts use the tag `y`.
+- To add a ground, a thing, an aim or a rule, add a line to a table in `kinds.ts`. To add something that can happen at a meeting, add a line to `TURNS`.
+- Learned: copying with a mistake every third time made 250 games in 1,500 years and no game that many realms shared. At one in five there are still many, and one to three meetings a world.
+
 ## Clearer play in two modes
 
 - Oracle: after a miracle every open prophecy says what the deed did to it, as in "Anoint a hero in year 524 helped this one: from unlikely to very likely". It is measured, not guessed: the same 16 futures with the same dice are run from just before the deed and from just after it. Differences under three runs in sixteen are left out, because they are as likely to be luck.

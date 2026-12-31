@@ -26,6 +26,9 @@ const newest = (d: Desk) =>
     .sort((a, b) => b[1] - a[1])[0];
 const sickNow = (d: Desk) => d.w.plag[d.c.cell] > 0.02;
 
+/** The games of this town, if they were held last week. */
+const heldNow = (d: Desk) =>
+  d.w.play?.meets.find(m => m.city === d.c.id && !m.died && m.last.length && d.w.year - m.last[m.last.length - 1].y < 2);
 export const STORIES: Record<string, Story> = {
   war: {
     size: d => (warOf(d) ? 5 : 0),
@@ -92,6 +95,29 @@ export const STORIES: Record<string, Story> = {
         [
           `The ${W.name} is over. ${W.result ? `${outcome(d.w, W)}. ` : ''}It lasted ${W.to - W.from || 'less than one'} ${W.to - W.from > 1 ? 'years' : 'year'} and cost ${dead(W.dead)} lives`,
         ],
+      ];
+    },
+  },
+  games: {
+    size: d => (heldNow(d) ? 3.6 : 0),
+    head: d => {
+      const m = heldNow(d)!;
+      const ours = m.last[m.last.length - 1].pol === d.p.id;
+      return [
+        ours ? ['We win', 'As expected'] : ['A fine week for our guests', 'The hosts were too polite to win'],
+        ours ? ['A win at home', `${m.last[m.last.length - 1].who} wins`] : [`${m.last[m.last.length - 1].who} wins, and is not from here`, 'Beaten at home'],
+      ];
+    },
+    body: d => {
+      const m = heldNow(d)!;
+      const r = m.last[m.last.length - 1];
+      const game = d.w.play!.all[m.game - 1];
+      const link = `[[y${game.id}|${game.name}]]`;
+      return [
+        [
+          `${r.came} realms came to ${d.c.name} for ${link}, and have now seen what a well run country looks like. ${d.ruler} shook the hand of ${r.who} for a very long time`,
+        ],
+        [`${r.who} of ${P(d.w.pol[r.pol])} won the ${link} before ${r.came} realms.${r.s ? ` ${r.s}.` : ''} The inns were full, and so was the prison`],
       ];
     },
   },

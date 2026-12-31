@@ -334,6 +334,18 @@ export const RULES = {
     },
     needs: 'made up',
   },
+  games: {
+    group: 'Peoples',
+    name: 'Games',
+    says: 'A people makes up a game from the ground it lives on. Neighbours copy it and get a rule wrong. Where many realms play the same one they meet for it every few years, and rulers sometimes forbid the game of those they rule',
+    nums: {
+      bend: [0, 3, 1, 'How often a game comes out differently when it is copied'],
+      meets: [0, 8, 1, 'How often a town invites the other realms'],
+      peace: [0, 10, 1, 'How much meeting for a week mends between two realms'],
+      bans: [0, 8, 1, 'How often a ruler forbids the game of another people'],
+    },
+    needs: 'made up',
+  },
   relics: {
     group: 'Work and trade',
     name: 'Legendary things',

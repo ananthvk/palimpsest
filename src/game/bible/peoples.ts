@@ -3,6 +3,7 @@ import { CONCEPTS, personName, placeName, wordFor } from '../../sim/language';
 import { hash } from '../../sim/rng';
 import { TRAITS, type Culture, type World } from '../../sim/types';
 import { marriageOf } from '../family';
+import { gamesHere, inWords } from '../games';
 import { lore } from '../lore';
 import { waysOf } from '../ways';
 import { and, count, point, prose } from './write';
@@ -50,6 +51,9 @@ export function peoples(w: World): string[] {
             ]
           : []),
         ...(wed ? [point('They marry', prose(wed.says))] : []),
+        ...gamesHere(w, c.id)
+          .slice(0, 2)
+          .map(g => point('They play', inWords(g).join('. '))),
         ...said.sayings.slice(0, 4).map(q => `- “${q.s}”: ${q.m.replace(/\.$/, '')}.`),
         '',
       ];

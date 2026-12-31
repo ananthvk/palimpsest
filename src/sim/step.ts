@@ -66,6 +66,7 @@ import { art } from './art';
 import { bloodlines } from './bloodline';
 import { learning } from './learning';
 import { relics } from './relics';
+import { games } from './games';
 import { building } from './building';
 import { economy } from './economy';
 import { intrigue } from './intrigue';
@@ -92,6 +93,7 @@ const MADE_UP = new Set<RuleKey>([
   'blood',
   'divine',
   'relics',
+  'games',
   'family',
   'souls',
   'spirits',
@@ -162,6 +164,7 @@ const YEAR: Part[] = [
   ['building', building],
   ['art', art],
   ['relics', relics],
+  ['games', games],
   ['sprawl', sprawl],
   ['banners', banners],
   ['seams', seams],

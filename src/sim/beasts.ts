@@ -272,7 +272,14 @@ function demand(w: World, q: Lair, x: Beast, p: Polity) {
       w,
       'nature',
       2,
-      `${Q(q)} asks ${P(p)} for ${ASKS[takes]}. ${R.name} sends back the messenger's hat, empty`,
+      `${Q(q)} asks ${P(p)} for ${ASKS[takes]}. ${fresh(w, [
+        `${R.name} sends back the messenger’s hat, empty`,
+        `${R.name} has the letter framed`,
+        `The council votes for yes, and ${R.name} for no, and there it ends`,
+        `${R.name} asks what it costs to have the same thing done to a neighbour, and gets no answer`,
+        `${R.name} says that ${at} has thick walls. It has walls`,
+        `${R.name} counts the spears, sleeps badly, and refuses`,
+      ])}`,
       q.cell,
     );
     return;

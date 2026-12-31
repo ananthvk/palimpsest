@@ -112,10 +112,8 @@ function taste(w: World, q: Lair, b: Beast, p: Polity, who: string, end: 'slew' 
           .replace(/\bthey\b/g, 'the hero')
           .replace(/\bthem\b/g, 'the hero')
           .replace(/\btheir\b/g, 'the hero’s')
-          .replace('hero see ', 'hero sees ')
-          .replace('hero hear ', 'hero hears ')
-          .replace('hero lift ', 'hero lifts ')
-          .replace('hero dream ', 'hero dreams ')}. ${L(x)} begins here`
+          .replace(/hero are\b/, 'hero is')
+          .replace(/hero (see|hear|lift|dream|say|ask|enter|come|live)\b/, 'hero $1s')}. ${L(x)} begins here`
       : `${beast} gives ${name} a cup of its own blood, as one gives a friend a key. ${L(x)} begins here`,
     q.cell,
   );

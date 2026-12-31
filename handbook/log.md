@@ -174,6 +174,11 @@ holding keeps pushing, dragging leaves a trail.
   lives marry by the same customs. Towns with ships, soldiers and money may get a street of paper lanterns.
 - Real peoples have none of this: nothing is made up about how they marry.
 
+## A few loud lines in more ways
+
+- Read three worlds of seventeen hundred years. No line comes back more than about fourteen times in one world. The three loudest ones (a beast that is refused its tribute, a forbidden game, a heaven that falls) have more wordings now.
+- A hero who drank from a beast is no longer followed by the wrong form of the verb.
+
 ## Trials
 
 - New law `trials` (`src/sim/trials/`). Now and then somebody stands before a court because of a law that runs in that town. What they are charged with follows from the laws and from what is wrong there: hunger makes thieves, anger makes speeches.

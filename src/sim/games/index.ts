@@ -423,7 +423,26 @@ function bans(w: World) {
       w,
       'culture',
       1,
-      `${p.ruler.name} of ${P(p)} forbids ${G(g)}, the game of the ${C(w.cultures[cul])}: too many people in one place, all wanting the same thing. It is played at night from now on, and has never been so popular`,
+      woven(
+        w,
+        [
+          `${p.ruler.name} of ${P(p)} forbids ${G(g)}, the game of the ${C(w.cultures[cul])}`,
+          `Nobody in ${P(p)} may play ${G(g)} any more, which is the game of the ${C(w.cultures[cul])}`,
+          `${P(p)} has soldiers on the field where the ${C(w.cultures[cul])} play ${G(g)}, and they are not there to play`,
+        ],
+        [
+          ': too many people in one place, all wanting the same thing',
+          '. The songs of the crowd had begun to have other names in them',
+          '. The last match had ended with a flag, and it was not that of the realm',
+          ', because it is loud, and in the wrong language',
+        ],
+        [
+          '. It is played at night from now on, and has never been so popular',
+          '. Children play it with a stone, and look innocent',
+          '. The rules are written down for the first time, so as not to be lost',
+          '. By spring there is a team in every cellar',
+        ],
+      ),
       at,
     );
   }

@@ -93,6 +93,9 @@ function build(w: World, s: Souls) {
   }
   if (s.lands.length > 80) s.lands = s.lands.filter(l => !l.fell || l.by).slice(-80);
 }
+/** How many of the dead, who are counted in thousands. */
+const many = (n: number) =>
+  Math.round(n / 10) * 10 > 999 ? `${(n / 1000).toFixed(1)} million` : `${Math.round(n / 10) * 10} thousand`;
 function spill(w: World, s: Souls, l: Land, why: string) {
   l.fell = w.year;
   s.loose += l.souls;
@@ -101,7 +104,12 @@ function spill(w: World, s: Souls, l: Land, why: string) {
       w,
       'god',
       2,
-      `${why}. The dead stand about on the roads in their good clothes, ${Math.round(l.souls / 10) * 10 > 999 ? `${(l.souls / 1000).toFixed(1)} million` : `${Math.round(l.souls / 10) * 10} thousand`} of them, and do not know where to go`,
+      `${why}. ${fresh(w, [
+        `The dead stand about on the roads in their good clothes, ${many(l.souls)} of them, and do not know where to go`,
+        `It comes down quietly, like snow, and with it ${many(l.souls)} of the dead, who ask the living the way`,
+        `${many(l.souls)} of the dead are at the door, and politely ask whether their room is still theirs`,
+        `That night every lamp burns low, and ${many(l.souls)} of the dead walk home`,
+      ])}`,
       -1,
     );
   }
